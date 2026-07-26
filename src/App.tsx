@@ -9,7 +9,7 @@ function App() {
 
     return (
         <>
-            <h1>Khóa luận tốt nghiệp</h1>
+            <h1>Khóa luận tốt nghiệp test ci/cd</h1>
         </>
     );
 }
