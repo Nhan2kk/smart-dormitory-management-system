@@ -148,7 +148,7 @@ export function DashboardPage() {
             </div>
             <Link
               to={ROUTE_PATHS.aiAlerts}
-              className="text-primary border-app mt-3 flex shrink-0 items-center justify-center gap-2 border-t pt-2.5 text-xs font-bold"
+              className="text-primary border-app-border mt-3 flex shrink-0 items-center justify-center gap-2 border-t pt-2.5 text-xs font-bold"
             >
               {t('dashboard.viewAll')}
               <ArrowRight size={14} />

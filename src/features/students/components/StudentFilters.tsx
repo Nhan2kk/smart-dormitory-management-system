@@ -12,10 +12,10 @@ export function StudentFilters({
 }) {
   const { t } = useTranslation()
   const fieldClass =
-    'bg-surface text-app border-app focus-token rounded-lg border px-3 py-2 text-sm'
+    'bg-surface text-app border-app-border focus-token rounded-lg border px-3 py-2 text-sm'
   return (
-    <div className="border-app grid gap-3 border-b p-5 md:grid-cols-[1fr_190px_150px]">
-      <div className="focus-group bg-surface border-app flex items-center rounded-lg border px-3">
+    <div className="border-app-border grid gap-3 border-b p-5 md:grid-cols-[1fr_190px_150px]">
+      <div className="focus-group bg-surface border-app-border flex items-center rounded-lg border px-3">
         <Search className="text-app-muted shrink-0" size={17} />
         <input
           className="text-app w-full border-0 bg-transparent px-2 py-2 text-sm outline-none"

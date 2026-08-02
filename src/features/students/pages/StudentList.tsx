@@ -98,7 +98,7 @@ export function StudentList() {
             />
           </div>
         )}
-        <div className="border-app shrink-0 border-t px-5 py-3">
+        <div className="border-app-border shrink-0 border-t px-5 py-3">
           <Pagination
             currentPage={safePage}
             totalItems={students.length}

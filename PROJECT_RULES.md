@@ -46,7 +46,7 @@ Tài liệu này là nguồn quy ước chung cho toàn bộ đồ án. Mọi m�
 
 - Toàn hệ thống chỉ dùng 20 màu nền tảng được khai báo tại `src/assets/styles/tokens.css`, bao gồm bộ màu được duyệt, trắng, đen và các màu hỗ trợ.
 - Tailwind CSS là công cụ styling chính cho layout, spacing, responsive, typography, trạng thái và màu sắc. Không tạo CSS riêng khi Tailwind đã có utility tương ứng.
-- Hệ màu được đăng ký bằng `@theme inline` của Tailwind v4. Component dùng các class semantic như `bg-surface`, `bg-surface-muted`, `text-app`, `text-app-muted`, `border-app`, `bg-primary`, `text-on-primary`, `text-success`, `text-warning` và `text-danger`.
+- Hệ màu được đăng ký bằng `@theme inline` của Tailwind v4. Component dùng các class semantic như `bg-surface`, `bg-surface-muted`, `text-app`, `text-app-muted`, `border-app-border`, `bg-primary`, `text-on-primary`, `text-success`, `text-warning` và `text-danger`.
 - Chỉ dùng CSS class riêng cho pattern phức hợp được tái sử dụng hoặc trường hợp thư viện bên thứ ba không nhận class Tailwind.
 - Không viết mã HEX/RGB trực tiếp trong component hoặc page.
 - Không sử dụng `linear-gradient`, `radial-gradient` hoặc gradient dưới bất kỳ hình thức nào.

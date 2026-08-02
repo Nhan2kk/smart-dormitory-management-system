@@ -68,7 +68,7 @@ export function NotificationCenter({
           className="surface-card absolute right-0 top-12 z-50 w-[min(390px,calc(100vw-2rem))] overflow-hidden rounded-xl"
           aria-label={t('notifications.title')}
         >
-          <header className="border-app flex items-center justify-between border-b px-4 py-3">
+          <header className="border-app-border flex items-center justify-between border-b px-4 py-3">
             <div>
               <h2 className="text-app font-bold">{t('notifications.title')}</h2>
               <p className="text-app-muted mt-0.5 text-xs">
@@ -102,7 +102,7 @@ export function NotificationCenter({
                       onSelect(notification)
                       if (notification.targetPath) setOpen(false)
                     }}
-                    className={`border-app interactive-muted flex w-full gap-3 border-b px-4 py-4 text-left last:border-b-0 ${notification.isRead ? '' : 'bg-surface-muted'}`}
+                    className={`border-app-border interactive-muted flex w-full gap-3 border-b px-4 py-4 text-left last:border-b-0 ${notification.isRead ? '' : 'bg-surface-muted'}`}
                   >
                     <div
                       className={`grid h-9 w-9 shrink-0 place-items-center rounded-lg ${kindStyles[notification.kind]}`}

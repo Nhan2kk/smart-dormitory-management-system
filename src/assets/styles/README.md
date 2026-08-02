@@ -5,7 +5,7 @@
 - `--palette-*` contains exactly 20 base colors.
 - `@theme inline` exposes the palette and semantic colors as Tailwind utilities.
 - Components use `bg-surface`, `bg-surface-muted`, `text-app`, `text-app-muted`,
-  `border-app`, `bg-primary`, `text-on-primary` and other Tailwind color classes.
+  `border-app-border`, `bg-primary`, `text-on-primary` and other Tailwind color classes.
 - Light and dark themes reuse the same palette and introduce no new colors.
 - To rebrand the application, update this file only.
 

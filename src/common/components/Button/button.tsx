@@ -1,7 +1,7 @@
 import type { ButtonProps } from '../../types'
 const variants = {
   primary: 'bg-primary text-on-primary disabled:opacity-50',
-  secondary: 'border border-app bg-surface text-app interactive-muted',
+  secondary: 'border border-app-border bg-surface text-app interactive-muted',
   danger: 'soft-danger',
 }
 export function Button({ children, variant = 'primary', className = '', ...props }: ButtonProps) {

@@ -89,7 +89,7 @@ export function UtilityUsageChart({ data }: UtilityUsageChartProps) {
           <select
             value={timeRange}
             onChange={(event) => setTimeRange(event.target.value as UtilityTimeRange)}
-            className="focus-token border-app bg-surface text-app rounded-lg border px-2.5 py-1.5 text-xs"
+            className="focus-token border-app-border bg-surface text-app rounded-lg border px-2.5 py-1.5 text-xs"
           >
             {TIME_RANGES.map((range) => (
               <option key={range} value={range}>
@@ -109,7 +109,7 @@ export function UtilityUsageChart({ data }: UtilityUsageChartProps) {
               value={startDate}
               max={endDate}
               onChange={(event) => setStartDate(event.target.value)}
-              className="focus-token border-app bg-surface text-app rounded-md border px-2 py-1"
+              className="focus-token border-app-border bg-surface text-app rounded-md border px-2 py-1"
             />
           </label>
           <label className="text-app-muted flex items-center gap-2 text-[11px]">
@@ -119,7 +119,7 @@ export function UtilityUsageChart({ data }: UtilityUsageChartProps) {
               value={endDate}
               min={startDate}
               onChange={(event) => setEndDate(event.target.value)}
-              className="focus-token border-app bg-surface text-app rounded-md border px-2 py-1"
+              className="focus-token border-app-border bg-surface text-app rounded-md border px-2 py-1"
             />
           </label>
         </div>

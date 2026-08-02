@@ -45,7 +45,7 @@ export function Sidebar({
         />
       )}
       <aside
-        className={`sidebar-surface border-app fixed inset-y-0 left-0 z-50 flex w-[272px] flex-col border-r px-3 py-5 shadow-sm transition-[width,transform] duration-300 lg:translate-x-0 ${collapsed ? 'lg:w-[88px]' : 'lg:w-[272px]'} ${mobileOpen ? 'translate-x-0' : '-translate-x-full'}`}
+        className={`sidebar-surface border-app-border fixed inset-y-0 left-0 z-50 flex w-[272px] flex-col border-r px-3 py-5 shadow-sm transition-[width,transform] duration-300 lg:translate-x-0 ${collapsed ? 'lg:w-[88px]' : 'lg:w-[272px]'} ${mobileOpen ? 'translate-x-0' : '-translate-x-full'}`}
       >
         <button
           type="button"
@@ -80,7 +80,7 @@ export function Sidebar({
         >
           {items.map(renderItem)}
         </nav>
-        <div className="border-app mt-4 border-t pt-4">
+        <div className="border-app-border mt-4 border-t pt-4">
           {reportItem && ReportIcon && (
             <NavLink
               to={reportItem.path}

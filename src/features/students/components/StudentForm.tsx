@@ -25,7 +25,8 @@ export function StudentForm({ student, onSubmit, onCancel }: StudentFormProps) {
   )
   const [errors, setErrors] = useState<StudentErrors>({})
   const [isSaving, setIsSaving] = useState(false)
-  const inputClass = 'bg-surface text-app border-app focus-token w-full rounded-lg border px-3 py-2'
+  const inputClass =
+    'bg-surface text-app border-app-border focus-token w-full rounded-lg border px-3 py-2'
   const setField = <K extends keyof StudentInput>(key: K, value: StudentInput[K]) =>
     setForm((current) => ({ ...current, [key]: value }))
   const submit = async (event: FormEvent) => {
@@ -165,7 +166,7 @@ export function StudentForm({ student, onSubmit, onCancel }: StudentFormProps) {
           </select>,
         )}
       </div>
-      <div className="border-app flex justify-end gap-3 border-t pt-4">
+      <div className="border-app-border flex justify-end gap-3 border-t pt-4">
         <Button type="button" variant="secondary" onClick={onCancel}>
           {t('common.cancel')}
         </Button>

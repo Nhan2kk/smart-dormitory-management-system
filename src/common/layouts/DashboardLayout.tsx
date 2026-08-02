@@ -43,7 +43,7 @@ export function DashboardLayout() {
       <div
         className={`flex h-screen min-w-0 flex-col overflow-hidden transition-[padding] duration-300 ${sidebarCollapsed ? 'lg:pl-[88px]' : 'lg:pl-[272px]'}`}
       >
-        <header className="app-topbar border-app z-30 h-16 shrink-0 border-b">
+        <header className="app-topbar border-app-border z-30 h-16 shrink-0 border-b">
           <div className="flex h-full items-center gap-3 px-5">
             <button
               type="button"
@@ -104,7 +104,7 @@ export function DashboardLayout() {
             </div>
           </div>
         </header>
-        <div className="border-app bg-surface shrink-0 border-b px-5 py-3 lg:hidden">
+        <div className="border-app-border bg-surface shrink-0 border-b px-5 py-3 lg:hidden">
           <p className="text-app text-sm font-semibold">
             {currentPage ? t(currentPage.labelKey) : 'Smart Dorm'}
           </p>
