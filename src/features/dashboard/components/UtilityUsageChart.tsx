@@ -1,0 +1,207 @@
+import { Droplets, Zap } from 'lucide-react'
+import { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import {
+  CartesianGrid,
+  Line,
+  LineChart,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts'
+import type { UtilityTimeRange, UtilityUsageChartProps } from '../../../common/types'
+
+type VisibleMetric = 'all' | 'electricity' | 'water'
+
+const TIME_RANGES: UtilityTimeRange[] = ['day', 'week', 'month', 'year', 'custom']
+
+export function UtilityUsageChart({ data }: UtilityUsageChartProps) {
+  const { t, i18n } = useTranslation()
+  const [visibleMetric, setVisibleMetric] = useState<VisibleMetric>('all')
+  const [timeRange, setTimeRange] = useState<UtilityTimeRange>('week')
+  const [startDate, setStartDate] = useState('2026-07-01')
+  const [endDate, setEndDate] = useState('2026-08-02')
+  const locale = i18n.resolvedLanguage === 'en' ? 'en-US' : 'vi-VN'
+  const electricityLabel = t('dashboard.electricity')
+  const waterLabel = t('dashboard.water')
+  const showElectricity = visibleMetric !== 'water'
+  const showWater = visibleMetric !== 'electricity'
+
+  const toggleMetric = (metric: Exclude<VisibleMetric, 'all'>) =>
+    setVisibleMetric((current) => (current === metric ? 'all' : metric))
+
+  const chartData = useMemo(() => {
+    const source =
+      timeRange === 'custom'
+        ? data.history.filter((point) => {
+            const timestamp = new Date(point.timestamp).getTime()
+            const start = new Date(`${startDate}T00:00:00+07:00`).getTime()
+            const end = new Date(`${endDate}T23:59:59+07:00`).getTime()
+            return timestamp >= start && timestamp <= end
+          })
+        : data[timeRange]
+
+    return source.map((point) => {
+      const date = new Date(point.timestamp)
+      let label = new Intl.DateTimeFormat(locale, { day: '2-digit', month: '2-digit' }).format(date)
+      if (timeRange === 'day') {
+        label = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' }).format(date)
+      } else if (timeRange === 'week') {
+        label = new Intl.DateTimeFormat(locale, { weekday: 'short' }).format(date)
+      } else if (timeRange === 'year') {
+        label = new Intl.DateTimeFormat(locale, { month: 'short' }).format(date)
+      }
+      return { ...point, label }
+    })
+  }, [data, endDate, locale, startDate, timeRange])
+
+  return (
+    <>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div
+          className="bg-surface-muted flex rounded-lg p-1"
+          role="group"
+          aria-label={t('dashboard.metric')}
+        >
+          <button
+            type="button"
+            aria-pressed={showElectricity}
+            onClick={() => toggleMetric('electricity')}
+            className={`dashboard-chart-toggle flex items-center gap-2 rounded-md px-3 py-1.5 text-xs font-semibold ${showElectricity ? 'is-active' : 'text-app-muted'}`}
+          >
+            <Zap size={14} />
+            {electricityLabel}
+          </button>
+          <button
+            type="button"
+            aria-pressed={showWater}
+            onClick={() => toggleMetric('water')}
+            className={`dashboard-chart-toggle flex items-center gap-2 rounded-md px-3 py-1.5 text-xs font-semibold ${showWater ? 'is-active' : 'text-app-muted'}`}
+          >
+            <Droplets size={14} />
+            {waterLabel}
+          </button>
+        </div>
+
+        <label className="text-app-muted flex items-center gap-2 text-xs font-semibold">
+          <span>{t('dashboard.timeRange')}</span>
+          <select
+            value={timeRange}
+            onChange={(event) => setTimeRange(event.target.value as UtilityTimeRange)}
+            className="focus-token border-app bg-surface text-app rounded-lg border px-2.5 py-1.5 text-xs"
+          >
+            {TIME_RANGES.map((range) => (
+              <option key={range} value={range}>
+                {t(`dashboard.ranges.${range}`)}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+
+      {timeRange === 'custom' && (
+        <div className="mt-2 flex flex-wrap justify-end gap-2">
+          <label className="text-app-muted flex items-center gap-2 text-[11px]">
+            {t('dashboard.fromDate')}
+            <input
+              type="date"
+              value={startDate}
+              max={endDate}
+              onChange={(event) => setStartDate(event.target.value)}
+              className="focus-token border-app bg-surface text-app rounded-md border px-2 py-1"
+            />
+          </label>
+          <label className="text-app-muted flex items-center gap-2 text-[11px]">
+            {t('dashboard.toDate')}
+            <input
+              type="date"
+              value={endDate}
+              min={startDate}
+              onChange={(event) => setEndDate(event.target.value)}
+              className="focus-token border-app bg-surface text-app rounded-md border px-2 py-1"
+            />
+          </label>
+        </div>
+      )}
+
+      <div className="mt-2 min-h-[150px] flex-1" aria-label={`${electricityLabel} & ${waterLabel}`}>
+        {chartData.length === 0 ? (
+          <div className="bg-surface-muted text-app-muted grid h-full min-h-[150px] place-items-center rounded-lg text-sm">
+            {t('dashboard.noChartData')}
+          </div>
+        ) : (
+          <ResponsiveContainer width="100%" height="100%">
+            <LineChart data={chartData} margin={{ top: 12, right: 12, left: -18, bottom: 0 }}>
+              <CartesianGrid
+                stroke="var(--color-app-border)"
+                strokeDasharray="4 4"
+                vertical={false}
+              />
+              <XAxis
+                dataKey="label"
+                axisLine={false}
+                tickLine={false}
+                minTickGap={22}
+                interval="preserveStartEnd"
+                tick={{ fill: 'var(--color-app-muted)', fontSize: 11 }}
+                dy={8}
+              />
+              <YAxis
+                axisLine={false}
+                tickLine={false}
+                tick={{ fill: 'var(--color-app-muted)', fontSize: 10 }}
+                width={42}
+              />
+              <Tooltip
+                cursor={{ stroke: 'var(--color-secondary)', strokeDasharray: '4 4' }}
+                contentStyle={{
+                  border: '1px solid var(--color-app-border)',
+                  borderRadius: 10,
+                  background: 'var(--color-surface)',
+                  boxShadow:
+                    '0 10px 28px color-mix(in srgb, var(--color-primary) 16%, transparent)',
+                }}
+                labelStyle={{ color: 'var(--color-app)', fontWeight: 700 }}
+              />
+              {showElectricity && (
+                <Line
+                  type="monotone"
+                  dataKey="electricity"
+                  name={electricityLabel}
+                  unit=" kWh"
+                  stroke="var(--color-primary)"
+                  strokeWidth={3}
+                  dot={
+                    chartData.length <= 31
+                      ? { r: 3, fill: 'var(--color-surface)', strokeWidth: 2 }
+                      : false
+                  }
+                  activeDot={{ r: 6, strokeWidth: 3 }}
+                  animationDuration={900}
+                />
+              )}
+              {showWater && (
+                <Line
+                  type="monotone"
+                  dataKey="water"
+                  name={waterLabel}
+                  unit=" m³"
+                  stroke="var(--color-accent)"
+                  strokeWidth={3}
+                  dot={
+                    chartData.length <= 31
+                      ? { r: 3, fill: 'var(--color-surface)', strokeWidth: 2 }
+                      : false
+                  }
+                  activeDot={{ r: 6, strokeWidth: 3 }}
+                  animationDuration={1100}
+                />
+              )}
+            </LineChart>
+          </ResponsiveContainer>
+        )}
+      </div>
+    </>
+  )
+}

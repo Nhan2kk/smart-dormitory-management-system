@@ -1,0 +1,27 @@
+import type { RouteObject } from 'react-router'
+import { DashboardLayout } from '../../common/layouts/DashboardLayout'
+import { DashboardPage } from '../../features/dashboard'
+import { StudentList } from '../../features/students'
+import { IndexRedirect } from './index-redirect'
+import { NotFoundPage } from './not-found.page'
+import { ComingSoonPage } from './coming-soon.page'
+import { ROUTE_PATHS, ROUTE_SEGMENTS } from './route.constants'
+
+export const appRoutes: RouteObject[] = [
+  {
+    path: ROUTE_PATHS.root,
+    Component: DashboardLayout,
+    children: [
+      { index: true, Component: IndexRedirect },
+      { path: ROUTE_SEGMENTS.dashboard, Component: DashboardPage },
+      { path: ROUTE_SEGMENTS.students, Component: StudentList },
+      { path: ROUTE_SEGMENTS.rooms, Component: ComingSoonPage },
+      { path: ROUTE_SEGMENTS.iot, Component: ComingSoonPage },
+      { path: ROUTE_SEGMENTS.aiAlerts, Component: ComingSoonPage },
+      { path: ROUTE_SEGMENTS.payments, Component: ComingSoonPage },
+      { path: ROUTE_SEGMENTS.packages, Component: ComingSoonPage },
+      { path: ROUTE_SEGMENTS.reports, Component: ComingSoonPage },
+      { path: '*', Component: NotFoundPage },
+    ],
+  },
+]

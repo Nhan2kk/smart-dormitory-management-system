@@ -1,0 +1,37 @@
+import {
+  BarChart3,
+  BellRing,
+  Bot,
+  Boxes,
+  Building2,
+  CreditCard,
+  LayoutDashboard,
+  Package,
+  Users,
+} from 'lucide-react'
+import type { AppRoutePath, SidebarNavigationItem } from '../../common/types'
+import { ROUTE_PATHS } from './route.constants'
+
+export const MAIN_NAVIGATION: (SidebarNavigationItem & { path: AppRoutePath })[] = [
+  {
+    id: 'dashboard',
+    labelKey: 'common.dashboard',
+    path: ROUTE_PATHS.dashboard,
+    icon: LayoutDashboard,
+    end: true,
+  },
+  { id: 'students', labelKey: 'common.students', path: ROUTE_PATHS.students, icon: Users },
+  { id: 'rooms', labelKey: 'common.rooms', path: ROUTE_PATHS.rooms, icon: Building2 },
+  { id: 'iot', labelKey: 'common.iot', path: ROUTE_PATHS.iot, icon: Boxes },
+  { id: 'ai-alerts', labelKey: 'common.aiAlerts', path: ROUTE_PATHS.aiAlerts, icon: Bot },
+  { id: 'payments', labelKey: 'common.payments', path: ROUTE_PATHS.payments, icon: CreditCard },
+  { id: 'packages', labelKey: 'common.packages', path: ROUTE_PATHS.packages, icon: Package },
+]
+
+export const REPORT_NAVIGATION: SidebarNavigationItem & { path: AppRoutePath } = {
+  id: 'reports',
+  labelKey: 'common.systemReport',
+  path: ROUTE_PATHS.reports,
+  icon: BarChart3,
+}
+export const HEADER_ACTIONS = { notifications: BellRing } as const

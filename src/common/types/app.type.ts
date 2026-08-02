@@ -1,0 +1,24 @@
+export type Toast = { id: number; message: string; type: 'success' | 'error' }
+export type AppStore = {
+  toast: Toast | null
+  notify: (message: string, type?: Toast['type']) => void
+  dismissToast: () => void
+}
+export type Theme = 'light' | 'dark'
+export type ThemeContextValue = {
+  theme: Theme
+  toggleTheme: () => void
+  setTheme: (theme: Theme) => void
+}
+export type SupportedLanguage = 'vi' | 'en'
+export type RequestStatus = 'idle' | 'loading' | 'success' | 'error'
+export type AppRoutePath =
+  | '/'
+  | '/dashboard'
+  | '/students'
+  | '/rooms'
+  | '/iot-devices'
+  | '/ai-alerts'
+  | '/payments'
+  | '/packages'
+  | '/reports'

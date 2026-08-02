@@ -1,0 +1,97 @@
+/* 20 base colors. Components consume these through Tailwind semantic colors. */
+:root {
+  /* 10 colors from the approved palette */
+  --palette-navy: #0d1e4c;
+  --palette-mauve: #c48cb3;
+  --palette-blush: #e5c9d7;
+  --palette-sky: #83a6ce;
+  --palette-steel: #26415e;
+  --palette-ink: #0b1b32;
+  --palette-green: #4caf50;
+  --palette-amber: #ffc107;
+  --palette-pink: #e91e63;
+  --palette-gray: #9e9e9e;
+
+  /* White, black and 8 supporting colors */
+  --palette-white: #ffffff;
+  --palette-black: #000000;
+  --palette-porcelain: #f7f3f6;
+  --palette-frost: #eef3f8;
+  --palette-mist: #d6e2f0;
+  --palette-denim: #5f7fa3;
+  --palette-plum: #7b5c77;
+  --palette-forest: #2e7d32;
+  --palette-ochre: #c58b00;
+  --palette-berry: #b9154d;
+
+  /* Light theme */
+  --app-color-canvas: var(--palette-frost);
+  --app-color-surface: var(--palette-white);
+  --app-color-surface-muted: var(--palette-frost);
+  --app-color-text: var(--palette-ink);
+  --app-color-text-muted: var(--palette-steel);
+  --app-color-border: var(--palette-mist);
+  --app-color-primary: var(--palette-navy);
+  --app-color-on-primary: var(--palette-white);
+  --app-color-secondary: var(--palette-sky);
+  --app-color-accent: var(--palette-mauve);
+  --app-color-success: var(--palette-green);
+  --app-color-warning: var(--palette-amber);
+  --app-color-danger: var(--palette-pink);
+  color-scheme: light;
+}
+
+[data-theme='dark'] {
+  --app-color-canvas: var(--palette-ink);
+  --app-color-surface: var(--palette-navy);
+  --app-color-surface-muted: var(--palette-steel);
+  --app-color-text: var(--palette-white);
+  --app-color-text-muted: var(--palette-blush);
+  --app-color-border: var(--palette-denim);
+  --app-color-primary: var(--palette-sky);
+  --app-color-on-primary: var(--palette-ink);
+  --app-color-secondary: var(--palette-blush);
+  --app-color-accent: var(--palette-mauve);
+  --app-color-success: var(--palette-green);
+  --app-color-warning: var(--palette-amber);
+  --app-color-danger: var(--palette-pink);
+  color-scheme: dark;
+}
+
+/* Tailwind v4 theme: generates bg-*, text-*, border-* and ring-* utilities. */
+@theme inline {
+  --color-navy: var(--palette-navy);
+  --color-mauve: var(--palette-mauve);
+  --color-blush: var(--palette-blush);
+  --color-sky: var(--palette-sky);
+  --color-steel: var(--palette-steel);
+  --color-ink: var(--palette-ink);
+  --color-green: var(--palette-green);
+  --color-amber: var(--palette-amber);
+  --color-pink: var(--palette-pink);
+  --color-gray: var(--palette-gray);
+  --color-white: var(--palette-white);
+  --color-black: var(--palette-black);
+  --color-porcelain: var(--palette-porcelain);
+  --color-frost: var(--palette-frost);
+  --color-mist: var(--palette-mist);
+  --color-denim: var(--palette-denim);
+  --color-plum: var(--palette-plum);
+  --color-forest: var(--palette-forest);
+  --color-ochre: var(--palette-ochre);
+  --color-berry: var(--palette-berry);
+
+  --color-canvas: var(--app-color-canvas);
+  --color-surface: var(--app-color-surface);
+  --color-surface-muted: var(--app-color-surface-muted);
+  --color-app: var(--app-color-text);
+  --color-app-muted: var(--app-color-text-muted);
+  --color-app-border: var(--app-color-border);
+  --color-primary: var(--app-color-primary);
+  --color-on-primary: var(--app-color-on-primary);
+  --color-secondary: var(--app-color-secondary);
+  --color-accent: var(--app-color-accent);
+  --color-success: var(--app-color-success);
+  --color-warning: var(--app-color-warning);
+  --color-danger: var(--app-color-danger);
+}

@@ -1,0 +1,102 @@
+# Quy chuẩn phát triển Smart Dormitory Management System
+
+Tài liệu này là nguồn quy ước chung cho toàn bộ đồ án. Mọi màn hình và module mới phải tuân theo các nguyên tắc dưới đây để không phải sửa lại kiến trúc, màu sắc hoặc đa ngôn ngữ về sau.
+
+## 1. Công nghệ và tổ chức mã nguồn
+
+- Giao diện được xây dựng bằng React và TypeScript.
+- Mỗi nghiệp vụ nằm trong `src/features/<feature>` và có thể tách thành `api`, `components`, `hooks`, `pages`, `validation` và file export `index.ts`.
+- Component dùng lại trong toàn hệ thống phải đặt tại `src/common/components`. Ví dụ: sidebar, bảng, phân trang, modal, nút và trung tâm thông báo.
+- Toàn bộ type dùng chung hoặc type nghiệp vụ phải được khai báo trong `src/common/types`, sau đó export qua `src/common/types/index.ts`. Không khai báo type dùng chung rải rác trong component.
+- Dữ liệu mẫu đặt tại `src/mocks`. Khi chưa có API, màn hình phải có mock data đủ để kiểm tra luồng chuẩn của sinh viên.
+- Thư mục chưa có mã nguồn phải có `README.md`, file mẫu phù hợp hoặc `.gitkeep` để được lưu trên GitHub.
+- Tên file, component, hook và biến phải rõ nghĩa; không để logic nghiệp vụ lớn trực tiếp trong component trình bày.
+
+## 2. Route và điều hướng
+
+- Mọi đường dẫn tuyệt đối được khai báo tập trung trong `src/app/router/route.constants.ts`.
+- Cấu hình route nằm tại `src/app/router/routes.ts`; cấu hình menu nằm tại `src/app/router/navigation.config.ts`.
+- Component không được viết trực tiếp chuỗi đường dẫn. Luôn dùng `ROUTE_PATHS` để điều hướng và tạo liên kết.
+- Dashboard phải điều hướng được sang trang sinh viên và các module liên quan.
+- Khi thêm module mới, cập nhật theo thứ tự: route constant, route component, navigation config và bản dịch nhãn menu.
+- Route chưa hoàn thiện dùng trang `ComingSoonPage`; route không tồn tại dùng `NotFoundPage`.
+
+## 3. Layout và kích thước
+
+- Toàn ứng dụng dùng viewport cố định: `html`, `body` và `#root` có chiều cao `100%` và không cuộn toàn trang.
+- Một màn hình desktop phải ưu tiên hiển thị nội dung chính trong một viewport. Chỉ vùng dữ liệu dài như bảng, danh sách hoặc nội dung mobile được cuộn nội bộ.
+- Header và sidebar không cuộn theo nội dung trang.
+- Mọi flex/grid chứa vùng cuộn phải có `min-height: 0` để không làm vỡ viewport.
+- Padding ngoài của giao diện tối đa `20px`. Ưu tiên khoảng cách theo hệ 4px: `4`, `8`, `12`, `16`, `20`.
+- Tiêu đề chính của trang là `22px`; không sử dụng eyebrow hoặc dòng nhãn viết hoa phía trên tiêu đề.
+- Card dùng bo góc vừa phải, border nhẹ và màu nền semantic. Không dùng khoảng trắng quá lớn làm giao diện loãng.
+- Bảng dữ liệu phải có header rõ ràng, vùng thân bảng cuộn nội bộ khi cần và thanh phân trang ở phía dưới bên phải.
+- Giao diện phải responsive. Trên màn hình nhỏ, sidebar chuyển thành drawer; nội dung dài được cuộn trong vùng main thay vì cuộn `body`.
+
+## 4. Sidebar dùng chung
+
+- Chỉ sử dụng một `Sidebar` trong `src/common/components/Sidebar` cho toàn hệ thống.
+- Sidebar hỗ trợ trạng thái mở rộng, thu gọn và mobile drawer; trạng thái thu gọn được lưu để giữ nguyên sau khi tải lại trang.
+- Nút đóng/mở là nút tròn nổi trên cạnh phải phía trên của sidebar, dùng màu đặc và icon mũi tên trái/phải.
+- Khi mở, phần đầu hiển thị logo và tiêu đề “Hệ thống quản lý KTX DN”. Khi thu gọn chỉ hiển thị logo.
+- Logo có icon màu trắng; có thể đổi màu nền bằng biến màu.
+- Menu active phải dễ nhận biết nhưng không lạm dụng màu. Nhãn menu lấy từ i18n, không viết cứng.
+
+## 5. Hệ thống màu
+
+- Toàn hệ thống chỉ dùng 20 màu nền tảng được khai báo tại `src/assets/styles/tokens.css`, bao gồm bộ màu được duyệt, trắng, đen và các màu hỗ trợ.
+- Tailwind CSS là công cụ styling chính cho layout, spacing, responsive, typography, trạng thái và màu sắc. Không tạo CSS riêng khi Tailwind đã có utility tương ứng.
+- Hệ màu được đăng ký bằng `@theme inline` của Tailwind v4. Component dùng các class semantic như `bg-surface`, `bg-surface-muted`, `text-app`, `text-app-muted`, `border-app`, `bg-primary`, `text-on-primary`, `text-success`, `text-warning` và `text-danger`.
+- Chỉ dùng CSS class riêng cho pattern phức hợp được tái sử dụng hoặc trường hợp thư viện bên thứ ba không nhận class Tailwind.
+- Không viết mã HEX/RGB trực tiếp trong component hoặc page.
+- Không sử dụng `linear-gradient`, `radial-gradient` hoặc gradient dưới bất kỳ hình thức nào.
+- Hạn chế số màu xuất hiện đồng thời trên một màn hình. Dùng navy làm màu chính; sky, mauve và blush tạo điểm nhấn; xanh lá, vàng và hồng chỉ biểu đạt trạng thái.
+- Giao diện phải hỗ trợ light/dark theme bằng cách đổi semantic token, không sửa component.
+- Màu chữ và nền phải đủ tương phản; tránh giao diện quá nhạt hoặc chỉ có một sắc xanh.
+
+## 6. Đa ngôn ngữ
+
+- i18n thuộc tầng ứng dụng và đặt trong `src/app/i18n`.
+- Mọi nội dung người dùng nhìn thấy phải có bản dịch tiếng Việt và tiếng Anh trong `locales/vi.ts` và `locales/en.ts`.
+- Không viết cứng nhãn, thông báo, placeholder, trạng thái hoặc tiêu đề trong JSX.
+- Khi thêm chức năng mới, tạo key cùng cấu trúc ở cả hai ngôn ngữ trước khi hoàn thiện giao diện.
+- Việc đổi ngôn ngữ phải hoạt động toàn hệ thống mà không cần sửa component.
+
+## 7. Thông báo toàn hệ thống
+
+- Thông báo phải có: mã định danh, tiêu đề, nội dung, ngày giờ gửi, trạng thái đã đọc và đường dẫn đích tùy chọn.
+- Thời gian hiển thị dạng tương đối: dưới một giờ dùng “x phút trước”, trong cùng ngày dùng “x giờ trước”; thời gian cũ hơn hiển thị ngày phù hợp với ngôn ngữ.
+- Khi thông báo có `targetPath`, nhấp vào sẽ đánh dấu đã đọc và chuyển đến trang liên quan.
+- Thông báo hệ thống không có trang đích chỉ đánh dấu đã đọc, không điều hướng.
+- Trung tâm thông báo là component/provider dùng chung, hỗ trợ số lượng chưa đọc và thao tác đọc tất cả.
+
+## 8. Dashboard và trang dữ liệu
+
+- Dashboard phải là màn hình tổng hợp gọn trong một viewport desktop: tiêu đề, hành động chính, thẻ chỉ số và vùng tổng quan vận hành.
+- Chỉ số, biểu đồ, cảnh báo và lịch trên dashboard phải đọc từ mock data hoặc API, không viết trực tiếp dữ liệu trong JSX.
+- Biểu đồ phải dùng thư viện biểu đồ của dự án, hỗ trợ responsive, animation, tooltip và phản hồi hover; không tự vẽ biểu đồ bằng SVG tĩnh.
+- Thẻ thống kê phải ngắn gọn; chi tiết dài chuyển sang trang nghiệp vụ tương ứng.
+- Biểu đồ, cảnh báo và lịch phải co giãn theo phần chiều cao còn lại, không tạo thêm hàng làm cuộn toàn trang.
+- Trang danh sách sinh viên có tìm kiếm, lọc trạng thái, lọc phòng, xem/thêm/sửa/xóa dữ liệu mẫu và phân trang.
+- Khi thay đổi tìm kiếm hoặc bộ lọc, phân trang quay về trang đầu.
+
+## 9. Chất lượng mã nguồn
+
+- Trước khi bàn giao phải chạy `npm run format`, `npm run lint` và `npm run build`.
+- Prettier là formatter thống nhất; bật format on save trong trình soạn thảo.
+- Không commit lỗi TypeScript, ESLint hoặc chuỗi bản dịch bị thiếu.
+- Component dùng chung phải có props type rõ ràng và export qua file `index.ts`.
+- Thay đổi mới phải giữ tương thích với theme, i18n, responsive layout và cấu trúc route hiện có.
+
+## 10. Checklist khi tạo màn hình mới
+
+1. Tạo feature đúng cấu trúc và bổ sung mock data nếu API chưa có.
+2. Khai báo type trong `src/common/types`.
+3. Khai báo route bằng constants và thêm navigation nếu cần.
+4. Thêm đầy đủ key tiếng Việt và tiếng Anh.
+5. Chỉ sử dụng semantic color utilities từ Tailwind theme; không dùng màu trực tiếp, CSS variable trực tiếp trong JSX hoặc gradient.
+6. Dùng tiêu đề `22px`, bỏ eyebrow và giữ padding không quá `20px`.
+7. Khóa cuộn toàn trang; thiết kế vùng cuộn nội bộ và pagination cho dữ liệu dài.
+8. Tái sử dụng component trong `src/common/components` trước khi tạo component mới.
+9. Kiểm tra giao diện ở sidebar mở, sidebar thu gọn, mobile, light theme và dark theme.
+10. Chạy format, lint và build trước khi hoàn tất.
