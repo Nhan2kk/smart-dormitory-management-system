@@ -3,6 +3,7 @@ import { AppStoreContext } from '../store'
 import type { Toast } from '../../common/types'
 import { ThemeProvider } from './ThemeProvider'
 import { NotificationProvider } from './NotificationProvider'
+import { AuthProvider } from './AuthProvider'
 
 export function AppProvider({ children }: { children: ReactNode }) {
   const [toast, setToast] = useState<Toast | null>(null)
@@ -14,10 +15,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const dismissToast = useCallback(() => setToast(null), [])
   const value = useMemo(() => ({ toast, notify, dismissToast }), [toast, notify, dismissToast])
   return (
-    <ThemeProvider>
-      <NotificationProvider>
-        <AppStoreContext.Provider value={value}>{children}</AppStoreContext.Provider>
-      </NotificationProvider>
-    </ThemeProvider>
+    <AuthProvider>
+      <ThemeProvider>
+        <NotificationProvider>
+          <AppStoreContext.Provider value={value}>{children}</AppStoreContext.Provider>
+        </NotificationProvider>
+      </ThemeProvider>
+    </AuthProvider>
   )
 }

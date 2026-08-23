@@ -1,29 +1,39 @@
 import { useCallback, useEffect, useState } from 'react'
 import { getErrorMessage } from '../../../common/services/interceptor'
 import { studentApi } from '../api/student.api'
-import type { Student, StudentFilters, StudentInput } from '../../../common/types'
-export function useStudents(filters: StudentFilters) {
+import type { Student, StudentInput, StudentQuery } from '../../../common/types'
+
+export function useStudents(query: StudentQuery) {
+  const { page, size, keyword, status, room } = query
   const [students, setStudents] = useState<Student[]>([])
+  const [totalElements, setTotalElements] = useState(0)
+  const [totalPages, setTotalPages] = useState(0)
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const loadStudents = useCallback(async () => {
     setIsLoading(true)
     setError(null)
     try {
-      setStudents(await studentApi.getAll(filters))
+      const response = await studentApi.getAll({ page, size, keyword, status, room })
+      setStudents(response.content)
+      setTotalElements(response.totalElements)
+      setTotalPages(response.totalPages)
     } catch (requestError) {
       setError(getErrorMessage(requestError))
     } finally {
       setIsLoading(false)
     }
-  }, [filters])
+  }, [keyword, page, room, size, status])
+
   useEffect(() => {
     let cancelled = false
     studentApi
-      .getAll(filters)
-      .then((data) => {
+      .getAll({ page, size, keyword, status, room })
+      .then((response) => {
         if (!cancelled) {
-          setStudents(data)
+          setStudents(response.content)
+          setTotalElements(response.totalElements)
+          setTotalPages(response.totalPages)
           setError(null)
         }
       })
@@ -36,7 +46,7 @@ export function useStudents(filters: StudentFilters) {
     return () => {
       cancelled = true
     }
-  }, [filters])
+  }, [keyword, page, room, size, status])
   const createStudent = async (input: StudentInput) => {
     await studentApi.create(input)
     await loadStudents()
@@ -51,6 +61,8 @@ export function useStudents(filters: StudentFilters) {
   }
   return {
     students,
+    totalElements,
+    totalPages,
     isLoading,
     error,
     reload: loadStudents,

@@ -14,6 +14,7 @@ export type SupportedLanguage = 'vi' | 'en'
 export type RequestStatus = 'idle' | 'loading' | 'success' | 'error'
 export type AppRoutePath =
   | '/'
+  | '/login'
   | '/dashboard'
   | '/students'
   | '/rooms'

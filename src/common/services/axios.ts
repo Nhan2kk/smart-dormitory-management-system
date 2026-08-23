@@ -1,13 +1,70 @@
+import { clearAuthSession, getAuthSession, setAuthSession } from '../../app/auth/auth.session'
+import { refreshAuthSession } from '../../features/auth/api/auth.api'
 import { appConfig } from '../../config'
 import type { RequestOptions } from '../types'
-export async function httpClient<T>(path: string, options: RequestOptions = {}): Promise<T> {
+
+let refreshPromise: ReturnType<typeof refreshAuthSession> | null = null
+
+function refreshOnce(refreshToken: string) {
+  if (!refreshPromise) {
+    refreshPromise = refreshAuthSession(refreshToken).finally(() => {
+      refreshPromise = null
+    })
+  }
+  return refreshPromise
+}
+
+async function parseResponse<T>(response: Response): Promise<T> {
+  const contentType = response.headers.get('content-type') ?? ''
+  const body = contentType.includes('application/json')
+    ? await response.json().catch(() => null)
+    : await response.text().catch(() => '')
+
+  if (!response.ok) {
+    const message =
+      body && typeof body === 'object' && 'message' in body && typeof body.message === 'string'
+        ? body.message
+        : `Yêu cầu thất bại (${response.status})`
+    throw new Error(message)
+  }
+
+  if (response.status === 204) return undefined as T
+  return body as T
+}
+
+async function fetchWithRefresh<T>(
+  path: string,
+  options: RequestOptions,
+  retry = true,
+): Promise<T> {
+  const session = getAuthSession()
   const headers = new Headers(options.headers)
   headers.set('Content-Type', 'application/json')
 
-  if (options.token) headers.set('Authorization', `Bearer ${options.token}`)
+  const token = options.token ?? session?.accessToken
+  if (token) headers.set('Authorization', `Bearer ${token}`)
 
   const response = await fetch(`${appConfig.apiUrl}${path}`, { ...options, headers })
 
-  if (!response.ok) throw new Error(`Yêu cầu thất bại (${response.status})`)
-  return response.json() as Promise<T>
+  if (response.status === 401 && !retry) {
+    clearAuthSession()
+    throw new Error('Đăng nhập đã hết hạn')
+  }
+
+  if (response.status !== 401 || options.skipAuthRefresh || !retry || !session?.refreshToken) {
+    return parseResponse<T>(response)
+  }
+
+  try {
+    const refreshed = await refreshOnce(session.refreshToken)
+    setAuthSession({ ...session, ...refreshed, rememberMe: session.rememberMe })
+    return fetchWithRefresh<T>(path, { ...options, token: refreshed.accessToken }, false)
+  } catch (error) {
+    clearAuthSession()
+    throw error instanceof Error ? error : new Error('Đăng nhập đã hết hạn')
+  }
+}
+
+export async function httpClient<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  return fetchWithRefresh<T>(path, options)
 }

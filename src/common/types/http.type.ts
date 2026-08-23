@@ -1,1 +1,4 @@
-export type RequestOptions = RequestInit & { token?: string }
+export type RequestOptions = RequestInit & {
+  token?: string
+  skipAuthRefresh?: boolean
+}

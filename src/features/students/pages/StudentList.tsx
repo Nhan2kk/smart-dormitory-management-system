@@ -26,18 +26,27 @@ export function StudentList() {
   const [currentPage, setCurrentPage] = useState(1)
   const debouncedKeyword = useDebounce(filters.keyword)
   const query = useMemo(
-    () => ({ ...filters, keyword: debouncedKeyword }),
-    [filters, debouncedKeyword],
+    () => ({
+      page: currentPage - 1,
+      size: DEFAULT_PAGE_SIZE,
+      keyword: debouncedKeyword,
+      status: filters.status,
+      room: filters.room,
+    }),
+    [currentPage, debouncedKeyword, filters.room, filters.status],
   )
-  const { students, isLoading, error, createStudent, updateStudent, deleteStudent } =
-    useStudents(query)
+  const {
+    students,
+    totalElements,
+    totalPages,
+    isLoading,
+    error,
+    createStudent,
+    updateStudent,
+    deleteStudent,
+  } = useStudents(query)
   const { notify } = useAppStore()
-  const totalPages = Math.max(1, Math.ceil(students.length / DEFAULT_PAGE_SIZE))
-  const safePage = Math.min(currentPage, totalPages)
-  const visibleStudents = students.slice(
-    (safePage - 1) * DEFAULT_PAGE_SIZE,
-    safePage * DEFAULT_PAGE_SIZE,
-  )
+  const safePage = Math.min(currentPage, Math.max(1, totalPages))
 
   const save = async (input: StudentInput) => {
     try {
@@ -90,7 +99,7 @@ export function StudentList() {
         ) : (
           <div className="min-h-0 flex-1">
             <StudentTable
-              students={visibleStudents}
+              students={students}
               isLoading={isLoading}
               onView={(student) => setPanel({ mode: 'view', student })}
               onEdit={(student) => setPanel({ mode: 'edit', student })}
@@ -101,7 +110,7 @@ export function StudentList() {
         <div className="border-app-border shrink-0 border-t px-5 py-3">
           <Pagination
             currentPage={safePage}
-            totalItems={students.length}
+            totalItems={totalElements}
             pageSize={DEFAULT_PAGE_SIZE}
             onPageChange={setCurrentPage}
           />

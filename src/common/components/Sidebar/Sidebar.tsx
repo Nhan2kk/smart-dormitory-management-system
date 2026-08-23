@@ -2,6 +2,7 @@ import { ChevronDown, ChevronLeft, ChevronRight, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { NavLink } from 'react-router'
 import logo from '../../../assets/images/logo.png'
+import { useAuthStore } from '../../../app/store/auth.store'
 import type { SidebarNavigationItem, SidebarProps } from '../../types'
 
 export function Sidebar({
@@ -13,6 +14,7 @@ export function Sidebar({
   onToggleCollapse,
 }: SidebarProps) {
   const { t } = useTranslation()
+  const { user } = useAuthStore()
   const labelVisibility = collapsed ? 'lg:hidden' : ''
   const ReportIcon = reportItem?.icon
   const renderItem = (item: SidebarNavigationItem) => {
@@ -63,7 +65,7 @@ export function Sidebar({
           </div>
           <div className={`min-w-0 ${labelVisibility}`}>
             <p className="text-app text-sm font-extrabold leading-5">{t('common.systemName')}</p>
-            <p className="text-app-muted mt-0.5 text-[11px]">Smart Dormitory</p>
+            <p className="text-app-muted mt-0.5 text-[11px]">{t('common.adminArea')}</p>
           </div>
           <button
             type="button"
@@ -98,11 +100,22 @@ export function Sidebar({
             className={`mt-4 flex items-center gap-3 px-2 ${collapsed ? 'lg:justify-center lg:px-0' : ''}`}
           >
             <div className="soft-accent grid h-10 w-10 shrink-0 place-items-center rounded-full text-sm font-bold">
-              AH
+              {user?.fullName
+                ? user.fullName
+                    .split(' ')
+                    .slice(-2)
+                    .map((part) => part[0])
+                    .join('')
+                    .toUpperCase()
+                : 'SD'}
             </div>
             <div className={`min-w-0 flex-1 ${labelVisibility}`}>
-              <p className="text-app truncate text-sm font-semibold">Hồ Quang Nhân</p>
-              <p className="text-app-muted truncate text-xs">{t('common.administrator')}</p>
+              <p className="text-app truncate text-sm font-semibold">
+                {user?.fullName ?? t('common.administrator')}
+              </p>
+              <p className="text-app-muted truncate text-xs">
+                {user?.role ?? t('common.administrator')}
+              </p>
             </div>
             <ChevronDown className={`text-app-muted ${labelVisibility}`} size={16} />
           </div>

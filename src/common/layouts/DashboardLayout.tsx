@@ -1,9 +1,11 @@
-import { HelpCircle, Languages, Menu, Moon, Search, Settings, Sun } from 'lucide-react'
+import { HelpCircle, Languages, LogOut, Menu, Moon, Search, Settings, Sun } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Outlet, useLocation, useNavigate } from 'react-router'
+import { ROUTE_PATHS } from '../../app/router/route.constants'
 import { MAIN_NAVIGATION, REPORT_NAVIGATION } from '../../app/router/navigation.config'
 import { useAppStore } from '../../app/store'
+import { useAuthStore } from '../../app/store/auth.store'
 import { useTheme } from '../../app/store/theme.store'
 import { useNotificationStore } from '../../app/store/notification.store'
 import { NotificationCenter } from '../components/NotificationCenter'
@@ -18,6 +20,7 @@ export function DashboardLayout() {
   const { pathname } = useLocation()
   const navigate = useNavigate()
   const { notifications, unreadCount, markAsRead, markAllAsRead } = useNotificationStore()
+  const { logout } = useAuthStore()
   const [mobileOpen, setMobileOpen] = useState(false)
   const [sidebarCollapsed, setSidebarCollapsed] = useState(
     () => localStorage.getItem(SIDEBAR_STORAGE_KEY) === 'true',
@@ -101,12 +104,24 @@ export function DashboardLayout() {
               >
                 <HelpCircle size={19} />
               </button>
+              <button
+                type="button"
+                title={t('common.logout')}
+                className="text-app-muted interactive-muted flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold"
+                onClick={async () => {
+                  await logout()
+                  void navigate(ROUTE_PATHS.login, { replace: true })
+                }}
+              >
+                <LogOut size={18} />
+                <span className="hidden sm:inline">{t('common.logout')}</span>
+              </button>
             </div>
           </div>
         </header>
         <div className="border-app-border bg-surface shrink-0 border-b px-5 py-3 lg:hidden">
           <p className="text-app text-sm font-semibold">
-            {currentPage ? t(currentPage.labelKey) : 'Smart Dorm'}
+            {currentPage ? t(currentPage.labelKey) : t('common.systemName')}
           </p>
         </div>
         <main className="app-scrollbar min-h-0 w-full flex-1 overflow-y-auto p-5">

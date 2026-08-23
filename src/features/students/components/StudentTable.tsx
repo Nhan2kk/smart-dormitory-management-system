@@ -45,8 +45,8 @@ export function StudentTable({ students, isLoading, onView, onEdit, onDelete }: 
               </td>
               <td className="px-5 py-4">{t(GENDER_LABELS[student.gender])}</td>
               <td className="px-5 py-4">
-                {student.faculty}
-                <div className="text-app-muted text-xs">{student.course}</div>
+                {student.faculty ?? '—'}
+                <div className="text-app-muted text-xs">{student.course ?? '—'}</div>
               </td>
               <td className="px-5 py-4 font-medium">{student.roomNumber ?? '—'}</td>
               <td className="px-5 py-4">
