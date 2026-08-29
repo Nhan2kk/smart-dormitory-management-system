@@ -1,4 +1,4 @@
-import type { StudentInput, StudentStatus } from '../../common/types'
+import type { StudentStatus } from '../../common/types'
 
 export const STUDENT_STATUS = {
   ACTIVE: 'active',
@@ -17,15 +17,4 @@ export const GENDER_LABELS = {
   other: 'students.gender.other',
 } as const
 export const ROOM_OPTIONS = ['A101', 'A102', 'A201', 'B101', 'B202', 'C301']
-export const EMPTY_STUDENT: StudentInput = {
-  studentCode: '',
-  fullName: '',
-  gender: 'male',
-  dateOfBirth: '',
-  email: '',
-  phone: '',
-  faculty: '',
-  course: 'K47',
-  roomNumber: null,
-  status: STUDENT_STATUS.RESERVED,
-}
+

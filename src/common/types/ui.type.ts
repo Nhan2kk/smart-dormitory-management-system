@@ -1,7 +1,7 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
 import type { LucideIcon } from 'lucide-react'
 import type { SystemNotification } from './notification.type'
-import type { Student, StudentInput } from './student.type'
+
 import type { DashboardTone, UtilityUsageData } from './dashboard.type'
 
 export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
@@ -41,18 +41,7 @@ export type StatCardProps = {
 export type UtilityUsageChartProps = {
   data: UtilityUsageData
 }
-export type StudentTableProps = {
-  students: Student[]
-  isLoading: boolean
-  onView: (student: Student) => void
-  onEdit: (student: Student) => void
-  onDelete: (student: Student) => void
-}
-export type StudentFormProps = {
-  student?: Student | null
-  onSubmit: (input: StudentInput) => Promise<void>
-  onCancel: () => void
-}
+
 export type PaginationProps = {
   currentPage: number
   totalItems: number

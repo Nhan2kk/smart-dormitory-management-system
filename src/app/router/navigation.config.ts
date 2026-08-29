@@ -10,6 +10,7 @@ import {
   Package,
   Users,
   Warehouse,
+  FileText,
 } from 'lucide-react'
 import type { AppRoutePath, SidebarNavigationItem } from '../../common/types'
 import { ROUTE_PATHS } from './route.constants'
@@ -47,8 +48,15 @@ export const MAIN_NAVIGATION: (SidebarNavigationItem & { path: AppRoutePath })[]
         path: ROUTE_PATHS.rooms,
         icon: Building2,
       },
+      {
+        id: 'assets',
+        labelKey: 'common.assets',
+        path: ROUTE_PATHS.assets,
+        icon: Package,
+      },
     ],
   },
+  { id: 'records', labelKey: 'common.records', path: ROUTE_PATHS.records, icon: FileText },
   { id: 'iot', labelKey: 'common.iot', path: ROUTE_PATHS.iot, icon: Boxes },
   { id: 'ai-alerts', labelKey: 'common.aiAlerts', path: ROUTE_PATHS.aiAlerts, icon: Bot },
   { id: 'payments', labelKey: 'common.payments', path: ROUTE_PATHS.payments, icon: CreditCard },

@@ -11,6 +11,8 @@ import { RedirectIfAuth, RequireAuth } from './auth-guards'
 import { BuildingsPage } from '../../features/buildings'
 import { FloorsPage } from '../../features/floors'
 import { RoomsPage } from '../../features/rooms'
+import { RecordsPage } from '../../features/records'
+import { AssetsPage } from '../../features/assets'
 
 export const appRoutes: RouteObject[] = [
   {
@@ -36,6 +38,7 @@ export const appRoutes: RouteObject[] = [
                   { path: ROUTE_SEGMENTS.buildings, Component: BuildingsPage },
                   { path: ROUTE_SEGMENTS.floors, Component: FloorsPage },
                   { path: ROUTE_SEGMENTS.rooms, Component: RoomsPage },
+                  { path: ROUTE_SEGMENTS.assets, Component: AssetsPage },
                 ],
               },
               { path: ROUTE_SEGMENTS.iot, Component: ComingSoonPage },
@@ -43,6 +46,7 @@ export const appRoutes: RouteObject[] = [
               { path: ROUTE_SEGMENTS.payments, Component: ComingSoonPage },
               { path: ROUTE_SEGMENTS.packages, Component: ComingSoonPage },
               { path: ROUTE_SEGMENTS.reports, Component: ComingSoonPage },
+              { path: ROUTE_SEGMENTS.records, Component: RecordsPage },
             ],
           },
         ],

@@ -1,7 +1,8 @@
-import { Briefcase, Download, Laptop, Pencil, Plus, Search, X } from 'lucide-react'
+import { Briefcase, Download, Laptop, Pencil, Search, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { MOCK_ROOMS } from '../mocks/rooms.mock'
 import type { RoomRecord } from '../types/room.type'
+import { Dropdown } from '../../../common/components'
 
 // ─── Helpers ───────────────────────────────────────────────────────────────
 const STATUS_MAP: Record<RoomRecord['status'], { label: string; cls: string; dotCls: string }> = {
@@ -407,14 +408,14 @@ export function RoomsPage() {
             <h1 className="mt-0.5 text-[22px] font-extrabold text-slate-900">Quản lý phòng</h1>
           </div>
           <div className="flex items-center gap-2.5">
-            <button
+            {/* <button
               type="button"
               onClick={() => setShowAddModal(true)}
               className="flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-700"
             >
               <Plus size={14} />
               Thêm phòng
-            </button>
+            </button> */}
             <button
               type="button"
               className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-slate-50"
@@ -482,26 +483,26 @@ export function RoomsPage() {
                     className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-8 pr-3 text-sm text-slate-700 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-900/20"
                   />
                 </div>
-                <select
-                  value={buildingFilter}
-                  onChange={(e) => { setBuildingFilter(e.target.value); setCurrentPage(1) }}
-                  className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-600 focus:outline-none focus:ring-2 focus:ring-slate-900/20"
-                >
-                  <option value="all">Tất cả tòa</option>
-                  {buildings.map((b) => (
-                    <option key={b} value={b}>Tòa {b}</option>
-                  ))}
-                </select>
-                <select
-                  value={floorFilter}
-                  onChange={(e) => { setFloorFilter(e.target.value); setCurrentPage(1) }}
-                  className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-600 focus:outline-none focus:ring-2 focus:ring-slate-900/20"
-                >
-                  <option value="all">Tất cả tầng</option>
-                  {floors.map((f) => (
-                    <option key={f} value={f}>Tầng {f}</option>
-                  ))}
-                </select>
+                <div className="w-36">
+                  <Dropdown
+                    value={buildingFilter}
+                    onChange={(val) => { setBuildingFilter(val); setCurrentPage(1) }}
+                    options={[
+                      { value: 'all', label: 'Tất cả tòa' },
+                      ...buildings.map((b) => ({ value: b, label: `Tòa ${b}` }))
+                    ]}
+                  />
+                </div>
+                <div className="w-36">
+                  <Dropdown
+                    value={floorFilter}
+                    onChange={(val) => { setFloorFilter(val); setCurrentPage(1) }}
+                    options={[
+                      { value: 'all', label: 'Tất cả tầng' },
+                      ...floors.map((f) => ({ value: f, label: `Tầng ${f}` }))
+                    ]}
+                  />
+                </div>
               </div>
 
               {/* Tabs */}

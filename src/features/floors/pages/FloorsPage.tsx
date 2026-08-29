@@ -1,6 +1,7 @@
-import { ChevronLeft, ChevronRight, Download, ExternalLink, Plus, Search, X } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Download, ExternalLink, Plus, Search, X, Trash2, PlusCircle } from 'lucide-react'
 import { useState } from 'react'
 import { MOCK_FLOORS } from '../mocks/floors.mock'
+import { Dropdown } from '../../../common/components'
 import type { FloorRecord } from '../../buildings/types/building.type'
 
 // Room codes displayed in the floor grid
@@ -202,17 +203,70 @@ function FloorDetailPanel({ floor, onClose }: { floor: FloorRecord; onClose: () 
 function AddFloorModal({ onClose }: { onClose: () => void }) {
   const [step, setStep] = useState(1)
 
+  // Step 1 states
+  const [building, setBuilding] = useState('')
+  const [floorName, setFloorName] = useState('')
+  const [symbol, setSymbol] = useState('')
+  const [status, setStatus] = useState('active')
+  const [expectedRooms, setExpectedRooms] = useState(10)
+  const [bedsPerRoom, setBedsPerRoom] = useState(6)
+  const [bedType, setBedType] = useState('single')
+
+  // Step 2 states
+  const [rooms, setRooms] = useState<any[]>([])
+
   const steps = [
     { num: 1, label: 'Thông tin tầng' },
-    { num: 2, label: 'Chọn cấu trúc' },
+    { num: 2, label: 'Sơ đồ phòng' },
     { num: 3, label: 'Xác nhận' },
   ]
 
+  const handleNext = () => {
+    if (step === 1) {
+      if (rooms.length === 0 || rooms.length !== expectedRooms) {
+        const newRooms = Array.from({ length: expectedRooms }).map((_, i) => ({
+          id: String(Date.now() + i),
+          code: `${building ? building + '-' : ''}${symbol ? symbol + '-' : ''}${(i + 1).toString().padStart(2, '0')}`,
+          beds: bedsPerRoom,
+          hasBunkBeds: bedType === 'bunk',
+          area: 25,
+        }))
+        setRooms(newRooms)
+      }
+      setStep(2)
+    } else if (step === 2) {
+      setStep(3)
+    } else {
+      onClose()
+    }
+  }
+
+  const addRoom = () => {
+    setRooms([
+      ...rooms,
+      {
+        id: String(Date.now()),
+        code: `${building ? building + '-' : ''}${symbol ? symbol + '-' : ''}${(rooms.length + 1).toString().padStart(2, '0')}`,
+        beds: bedsPerRoom,
+        hasBunkBeds: bedType === 'bunk',
+        area: 25,
+      }
+    ])
+  }
+
+  const updateRoom = (id: string, field: string, value: any) => {
+    setRooms(rooms.map((r) => (r.id === id ? { ...r, [field]: value } : r)))
+  }
+
+  const removeRoom = (id: string) => {
+    setRooms(rooms.filter((r) => r.id !== id))
+  }
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 backdrop-blur-sm">
-      <div className="w-full max-w-md overflow-hidden rounded-2xl bg-white shadow-2xl">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 backdrop-blur-sm p-4">
+      <div className="flex w-full max-w-4xl max-h-full flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-slate-100 px-6 py-5">
+        <div className="flex shrink-0 items-center justify-between border-b border-slate-100 px-6 py-5">
           <div>
             <p className="mt-0.5 text-lg font-bold text-slate-900">Thêm tầng mới</p>
           </div>
@@ -225,96 +279,248 @@ function AddFloorModal({ onClose }: { onClose: () => void }) {
           </button>
         </div>
 
-        <div className="p-6">
+        <div className="flex flex-1 flex-col min-h-0">
           {/* Step indicator */}
-          <div className="relative mb-7 flex items-start justify-between">
-            <div className="absolute left-4 right-4 top-4 h-px bg-slate-200" />
-            {steps.map((s) => (
-              <div key={s.num} className="relative z-10 flex flex-col items-center gap-1.5 bg-white px-1">
-                <div
-                  className={`flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold transition-all ${
-                    step > s.num
-                      ? 'bg-slate-900 text-white'
-                      : step === s.num
-                        ? 'bg-slate-900 text-white shadow-lg shadow-slate-900/20'
-                        : 'border-2 border-slate-200 bg-white text-slate-400'
-                  }`}
-                >
-                  {step > s.num ? '✓' : s.num}
+          <div className="shrink-0 px-6 pt-6">
+            <div className="relative mb-6 flex items-start justify-between max-w-lg mx-auto">
+              <div className="absolute left-8 right-8 top-4 h-px bg-slate-200" />
+              {steps.map((s) => (
+                <div key={s.num} className="relative z-10 flex flex-col items-center gap-1.5 bg-white px-2">
+                  <div
+                    className={`flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold transition-all ${
+                      step > s.num
+                        ? 'bg-slate-900 text-white'
+                        : step === s.num
+                          ? 'bg-slate-900 text-white shadow-lg shadow-slate-900/20'
+                          : 'border-2 border-slate-200 bg-white text-slate-400'
+                    }`}
+                  >
+                    {step > s.num ? '✓' : s.num}
+                  </div>
+                  <span className={`text-[11px] font-semibold ${step >= s.num ? 'text-slate-700' : 'text-slate-400'}`}>
+                    {s.label}
+                  </span>
                 </div>
-                <span className={`text-[10px] font-semibold ${step >= s.num ? 'text-slate-700' : 'text-slate-400'}`}>
-                  {s.label}
-                </span>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
 
-          {/* Form fields */}
-          <div className="flex flex-col gap-4">
-            <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-semibold text-slate-600">
-                Chọn tòa nhà <span className="text-red-500">*</span>
-              </label>
-              <select className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-900/20">
-                <option value="">— Chọn tòa nhà —</option>
-                {['A', 'B', 'C', 'D', 'E'].map((b) => (
-                  <option key={b} value={b}>Tòa {b}</option>
-                ))}
-              </select>
-            </div>
+          {/* Form Content */}
+          <div className="flex-1 overflow-y-auto px-6 pb-6">
+            {step === 1 && (
+              <div className="w-full flex flex-col gap-5">
+                <div className="grid grid-cols-2 gap-6">
+                  <div className="flex flex-col gap-1.5">
+                    <label className="text-xs font-semibold text-slate-600">Chọn tòa nhà <span className="text-red-500">*</span></label>
+                    <Dropdown
+                      value={building}
+                      onChange={setBuilding}
+                      options={[
+                        { value: '', label: '— Chọn tòa nhà —' },
+                        { value: 'A', label: 'Tòa A' },
+                        { value: 'B', label: 'Tòa B' },
+                        { value: 'C', label: 'Tòa C' },
+                      ]}
+                    />
+                  </div>
+                  <div className="flex flex-col gap-1.5">
+                    <label className="text-xs font-semibold text-slate-600">Trạng thái <span className="text-red-500">*</span></label>
+                    <Dropdown
+                      value={status}
+                      onChange={setStatus}
+                      options={[
+                        { value: 'active', label: 'Đang sử dụng' },
+                        { value: 'empty', label: 'Trống' },
+                        { value: 'maintenance', label: 'Bảo trì' },
+                      ]}
+                    />
+                  </div>
+                </div>
 
-            <div className="grid grid-cols-2 gap-3">
-              <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-semibold text-slate-600">
-                  Tên tầng <span className="text-red-500">*</span>
-                </label>
-                <input
-                  type="text"
-                  placeholder="VD: Tầng 7"
-                  className="rounded-xl border border-slate-200 px-3 py-2.5 text-sm placeholder-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-900/20"
-                />
-              </div>
-              <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-semibold text-slate-600">
-                  Ký hiệu <span className="text-red-500">*</span>
-                </label>
-                <input
-                  type="text"
-                  placeholder="VD: T7"
-                  className="rounded-xl border border-slate-200 px-3 py-2.5 text-sm placeholder-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-900/20"
-                />
-              </div>
-            </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="flex flex-col gap-1.5">
+                    <label className="text-xs font-semibold text-slate-600">Tên tầng <span className="text-red-500">*</span></label>
+                    <input
+                      type="text"
+                      value={floorName}
+                      onChange={(e) => setFloorName(e.target.value)}
+                      placeholder="VD: Tầng 7"
+                      className="rounded-xl border border-slate-200 px-3 py-2.5 text-sm placeholder-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-900/20"
+                    />
+                  </div>
+                  <div className="flex flex-col gap-1.5">
+                    <label className="text-xs font-semibold text-slate-600">Ký hiệu <span className="text-red-500">*</span></label>
+                    <input
+                      type="text"
+                      value={symbol}
+                      onChange={(e) => setSymbol(e.target.value)}
+                      placeholder="VD: T7"
+                      className="rounded-xl border border-slate-200 px-3 py-2.5 text-sm placeholder-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-900/20"
+                    />
+                  </div>
+                </div>
 
-            <div className="grid grid-cols-2 gap-3">
-              <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-semibold text-slate-600">
-                  Số phòng <span className="text-red-500">*</span>
-                </label>
-                <input
-                  type="number"
-                  placeholder="VD: 12"
-                  min={1}
-                  className="rounded-xl border border-slate-200 px-3 py-2.5 text-sm placeholder-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-900/20"
-                />
+                <div className="grid grid-cols-3 gap-4">
+                  <div className="flex flex-col gap-1.5">
+                    <label className="text-xs font-semibold text-slate-600">Số phòng dự kiến <span className="text-red-500">*</span></label>
+                    <input
+                      type="number"
+                      value={expectedRooms}
+                      onChange={(e) => setExpectedRooms(parseInt(e.target.value) || 0)}
+                      min={1}
+                      className="rounded-xl border border-slate-200 px-3 py-2.5 text-sm placeholder-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-900/20"
+                    />
+                  </div>
+                  <div className="flex flex-col gap-1.5">
+                    <label className="text-xs font-semibold text-slate-600">Loại giường (mặc định) <span className="text-red-500">*</span></label>
+                    <Dropdown
+                      value={bedType}
+                      onChange={setBedType}
+                      placement="top"
+                      options={[
+                        { value: 'single', label: 'Giường đơn' },
+                        { value: 'bunk', label: 'Giường tầng' },
+                      ]}
+                    />
+                  </div>
+                  <div className="flex flex-col gap-1.5">
+                    <label className="text-xs font-semibold text-slate-600">Số giường / phòng <span className="text-red-500">*</span></label>
+                    <input
+                      type="number"
+                      value={bedsPerRoom}
+                      onChange={(e) => setBedsPerRoom(parseInt(e.target.value) || 0)}
+                      min={1}
+                      className="rounded-xl border border-slate-200 px-3 py-2.5 text-sm placeholder-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-900/20"
+                    />
+                  </div>
+                </div>
               </div>
-              <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-semibold text-slate-600">
-                  Giường / phòng <span className="text-red-500">*</span>
-                </label>
-                <input
-                  type="number"
-                  placeholder="VD: 6"
-                  min={1}
-                  className="rounded-xl border border-slate-200 px-3 py-2.5 text-sm placeholder-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-900/20"
-                />
+            )}
+
+            {step === 2 && (
+              <div className="flex flex-col gap-4">
+                <div className="flex items-center justify-between rounded-xl bg-blue-50 px-4 py-3 border border-blue-100">
+                  <p className="text-xs font-medium text-blue-700">Tùy chỉnh thông số chi tiết cho từng phòng. Các thay đổi sẽ được áp dụng khi tạo tầng.</p>
+                  <button
+                    type="button"
+                    onClick={addRoom}
+                    className="flex items-center gap-1.5 rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-blue-700 shadow-sm border border-blue-200 transition hover:bg-blue-100"
+                  >
+                    <PlusCircle size={14} /> Thêm phòng
+                  </button>
+                </div>
+                <div className="rounded-xl border border-slate-200 overflow-hidden">
+                  <table className="w-full text-left text-sm whitespace-nowrap">
+                    <thead className="bg-slate-50 border-b border-slate-200">
+                      <tr>
+                        <th className="px-4 py-3 font-semibold text-slate-600 text-xs w-16">STT</th>
+                        <th className="px-4 py-3 font-semibold text-slate-600 text-xs">Mã phòng</th>
+                        <th className="px-4 py-3 font-semibold text-slate-600 text-xs w-48">Loại giường</th>
+                        <th className="px-4 py-3 font-semibold text-slate-600 text-xs w-24">Số giường</th>
+                        <th className="px-4 py-3 font-semibold text-slate-600 text-xs w-32">Diện tích (m²)</th>
+                        <th className="px-4 py-3 font-semibold text-slate-600 text-xs text-right w-20">Thao tác</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {rooms.map((room, idx) => (
+                        <tr key={room.id} className="hover:bg-slate-50 transition">
+                          <td className="px-4 py-3 text-slate-500">{idx + 1}</td>
+                          <td className="px-4 py-3">
+                            <input
+                              type="text"
+                              value={room.code}
+                              onChange={(e) => updateRoom(room.id, 'code', e.target.value)}
+                              className="w-full rounded-lg border border-slate-200 px-3 py-1.5 text-sm focus:border-blue-500 focus:outline-none"
+                            />
+                          </td>
+                          <td className="px-4 py-3">
+                            <select
+                              value={room.hasBunkBeds ? 'bunk' : 'single'}
+                              onChange={(e) => updateRoom(room.id, 'hasBunkBeds', e.target.value === 'bunk')}
+                              className="w-full rounded-lg border border-slate-200 px-3 py-1.5 text-sm focus:border-blue-500 focus:outline-none bg-white"
+                            >
+                              <option value="single">Giường đơn</option>
+                              <option value="bunk">Giường tầng</option>
+                            </select>
+                          </td>
+                          <td className="px-4 py-3">
+                            <input
+                              type="number"
+                              value={room.beds}
+                              onChange={(e) => updateRoom(room.id, 'beds', parseInt(e.target.value) || 0)}
+                              className="w-full rounded-lg border border-slate-200 px-3 py-1.5 text-sm focus:border-blue-500 focus:outline-none"
+                              min={1}
+                            />
+                          </td>
+                          <td className="px-4 py-3">
+                            <input
+                              type="number"
+                              value={room.area}
+                              onChange={(e) => updateRoom(room.id, 'area', parseInt(e.target.value) || 0)}
+                              className="w-full rounded-lg border border-slate-200 px-3 py-1.5 text-sm focus:border-blue-500 focus:outline-none"
+                              min={1}
+                            />
+                          </td>
+                          <td className="px-4 py-3 text-right">
+                            <button
+                              type="button"
+                              onClick={() => removeRoom(room.id)}
+                              className="p-1.5 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition"
+                            >
+                              <Trash2 size={16} />
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                  {rooms.length === 0 && (
+                    <div className="p-8 text-center text-sm text-slate-500">Chưa có phòng nào. Hãy thêm phòng mới.</div>
+                  )}
+                </div>
               </div>
-            </div>
+            )}
+
+            {step === 3 && (
+              <div className="w-full flex flex-col gap-6">
+                <div className="rounded-2xl border border-slate-100 bg-slate-50/50 p-6 flex flex-col gap-4">
+                  <div className="flex items-center justify-between border-b border-slate-200 pb-3">
+                    <span className="text-sm font-medium text-slate-500">Tòa nhà</span>
+                    <span className="text-sm font-bold text-slate-900">Tòa {building || '---'}</span>
+                  </div>
+                  <div className="flex items-center justify-between border-b border-slate-200 pb-3">
+                    <span className="text-sm font-medium text-slate-500">Tên tầng</span>
+                    <span className="text-sm font-bold text-slate-900">{floorName || '---'}</span>
+                  </div>
+                  <div className="flex items-center justify-between border-b border-slate-200 pb-3">
+                    <span className="text-sm font-medium text-slate-500">Ký hiệu</span>
+                    <span className="text-sm font-bold text-slate-900">{symbol || '---'}</span>
+                  </div>
+                  <div className="flex items-center justify-between border-b border-slate-200 pb-3">
+                    <span className="text-sm font-medium text-slate-500">Trạng thái</span>
+                    <span className="text-sm font-bold text-emerald-600">{status === 'active' ? 'Đang sử dụng' : status}</span>
+                  </div>
+                  <div className="flex items-center justify-between border-b border-slate-200 pb-3">
+                    <span className="text-sm font-medium text-slate-500">Tổng số phòng</span>
+                    <span className="text-sm font-bold text-slate-900">{rooms.length} phòng</span>
+                  </div>
+                  <div className="flex items-center justify-between pb-1">
+                    <span className="text-sm font-medium text-slate-500">Tổng sức chứa (giường)</span>
+                    <span className="text-sm font-bold text-blue-600">{rooms.reduce((acc, r) => acc + (r.beds || 0), 0)} giường</span>
+                  </div>
+                </div>
+                <div className="rounded-xl border border-amber-200 bg-amber-50 p-4">
+                  <p className="text-xs leading-relaxed text-amber-800">
+                    <span className="font-bold">Lưu ý:</span> Bạn đang chuẩn bị tạo tầng và danh sách phòng. Hãy kiểm tra kỹ các thông số trước khi xác nhận. Sau khi tạo, bạn vẫn có thể chỉnh sửa từng phòng tại mục Quản lý phòng.
+                  </p>
+                </div>
+              </div>
+            )}
           </div>
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-between border-t border-slate-100 bg-slate-50/60 px-6 py-4">
+        <div className="shrink-0 flex items-center justify-between border-t border-slate-100 bg-slate-50/60 px-6 py-4">
           <button
             type="button"
             onClick={onClose}
@@ -334,7 +540,7 @@ function AddFloorModal({ onClose }: { onClose: () => void }) {
             )}
             <button
               type="button"
-              onClick={() => (step < 3 ? setStep((s) => s + 1) : onClose())}
+              onClick={handleNext}
               className="flex items-center gap-1 rounded-lg bg-slate-900 px-5 py-2 text-sm font-semibold text-white transition hover:bg-slate-700"
             >
               {step === 3 ? 'Xác nhận tạo' : <>Tiếp theo <ChevronRight size={14} /></>}
@@ -346,10 +552,12 @@ function AddFloorModal({ onClose }: { onClose: () => void }) {
   )
 }
 
+
 // ─── Main page ──────────────────────────────────────────────────────────────
 export function FloorsPage() {
-  const [search, setSearch]               = useState('')
+  const [search, setSearch]                 = useState('')
   const [buildingFilter, setBuildingFilter] = useState('all')
+  const [statusFilter, setStatusFilter]     = useState('all')
   const [activeTab, setActiveTab]         = useState<'all' | 'active' | 'empty' | 'maintenance' | 'disabled'>('all')
   const [selectedFloor, setSelectedFloor] = useState<FloorRecord | null>(MOCK_FLOORS[0])
   const [showAddModal, setShowAddModal]   = useState(false)
@@ -474,22 +682,28 @@ export function FloorsPage() {
                     className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-8 pr-3 text-sm text-slate-700 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-900/20"
                   />
                 </div>
-                <select
-                  value={buildingFilter}
-                  onChange={(e) => { setBuildingFilter(e.target.value); setCurrentPage(1) }}
-                  className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-600 focus:outline-none focus:ring-2 focus:ring-slate-900/20"
-                >
-                  <option value="all">Tất cả tòa</option>
-                  {buildings.map((b) => (
-                    <option key={b} value={b}>Tòa {b}</option>
-                  ))}
-                </select>
-                <select className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-600 focus:outline-none focus:ring-2 focus:ring-slate-900/20">
-                  <option>Tất cả trạng thái</option>
-                  <option>Đang sử dụng</option>
-                  <option>Trống</option>
-                  <option>Bảo trì</option>
-                </select>
+                <div className="w-36">
+                  <Dropdown
+                    value={buildingFilter}
+                    onChange={(val) => { setBuildingFilter(val); setCurrentPage(1) }}
+                    options={[
+                      { value: 'all', label: 'Tất cả tòa' },
+                      ...buildings.map(b => ({ value: b, label: `Tòa ${b}` }))
+                    ]}
+                  />
+                </div>
+                <div className="w-44">
+                  <Dropdown
+                    value={statusFilter}
+                    onChange={setStatusFilter}
+                    options={[
+                      { value: 'all', label: 'Tất cả trạng thái' },
+                      { value: 'active', label: 'Đang sử dụng' },
+                      { value: 'empty', label: 'Trống' },
+                      { value: 'maintenance', label: 'Bảo trì' },
+                    ]}
+                  />
+                </div>
               </div>
 
               {/* Tabs */}
@@ -517,7 +731,7 @@ export function FloorsPage() {
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="border-b border-slate-100 bg-slate-50/80">
-                      {['#', 'Tầng', 'Ký hiệu', 'Tòa nhà', 'Phòng', 'Giường', 'Lấp đầy', 'Trạng thái', 'Mẫu cấu trúc'].map((col) => (
+                      {['STT', 'Tầng', 'Ký hiệu', 'Tòa nhà', 'Phòng', 'Giường', 'Lấp đầy', 'Trạng thái', 'Mẫu cấu trúc'].map((col) => (
                         <th key={col} className="px-4 py-2.5 text-left text-[11px] font-bold uppercase tracking-wide text-slate-400">
                           {col}
                         </th>

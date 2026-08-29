@@ -2,6 +2,7 @@ import { ChevronLeft, ChevronRight, Download, Plus, Search, X } from 'lucide-rea
 import { useState } from 'react'
 import { MOCK_BUILDINGS } from '../mocks/buildings.mock'
 import type { BuildingRecord } from '../types/building.type'
+import { Dropdown } from '../../../common/components'
 
 // ─── Helpers ───────────────────────────────────────────────────────────────
 function computeStats(buildings: BuildingRecord[]) {
@@ -109,16 +110,14 @@ function BuildingDetailPanel({ building, onClose }: { building: BuildingRecord; 
             </p>
           </div>
 
-          <select
+          <Dropdown
             value={copyFrom}
-            onChange={(e) => setCopyFrom(e.target.value)}
-            className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-600 focus:outline-none focus:ring-2 focus:ring-slate-900/20"
-          >
-            <option value="">— Không sao chép —</option>
-            {MOCK_BUILDINGS.filter((b) => b.id !== building.id).map((b) => (
-              <option key={b.id} value={b.id}>{b.name}</option>
-            ))}
-          </select>
+            onChange={setCopyFrom}
+            options={[
+              { value: '', label: '— Không sao chép —' },
+              ...MOCK_BUILDINGS.filter((b) => b.id !== building.id).map((b) => ({ value: b.id, label: b.name }))
+            ]}
+          />
 
           <button
             type="button"
@@ -180,11 +179,72 @@ function BuildingDetailPanel({ building, onClose }: { building: BuildingRecord; 
   )
 }
 
+// ─── Add Building Modal ──────────────────────────────────────────────────────────
+function AddBuildingModal({ onClose }: { onClose: () => void }) {
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 backdrop-blur-sm">
+      <div className="w-full max-w-md overflow-hidden rounded-2xl bg-white shadow-2xl">
+        <div className="flex items-center justify-between border-b border-slate-100 px-6 py-5">
+          <p className="mt-0.5 text-lg font-bold text-slate-900">Thêm tòa mới</p>
+          <button
+            type="button"
+            onClick={onClose}
+            className="flex h-8 w-8 items-center justify-center rounded-full text-slate-400 transition hover:bg-slate-100"
+          >
+            <X size={15} />
+          </button>
+        </div>
+        <div className="p-6 flex flex-col gap-4 text-sm text-slate-600">
+          <div className="flex flex-col gap-1.5">
+            <label className="font-semibold text-slate-900">Tên tòa nhà</label>
+            <input type="text" placeholder="VD: Tòa D..." className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-900/20" />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <label className="font-semibold text-slate-900">Số tầng dự kiến</label>
+            <input type="number" placeholder="VD: 5" className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-900/20" />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <label className="font-semibold text-slate-900">Trạng thái</label>
+            <Dropdown
+              value="active"
+              onChange={() => {}}
+              options={[
+                { value: 'active', label: 'Đang hoạt động' },
+                { value: 'inactive', label: 'Tạm ngừng' },
+              ]}
+            />
+          </div>
+        </div>
+        <div className="border-t border-slate-100 bg-slate-50/50 p-4">
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={onClose}
+              className="flex-1 rounded-lg border border-slate-200 py-2 text-xs font-semibold text-slate-600 transition hover:bg-slate-100"
+            >
+              Hủy bỏ
+            </button>
+            <button
+              type="button"
+              onClick={onClose}
+              className="flex-1 rounded-lg bg-slate-900 py-2 text-xs font-semibold text-white transition hover:bg-slate-700"
+            >
+              Lưu tòa nhà
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 // ─── Main page ──────────────────────────────────────────────────────────────
 export function BuildingsPage() {
   const [search, setSearch]               = useState('')
+  const [statusFilter, setStatusFilter]   = useState('all')
   const [activeTab, setActiveTab]         = useState<'all' | 'active' | 'inactive'>('all')
   const [selectedBuilding, setSelectedBuilding] = useState<BuildingRecord | null>(MOCK_BUILDINGS[0])
+  const [showAddModal, setShowAddModal]   = useState(false)
   const [currentPage, setCurrentPage]     = useState(1)
   const PAGE_SIZE = 10
 
@@ -208,6 +268,8 @@ export function BuildingsPage() {
   const paginated  = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE)
 
   return (
+    <>
+    {showAddModal && <AddBuildingModal onClose={() => setShowAddModal(false)} />}
     <div className="flex h-full flex-col overflow-hidden">
       {/* ── Page header ── */}
       <div className="flex shrink-0 items-center justify-between">
@@ -217,6 +279,7 @@ export function BuildingsPage() {
         <div className="flex items-center gap-2.5">
           <button
             type="button"
+            onClick={() => setShowAddModal(true)}
             className="flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-700"
           >
             <Plus size={14} />
@@ -281,11 +344,17 @@ export function BuildingsPage() {
                   className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-8 pr-3 text-sm text-slate-700 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-900/20"
                 />
               </div>
-              <select className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-600 focus:outline-none focus:ring-2 focus:ring-slate-900/20">
-                <option>Tất cả trạng thái</option>
-                <option>Đang hoạt động</option>
-                <option>Tạm ngừng</option>
-              </select>
+              <div className="w-44">
+                <Dropdown
+                  value={statusFilter}
+                  onChange={setStatusFilter}
+                  options={[
+                    { value: 'all', label: 'Tất cả trạng thái' },
+                    { value: 'active', label: 'Đang hoạt động' },
+                    { value: 'inactive', label: 'Tạm ngừng' },
+                  ]}
+                />
+              </div>
             </div>
 
             {/* Tabs */}
@@ -311,7 +380,7 @@ export function BuildingsPage() {
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-slate-100 bg-slate-50/80">
-                    {['#', 'Tòa nhà', 'Số tầng', 'Số phòng', 'Tỷ lệ lấp đầy', 'Trạng thái'].map((col) => (
+                    {['STT', 'Tòa nhà', 'Số tầng', 'Số phòng', 'Tỷ lệ lấp đầy', 'Trạng thái'].map((col) => (
                       <th key={col} className="px-5 py-2.5 text-left text-[11px] font-bold uppercase tracking-wide text-slate-400">
                         {col}
                       </th>
@@ -429,6 +498,7 @@ export function BuildingsPage() {
           />
         )}
       </div>
-    </div>
+      </div>
+    </>
   )
 }

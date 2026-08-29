@@ -9,11 +9,13 @@ export const ROUTE_PATHS = {
   facilities: '/facilities',
   buildings: '/facilities/buildings',
   floors: '/facilities/floors',
+  assets: '/facilities/assets',
   iot: '/iot-devices',
   aiAlerts: '/ai-alerts',
   payments: '/payments',
   packages: '/packages',
   reports: '/reports',
+  records: '/records',
 } as const satisfies Record<string, AppRoutePath>
 
 export const ROUTE_SEGMENTS = {
@@ -24,9 +26,11 @@ export const ROUTE_SEGMENTS = {
   facilities: 'facilities',
   buildings: 'buildings',
   floors: 'floors',
+  assets: 'assets',
   iot: 'iot-devices',
   aiAlerts: 'ai-alerts',
   payments: 'payments',
   packages: 'packages',
   reports: 'reports',
+  records: 'records',
 } as const
