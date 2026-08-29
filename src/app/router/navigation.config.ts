@@ -5,9 +5,11 @@ import {
   Boxes,
   Building2,
   CreditCard,
+  Layers,
   LayoutDashboard,
   Package,
   Users,
+  Warehouse,
 } from 'lucide-react'
 import type { AppRoutePath, SidebarNavigationItem } from '../../common/types'
 import { ROUTE_PATHS } from './route.constants'
@@ -21,7 +23,32 @@ export const MAIN_NAVIGATION: (SidebarNavigationItem & { path: AppRoutePath })[]
     end: true,
   },
   { id: 'students', labelKey: 'common.students', path: ROUTE_PATHS.students, icon: Users },
-  { id: 'rooms', labelKey: 'common.rooms', path: ROUTE_PATHS.rooms, icon: Building2 },
+  {
+    id: 'facilities',
+    labelKey: 'common.facilities',
+    path: ROUTE_PATHS.buildings,
+    icon: Warehouse,
+    children: [
+      {
+        id: 'buildings',
+        labelKey: 'common.buildings',
+        path: ROUTE_PATHS.buildings,
+        icon: Building2,
+      },
+      {
+        id: 'floors',
+        labelKey: 'common.floors',
+        path: ROUTE_PATHS.floors,
+        icon: Layers,
+      },
+      {
+        id: 'rooms',
+        labelKey: 'common.rooms',
+        path: ROUTE_PATHS.rooms,
+        icon: Building2,
+      },
+    ],
+  },
   { id: 'iot', labelKey: 'common.iot', path: ROUTE_PATHS.iot, icon: Boxes },
   { id: 'ai-alerts', labelKey: 'common.aiAlerts', path: ROUTE_PATHS.aiAlerts, icon: Bot },
   { id: 'payments', labelKey: 'common.payments', path: ROUTE_PATHS.payments, icon: CreditCard },

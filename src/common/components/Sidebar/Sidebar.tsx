@@ -1,6 +1,7 @@
-import { ChevronDown, ChevronLeft, ChevronRight, X } from 'lucide-react'
+import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, X } from 'lucide-react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { NavLink } from 'react-router'
+import { NavLink, useLocation } from 'react-router'
 import logo from '../../../assets/images/logo.png'
 import { useAuthStore } from '../../../app/store/auth.store'
 import type { SidebarNavigationItem, SidebarProps } from '../../types'
@@ -15,10 +16,109 @@ export function Sidebar({
 }: SidebarProps) {
   const { t } = useTranslation()
   const { user } = useAuthStore()
+  const location = useLocation()
   const labelVisibility = collapsed ? 'lg:hidden' : ''
+
+  // Track which parent items have their sub-menu expanded
+  const [expandedItems, setExpandedItems] = useState<Set<string>>(() => {
+    // Auto-expand parent if a child is currently active
+    const active = new Set<string>()
+    items.forEach((item) => {
+      if (
+        item.children?.some(
+          (child) => location.pathname === child.path || location.pathname.startsWith(child.path),
+        )
+      ) {
+        active.add(item.id)
+      }
+    })
+    return active
+  })
+
+  const toggleExpanded = (id: string) => {
+    setExpandedItems((prev) => {
+      const next = new Set(prev)
+      if (next.has(id)) {
+        next.delete(id)
+      } else {
+        next.add(id)
+      }
+      return next
+    })
+  }
+
   const ReportIcon = reportItem?.icon
+
+  const isParentActive = (item: SidebarNavigationItem): boolean => {
+    if (!item.children) return false
+    return item.children.some(
+      (child) => location.pathname === child.path || location.pathname.startsWith(child.path + '/'),
+    )
+  }
+
   const renderItem = (item: SidebarNavigationItem) => {
     const Icon = item.icon
+
+    // Item with children = collapsible parent group
+    if (item.children && item.children.length > 0) {
+      const isExpanded = expandedItems.has(item.id)
+      const parentActive = isParentActive(item)
+
+      return (
+        <div key={item.id}>
+          <button
+            type="button"
+            title={collapsed ? t(item.labelKey) : undefined}
+            onClick={() => {
+              if (collapsed) {
+                // When sidebar collapsed, navigate to first child
+                return
+              }
+              toggleExpanded(item.id)
+            }}
+            className={`relative flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${collapsed ? 'lg:justify-center lg:px-2' : ''} ${parentActive ? 'sidebar-active font-bold' : 'text-app-muted interactive-muted'}`}
+          >
+            <Icon className="shrink-0" size={19} strokeWidth={1.9} />
+            <span className={`flex-1 text-left ${labelVisibility}`}>{t(item.labelKey)}</span>
+            {!collapsed && (
+              <span className="lg:block hidden">
+                {isExpanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+              </span>
+            )}
+            {/* Always show chevron on mobile */}
+            <span className="lg:hidden">
+              {isExpanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+            </span>
+          </button>
+
+          {/* Sub-menu */}
+          {isExpanded && !collapsed && (
+            <div className="mt-0.5 ml-3 space-y-0.5 border-l border-current/10 pl-3">
+              {item.children.map((child) => {
+                const ChildIcon = child.icon
+                return (
+                  <NavLink
+                    key={child.id}
+                    to={child.path}
+                    end={child.end}
+                    title={collapsed ? t(child.labelKey) : undefined}
+                    onClick={onMobileClose}
+                    className={({ isActive }) =>
+                      `flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition ${isActive ? 'sidebar-active font-bold' : 'text-app-muted interactive-muted'}`
+                    }
+                  >
+                    <ChildIcon className="shrink-0" size={16} strokeWidth={1.9} />
+                    <span>{t(child.labelKey)}</span>
+                  </NavLink>
+                )
+              })}
+            </div>
+          )}
+        </div>
+      )
+    }
+
+    // Normal item without children
     return (
       <NavLink
         key={item.id}

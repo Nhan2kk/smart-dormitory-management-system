@@ -8,6 +8,9 @@ import { NotFoundPage } from './not-found.page'
 import { ComingSoonPage } from './coming-soon.page'
 import { ROUTE_PATHS, ROUTE_SEGMENTS } from './route.constants'
 import { RedirectIfAuth, RequireAuth } from './auth-guards'
+import { BuildingsPage } from '../../features/buildings'
+import { FloorsPage } from '../../features/floors'
+import { RoomsPage } from '../../features/rooms'
 
 export const appRoutes: RouteObject[] = [
   {
@@ -27,7 +30,14 @@ export const appRoutes: RouteObject[] = [
             children: [
               { path: ROUTE_SEGMENTS.dashboard, Component: DashboardPage },
               { path: ROUTE_SEGMENTS.students, Component: StudentList },
-              { path: ROUTE_SEGMENTS.rooms, Component: ComingSoonPage },
+              {
+                path: ROUTE_SEGMENTS.facilities,
+                children: [
+                  { path: ROUTE_SEGMENTS.buildings, Component: BuildingsPage },
+                  { path: ROUTE_SEGMENTS.floors, Component: FloorsPage },
+                  { path: ROUTE_SEGMENTS.rooms, Component: RoomsPage },
+                ],
+              },
               { path: ROUTE_SEGMENTS.iot, Component: ComingSoonPage },
               { path: ROUTE_SEGMENTS.aiAlerts, Component: ComingSoonPage },
               { path: ROUTE_SEGMENTS.payments, Component: ComingSoonPage },

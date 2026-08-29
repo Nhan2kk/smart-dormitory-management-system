@@ -1,0 +1,25 @@
+export type RoomStatus = 'active' | 'empty' | 'maintenance'
+
+export interface BedRecord {
+  id: string
+  code: string // e.g. 01, 02
+  status: 'available' | 'occupied' | 'maintenance'
+  studentName?: string
+}
+
+export interface RoomRecord {
+  id: string
+  code: string // e.g. A101
+  buildingId: string
+  buildingName: string // e.g. Tòa A
+  floorId: string
+  floorName: string // e.g. Tầng 1 (T1)
+  type: string // e.g. Phòng 4 người
+  area: number // e.g. 18 (m2)
+  capacity: number // e.g. 4 (số giường)
+  hasBunkBeds?: boolean // e.g. true for bunk beds
+  occupants: number // e.g. 4 (số người đang ở)
+  status: RoomStatus
+  notes?: string
+  beds: BedRecord[]
+}
