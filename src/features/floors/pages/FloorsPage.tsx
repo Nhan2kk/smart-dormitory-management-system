@@ -388,13 +388,6 @@ export function FloorsPage() {
     { value: `${avgOcc}%`, label: 'Lấp đầy trung bình', sub: 'Tất cả tầng',                              accent: 'text-slate-800',   bar: parseFloat(avgOcc) },
   ]
 
-  const QUICK_ACTIONS = [
-    { label: 'Thêm tầng mới',  desc: 'Tạo tầng trong tòa nhà',      action: () => setShowAddModal(true) },
-    { label: 'Quản lý phòng',  desc: 'Xem & chỉnh sửa phòng',       action: () => {} },
-    { label: 'Quản lý giường', desc: 'Danh sách và tình trạng',      action: () => {} },
-    { label: 'Sơ đồ tổng thể', desc: 'Bản đồ bố trí ký túc xá',     action: () => {} },
-  ]
-
   return (
     <>
       {showAddModal && <AddFloorModal onClose={() => setShowAddModal(false)} />}

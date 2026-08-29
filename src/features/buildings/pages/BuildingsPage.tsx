@@ -1,7 +1,5 @@
 import { ChevronLeft, ChevronRight, Download, Plus, Search, X } from 'lucide-react'
 import { useState } from 'react'
-import { useNavigate } from 'react-router'
-import { ROUTE_PATHS } from '../../../app/router/route.constants'
 import { MOCK_BUILDINGS } from '../mocks/buildings.mock'
 import type { BuildingRecord } from '../types/building.type'
 
@@ -184,7 +182,6 @@ function BuildingDetailPanel({ building, onClose }: { building: BuildingRecord; 
 
 // ─── Main page ──────────────────────────────────────────────────────────────
 export function BuildingsPage() {
-  const navigate = useNavigate()
   const [search, setSearch]               = useState('')
   const [activeTab, setActiveTab]         = useState<'all' | 'active' | 'inactive'>('all')
   const [selectedBuilding, setSelectedBuilding] = useState<BuildingRecord | null>(MOCK_BUILDINGS[0])
@@ -199,13 +196,6 @@ export function BuildingsPage() {
     { value: stats.totalRooms,       label: 'Tổng số phòng',     sub: `Đang dùng: ${stats.occupiedRooms}`,   accent: 'text-slate-800' },
     { value: stats.emptyRooms,       label: 'Phòng trống',        sub: 'Khả dụng hiện tại',                   accent: 'text-sky-600'   },
     { value: `${stats.occupancyRate}%`, label: 'Tỷ lệ lấp đầy',  sub: 'Trung bình toàn khu',                 accent: stats.occupancyRate >= '75' ? 'text-emerald-600' : 'text-amber-600' },
-  ]
-
-  const QUICK_ACTIONS = [
-    { label: 'Quản lý tầng',   desc: 'Xem & chỉnh sửa tầng',       action: () => navigate(ROUTE_PATHS.floors) },
-    { label: 'Quản lý phòng',  desc: 'Danh sách phòng',             action: () => {} },
-    { label: 'Quản lý giường', desc: 'Tình trạng giường',           action: () => {} },
-    { label: 'Sơ đồ tổng thể', desc: 'Bố trí ký túc xá',           action: () => {} },
   ]
 
   const filtered = MOCK_BUILDINGS.filter((b) => {

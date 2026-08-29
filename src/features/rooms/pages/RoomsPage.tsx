@@ -241,7 +241,7 @@ function RoomDetailPanel({ room, onClose }: { room: RoomRecord; onClose: () => v
                   
                   {/* Beds grid */}
                   <div className={`grid gap-4 justify-items-center ${isBunk ? 'grid-cols-2' : 'grid-cols-2'}`}>
-                    {bedChunks.map((chunk, idx) => {
+                    {bedChunks.map((chunk) => {
                       if (chunk.length === 1) {
                         const bed = chunk[0]
                         return (
@@ -372,9 +372,6 @@ export function RoomsPage() {
   const active      = MOCK_ROOMS.filter((r) => r.status === 'active').length
   const empty       = MOCK_ROOMS.filter((r) => r.status === 'empty').length
   const maintenance = MOCK_ROOMS.filter((r) => r.status === 'maintenance').length
-  const avgOcc      = total > 0
-    ? (MOCK_ROOMS.reduce((s, r) => s + (r.occupants / r.capacity), 0) / total * 100).toFixed(1)
-    : '0.0'
 
   // ── Filtering ──
   const buildings = Array.from(new Set(MOCK_ROOMS.map((r) => r.buildingId)))
@@ -397,13 +394,6 @@ export function RoomsPage() {
     { value: 172,      label: 'Đang sử dụng',       sub: 'Chiếm: 95,6%',   accent: 'text-blue-600', bar: 95.6 },
     { value: 7,       label: 'Phòng trống',          sub: 'Chiếm: 4,4%',    accent: 'text-emerald-600',     bar: 4.4 },
     { value: `86,1%`, label: 'Tỷ lệ lấp đầy',       sub: '',                              accent: 'text-slate-800',   bar: 86.1 },
-  ]
-
-  const QUICK_ACTIONS = [
-    { label: 'Quản lý tòa',  desc: 'Xem và quản lý tất cả tầng',      action: () => {} },
-    { label: 'Quản lý tầng',  desc: 'Xem và quản lý tất cả phòng',       action: () => {} },
-    { label: 'Quản lý giường', desc: 'Xem và quản lý tất cả giường',      action: () => {} },
-    { label: 'Sơ đồ tổng thể', desc: 'Xem sơ đồ bố trí ký túc xá',     action: () => {} },
   ]
 
   return (
