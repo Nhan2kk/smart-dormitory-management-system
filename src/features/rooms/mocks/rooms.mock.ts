@@ -14,6 +14,7 @@ export const MOCK_ROOMS: RoomRecord[] = [
     hasBunkBeds: true,
     occupants: 4,
     status: 'active',
+    price: 1500000,
     beds: [
       { id: 'b1', code: '01', status: 'occupied', studentName: 'Nguyễn Văn A' },
       { id: 'b2', code: '02', status: 'occupied', studentName: 'Trần Văn B' },
@@ -33,6 +34,7 @@ export const MOCK_ROOMS: RoomRecord[] = [
     capacity: 4,
     occupants: 0,
     status: 'maintenance',
+    price: 1500000,
     beds: [
       { id: 'b5', code: '01', status: 'maintenance' },
       { id: 'b6', code: '02', status: 'maintenance' },
@@ -51,7 +53,8 @@ export const MOCK_ROOMS: RoomRecord[] = [
     area: 36,
     capacity: 6,
     occupants: 5,
-    status: 'empty', // Still has 1 slot available
+    status: 'empty',
+    price: 1500000, // Still has 1 slot available
     beds: [
       { id: 'b9', code: '01', status: 'occupied' },
       { id: 'b10', code: '02', status: 'occupied' },
@@ -72,7 +75,8 @@ export const MOCK_ROOMS: RoomRecord[] = [
     area: 24,
     capacity: 4,
     occupants: 3,
-    status: 'empty', // 1 slot available
+    status: 'empty',
+    price: 1500000, // 1 slot available
     beds: [
       { id: 'b15', code: '01', status: 'occupied' },
       { id: 'b16', code: '02', status: 'occupied' },
@@ -92,6 +96,7 @@ export const MOCK_ROOMS: RoomRecord[] = [
     capacity: 2,
     occupants: 0,
     status: 'empty',
+    price: 1500000,
     beds: [
       { id: 'b19', code: '01', status: 'available' },
       { id: 'b20', code: '02', status: 'available' },
@@ -109,6 +114,7 @@ export const MOCK_ROOMS: RoomRecord[] = [
     capacity: 6,
     occupants: 6,
     status: 'active',
+    price: 1500000,
     beds: [
       { id: 'b21', code: '01', status: 'occupied' },
       { id: 'b22', code: '02', status: 'occupied' },
@@ -130,6 +136,7 @@ export const MOCK_ROOMS: RoomRecord[] = [
     capacity: 4,
     occupants: 2,
     status: 'empty',
+    price: 1500000,
     beds: [
       { id: 'b27', code: '01', status: 'occupied' },
       { id: 'b28', code: '02', status: 'occupied' },
@@ -149,6 +156,7 @@ export const MOCK_ROOMS: RoomRecord[] = [
     capacity: 4,
     occupants: 4,
     status: 'active',
+    price: 1500000,
     beds: [
       { id: 'b31', code: '01', status: 'occupied' },
       { id: 'b32', code: '02', status: 'occupied' },
@@ -169,6 +177,7 @@ export const MOCK_ROOMS: RoomRecord[] = [
     hasBunkBeds: true,
     occupants: 8,
     status: 'active',
+    price: 1500000,
     beds: [
       { id: 'b35', code: '01', status: 'occupied' },
       { id: 'b36', code: '02', status: 'occupied' },
@@ -193,6 +202,7 @@ export const MOCK_ROOMS: RoomRecord[] = [
     hasBunkBeds: true,
     occupants: 6,
     status: 'empty',
+    price: 1500000,
     beds: [
       { id: 'b43', code: '01', status: 'occupied' },
       { id: 'b44', code: '02', status: 'occupied' },

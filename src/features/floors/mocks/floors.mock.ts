@@ -12,6 +12,7 @@ export const MOCK_FLOORS: FloorRecord[] = [
     occupancyRate: 86.1,
     status: 'active',
     template: 'Mẫu tầng 1 (A)',
+    baseRoomPrice: 1500000,
   },
   {
     id: 'A-T2',
@@ -24,6 +25,7 @@ export const MOCK_FLOORS: FloorRecord[] = [
     occupancyRate: 73.2,
     status: 'active',
     template: 'Mẫu tầng 1 (A)',
+    baseRoomPrice: 1500000,
   },
   {
     id: 'A-T3',
@@ -36,6 +38,7 @@ export const MOCK_FLOORS: FloorRecord[] = [
     occupancyRate: 69.4,
     status: 'active',
     template: 'Mẫu tầng 1 (A)',
+    baseRoomPrice: 1500000,
   },
   {
     id: 'A-T4',
@@ -48,6 +51,7 @@ export const MOCK_FLOORS: FloorRecord[] = [
     occupancyRate: 80.6,
     status: 'active',
     template: 'Mẫu tầng 1 (A)',
+    baseRoomPrice: 1500000,
   },
   {
     id: 'A-T5',
@@ -60,6 +64,7 @@ export const MOCK_FLOORS: FloorRecord[] = [
     occupancyRate: 91.7,
     status: 'active',
     template: 'Mẫu tầng 1 (A)',
+    baseRoomPrice: 1500000,
   },
   {
     id: 'A-T6',
@@ -72,6 +77,7 @@ export const MOCK_FLOORS: FloorRecord[] = [
     occupancyRate: 55.6,
     status: 'empty',
     template: 'Mẫu tầng 1 (A)',
+    baseRoomPrice: 1500000,
   },
   {
     id: 'A-T7',
@@ -84,6 +90,7 @@ export const MOCK_FLOORS: FloorRecord[] = [
     occupancyRate: 0,
     status: 'maintenance',
     template: '-',
+    baseRoomPrice: 1500000,
   },
   {
     id: 'B-T1',
@@ -96,6 +103,7 @@ export const MOCK_FLOORS: FloorRecord[] = [
     occupancyRate: 80.0,
     status: 'active',
     template: 'Mẫu tầng 1 (B)',
+    baseRoomPrice: 1500000,
   },
   {
     id: 'B-T2',
@@ -108,6 +116,7 @@ export const MOCK_FLOORS: FloorRecord[] = [
     occupancyRate: 70.0,
     status: 'active',
     template: 'Mẫu tầng 1 (B)',
+    baseRoomPrice: 1500000,
   },
   {
     id: 'B-T3',
@@ -120,5 +129,6 @@ export const MOCK_FLOORS: FloorRecord[] = [
     occupancyRate: 65.0,
     status: 'active',
     template: 'Mẫu tầng 1 (B)',
+    baseRoomPrice: 1500000,
   },
 ]

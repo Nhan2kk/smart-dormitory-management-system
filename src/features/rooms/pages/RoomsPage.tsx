@@ -142,6 +142,19 @@ function RoomDetailPanel({ room, onClose }: { room: RoomRecord; onClose: () => v
                   { label: 'Loại phòng', value: editData.type },
                   { label: 'Diện tích', value: `${editData.area} m²` },
                   { 
+                    label: 'Giá phòng', 
+                    value: new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(editData.price),
+                    editable: true,
+                    renderEdit: () => (
+                      <input 
+                        type="number"
+                        value={editData.price}
+                        onChange={(e) => setEditData({...editData, price: parseInt(e.target.value) || 0})}
+                        className="w-full rounded-md border border-slate-300 px-2 py-1 text-sm focus:border-blue-500 focus:outline-none"
+                      />
+                    )
+                  },
+                  { 
                     label: 'Loại giường', 
                     value: editData.hasBunkBeds ? 'Giường tầng' : 'Giường đơn',
                     editable: true,
@@ -533,8 +546,8 @@ export function RoomsPage() {
                       <th className="px-5 py-3 font-semibold text-slate-500">Mã phòng</th>
                       <th className="px-5 py-3 font-semibold text-slate-500">Loại phòng</th>
                       <th className="px-5 py-3 text-center font-semibold text-slate-500">Số giường</th>
+                      <th className="px-5 py-3 font-semibold text-slate-500">Giá phòng (VNĐ)</th>
                       <th className="px-5 py-3 text-center font-semibold text-slate-500">Tình trạng</th>
-                      <th className="px-5 py-3 font-semibold text-slate-500">Tỷ lệ lấp đầy</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
@@ -548,7 +561,6 @@ export function RoomsPage() {
                       paginated.map((room, idx) => {
                         const { label, cls } = STATUS_MAP[room.status]
                         const isSelected = selectedRoom?.id === room.id
-                        const occupancy = room.status === 'maintenance' ? 0 : Math.round((room.occupants / room.capacity) * 100)
 
                         return (
                           <tr
@@ -560,16 +572,9 @@ export function RoomsPage() {
                             <td className="px-5 py-4 font-semibold text-blue-600">{room.code}</td>
                             <td className="px-5 py-4 text-slate-600">{room.type}</td>
                             <td className="px-5 py-4 text-center font-medium text-slate-600">{room.capacity}</td>
+                            <td className="px-5 py-4 font-medium text-slate-600">{new Intl.NumberFormat('vi-VN').format(room.price)} đ</td>
                             <td className="px-5 py-4 text-center">
                               <span className={`inline-flex rounded-sm px-2 py-1 text-xs font-medium ${cls.replace('ring-1', '')}`}>{label}</span>
-                            </td>
-                            <td className="px-5 py-4">
-                              <div className="flex items-center gap-3">
-                                <div className="h-1.5 w-24 overflow-hidden rounded-full bg-slate-100">
-                                  <div className="h-full bg-slate-900 transition-all" style={{ width: `${occupancy}%` }} />
-                                </div>
-                                <span className="text-xs font-medium text-slate-600">{occupancy}%</span>
-                              </div>
                             </td>
                           </tr>
                         )

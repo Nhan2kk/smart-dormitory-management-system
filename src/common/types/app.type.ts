@@ -28,3 +28,6 @@ export type AppRoutePath =
   | '/packages'
   | '/reports'
   | '/records'
+  | '/student'
+  | '/student/register-dorm'
+  | '/student/check-in'

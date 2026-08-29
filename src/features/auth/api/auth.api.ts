@@ -30,7 +30,29 @@ async function postJson<T>(path: string, body: unknown): Promise<T> {
   return parseJsonResponse<T>(response)
 }
 
-export function login(input: Omit<AuthLoginInput, 'rememberMe'>) {
+export async function login(input: Omit<AuthLoginInput, 'rememberMe'>) {
+  if (appConfig.useMockData && input.username === 'student' && input.password === 'student') {
+    return Promise.resolve<AuthApiResponse>({
+      accessToken: 'mock-student-access-token',
+      refreshToken: 'mock-student-refresh-token',
+      tokenType: 'Bearer',
+      accessTokenExpiresInSeconds: 3600,
+      refreshTokenExpiresInSeconds: 86400,
+      user: {
+        id: 'student-id-1',
+        username: 'student',
+        fullName: 'Nguyễn Văn Sinh Viên',
+        email: 'student@example.com',
+        phone: '0123456789',
+        address: 'Hà Nội',
+        gender: 'Nam',
+        birthDate: '2000-01-01',
+        role: 'STUDENT',
+        active: true,
+        createdAt: new Date().toISOString(),
+      },
+    })
+  }
   return postJson<AuthApiResponse>('/auth/login', input)
 }
 

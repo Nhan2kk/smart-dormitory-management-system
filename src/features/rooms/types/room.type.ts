@@ -20,6 +20,7 @@ export interface RoomRecord {
   hasBunkBeds?: boolean // e.g. true for bunk beds
   occupants: number // e.g. 4 (số người đang ở)
   status: RoomStatus
+  price: number // base price inherited or overridden
   notes?: string
   beds: BedRecord[]
 }

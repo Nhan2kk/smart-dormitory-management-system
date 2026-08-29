@@ -26,8 +26,12 @@ export function LoginPage() {
     setErrorMessage(null)
 
     try {
-      await login({ username: username.trim(), password, rememberMe })
-      void navigate(ROUTE_PATHS.dashboard, { replace: true })
+      const response = await login({ username: username.trim(), password, rememberMe })
+      const target =
+        response.user.role === 'STUDENT'
+          ? ROUTE_PATHS.studentRegisterDorm
+          : ROUTE_PATHS.dashboard
+      void navigate(target, { replace: true })
     } catch (error) {
       setErrorMessage(error instanceof Error ? error.message : t('auth.loginFailed'))
     } finally {

@@ -1,5 +1,5 @@
-import { ChevronLeft, ChevronRight, Download, ExternalLink, Plus, Search, X, Trash2, PlusCircle } from 'lucide-react'
-import { useState } from 'react'
+import { ChevronLeft, ChevronRight, Download, ExternalLink, Plus, Search, X, Trash2, PlusCircle, Pencil } from 'lucide-react'
+import { useState, useEffect } from 'react'
 import { MOCK_FLOORS } from '../mocks/floors.mock'
 import { Dropdown } from '../../../common/components'
 import type { FloorRecord } from '../../buildings/types/building.type'
@@ -74,6 +74,14 @@ function StatusDropdown({
 function FloorDetailPanel({ floor, onClose }: { floor: FloorRecord; onClose: () => void }) {
   const [currentStatus, setCurrentStatus] = useState(floor.status)
   const occupancyPct = currentStatus === 'maintenance' || currentStatus === 'disabled' ? 0 : floor.occupancyRate
+  
+  const [isEditing, setIsEditing] = useState(false)
+  const [editData, setEditData] = useState<FloorRecord>(floor)
+
+  useEffect(() => {
+    setEditData(floor)
+    setIsEditing(false)
+  }, [floor])
 
   return (
     <div className="flex w-[360px] shrink-0 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl">
@@ -82,7 +90,7 @@ function FloorDetailPanel({ floor, onClose }: { floor: FloorRecord; onClose: () 
         <div>
           <p className="text-[11px] font-medium uppercase tracking-widest text-slate-400">Chi tiết tầng</p>
           <p className="mt-0.5 text-base font-bold text-slate-900">
-            {floor.name} &nbsp;<span className="text-slate-400">·</span>&nbsp; {floor.buildingName}
+            {editData.name} &nbsp;<span className="text-slate-400">·</span>&nbsp; {editData.buildingName}
           </p>
         </div>
         <button
@@ -133,19 +141,84 @@ function FloorDetailPanel({ floor, onClose }: { floor: FloorRecord; onClose: () 
         </div>
 
         {/* Info list */}
-        <div className="flex flex-col divide-y divide-slate-100 rounded-xl border border-slate-100">
-          {[
-            { label: 'Ký hiệu',     value: floor.symbol },
-            { label: 'Tòa nhà',     value: floor.buildingName },
-            { label: 'Số phòng',    value: `${floor.rooms} phòng` },
-            { label: 'Số giường',   value: `${floor.beds} giường` },
-            { label: 'Mẫu cấu trúc', value: floor.template },
-          ].map((row) => (
-            <div key={row.label} className="flex items-center justify-between px-4 py-2.5">
-              <span className="text-xs text-slate-500">{row.label}</span>
-              <span className="text-xs font-semibold text-slate-700">{row.value}</span>
-            </div>
-          ))}
+        <div className="flex flex-col gap-2">
+          <div className="flex items-center justify-between px-1">
+            <h3 className="text-sm font-bold text-slate-800">Thông tin cơ bản</h3>
+            <button 
+              type="button" 
+              onClick={() => setIsEditing(!isEditing)}
+              className={`flex h-7 w-7 items-center justify-center rounded-md transition ${isEditing ? 'bg-blue-100 text-blue-600' : 'text-slate-400 hover:bg-slate-100 hover:text-slate-600'}`}
+              title="Chỉnh sửa thông tin"
+            >
+              <Pencil size={13} />
+            </button>
+          </div>
+          <div className="flex flex-col divide-y divide-slate-100 rounded-xl border border-slate-100">
+            {[
+              { 
+                label: 'Tên tầng',      
+                value: editData.name,
+                editable: true,
+                renderEdit: () => (
+                  <input 
+                    type="text"
+                    value={editData.name}
+                    onChange={(e) => setEditData({...editData, name: e.target.value})}
+                    className="w-full rounded-md border border-slate-300 px-2 py-1 text-xs focus:border-blue-500 focus:outline-none"
+                  />
+                )
+              },
+              { 
+                label: 'Ký hiệu',     
+                value: editData.symbol,
+                editable: true,
+                renderEdit: () => (
+                  <input 
+                    type="text"
+                    value={editData.symbol}
+                    onChange={(e) => setEditData({...editData, symbol: e.target.value})}
+                    className="w-full rounded-md border border-slate-300 px-2 py-1 text-xs focus:border-blue-500 focus:outline-none"
+                  />
+                )
+              },
+              { label: 'Tòa nhà',     value: editData.buildingName },
+              { 
+                label: 'Số phòng',    
+                value: `${editData.rooms} phòng`,
+                editable: true,
+                renderEdit: () => (
+                  <input 
+                    type="number"
+                    value={editData.rooms}
+                    onChange={(e) => setEditData({...editData, rooms: parseInt(e.target.value) || 0})}
+                    className="w-full rounded-md border border-slate-300 px-2 py-1 text-xs focus:border-blue-500 focus:outline-none"
+                  />
+                )
+              },
+              { label: 'Số giường',   value: `${editData.beds} giường` },
+              { 
+                label: 'Giá cơ bản',  
+                value: new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(editData.baseRoomPrice),
+                editable: true,
+                renderEdit: () => (
+                  <input 
+                    type="number"
+                    value={editData.baseRoomPrice}
+                    onChange={(e) => setEditData({...editData, baseRoomPrice: parseInt(e.target.value) || 0})}
+                    className="w-full rounded-md border border-slate-300 px-2 py-1 text-xs focus:border-blue-500 focus:outline-none"
+                  />
+                )
+              },
+              { label: 'Mẫu cấu trúc', value: editData.template },
+            ].map((row) => (
+              <div key={row.label} className="flex items-center justify-between px-4 py-2.5 min-h-[44px]">
+                <span className="text-xs text-slate-500 w-24 shrink-0">{row.label}</span>
+                <div className="text-xs font-semibold text-slate-700 text-right flex-1 flex justify-end">
+                  {isEditing && row.editable ? row.renderEdit!() : row.value}
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
 
         {/* Room grid */}
@@ -170,8 +243,25 @@ function FloorDetailPanel({ floor, onClose }: { floor: FloorRecord; onClose: () 
       </div>
 
       {/* ── Footer ── */}
-      <div className="border-t border-slate-100 bg-slate-50/50 p-4">
-        <div className="mb-2.5">
+      {isEditing ? (
+        <div className="border-t border-slate-100 bg-white p-4 flex gap-2">
+          <button
+            type="button"
+            onClick={() => { setEditData(floor); setIsEditing(false) }}
+            className="flex-1 rounded-lg border border-slate-300 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
+          >
+            Hủy bỏ
+          </button>
+          <button
+            type="button"
+            onClick={() => setIsEditing(false)}
+            className="flex-[1.5] rounded-lg bg-slate-900 py-2 text-xs font-semibold text-white transition hover:bg-slate-700"
+          >
+            Lưu thay đổi
+          </button>
+        </div>
+      ) : (
+        <div className="border-t border-slate-100 bg-slate-50/50 p-4 flex flex-col gap-3">
           <button
             type="button"
             className="w-full rounded-lg border border-slate-200 bg-white py-2 text-xs font-semibold text-slate-600 transition hover:bg-slate-100"
@@ -179,22 +269,7 @@ function FloorDetailPanel({ floor, onClose }: { floor: FloorRecord; onClose: () 
             Áp dụng cho tất cả tầng
           </button>
         </div>
-        <div className="flex gap-2">
-          <button
-            type="button"
-            onClick={onClose}
-            className="flex-1 rounded-lg border border-slate-200 py-2 text-xs font-semibold text-slate-600 transition hover:bg-slate-100"
-          >
-            Hủy bỏ
-          </button>
-          <button
-            type="button"
-            className="flex-1 rounded-lg bg-slate-900 py-2 text-xs font-semibold text-white transition hover:bg-slate-700"
-          >
-            Lưu thay đổi
-          </button>
-        </div>
-      </div>
+      )}
     </div>
   )
 }
@@ -371,6 +446,17 @@ function AddFloorModal({ onClose }: { onClose: () => void }) {
                       className="rounded-xl border border-slate-200 px-3 py-2.5 text-sm placeholder-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-900/20"
                     />
                   </div>
+                  <div className="flex flex-col gap-1.5">
+                    <label className="text-xs font-semibold text-slate-600">Giá cơ bản / tháng (VNĐ) <span className="text-red-500">*</span></label>
+                    <input
+                      type="number"
+                      placeholder="VD: 1500000"
+                      className="rounded-xl border border-slate-200 px-3 py-2.5 text-sm placeholder-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-900/20"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
                   <div className="flex flex-col gap-1.5">
                     <label className="text-xs font-semibold text-slate-600">Loại giường (mặc định) <span className="text-red-500">*</span></label>
                     <Dropdown
@@ -731,7 +817,7 @@ export function FloorsPage() {
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="border-b border-slate-100 bg-slate-50/80">
-                      {['STT', 'Tầng', 'Ký hiệu', 'Tòa nhà', 'Phòng', 'Giường', 'Lấp đầy', 'Trạng thái', 'Mẫu cấu trúc'].map((col) => (
+                      {['STT', 'Tầng', 'Ký hiệu', 'Tòa nhà', 'Phòng', 'Giường', 'Giá cơ bản', 'Trạng thái', 'Mẫu cấu trúc'].map((col) => (
                         <th key={col} className="px-4 py-2.5 text-left text-[11px] font-bold uppercase tracking-wide text-slate-400">
                           {col}
                         </th>
@@ -759,22 +845,9 @@ export function FloorsPage() {
                         <td className="px-4 py-3 text-slate-600">{floor.buildingName}</td>
                         <td className="px-4 py-3 text-center text-slate-600">{floor.rooms}</td>
                         <td className="px-4 py-3 text-center text-slate-600">{floor.beds}</td>
-                        <td className="px-4 py-3">
-                          {floor.status === 'maintenance' ? (
-                            <span className="text-slate-300">—</span>
-                          ) : (
-                            <div className="flex items-center gap-2">
-                              <div className="h-1.5 w-20 overflow-hidden rounded-full bg-slate-100">
-                                <div
-                                  className="h-1.5 rounded-full bg-slate-800"
-                                  style={{ width: `${floor.occupancyRate}%` }}
-                                />
-                              </div>
-                              <span className="min-w-[38px] text-right text-xs font-semibold text-slate-600">
-                                {floor.occupancyRate}%
-                              </span>
-                            </div>
-                          )}
+
+                        <td className="px-4 py-3 text-slate-600 font-medium">
+                          {new Intl.NumberFormat('vi-VN').format(floor.baseRoomPrice)} đ
                         </td>
                         <td className="px-4 py-3">
                           <StatusBadge status={floor.status} />

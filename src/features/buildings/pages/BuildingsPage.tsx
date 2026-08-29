@@ -1,5 +1,5 @@
-import { ChevronLeft, ChevronRight, Download, Plus, Search, X } from 'lucide-react'
-import { useState } from 'react'
+import { ChevronLeft, ChevronRight, Download, Plus, Search, X, Pencil } from 'lucide-react'
+import { useState, useEffect } from 'react'
 import { MOCK_BUILDINGS } from '../mocks/buildings.mock'
 import type { BuildingRecord } from '../types/building.type'
 import { Dropdown } from '../../../common/components'
@@ -16,10 +16,19 @@ function computeStats(buildings: BuildingRecord[]) {
 }
 
 function BuildingDetailPanel({ building, onClose }: { building: BuildingRecord; onClose: () => void }) {
-  const totalBeds = building.rooms * 4
   const [copyFrom, setCopyFrom] = useState('')
   const [includeBeds, setIncludeBeds] = useState(true)
   const [currentStatus, setCurrentStatus] = useState(building.status)
+  
+  const [isEditing, setIsEditing] = useState(false)
+  const [editData, setEditData] = useState<BuildingRecord>(building)
+
+  useEffect(() => {
+    setEditData(building)
+    setIsEditing(false)
+  }, [building])
+
+  const totalBeds = editData.rooms * 4
 
   return (
     <div className="flex w-[360px] shrink-0 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl">
@@ -27,7 +36,7 @@ function BuildingDetailPanel({ building, onClose }: { building: BuildingRecord; 
       <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-widest text-slate-400">Chi tiết tòa nhà</p>
-          <p className="mt-0.5 text-base font-bold text-slate-900">{building.name}</p>
+          <p className="mt-0.5 text-base font-bold text-slate-900">{editData.name}</p>
         </div>
         <button
           type="button"
@@ -57,8 +66,8 @@ function BuildingDetailPanel({ building, onClose }: { building: BuildingRecord; 
         {/* Stat chips */}
         <div className="grid grid-cols-3 gap-2.5">
           {[
-            { value: building.floors,       label: 'Tầng' },
-            { value: building.rooms,        label: 'Phòng' },
+            { value: editData.floors,       label: 'Tầng' },
+            { value: editData.rooms,        label: 'Phòng' },
             { value: totalBeds,             label: 'Giường' },
           ].map((c) => (
             <div key={c.label} className="flex flex-col items-center gap-0.5 rounded-xl bg-slate-50 py-3">
@@ -72,32 +81,96 @@ function BuildingDetailPanel({ building, onClose }: { building: BuildingRecord; 
         <div className="rounded-xl border border-slate-100 bg-slate-50/60 p-4">
           <div className="mb-2 flex items-center justify-between">
             <span className="text-xs font-medium text-slate-500">Tỷ lệ lấp đầy</span>
-            <span className="text-sm font-bold text-slate-800">{building.occupancyRate}%</span>
+            <span className="text-sm font-bold text-slate-800">{editData.occupancyRate}%</span>
           </div>
           <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200">
             <div
               className="h-2 rounded-full bg-slate-800 transition-all duration-500"
-              style={{ width: `${building.occupancyRate}%` }}
+              style={{ width: `${editData.occupancyRate}%` }}
             />
           </div>
           <p className="mt-1.5 text-[11px] text-slate-400">
-            {building.occupiedRooms} / {building.rooms} phòng đã có sinh viên
+            {editData.occupiedRooms} / {editData.rooms} phòng đã có sinh viên
           </p>
         </div>
 
         {/* Info list */}
-        <div className="flex flex-col divide-y divide-slate-100 rounded-xl border border-slate-100">
-          {[
-            { label: 'Tên tòa nhà',  value: building.name },
-            { label: 'Số tầng',      value: `${building.floors} tầng` },
-            { label: 'Số phòng',     value: `${building.rooms} phòng` },
-            { label: 'Số giường',    value: `${totalBeds} giường` },
-          ].map((row) => (
-            <div key={row.label} className="flex items-center justify-between px-4 py-2.5">
-              <span className="text-xs text-slate-500">{row.label}</span>
-              <span className="text-xs font-semibold text-slate-700">{row.value}</span>
-            </div>
-          ))}
+        <div className="flex flex-col gap-2">
+          <div className="flex items-center justify-between px-1">
+            <h3 className="text-sm font-bold text-slate-800">Thông tin cơ bản</h3>
+            <button 
+              type="button" 
+              onClick={() => setIsEditing(!isEditing)}
+              className={`flex h-7 w-7 items-center justify-center rounded-md transition ${isEditing ? 'bg-blue-100 text-blue-600' : 'text-slate-400 hover:bg-slate-100 hover:text-slate-600'}`}
+              title="Chỉnh sửa thông tin"
+            >
+              <Pencil size={13} />
+            </button>
+          </div>
+          <div className="flex flex-col divide-y divide-slate-100 rounded-xl border border-slate-100">
+            {[
+              { 
+                label: 'Tên tòa nhà',  
+                value: editData.name,
+                editable: true,
+                renderEdit: () => (
+                  <input 
+                    type="text"
+                    value={editData.name}
+                    onChange={(e) => setEditData({...editData, name: e.target.value})}
+                    className="w-full rounded-md border border-slate-300 px-2 py-1 text-xs focus:border-blue-500 focus:outline-none"
+                  />
+                )
+              },
+              { 
+                label: 'Số tầng',      
+                value: `${editData.floors} tầng`,
+                editable: true,
+                renderEdit: () => (
+                  <input 
+                    type="number"
+                    value={editData.floors}
+                    onChange={(e) => setEditData({...editData, floors: parseInt(e.target.value) || 0})}
+                    className="w-full rounded-md border border-slate-300 px-2 py-1 text-xs focus:border-blue-500 focus:outline-none"
+                  />
+                )
+              },
+              { 
+                label: 'Số phòng',     
+                value: `${editData.rooms} phòng`,
+                editable: true,
+                renderEdit: () => (
+                  <input 
+                    type="number"
+                    value={editData.rooms}
+                    onChange={(e) => setEditData({...editData, rooms: parseInt(e.target.value) || 0})}
+                    className="w-full rounded-md border border-slate-300 px-2 py-1 text-xs focus:border-blue-500 focus:outline-none"
+                  />
+                )
+              },
+              { label: 'Số giường',    value: `${totalBeds} giường` },
+              { 
+                label: 'Giá cơ bản',   
+                value: new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(editData.baseRoomPrice),
+                editable: true,
+                renderEdit: () => (
+                  <input 
+                    type="number"
+                    value={editData.baseRoomPrice}
+                    onChange={(e) => setEditData({...editData, baseRoomPrice: parseInt(e.target.value) || 0})}
+                    className="w-full rounded-md border border-slate-300 px-2 py-1 text-xs focus:border-blue-500 focus:outline-none"
+                  />
+                )
+              },
+            ].map((row) => (
+              <div key={row.label} className="flex items-center justify-between px-4 py-2.5 min-h-[44px]">
+                <span className="text-xs text-slate-500 w-24 shrink-0">{row.label}</span>
+                <div className="text-xs font-semibold text-slate-700 text-right flex-1 flex justify-end">
+                  {isEditing && row.editable ? row.renderEdit!() : row.value}
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
 
         {/* Copy structure section */}
@@ -158,23 +231,24 @@ function BuildingDetailPanel({ building, onClose }: { building: BuildingRecord; 
       </div>
 
       {/* ── Footer ── */}
-      <div className="border-t border-slate-100 bg-slate-50/50 p-4">
-        <div className="flex gap-2">
+      {isEditing && (
+        <div className="border-t border-slate-100 bg-white p-4 flex gap-2">
           <button
             type="button"
-            onClick={onClose}
-            className="flex-1 rounded-lg border border-slate-200 py-2 text-xs font-semibold text-slate-600 transition hover:bg-slate-100"
+            onClick={() => { setEditData(building); setIsEditing(false) }}
+            className="flex-1 rounded-lg border border-slate-300 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
           >
             Hủy bỏ
           </button>
           <button
             type="button"
-            className="flex-1 rounded-lg bg-slate-900 py-2 text-xs font-semibold text-white transition hover:bg-slate-700"
+            onClick={() => setIsEditing(false)}
+            className="flex-[1.5] rounded-lg bg-slate-900 py-2 text-xs font-semibold text-white transition hover:bg-slate-700"
           >
             Lưu thay đổi
           </button>
         </div>
-      </div>
+      )}
     </div>
   )
 }
@@ -202,6 +276,10 @@ function AddBuildingModal({ onClose }: { onClose: () => void }) {
           <div className="flex flex-col gap-1.5">
             <label className="font-semibold text-slate-900">Số tầng dự kiến</label>
             <input type="number" placeholder="VD: 5" className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-900/20" />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <label className="font-semibold text-slate-900">Giá phòng cơ bản (VNĐ)</label>
+            <input type="number" placeholder="VD: 1500000" className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-900/20" />
           </div>
           <div className="flex flex-col gap-1.5">
             <label className="font-semibold text-slate-900">Trạng thái</label>
@@ -380,7 +458,7 @@ export function BuildingsPage() {
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-slate-100 bg-slate-50/80">
-                    {['STT', 'Tòa nhà', 'Số tầng', 'Số phòng', 'Tỷ lệ lấp đầy', 'Trạng thái'].map((col) => (
+                    {['STT', 'Tòa nhà', 'Số tầng', 'Số phòng', 'Tỷ lệ lấp đầy', 'Giá cơ bản', 'Trạng thái'].map((col) => (
                       <th key={col} className="px-5 py-2.5 text-left text-[11px] font-bold uppercase tracking-wide text-slate-400">
                         {col}
                       </th>
@@ -427,6 +505,9 @@ export function BuildingsPage() {
                         <p className="mt-0.5 text-[11px] text-slate-400">
                           {building.occupiedRooms}/{building.rooms} phòng
                         </p>
+                      </td>
+                      <td className="px-5 py-3.5 text-slate-600 font-medium">
+                        {new Intl.NumberFormat('vi-VN').format(building.baseRoomPrice)} đ
                       </td>
                       <td className="px-5 py-3.5">
                         <span

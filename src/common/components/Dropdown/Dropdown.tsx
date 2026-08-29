@@ -1,4 +1,4 @@
-import { ChevronDown, Check } from 'lucide-react'
+import { ChevronDown, Check, type LucideIcon } from 'lucide-react'
 import { useState, useRef, useEffect } from 'react'
 
 export interface DropdownOption {
@@ -13,9 +13,10 @@ export interface DropdownProps {
   className?: string
   placeholder?: string
   placement?: 'bottom' | 'top'
+  icon?: LucideIcon
 }
 
-export function Dropdown({ value, onChange, options, className = '', placeholder = 'Chọn...', placement = 'bottom' }: DropdownProps) {
+export function Dropdown({ value, onChange, options, className = '', placeholder = 'Chọn...', placement = 'bottom', icon: Icon }: DropdownProps) {
   const [isOpen, setIsOpen] = useState(false)
   const containerRef = useRef<HTMLDivElement>(null)
 
@@ -38,8 +39,15 @@ export function Dropdown({ value, onChange, options, className = '', placeholder
         onClick={() => setIsOpen(!isOpen)}
         className="flex h-full w-full items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-900/20"
       >
-        <span className="truncate">{selectedOption ? selectedOption.label : placeholder}</span>
-        <ChevronDown size={14} className={`text-slate-400 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+        <div className="flex items-center gap-3 truncate">
+          {Icon && (
+            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-slate-200 bg-white shadow-sm">
+              <Icon size={14} className="text-slate-500" />
+            </div>
+          )}
+          <span className="truncate font-medium">{selectedOption ? selectedOption.label : placeholder}</span>
+        </div>
+        <ChevronDown size={14} className={`shrink-0 text-slate-400 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
       </button>
 
       {isOpen && (

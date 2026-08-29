@@ -9,6 +9,7 @@ export const MOCK_BUILDINGS: BuildingRecord[] = [
     occupiedRooms: 31,
     occupancyRate: 86.1,
     status: 'active',
+    baseRoomPrice: 1500000,
   },
   {
     id: 'B',
@@ -18,6 +19,7 @@ export const MOCK_BUILDINGS: BuildingRecord[] = [
     occupiedRooms: 22,
     occupancyRate: 73.3,
     status: 'active',
+    baseRoomPrice: 1500000,
   },
   {
     id: 'C',
@@ -27,6 +29,7 @@ export const MOCK_BUILDINGS: BuildingRecord[] = [
     occupiedRooms: 25,
     occupancyRate: 69.4,
     status: 'active',
+    baseRoomPrice: 1500000,
   },
   {
     id: 'D',
@@ -36,6 +39,7 @@ export const MOCK_BUILDINGS: BuildingRecord[] = [
     occupiedRooms: 29,
     occupancyRate: 80.6,
     status: 'active',
+    baseRoomPrice: 1500000,
   },
   {
     id: 'E',
@@ -45,5 +49,6 @@ export const MOCK_BUILDINGS: BuildingRecord[] = [
     occupiedRooms: 12,
     occupancyRate: 66.7,
     status: 'active',
+    baseRoomPrice: 1500000,
   },
 ]
