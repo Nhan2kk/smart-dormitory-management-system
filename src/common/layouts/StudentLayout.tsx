@@ -1,4 +1,4 @@
-import { HelpCircle, Languages, LogOut, Menu, Moon, Sun } from 'lucide-react'
+import { HelpCircle, Languages, Menu, Moon, Sun } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Outlet, useLocation, useNavigate } from 'react-router'
@@ -10,11 +10,12 @@ import { useTheme } from '../../app/store/theme.store'
 import { useNotificationStore } from '../../app/store/notification.store'
 import { NotificationCenter } from '../components/NotificationCenter'
 import { Sidebar } from '../components/Sidebar'
+import { ConfirmDialog } from '../components/ConfirmDialog'
 
-const SIDEBAR_STORAGE_KEY = 'smart-dorm.student-sidebar-collapsed'
+const SIDEBAR_STORAGE_KEY = 'smart-dorm.sidebar-collapsed'
 
 export function StudentLayout() {
-  const { toast, dismissToast } = useAppStore()
+  const { notify } = useAppStore()
   const { theme, toggleTheme } = useTheme()
   const { t, i18n } = useTranslation()
   const { pathname } = useLocation()
@@ -22,6 +23,8 @@ export function StudentLayout() {
   const { notifications, unreadCount, markAsRead, markAllAsRead } = useNotificationStore()
   const { logout, user } = useAuthStore()
   const [mobileOpen, setMobileOpen] = useState(false)
+  const [logoutDialogOpen, setLogoutDialogOpen] = useState(false)
+  const [loggingOut, setLoggingOut] = useState(false)
   const [sidebarCollapsed, setSidebarCollapsed] = useState(
     () => localStorage.getItem(SIDEBAR_STORAGE_KEY) === 'true',
   )
@@ -41,6 +44,7 @@ export function StudentLayout() {
         collapsed={sidebarCollapsed}
         onMobileClose={() => setMobileOpen(false)}
         onToggleCollapse={() => setSidebarCollapsed((current) => !current)}
+        onLogoutRequest={() => setLogoutDialogOpen(true)}
       />
       <div
         className={`flex h-screen min-w-0 flex-col overflow-hidden transition-[padding] duration-300 ${sidebarCollapsed ? 'lg:pl-[88px]' : 'lg:pl-[272px]'}`}
@@ -67,7 +71,7 @@ export function StudentLayout() {
                 type="button"
                 onClick={switchLanguage}
                 title={t('common.language')}
-                className="text-app-muted interactive-muted flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-bold"
+                className="text-app-muted interactive-muted flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-[13px] font-semibold"
               >
                 <Languages size={18} />
                 <span>{i18n.resolvedLanguage === 'en' ? 'EN' : 'VI'}</span>
@@ -96,18 +100,6 @@ export function StudentLayout() {
               >
                 <HelpCircle size={19} />
               </button>
-              <button
-                type="button"
-                title={t('common.logout')}
-                className="text-app-muted interactive-muted flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold"
-                onClick={async () => {
-                  await logout()
-                  void navigate(ROUTE_PATHS.login, { replace: true })
-                }}
-              >
-                <LogOut size={18} />
-                <span className="hidden sm:inline">{t('common.logout')}</span>
-              </button>
             </div>
           </div>
         </header>
@@ -120,15 +112,29 @@ export function StudentLayout() {
           <Outlet />
         </main>
       </div>
-      {toast && (
-        <button
-          type="button"
-          onClick={dismissToast}
-          className={`fixed bottom-5 right-5 z-[60] rounded-xl px-4 py-3 text-sm font-medium shadow-lg ${toast.type === 'success' ? 'soft-success' : 'soft-danger'}`}
-        >
-          {toast.message}
-        </button>
-      )}
+      <ConfirmDialog
+        open={logoutDialogOpen}
+        tone="danger"
+        title={t('common.logoutConfirmTitle')}
+        message={t('common.logoutConfirmMessage')}
+        confirmLabel={t('common.logout')}
+        cancelLabel={t('common.cancel')}
+        loading={loggingOut}
+        onCancel={() => setLogoutDialogOpen(false)}
+        onConfirm={async () => {
+          setLoggingOut(true)
+          try {
+            await logout()
+            notify(t('common.logoutSuccess'), 'success')
+            setLogoutDialogOpen(false)
+            void navigate(ROUTE_PATHS.login, { replace: true })
+          } catch {
+            notify(t('common.logoutError'), 'error')
+          } finally {
+            setLoggingOut(false)
+          }
+        }}
+      />
     </div>
   )
 }

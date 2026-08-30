@@ -1,4 +1,4 @@
-import type { DashboardData, UtilityUsagePoint } from '../common/types'
+import type { AdminDashboardData, DashboardData, UtilityUsagePoint } from '../common/types'
 
 const createDailyHistory = (): UtilityUsagePoint[] =>
   Array.from({ length: 93 }, (_, index) => {
@@ -83,6 +83,106 @@ export const MOCK_DASHBOARD: DashboardData = {
       day: 14,
       startTime: '15:30',
       endTime: '17:00',
+    },
+  ],
+}
+
+export const MOCK_ADMIN_DASHBOARD: AdminDashboardData = {
+  updatedAt: '2026-08-30T09:30:00+07:00',
+  kpis: [
+    { id: 'residents', value: 2456, change: 2.1 },
+    { id: 'occupancy', value: 76.8, change: 2.1 },
+    { id: 'pendingRegistrations', value: 18, noteKey: 'newApplications' },
+    { id: 'expiringRecords', value: 15, noteKey: 'withinThirtyDays' },
+    { id: 'electricity', value: 12480, unit: 'kWh', change: -4.2 },
+    { id: 'water', value: 1860, unit: 'm³', change: 2.3 },
+  ],
+  buildingUsage: [
+    { building: 'A', occupancy: 68, students: 170 },
+    { building: 'C', occupancy: 79, students: 335 },
+    { building: 'B', occupancy: 60, students: 140 },
+    { building: 'E', occupancy: 98, students: 400 },
+    { building: 'D', occupancy: 50, students: 260 },
+  ],
+  occupancy: { occupied: 2456, vacant: 742, transferRequests: 12 },
+  utilityWeek: [
+    { dayKey: 'tue', electricity: 7200, water: 1100 },
+    { dayKey: 'wed', electricity: 14200, water: 1650 },
+    { dayKey: 'thu', electricity: 7800, water: 1220 },
+    { dayKey: 'fri', electricity: 16800, water: 2200 },
+    { dayKey: 'sat', electricity: 12600, water: 1640 },
+    { dayKey: 'sun', electricity: 10800, water: 900 },
+    { dayKey: 'mon', electricity: 15100, water: 1450 },
+  ],
+  registrations: [
+    { id: 'reg-01', name: 'Trần Thị Mai', facultyKey: 'it', time: '08:30', status: 'new' },
+    {
+      id: 'reg-02',
+      name: 'Lê Văn Hùng',
+      facultyKey: 'electrical',
+      time: '08:15',
+      status: 'pending',
+    },
+    {
+      id: 'reg-03',
+      name: 'Phạm Quang Minh',
+      facultyKey: 'mechanical',
+      time: '07:50',
+      status: 'new',
+    },
+  ],
+  expiringRecords: [
+    {
+      id: 'record-01',
+      room: 'A2.05',
+      studentCount: 4,
+      contractCode: 'HD2023-A2.05',
+      daysRemaining: 15,
+    },
+    {
+      id: 'record-02',
+      room: 'B1.12',
+      studentCount: 6,
+      contractCode: 'HD2023-B1.12',
+      daysRemaining: 22,
+    },
+    {
+      id: 'record-03',
+      room: 'C3.08',
+      studentCount: 4,
+      contractCode: 'HD2023-C3.08',
+      daysRemaining: 28,
+    },
+  ],
+  payments: { paid: 125_000_000, unpaid: 18_500_000, overdue: 5_200_000 },
+  alerts: [
+    {
+      id: 'alert-01',
+      titleKey: 'overduePayment',
+      detailKey: 'twentyThreeStudents',
+      timeKey: 'tenMinutes',
+      tone: 'danger',
+    },
+    {
+      id: 'alert-02',
+      titleKey: 'recordsExpiring',
+      detailKey: 'fifteenRecords',
+      timeKey: 'twentyFiveMinutes',
+      tone: 'warning',
+    },
+    {
+      id: 'alert-03',
+      titleKey: 'abnormalWater',
+      detailKey: 'buildingBFloor3',
+      timeKey: 'oneHour',
+      tone: 'primary',
+    },
+    {
+      id: 'alert-04',
+      titleKey: 'iotDisconnected',
+      detailKey: 'roomA207',
+      timeKey: 'twoHours',
+      tone: 'secondary',
     },
   ],
 }

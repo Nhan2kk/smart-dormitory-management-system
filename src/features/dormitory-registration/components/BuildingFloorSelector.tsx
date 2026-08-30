@@ -33,8 +33,8 @@ export function BuildingFloorSelector({
   }))
 
   return (
-    <div className="rounded-lg border border-sky/20 bg-surface p-5 shadow-sm">
-      <div className="flex gap-4">
+    <div className="border-app-border bg-surface rounded-lg border p-4 shadow-sm">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="flex flex-1 flex-col gap-2">
           <p className="text-app text-sm font-bold">{t('dormRegistration.selectBuilding')}</p>
           <Dropdown
@@ -49,7 +49,7 @@ export function BuildingFloorSelector({
             }}
           />
         </div>
-        
+
         <div className="flex flex-1 flex-col gap-2">
           <p className="text-app text-sm font-bold">
             {selectedBuilding

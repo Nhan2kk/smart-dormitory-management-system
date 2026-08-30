@@ -1,23 +1,25 @@
-import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, X } from 'lucide-react'
+import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, LogOut, X } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { NavLink, useLocation } from 'react-router'
+import { NavLink, useLocation, useNavigate } from 'react-router'
 import logo from '../../../assets/images/logo.png'
 import { useAuthStore } from '../../../app/store/auth.store'
 import type { SidebarNavigationItem, SidebarProps } from '../../types'
 
 export function Sidebar({
   items,
-  reportItem,
   mobileOpen,
   collapsed,
   onMobileClose,
   onToggleCollapse,
+  onLogoutRequest,
 }: SidebarProps) {
   const { t } = useTranslation()
   const { user } = useAuthStore()
   const location = useLocation()
+  const navigate = useNavigate()
   const labelVisibility = collapsed ? 'lg:hidden' : ''
+  const [accountMenuOpen, setAccountMenuOpen] = useState(false)
 
   // Track which parent items have their sub-menu expanded
   const [expandedItems, setExpandedItems] = useState<Set<string>>(() => {
@@ -47,8 +49,6 @@ export function Sidebar({
     })
   }
 
-  const ReportIcon = reportItem?.icon
-
   const isParentActive = (item: SidebarNavigationItem): boolean => {
     if (!item.children) return false
     return item.children.some(
@@ -71,12 +71,13 @@ export function Sidebar({
             title={collapsed ? t(item.labelKey) : undefined}
             onClick={() => {
               if (collapsed) {
-                // When sidebar collapsed, navigate to first child
+                void navigate(item.children![0]!.path)
+                onMobileClose()
                 return
               }
               toggleExpanded(item.id)
             }}
-            className={`relative flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${collapsed ? 'lg:justify-center lg:px-2' : ''} ${parentActive ? 'sidebar-active font-bold' : 'text-app-muted interactive-muted'}`}
+            className={`relative flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition ${collapsed ? 'lg:justify-center lg:px-2' : ''} ${parentActive ? 'soft-primary' : 'text-app-muted interactive-muted'}`}
           >
             <Icon className="shrink-0" size={19} strokeWidth={1.9} />
             <span className={`flex-1 text-left ${labelVisibility}`}>{t(item.labelKey)}</span>
@@ -165,7 +166,9 @@ export function Sidebar({
           </div>
           <div className={`min-w-0 ${labelVisibility}`}>
             <p className="text-app text-sm font-extrabold leading-5">{t('common.systemName')}</p>
-            <p className="text-app-muted mt-0.5 text-[11px]">{t('common.adminArea')}</p>
+            <p className="text-app-muted mt-0.5 text-[13px]">
+              {t(user?.role === 'STUDENT' ? 'common.studentArea' : 'common.adminArea')}
+            </p>
           </div>
           <button
             type="button"
@@ -182,24 +185,33 @@ export function Sidebar({
         >
           {items.map(renderItem)}
         </nav>
-        <div className="border-app-border mt-4 border-t pt-4">
-          {reportItem && ReportIcon && (
-            <NavLink
-              to={reportItem.path}
-              title={collapsed ? t(reportItem.labelKey) : undefined}
-              onClick={onMobileClose}
-              className={({ isActive }) =>
-                `flex items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-sm font-bold transition ${isActive ? 'sidebar-active' : 'brand-action'}`
-              }
+        <div className="border-app-border relative mt-2 border-t pt-2">
+          {accountMenuOpen && (
+            <div
+              className={`border-app-border bg-surface absolute bottom-12 z-20 rounded-lg border p-1.5 shadow-lg ${collapsed ? 'left-0 lg:w-52' : 'right-0 left-0'}`}
             >
-              <ReportIcon className="shrink-0" size={18} />
-              <span className={labelVisibility}>{t(reportItem.labelKey)}</span>
-            </NavLink>
+              <button
+                type="button"
+                onClick={() => {
+                  setAccountMenuOpen(false)
+                  onMobileClose()
+                  onLogoutRequest()
+                }}
+                className="soft-danger flex w-full items-center gap-2.5 rounded-md px-3 py-2.5 text-left text-sm font-semibold"
+              >
+                <LogOut size={17} />
+                <span>{t('common.logout')}</span>
+              </button>
+            </div>
           )}
-          <div
-            className={`mt-4 flex items-center gap-3 px-2 ${collapsed ? 'lg:justify-center lg:px-0' : ''}`}
+          <button
+            type="button"
+            aria-expanded={accountMenuOpen}
+            aria-label={t('common.accountMenu')}
+            onClick={() => setAccountMenuOpen((current) => !current)}
+            className={`interactive-muted mt-2 flex w-full items-center gap-3 rounded-lg px-2 py-1.5 text-left ${collapsed ? 'lg:justify-center lg:px-0' : ''}`}
           >
-            <div className="soft-accent grid h-10 w-10 shrink-0 place-items-center rounded-full text-sm font-bold">
+            <div className="soft-accent grid h-9 w-9 shrink-0 place-items-center rounded-full text-sm font-bold">
               {user?.fullName
                 ? user.fullName
                     .split(' ')
@@ -213,12 +225,16 @@ export function Sidebar({
               <p className="text-app truncate text-sm font-semibold">
                 {user?.fullName ?? t('common.administrator')}
               </p>
-              <p className="text-app-muted truncate text-xs">
+              <p className="text-app-muted truncate text-[13px]">
                 {user?.role ?? t('common.administrator')}
               </p>
             </div>
-            <ChevronDown className={`text-app-muted ${labelVisibility}`} size={16} />
-          </div>
+            {accountMenuOpen ? (
+              <ChevronDown className={`text-app-muted ${labelVisibility}`} size={16} />
+            ) : (
+              <ChevronUp className={`text-app-muted ${labelVisibility}`} size={16} />
+            )}
+          </button>
         </div>
       </aside>
     </>

@@ -18,11 +18,23 @@ export type SidebarNavigationItem = {
 }
 export type SidebarProps = {
   items: SidebarNavigationItem[]
-  reportItem?: SidebarNavigationItem
   mobileOpen: boolean
   collapsed: boolean
   onMobileClose: () => void
   onToggleCollapse: () => void
+  onLogoutRequest: () => void
+}
+export type ConfirmDialogTone = 'info' | 'warning' | 'danger'
+export type ConfirmDialogProps = {
+  open: boolean
+  tone?: ConfirmDialogTone
+  title: string
+  message: string
+  confirmLabel: string
+  cancelLabel: string
+  onConfirm: () => void | Promise<void>
+  onCancel: () => void
+  loading?: boolean
 }
 export type NotificationCenterProps = {
   notifications: SystemNotification[]

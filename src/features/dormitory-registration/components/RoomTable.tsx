@@ -1,3 +1,5 @@
+import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { DormFloor, DormRoom } from '../../../common/types'
 
@@ -6,7 +8,10 @@ interface RoomTableProps {
   rooms: DormRoom[]
   selectedRoom: DormRoom | null
   onSelectRoom: (room: DormRoom) => void
+  onUnavailableRoom: (status: Exclude<DormRoom['status'], 'available'>) => void
 }
+
+const PAGE_SIZE = 10
 
 function StatusBadge({ status }: { status: DormRoom['status'] }) {
   const { t } = useTranslation()
@@ -14,21 +19,23 @@ function StatusBadge({ status }: { status: DormRoom['status'] }) {
   const config = {
     available: {
       label: t('dormRegistration.roomStatus.available'),
-      cls: 'bg-surface-muted text-success ring-1 ring-success/40',
+      cls: 'border-green bg-green/10 text-forest',
     },
     full: {
       label: t('dormRegistration.roomStatus.full'),
-      cls: 'bg-danger/5 text-danger ring-1 ring-danger/40',
+      cls: 'border-berry bg-berry/10 text-berry',
     },
     maintenance: {
       label: t('dormRegistration.roomStatus.maintenance'),
-      cls: 'bg-surface-muted text-app-muted ring-1 ring-app-border',
+      cls: 'border-gray bg-gray/10 text-app-muted',
     },
   }
 
   const { label, cls } = config[status]
   return (
-    <span className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-normal ${cls}`}>
+    <span
+      className={`inline-flex rounded-full border px-3 py-0.5 text-[13px] font-semibold ${cls}`}
+    >
       {label}
     </span>
   )
@@ -38,12 +45,22 @@ function formatPrice(amount: number): string {
   return amount.toLocaleString('vi-VN')
 }
 
-export function RoomTable({ floor, rooms, selectedRoom, onSelectRoom }: RoomTableProps) {
+export function RoomTable({
+  floor,
+  rooms,
+  selectedRoom,
+  onSelectRoom,
+  onUnavailableRoom,
+}: RoomTableProps) {
   const { t } = useTranslation()
+  const [page, setPage] = useState(1)
+  const pageCount = Math.max(1, Math.ceil(rooms.length / PAGE_SIZE))
+  const safePage = Math.min(page, pageCount)
+  const visibleRooms = rooms.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE)
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col rounded-lg border border-sky/20 bg-surface p-5 shadow-sm">
-      <h3 className="text-app mb-3 text-base font-bold">
+    <div className="border-app-border bg-surface flex min-h-0 flex-1 flex-col rounded-lg border p-4 shadow-sm">
+      <h3 className="text-app mb-3 text-sm font-semibold">
         {floor
           ? `${t('dormRegistration.roomList')} - ${floor.name}`
           : t('dormRegistration.roomList')}
@@ -53,22 +70,22 @@ export function RoomTable({ floor, rooms, selectedRoom, onSelectRoom }: RoomTabl
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-md border border-app-border">
         {/* Header */}
         <div className="bg-surface-muted flex shrink-0 items-center border-b border-app-border">
-          <div className="w-10 border-r border-app-border px-2.5 py-1.5 text-center text-xs font-semibold text-app-muted">
+          <div className="w-10 border-r border-app-border px-2.5 py-1.5 text-center text-[13px] font-semibold text-app-muted">
             #
           </div>
-          <div className="w-12 border-r border-app-border px-2.5 py-1.5 text-center text-xs font-semibold text-app-muted">
+          <div className="w-12 border-r border-app-border px-2.5 py-1.5 text-center text-[13px] font-semibold text-app-muted">
             {t('dormRegistration.table.stt')}
           </div>
-          <div className="w-20 border-r border-app-border px-2.5 py-1.5 text-center text-xs font-semibold text-app-muted">
+          <div className="w-20 border-r border-app-border px-2.5 py-1.5 text-center text-[13px] font-semibold text-app-muted">
             {t('dormRegistration.table.roomCode')}
           </div>
-          <div className="w-12 border-r border-app-border px-2.5 py-1.5 text-center text-xs font-semibold text-app-muted">
+          <div className="w-12 border-r border-app-border px-2.5 py-1.5 text-center text-[13px] font-semibold text-app-muted">
             {t('dormRegistration.table.capacity')}
           </div>
-          <div className="w-32 border-r border-app-border px-2.5 py-1.5 text-center text-xs font-semibold text-app-muted">
+          <div className="w-32 border-r border-app-border px-2.5 py-1.5 text-center text-[13px] font-semibold text-app-muted">
             {t('dormRegistration.table.pricePerMonth')}
           </div>
-          <div className="flex-1 px-2.5 py-1.5 text-center text-xs font-semibold text-app-muted">
+          <div className="flex-1 px-2.5 py-1.5 text-center text-[13px] font-semibold text-app-muted">
             {t('dormRegistration.table.status')}
           </div>
         </div>
@@ -80,53 +97,48 @@ export function RoomTable({ floor, rooms, selectedRoom, onSelectRoom }: RoomTabl
               {t('dormRegistration.noRooms')}
             </div>
           ) : (
-            rooms.map((room, idx) => {
+            visibleRooms.map((room, idx) => {
               const isSelected = selectedRoom?.id === room.id
               const isDisabled = room.status === 'full' || room.status === 'maintenance'
 
               return (
                 <div
                   key={room.id}
-                  onClick={() => !isDisabled && onSelectRoom(room)}
+                  onClick={() => {
+                    if (isDisabled) onUnavailableRoom(room.status as 'full' | 'maintenance')
+                    else onSelectRoom(room)
+                  }}
                   className={`flex items-center border-b border-app-border transition-colors ${
                     isSelected
                       ? 'bg-sky/10'
                       : isDisabled
-                        ? 'cursor-not-allowed opacity-60'
+                        ? 'bg-surface-muted/50 cursor-not-allowed'
                         : 'cursor-pointer hover:bg-surface-muted'
                   }`}
                 >
-                  <div className="flex w-10 items-center justify-center border-r border-app-border px-2.5 py-3">
-                    <div
-                      className={`h-4 w-4 rounded-sm border transition-colors ${
-                        isSelected
-                          ? 'border-primary bg-primary'
-                          : 'border-app-border bg-surface-muted'
-                      }`}
-                    >
-                      {isSelected && (
-                        <svg viewBox="0 0 16 16" className="h-4 w-4 text-on-primary">
-                          <path
-                            fill="currentColor"
-                            d="M6.5 11.5L3 8l1-1 2.5 2.5L12 4l1 1z"
-                          />
-                        </svg>
-                      )}
-                    </div>
+                  <div className="border-app-border flex w-10 items-center justify-center border-r px-2.5 py-2">
+                    <input
+                      type="radio"
+                      name="dorm-room-selection"
+                      checked={isSelected}
+                      readOnly
+                      aria-label={`${t('dormRegistration.selectRoom')} ${room.code}`}
+                      className="border-app-border h-4 w-4 accent-primary"
+                    />
                   </div>
-                  <div className="w-12 border-r border-app-border px-2.5 py-3 text-center text-xs text-app-muted">
-                    {idx + 1}
+                  <div className="border-app-border text-app-muted w-12 border-r px-2.5 py-2 text-center text-[13px]">
+                    {(safePage - 1) * PAGE_SIZE + idx + 1}
                   </div>
-                  <div className="w-20 border-r border-app-border px-2.5 py-3 text-center text-xs text-app-muted">
+                  <div className="border-app-border text-app-muted w-20 border-r px-2.5 py-2 text-center text-[13px]">
                     {room.code}
                   </div>
-                  <div className="w-12 border-r border-app-border px-2.5 py-3 text-center text-xs text-app-muted">
+                  <div className="border-app-border text-app-muted w-12 border-r px-2.5 py-2 text-center text-[13px]">
                     {room.capacity}
                   </div>
-                  <div className="w-32 border-r border-app-border px-2.5 py-3 text-center text-xs text-app-muted">
+                  <div className="border-app-border text-app-muted w-32 border-r px-2.5 py-2 text-center text-[13px]">
                     {formatPrice(room.pricePerMonth)}
                   </div>
-                  <div className="flex flex-1 items-center justify-center px-2.5 py-3">
+                  <div className="flex flex-1 items-center justify-center px-2.5 py-2">
                     <StatusBadge status={room.status} />
                   </div>
                 </div>
@@ -136,24 +148,61 @@ export function RoomTable({ floor, rooms, selectedRoom, onSelectRoom }: RoomTabl
         </div>
       </div>
 
-      {/* Legend */}
-      <div className="mt-3 flex items-center gap-4">
-        <div className="flex items-center gap-1.5">
-          <div className="h-1.5 w-1.5 rounded-full bg-success" />
-          <span className="text-xs text-app-muted">
-            {t('dormRegistration.legend.available')}
-          </span>
+      <div className="mt-3 flex items-center justify-between gap-3">
+        <div className="flex min-w-0 flex-wrap items-center gap-3">
+          <div className="flex items-center gap-1.5">
+            <div className="h-1.5 w-1.5 rounded-full bg-green" />
+            <span className="text-app-muted text-[13px]">
+              {t('dormRegistration.legend.available')}
+            </span>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <div className="bg-berry h-1.5 w-1.5 rounded-full" />
+            <span className="text-app-muted text-[13px]">{t('dormRegistration.legend.full')}</span>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <div className="bg-gray h-1.5 w-1.5 rounded-full" />
+            <span className="text-app-muted text-[13px]">
+              {t('dormRegistration.legend.maintenance')}
+            </span>
+          </div>
         </div>
-        <div className="flex items-center gap-1.5">
-          <div className="h-1.5 w-1.5 rounded-full bg-danger" />
-          <span className="text-xs text-app-muted">{t('dormRegistration.legend.full')}</span>
-        </div>
-        <div className="flex items-center gap-1.5">
-          <div className="h-1.5 w-1.5 rounded-full bg-gray" />
-          <span className="text-xs text-app-muted">
-            {t('dormRegistration.legend.maintenance')}
-          </span>
-        </div>
+
+        <nav className="flex shrink-0 items-center gap-1" aria-label={t('common.pagination')}>
+          <button
+            type="button"
+            aria-label={t('common.previousPage')}
+            disabled={safePage === 1}
+            onClick={() => setPage((current) => Math.max(1, current - 1))}
+            className="border-app-border text-app-muted grid h-8 w-8 place-items-center rounded-lg border disabled:opacity-40"
+          >
+            <ChevronLeft size={15} />
+          </button>
+          {Array.from({ length: pageCount }, (_, index) => index + 1).map((pageNumber) => (
+            <button
+              key={pageNumber}
+              type="button"
+              aria-current={safePage === pageNumber ? 'page' : undefined}
+              onClick={() => setPage(pageNumber)}
+              className={`grid h-8 min-w-8 place-items-center rounded-lg px-2 font-semibold ${
+                safePage === pageNumber
+                  ? 'bg-primary text-on-primary'
+                  : 'text-app-muted hover:bg-surface-muted'
+              }`}
+            >
+              {pageNumber}
+            </button>
+          ))}
+          <button
+            type="button"
+            aria-label={t('common.nextPage')}
+            disabled={safePage === pageCount}
+            onClick={() => setPage((current) => Math.min(pageCount, current + 1))}
+            className="border-app-border text-app-muted grid h-8 w-8 place-items-center rounded-lg border disabled:opacity-40"
+          >
+            <ChevronRight size={15} />
+          </button>
+        </nav>
       </div>
     </div>
   )

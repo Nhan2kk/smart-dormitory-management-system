@@ -17,8 +17,7 @@ export function RedirectIfAuth() {
   const { isAuthenticated, user } = useAuthStore()
 
   if (isAuthenticated) {
-    const target =
-      user?.role === 'STUDENT' ? ROUTE_PATHS.studentRegisterDorm : ROUTE_PATHS.dashboard
+    const target = user?.role === 'STUDENT' ? ROUTE_PATHS.studentHome : ROUTE_PATHS.dashboard
     return <Navigate replace to={target} />
   }
 
@@ -29,8 +28,7 @@ export function RequireRole({ allowed }: { allowed: string[] }) {
   const { user } = useAuthStore()
 
   if (!user || !allowed.includes(user.role)) {
-    const fallback =
-      user?.role === 'STUDENT' ? ROUTE_PATHS.studentRegisterDorm : ROUTE_PATHS.dashboard
+    const fallback = user?.role === 'STUDENT' ? ROUTE_PATHS.studentHome : ROUTE_PATHS.dashboard
     return <Navigate replace to={fallback} />
   }
 

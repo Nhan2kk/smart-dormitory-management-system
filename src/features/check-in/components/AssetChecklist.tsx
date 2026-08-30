@@ -23,8 +23,8 @@ export function AssetChecklist({
     <div className="flex flex-col gap-4">
       {/* List of assets */}
       <div className="flex flex-col gap-2 rounded-xl border border-app-border bg-surface p-4 shadow-sm">
-        <h3 className="mb-2 text-base font-bold text-app">{t('checkIn.assetVerification')}</h3>
-        
+        <h3 className="text-app mb-2 text-sm font-semibold">{t('checkIn.assetVerification')}</h3>
+
         <div className="flex flex-col gap-3">
           {assets.map((asset) => (
             <div
@@ -39,16 +39,16 @@ export function AssetChecklist({
             >
               <div className="flex flex-col">
                 <span className="text-sm font-semibold text-app">{asset.name}</span>
-                <span className="text-xs text-app-muted">{asset.category}</span>
+                <span className="text-app-muted text-[13px]">{asset.category}</span>
               </div>
-              
+
               <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={() => onUpdateAssetStatus(asset.id, 'ok')}
-                  className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
+                  className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-[13px] font-medium transition-colors ${
                     asset.status === 'ok'
-                      ? 'bg-success text-on-success'
+                      ? 'bg-success text-white'
                       : 'border border-app-border bg-surface text-app-muted hover:bg-success/10 hover:text-success hover:border-success/30'
                   }`}
                 >
@@ -58,9 +58,9 @@ export function AssetChecklist({
                 <button
                   type="button"
                   onClick={() => onUpdateAssetStatus(asset.id, 'issue')}
-                  className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
+                  className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-[13px] font-medium transition-colors ${
                     asset.status === 'issue'
-                      ? 'bg-danger text-on-danger'
+                      ? 'bg-danger text-white'
                       : 'border border-app-border bg-surface text-app-muted hover:bg-danger/10 hover:text-danger hover:border-danger/30'
                   }`}
                 >
@@ -78,11 +78,9 @@ export function AssetChecklist({
         <div className="animate-in fade-in slide-in-from-top-2 flex flex-col gap-3 rounded-xl border border-warning/30 bg-warning/5 p-4">
           <div className="flex items-center gap-2 text-warning">
             <AlertCircle size={18} />
-            <h4 className="text-sm font-bold">{t('checkIn.reportIssue')}</h4>
+            <h4 className="text-sm font-semibold">{t('checkIn.reportIssue')}</h4>
           </div>
-          <p className="text-xs text-warning/80">
-            {t('checkIn.reportIssueDesc')}
-          </p>
+          <p className="text-warning/80 text-[13px]">{t('checkIn.reportIssueDesc')}</p>
           <textarea
             value={issueDescription}
             onChange={(e) => onChangeIssueDescription(e.target.value)}

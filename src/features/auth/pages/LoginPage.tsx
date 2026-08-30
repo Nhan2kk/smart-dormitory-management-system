@@ -6,11 +6,13 @@ import logo from '../../../assets/images/logo.png'
 import dormitoryHero from '../../../assets/images/dormitory-login-hero-wide.png'
 import { ROUTE_PATHS } from '../../../app/router/route.constants'
 import { useAuthStore } from '../../../app/store/auth.store'
+import { useAppStore } from '../../../app/store'
 
 export function LoginPage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const { login } = useAuthStore()
+  const { notify } = useAppStore()
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [rememberMe, setRememberMe] = useState(true)
@@ -21,6 +23,10 @@ export function LoginPage() {
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     if (isSubmitting) return
+    if (!username.trim() || !password) {
+      notify(t('auth.missingCredentials'), 'warning')
+      return
+    }
 
     setIsSubmitting(true)
     setErrorMessage(null)
@@ -28,12 +34,13 @@ export function LoginPage() {
     try {
       const response = await login({ username: username.trim(), password, rememberMe })
       const target =
-        response.user.role === 'STUDENT'
-          ? ROUTE_PATHS.studentRegisterDorm
-          : ROUTE_PATHS.dashboard
+        response.user.role === 'STUDENT' ? ROUTE_PATHS.studentRegisterDorm : ROUTE_PATHS.dashboard
+      notify(t('auth.loginSuccess'), 'success')
       void navigate(target, { replace: true })
     } catch (error) {
-      setErrorMessage(error instanceof Error ? error.message : t('auth.loginFailed'))
+      const message = error instanceof Error ? error.message : t('auth.loginFailed')
+      setErrorMessage(message)
+      notify(message, 'error')
     } finally {
       setIsSubmitting(false)
     }
@@ -154,7 +161,7 @@ export function LoginPage() {
 
               <button
                 type="submit"
-                disabled={isSubmitting || !username.trim() || !password}
+                disabled={isSubmitting}
                 className="mt-7 inline-flex h-14 w-full items-center justify-center gap-2 rounded-xl bg-sky px-5 text-base font-semibold text-navy shadow-lg transition hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {isSubmitting && (

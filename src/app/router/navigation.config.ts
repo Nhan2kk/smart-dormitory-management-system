@@ -69,4 +69,5 @@ export const REPORT_NAVIGATION: SidebarNavigationItem & { path: AppRoutePath } =
   path: ROUTE_PATHS.reports,
   icon: BarChart3,
 }
+export const ADMIN_NAVIGATION = [...MAIN_NAVIGATION, REPORT_NAVIGATION]
 export const HEADER_ACTIONS = { notifications: BellRing } as const

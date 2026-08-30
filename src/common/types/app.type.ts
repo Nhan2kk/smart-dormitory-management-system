@@ -1,4 +1,4 @@
-export type Toast = { id: number; message: string; type: 'success' | 'error' }
+export type Toast = { id: number; message: string; type: 'success' | 'warning' | 'error' }
 export type AppStore = {
   toast: Toast | null
   notify: (message: string, type?: Toast['type']) => void
@@ -31,3 +31,4 @@ export type AppRoutePath =
   | '/student'
   | '/student/register-dorm'
   | '/student/check-in'
+  | '/student/debts'

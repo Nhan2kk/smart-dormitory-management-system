@@ -19,6 +19,7 @@ export const ROUTE_PATHS = {
   studentHome: '/student',
   studentRegisterDorm: '/student/register-dorm',
   studentCheckIn: '/student/check-in',
+  studentDebts: '/student/debts',
 } as const satisfies Record<string, AppRoutePath>
 
 export const ROUTE_SEGMENTS = {
@@ -39,4 +40,5 @@ export const ROUTE_SEGMENTS = {
   student: 'student',
   studentRegisterDorm: 'register-dorm',
   studentCheckIn: 'check-in',
+  studentDebts: 'debts',
 } as const

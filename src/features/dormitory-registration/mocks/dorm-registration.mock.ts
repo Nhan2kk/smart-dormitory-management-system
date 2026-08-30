@@ -37,7 +37,12 @@ export const MOCK_DORM_FLOORS: DormFloor[] = [
 
 // ─── Helper to generate beds ───────────────────────────────────────────────
 
-type BedGen = { count: number; bunk: boolean; occupiedIndexes: number[]; maintenanceIndexes?: number[] }
+type BedGen = {
+  count: number
+  bunk: boolean
+  occupiedIndexes: number[]
+  maintenanceIndexes?: number[]
+}
 
 function generateBeds(roomId: string, config: BedGen) {
   const { count, bunk, occupiedIndexes, maintenanceIndexes = [] } = config
@@ -49,7 +54,11 @@ function generateBeds(roomId: string, config: BedGen) {
       id: `${roomId}-bed-${code}`,
       code,
       label: `Giường ${code}`,
-      status: isMaintenance ? 'maintenance' as const : isOccupied ? 'occupied' as const : 'available' as const,
+      status: isMaintenance
+        ? ('maintenance' as const)
+        : isOccupied
+          ? ('occupied' as const)
+          : ('available' as const),
       ...(bunk ? { bunkLevel: (i % 2 === 0 ? 1 : 2) as 1 | 2 } : {}),
       ...(isOccupied ? { studentName: `SV ${roomId}-${code}` } : {}),
     }
@@ -59,15 +68,21 @@ function generateBeds(roomId: string, config: BedGen) {
 // ─── Rooms — Tầng 2 Tòa A (full detail for the UI demo) ───────────────────
 
 function roomStatus(beds: ReturnType<typeof generateBeds>): 'available' | 'full' | 'maintenance' {
-  const allMaint = beds.every(b => b.status === 'maintenance')
+  const allMaint = beds.every((b) => b.status === 'maintenance')
   if (allMaint) return 'maintenance'
-  const hasAvailable = beds.some(b => b.status === 'available')
+  const hasAvailable = beds.some((b) => b.status === 'available')
   return hasAvailable ? 'available' : 'full'
 }
 
-const A2_ROOMS_RAW: { code: string; cap: number; bunk: boolean; occupied: number[]; maint?: number[] }[] = [
+const A2_ROOMS_RAW: {
+  code: string
+  cap: number
+  bunk: boolean
+  occupied: number[]
+  maint?: number[]
+}[] = [
   { code: 'A2.01', cap: 10, bunk: true, occupied: [0, 1, 2, 3, 4, 5, 6, 7] },
-  { code: 'A2.02', cap: 10, bunk: true, occupied: [0, 1, 2, 3, 4] },
+  { code: 'A2.02', cap: 10, bunk: true, occupied: [5], maint: [1] },
   { code: 'A2.03', cap: 10, bunk: true, occupied: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] },
   { code: 'A2.04', cap: 10, bunk: true, occupied: [0, 1, 2, 3] },
   { code: 'A2.05', cap: 10, bunk: true, occupied: [0, 1, 2, 3, 4, 5] },
@@ -83,7 +98,12 @@ const A2_ROOMS_RAW: { code: string; cap: number; bunk: boolean; occupied: number
 
 const A2_ROOMS: DormRoom[] = A2_ROOMS_RAW.map((r, idx) => {
   const roomId = `A2-${idx + 1}`
-  const beds = generateBeds(roomId, { count: r.cap, bunk: r.bunk, occupiedIndexes: r.occupied, maintenanceIndexes: r.maint })
+  const beds = generateBeds(roomId, {
+    count: r.cap,
+    bunk: r.bunk,
+    occupiedIndexes: r.occupied,
+    maintenanceIndexes: r.maint,
+  })
   return {
     id: roomId,
     code: r.code,
@@ -100,7 +120,13 @@ const A2_ROOMS: DormRoom[] = A2_ROOMS_RAW.map((r, idx) => {
 
 // ─── Rooms — Tầng 1 Tòa A (single beds) ───────────────────────────────────
 
-const A1_ROOMS_RAW: { code: string; cap: number; bunk: boolean; occupied: number[]; maint?: number[] }[] = [
+const A1_ROOMS_RAW: {
+  code: string
+  cap: number
+  bunk: boolean
+  occupied: number[]
+  maint?: number[]
+}[] = [
   { code: 'A1.01', cap: 4, bunk: false, occupied: [0, 1, 2, 3] },
   { code: 'A1.02', cap: 4, bunk: false, occupied: [0, 1] },
   { code: 'A1.03', cap: 4, bunk: false, occupied: [0, 1, 2, 3] },
@@ -118,7 +144,12 @@ const A1_ROOMS_RAW: { code: string; cap: number; bunk: boolean; occupied: number
 
 const A1_ROOMS: DormRoom[] = A1_ROOMS_RAW.map((r, idx) => {
   const roomId = `A1-${idx + 1}`
-  const beds = generateBeds(roomId, { count: r.cap, bunk: r.bunk, occupiedIndexes: r.occupied, maintenanceIndexes: r.maint })
+  const beds = generateBeds(roomId, {
+    count: r.cap,
+    bunk: r.bunk,
+    occupiedIndexes: r.occupied,
+    maintenanceIndexes: r.maint,
+  })
   return {
     id: roomId,
     code: r.code,
@@ -140,6 +171,6 @@ export const MOCK_DORM_ROOMS: DormRoom[] = [...A1_ROOMS, ...A2_ROOMS]
 // ─── Pricing config ────────────────────────────────────────────────────────
 
 export const PRICING_CONFIG = {
-  '6months': { label: '6 tháng', months: 6 },
-  '1year': { label: '1 năm', months: 12 },
+  '6months': { labelKey: 'dormRegistration.pricingPeriods.sixMonths', months: 6 },
+  '1year': { labelKey: 'dormRegistration.pricingPeriods.oneYear', months: 12 },
 } as const

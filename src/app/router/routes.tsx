@@ -16,6 +16,8 @@ import { RecordsPage } from '../../features/records'
 import { AssetsPage } from '../../features/assets'
 import { DormRegistrationPage } from '../../features/dormitory-registration'
 import { CheckInPage } from '../../features/check-in/pages/CheckInPage'
+import { StudentDebtsPage } from '../../features/student-debts'
+import { StudentDashboardPage } from '../../features/student-dashboard'
 
 export const appRoutes: RouteObject[] = [
   {
@@ -66,11 +68,13 @@ export const appRoutes: RouteObject[] = [
                 path: ROUTE_SEGMENTS.student,
                 Component: StudentLayout,
                 children: [
+                  { index: true, Component: StudentDashboardPage },
                   {
                     path: ROUTE_SEGMENTS.studentRegisterDorm,
                     Component: DormRegistrationPage,
                   },
                   { path: ROUTE_SEGMENTS.studentCheckIn, Component: CheckInPage },
+                  { path: ROUTE_SEGMENTS.studentDebts, Component: StudentDebtsPage },
                 ],
               },
             ],

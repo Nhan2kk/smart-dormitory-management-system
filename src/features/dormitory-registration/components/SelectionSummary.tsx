@@ -10,17 +10,13 @@ interface SelectionSummaryProps {
   onPayLater: () => void
 }
 
-function formatCurrency(amount: number): string {
-  return amount.toLocaleString('vi-VN') + 'đ'
-}
-
 export function SelectionSummary({
   selection,
   onChangePeriod,
   onPayNow,
   onPayLater,
 }: SelectionSummaryProps) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const { building, floor, room, bed, pricingPeriod } = selection
 
   const months = PRICING_CONFIG[pricingPeriod].months
@@ -37,7 +33,7 @@ export function SelectionSummary({
     {
       icon: Layers,
       label: t('dormRegistration.summary.floor'),
-      value: floor ? floor.name.replace('Tầng ', '') : '—',
+      value: floor ? String(floor.floorNumber) : '—',
       valueColor: 'text-primary',
       iconColor: 'text-app-muted',
     },
@@ -51,19 +47,19 @@ export function SelectionSummary({
     {
       icon: BedSingle,
       label: t('dormRegistration.summary.bed'),
-      value: bed?.label ?? '—',
+      value: bed ? `${t('dormRegistration.summary.bed')} ${bed.code}` : '—',
       valueColor: 'text-success font-bold',
       iconColor: 'text-success',
     },
   ]
 
   return (
-    <div className="app-scrollbar flex w-80 shrink-0 flex-col gap-2 overflow-y-auto pb-2">
+    <div className="app-scrollbar flex min-h-0 w-full flex-col gap-3 overflow-y-auto pb-1">
       {/* Summary card */}
-      <div className="shrink-0 overflow-hidden rounded-lg border border-sky/20 bg-surface shadow-sm">
+      <div className="border-app-border bg-surface shrink-0 overflow-hidden rounded-lg border shadow-sm">
         {/* Header */}
         <div className="bg-primary p-4">
-          <h3 className="text-xl font-semibold text-on-primary">
+          <h3 className="text-sm font-semibold text-on-primary">
             {t('dormRegistration.summary.title')}
           </h3>
           <p className="mt-1 text-sm text-on-primary/80">
@@ -76,13 +72,13 @@ export function SelectionSummary({
           {summaryRows.map(({ icon: Icon, label, value, valueColor, iconColor }) => (
             <div
               key={label}
-              className="flex items-center justify-between border-b border-sky/15 px-4 py-3"
+              className="border-app-border flex items-center justify-between border-b px-4 py-3"
             >
               <div className="flex items-center gap-3">
                 <Icon size={16} className={iconColor} />
                 <span className="text-sm text-app-muted">{label}</span>
               </div>
-              <span className={`text-base font-semibold ${valueColor}`}>{value}</span>
+              <span className={`text-sm font-semibold ${valueColor}`}>{value}</span>
             </div>
           ))}
         </div>
@@ -101,7 +97,7 @@ export function SelectionSummary({
             >
               {(Object.keys(PRICING_CONFIG) as PricingPeriod[]).map((key) => (
                 <option key={key} value={key}>
-                  {PRICING_CONFIG[key].label}
+                  {t(PRICING_CONFIG[key].labelKey)}
                 </option>
               ))}
             </select>
@@ -109,11 +105,13 @@ export function SelectionSummary({
 
           {/* Total */}
           <div className="mt-2 flex items-center justify-between px-3 pt-2">
-            <span className="text-xl font-semibold text-primary">
+            <span className="text-sm font-semibold text-primary">
               {t('dormRegistration.summary.total')}
             </span>
-            <span className="text-xl font-bold text-primary">
-              {room ? formatCurrency(totalAmount) : '—'}
+            <span className="text-sm font-bold text-primary">
+              {room
+                ? `${new Intl.NumberFormat(i18n.resolvedLanguage === 'en' ? 'en-US' : 'vi-VN').format(totalAmount)} ${t('dormRegistration.currency')}`
+                : '—'}
             </span>
           </div>
         </div>
@@ -122,26 +120,24 @@ export function SelectionSummary({
       {/* Action buttons */}
       <button
         type="button"
-        disabled={!bed}
         onClick={onPayNow}
-        className="flex h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-primary px-8 text-base font-medium text-on-primary shadow-sm transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+        className="bg-primary text-on-primary flex h-11 shrink-0 items-center justify-center gap-2 rounded-lg px-8 text-sm font-semibold shadow-sm transition hover:opacity-90"
       >
         <CreditCard size={16} />
         {t('dormRegistration.payNow')}
       </button>
       <button
         type="button"
-        disabled={!bed}
         onClick={onPayLater}
-        className="flex h-11 shrink-0 items-center justify-center rounded-lg border border-primary bg-surface px-8 text-base font-medium text-primary transition hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-50"
+        className="border-primary bg-surface text-primary hover:bg-surface-muted flex h-11 shrink-0 items-center justify-center rounded-lg border px-8 text-sm font-semibold transition"
       >
         {t('dormRegistration.payLater')}
       </button>
 
       {/* Warning */}
-      <div className="flex shrink-0 items-start gap-3 rounded-lg border border-amber-200 bg-amber-50 p-3">
-        <AlertTriangle size={16} className="mt-0.5 shrink-0 text-amber-500" />
-        <p className="text-sm font-medium text-amber-800">{t('dormRegistration.paymentWarning')}</p>
+      <div className="soft-warning border-warning/40 flex shrink-0 items-start gap-3 rounded-lg border p-3">
+        <AlertTriangle size={16} className="mt-0.5 shrink-0" />
+        <p className="text-[13px] font-normal">{t('dormRegistration.paymentWarning')}</p>
       </div>
     </div>
   )

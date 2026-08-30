@@ -1,13 +1,13 @@
 import { ArrowLeft, Construction } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation } from 'react-router'
-import { MAIN_NAVIGATION, REPORT_NAVIGATION } from './navigation.config'
+import { ADMIN_NAVIGATION } from './navigation.config'
 import { ROUTE_PATHS } from './route.constants'
 
 export function ComingSoonPage() {
   const { t } = useTranslation()
   const { pathname } = useLocation()
-  const item = [...MAIN_NAVIGATION, REPORT_NAVIGATION].find((entry) => entry.path === pathname)
+  const item = ADMIN_NAVIGATION.find((entry) => entry.path === pathname)
   return (
     <div className="grid min-h-[65vh] place-items-center text-center">
       <div className="max-w-md">

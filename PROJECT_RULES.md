@@ -88,7 +88,15 @@ Tài liệu này là nguồn quy ước chung cho toàn bộ đồ án. Mọi m�
 - Component dùng chung phải có props type rõ ràng và export qua file `index.ts`.
 - Thay đổi mới phải giữ tương thích với theme, i18n, responsive layout và cấu trúc route hiện có.
 
-## 10. Checklist khi tạo màn hình mới
+## 10. Quy chuẩn typography bắt buộc
+
+- Cỡ chữ mặc định cho toàn bộ nội dung giao diện là `13px`.
+- Tiêu đề chính của trang dùng cỡ chữ `22px` và độ đậm `font-semibold`.
+- Tiêu đề phụ, tiêu đề card và tiêu đề từng nhóm thông tin dùng cỡ chữ `14px` và độ đậm `font-semibold`.
+- Không tự ý sử dụng cỡ chữ khác ba mức trên. Chỉ được thêm kích thước khác khi người dùng hoặc đặc tả giao diện yêu cầu rõ ràng cho trường hợp cụ thể.
+- Giá trị mặc định `13px` phải được khai báo ở stylesheet gốc; component vẫn phải khai báo rõ `text-[13px]`, `text-sm` hoặc `text-[22px]` khi cần bảo đảm đúng cấp độ nội dung.
+
+## 11. Checklist khi tạo màn hình mới
 
 1. Tạo feature đúng cấu trúc và bổ sung mock data nếu API chưa có.
 2. Khai báo type trong `src/common/types`.
