@@ -16,7 +16,15 @@ export interface DropdownProps {
   icon?: LucideIcon
 }
 
-export function Dropdown({ value, onChange, options, className = '', placeholder = 'Chọn...', placement = 'bottom', icon: Icon }: DropdownProps) {
+export function Dropdown({
+  value,
+  onChange,
+  options,
+  className = '',
+  placeholder = 'Chọn...',
+  placement = 'bottom',
+  icon: Icon,
+}: DropdownProps) {
   const [isOpen, setIsOpen] = useState(false)
   const containerRef = useRef<HTMLDivElement>(null)
 
@@ -37,22 +45,27 @@ export function Dropdown({ value, onChange, options, className = '', placeholder
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="flex h-full w-full items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-900/20"
+        className="flex h-full w-full items-center justify-between gap-2 rounded-xl border border-app-border bg-surface-muted px-3 py-2 text-sm text-app-muted focus:bg-surface focus:outline-none focus:ring-2 focus:ring-app-border"
       >
         <div className="flex items-center gap-3 truncate">
           {Icon && (
-            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-slate-200 bg-white shadow-sm">
-              <Icon size={14} className="text-slate-500" />
+            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-app-border bg-surface shadow-sm">
+              <Icon size={14} className="text-app-muted" />
             </div>
           )}
-          <span className="truncate font-medium">{selectedOption ? selectedOption.label : placeholder}</span>
+          <span className="truncate font-medium">
+            {selectedOption ? selectedOption.label : placeholder}
+          </span>
         </div>
-        <ChevronDown size={14} className={`shrink-0 text-slate-400 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+        <ChevronDown
+          size={14}
+          className={`shrink-0 text-app-muted transition-transform ${isOpen ? 'rotate-180' : ''}`}
+        />
       </button>
 
       {isOpen && (
         <div
-          className={`absolute left-0 z-50 w-full min-w-max overflow-y-auto rounded-xl border border-slate-200 bg-white p-1 shadow-lg max-h-60 ${
+          className={`absolute left-0 z-50 w-full min-w-max overflow-y-auto rounded-xl border border-app-border bg-surface p-1 shadow-lg max-h-60 ${
             placement === 'top' ? 'bottom-full mb-1' : 'top-full mt-1'
           }`}
         >
@@ -67,11 +80,13 @@ export function Dropdown({ value, onChange, options, className = '', placeholder
                   setIsOpen(false)
                 }}
                 className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm transition-colors ${
-                  isSelected ? 'bg-slate-100 font-semibold text-slate-900' : 'text-slate-600 hover:bg-slate-50'
+                  isSelected
+                    ? 'bg-surface-muted font-semibold text-app'
+                    : 'text-app-muted hover:bg-surface-muted'
                 }`}
               >
                 <span className="truncate">{opt.label}</span>
-                {isSelected && <Check size={14} className="text-slate-900 ml-2" />}
+                {isSelected && <Check size={14} className="text-app ml-2" />}
               </button>
             )
           })}

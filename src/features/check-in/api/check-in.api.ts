@@ -1,5 +1,5 @@
-import { MOCK_PENDING_CHECK_IN } from '../mocks/check-in.mock'
-import type { CheckInRecord } from '../types'
+import { MOCK_PENDING_CHECK_IN } from '../../../mocks/check-in.mock'
+import type { CheckInRecord } from '../../../common/types/check-in.type'
 
 export async function getPendingCheckIn(): Promise<CheckInRecord | null> {
   // This feature does not have a BE endpoint yet. Keep its mock independent from

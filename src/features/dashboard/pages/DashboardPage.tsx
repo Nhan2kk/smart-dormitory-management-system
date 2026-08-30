@@ -75,23 +75,23 @@ function DashboardKpiCard({ kpi, locale }: { kpi: AdminDashboardKpi; locale: str
         >
           <Icon size={19} />
         </span>
-        <h2 className="text-app-muted text-xs font-medium">
+        <h2 className="text-app-muted text-sm font-semibold">
           {t(`dashboard.admin.kpis.${kpi.id}`)}
         </h2>
       </div>
       <div className="mt-2 flex items-end gap-1.5">
         <strong className="text-app text-[22px] leading-none font-semibold">{value}</strong>
-        {kpi.unit && <span className="text-app-muted text-xs">{kpi.unit}</span>}
+        {kpi.unit && <span className="text-app-muted text-[13px]">{kpi.unit}</span>}
       </div>
       <div className="mt-auto pt-1">
         {kpi.change !== undefined ? (
-          <p className="text-success flex items-center gap-1 text-xs">
+          <p className="text-success flex items-center gap-1 text-[13px]">
             {kpi.change > 0 ? <ArrowUp size={13} /> : <ArrowDown size={13} />}
             {Math.abs(kpi.change)}%{' '}
             <span className="text-app-muted">{t('dashboard.admin.vsLastMonth')}</span>
           </p>
         ) : (
-          <p className="text-primary text-xs font-medium">
+          <p className="text-primary text-[13px] font-medium">
             {t(`dashboard.admin.notes.${kpi.noteKey}`)}
           </p>
         )}
@@ -153,7 +153,7 @@ export function DashboardPage() {
         <article className="border-app-border bg-surface flex min-h-[280px] flex-col rounded-xl border p-3 xl:col-span-5 xl:min-h-0 xl:overflow-hidden">
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-app text-sm font-semibold">{t('dashboard.admin.buildingUsage')}</h2>
-            <div className="text-app-muted flex gap-3 text-xs">
+            <div className="text-app-muted flex gap-3 text-[13px]">
               <span className="text-primary">■ {t('dashboard.admin.occupancyRate')}</span>
               <span className="text-secondary">■ {t('dashboard.admin.studentCount')}</span>
             </div>
@@ -206,7 +206,7 @@ export function DashboardPage() {
           </div>
           <Link
             to={ROUTE_PATHS.buildings}
-            className="text-primary mt-1 flex items-center justify-center gap-1 text-xs font-semibold"
+            className="text-primary mt-1 flex items-center justify-center gap-1 text-[13px] font-semibold"
           >
             {t('dashboard.admin.viewBuildingDetails')} <ArrowRight size={14} />
           </Link>
@@ -234,20 +234,24 @@ export function DashboardPage() {
               </PieChart>
             </ResponsiveContainer>
             <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-              <strong className="text-primary text-[22px]">{occupancyRate.toFixed(1)}%</strong>
-              <span className="text-app-muted text-xs">{t('dashboard.admin.occupancyRate')}</span>
+              <strong className="text-primary text-[22px] font-semibold">
+                {occupancyRate.toFixed(1)}%
+              </strong>
+              <span className="text-app-muted text-[13px]">
+                {t('dashboard.admin.occupancyRate')}
+              </span>
             </div>
           </div>
           <div className="grid grid-cols-2 gap-2">
             <div className="bg-surface-muted rounded-lg p-2">
-              <p className="text-app-muted text-xs">{t('dashboard.admin.vacantRooms')}</p>
-              <strong className="text-app text-sm">
+              <p className="text-app-muted text-[13px]">{t('dashboard.admin.vacantRooms')}</p>
+              <strong className="text-app text-[13px]">
                 {formatNumber(MOCK_ADMIN_DASHBOARD.occupancy.vacant)}
               </strong>
             </div>
             <div className="bg-surface-muted rounded-lg p-2">
-              <p className="text-app-muted text-xs">{t('dashboard.admin.transferRequests')}</p>
-              <strong className="text-app text-sm">
+              <p className="text-app-muted text-[13px]">{t('dashboard.admin.transferRequests')}</p>
+              <strong className="text-app text-[13px]">
                 {MOCK_ADMIN_DASHBOARD.occupancy.transferRequests}
               </strong>
             </div>
@@ -257,7 +261,7 @@ export function DashboardPage() {
         <article className="border-app-border bg-surface flex min-h-[280px] flex-col rounded-xl border p-3 xl:col-span-4 xl:min-h-0 xl:overflow-hidden">
           <div className="flex items-center justify-between">
             <h2 className="text-app text-sm font-semibold">{t('dashboard.admin.utilityUsage')}</h2>
-            <div className="text-app-muted flex gap-2 text-xs">
+            <div className="text-app-muted flex gap-2 text-[13px]">
               <span className="text-primary">● {t('dashboard.electricity')}</span>
               <span className="text-secondary">● {t('dashboard.water')}</span>
             </div>
@@ -307,7 +311,7 @@ export function DashboardPage() {
           </div>
           <Link
             to={ROUTE_PATHS.iot}
-            className="text-primary mt-1 flex items-center justify-center gap-1 text-xs font-semibold"
+            className="text-primary mt-1 flex items-center justify-center gap-1 text-[13px] font-semibold"
           >
             {t('dashboard.admin.viewUtilityDetails')} <ArrowRight size={14} />
           </Link>
@@ -318,7 +322,7 @@ export function DashboardPage() {
             <h2 className="text-app text-sm font-semibold">
               {t('dashboard.admin.newRegistrations')}
             </h2>
-            <Link to={ROUTE_PATHS.records} className="text-primary text-xs font-medium">
+            <Link to={ROUTE_PATHS.records} className="text-primary text-[13px] font-medium">
               {t('dashboard.viewAll')}
             </Link>
           </div>
@@ -330,7 +334,7 @@ export function DashboardPage() {
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="text-app truncate font-medium">{item.name}</p>
-                  <p className="text-app-muted text-xs">
+                  <p className="text-app-muted text-[13px]">
                     {t(`dashboard.admin.faculties.${item.facultyKey}`)}
                   </p>
                 </div>
@@ -338,13 +342,13 @@ export function DashboardPage() {
                   <span
                     className={
                       item.status === 'new'
-                        ? 'soft-success rounded px-1.5 py-0.5 text-xs'
-                        : 'soft-warning rounded px-1.5 py-0.5 text-xs'
+                        ? 'soft-success rounded px-1.5 py-0.5 text-[13px]'
+                        : 'soft-warning rounded px-1.5 py-0.5 text-[13px]'
                     }
                   >
                     {t(`dashboard.admin.registrationStatus.${item.status}`)}
                   </span>
-                  <p className="text-app-muted mt-1 text-xs">{item.time}</p>
+                  <p className="text-app-muted mt-1 text-[13px]">{item.time}</p>
                 </div>
               </div>
             ))}
@@ -356,7 +360,7 @@ export function DashboardPage() {
             <h2 className="text-app text-sm font-semibold">
               {t('dashboard.admin.expiringRecords')}
             </h2>
-            <Link to={ROUTE_PATHS.records} className="text-primary text-xs font-medium">
+            <Link to={ROUTE_PATHS.records} className="text-primary text-[13px] font-medium">
               {t('dashboard.viewAll')}
             </Link>
           </div>
@@ -368,9 +372,9 @@ export function DashboardPage() {
                     {t('dashboard.admin.room')} {item.room} · {item.studentCount}{' '}
                     {t('dashboard.admin.studentsShort')}
                   </p>
-                  <p className="text-app-muted text-xs">{item.contractCode}</p>
+                  <p className="text-app-muted text-[13px]">{item.contractCode}</p>
                 </div>
-                <span className="text-danger shrink-0 text-xs">
+                <span className="text-danger shrink-0 text-[13px]">
                   {t('dashboard.admin.daysLeft', { count: item.daysRemaining })}
                 </span>
               </div>
@@ -411,7 +415,7 @@ export function DashboardPage() {
           </div>
           <div className="space-y-1.5">
             {paymentData.map((item) => (
-              <div key={item.key} className="flex justify-between gap-2 text-xs">
+              <div key={item.key} className="flex justify-between gap-2 text-[13px]">
                 <span className="text-app-muted">
                   {t(`dashboard.admin.paymentStatus.${item.key}`)}
                 </span>
@@ -446,11 +450,11 @@ export function DashboardPage() {
                   <p className="text-app truncate font-medium">
                     {t(`dashboard.admin.alertItems.${item.titleKey}`)}
                   </p>
-                  <p className="text-app-muted truncate text-xs">
+                  <p className="text-app-muted truncate text-[13px]">
                     {t(`dashboard.admin.alertItems.${item.detailKey}`)}
                   </p>
                 </div>
-                <span className="text-app-muted shrink-0 text-xs">
+                <span className="text-app-muted shrink-0 text-[13px]">
                   {t(`dashboard.admin.alertItems.${item.timeKey}`)}
                 </span>
               </div>
@@ -458,7 +462,7 @@ export function DashboardPage() {
           </div>
           <Link
             to={ROUTE_PATHS.aiAlerts}
-            className="text-primary border-app-border mt-1 flex items-center justify-center gap-1 border-t pt-2 text-xs font-semibold"
+            className="text-primary border-app-border mt-1 flex items-center justify-center gap-1 border-t pt-2 text-[13px] font-semibold"
           >
             {t('dashboard.admin.viewAllAlerts')} <ArrowRight size={14} />
           </Link>

@@ -68,7 +68,7 @@ export function UtilityUsageChart({ data }: UtilityUsageChartProps) {
             type="button"
             aria-pressed={showElectricity}
             onClick={() => toggleMetric('electricity')}
-            className={`dashboard-chart-toggle flex items-center gap-2 rounded-md px-3 py-1.5 text-xs font-semibold ${showElectricity ? 'is-active' : 'text-app-muted'}`}
+            className={`dashboard-chart-toggle flex items-center gap-2 rounded-md px-3 py-1.5 text-[13px] font-semibold ${showElectricity ? 'is-active' : 'text-app-muted'}`}
           >
             <Zap size={14} />
             {electricityLabel}
@@ -77,19 +77,19 @@ export function UtilityUsageChart({ data }: UtilityUsageChartProps) {
             type="button"
             aria-pressed={showWater}
             onClick={() => toggleMetric('water')}
-            className={`dashboard-chart-toggle flex items-center gap-2 rounded-md px-3 py-1.5 text-xs font-semibold ${showWater ? 'is-active' : 'text-app-muted'}`}
+            className={`dashboard-chart-toggle flex items-center gap-2 rounded-md px-3 py-1.5 text-[13px] font-semibold ${showWater ? 'is-active' : 'text-app-muted'}`}
           >
             <Droplets size={14} />
             {waterLabel}
           </button>
         </div>
 
-        <label className="text-app-muted flex items-center gap-2 text-xs font-semibold">
+        <label className="text-app-muted flex items-center gap-2 text-[13px] font-semibold">
           <span>{t('dashboard.timeRange')}</span>
           <select
             value={timeRange}
             onChange={(event) => setTimeRange(event.target.value as UtilityTimeRange)}
-            className="focus-token border-app-border bg-surface text-app rounded-lg border px-2.5 py-1.5 text-xs"
+            className="focus-token border-app-border bg-surface text-app rounded-lg border px-2.5 py-1.5 text-[13px]"
           >
             {TIME_RANGES.map((range) => (
               <option key={range} value={range}>
@@ -102,7 +102,7 @@ export function UtilityUsageChart({ data }: UtilityUsageChartProps) {
 
       {timeRange === 'custom' && (
         <div className="mt-2 flex flex-wrap justify-end gap-2">
-          <label className="text-app-muted flex items-center gap-2 text-[11px]">
+          <label className="text-app-muted flex items-center gap-2 text-[13px]">
             {t('dashboard.fromDate')}
             <input
               type="date"
@@ -112,7 +112,7 @@ export function UtilityUsageChart({ data }: UtilityUsageChartProps) {
               className="focus-token border-app-border bg-surface text-app rounded-md border px-2 py-1"
             />
           </label>
-          <label className="text-app-muted flex items-center gap-2 text-[11px]">
+          <label className="text-app-muted flex items-center gap-2 text-[13px]">
             {t('dashboard.toDate')}
             <input
               type="date"
@@ -127,7 +127,7 @@ export function UtilityUsageChart({ data }: UtilityUsageChartProps) {
 
       <div className="mt-2 min-h-[150px] flex-1" aria-label={`${electricityLabel} & ${waterLabel}`}>
         {chartData.length === 0 ? (
-          <div className="bg-surface-muted text-app-muted grid h-full min-h-[150px] place-items-center rounded-lg text-sm">
+          <div className="bg-surface-muted text-app-muted grid h-full min-h-[150px] place-items-center rounded-lg text-[13px]">
             {t('dashboard.noChartData')}
           </div>
         ) : (

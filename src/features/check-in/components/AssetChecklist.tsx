@@ -1,6 +1,6 @@
 import { AlertCircle, CheckCircle2, ImagePlus } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import type { HandoverAsset } from '../types'
+import type { HandoverAsset } from '../../../common/types/check-in.type'
 
 interface AssetChecklistProps {
   assets: HandoverAsset[]
@@ -48,7 +48,7 @@ export function AssetChecklist({
                   onClick={() => onUpdateAssetStatus(asset.id, 'ok')}
                   className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-[13px] font-medium transition-colors ${
                     asset.status === 'ok'
-                      ? 'bg-success text-white'
+                      ? 'bg-success text-on-primary'
                       : 'border border-app-border bg-surface text-app-muted hover:bg-success/10 hover:text-success hover:border-success/30'
                   }`}
                 >
@@ -60,7 +60,7 @@ export function AssetChecklist({
                   onClick={() => onUpdateAssetStatus(asset.id, 'issue')}
                   className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-[13px] font-medium transition-colors ${
                     asset.status === 'issue'
-                      ? 'bg-danger text-white'
+                      ? 'bg-danger text-on-primary'
                       : 'border border-app-border bg-surface text-app-muted hover:bg-danger/10 hover:text-danger hover:border-danger/30'
                   }`}
                 >

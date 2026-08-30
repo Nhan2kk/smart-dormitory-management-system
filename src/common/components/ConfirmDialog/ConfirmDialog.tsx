@@ -11,12 +11,12 @@ const DIALOG_STYLES = {
   warning: {
     icon: TriangleAlert,
     iconSurface: 'soft-warning',
-    confirm: 'bg-warning text-ink hover:opacity-90',
+    confirm: 'bg-warning text-app hover:opacity-90',
   },
   danger: {
     icon: CircleAlert,
     iconSurface: 'soft-danger',
-    confirm: 'bg-danger text-white hover:opacity-90',
+    confirm: 'bg-danger text-on-primary hover:opacity-90',
   },
 } as const
 
@@ -64,7 +64,7 @@ export function ConfirmDialog({
             <Icon size={22} />
           </span>
           <div className="min-w-0 flex-1">
-            <h2 id="confirm-dialog-title" className="text-app text-base font-bold">
+            <h2 id="confirm-dialog-title" className="text-app text-sm font-semibold">
               {title}
             </h2>
             <p id="confirm-dialog-message" className="text-app-muted mt-2 text-sm leading-6">

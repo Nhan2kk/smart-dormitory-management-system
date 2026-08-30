@@ -1,7 +1,7 @@
 import { AlertTriangle, BedSingle, Building2, CreditCard, Layers, MapPin } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { DormRegistrationSelection, PricingPeriod } from '../../../common/types'
-import { PRICING_CONFIG } from '../mocks/dorm-registration.mock'
+import { PRICING_CONFIG } from '../../../mocks/dorm-registration.mock'
 
 interface SelectionSummaryProps {
   selection: DormRegistrationSelection

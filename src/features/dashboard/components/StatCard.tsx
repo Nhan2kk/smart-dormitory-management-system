@@ -31,15 +31,17 @@ export function StatCard({
           <Icon size={19} />
         </div>
         {badge && (
-          <span className={`rounded-md px-2 py-1 text-xs font-bold ${tones[tone]}`}>{badge}</span>
+          <span className={`rounded-md px-2 py-1 text-[13px] font-bold ${tones[tone]}`}>
+            {badge}
+          </span>
         )}
       </div>
-      <p className="text-app-muted mt-3 text-[11px] font-semibold uppercase tracking-wider">
+      <p className="text-app-muted mt-3 text-[13px] font-semibold uppercase tracking-wider">
         {label}
       </p>
       <div className="mt-1 flex items-end justify-between gap-3">
-        <p className="text-app text-2xl font-extrabold tracking-tight">{value}</p>
-        <p className="text-app-muted line-clamp-1 pb-0.5 text-right text-[11px]">{description}</p>
+        <p className="text-app text-[22px] font-semibold tracking-tight">{value}</p>
+        <p className="text-app-muted line-clamp-1 pb-0.5 text-right text-[13px]">{description}</p>
       </div>
     </article>
   )

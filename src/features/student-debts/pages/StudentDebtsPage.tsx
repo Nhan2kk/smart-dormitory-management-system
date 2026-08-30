@@ -19,7 +19,7 @@ import {
   MOCK_STUDENT_PAYMENT_ACCOUNT,
   MOCK_STUDENT_TRANSACTIONS,
 } from '../../../mocks/student-debts.mock'
-import { PaymentModal } from '../components/PaymentModal'
+import { PaymentModal } from '../../../common/components'
 
 type DebtTab = 'all' | 'unpaid' | 'due' | 'paid' | 'overdue'
 
@@ -383,10 +383,10 @@ export function StudentDebtsPage() {
                   </PieChart>
                 </ResponsiveContainer>
                 <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-4 text-center">
-                  <strong className="text-app whitespace-nowrap text-[11px] leading-none font-semibold">
+                  <strong className="text-app whitespace-nowrap text-[13px] leading-none font-semibold">
                     {formatCurrency(currentDebt)}
                   </strong>
-                  <span className="text-app-muted mt-1 whitespace-nowrap text-[10px] leading-none">
+                  <span className="text-app-muted mt-1 whitespace-nowrap text-[13px] leading-none">
                     {t('studentDebts.currentTotal')}
                   </span>
                 </div>

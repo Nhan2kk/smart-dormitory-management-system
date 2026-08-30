@@ -17,4 +17,3 @@ export const GENDER_LABELS = {
   other: 'students.gender.other',
 } as const
 export const ROOM_OPTIONS = ['A101', 'A102', 'A201', 'B101', 'B202', 'C301']
-

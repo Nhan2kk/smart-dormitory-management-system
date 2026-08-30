@@ -1,5 +1,2 @@
-export type {
-  CreateNotificationInput,
-  NotificationKind,
-  SystemNotification,
-} from '../../common/types'
+export { NotificationManagementPage } from './pages/NotificationManagementPage'
+export { NotificationComposePage } from './pages/NotificationComposePage'

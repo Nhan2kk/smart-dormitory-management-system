@@ -16,6 +16,24 @@ export const studentApi = {
       }),
     })
 
+    // Inject residencyStatus based on status for mock presentation
+    response.content = response.content.map((student) => {
+      let residencyStatus: 'resident' | 'checked_out' | 'pending' = 'resident'
+      if (student.status === 'inactive') residencyStatus = 'checked_out'
+      if (student.status === 'reserved') residencyStatus = 'pending'
+
+      return {
+        ...student,
+        residencyStatus,
+      }
+    })
+
+    // Client-side filter for residencyStatus if needed (since backend doesn't support it yet)
+    if (query.residencyStatus !== 'all') {
+      response.content = response.content.filter((s) => s.residencyStatus === query.residencyStatus)
+      response.totalElements = response.content.length // Update total roughly
+    }
+
     return response
   },
 

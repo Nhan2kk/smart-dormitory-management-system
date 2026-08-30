@@ -1,4 +1,4 @@
-import type { CheckInRecord } from '../types'
+import type { CheckInRecord } from '../common/types/check-in.type'
 
 export const MOCK_PENDING_CHECK_IN: CheckInRecord = {
   id: 'CI-2026-001',

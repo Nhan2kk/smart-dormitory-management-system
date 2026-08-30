@@ -1,4 +1,4 @@
-import type { DormBuilding, DormFloor, DormRoom } from '../../../common/types'
+import type { DormBuilding, DormFloor, DormRoom } from '../common/types'
 
 // ─── Buildings ─────────────────────────────────────────────────────────────
 
@@ -34,8 +34,6 @@ export const MOCK_DORM_FLOORS: DormFloor[] = [
   { id: 'C5', buildingId: 'C', name: 'Tầng 5', floorNumber: 5, totalRooms: 12, availableRooms: 8 },
   { id: 'C6', buildingId: 'C', name: 'Tầng 6', floorNumber: 6, totalRooms: 12, availableRooms: 6 },
 ]
-
-// ─── Helper to generate beds ───────────────────────────────────────────────
 
 type BedGen = {
   count: number

@@ -1,4 +1,4 @@
-import type { FloorRecord } from '../../../features/buildings/types/building.type'
+import type { FloorRecord } from '../common/types'
 
 export const MOCK_FLOORS: FloorRecord[] = [
   {

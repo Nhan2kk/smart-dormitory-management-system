@@ -1,4 +1,4 @@
-import type { ResidencyRecord } from '../types/record.type';
+import type { ResidencyRecord } from '../common/types'
 
 export const MOCK_RECORDS: ResidencyRecord[] = [
   {
@@ -94,8 +94,8 @@ export const MOCK_RECORDS: ResidencyRecord[] = [
     oldLocation: {
       buildingName: 'Tòa B',
       roomCode: 'B101',
-      bedCode: 'Giường 01'
-    }
+      bedCode: 'Giường 01',
+    },
   },
   {
     id: 'rec-005',
@@ -146,4 +146,4 @@ export const MOCK_RECORDS: ResidencyRecord[] = [
     cancelledDate: '2024-08-25',
     cancelReason: 'Sinh viên xin rút hồ sơ nhập học',
   },
-];
+]

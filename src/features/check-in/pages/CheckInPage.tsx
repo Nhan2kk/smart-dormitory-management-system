@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router'
 import { CheckCircle2, ClipboardCheck, Droplets, Zap } from 'lucide-react'
 import { getPendingCheckIn, submitCheckIn } from '../api/check-in.api'
 import { AssetChecklist } from '../components/AssetChecklist'
-import type { CheckInRecord } from '../types'
+import type { CheckInRecord } from '../../../common/types/check-in.type'
 import { ROUTE_SEGMENTS } from '../../../app/router/route.constants'
 import { useAppStore } from '../../../app/store'
 

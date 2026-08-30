@@ -100,5 +100,5 @@ export const MOCK_STUDENTS: Student[] = [
     notes: 'Đã tốt nghiệp',
     status: 'inactive',
     createdAt: '2026-07-18T07:45:00Z',
-  }
+  },
 ]

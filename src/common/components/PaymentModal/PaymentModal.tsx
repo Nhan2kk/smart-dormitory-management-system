@@ -1,7 +1,7 @@
 import { Clock3, Landmark, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { StudentDebt, StudentPaymentAccount } from '../../../common/types'
+import type { StudentDebt, StudentPaymentAccount } from '../../types'
 
 type PaymentModalProps = {
   debt: StudentDebt
@@ -80,7 +80,7 @@ export function PaymentModal({ debt, account, title, onClose, onConfirm }: Payme
 
   return (
     <div
-      className="fixed inset-0 z-[80] flex items-center justify-center bg-black/45 p-4"
+      className="fixed inset-0 z-[80] flex items-center justify-center mobile-overlay p-4"
       role="presentation"
       onMouseDown={(event) => {
         if (event.currentTarget === event.target) onClose()
@@ -150,10 +150,10 @@ export function PaymentModal({ debt, account, title, onClose, onConfirm }: Payme
             <p className="text-app text-[13px] font-semibold">
               {t('studentDebts.paymentModal.scanQr')}
             </p>
-            <div className="border-app-border bg-white relative mt-3 h-52 w-52 rounded-lg border p-3 shadow-sm">
+            <div className="border-app-border bg-surface relative mt-3 h-52 w-52 rounded-lg border p-3 shadow-sm">
               <div className="grid h-full w-full grid-cols-[repeat(25,minmax(0,1fr))] gap-[1px]">
                 {qrPattern.map((filled, index) => (
-                  <span key={index} className={filled ? 'bg-ink' : 'bg-white'} />
+                  <span key={index} className={filled ? 'bg-primary' : 'bg-surface'} />
                 ))}
               </div>
               <span className="bg-surface text-primary border-app-border absolute left-1/2 top-1/2 flex h-9 w-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded border shadow-sm">
