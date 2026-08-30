@@ -252,7 +252,7 @@ export function StudentDashboardPage() {
               </p>
             </div>
             <div className="flex gap-3 text-[13px]">
-              <span className="text-primary flex items-center gap-1">
+                <span className="text-primary flex items-center gap-1">
                 <Zap size={14} />
                 {t('studentDashboard.electricity')}
               </span>

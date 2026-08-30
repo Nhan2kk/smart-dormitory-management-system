@@ -10,12 +10,20 @@ export function useStudents(query: StudentQuery) {
   const [totalPages, setTotalPages] = useState(0)
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
-  
+
   const loadStudents = useCallback(async () => {
     setIsLoading(true)
     setError(null)
     try {
-      const response = await studentApi.getAll({ page, size, keyword, faculty, course, room, residencyStatus })
+      const response = await studentApi.getAll({
+        page,
+        size,
+        keyword,
+        faculty,
+        course,
+        room,
+        residencyStatus,
+      })
       setStudents(response.content)
       setTotalElements(response.totalElements)
       setTotalPages(response.totalPages)

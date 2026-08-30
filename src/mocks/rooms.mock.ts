@@ -1,4 +1,4 @@
-import type { RoomRecord } from '../types/room.type'
+import type { RoomRecord } from '../common/types/room.type'
 
 export const MOCK_ROOMS: RoomRecord[] = [
   {

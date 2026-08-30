@@ -1,4 +1,4 @@
-import type { BuildingRecord } from '../types/building.type'
+import type { BuildingRecord } from '../common/types'
 
 export const MOCK_BUILDINGS: BuildingRecord[] = [
   {

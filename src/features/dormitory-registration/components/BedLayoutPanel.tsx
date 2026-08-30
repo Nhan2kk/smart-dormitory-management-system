@@ -10,9 +10,9 @@ interface BedLayoutPanelProps {
 }
 
 const BED_STYLES = {
-  available: 'border-green bg-surface text-forest hover:bg-surface-muted',
-  occupied: 'border-berry bg-surface-muted text-berry',
-  maintenance: 'border-gray bg-surface-muted text-gray',
+  available: 'border-success bg-surface text-success hover:bg-surface-muted',
+  occupied: 'border-danger bg-surface-muted text-danger',
+  maintenance: 'border-app-border bg-surface-muted text-app-muted',
 } as const
 
 const BED_ICONS = {

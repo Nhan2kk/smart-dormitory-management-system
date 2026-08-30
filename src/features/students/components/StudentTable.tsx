@@ -1,4 +1,3 @@
-
 import { useTranslation } from 'react-i18next'
 import { formatDate } from '../../../common/utils/date'
 import { GENDER_LABELS } from '../constants'
@@ -7,13 +6,13 @@ import type { Student } from '../../../common/types'
 const RESIDENCY_STATUS_LABELS: Record<string, string> = {
   resident: 'Đang lưu trú',
   checked_out: 'Đã trả phòng',
-  pending: 'Chờ xét duyệt trả phòng'
+  pending: 'Chờ xét duyệt trả phòng',
 }
 
 const residencyClasses: Record<string, string> = {
-  resident: 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200',
-  checked_out: 'bg-slate-100 text-slate-700 ring-1 ring-slate-200',
-  pending: 'bg-amber-50 text-amber-700 ring-1 ring-amber-200',
+  resident: 'bg-success/10 text-success ring-1 ring-success/30',
+  checked_out: 'bg-surface-muted text-app ring-1 ring-app-border',
+  pending: 'bg-warning/10 text-warning ring-1 ring-warning/30',
 }
 
 export function StudentTable({
@@ -34,8 +33,8 @@ export function StudentTable({
 
   return (
     <div className="app-scrollbar h-full overflow-auto">
-      <table className="w-full min-w-[1000px] text-left text-sm whitespace-nowrap">
-        <thead className="sticky top-0 bg-slate-50/90 backdrop-blur z-10 border-b border-slate-100 uppercase tracking-wide text-xs text-slate-500 font-semibold">
+      <table className="w-full min-w-[1000px] text-left text-[13px] whitespace-nowrap">
+        <thead className="sticky top-0 bg-surface-muted backdrop-blur z-10 border-b border-app-border uppercase tracking-wide text-[13px] text-app-muted font-semibold">
           <tr>
             <th className="px-5 py-3">Sinh viên</th>
             <th className="px-5 py-3">Giới tính</th>
@@ -45,31 +44,29 @@ export function StudentTable({
             <th className="px-5 py-3">Trạng thái lưu trú</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-slate-100">
+        <tbody className="divide-y divide-app-border">
           {students.map((student) => (
             <tr
               key={student.id}
-              className="hover:bg-slate-50 cursor-pointer transition"
+              className="hover:bg-surface-muted cursor-pointer transition"
               onClick={() => onView(student)}
             >
               <td className="px-5 py-4">
-                <div className="font-semibold text-slate-900">{student.fullName}</div>
-                <div className="text-slate-500 text-xs mt-0.5">
-                  MSSV: {student.studentCode}
-                </div>
+                <div className="font-semibold text-app">{student.fullName}</div>
+                <div className="text-app-muted text-[13px] mt-0.5">MSSV: {student.studentCode}</div>
               </td>
-              <td className="px-5 py-4 text-slate-700">{t(GENDER_LABELS[student.gender])}</td>
+              <td className="px-5 py-4 text-app">{t(GENDER_LABELS[student.gender])}</td>
               <td className="px-5 py-4">
-                <div className="text-slate-900">{student.faculty ?? '—'}</div>
-                <div className="text-slate-500 text-xs mt-0.5">{student.course ?? '—'}</div>
+                <div className="text-app">{student.faculty ?? '—'}</div>
+                <div className="text-app-muted text-[13px] mt-0.5">{student.course ?? '—'}</div>
               </td>
-              <td className="px-5 py-4 font-medium text-slate-900">{student.roomNumber ?? '—'}</td>
-              <td className="px-5 py-4 text-slate-700">
+              <td className="px-5 py-4 font-medium text-app">{student.roomNumber ?? '—'}</td>
+              <td className="px-5 py-4 text-app">
                 {formatDate(student.dateOfBirth, i18n.resolvedLanguage)}
               </td>
               <td className="px-5 py-4">
                 <span
-                  className={`rounded-lg px-2.5 py-1 text-xs font-medium ${residencyClasses[student.residencyStatus]}`}
+                  className={`rounded-lg px-2.5 py-1 text-[13px] font-medium ${residencyClasses[student.residencyStatus]}`}
                 >
                   {RESIDENCY_STATUS_LABELS[student.residencyStatus]}
                 </span>

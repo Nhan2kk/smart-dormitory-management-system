@@ -11,7 +11,7 @@ export function Pagination({ currentPage, totalItems, pageSize, onPageChange }: 
   const pages = Array.from({ length: totalPages }, (_, index) => index + 1)
   return (
     <div className="flex items-center justify-between gap-4">
-      <p className="text-app-muted text-xs">
+      <p className="text-app-muted text-[13px]">
         {t('common.paginationSummary', { start, end, total: totalItems })}
       </p>
       <nav className="flex items-center gap-1" aria-label={t('common.pagination')}>
@@ -30,7 +30,7 @@ export function Pagination({ currentPage, totalItems, pageSize, onPageChange }: 
             key={page}
             onClick={() => onPageChange(page)}
             aria-current={safePage === page ? 'page' : undefined}
-            className={`grid h-8 min-w-8 place-items-center rounded-lg px-2 text-xs font-bold ${safePage === page ? 'bg-primary text-on-primary' : 'text-app-muted interactive-muted'}`}
+            className={`grid h-8 min-w-8 place-items-center rounded-lg px-2 text-[13px] font-bold ${safePage === page ? 'bg-primary text-on-primary' : 'text-app-muted interactive-muted'}`}
           >
             {page}
           </button>

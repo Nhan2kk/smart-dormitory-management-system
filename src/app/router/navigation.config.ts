@@ -11,6 +11,7 @@ import {
   Users,
   Warehouse,
   FileText,
+  Send,
 } from 'lucide-react'
 import type { AppRoutePath, SidebarNavigationItem } from '../../common/types'
 import { ROUTE_PATHS } from './route.constants'
@@ -57,6 +58,27 @@ export const MAIN_NAVIGATION: (SidebarNavigationItem & { path: AppRoutePath })[]
     ],
   },
   { id: 'records', labelKey: 'common.records', path: ROUTE_PATHS.records, icon: FileText },
+  {
+    id: 'notifications',
+    labelKey: 'common.notifications',
+    path: ROUTE_PATHS.notifications,
+    icon: BellRing,
+    children: [
+      {
+        id: 'notification-management',
+        labelKey: 'common.notificationManagement',
+        path: ROUTE_PATHS.notifications,
+        icon: BellRing,
+        end: true,
+      },
+      {
+        id: 'notification-create',
+        labelKey: 'common.sendNotification',
+        path: ROUTE_PATHS.notificationCreate,
+        icon: Send,
+      },
+    ],
+  },
   { id: 'iot', labelKey: 'common.iot', path: ROUTE_PATHS.iot, icon: Boxes },
   { id: 'ai-alerts', labelKey: 'common.aiAlerts', path: ROUTE_PATHS.aiAlerts, icon: Bot },
   { id: 'payments', labelKey: 'common.payments', path: ROUTE_PATHS.payments, icon: CreditCard },

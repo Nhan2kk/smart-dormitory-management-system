@@ -20,7 +20,7 @@ export const studentApi = {
       let residencyStatus: 'resident' | 'checked_out' | 'pending' = 'resident'
       if (student.status === 'inactive') residencyStatus = 'checked_out'
       if (student.status === 'reserved') residencyStatus = 'pending'
-      
+
       return {
         ...student,
         residencyStatus,
@@ -29,7 +29,7 @@ export const studentApi = {
 
     // Client-side filter for residencyStatus if needed (since backend doesn't support it yet)
     if (query.residencyStatus !== 'all') {
-      response.content = response.content.filter(s => s.residencyStatus === query.residencyStatus)
+      response.content = response.content.filter((s) => s.residencyStatus === query.residencyStatus)
       response.totalElements = response.content.length // Update total roughly
     }
 

@@ -19,15 +19,15 @@ function StatusBadge({ status }: { status: DormRoom['status'] }) {
   const config = {
     available: {
       label: t('dormRegistration.roomStatus.available'),
-      cls: 'border-green bg-green/10 text-forest',
+      cls: 'border-success bg-success/10 text-success',
     },
     full: {
       label: t('dormRegistration.roomStatus.full'),
-      cls: 'border-berry bg-berry/10 text-berry',
+      cls: 'border-danger bg-danger/10 text-danger',
     },
     maintenance: {
       label: t('dormRegistration.roomStatus.maintenance'),
-      cls: 'border-gray bg-gray/10 text-app-muted',
+      cls: 'border-app-border bg-surface-muted/10 text-app-muted',
     },
   }
 
@@ -110,7 +110,7 @@ export function RoomTable({
                   }}
                   className={`flex items-center border-b border-app-border transition-colors ${
                     isSelected
-                      ? 'bg-sky/10'
+                      ? 'bg-secondary/10'
                       : isDisabled
                         ? 'bg-surface-muted/50 cursor-not-allowed'
                         : 'cursor-pointer hover:bg-surface-muted'
@@ -151,17 +151,17 @@ export function RoomTable({
       <div className="mt-3 flex items-center justify-between gap-3">
         <div className="flex min-w-0 flex-wrap items-center gap-3">
           <div className="flex items-center gap-1.5">
-            <div className="h-1.5 w-1.5 rounded-full bg-green" />
+            <div className="h-1.5 w-1.5 rounded-full bg-success" />
             <span className="text-app-muted text-[13px]">
               {t('dormRegistration.legend.available')}
             </span>
           </div>
           <div className="flex items-center gap-1.5">
-            <div className="bg-berry h-1.5 w-1.5 rounded-full" />
+            <div className="bg-danger h-1.5 w-1.5 rounded-full" />
             <span className="text-app-muted text-[13px]">{t('dormRegistration.legend.full')}</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <div className="bg-gray h-1.5 w-1.5 rounded-full" />
+            <div className="bg-surface-muted h-1.5 w-1.5 rounded-full" />
             <span className="text-app-muted text-[13px]">
               {t('dormRegistration.legend.maintenance')}
             </span>

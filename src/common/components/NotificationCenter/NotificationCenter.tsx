@@ -57,7 +57,7 @@ export function NotificationCenter({
       >
         <Bell size={19} />
         {unreadCount > 0 && (
-          <span className="absolute -right-0.5 -top-0.5 grid min-h-4 min-w-4 place-items-center rounded-full bg-[var(--color-danger)] px-1 text-[10px] font-bold text-[var(--palette-white)]">
+          <span className="absolute -right-0.5 -top-0.5 grid min-h-4 min-w-4 place-items-center rounded-full bg-[var(--color-danger)] px-1 text-[13px] font-bold text-[var(--palette-white)]">
             {unreadCount > 9 ? '9+' : unreadCount}
           </span>
         )}
@@ -70,8 +70,8 @@ export function NotificationCenter({
         >
           <header className="border-app-border flex items-center justify-between border-b px-4 py-3">
             <div>
-              <h2 className="text-app font-bold">{t('notifications.title')}</h2>
-              <p className="text-app-muted mt-0.5 text-xs">
+              <h2 className="text-app text-sm font-semibold">{t('notifications.title')}</h2>
+              <p className="text-app-muted mt-0.5 text-[13px]">
                 {t('notifications.unread', { count: unreadCount })}
               </p>
             </div>
@@ -79,7 +79,7 @@ export function NotificationCenter({
               <button
                 type="button"
                 onClick={onMarkAllAsRead}
-                className="text-primary interactive-muted flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-semibold"
+                className="text-primary interactive-muted flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-[13px] font-semibold"
               >
                 <CheckCheck size={15} />
                 {t('notifications.markAll')}
@@ -120,15 +120,15 @@ export function NotificationCenter({
                           <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[var(--color-primary)]" />
                         )}
                       </div>
-                      <p className="text-app-muted mt-1 line-clamp-2 text-xs leading-5">
+                      <p className="text-app-muted mt-1 line-clamp-2 text-[13px] leading-5">
                         {t(notification.contentKey)}
                       </p>
                       <div className="mt-2 flex items-center justify-between gap-2">
-                        <time className="text-app-muted text-[11px]" dateTime={notification.sentAt}>
+                        <time className="text-app-muted text-[13px]" dateTime={notification.sentAt}>
                           {formatNotificationTime(notification.sentAt, i18n.resolvedLanguage)}
                         </time>
                         {notification.targetPath && (
-                          <span className="text-primary flex items-center gap-1 text-[11px] font-semibold">
+                          <span className="text-primary flex items-center gap-1 text-[13px] font-semibold">
                             {t('notifications.open')}
                             <ArrowUpRight size={12} />
                           </span>

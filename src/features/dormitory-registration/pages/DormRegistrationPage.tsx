@@ -18,13 +18,13 @@ import {
   MOCK_DORM_FLOORS,
   MOCK_DORM_ROOMS,
   PRICING_CONFIG,
-} from '../mocks/dorm-registration.mock'
+} from '../../../mocks/dorm-registration.mock'
 import { RegistrationStepper } from '../components/RegistrationStepper'
 import { BuildingFloorSelector } from '../components/BuildingFloorSelector'
 import { RoomTable } from '../components/RoomTable'
 import { BedLayoutPanel } from '../components/BedLayoutPanel'
 import { SelectionSummary } from '../components/SelectionSummary'
-import { PaymentModal } from '../../student-debts/components/PaymentModal'
+import { PaymentModal } from '../../../common/components'
 
 function computeStep(selection: DormRegistrationSelection): DormRegistrationStep {
   if (!selection.building) return 1

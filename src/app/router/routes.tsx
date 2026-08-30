@@ -18,6 +18,8 @@ import { DormRegistrationPage } from '../../features/dormitory-registration'
 import { CheckInPage } from '../../features/check-in/pages/CheckInPage'
 import { StudentDebtsPage } from '../../features/student-debts'
 import { StudentDashboardPage } from '../../features/student-dashboard'
+import { ProfileEditPage } from '../../features/profile'
+import { NotificationComposePage, NotificationManagementPage } from '../../features/notifications'
 
 export const appRoutes: RouteObject[] = [
   {
@@ -56,6 +58,16 @@ export const appRoutes: RouteObject[] = [
                   { path: ROUTE_SEGMENTS.packages, Component: ComingSoonPage },
                   { path: ROUTE_SEGMENTS.reports, Component: ComingSoonPage },
                   { path: ROUTE_SEGMENTS.records, Component: RecordsPage },
+                  {
+                    path: ROUTE_SEGMENTS.notifications,
+                    children: [
+                      { index: true, Component: NotificationManagementPage },
+                      {
+                        path: ROUTE_SEGMENTS.notificationCreate,
+                        Component: NotificationComposePage,
+                      },
+                    ],
+                  },
                 ],
               },
             ],
@@ -75,6 +87,7 @@ export const appRoutes: RouteObject[] = [
                   },
                   { path: ROUTE_SEGMENTS.studentCheckIn, Component: CheckInPage },
                   { path: ROUTE_SEGMENTS.studentDebts, Component: StudentDebtsPage },
+                  { path: ROUTE_SEGMENTS.studentProfile, Component: ProfileEditPage },
                 ],
               },
             ],

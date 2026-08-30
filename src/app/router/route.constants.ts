@@ -16,10 +16,13 @@ export const ROUTE_PATHS = {
   packages: '/packages',
   reports: '/reports',
   records: '/records',
+  notifications: '/notifications',
+  notificationCreate: '/notifications/new',
   studentHome: '/student',
   studentRegisterDorm: '/student/register-dorm',
   studentCheckIn: '/student/check-in',
   studentDebts: '/student/debts',
+  studentProfile: '/student/profile',
 } as const satisfies Record<string, AppRoutePath>
 
 export const ROUTE_SEGMENTS = {
@@ -37,8 +40,11 @@ export const ROUTE_SEGMENTS = {
   packages: 'packages',
   reports: 'reports',
   records: 'records',
+  notifications: 'notifications',
+  notificationCreate: 'new',
   student: 'student',
   studentRegisterDorm: 'register-dorm',
   studentCheckIn: 'check-in',
   studentDebts: 'debts',
+  studentProfile: 'profile',
 } as const

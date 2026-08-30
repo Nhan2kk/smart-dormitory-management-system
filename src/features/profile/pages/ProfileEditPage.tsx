@@ -1,0 +1,237 @@
+import { ContactRound, GraduationCap, IdCard, UserRound, WalletCards } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
+import { getStudentProfile } from '../api/profile.api'
+import { ProfileAvatar, ProfileField, ProfileSection } from '../components/ProfileUi'
+
+function ProfileValue({ children }: { children: string }) {
+  return <p className="text-app break-words font-medium leading-5">{children || '—'}</p>
+}
+
+export function ProfileEditPage() {
+  const { t } = useTranslation()
+  const profile = getStudentProfile()
+  const maskedAccountNumber = `•••• •••• ${profile.payment.accountNumber.slice(-4)}`
+  const educationDetails = [
+    [t('profile.fields.program'), profile.education.program],
+    [t('profile.fields.enrollmentDate'), profile.education.enrollmentDate],
+    [t('profile.fields.educationLevel'), profile.education.educationLevel],
+    [t('profile.fields.campus'), profile.education.campus],
+    [t('profile.fields.className'), profile.className],
+    [t('profile.fields.faculty'), profile.education.faculty],
+    [t('profile.fields.fieldOfStudy'), profile.education.fieldOfStudy],
+    [t('profile.fields.major'), profile.education.major],
+    [t('profile.fields.university'), profile.education.university],
+    [t('profile.fields.academicPeriod'), profile.education.academicPeriod],
+    [t('profile.fields.currentAcademicYear'), profile.education.currentAcademicYear],
+    [t('profile.fields.cohort'), profile.education.cohort],
+  ]
+
+  return (
+    <div className="flex h-full min-h-0 flex-col gap-3 overflow-hidden text-[13px]">
+      <header className="shrink-0">
+        <h1 className="text-app text-[22px] font-semibold">{t('profile.title')}</h1>
+      </header>
+
+      <div className="app-scrollbar grid min-h-0 flex-1 gap-3 overflow-y-auto xl:grid-cols-[280px_minmax(0,1fr)] xl:overflow-hidden">
+        <aside className="grid min-h-0 content-start gap-3">
+          <div className="border-app-border bg-surface rounded-xl border p-4">
+            <section className="border-app-border flex flex-col items-center border-b pb-4 text-center">
+              <ProfileAvatar profile={profile} />
+              <h2 className="text-app mt-3 text-sm font-semibold">{profile.fullName}</h2>
+              <p className="text-app-muted mt-1">{profile.studentCode}</p>
+              <span className="soft-success text-success mt-2 rounded-full px-3 py-1 font-semibold">
+                {t('profile.activeAccount')}
+              </span>
+            </section>
+
+            <section className="pt-4">
+              <h2 className="text-app text-sm font-semibold">{t('profile.accountInfo')}</h2>
+              <dl className="mt-3 space-y-2.5">
+                {[
+                  [t('profile.fields.className'), profile.className],
+                  [t('profile.fields.email'), profile.personal.email],
+                  [t('profile.fields.phone'), profile.personal.phone],
+                ].map(([label, value]) => (
+                  <div
+                    key={label}
+                    className="border-app-border border-b pb-2 last:border-0 last:pb-0"
+                  >
+                    <dt className="text-app-muted">{label}</dt>
+                    <dd className="text-app mt-0.5 break-words font-semibold">{value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          </div>
+
+          <section className="border-app-border bg-surface shrink-0 rounded-xl border p-4">
+            <h2 className="text-app flex items-center gap-2 text-sm font-semibold">
+              <span className="soft-primary grid h-6 w-6 place-items-center rounded-lg">
+                <WalletCards size={15} />
+              </span>
+              {t('profile.paymentInfo')}
+            </h2>
+            <dl className="mt-2 grid gap-2">
+              <div>
+                <dt className="text-app-muted">{t('profile.fields.accountHolder')}</dt>
+                <dd className="text-app font-semibold">{profile.payment.accountHolder}</dd>
+              </div>
+              <div>
+                <dt className="text-app-muted">{t('profile.fields.accountNumber')}</dt>
+                <dd className="text-app font-semibold">{maskedAccountNumber}</dd>
+              </div>
+              <div>
+                <dt className="text-app-muted">{t('profile.fields.bank')}</dt>
+                <dd className="text-app font-semibold">
+                  {profile.payment.bank} · {profile.payment.bankBranch}
+                </dd>
+              </div>
+            </dl>
+          </section>
+        </aside>
+
+        <main className="border-app-border bg-surface flex min-h-0 flex-col overflow-hidden rounded-xl border px-4 pb-4">
+          <ProfileSection title={t('profile.educationInfo')} icon={GraduationCap} embedded>
+            <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+              {educationDetails.map(([label, value]) => (
+                <div key={label} className="flex min-h-0 items-center px-3 py-1">
+                  <ProfileField label={label}>
+                    <ProfileValue>{value}</ProfileValue>
+                  </ProfileField>
+                </div>
+              ))}
+            </div>
+          </ProfileSection>
+
+          <ProfileSection title={t('profile.personalInfo')} icon={UserRound} embedded>
+            <div className="grid gap-x-4 gap-y-2 sm:grid-cols-2 lg:grid-cols-4">
+              <ProfileField label={t('profile.fields.fullName')}>
+                <ProfileValue>{profile.fullName}</ProfileValue>
+              </ProfileField>
+              <ProfileField label={t('profile.fields.birthDate')}>
+                <ProfileValue>{profile.personal.birthDate}</ProfileValue>
+              </ProfileField>
+              <ProfileField label={t('profile.fields.birthPlace')}>
+                <ProfileValue>{profile.personal.birthPlace}</ProfileValue>
+              </ProfileField>
+              <ProfileField label={t('profile.fields.gender')}>
+                <ProfileValue>{t(`profile.values.${profile.personal.gender}`)}</ProfileValue>
+              </ProfileField>
+              <ProfileField label={t('profile.fields.nationality')}>
+                <ProfileValue>{profile.personal.nationality}</ProfileValue>
+              </ProfileField>
+              <ProfileField label={t('profile.fields.ethnicity')}>
+                <ProfileValue>{profile.personal.ethnicity}</ProfileValue>
+              </ProfileField>
+              <ProfileField label={t('profile.fields.religion')}>
+                <ProfileValue>
+                  {profile.personal.religion === 'none'
+                    ? t('profile.values.none')
+                    : profile.personal.religion}
+                </ProfileValue>
+              </ProfileField>
+              <ProfileField label={t('profile.fields.email')}>
+                <ProfileValue>{profile.personal.email}</ProfileValue>
+              </ProfileField>
+              <ProfileField label={t('profile.fields.phone')}>
+                <ProfileValue>{profile.personal.phone}</ProfileValue>
+              </ProfileField>
+              <ProfileField label={t('profile.fields.beneficiaryGroup')}>
+                <ProfileValue>{profile.personal.beneficiaryGroup}</ProfileValue>
+              </ProfileField>
+              <ProfileField label={t('profile.fields.policyCategory')}>
+                <ProfileValue>{profile.personal.policyCategory}</ProfileValue>
+              </ProfileField>
+              <ProfileField label={t('profile.fields.region')}>
+                <ProfileValue>{profile.personal.region}</ProfileValue>
+              </ProfileField>
+            </div>
+          </ProfileSection>
+
+          <div className="grid min-h-0 flex-1 xl:grid-rows-[auto_auto_minmax(0,1fr)]">
+            <ProfileSection
+              title={t('profile.identityInfo')}
+              icon={IdCard}
+              embedded
+              className="xl:flex xl:min-h-0 xl:flex-col"
+              contentClassName="xl:min-h-0 xl:flex-1"
+            >
+              <div className="grid gap-x-4 gap-y-2 sm:grid-cols-3 xl:grid-cols-5">
+                <ProfileField label={t('profile.fields.documentType')}>
+                  <ProfileValue>
+                    {t(`profile.values.${profile.identity.documentType}`)}
+                  </ProfileValue>
+                </ProfileField>
+                <ProfileField label={t('profile.fields.documentNumber')}>
+                  <ProfileValue>{profile.identity.documentNumber}</ProfileValue>
+                </ProfileField>
+                <ProfileField label={t('profile.fields.issuedAt')}>
+                  <ProfileValue>{profile.identity.issuedAt}</ProfileValue>
+                </ProfileField>
+                <ProfileField label={t('profile.fields.issuedBy')}>
+                  <ProfileValue>{profile.identity.issuedBy}</ProfileValue>
+                </ProfileField>
+                <ProfileField label={t('profile.fields.expiresAt')}>
+                  <ProfileValue>{profile.identity.expiresAt}</ProfileValue>
+                </ProfileField>
+              </div>
+            </ProfileSection>
+
+            <ProfileSection
+              title={t('profile.contactInfo')}
+              icon={ContactRound}
+              embedded
+              className="xl:flex xl:min-h-0 xl:flex-col"
+              contentClassName="xl:min-h-0 xl:flex-1"
+            >
+              <div className="grid gap-3 sm:grid-cols-2">
+                <ProfileField label={t('profile.fields.permanentAddress')}>
+                  <ProfileValue>{profile.contact.permanentAddress}</ProfileValue>
+                </ProfileField>
+                <ProfileField label={t('profile.fields.currentAddress')}>
+                  <ProfileValue>{profile.contact.currentAddress}</ProfileValue>
+                </ProfileField>
+              </div>
+            </ProfileSection>
+
+            <ProfileSection
+              title={t('profile.emergencyContacts')}
+              icon={ContactRound}
+              embedded
+              className="xl:flex xl:min-h-0 xl:flex-col"
+              contentClassName="xl:min-h-0 xl:flex-1"
+            >
+              <div className="border-app-border grid overflow-hidden rounded-lg border sm:grid-cols-2 xl:h-full">
+                {profile.emergencyContacts.map((contact) => (
+                  <div
+                    key={contact.id}
+                    className="border-app-border flex min-h-0 flex-col justify-center border-b px-3 py-2 last:border-b-0 sm:border-r sm:border-b-0 sm:last:border-r-0"
+                  >
+                    <div className="flex items-center justify-between gap-3">
+                      <p className="text-app truncate font-semibold">{contact.fullName}</p>
+                      <span className="soft-primary text-primary shrink-0 rounded-full px-2 py-0.5 font-semibold">
+                        {contact.relationship}
+                      </span>
+                    </div>
+                    <dl className="mt-2 grid gap-x-4 gap-y-1 sm:grid-cols-[120px_minmax(0,1fr)]">
+                      <div>
+                        <dt className="text-app-muted">{t('profile.fields.phone')}</dt>
+                        <dd className="text-app font-medium">{contact.phone}</dd>
+                      </div>
+                      <div className="min-w-0">
+                        <dt className="text-app-muted">{t('profile.fields.address')}</dt>
+                        <dd className="text-app line-clamp-2 font-medium" title={contact.address}>
+                          {contact.address}
+                        </dd>
+                      </div>
+                    </dl>
+                  </div>
+                ))}
+              </div>
+            </ProfileSection>
+          </div>
+        </main>
+      </div>
+    </div>
+  )
+}

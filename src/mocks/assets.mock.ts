@@ -1,4 +1,4 @@
-import type { AssetRecord, BedRecord } from '../types/asset.type'
+import type { AssetRecord, BedRecord } from '../common/types/asset.type'
 
 export const MOCK_ASSETS: AssetRecord[] = [
   {
@@ -60,7 +60,7 @@ export const MOCK_BEDS: BedRecord[] = [
     createdAt: '2023-01-15T08:00:00Z',
     updatedBy: 'admin',
     updatedAt: '2023-01-15T08:00:00Z',
-    
+
     bedCode: 'G01',
     position: 'Góc trái, gần cửa sổ',
     bedType: 'bunk',
@@ -78,7 +78,7 @@ export const MOCK_BEDS: BedRecord[] = [
         studentName: 'Trần Văn Cũ',
         startDate: '2022-09-01',
         endDate: '2023-06-30',
-      }
+      },
     ],
     maintenanceHistory: [],
     statusHistory: [
@@ -89,8 +89,8 @@ export const MOCK_BEDS: BedRecord[] = [
         newStatus: 'occupied',
         reason: 'Sinh viên nhận giường',
         changedBy: 'admin',
-      }
-    ]
+      },
+    ],
   },
   {
     id: 'bed-02',
@@ -110,7 +110,7 @@ export const MOCK_BEDS: BedRecord[] = [
     createdAt: '2023-01-15T08:00:00Z',
     updatedBy: 'admin',
     updatedAt: '2023-11-10T09:00:00Z',
-    
+
     bedCode: 'G02',
     position: 'Góc trái, gần cửa sổ',
     bedType: 'bunk',
@@ -122,8 +122,8 @@ export const MOCK_BEDS: BedRecord[] = [
         id: 'mh-01',
         date: '2023-11-10',
         description: 'Sửa mối hàn bị bung ở lan can',
-        status: 'pending'
-      }
+        status: 'pending',
+      },
     ],
     statusHistory: [
       {
@@ -133,7 +133,7 @@ export const MOCK_BEDS: BedRecord[] = [
         newStatus: 'maintenance',
         reason: 'Phát hiện hỏng lan can',
         changedBy: 'admin',
-      }
-    ]
-  }
+      },
+    ],
+  },
 ]

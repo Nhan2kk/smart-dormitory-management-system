@@ -12,13 +12,13 @@ export function StudentFilters({
   onChange: (filters: Filters) => void
 }) {
   const { t } = useTranslation()
-  
+
   return (
     <div className="border-app-border grid gap-3 border-b p-5 lg:grid-cols-[1fr_auto_auto_auto_auto]">
       <div className="focus-group bg-surface border-app-border flex items-center rounded-lg border px-3">
         <Search className="text-app-muted shrink-0" size={17} />
         <input
-          className="text-app w-full border-0 bg-transparent px-2 py-2 text-sm outline-none"
+          className="text-app w-full border-0 bg-transparent px-2 py-2 text-[13px] outline-none"
           value={filters.keyword}
           onChange={(event) => onChange({ ...filters, keyword: event.target.value })}
           placeholder="Tìm theo MSSV hoặc Họ tên..."
