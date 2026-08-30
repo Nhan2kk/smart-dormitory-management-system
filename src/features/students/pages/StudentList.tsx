@@ -7,7 +7,7 @@ import { useDebounce } from '../../../common/hooks/useDebounce'
 import { StudentDetails } from '../components/StudentDetails'
 import { StudentFilters } from '../components/StudentFilters'
 import { StudentTable } from '../components/StudentTable'
-import { useStudents } from '../hooks/useStudents'
+import { useStudents, useStudentStats } from '../hooks/useStudents'
 
 import type {
   StudentFilters as Filters,
@@ -43,15 +43,16 @@ export function StudentList() {
     error,
   } = useStudents(query)
   
+  const stats = useStudentStats()
+  
   const safePage = Math.min(currentPage, Math.max(1, totalPages))
 
-  // Calculate statistics from current data
-  const maleCount = students.filter(s => s.gender === 'male').length;
-  const femaleCount = students.filter(s => s.gender === 'female').length;
-  const totalStats = maleCount + femaleCount;
+  const totalStats = stats.totalStudents
+  const maleCount = stats.maleCount
+  const femaleCount = stats.femaleCount
   
-  const malePercentage = totalStats ? Math.round((maleCount / totalStats) * 100) : 0;
-  const femalePercentage = totalStats ? Math.round((femaleCount / totalStats) * 100) : 0;
+  const malePercentage = totalStats ? Math.round((maleCount / totalStats) * 100) : 0
+  const femalePercentage = totalStats ? Math.round((femaleCount / totalStats) * 100) : 0
 
   return (
     <section className="flex h-full w-full min-h-0 flex-col overflow-hidden">

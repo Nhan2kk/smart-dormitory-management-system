@@ -8,19 +8,19 @@ export type Student = {
   studentCode: string
   fullName: string
   gender: Gender
-  dateOfBirth: string
-  cccd: string
-  email: string
-  phone: string
-  address?: string
-  faculty?: string
-  course?: string
-  emergencyContact?: string
+  dateOfBirth: string | null
+  cccd?: string | null
+  email?: string | null
+  phone?: string | null
+  address?: string | null
+  faculty?: string | null
+  course?: string | null
+  emergencyContact?: string | null
   roomNumber?: string | null
   residencyStatus: ResidencyStatus
-  startDate?: string
-  endDate?: string
-  notes?: string
+  startDate?: string | null
+  endDate?: string | null
+  notes?: string | null
   status: StudentStatus
   createdAt: string
 }

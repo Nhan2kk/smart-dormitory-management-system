@@ -58,3 +58,33 @@ export function useStudents(query: StudentQuery) {
     reload: loadStudents,
   }
 }
+
+export function useStudentStats() {
+  const [stats, setStats] = useState({ totalStudents: 0, maleCount: 0, femaleCount: 0 })
+  const [isLoading, setIsLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+
+  const loadStats = useCallback(async () => {
+    setIsLoading(true)
+    setError(null)
+    try {
+      const response = await studentApi.getStatistics()
+      setStats(response)
+    } catch (requestError) {
+      setError(getErrorMessage(requestError))
+    } finally {
+      setIsLoading(false)
+    }
+  }, [])
+
+  useEffect(() => {
+    loadStats()
+  }, [loadStats])
+
+  return {
+    ...stats,
+    isLoading,
+    error,
+    reload: loadStats,
+  }
+}
