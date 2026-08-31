@@ -12,3 +12,4 @@ export type * from './student-dashboard.type'
 export type * from './profile.type'
 export type * from './building.type'
 export type * from './record.type'
+

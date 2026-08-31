@@ -77,7 +77,7 @@ export function Sidebar({
               }
               toggleExpanded(item.id)
             }}
-            className={`relative flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition ${collapsed ? 'lg:justify-center lg:px-2' : ''} ${parentActive ? 'soft-primary' : 'text-app-muted interactive-muted'}`}
+            className={`relative flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${collapsed ? 'lg:justify-center lg:px-2' : ''} ${parentActive ? 'sidebar-active font-bold' : 'text-app-muted interactive-muted'}`}
           >
             <Icon className="shrink-0" size={19} strokeWidth={1.9} />
             <span className={`flex-1 text-left ${labelVisibility}`}>{t(item.labelKey)}</span>

@@ -7,7 +7,7 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   server: {
     proxy: {
-      '/api': 'https://sdms-server.duckdns.org',
+      '/api': 'http://localhost:8080',
     },
   },
 })

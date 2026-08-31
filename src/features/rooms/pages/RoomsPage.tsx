@@ -1,26 +1,30 @@
-import { Briefcase, Download, Laptop, Pencil, Search, X } from 'lucide-react'
-import { useState } from 'react'
-import { MOCK_ROOMS } from '../../../mocks/rooms.mock'
+import { Briefcase, Download, Laptop, Pencil, Search, X, Loader2, Trash2, Plus } from 'lucide-react'
+import { useState, useEffect } from 'react'
 import type { BedRecord, RoomRecord, RoomStatus } from '../../../common/types/room.type'
 import { Dropdown, Pagination } from '../../../common/components'
+import { useRooms } from '../hooks/useRooms'
+import { roomApi } from '../api/room.api'
+import { useBuildings } from '../../buildings/hooks/useBuildings'
+import { useFloors } from '../../floors/hooks/useFloors'
+import { useTranslation } from 'react-i18next'
 
-const STATUS_MAP: Record<RoomRecord['status'], { label: string; cls: string; dotCls: string }> = {
+const STATUS_MAP = (t: any): Record<RoomRecord['status'], { label: string; cls: string; dotCls: string }> => ({
   active: {
-    label: 'Đang sử dụng',
+    label: t('facilities.rooms.active'),
     cls: 'bg-primary/10 text-primary ring-1 ring-primary/30',
     dotCls: 'bg-primary/100',
   },
   empty: {
-    label: 'Còn trống',
+    label: t('facilities.rooms.emptyBeds'),
     cls: 'bg-success/10 text-success ring-1 ring-success/30',
     dotCls: 'bg-success/100',
   },
   maintenance: {
-    label: 'Đang sửa chữa',
+    label: t('facilities.rooms.maintenance'),
     cls: 'bg-surface-muted text-app-muted ring-1 ring-app-border',
     dotCls: 'bg-surface-muted0',
   },
-}
+})
 
 function StatusDropdown({
   status,
@@ -29,8 +33,9 @@ function StatusDropdown({
   status: RoomRecord['status']
   onChange: (s: RoomRecord['status']) => void
 }) {
+  const { t } = useTranslation()
   const [isOpen, setIsOpen] = useState(false)
-  const current = STATUS_MAP[status]
+  const current = STATUS_MAP(t)[status]
 
   return (
     <div className="relative">
@@ -54,8 +59,8 @@ function StatusDropdown({
         <>
           <div className="fixed inset-0 z-10" onClick={() => setIsOpen(false)} />
           <div className="absolute right-0 top-full z-20 mt-1 w-36 overflow-hidden rounded-xl border border-app-border bg-surface p-1 shadow-lg">
-            {(Object.keys(STATUS_MAP) as Array<RoomRecord['status']>).map((key) => {
-              const item = STATUS_MAP[key]
+            {(Object.keys(STATUS_MAP(t)) as Array<RoomRecord['status']>).map((key) => {
+              const item = STATUS_MAP(t)[key]
               return (
                 <button
                   key={key}
@@ -77,10 +82,44 @@ function StatusDropdown({
   )
 }
 
-function RoomDetailPanel({ room, onClose }: { room: RoomRecord; onClose: () => void }) {
+function RoomDetailPanel({ room, onClose, onUpdated, onDeleted }: { room: RoomRecord; onClose: () => void; onUpdated: () => void; onDeleted: () => void }) {
+  const { t } = useTranslation()
   const [activeTab, setActiveTab] = useState<'info' | 'history'>('info')
   const [isEditing, setIsEditing] = useState(false)
   const [editData, setEditData] = useState<RoomRecord>(room)
+  const [isSaving, setIsSaving] = useState(false)
+
+  useEffect(() => {
+    setEditData(room)
+  }, [room])
+
+  const handleSave = async () => {
+    setIsSaving(true)
+    try {
+      await roomApi.update(room.id, {
+        price: editData.price,
+        hasBunkBeds: editData.hasBunkBeds,
+        capacity: editData.capacity,
+        status: editData.status,
+      })
+      onUpdated()
+      setIsEditing(false)
+    } catch (e: any) {
+      alert(e.message || 'Lỗi khi cập nhật phòng')
+    } finally {
+      setIsSaving(false)
+    }
+  }
+
+  const handleDelete = async () => {
+    if (!window.confirm(t('facilities.rooms.detailPanel.deleteConfirm'))) return
+    try {
+      await roomApi.remove(room.id)
+      onDeleted()
+    } catch (e: any) {
+      alert(e.message || 'Lỗi xóa phòng: ' + e.message)
+    }
+  }
 
   const occupancyPct =
     editData.status === 'maintenance'
@@ -90,7 +129,7 @@ function RoomDetailPanel({ room, onClose }: { room: RoomRecord; onClose: () => v
   const isBunk = editData.hasBunkBeds === true
   const bedChunks = isBunk
     ? editData.beds.reduce(
-        (result, item, index) => {
+        (result: any[], item: any, index: number) => {
           const chunkIndex = Math.floor(index / 2)
           if (!result[chunkIndex]) result[chunkIndex] = []
           result[chunkIndex].push(item)
@@ -98,22 +137,32 @@ function RoomDetailPanel({ room, onClose }: { room: RoomRecord; onClose: () => v
         },
         [] as (typeof editData.beds)[],
       )
-    : editData.beds.map((b) => [b])
+    : editData.beds.map((b: any) => [b])
 
   return (
     <div className="flex w-[384px] shrink-0 flex-col overflow-hidden rounded-xl border border-app-border bg-surface shadow-xl">
       {/* ── Header ── */}
       <div className="flex items-center justify-between border-b border-app-border px-5 py-4">
         <div>
-          <p className="text-sm font-semibold text-app">Thông tin - Phòng {room.code}</p>
+          <p className="text-sm font-semibold text-app">{t('facilities.rooms.detailPanel.title')} {room.code}</p>
         </div>
-        <button
-          type="button"
-          onClick={onClose}
-          className="flex h-8 w-8 items-center justify-center rounded-full text-app-muted transition hover:bg-surface-muted hover:text-app-muted"
-        >
-          <X size={15} />
-        </button>
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            onClick={handleDelete}
+            className="flex h-8 w-8 items-center justify-center rounded-full text-danger transition hover:bg-danger/10"
+            title={t('facilities.rooms.detailPanel.deleteRoom')}
+          >
+            <Trash2 size={15} />
+          </button>
+          <button
+            type="button"
+            onClick={onClose}
+            className="flex h-8 w-8 items-center justify-center rounded-full text-app-muted transition hover:bg-surface-muted hover:text-app-muted"
+          >
+            <X size={15} />
+          </button>
+        </div>
       </div>
 
       {/* Tabs */}
@@ -123,7 +172,7 @@ function RoomDetailPanel({ room, onClose }: { room: RoomRecord; onClose: () => v
           onClick={() => setActiveTab('info')}
           className={`px-4 py-3 text-[13px] font-semibold transition ${activeTab === 'info' ? 'border-b-2 border-primary text-primary' : 'text-app-muted hover:text-app'}`}
         >
-          Thông tin
+          {t('facilities.rooms.detailPanel.basicInfo')}
         </button>
         <button
           type="button"
@@ -141,24 +190,24 @@ function RoomDetailPanel({ room, onClose }: { room: RoomRecord; onClose: () => v
             {/* Basic Info */}
             <div className="flex flex-col gap-4">
               <div className="flex items-center justify-between">
-                <h3 className="text-sm font-semibold text-app">Thông tin cơ bản</h3>
+                <h3 className="text-sm font-semibold text-app">{t('facilities.rooms.detailPanel.basicInfo')}</h3>
                 <button
                   type="button"
                   onClick={() => setIsEditing(!isEditing)}
                   className={`flex h-7 w-7 items-center justify-center rounded-md transition ${isEditing ? 'bg-primary/10 text-primary' : 'text-app-muted hover:bg-surface-muted hover:text-app-muted'}`}
-                  title="Chỉnh sửa thông tin"
+                  title={t('facilities.rooms.detailPanel.editInfo')}
                 >
                   <Pencil size={13} />
                 </button>
               </div>
               <div className="flex flex-col gap-3">
                 {[
-                  { label: 'Tòa nhà', value: editData.buildingName },
-                  { label: 'Tầng', value: editData.floorName },
-                  { label: 'Loại phòng', value: editData.type },
-                  { label: 'Diện tích', value: `${editData.area} m²` },
+                  { label: t('facilities.rooms.detailPanel.building'), value: editData.buildingName },
+                  { label: t('facilities.rooms.detailPanel.floor'), value: editData.floorName },
+                  { label: t('facilities.rooms.detailPanel.roomName'), value: editData.type },
+                  { label: t('facilities.rooms.detailPanel.areaSize'), value: `${editData.area} m²` },
                   {
-                    label: 'Giá phòng',
+                    label: t('facilities.rooms.detailPanel.basePrice'),
                     value: new Intl.NumberFormat('vi-VN', {
                       style: 'currency',
                       currency: 'VND',
@@ -176,8 +225,8 @@ function RoomDetailPanel({ room, onClose }: { room: RoomRecord; onClose: () => v
                     ),
                   },
                   {
-                    label: 'Loại giường',
-                    value: editData.hasBunkBeds ? 'Giường tầng' : 'Giường đơn',
+                    label: t('facilities.rooms.detailPanel.bedType'),
+                    value: editData.hasBunkBeds ? t('facilities.rooms.bunkBed') : t('facilities.rooms.singleBed'),
                     editable: true,
                     renderEdit: () => (
                       <select
@@ -187,14 +236,14 @@ function RoomDetailPanel({ room, onClose }: { room: RoomRecord; onClose: () => v
                         }
                         className="w-full rounded-md border border-app-border px-2 py-1 text-[13px] focus:border-primary focus:outline-none"
                       >
-                        <option value="single">Giường đơn</option>
-                        <option value="bunk">Giường tầng</option>
+                        <option value="single">{t('facilities.rooms.singleBed')}</option>
+                        <option value="bunk">{t('facilities.rooms.bunkBed')}</option>
                       </select>
                     ),
                   },
                   {
-                    label: 'Số giường',
-                    value: `${editData.capacity} giường`,
+                    label: t('facilities.rooms.detailPanel.bedCount'),
+                    value: `${editData.capacity} ${t('facilities.rooms.detailPanel.beds').toLowerCase()}`,
                     editable: true,
                     renderEdit: () => (
                       <input
@@ -240,7 +289,7 @@ function RoomDetailPanel({ room, onClose }: { room: RoomRecord; onClose: () => v
                   <div className="w-8 text-app-muted">
                     <div className="h-1.5 w-1.5 rounded-full bg-surface-muted" />
                   </div>
-                  <div className="w-28 text-[13px] text-app-muted">Tình trạng</div>
+                  <div className="w-28 text-[13px] text-app-muted">{t('facilities.rooms.detailPanel.status')}</div>
                   <div className="flex-1">
                     {isEditing ? (
                       <select
@@ -250,12 +299,20 @@ function RoomDetailPanel({ room, onClose }: { room: RoomRecord; onClose: () => v
                         }
                         className="w-full rounded-md border border-app-border px-2 py-1 text-[13px] focus:border-primary focus:outline-none"
                       >
-                        <option value="active">Đang sử dụng</option>
-                        <option value="empty">Còn trống</option>
-                        <option value="maintenance">Đang sửa chữa</option>
+                        <option value="active">{t('facilities.rooms.active')}</option>
+                        <option value="empty">{t('facilities.rooms.emptyBeds')}</option>
+                        <option value="maintenance">{t('facilities.rooms.maintenance')}</option>
                       </select>
                     ) : (
-                      <StatusDropdown status={editData.status} onChange={() => {}} />
+                      <StatusDropdown status={editData.status} onChange={async (newStatus) => {
+                        try {
+                          await roomApi.update(room.id, { status: newStatus })
+                          setEditData({ ...editData, status: newStatus })
+                          onUpdated()
+                        } catch (e: any) {
+                          alert(e.message || 'Lỗi cập nhật trạng thái')
+                        }
+                      }} />
                     )}
                   </div>
                 </div>
@@ -263,7 +320,7 @@ function RoomDetailPanel({ room, onClose }: { room: RoomRecord; onClose: () => v
                   <div className="w-8 text-app-muted">
                     <div className="h-1.5 w-1.5 rounded-full bg-surface-muted" />
                   </div>
-                  <div className="w-28 text-[13px] text-app-muted">Tỷ lệ lấp đầy</div>
+                  <div className="w-28 text-[13px] text-app-muted">{t('facilities.rooms.detailPanel.occupancyRate')}</div>
                   <div className="flex-1 text-[13px] font-medium text-app">{occupancyPct}%</div>
                 </div>
               </div>
@@ -274,13 +331,7 @@ function RoomDetailPanel({ room, onClose }: { room: RoomRecord; onClose: () => v
             {/* Beds Layout */}
             <div className="flex flex-col gap-4">
               <div className="flex items-center justify-between">
-                <h3 className="text-sm font-semibold text-app">Bố trí giường</h3>
-                <button
-                  type="button"
-                  className="rounded-md bg-primary/10 px-2 py-1 text-[13px] font-medium text-primary hover:bg-primary/10"
-                >
-                  Chỉnh sửa bố trí
-                </button>
+                <h3 className="text-sm font-semibold text-app">{t('facilities.rooms.detailPanel.bedMap')}</h3>
               </div>
               <div className="rounded-xl border border-app-border bg-surface-muted p-4 flex flex-col items-center">
                 <div className="relative w-full border-2 border-app-border bg-surface p-4 pb-12 shadow-inner">
@@ -294,7 +345,7 @@ function RoomDetailPanel({ room, onClose }: { room: RoomRecord; onClose: () => v
                   <div
                     className={`grid gap-4 justify-items-center ${isBunk ? 'grid-cols-2' : 'grid-cols-2'}`}
                   >
-                    {bedChunks.map((chunk) => {
+                    {bedChunks.map((chunk: any) => {
                       if (chunk.length === 1) {
                         const bed = chunk[0]
                         return (
@@ -373,33 +424,27 @@ function RoomDetailPanel({ room, onClose }: { room: RoomRecord; onClose: () => v
       </div>
 
       {/* ── Footer ── */}
-      {isEditing ? (
+      {isEditing && (
         <div className="border-t border-app-border bg-surface p-4 flex gap-2">
           <button
             type="button"
+            disabled={isSaving}
             onClick={() => {
               setEditData(room)
               setIsEditing(false)
             }}
-            className="flex-1 rounded-lg border border-app-border py-2.5 text-[13px] font-medium text-app transition hover:bg-surface-muted"
+            className="flex-1 rounded-lg border border-app-border py-2.5 text-[13px] font-medium text-app transition hover:bg-surface-muted disabled:opacity-50"
           >
-            Hủy bỏ
+            {t('facilities.rooms.detailPanel.cancel')}
           </button>
           <button
             type="button"
-            onClick={() => setIsEditing(false)}
-            className="flex-[1.5] rounded-lg bg-primary py-2.5 text-[13px] font-medium text-on-primary transition hover:bg-primary"
+            disabled={isSaving}
+            onClick={handleSave}
+            className="flex-[1.5] flex items-center justify-center gap-2 rounded-lg bg-primary py-2.5 text-[13px] font-medium text-on-primary transition hover:bg-primary disabled:opacity-50"
           >
-            Lưu thay đổi
-          </button>
-        </div>
-      ) : (
-        <div className="border-t border-app-border bg-surface p-4 flex flex-col gap-3">
-          <button
-            type="button"
-            className="flex w-full items-center justify-center gap-2 rounded-lg border border-app-border py-2 text-[13px] font-medium text-app transition hover:bg-surface-muted"
-          >
-            Áp dụng dữ liệu cho tất cả phòng
+            {isSaving && <Loader2 size={14} className="animate-spin" />}
+            {t('facilities.rooms.detailPanel.save')}
           </button>
         </div>
       )}
@@ -408,12 +453,49 @@ function RoomDetailPanel({ room, onClose }: { room: RoomRecord; onClose: () => v
 }
 
 // ─── Add room modal ────────────────────────────────────────────────────────
-function AddRoomModal({ onClose }: { onClose: () => void }) {
+function AddRoomModal({ onClose, onSuccess }: { onClose: () => void; onSuccess: () => void }) {
+  const { t } = useTranslation()
+  const [code, setCode] = useState('')
+  const [buildingId, setBuildingId] = useState('')
+  const [floorId, setFloorId] = useState('')
+  const [capacity, setCapacity] = useState(6)
+  const [hasBunkBeds, setHasBunkBeds] = useState(true)
+  const [area, setArea] = useState(25)
+  
+  const [isSaving, setIsSaving] = useState(false)
+  const [errorMsg, setErrorMsg] = useState('')
+
+  const { buildings } = useBuildings({ size: 10 })
+  const { floors } = useFloors({ size: 10, buildingId }) // Fetch floors for selected building
+
+  const handleSave = async () => {
+    if (!code || !buildingId || !floorId) {
+      return setErrorMsg(t('facilities.rooms.addModal.requiredFields'))
+    }
+    setIsSaving(true)
+    setErrorMsg('')
+    try {
+      await roomApi.create({
+        code,
+        buildingId,
+        floorId,
+        capacity,
+        hasBunkBeds,
+        area,
+        status: 'active'
+      })
+      onSuccess()
+    } catch (e: any) {
+      setErrorMsg(e.message || t('common.error'))
+      setIsSaving(false)
+    }
+  }
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center mobile-overlay backdrop-blur-sm">
-      <div className="w-full max-w-md overflow-hidden rounded-xl bg-surface shadow-2xl">
-        <div className="flex items-center justify-between border-b border-app-border px-5 py-5">
-          <p className="mt-0.5 text-sm font-semibold text-app">Thêm phòng mới</p>
+    <div className="fixed inset-0 z-50 flex items-center justify-center mobile-overlay backdrop-blur-sm p-4">
+      <div className="w-full max-w-md overflow-hidden rounded-xl bg-surface shadow-2xl flex flex-col">
+        <div className="flex shrink-0 items-center justify-between border-b border-app-border px-5 py-5">
+          <p className="mt-0.5 text-sm font-semibold text-app">{t('facilities.rooms.addModal.title')}</p>
           <button
             type="button"
             onClick={onClose}
@@ -422,84 +504,178 @@ function AddRoomModal({ onClose }: { onClose: () => void }) {
             <X size={15} />
           </button>
         </div>
-        <div className="p-6 text-center text-[13px] text-app-muted">
-          Chức năng đang được phát triển...
+        
+        <div className="p-5 flex-1 overflow-y-auto flex flex-col gap-4">
+          <div className="flex flex-col gap-1.5">
+            <label className="text-[13px] font-semibold text-app-muted">
+              {t('facilities.rooms.detailPanel.building')} <span className="text-danger">*</span>
+            </label>
+            <Dropdown
+              value={buildingId}
+              onChange={val => { setBuildingId(val); setFloorId('') }}
+              options={[
+                { value: '', label: t('facilities.floors.addModal.buildingPlaceholder') },
+                ...buildings.map(b => ({ value: b.id, label: b.name }))
+              ]}
+            />
+          </div>
+          
+          <div className="flex flex-col gap-1.5">
+            <label className="text-[13px] font-semibold text-app-muted">
+              {t('facilities.rooms.detailPanel.floor')} <span className="text-danger">*</span>
+            </label>
+            <Dropdown
+              value={floorId}
+              onChange={setFloorId}
+              options={[
+                { value: '', label: t('facilities.floors.addModal.floorPlaceholder') },
+                ...floors.map(f => ({ value: f.id, label: f.name }))
+              ]}
+            />
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <label className="text-[13px] font-semibold text-app-muted">
+              {t('facilities.rooms.addModal.roomCode')} <span className="text-danger">*</span>
+            </label>
+            <input
+              type="text"
+              value={code}
+              onChange={e => setCode(e.target.value)}
+              className="rounded-xl border border-app-border px-3 py-2.5 text-[13px] placeholder:text-app-muted focus:outline-none focus:ring-2 focus:ring-app-border"
+              placeholder={t('facilities.rooms.addModal.codePlaceholder')}
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-4">
+            <div className="flex flex-col gap-1.5">
+              <label className="text-[13px] font-semibold text-app-muted">{t('facilities.rooms.detailPanel.bedCount')} <span className="text-danger">*</span></label>
+              <input
+                type="number"
+                value={capacity}
+                onChange={e => setCapacity(parseInt(e.target.value) || 1)}
+                className="rounded-xl border border-app-border px-3 py-2.5 text-[13px] focus:outline-none focus:ring-2 focus:ring-app-border"
+              />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <label className="text-[13px] font-semibold text-app-muted">{t('facilities.rooms.detailPanel.areaSize')}</label>
+              <input
+                type="number"
+                value={area}
+                onChange={e => setArea(parseInt(e.target.value) || 0)}
+                className="rounded-xl border border-app-border px-3 py-2.5 text-[13px] focus:outline-none focus:ring-2 focus:ring-app-border"
+              />
+            </div>
+          </div>
+          
+          <div className="flex items-center gap-3 mt-1">
+            <input
+              type="checkbox"
+              id="hasBunkBeds"
+              checked={hasBunkBeds}
+              onChange={e => setHasBunkBeds(e.target.checked)}
+              className="h-4 w-4 rounded border-app-border text-primary focus:ring-primary"
+            />
+            <label htmlFor="hasBunkBeds" className="text-[13px] font-medium text-app">{t('facilities.rooms.addModal.useBunkBeds')}</label>
+          </div>
+          
+          {errorMsg && (
+            <div className="rounded-xl border border-danger bg-danger/10 p-3 text-[13px] text-danger mt-2">
+              {errorMsg}
+            </div>
+          )}
+        </div>
+        
+        <div className="shrink-0 flex items-center justify-end gap-2 border-t border-app-border bg-surface-muted px-5 py-4">
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-lg px-4 py-2 text-[13px] font-medium text-app-muted transition hover:bg-surface-muted"
+          >
+            {t('facilities.rooms.addModal.cancel')}
+          </button>
+          <button
+            type="button"
+            disabled={isSaving}
+            onClick={handleSave}
+            className="flex items-center justify-center gap-2 rounded-lg bg-primary px-5 py-2 text-[13px] font-semibold text-on-primary transition hover:bg-primary disabled:opacity-50"
+          >
+            {isSaving && <Loader2 size={14} className="animate-spin" />}
+            {t('facilities.rooms.addModal.save')}
+          </button>
         </div>
       </div>
     </div>
   )
 }
 
-// ─── Main page ─────────────────────────────────────────────────────────────
 export function RoomsPage() {
+  const { t } = useTranslation()
   const [search, setSearch] = useState('')
   const [buildingFilter, setBuildingFilter] = useState('all')
   const [floorFilter, setFloorFilter] = useState('all')
   const [activeTab, setActiveTab] = useState<'all' | 'active' | 'empty' | 'maintenance'>('all')
-  const [selectedRoom, setSelectedRoom] = useState<RoomRecord | null>(MOCK_ROOMS[0])
+  const [selectedRoom, setSelectedRoom] = useState<RoomRecord | null>(null)
   const [showAddModal, setShowAddModal] = useState(false)
   const [currentPage, setCurrentPage] = useState(1)
   const PAGE_SIZE = 10
 
-  // ── Stats ──
-  const total = MOCK_ROOMS.length
-  const active = MOCK_ROOMS.filter((r) => r.status === 'active').length
-  const empty = MOCK_ROOMS.filter((r) => r.status === 'empty').length
-  const maintenance = MOCK_ROOMS.filter((r) => r.status === 'maintenance').length
-
-  // ── Filtering ──
-  const buildings = Array.from(new Set(MOCK_ROOMS.map((r) => r.buildingId)))
-  const floors = Array.from(
-    new Set(
-      MOCK_ROOMS.filter((r) => buildingFilter === 'all' || r.buildingId === buildingFilter).map(
-        (r) => r.floorId,
-      ),
-    ),
-  )
-
-  const filtered = MOCK_ROOMS.filter((r) => {
-    const q = search.toLowerCase()
-    return (
-      (r.code.toLowerCase().includes(q) || r.buildingName.toLowerCase().includes(q)) &&
-      (buildingFilter === 'all' || r.buildingId === buildingFilter) &&
-      (floorFilter === 'all' || r.floorId === floorFilter) &&
-      (activeTab === 'all' || r.status === activeTab)
-    )
+  const queryStatus = activeTab === 'all' ? '' : activeTab
+  
+  const { rooms, totalElements, isLoading, reload } = useRooms({
+    page: currentPage - 1,
+    size: PAGE_SIZE,
+    keyword: search,
+    buildingId: buildingFilter === 'all' ? '' : buildingFilter,
+    floorId: floorFilter === 'all' ? '' : floorFilter,
+    status: queryStatus as RoomStatus | '',
   })
-  const paginated = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE)
+  
+  const { buildings } = useBuildings({ size: 10 })
+  const { floors } = useFloors({ size: 10, buildingId: buildingFilter === 'all' ? '' : buildingFilter })
+
+  // ── Stats ──
+  const total = totalElements
+  const active = rooms.filter((r) => r.status === 'active').length
+  const empty = rooms.filter((r) => r.status === 'empty').length
+
+
+  const avgOcc = rooms.length > 0
+    ? (rooms.reduce((s, r) => s + (r.occupants / r.capacity) * 100, 0) / rooms.length).toFixed(1)
+    : '0.0'
 
   const STAT_CARDS = [
-    { value: 180, label: 'Tổng số phòng', sub: 'Trong 5 tòa', accent: 'text-app', bar: null },
-    { value: 172, label: 'Đang sử dụng', sub: 'Chiếm: 95,6%', accent: 'text-primary', bar: 95.6 },
-    { value: 7, label: 'Phòng trống', sub: 'Chiếm: 4,4%', accent: 'text-success', bar: 4.4 },
-    { value: `86,1%`, label: 'Tỷ lệ lấp đầy', sub: '', accent: 'text-app', bar: 86.1 },
+    { value: total, label: t('facilities.rooms.totalRooms'), sub: t('facilities.buildings.matchedFilter'), accent: 'text-app', bar: null },
+    { value: active, label: t('facilities.rooms.active'), sub: rooms.length ? `${((active / rooms.length) * 100).toFixed(0)}% ${t('facilities.floors.onThisPage').toLowerCase()}` : '0%', accent: 'text-primary', bar: rooms.length ? (active / rooms.length) * 100 : 0 },
+    { value: empty, label: t('facilities.rooms.emptyRooms'), sub: rooms.length ? `${((empty / rooms.length) * 100).toFixed(0)}% ${t('facilities.floors.onThisPage').toLowerCase()}` : '0%', accent: 'text-success', bar: rooms.length ? (empty / rooms.length) * 100 : 0 },
+    { value: `${avgOcc}%`, label: t('facilities.rooms.occupancyRate'), sub: t('facilities.floors.averageOnPage'), accent: 'text-app', bar: parseFloat(avgOcc) },
   ]
 
   return (
     <>
-      {showAddModal && <AddRoomModal onClose={() => setShowAddModal(false)} />}
+      {showAddModal && <AddRoomModal onClose={() => setShowAddModal(false)} onSuccess={() => { setShowAddModal(false); reload(); }} />}
 
       <div className="flex h-full flex-col overflow-hidden">
         {/* ── Page header ── */}
         <div className="flex shrink-0 items-center justify-between">
           <div>
-            <h1 className="mt-0.5 text-[22px] font-semibold text-app">Quản lý phòng</h1>
+            <h1 className="mt-0.5 text-[22px] font-semibold text-app">{t('facilities.rooms.title')}</h1>
           </div>
           <div className="flex items-center gap-2.5">
-            {/* <button
+            <button
               type="button"
               onClick={() => setShowAddModal(true)}
               className="flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-[13px] font-semibold text-on-primary shadow-sm transition hover:bg-primary"
             >
               <Plus size={14} />
-              Thêm phòng
-            </button> */}
+              {t('facilities.rooms.add')}
+            </button>
             <button
               type="button"
               className="flex items-center gap-2 rounded-xl border border-app-border bg-surface px-4 py-2.5 text-[13px] font-medium text-app-muted transition hover:bg-surface-muted"
             >
               <Download size={14} />
-              Xuất dữ liệu
+              {t('facilities.floors.export')}
             </button>
           </div>
         </div>
@@ -560,7 +736,7 @@ export function RoomsPage() {
                   />
                   <input
                     type="text"
-                    placeholder="Tìm kiếm phòng..."
+                    placeholder={t('facilities.rooms.searchPlaceholder')}
                     value={search}
                     onChange={(e) => {
                       setSearch(e.target.value)
@@ -577,8 +753,8 @@ export function RoomsPage() {
                       setCurrentPage(1)
                     }}
                     options={[
-                      { value: 'all', label: 'Tất cả tòa' },
-                      ...buildings.map((b) => ({ value: b, label: `Tòa ${b}` })),
+                      { value: 'all', label: t('facilities.floors.allBuildings') },
+                      ...buildings.map((b) => ({ value: b.id, label: b.name })),
                     ]}
                   />
                 </div>
@@ -590,8 +766,8 @@ export function RoomsPage() {
                       setCurrentPage(1)
                     }}
                     options={[
-                      { value: 'all', label: 'Tất cả tầng' },
-                      ...floors.map((f) => ({ value: f, label: `Tầng ${f}` })),
+                      { value: 'all', label: t('facilities.rooms.allFloors') },
+                      ...floors.map((f) => ({ value: f.id, label: f.name })),
                     ]}
                   />
                 </div>
@@ -601,10 +777,10 @@ export function RoomsPage() {
               <div className="flex shrink-0 border-b border-app-border px-2">
                 {(
                   [
-                    { id: 'all', label: `Tất cả phòng (${total})` },
-                    { id: 'active', label: `Đang sử dụng (${active})` },
-                    { id: 'empty', label: `Còn trống (${empty})` },
-                    { id: 'maintenance', label: `Đang sửa chữa (${maintenance})` },
+                    { id: 'all', label: t('facilities.rooms.all') },
+                    { id: 'active', label: t('facilities.rooms.active') },
+                    { id: 'empty', label: t('facilities.rooms.emptyBeds') },
+                    { id: 'maintenance', label: t('facilities.rooms.maintenance') },
                   ] as const
                 ).map((tab) => (
                   <button
@@ -626,28 +802,35 @@ export function RoomsPage() {
                 <table className="w-full min-w-[700px] text-left text-[13px]">
                   <thead className="sticky top-0 z-10 bg-surface-muted shadow-sm">
                     <tr>
-                      <th className="px-5 py-3 font-semibold text-app-muted">STT</th>
-                      <th className="px-5 py-3 font-semibold text-app-muted">Mã phòng</th>
-                      <th className="px-5 py-3 font-semibold text-app-muted">Loại phòng</th>
+                      <th className="px-5 py-3 font-semibold text-app-muted">{t('facilities.floors.table.index')}</th>
+                      <th className="px-5 py-3 font-semibold text-app-muted">{t('facilities.rooms.addModal.roomCode')}</th>
+                      <th className="px-5 py-3 font-semibold text-app-muted">{t('facilities.rooms.detailPanel.roomName')}</th>
                       <th className="px-5 py-3 text-center font-semibold text-app-muted">
-                        Số giường
+                        {t('facilities.rooms.detailPanel.bedCount')}
                       </th>
-                      <th className="px-5 py-3 font-semibold text-app-muted">Giá phòng (VNĐ)</th>
+                      <th className="px-5 py-3 font-semibold text-app-muted">{t('facilities.rooms.table.price')}</th>
                       <th className="px-5 py-3 text-center font-semibold text-app-muted">
-                        Tình trạng
+                        {t('facilities.rooms.detailPanel.status')}
                       </th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-app-border">
-                    {paginated.length === 0 ? (
+                    {isLoading ? (
+                      <tr>
+                        <td colSpan={6} className="py-12 text-center text-[13px] text-app-muted">
+                          <Loader2 size={24} className="animate-spin mx-auto text-primary" />
+                          <p className="mt-2">{t('facilities.floors.loading')}</p>
+                        </td>
+                      </tr>
+                    ) : rooms.length === 0 ? (
                       <tr>
                         <td colSpan={6} className="py-12 text-center text-app-muted">
-                          Không tìm thấy phòng nào.
+                          {t('facilities.floors.noResults')}
                         </td>
                       </tr>
                     ) : (
-                      paginated.map((room, idx) => {
-                        const { label, cls } = STATUS_MAP[room.status]
+                      rooms.map((room, idx) => {
+                        const { label, cls } = STATUS_MAP(t)[room.status] || { label: room.status, cls: '' }
                         const isSelected = selectedRoom?.id === room.id
 
                         return (
@@ -665,7 +848,7 @@ export function RoomsPage() {
                               {room.capacity}
                             </td>
                             <td className="px-5 py-4 font-medium text-app-muted">
-                              {new Intl.NumberFormat('vi-VN').format(room.price)} đ
+                              {new Intl.NumberFormat('vi-VN').format(room.price || 0)} đ
                             </td>
                             <td className="px-5 py-4 text-center">
                               <span
@@ -685,7 +868,7 @@ export function RoomsPage() {
               <div className="border-app-border bg-surface shrink-0 border-t px-5 py-3">
                 <Pagination
                   currentPage={currentPage}
-                  totalItems={filtered.length}
+                  totalItems={totalElements}
                   pageSize={PAGE_SIZE}
                   onPageChange={setCurrentPage}
                 />
@@ -699,11 +882,13 @@ export function RoomsPage() {
               key={selectedRoom.id}
               room={selectedRoom}
               onClose={() => setSelectedRoom(null)}
+              onUpdated={() => reload()}
+              onDeleted={() => { setSelectedRoom(null); reload(); }}
             />
           ) : (
             <div className="flex w-[384px] shrink-0 flex-col items-center justify-center rounded-xl border border-dashed border-app-border bg-surface-muted p-5 text-center text-app-muted">
               <span className="mb-2 text-[22px]">🏢</span>
-              <p className="text-[13px]">Chọn một phòng để xem chi tiết</p>
+              <p className="text-[13px]">{t('facilities.rooms.detailPanel.selectPrompt')}</p>
             </div>
           )}
         </div>

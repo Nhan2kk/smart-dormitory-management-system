@@ -9,11 +9,16 @@ import {
   Trash2,
   PlusCircle,
   Pencil,
+  Loader2,
 } from 'lucide-react'
-import { useState } from 'react'
-import { MOCK_FLOORS } from '../../../mocks/floors.mock'
+import { useState, useEffect } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Dropdown, Pagination } from '../../../common/components'
 import type { FloorRecord } from '../../../common/types'
+import { useFloors } from '../hooks/useFloors'
+import { floorApi } from '../api/floor.api'
+import { roomApi } from '../../rooms/api/room.api'
+import { useBuildings } from '../../buildings/hooks/useBuildings'
 
 // Room codes displayed in the floor grid
 const ROOM_CODES = [
@@ -32,31 +37,32 @@ const ROOM_CODES = [
 ]
 
 // ─── Helpers ───────────────────────────────────────────────────────────────
-const STATUS_MAP: Record<FloorRecord['status'], { label: string; cls: string; dotCls: string }> = {
+const STATUS_MAP = (t: any): Record<FloorRecord['status'], { label: string; cls: string; dotCls: string }> => ({
   active: {
-    label: 'Đang sử dụng',
+    label: t('facilities.floors.active'),
     cls: 'bg-success/10 text-success ring-1 ring-success/30',
     dotCls: 'bg-success/100',
   },
   empty: {
-    label: 'Trống',
+    label: t('facilities.floors.empty'),
     cls: 'bg-secondary/10 text-secondary ring-1 ring-secondary/30',
     dotCls: 'bg-secondary/100',
   },
   maintenance: {
-    label: 'Bảo trì',
+    label: t('facilities.floors.maintenance'),
     cls: 'bg-warning/10 text-warning ring-1 ring-warning/30',
     dotCls: 'bg-warning/100',
   },
   disabled: {
-    label: 'Vô hiệu',
+    label: t('facilities.floors.disabled'),
     cls: 'bg-surface-muted text-app ring-1 ring-app-border',
     dotCls: 'bg-surface-muted0',
   },
-}
+})
 
 function StatusBadge({ status }: { status: FloorRecord['status'] }) {
-  const { label, cls } = STATUS_MAP[status]
+  const { t } = useTranslation()
+  const { label, cls } = STATUS_MAP(t)[status]
   return (
     <span
       className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[13px] font-semibold ${cls}`}
@@ -73,8 +79,9 @@ function StatusDropdown({
   status: FloorRecord['status']
   onChange: (s: FloorRecord['status']) => void
 }) {
+  const { t } = useTranslation()
   const [isOpen, setIsOpen] = useState(false)
-  const current = STATUS_MAP[status]
+  const current = STATUS_MAP(t)[status]
 
   return (
     <div className="relative">
@@ -98,8 +105,8 @@ function StatusDropdown({
         <>
           <div className="fixed inset-0 z-10" onClick={() => setIsOpen(false)} />
           <div className="absolute right-0 top-full z-20 mt-1 w-36 overflow-hidden rounded-xl border border-app-border bg-surface p-1 shadow-lg">
-            {(Object.keys(STATUS_MAP) as Array<FloorRecord['status']>).map((key) => {
-              const item = STATUS_MAP[key]
+            {(Object.keys(STATUS_MAP(t)) as Array<FloorRecord['status']>).map((key) => {
+              const item = STATUS_MAP(t)[key]
               return (
                 <button
                   key={key}
@@ -122,48 +129,102 @@ function StatusDropdown({
 }
 
 // ─── Detail panel ──────────────────────────────────────────────────────────
-function FloorDetailPanel({ floor, onClose }: { floor: FloorRecord; onClose: () => void }) {
+function FloorDetailPanel({ floor, onClose, onUpdated, onDeleted }: { floor: FloorRecord; onClose: () => void; onUpdated: () => void; onDeleted: () => void }) {
+  const { t } = useTranslation()
   const [currentStatus, setCurrentStatus] = useState(floor.status)
   const occupancyPct =
     currentStatus === 'maintenance' || currentStatus === 'disabled' ? 0 : floor.occupancyRate
 
   const [isEditing, setIsEditing] = useState(false)
   const [editData, setEditData] = useState<FloorRecord>(floor)
+  const [isSaving, setIsSaving] = useState(false)
+
+  useEffect(() => {
+    setEditData(floor)
+    setCurrentStatus(floor.status)
+  }, [floor])
+
+  const handleSave = async () => {
+    setIsSaving(true)
+    try {
+      await floorApi.update(floor.id, {
+        name: editData.name,
+        symbol: editData.symbol,
+        baseRoomPrice: editData.baseRoomPrice,
+      })
+      onUpdated()
+      setIsEditing(false)
+    } catch (e: any) {
+      alert(e.message || 'Lỗi khi cập nhật tầng')
+    } finally {
+      setIsSaving(false)
+    }
+  }
+
+  const handleStatusChange = async (newStatus: FloorRecord['status']) => {
+    try {
+      await floorApi.update(floor.id, { status: newStatus })
+      setCurrentStatus(newStatus)
+      onUpdated()
+    } catch (e: any) {
+      alert(e.message || 'Lỗi khi cập nhật trạng thái')
+    }
+  }
+
+  const handleDelete = async () => {
+    if (!window.confirm(t('facilities.floors.detailPanel.deleteConfirm'))) return
+    try {
+      await floorApi.remove(floor.id)
+      onDeleted()
+    } catch (e: any) {
+      alert(e.message || 'Lỗi khi xóa tầng')
+    }
+  }
 
   return (
     <div className="flex w-[360px] shrink-0 flex-col overflow-hidden rounded-xl border border-app-border bg-surface shadow-xl">
       {/* ── Header ── */}
       <div className="flex items-center justify-between border-b border-app-border px-5 py-4">
         <div>
-          <p className="text-sm font-semibold text-app">Chi tiết tầng</p>
+          <p className="text-sm font-semibold text-app">{t('facilities.floors.detailPanel.title')}</p>
           <p className="mt-0.5 text-[13px] text-app-muted">
             {editData.name} &nbsp;<span className="text-app-muted">·</span>&nbsp;{' '}
             {editData.buildingName}
           </p>
         </div>
-        <button
-          type="button"
-          onClick={onClose}
-          className="flex h-8 w-8 items-center justify-center rounded-full text-app-muted transition hover:bg-surface-muted hover:text-app-muted"
-        >
-          <X size={15} />
-        </button>
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            onClick={handleDelete}
+            className="flex h-8 w-8 items-center justify-center rounded-full text-danger transition hover:bg-danger/10"
+            title={t('facilities.floors.detailPanel.delete')}
+          >
+            <Trash2 size={15} />
+          </button>
+          <button
+            type="button"
+            onClick={onClose}
+            className="flex h-8 w-8 items-center justify-center rounded-full text-app-muted transition hover:bg-surface-muted hover:text-app-muted"
+          >
+            <X size={15} />
+          </button>
+        </div>
       </div>
 
       {/* ── Body ── */}
       <div className="flex flex-1 flex-col gap-5 overflow-y-auto p-5">
         {/* Status row */}
         <div className="flex items-center justify-between">
-          <span className="text-[13px] text-app-muted">Trạng thái</span>
-          <StatusDropdown status={currentStatus} onChange={setCurrentStatus} />
+          <span className="text-[13px] text-app-muted">{t('facilities.floors.detailPanel.status')}</span>
+          <StatusDropdown status={currentStatus} onChange={handleStatusChange} />
         </div>
 
         {/* Stat chips */}
         <div className="grid grid-cols-3 gap-2.5">
           {[
-            { value: floor.rooms, label: 'Phòng' },
-            { value: floor.beds, label: 'Giường' },
-            { value: 2, label: 'Loại phòng' },
+            { value: floor.rooms, label: t('facilities.floors.detailPanel.rooms') },
+            { value: floor.beds, label: t('facilities.floors.detailPanel.beds') },
+            { value: 2, label: t('facilities.floors.detailPanel.roomTypes') },
           ].map((c) => (
             <div
               key={c.label}
@@ -180,7 +241,7 @@ function FloorDetailPanel({ floor, onClose }: { floor: FloorRecord; onClose: () 
         {/* Occupancy bar */}
         <div className="rounded-xl border border-app-border bg-surface-muted p-4">
           <div className="mb-2 flex items-center justify-between">
-            <span className="text-[13px] font-medium text-app-muted">Tỷ lệ lấp đầy</span>
+            <span className="text-[13px] font-medium text-app-muted">{t('facilities.floors.detailPanel.occupancyRate')}</span>
             <span className="text-[13px] font-bold text-app">
               {floor.status === 'maintenance' ? '—' : `${occupancyPct}%`}
             </span>
@@ -196,12 +257,12 @@ function FloorDetailPanel({ floor, onClose }: { floor: FloorRecord; onClose: () 
         {/* Info list */}
         <div className="flex flex-col gap-2">
           <div className="flex items-center justify-between px-1">
-            <h3 className="text-sm font-semibold text-app">Thông tin cơ bản</h3>
+            <h3 className="text-sm font-semibold text-app">{t('facilities.floors.detailPanel.basicInfo')}</h3>
             <button
               type="button"
               onClick={() => setIsEditing(!isEditing)}
               className={`flex h-7 w-7 items-center justify-center rounded-md transition ${isEditing ? 'bg-primary/10 text-primary' : 'text-app-muted hover:bg-surface-muted hover:text-app-muted'}`}
-              title="Chỉnh sửa thông tin"
+              title={t('facilities.floors.detailPanel.editInfo')}
             >
               <Pencil size={13} />
             </button>
@@ -209,7 +270,7 @@ function FloorDetailPanel({ floor, onClose }: { floor: FloorRecord; onClose: () 
           <div className="flex flex-col divide-y divide-app-border rounded-xl border border-app-border">
             {[
               {
-                label: 'Tên tầng',
+                label: t('facilities.floors.detailPanel.floorName'),
                 value: editData.name,
                 editable: true,
                 renderEdit: () => (
@@ -222,7 +283,7 @@ function FloorDetailPanel({ floor, onClose }: { floor: FloorRecord; onClose: () 
                 ),
               },
               {
-                label: 'Ký hiệu',
+                label: t('facilities.floors.detailPanel.symbol'),
                 value: editData.symbol,
                 editable: true,
                 renderEdit: () => (
@@ -234,25 +295,15 @@ function FloorDetailPanel({ floor, onClose }: { floor: FloorRecord; onClose: () 
                   />
                 ),
               },
-              { label: 'Tòa nhà', value: editData.buildingName },
+              { label: t('facilities.floors.detailPanel.building'), value: editData.buildingName },
               {
-                label: 'Số phòng',
-                value: `${editData.rooms} phòng`,
-                editable: true,
-                renderEdit: () => (
-                  <input
-                    type="number"
-                    value={editData.rooms}
-                    onChange={(e) =>
-                      setEditData({ ...editData, rooms: parseInt(e.target.value) || 0 })
-                    }
-                    className="w-full rounded-md border border-app-border px-2 py-1 text-[13px] focus:border-primary focus:outline-none"
-                  />
-                ),
+                label: t('facilities.floors.detailPanel.roomCount'),
+                value: `${editData.rooms} ${t('facilities.floors.detailPanel.rooms').toLowerCase()}`,
+                editable: false,
               },
-              { label: 'Số giường', value: `${editData.beds} giường` },
+              { label: t('facilities.floors.detailPanel.bedCount'), value: `${editData.beds} ${t('facilities.floors.detailPanel.beds').toLowerCase()}` },
               {
-                label: 'Giá cơ bản',
+                label: t('facilities.floors.detailPanel.basePrice'),
                 value: new Intl.NumberFormat('vi-VN', {
                   style: 'currency',
                   currency: 'VND',
@@ -269,7 +320,7 @@ function FloorDetailPanel({ floor, onClose }: { floor: FloorRecord; onClose: () 
                   />
                 ),
               },
-              { label: 'Mẫu cấu trúc', value: editData.template },
+              { label: t('facilities.floors.detailPanel.template'), value: editData.template },
             ].map((row) => (
               <div
                 key={row.label}
@@ -287,12 +338,12 @@ function FloorDetailPanel({ floor, onClose }: { floor: FloorRecord; onClose: () 
         {/* Room grid */}
         <div>
           <div className="mb-2.5 flex items-center justify-between">
-            <span className="text-sm font-semibold text-app">Sơ đồ phòng</span>
+            <span className="text-sm font-semibold text-app">{t('facilities.floors.detailPanel.roomMap')}</span>
             <button
               type="button"
               className="flex items-center gap-1 text-[13px] font-medium text-app-muted transition hover:text-app"
             >
-              Xem chi tiết <ExternalLink size={11} />
+              {t('facilities.floors.detailPanel.viewDetails')} <ExternalLink size={11} />
             </button>
           </div>
           <div className="grid grid-cols-3 gap-1.5 rounded-xl border border-app-border bg-surface-muted p-3">
@@ -313,48 +364,47 @@ function FloorDetailPanel({ floor, onClose }: { floor: FloorRecord; onClose: () 
         <div className="border-t border-app-border bg-surface p-4 flex gap-2">
           <button
             type="button"
+            disabled={isSaving}
             onClick={() => {
               setEditData(floor)
               setIsEditing(false)
             }}
-            className="flex-1 rounded-lg border border-app-border py-2 text-[13px] font-semibold text-app transition hover:bg-surface-muted"
+            className="flex-1 rounded-lg border border-app-border py-2 text-[13px] font-semibold text-app transition hover:bg-surface-muted disabled:opacity-50"
           >
-            Hủy bỏ
+            {t('facilities.floors.detailPanel.cancel')}
           </button>
           <button
             type="button"
-            onClick={() => setIsEditing(false)}
-            className="flex-[1.5] rounded-lg bg-primary py-2 text-[13px] font-semibold text-on-primary transition hover:bg-primary"
+            disabled={isSaving}
+            onClick={handleSave}
+            className="flex-[1.5] flex items-center justify-center gap-2 rounded-lg bg-primary py-2 text-[13px] font-semibold text-on-primary transition hover:bg-primary disabled:opacity-50"
           >
-            Lưu thay đổi
+            {isSaving && <Loader2 size={14} className="animate-spin" />}
+            {t('facilities.floors.detailPanel.save')}
           </button>
         </div>
-      ) : (
-        <div className="border-t border-app-border bg-surface-muted p-4 flex flex-col gap-3">
-          <button
-            type="button"
-            className="w-full rounded-lg border border-app-border bg-surface py-2 text-[13px] font-semibold text-app-muted transition hover:bg-surface-muted"
-          >
-            Áp dụng cho tất cả tầng
-          </button>
-        </div>
-      )}
+      ) : null}
     </div>
   )
 }
 
-// ─── Add floor modal ────────────────────────────────────────────────────────
-function AddFloorModal({ onClose }: { onClose: () => void }) {
+function AddFloorModal({ onClose, onSuccess }: { onClose: () => void; onSuccess: () => void }) {
+  const { t } = useTranslation()
   const [step, setStep] = useState(1)
+  const [isSaving, setIsSaving] = useState(false)
+  const [errorMsg, setErrorMsg] = useState('')
+
+  const { buildings } = useBuildings({ size: 10 })
 
   // Step 1 states
-  const [building, setBuilding] = useState('')
-  const [floorName, setFloorName] = useState('')
+  const [buildingId, setBuildingId] = useState('')
+  const [name, setName] = useState('')
   const [symbol, setSymbol] = useState('')
-  const [status, setStatus] = useState('active')
+  const [status, setStatus] = useState<FloorRecord['status']>('active')
   const [expectedRooms, setExpectedRooms] = useState(10)
   const [bedsPerRoom, setBedsPerRoom] = useState(6)
   const [bedType, setBedType] = useState('single')
+  const [basePrice, setBasePrice] = useState(1500000)
 
   // Step 2 states
   type DraftRoom = {
@@ -368,17 +418,21 @@ function AddFloorModal({ onClose }: { onClose: () => void }) {
   const [rooms, setRooms] = useState<DraftRoom[]>([])
 
   const steps = [
-    { num: 1, label: 'Thông tin tầng' },
-    { num: 2, label: 'Sơ đồ phòng' },
-    { num: 3, label: 'Xác nhận' },
+    { num: 1, label: t('facilities.floors.addModal.step1') },
+    { num: 2, label: t('facilities.floors.addModal.step2') },
+    { num: 3, label: t('facilities.floors.addModal.step3') },
   ]
 
-  const handleNext = () => {
+  const handleNext = async () => {
+    setErrorMsg('')
     if (step === 1) {
+      if (!buildingId || !name || !symbol) {
+        return setErrorMsg(t('facilities.floors.addModal.requiredFields'))
+      }
       if (rooms.length === 0 || rooms.length !== expectedRooms) {
         const newRooms = Array.from({ length: expectedRooms }).map((_, i) => ({
           id: String(Date.now() + i),
-          code: `${building ? building + '-' : ''}${symbol ? symbol + '-' : ''}${(i + 1).toString().padStart(2, '0')}`,
+          code: `${buildings.find(b => b.id === buildingId)?.name || ''}-${symbol}${(i + 1).toString().padStart(2, '0')}`,
           beds: bedsPerRoom,
           hasBunkBeds: bedType === 'bunk',
           area: 25,
@@ -389,7 +443,33 @@ function AddFloorModal({ onClose }: { onClose: () => void }) {
     } else if (step === 2) {
       setStep(3)
     } else {
-      onClose()
+      setIsSaving(true)
+      try {
+        const newFloor = await floorApi.create({
+          name,
+          symbol,
+          buildingId,
+          status,
+          baseRoomPrice: basePrice
+        })
+        
+        if (rooms.length > 0) {
+          await Promise.all(rooms.map(r => roomApi.create({
+            code: r.code,
+            buildingId,
+            floorId: newFloor.id,
+            capacity: r.beds,
+            hasBunkBeds: r.hasBunkBeds,
+            area: r.area,
+            status: 'active'
+          })))
+        }
+        
+        onSuccess()
+      } catch (e: any) {
+        setErrorMsg(e.message || t('common.error'))
+        setIsSaving(false)
+      }
     }
   }
 
@@ -398,7 +478,7 @@ function AddFloorModal({ onClose }: { onClose: () => void }) {
       ...rooms,
       {
         id: String(Date.now()),
-        code: `${building ? building + '-' : ''}${symbol ? symbol + '-' : ''}${(rooms.length + 1).toString().padStart(2, '0')}`,
+        code: `${symbol ? symbol + '-' : ''}${(rooms.length + 1).toString().padStart(2, '0')}`,
         beds: bedsPerRoom,
         hasBunkBeds: bedType === 'bunk',
         area: 25,
@@ -420,7 +500,7 @@ function AddFloorModal({ onClose }: { onClose: () => void }) {
         {/* Header */}
         <div className="flex shrink-0 items-center justify-between border-b border-app-border px-5 py-5">
           <div>
-            <p className="mt-0.5 text-sm font-semibold text-app">Thêm tầng mới</p>
+            <p className="mt-0.5 text-sm font-semibold text-app">{t('facilities.floors.addModal.title')}</p>
           </div>
           <button
             type="button"
@@ -469,57 +549,47 @@ function AddFloorModal({ onClose }: { onClose: () => void }) {
                 <div className="grid grid-cols-2 gap-5">
                   <div className="flex flex-col gap-1.5">
                     <label className="text-[13px] font-semibold text-app-muted">
-                      Chọn tòa nhà <span className="text-danger">*</span>
+                      {t('facilities.floors.addModal.building')} <span className="text-danger">*</span>
                     </label>
                     <Dropdown
-                      value={building}
-                      onChange={setBuilding}
+                      value={buildingId}
+                      onChange={setBuildingId}
                       options={[
-                        { value: '', label: '— Chọn tòa nhà —' },
-                        { value: 'A', label: 'Tòa A' },
-                        { value: 'B', label: 'Tòa B' },
-                        { value: 'C', label: 'Tòa C' },
+                        { value: '', label: t('facilities.floors.addModal.buildingPlaceholder') },
+                        ...buildings.map((b) => ({ value: b.id, label: b.name })),
                       ]}
                     />
                   </div>
                   <div className="flex flex-col gap-1.5">
                     <label className="text-[13px] font-semibold text-app-muted">
-                      Trạng thái <span className="text-danger">*</span>
+                      {t('facilities.floors.addModal.status')} <span className="text-danger">*</span>
                     </label>
-                    <Dropdown
-                      value={status}
-                      onChange={setStatus}
-                      options={[
-                        { value: 'active', label: 'Đang sử dụng' },
-                        { value: 'empty', label: 'Trống' },
-                        { value: 'maintenance', label: 'Bảo trì' },
-                      ]}
-                    />
+                    <StatusDropdown status={status} onChange={setStatus} />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-2 gap-4">
                   <div className="flex flex-col gap-1.5">
                     <label className="text-[13px] font-semibold text-app-muted">
-                      Tên tầng <span className="text-danger">*</span>
+                      {t('facilities.floors.addModal.floorName')} <span className="text-danger">*</span>
                     </label>
                     <input
                       type="text"
-                      value={floorName}
-                      onChange={(e) => setFloorName(e.target.value)}
-                      placeholder="VD: Tầng 7"
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      placeholder={t('facilities.floors.addModal.namePlaceholder')}
                       className="rounded-xl border border-app-border px-3 py-2.5 text-[13px] placeholder:text-app-muted focus:outline-none focus:ring-2 focus:ring-app-border"
                     />
                   </div>
                   <div className="flex flex-col gap-1.5">
                     <label className="text-[13px] font-semibold text-app-muted">
-                      Ký hiệu <span className="text-danger">*</span>
+                      {t('facilities.floors.addModal.symbol')} <span className="text-danger">*</span>
                     </label>
                     <input
                       type="text"
                       value={symbol}
                       onChange={(e) => setSymbol(e.target.value)}
-                      placeholder="VD: T7"
+                      placeholder={t('facilities.floors.addModal.symbolPlaceholder')}
                       className="rounded-xl border border-app-border px-3 py-2.5 text-[13px] placeholder:text-app-muted focus:outline-none focus:ring-2 focus:ring-app-border"
                     />
                   </div>
@@ -528,7 +598,7 @@ function AddFloorModal({ onClose }: { onClose: () => void }) {
                 <div className="grid grid-cols-3 gap-4">
                   <div className="flex flex-col gap-1.5">
                     <label className="text-[13px] font-semibold text-app-muted">
-                      Số phòng dự kiến <span className="text-danger">*</span>
+                      {t('facilities.floors.addModal.expectedRooms')} <span className="text-danger">*</span>
                     </label>
                     <input
                       type="number"
@@ -540,11 +610,12 @@ function AddFloorModal({ onClose }: { onClose: () => void }) {
                   </div>
                   <div className="flex flex-col gap-1.5">
                     <label className="text-[13px] font-semibold text-app-muted">
-                      Giá cơ bản / tháng (VNĐ) <span className="text-danger">*</span>
+                      {t('facilities.floors.addModal.basePrice')} <span className="text-danger">*</span>
                     </label>
                     <input
                       type="number"
-                      placeholder="VD: 1500000"
+                      value={basePrice}
+                      onChange={e => setBasePrice(Number(e.target.value) || 0)}
                       className="rounded-xl border border-app-border px-3 py-2.5 text-[13px] placeholder:text-app-muted focus:outline-none focus:ring-2 focus:ring-app-border"
                     />
                   </div>
@@ -553,21 +624,21 @@ function AddFloorModal({ onClose }: { onClose: () => void }) {
                 <div className="grid grid-cols-2 gap-4">
                   <div className="flex flex-col gap-1.5">
                     <label className="text-[13px] font-semibold text-app-muted">
-                      Loại giường (mặc định) <span className="text-danger">*</span>
+                      {t('facilities.floors.addModal.bedType')} <span className="text-danger">*</span>
                     </label>
                     <Dropdown
                       value={bedType}
                       onChange={setBedType}
                       placement="top"
                       options={[
-                        { value: 'single', label: 'Giường đơn' },
-                        { value: 'bunk', label: 'Giường tầng' },
+                        { value: 'single', label: t('facilities.floors.addModal.singleBed') },
+                        { value: 'bunk', label: t('facilities.floors.addModal.bunkBed') },
                       ]}
                     />
                   </div>
                   <div className="flex flex-col gap-1.5">
                     <label className="text-[13px] font-semibold text-app-muted">
-                      Số giường / phòng <span className="text-danger">*</span>
+                      {t('facilities.floors.addModal.bedsPerRoom')} <span className="text-danger">*</span>
                     </label>
                     <input
                       type="number"
@@ -585,15 +656,14 @@ function AddFloorModal({ onClose }: { onClose: () => void }) {
               <div className="flex flex-col gap-4">
                 <div className="flex items-center justify-between rounded-xl bg-primary/10 px-4 py-3 border border-primary">
                   <p className="text-[13px] font-medium text-primary">
-                    Tùy chỉnh thông số chi tiết cho từng phòng. Các thay đổi sẽ được áp dụng khi tạo
-                    tầng.
+                    {t('facilities.floors.addModal.customInfoDesc')}
                   </p>
                   <button
                     type="button"
                     onClick={addRoom}
                     className="flex items-center gap-1.5 rounded-lg bg-surface px-3 py-1.5 text-[13px] font-semibold text-primary shadow-sm border border-primary transition hover:bg-primary/10"
                   >
-                    <PlusCircle size={14} /> Thêm phòng
+                    <PlusCircle size={14} /> {t('facilities.floors.addModal.addRoom')}
                   </button>
                 </div>
                 <div className="rounded-xl border border-app-border overflow-hidden">
@@ -601,22 +671,22 @@ function AddFloorModal({ onClose }: { onClose: () => void }) {
                     <thead className="bg-surface-muted border-b border-app-border">
                       <tr>
                         <th className="px-4 py-3 font-semibold text-app-muted text-[13px] w-16">
-                          STT
+                          {t('facilities.floors.addModal.tableIndex')}
                         </th>
                         <th className="px-4 py-3 font-semibold text-app-muted text-[13px]">
-                          Mã phòng
+                          {t('facilities.floors.addModal.tableRoomCode')}
                         </th>
                         <th className="px-4 py-3 font-semibold text-app-muted text-[13px] w-48">
-                          Loại giường
+                          {t('facilities.floors.addModal.tableBedType')}
                         </th>
                         <th className="px-4 py-3 font-semibold text-app-muted text-[13px] w-24">
-                          Số giường
+                          {t('facilities.floors.addModal.tableBedCount')}
                         </th>
                         <th className="px-4 py-3 font-semibold text-app-muted text-[13px] w-32">
-                          Diện tích (m²)
+                          {t('facilities.floors.addModal.tableArea')}
                         </th>
                         <th className="px-4 py-3 font-semibold text-app-muted text-[13px] text-right w-20">
-                          Thao tác
+                          {t('facilities.floors.addModal.tableActions')}
                         </th>
                       </tr>
                     </thead>
@@ -640,8 +710,8 @@ function AddFloorModal({ onClose }: { onClose: () => void }) {
                               }
                               className="w-full rounded-lg border border-app-border px-3 py-1.5 text-[13px] focus:border-primary focus:outline-none bg-surface"
                             >
-                              <option value="single">Giường đơn</option>
-                              <option value="bunk">Giường tầng</option>
+                              <option value="single">{t('facilities.floors.addModal.singleBed')}</option>
+                              <option value="bunk">{t('facilities.floors.addModal.bunkBed')}</option>
                             </select>
                           </td>
                           <td className="px-4 py-3">
@@ -681,7 +751,7 @@ function AddFloorModal({ onClose }: { onClose: () => void }) {
                   </table>
                   {rooms.length === 0 && (
                     <div className="p-8 text-center text-[13px] text-app-muted">
-                      Chưa có phòng nào. Hãy thêm phòng mới.
+                      {t('facilities.floors.addModal.noRooms')}
                     </div>
                   )}
                 </div>
@@ -692,41 +762,44 @@ function AddFloorModal({ onClose }: { onClose: () => void }) {
               <div className="w-full flex flex-col gap-5">
                 <div className="rounded-xl border border-app-border bg-surface-muted p-5 flex flex-col gap-4">
                   <div className="flex items-center justify-between border-b border-app-border pb-3">
-                    <span className="text-[13px] font-medium text-app-muted">Tòa nhà</span>
-                    <span className="text-[13px] font-bold text-app">Tòa {building || '---'}</span>
+                    <span className="text-[13px] font-medium text-app-muted">{t('facilities.floors.addModal.confirmBuilding')}</span>
+                    <span className="text-[13px] font-bold text-app">{buildings.find(b => b.id === buildingId)?.name || '---'}</span>
                   </div>
                   <div className="flex items-center justify-between border-b border-app-border pb-3">
-                    <span className="text-[13px] font-medium text-app-muted">Tên tầng</span>
-                    <span className="text-[13px] font-bold text-app">{floorName || '---'}</span>
+                    <span className="text-[13px] font-medium text-app-muted">{t('facilities.floors.addModal.confirmFloorName')}</span>
+                    <span className="text-[13px] font-bold text-app">{name || '---'}</span>
                   </div>
                   <div className="flex items-center justify-between border-b border-app-border pb-3">
-                    <span className="text-[13px] font-medium text-app-muted">Ký hiệu</span>
+                    <span className="text-[13px] font-medium text-app-muted">{t('facilities.floors.addModal.confirmSymbol')}</span>
                     <span className="text-[13px] font-bold text-app">{symbol || '---'}</span>
                   </div>
                   <div className="flex items-center justify-between border-b border-app-border pb-3">
-                    <span className="text-[13px] font-medium text-app-muted">Trạng thái</span>
+                    <span className="text-[13px] font-medium text-app-muted">{t('facilities.floors.addModal.confirmStatus')}</span>
                     <span className="text-[13px] font-bold text-success">
-                      {status === 'active' ? 'Đang sử dụng' : status}
+                      {status}
                     </span>
                   </div>
                   <div className="flex items-center justify-between border-b border-app-border pb-3">
-                    <span className="text-[13px] font-medium text-app-muted">Tổng số phòng</span>
-                    <span className="text-[13px] font-bold text-app">{rooms.length} phòng</span>
+                    <span className="text-[13px] font-medium text-app-muted">{t('facilities.floors.addModal.confirmTotalRooms')}</span>
+                    <span className="text-[13px] font-bold text-app">{rooms.length}</span>
                   </div>
                   <div className="flex items-center justify-between pb-1">
                     <span className="text-[13px] font-medium text-app-muted">
-                      Tổng sức chứa (giường)
+                      {t('facilities.floors.detailPanel.bedCount')}
                     </span>
                     <span className="text-[13px] font-bold text-primary">
-                      {rooms.reduce((acc, r) => acc + (r.beds || 0), 0)} giường
+                      {rooms.reduce((acc, r) => acc + (r.beds || 0), 0)}
                     </span>
                   </div>
                 </div>
+                {errorMsg && (
+                  <div className="rounded-xl border border-danger bg-danger/10 p-4">
+                    <p className="text-[13px] leading-relaxed text-danger">{errorMsg}</p>
+                  </div>
+                )}
                 <div className="rounded-xl border border-warning bg-warning/10 p-4">
                   <p className="text-[13px] leading-relaxed text-warning">
-                    <span className="font-bold">Lưu ý:</span> Bạn đang chuẩn bị tạo tầng và danh
-                    sách phòng. Hãy kiểm tra kỹ các thông số trước khi xác nhận. Sau khi tạo, bạn
-                    vẫn có thể chỉnh sửa từng phòng tại mục Quản lý phòng.
+                    <span className="font-bold">{t('common.note')}:</span> {t('facilities.floors.addModal.finalNote')}
                   </p>
                 </div>
               </div>
@@ -741,7 +814,7 @@ function AddFloorModal({ onClose }: { onClose: () => void }) {
             onClick={onClose}
             className="rounded-lg px-4 py-2 text-[13px] font-medium text-app-muted transition hover:bg-surface-muted"
           >
-            Hủy bỏ
+            {t('facilities.floors.addModal.cancel')}
           </button>
           <div className="flex gap-2">
             {step > 1 && (
@@ -750,19 +823,21 @@ function AddFloorModal({ onClose }: { onClose: () => void }) {
                 onClick={() => setStep((s) => s - 1)}
                 className="flex items-center gap-1 rounded-lg border border-app-border bg-surface px-4 py-2 text-[13px] font-medium text-app-muted transition hover:bg-surface-muted"
               >
-                <ChevronLeft size={14} /> Quay lại
+                <ChevronLeft size={14} /> {t('facilities.floors.addModal.back')}
               </button>
             )}
             <button
               type="button"
+              disabled={isSaving}
               onClick={handleNext}
-              className="flex items-center gap-1 rounded-lg bg-primary px-5 py-2 text-[13px] font-semibold text-on-primary transition hover:bg-primary"
+              className="flex items-center justify-center gap-2 rounded-lg bg-primary px-5 py-2 text-[13px] font-semibold text-on-primary transition hover:bg-primary disabled:opacity-50"
             >
+              {isSaving && <Loader2 size={14} className="animate-spin" />}
               {step === 3 ? (
-                'Xác nhận tạo'
+                t('facilities.floors.addModal.finish')
               ) : (
                 <>
-                  Tiếp theo <ChevronRight size={14} />
+                  {t('facilities.floors.addModal.next')} <ChevronRight size={14} />
                 </>
               )}
             </button>
@@ -773,70 +848,66 @@ function AddFloorModal({ onClose }: { onClose: () => void }) {
   )
 }
 
-// ─── Main page ──────────────────────────────────────────────────────────────
 export function FloorsPage() {
+  const { t } = useTranslation()
   const [search, setSearch] = useState('')
   const [buildingFilter, setBuildingFilter] = useState('all')
   const [statusFilter, setStatusFilter] = useState('all')
   const [activeTab, setActiveTab] = useState<
     'all' | 'active' | 'empty' | 'maintenance' | 'disabled'
   >('all')
-  const [selectedFloor, setSelectedFloor] = useState<FloorRecord | null>(MOCK_FLOORS[0])
+  const [selectedFloor, setSelectedFloor] = useState<FloorRecord | null>(null)
   const [showAddModal, setShowAddModal] = useState(false)
   const [currentPage, setCurrentPage] = useState(1)
   const PAGE_SIZE = 10
 
-  // ── Stats ──
-  const total = MOCK_FLOORS.length
-  const active = MOCK_FLOORS.filter((f) => f.status === 'active').length
-  const empty = MOCK_FLOORS.filter((f) => f.status === 'empty').length
-  const maintenance = MOCK_FLOORS.filter((f) => f.status === 'maintenance').length
-  const disabled = MOCK_FLOORS.filter((f) => f.status === 'disabled').length
-  const avgOcc =
-    total > 0 ? (MOCK_FLOORS.reduce((s, f) => s + f.occupancyRate, 0) / total).toFixed(1) : '0.0'
+  const queryStatus = activeTab === 'all' ? (statusFilter === 'all' ? '' : statusFilter) : activeTab
 
-  const buildings = Array.from(new Set(MOCK_FLOORS.map((f) => f.buildingId)))
-
-  // ── Filter ──
-  const filtered = MOCK_FLOORS.filter((f) => {
-    const q = search.toLowerCase()
-    return (
-      (f.name.toLowerCase().includes(q) ||
-        f.symbol.toLowerCase().includes(q) ||
-        f.buildingName.toLowerCase().includes(q)) &&
-      (buildingFilter === 'all' || f.buildingId === buildingFilter) &&
-      (activeTab === 'all' || f.status === activeTab)
-    )
+  const { floors, totalElements, isLoading, reload } = useFloors({
+    page: currentPage - 1,
+    size: PAGE_SIZE,
+    keyword: search,
+    buildingId: buildingFilter === 'all' ? '' : buildingFilter,
+    status: queryStatus,
   })
-  const paginated = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE)
+  const { buildings } = useBuildings({ size: 10 })
+
+  // ── Stats ──
+  const total = totalElements
+  const active = floors.filter((f) => f.status === 'active').length
+  const empty = floors.filter((f) => f.status === 'empty').length
+  const maintenance = floors.filter((f) => f.status === 'maintenance').length
+
+  const avgOcc =
+    floors.length > 0 ? (floors.reduce((s, f) => s + f.occupancyRate, 0) / floors.length).toFixed(1) : '0.0'
 
   const STAT_CARDS = [
-    { value: total, label: 'Tổng số tầng', sub: 'Trong 5 tòa', accent: 'text-app', bar: null },
+    { value: total, label: t('facilities.floors.totalFloors'), sub: t('facilities.buildings.matchedFilter'), accent: 'text-app', bar: null },
     {
       value: active,
-      label: 'Đang sử dụng',
-      sub: `${((active / total) * 100).toFixed(0)}%`,
+      label: t('facilities.floors.active'),
+      sub: floors.length ? `${((active / floors.length) * 100).toFixed(0)}% ${t('facilities.floors.onThisPage').toLowerCase()}` : '0%',
       accent: 'text-success',
-      bar: (active / total) * 100,
+      bar: floors.length ? (active / floors.length) * 100 : 0,
     },
     {
       value: empty,
-      label: 'Tầng trống',
-      sub: `${((empty / total) * 100).toFixed(0)}%`,
+      label: t('facilities.floors.empty'),
+      sub: floors.length ? `${((empty / floors.length) * 100).toFixed(0)}% ${t('facilities.floors.onThisPage').toLowerCase()}` : '0%',
       accent: 'text-secondary',
-      bar: (empty / total) * 100,
+      bar: floors.length ? (empty / floors.length) * 100 : 0,
     },
     {
       value: maintenance,
-      label: 'Đang bảo trì',
-      sub: `${((maintenance / total) * 100).toFixed(0)}%`,
+      label: t('facilities.floors.maintenance'),
+      sub: floors.length ? `${((maintenance / floors.length) * 100).toFixed(0)}% ${t('facilities.floors.onThisPage').toLowerCase()}` : '0%',
       accent: 'text-warning',
-      bar: (maintenance / total) * 100,
+      bar: floors.length ? (maintenance / floors.length) * 100 : 0,
     },
     {
       value: `${avgOcc}%`,
-      label: 'Lấp đầy trung bình',
-      sub: 'Tất cả tầng',
+      label: t('facilities.floors.occupancyRate'),
+      sub: t('facilities.floors.averageOnPage'),
       accent: 'text-app',
       bar: parseFloat(avgOcc),
     },
@@ -844,13 +915,13 @@ export function FloorsPage() {
 
   return (
     <>
-      {showAddModal && <AddFloorModal onClose={() => setShowAddModal(false)} />}
+      {showAddModal && <AddFloorModal onClose={() => setShowAddModal(false)} onSuccess={() => { setShowAddModal(false); reload(); }} />}
 
       <div className="flex h-full flex-col overflow-hidden">
         {/* ── Page header ── */}
         <div className="flex shrink-0 items-center justify-between">
           <div>
-            <h1 className="mt-0.5 text-[22px] font-semibold text-app">Quản lý tầng</h1>
+            <h1 className="mt-0.5 text-[22px] font-semibold text-app">{t('facilities.floors.title')}</h1>
           </div>
           <div className="flex items-center gap-2.5">
             <button
@@ -859,14 +930,14 @@ export function FloorsPage() {
               className="flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-[13px] font-semibold text-on-primary shadow-sm transition hover:bg-primary"
             >
               <Plus size={14} />
-              Thêm tầng
+              {t('facilities.floors.add')}
             </button>
             <button
               type="button"
               className="flex items-center gap-2 rounded-xl border border-app-border bg-surface px-4 py-2.5 text-[13px] font-medium text-app-muted transition hover:bg-surface-muted"
             >
               <Download size={14} />
-              Xuất dữ liệu
+              {t('facilities.floors.export')}
             </button>
           </div>
         </div>
@@ -927,7 +998,7 @@ export function FloorsPage() {
                   />
                   <input
                     type="text"
-                    placeholder="Tìm kiếm tầng..."
+                    placeholder={t('facilities.floors.searchPlaceholder')}
                     value={search}
                     onChange={(e) => {
                       setSearch(e.target.value)
@@ -944,8 +1015,8 @@ export function FloorsPage() {
                       setCurrentPage(1)
                     }}
                     options={[
-                      { value: 'all', label: 'Tất cả tòa' },
-                      ...buildings.map((b) => ({ value: b, label: `Tòa ${b}` })),
+                      { value: 'all', label: t('facilities.floors.allBuildings') },
+                      ...buildings.map((b) => ({ value: b.id, label: b.name })),
                     ]}
                   />
                 </div>
@@ -957,10 +1028,10 @@ export function FloorsPage() {
                       setCurrentPage(1)
                     }}
                     options={[
-                      { value: 'all', label: 'Tất cả trạng thái' },
-                      { value: 'active', label: 'Đang sử dụng' },
-                      { value: 'empty', label: 'Trống' },
-                      { value: 'maintenance', label: 'Bảo trì' },
+                      { value: 'all', label: t('facilities.floors.allStatuses') },
+                      { value: 'active', label: t('facilities.floors.active') },
+                      { value: 'empty', label: t('facilities.floors.empty') },
+                      { value: 'maintenance', label: t('facilities.floors.maintenance') },
                     ]}
                   />
                 </div>
@@ -970,11 +1041,11 @@ export function FloorsPage() {
               <div className="flex shrink-0 border-b border-app-border px-2">
                 {(
                   [
-                    { id: 'all', label: `Tất cả (${total})` },
-                    { id: 'active', label: `Đang sử dụng (${active})` },
-                    { id: 'empty', label: `Trống (${empty})` },
-                    { id: 'maintenance', label: `Bảo trì (${maintenance})` },
-                    { id: 'disabled', label: `Vô hiệu (${disabled})` },
+                    { id: 'all', label: t('facilities.floors.all') },
+                    { id: 'active', label: t('facilities.floors.active') },
+                    { id: 'empty', label: t('facilities.floors.empty') },
+                    { id: 'maintenance', label: t('facilities.floors.maintenance') },
+                    { id: 'disabled', label: t('facilities.floors.disabled') },
                   ] as const
                 ).map((tab) => (
                   <button
@@ -997,19 +1068,19 @@ export function FloorsPage() {
                   <thead>
                     <tr className="border-b border-app-border bg-surface-muted">
                       {[
-                        'STT',
-                        'Tầng',
-                        'Ký hiệu',
-                        'Tòa nhà',
-                        'Phòng',
-                        'Giường',
-                        'Giá cơ bản',
-                        'Trạng thái',
-                        'Mẫu cấu trúc',
+                        t('facilities.floors.table.index'),
+                        t('facilities.floors.table.floor'),
+                        t('facilities.floors.detailPanel.symbol'),
+                        t('facilities.floors.table.building'),
+                        t('facilities.floors.table.rooms'),
+                        t('facilities.floors.table.beds'),
+                        t('facilities.floors.detailPanel.basePrice'),
+                        t('facilities.floors.table.status'),
+                        t('facilities.floors.detailPanel.template'),
                       ].map((col) => (
                         <th
                           key={col}
-                          className="px-4 py-2.5 text-left text-[13px] font-bold uppercase tracking-wide text-app-muted"
+                          className="px-4 py-2.5 text-left text-[13px] font-bold tracking-wide text-app-muted"
                         >
                           {col}
                         </th>
@@ -1017,42 +1088,50 @@ export function FloorsPage() {
                     </tr>
                   </thead>
                   <tbody>
-                    {paginated.map((floor, idx) => (
-                      <tr
-                        key={floor.id}
-                        onClick={() => setSelectedFloor(floor)}
-                        className={`cursor-pointer border-b border-app-border transition-colors last:border-0 hover:bg-surface-muted ${selectedFloor?.id === floor.id ? 'bg-surface-muted' : ''}`}
-                      >
-                        <td className="px-4 py-3 text-[13px] text-app-muted">
-                          {(currentPage - 1) * PAGE_SIZE + idx + 1}
-                        </td>
-                        <td className="px-4 py-3">
-                          <span className="font-semibold text-app">{floor.name}</span>
-                        </td>
-                        <td className="px-4 py-3">
-                          <span className="rounded-md bg-surface-muted px-2 py-0.5 text-[13px] font-bold text-app-muted">
-                            {floor.symbol}
-                          </span>
-                        </td>
-                        <td className="px-4 py-3 text-app-muted">{floor.buildingName}</td>
-                        <td className="px-4 py-3 text-center text-app-muted">{floor.rooms}</td>
-                        <td className="px-4 py-3 text-center text-app-muted">{floor.beds}</td>
-
-                        <td className="px-4 py-3 text-app-muted font-medium">
-                          {new Intl.NumberFormat('vi-VN').format(floor.baseRoomPrice)} đ
-                        </td>
-                        <td className="px-4 py-3">
-                          <StatusBadge status={floor.status} />
-                        </td>
-                        <td className="px-4 py-3 text-[13px] text-app-muted">{floor.template}</td>
-                      </tr>
-                    ))}
-                    {paginated.length === 0 && (
+                    {isLoading ? (
                       <tr>
                         <td colSpan={9} className="py-12 text-center text-[13px] text-app-muted">
-                          Không tìm thấy tầng nào phù hợp.
+                          <Loader2 size={24} className="animate-spin mx-auto text-primary" />
+                          <p className="mt-2">{t('facilities.floors.loading')}</p>
                         </td>
                       </tr>
+                    ) : floors.length === 0 ? (
+                      <tr>
+                        <td colSpan={9} className="py-12 text-center text-[13px] text-app-muted">
+                          {t('facilities.floors.noResults')}
+                        </td>
+                      </tr>
+                    ) : (
+                      floors.map((floor, idx) => (
+                        <tr
+                          key={floor.id}
+                          onClick={() => setSelectedFloor(floor)}
+                          className={`cursor-pointer border-b border-app-border transition-colors last:border-0 hover:bg-surface-muted ${selectedFloor?.id === floor.id ? 'bg-surface-muted' : ''}`}
+                        >
+                          <td className="px-4 py-3 text-[13px] text-app-muted">
+                            {(currentPage - 1) * PAGE_SIZE + idx + 1}
+                          </td>
+                          <td className="px-4 py-3">
+                            <span className="font-semibold text-app">{floor.name}</span>
+                          </td>
+                          <td className="px-4 py-3">
+                            <span className="rounded-md bg-surface-muted px-2 py-0.5 text-[13px] font-bold text-app-muted">
+                              {floor.symbol}
+                            </span>
+                          </td>
+                          <td className="px-4 py-3 text-app-muted">{floor.buildingName}</td>
+                          <td className="px-4 py-3 text-center text-app-muted">{floor.rooms}</td>
+                          <td className="px-4 py-3 text-center text-app-muted">{floor.beds}</td>
+  
+                          <td className="px-4 py-3 text-app-muted font-medium">
+                            {new Intl.NumberFormat('vi-VN').format(floor.baseRoomPrice || 0)} đ
+                          </td>
+                          <td className="px-4 py-3">
+                            <StatusBadge status={floor.status} />
+                          </td>
+                          <td className="px-4 py-3 text-[13px] text-app-muted">{floor.template}</td>
+                        </tr>
+                      ))
                     )}
                   </tbody>
                 </table>
@@ -1061,7 +1140,7 @@ export function FloorsPage() {
               <div className="shrink-0 border-t border-app-border px-4 py-3">
                 <Pagination
                   currentPage={currentPage}
-                  totalItems={filtered.length}
+                  totalItems={totalElements}
                   pageSize={PAGE_SIZE}
                   onPageChange={setCurrentPage}
                 />
@@ -1071,10 +1150,15 @@ export function FloorsPage() {
 
           {/* Right: detail panel */}
           {selectedFloor && (
-            <FloorDetailPanel
+              <FloorDetailPanel
               key={selectedFloor.id}
               floor={selectedFloor}
               onClose={() => setSelectedFloor(null)}
+              onUpdated={() => reload()}
+              onDeleted={() => {
+                setSelectedFloor(null)
+                reload()
+              }}
             />
           )}
         </div>

@@ -1,8 +1,10 @@
-import { Download, Plus, Search, X, Pencil } from 'lucide-react'
-import { useState } from 'react'
-import { MOCK_BUILDINGS } from '../../../mocks/buildings.mock'
+import { Download, Plus, Search, X, Pencil, Trash2, Loader2 } from 'lucide-react'
+import { useState, useEffect } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { BuildingRecord } from '../../../common/types'
 import { Dropdown, Pagination } from '../../../common/components'
+import { useBuildings } from '../hooks/useBuildings'
+import { buildingApi } from '../api/building.api'
 
 // ─── Helpers ───────────────────────────────────────────────────────────────
 function computeStats(buildings: BuildingRecord[]) {
@@ -18,41 +20,100 @@ function computeStats(buildings: BuildingRecord[]) {
 function BuildingDetailPanel({
   building,
   onClose,
+  onUpdated,
+  onDeleted
 }: {
   building: BuildingRecord
   onClose: () => void
+  onUpdated: () => void
+  onDeleted: () => void
 }) {
-  const [copyFrom, setCopyFrom] = useState('')
-  const [includeBeds, setIncludeBeds] = useState(true)
   const [currentStatus, setCurrentStatus] = useState(building.status)
-
   const [isEditing, setIsEditing] = useState(false)
   const [editData, setEditData] = useState<BuildingRecord>(building)
+  const [isSaving, setIsSaving] = useState(false)
+  const [errorMsg, setErrorMsg] = useState('')
 
-  const totalBeds = editData.rooms * 4
+  useEffect(() => {
+    setEditData(building)
+    setCurrentStatus(building.status)
+  }, [building])
+
+  const handleSave = async () => {
+    setIsSaving(true)
+    setErrorMsg('')
+    try {
+      await buildingApi.update(building.id, {
+        name: editData.name,
+        baseRoomPrice: editData.baseRoomPrice,
+      })
+      onUpdated()
+      setIsEditing(false)
+    } catch (e: any) {
+      setErrorMsg(e.message || 'Lỗi khi cập nhật')
+    } finally {
+      setIsSaving(false)
+    }
+  }
+
+  const handleStatusToggle = async () => {
+    const newStatus = currentStatus === 'active' ? 'inactive' : 'active'
+    try {
+      await buildingApi.update(building.id, { status: newStatus })
+      setCurrentStatus(newStatus)
+      onUpdated()
+    } catch (e: any) {
+      alert(e.message || 'Lỗi khi cập nhật trạng thái')
+    }
+  }
+
+  const { t } = useTranslation()
+
+  const handleDelete = async () => {
+    if (!window.confirm(t('facilities.buildings.detailPanel.deleteConfirm'))) return
+    try {
+      await buildingApi.remove(building.id)
+      onDeleted()
+    } catch (e: any) {
+      alert(e.message || 'Lỗi khi xóa tòa nhà')
+    }
+  }
+
+  const totalBeds = building.rooms * 4 // mock for UI
 
   return (
     <div className="flex w-[360px] shrink-0 flex-col overflow-hidden rounded-xl border border-app-border bg-surface shadow-xl">
       {/* ── Header ── */}
       <div className="flex items-center justify-between border-b border-app-border px-5 py-4">
         <div>
-          <p className="text-sm font-semibold text-app">Chi tiết tòa nhà</p>
+          <p className="text-sm font-semibold text-app">{t('facilities.buildings.detailPanel.title')}</p>
           <p className="mt-0.5 text-[13px] text-app-muted">{editData.name}</p>
         </div>
-        <button
-          type="button"
-          onClick={onClose}
-          className="flex h-8 w-8 items-center justify-center rounded-full text-app-muted transition hover:bg-surface-muted hover:text-app-muted"
-        >
-          <X size={15} />
-        </button>
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            onClick={handleDelete}
+            className="flex h-8 w-8 items-center justify-center rounded-full text-danger transition hover:bg-danger/10"
+            title={t('facilities.buildings.detailPanel.deleteBuilding')}
+          >
+            <Trash2 size={15} />
+          </button>
+          <button
+            type="button"
+            onClick={onClose}
+            className="flex h-8 w-8 items-center justify-center rounded-full text-app-muted transition hover:bg-surface-muted hover:text-app-muted"
+          >
+            <X size={15} />
+          </button>
+        </div>
       </div>
 
       {/* ── Body ── */}
       <div className="flex flex-1 flex-col gap-5 overflow-y-auto p-5">
+        {errorMsg && <div className="rounded-lg bg-danger/10 p-3 text-[13px] text-danger">{errorMsg}</div>}
         {/* Status row */}
         <div className="flex items-center justify-between">
-          <span className="text-[13px] text-app-muted">Trạng thái</span>
+          <span className="text-[13px] text-app-muted">{t('facilities.buildings.detailPanel.status')}</span>
           <span
             className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[13px] font-semibold ${
               currentStatus === 'active'
@@ -60,16 +121,16 @@ function BuildingDetailPanel({
                 : 'bg-surface-muted text-app-muted ring-1 ring-app-border'
             }`}
           >
-            {currentStatus === 'active' ? 'Đang hoạt động' : 'Tạm ngừng'}
+            {currentStatus === 'active' ? t('facilities.buildings.active') : t('facilities.buildings.inactive')}
           </span>
         </div>
 
         {/* Stat chips */}
         <div className="grid grid-cols-3 gap-2.5">
           {[
-            { value: editData.floors, label: 'Tầng' },
-            { value: editData.rooms, label: 'Phòng' },
-            { value: totalBeds, label: 'Giường' },
+            { value: editData.floors, label: t('facilities.buildings.detailPanel.floors') },
+            { value: editData.rooms, label: t('facilities.buildings.detailPanel.rooms') },
+            { value: totalBeds, label: t('facilities.buildings.detailPanel.beds') },
           ].map((c) => (
             <div
               key={c.label}
@@ -86,7 +147,7 @@ function BuildingDetailPanel({
         {/* Occupancy bar */}
         <div className="rounded-xl border border-app-border bg-surface-muted p-4">
           <div className="mb-2 flex items-center justify-between">
-            <span className="text-[13px] font-medium text-app-muted">Tỷ lệ lấp đầy</span>
+            <span className="text-[13px] font-medium text-app-muted">{t('facilities.buildings.detailPanel.occupancyRate')}</span>
             <span className="text-[13px] font-bold text-app">{editData.occupancyRate}%</span>
           </div>
           <div className="h-2 w-full overflow-hidden rounded-full bg-surface-muted">
@@ -96,19 +157,19 @@ function BuildingDetailPanel({
             />
           </div>
           <p className="mt-1.5 text-[13px] text-app-muted">
-            {editData.occupiedRooms} / {editData.rooms} phòng đã có sinh viên
+            {t('facilities.buildings.roomOccupied', { occupied: editData.occupiedRooms, total: editData.rooms })}
           </p>
         </div>
 
         {/* Info list */}
         <div className="flex flex-col gap-2">
           <div className="flex items-center justify-between px-1">
-            <h3 className="text-sm font-semibold text-app">Thông tin cơ bản</h3>
+            <h3 className="text-sm font-semibold text-app">{t('facilities.buildings.detailPanel.basicInfo')}</h3>
             <button
               type="button"
               onClick={() => setIsEditing(!isEditing)}
               className={`flex h-7 w-7 items-center justify-center rounded-md transition ${isEditing ? 'bg-primary/10 text-primary' : 'text-app-muted hover:bg-surface-muted hover:text-app-muted'}`}
-              title="Chỉnh sửa thông tin"
+              title={t('facilities.buildings.detailPanel.editInfo')}
             >
               <Pencil size={13} />
             </button>
@@ -116,7 +177,7 @@ function BuildingDetailPanel({
           <div className="flex flex-col divide-y divide-app-border rounded-xl border border-app-border">
             {[
               {
-                label: 'Tên tòa nhà',
+                label: t('facilities.buildings.detailPanel.buildingName'),
                 value: editData.name,
                 editable: true,
                 renderEdit: () => (
@@ -129,38 +190,17 @@ function BuildingDetailPanel({
                 ),
               },
               {
-                label: 'Số tầng',
-                value: `${editData.floors} tầng`,
-                editable: true,
-                renderEdit: () => (
-                  <input
-                    type="number"
-                    value={editData.floors}
-                    onChange={(e) =>
-                      setEditData({ ...editData, floors: parseInt(e.target.value) || 0 })
-                    }
-                    className="w-full rounded-md border border-app-border px-2 py-1 text-[13px] focus:border-primary focus:outline-none"
-                  />
-                ),
+                label: t('facilities.buildings.detailPanel.floorCount'),
+                value: `${editData.floors} ${t('facilities.buildings.detailPanel.floors').toLowerCase()}`,
+                editable: false,
               },
               {
-                label: 'Số phòng',
-                value: `${editData.rooms} phòng`,
-                editable: true,
-                renderEdit: () => (
-                  <input
-                    type="number"
-                    value={editData.rooms}
-                    onChange={(e) =>
-                      setEditData({ ...editData, rooms: parseInt(e.target.value) || 0 })
-                    }
-                    className="w-full rounded-md border border-app-border px-2 py-1 text-[13px] focus:border-primary focus:outline-none"
-                  />
-                ),
+                label: t('facilities.buildings.detailPanel.roomCount'),
+                value: `${editData.rooms} ${t('facilities.buildings.detailPanel.rooms').toLowerCase()}`,
+                editable: false,
               },
-              { label: 'Số giường', value: `${totalBeds} giường` },
               {
-                label: 'Giá cơ bản',
+                label: t('facilities.buildings.detailPanel.basePrice'),
                 value: new Intl.NumberFormat('vi-VN', {
                   style: 'currency',
                   currency: 'VND',
@@ -191,55 +231,14 @@ function BuildingDetailPanel({
           </div>
         </div>
 
-        {/* Copy structure section */}
-        <div className="flex flex-col gap-3 rounded-xl border border-app-border bg-surface-muted p-4">
-          <p className="text-sm font-semibold text-app">Sao chép cấu trúc từ tòa khác</p>
-
-          <div className="rounded-lg border border-primary bg-primary/10 px-3 py-2.5">
-            <p className="text-[13px] leading-relaxed text-primary">
-              Chọn tòa mẫu để sao chép cấu trúc tầng và phòng — tiết kiệm thời gian thiết lập.
-            </p>
-          </div>
-
-          <Dropdown
-            value={copyFrom}
-            onChange={setCopyFrom}
-            options={[
-              { value: '', label: '— Không sao chép —' },
-              ...MOCK_BUILDINGS.filter((b) => b.id !== building.id).map((b) => ({
-                value: b.id,
-                label: b.name,
-              })),
-            ]}
-          />
-
-          <button
-            type="button"
-            onClick={() => setIncludeBeds((v) => !v)}
-            className="flex items-center justify-between rounded-xl border border-app-border bg-surface px-3 py-2.5 transition hover:bg-surface-muted"
-          >
-            <div className="text-left">
-              <p className="text-[13px] font-semibold text-app">Bao gồm phòng &amp; giường</p>
-              <p className="text-[13px] text-app-muted">Sao chép cả phòng và giường từ tòa mẫu</p>
-            </div>
-            <div
-              className={`relative h-5 w-9 rounded-full transition-colors ${includeBeds ? 'bg-primary' : 'bg-surface-muted'}`}
-            >
-              <div
-                className={`absolute top-0.5 h-4 w-4 rounded-full bg-surface shadow transition-all ${includeBeds ? 'left-4' : 'left-0.5'}`}
-              />
-            </div>
-          </button>
-        </div>
-
         {/* Status toggle */}
         <div
-          onClick={() => setCurrentStatus((s) => (s === 'active' ? 'inactive' : 'active'))}
+          onClick={handleStatusToggle}
           className="flex cursor-pointer items-center justify-between rounded-xl border border-app-border bg-surface-muted px-4 py-3 transition hover:bg-surface-muted"
         >
           <div>
-            <p className="text-[13px] font-semibold text-app">Trạng thái hoạt động</p>
-            <p className="text-[13px] text-app-muted">Bật để tòa nhận sinh viên</p>
+            <p className="text-[13px] font-semibold text-app">{t('facilities.buildings.detailPanel.statusToggle')}</p>
+            <p className="text-[13px] text-app-muted">{t('facilities.buildings.detailPanel.statusDesc')}</p>
           </div>
           <div
             className={`relative h-5 w-9 rounded-full transition-colors ${currentStatus === 'active' ? 'bg-primary' : 'bg-surface-muted'}`}
@@ -256,20 +255,23 @@ function BuildingDetailPanel({
         <div className="border-t border-app-border bg-surface p-4 flex gap-2">
           <button
             type="button"
+            disabled={isSaving}
             onClick={() => {
               setEditData(building)
               setIsEditing(false)
             }}
-            className="flex-1 rounded-lg border border-app-border py-2 text-[13px] font-semibold text-app transition hover:bg-surface-muted"
+            className="flex-1 rounded-lg border border-app-border py-2 text-[13px] font-semibold text-app transition hover:bg-surface-muted disabled:opacity-50"
           >
-            Hủy bỏ
+            {t('facilities.buildings.detailPanel.cancel')}
           </button>
           <button
             type="button"
-            onClick={() => setIsEditing(false)}
-            className="flex-[1.5] rounded-lg bg-primary py-2 text-[13px] font-semibold text-on-primary transition hover:bg-primary"
+            disabled={isSaving}
+            onClick={handleSave}
+            className="flex-[1.5] flex items-center justify-center gap-2 rounded-lg bg-primary py-2 text-[13px] font-semibold text-on-primary transition hover:bg-primary disabled:opacity-50"
           >
-            Lưu thay đổi
+            {isSaving && <Loader2 size={14} className="animate-spin" />}
+            {t('facilities.buildings.detailPanel.save')}
           </button>
         </div>
       )}
@@ -278,12 +280,33 @@ function BuildingDetailPanel({
 }
 
 // ─── Add Building Modal ──────────────────────────────────────────────────────────
-function AddBuildingModal({ onClose }: { onClose: () => void }) {
+function AddBuildingModal({ onClose, onSuccess }: { onClose: () => void; onSuccess: () => void }) {
+  const { t } = useTranslation()
+  const [name, setName] = useState('')
+  const [baseRoomPrice, setBaseRoomPrice] = useState(1500000)
+  const [status, setStatus] = useState<'active' | 'inactive'>('active')
+  const [isSaving, setIsSaving] = useState(false)
+  const [errorMsg, setErrorMsg] = useState('')
+
+  const handleSave = async () => {
+    if (!name) return setErrorMsg(t('facilities.buildings.addModal.nameRequired'))
+    setIsSaving(true)
+    setErrorMsg('')
+    try {
+      await buildingApi.create({ name, baseRoomPrice, status })
+      onSuccess()
+    } catch (e: any) {
+      setErrorMsg(e.message || 'Lỗi khi tạo tòa nhà')
+    } finally {
+      setIsSaving(false)
+    }
+  }
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center mobile-overlay backdrop-blur-sm">
       <div className="w-full max-w-md overflow-hidden rounded-xl bg-surface shadow-2xl">
         <div className="flex items-center justify-between border-b border-app-border px-5 py-5">
-          <p className="mt-0.5 text-sm font-semibold text-app">Thêm tòa mới</p>
+          <p className="mt-0.5 text-sm font-semibold text-app">{t('facilities.buildings.addModal.title')}</p>
           <button
             type="button"
             onClick={onClose}
@@ -293,38 +316,35 @@ function AddBuildingModal({ onClose }: { onClose: () => void }) {
           </button>
         </div>
         <div className="p-6 flex flex-col gap-4 text-[13px] text-app-muted">
+          {errorMsg && <div className="rounded-lg bg-danger/10 p-3 text-danger">{errorMsg}</div>}
           <div className="flex flex-col gap-1.5">
-            <label className="font-semibold text-app">Tên tòa nhà</label>
+            <label className="font-semibold text-app">{t('facilities.buildings.addModal.buildingName')}</label>
             <input
               type="text"
-              placeholder="VD: Tòa D..."
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder={t('facilities.buildings.addModal.namePlaceholder')}
               className="w-full rounded-xl border border-app-border bg-surface-muted px-3 py-2 focus:bg-surface focus:outline-none focus:ring-2 focus:ring-app-border"
             />
           </div>
           <div className="flex flex-col gap-1.5">
-            <label className="font-semibold text-app">Số tầng dự kiến</label>
+            <label className="font-semibold text-app">{t('facilities.buildings.addModal.basePrice')}</label>
             <input
               type="number"
-              placeholder="VD: 5"
+              value={baseRoomPrice}
+              onChange={(e) => setBaseRoomPrice(Number(e.target.value) || 0)}
+              placeholder={t('facilities.buildings.addModal.pricePlaceholder')}
               className="w-full rounded-xl border border-app-border bg-surface-muted px-3 py-2 focus:bg-surface focus:outline-none focus:ring-2 focus:ring-app-border"
             />
           </div>
           <div className="flex flex-col gap-1.5">
-            <label className="font-semibold text-app">Giá phòng cơ bản (VNĐ)</label>
-            <input
-              type="number"
-              placeholder="VD: 1500000"
-              className="w-full rounded-xl border border-app-border bg-surface-muted px-3 py-2 focus:bg-surface focus:outline-none focus:ring-2 focus:ring-app-border"
-            />
-          </div>
-          <div className="flex flex-col gap-1.5">
-            <label className="font-semibold text-app">Trạng thái</label>
+            <label className="font-semibold text-app">{t('facilities.buildings.addModal.status')}</label>
             <Dropdown
-              value="active"
-              onChange={() => {}}
+              value={status}
+              onChange={(v) => setStatus(v as 'active' | 'inactive')}
               options={[
-                { value: 'active', label: 'Đang hoạt động' },
-                { value: 'inactive', label: 'Tạm ngừng' },
+                { value: 'active', label: t('facilities.buildings.active') },
+                { value: 'inactive', label: t('facilities.buildings.inactive') },
               ]}
             />
           </div>
@@ -333,17 +353,20 @@ function AddBuildingModal({ onClose }: { onClose: () => void }) {
           <div className="flex gap-2">
             <button
               type="button"
+              disabled={isSaving}
               onClick={onClose}
-              className="flex-1 rounded-lg border border-app-border py-2 text-[13px] font-semibold text-app-muted transition hover:bg-surface-muted"
+              className="flex-1 rounded-lg border border-app-border py-2 text-[13px] font-semibold text-app-muted transition hover:bg-surface-muted disabled:opacity-50"
             >
-              Hủy bỏ
+              {t('facilities.buildings.addModal.cancel')}
             </button>
             <button
               type="button"
-              onClick={onClose}
-              className="flex-1 rounded-lg bg-primary py-2 text-[13px] font-semibold text-on-primary transition hover:bg-primary"
+              disabled={isSaving}
+              onClick={handleSave}
+              className="flex-[1.5] flex items-center justify-center gap-2 rounded-lg bg-primary py-2 text-[13px] font-semibold text-on-primary transition hover:bg-primary disabled:opacity-50"
             >
-              Lưu tòa nhà
+              {isSaving && <Loader2 size={14} className="animate-spin" />}
+              {t('facilities.buildings.addModal.save')}
             </button>
           </div>
         </div>
@@ -354,65 +377,69 @@ function AddBuildingModal({ onClose }: { onClose: () => void }) {
 
 // ─── Main page ──────────────────────────────────────────────────────────────
 export function BuildingsPage() {
+  const { t } = useTranslation()
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState('all')
   const [activeTab, setActiveTab] = useState<'all' | 'active' | 'inactive'>('all')
-  const [selectedBuilding, setSelectedBuilding] = useState<BuildingRecord | null>(MOCK_BUILDINGS[0])
+  const [selectedBuilding, setSelectedBuilding] = useState<BuildingRecord | null>(null)
   const [showAddModal, setShowAddModal] = useState(false)
   const [currentPage, setCurrentPage] = useState(1)
   const PAGE_SIZE = 10
 
-  const stats = computeStats(MOCK_BUILDINGS)
+  const queryStatus = activeTab === 'all' ? (statusFilter === 'all' ? '' : statusFilter) : activeTab
+
+  const { buildings, totalElements, isLoading, reload } = useBuildings({
+    page: currentPage - 1,
+    size: PAGE_SIZE,
+    keyword: search,
+    status: queryStatus as 'active' | 'inactive' | '',
+  })
+
+  // Computing stats based on the current page for visual purposes.
+  // In a real app with large data, this should come from a dedicated stats API.
+  const stats = computeStats(buildings)
 
   const STAT_CARDS = [
     {
-      value: stats.totalBuildings,
-      label: 'Tổng tòa nhà',
-      sub: 'Đang hoạt động',
+      value: totalElements,
+      label: t('facilities.buildings.totalBuildings'),
+      sub: t('facilities.buildings.matchedFilter'),
       accent: 'text-app',
     },
     {
       value: stats.totalFloors,
-      label: 'Tổng số tầng',
-      sub: `Trong ${stats.totalBuildings} tòa`,
+      label: t('facilities.buildings.totalFloors'),
+      sub: t('facilities.buildings.onThisPage'),
       accent: 'text-app',
     },
     {
       value: stats.totalRooms,
-      label: 'Tổng số phòng',
-      sub: `Đang dùng: ${stats.occupiedRooms}`,
+      label: t('facilities.buildings.totalRooms'),
+      sub: t('facilities.buildings.onThisPage'),
       accent: 'text-app',
     },
     {
       value: stats.emptyRooms,
-      label: 'Phòng trống',
-      sub: 'Khả dụng hiện tại',
+      label: t('facilities.buildings.emptyRooms'),
+      sub: t('facilities.buildings.currentAvailable'),
       accent: 'text-secondary',
     },
     {
       value: `${stats.occupancyRate}%`,
-      label: 'Tỷ lệ lấp đầy',
-      sub: 'Trung bình toàn khu',
+      label: t('facilities.buildings.occupancyRate'),
+      sub: t('facilities.buildings.averageOnPage'),
       accent: stats.occupancyRate >= '75' ? 'text-success' : 'text-warning',
     },
   ]
 
-  const filtered = MOCK_BUILDINGS.filter((b) => {
-    const matchSearch = b.name.toLowerCase().includes(search.toLowerCase())
-    const matchTab = activeTab === 'all' || b.status === activeTab
-    return matchSearch && matchTab
-  })
-
-  const paginated = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE)
-
   return (
     <>
-      {showAddModal && <AddBuildingModal onClose={() => setShowAddModal(false)} />}
+      {showAddModal && <AddBuildingModal onClose={() => setShowAddModal(false)} onSuccess={() => { setShowAddModal(false); reload(); }} />}
       <div className="flex h-full flex-col overflow-hidden">
         {/* ── Page header ── */}
         <div className="flex shrink-0 items-center justify-between">
           <div>
-            <h1 className="mt-0.5 text-[22px] font-semibold text-app">Quản lý tòa</h1>
+            <h1 className="mt-0.5 text-[22px] font-semibold text-app">{t('facilities.buildings.title')}</h1>
           </div>
           <div className="flex items-center gap-2.5">
             <button
@@ -421,14 +448,14 @@ export function BuildingsPage() {
               className="flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-[13px] font-semibold text-on-primary shadow-sm transition hover:bg-primary"
             >
               <Plus size={14} />
-              Thêm tòa
+              {t('facilities.buildings.add')}
             </button>
             <button
               type="button"
               className="flex items-center gap-2 rounded-xl border border-app-border bg-surface px-4 py-2.5 text-[13px] font-medium text-app-muted transition hover:bg-surface-muted"
             >
               <Download size={14} />
-              Xuất dữ liệu
+              {t('facilities.buildings.export')}
             </button>
           </div>
         </div>
@@ -481,7 +508,7 @@ export function BuildingsPage() {
                   />
                   <input
                     type="text"
-                    placeholder="Tìm kiếm tòa nhà..."
+                    placeholder={t('facilities.buildings.searchPlaceholder')}
                     value={search}
                     onChange={(e) => {
                       setSearch(e.target.value)
@@ -498,9 +525,9 @@ export function BuildingsPage() {
                       setCurrentPage(1)
                     }}
                     options={[
-                      { value: 'all', label: 'Tất cả trạng thái' },
-                      { value: 'active', label: 'Đang hoạt động' },
-                      { value: 'inactive', label: 'Tạm ngừng' },
+                      { value: 'all', label: t('facilities.buildings.allStatuses') },
+                      { value: 'active', label: t('facilities.buildings.active') },
+                      { value: 'inactive', label: t('facilities.buildings.inactive') },
                     ]}
                   />
                 </div>
@@ -510,14 +537,14 @@ export function BuildingsPage() {
               <div className="flex shrink-0 border-b border-app-border px-2">
                 {(
                   [
-                    { id: 'all', label: `Tất cả (${MOCK_BUILDINGS.length})` },
+                    { id: 'all', label: t('facilities.buildings.all') },
                     {
                       id: 'active',
-                      label: `Đang hoạt động (${MOCK_BUILDINGS.filter((b) => b.status === 'active').length})`,
+                      label: t('facilities.buildings.active'),
                     },
                     {
                       id: 'inactive',
-                      label: `Tạm ngừng (${MOCK_BUILDINGS.filter((b) => b.status === 'inactive').length})`,
+                      label: t('facilities.buildings.inactive'),
                     },
                   ] as const
                 ).map((tab) => (
@@ -541,17 +568,17 @@ export function BuildingsPage() {
                   <thead>
                     <tr className="border-b border-app-border bg-surface-muted">
                       {[
-                        'STT',
-                        'Tòa nhà',
-                        'Số tầng',
-                        'Số phòng',
-                        'Tỷ lệ lấp đầy',
-                        'Giá cơ bản',
-                        'Trạng thái',
+                        t('facilities.buildings.table.index'),
+                        t('facilities.buildings.table.building'),
+                        t('facilities.buildings.table.floors'),
+                        t('facilities.buildings.table.rooms'),
+                        t('facilities.buildings.table.occupancyRate'),
+                        t('facilities.buildings.table.basePrice'),
+                        t('facilities.buildings.table.status'),
                       ].map((col) => (
                         <th
                           key={col}
-                          className="px-5 py-2.5 text-left text-[13px] font-bold uppercase tracking-wide text-app-muted"
+                          className="px-5 py-2.5 text-left text-[13px] font-bold tracking-wide text-app-muted"
                         >
                           {col}
                         </th>
@@ -559,68 +586,76 @@ export function BuildingsPage() {
                     </tr>
                   </thead>
                   <tbody>
-                    {paginated.map((building, idx) => (
-                      <tr
-                        key={building.id}
-                        onClick={() => setSelectedBuilding(building)}
-                        className={`cursor-pointer border-b border-app-border transition-colors last:border-0 hover:bg-surface-muted ${selectedBuilding?.id === building.id ? 'bg-surface-muted' : ''}`}
-                      >
-                        <td className="px-5 py-3.5 text-[13px] text-app-muted">
-                          {(currentPage - 1) * PAGE_SIZE + idx + 1}
-                        </td>
-                        <td className="px-5 py-3.5">
-                          <div className="flex items-center gap-2.5">
-                            {/* Building avatar */}
-                            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary text-[13px] font-bold text-on-primary">
-                              {building.id}
-                            </div>
-                            <span className="font-semibold text-app">{building.name}</span>
-                          </div>
-                        </td>
-                        <td className="px-5 py-3.5">
-                          <span className="rounded-md bg-surface-muted px-2 py-0.5 text-[13px] font-bold text-app-muted">
-                            {building.floors}
-                          </span>
-                        </td>
-                        <td className="px-5 py-3.5 text-app-muted">{building.rooms}</td>
-                        <td className="px-5 py-3.5">
-                          <div className="flex items-center gap-2">
-                            <div className="h-1.5 w-24 overflow-hidden rounded-full bg-surface-muted">
-                              <div
-                                className="h-1.5 rounded-full bg-primary"
-                                style={{ width: `${building.occupancyRate}%` }}
-                              />
-                            </div>
-                            <span className="min-w-[40px] text-right text-[13px] font-semibold text-app-muted">
-                              {building.occupancyRate}%
-                            </span>
-                          </div>
-                          <p className="mt-0.5 text-[13px] text-app-muted">
-                            {building.occupiedRooms}/{building.rooms} phòng
-                          </p>
-                        </td>
-                        <td className="px-5 py-3.5 text-app-muted font-medium">
-                          {new Intl.NumberFormat('vi-VN').format(building.baseRoomPrice)} đ
-                        </td>
-                        <td className="px-5 py-3.5">
-                          <span
-                            className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[13px] font-semibold ${
-                              building.status === 'active'
-                                ? 'bg-success/10 text-success ring-1 ring-success/30'
-                                : 'bg-surface-muted text-app-muted ring-1 ring-app-border'
-                            }`}
-                          >
-                            {building.status === 'active' ? 'Đang hoạt động' : 'Tạm ngừng'}
-                          </span>
-                        </td>
-                      </tr>
-                    ))}
-                    {paginated.length === 0 && (
+                    {isLoading ? (
                       <tr>
-                        <td colSpan={6} className="py-12 text-center text-[13px] text-app-muted">
-                          Không tìm thấy tòa nhà nào phù hợp.
+                        <td colSpan={7} className="py-12 text-center text-[13px] text-app-muted">
+                          <Loader2 size={24} className="animate-spin mx-auto text-primary" />
+                          <p className="mt-2">{t('facilities.buildings.loading')}</p>
                         </td>
                       </tr>
+                    ) : buildings.length === 0 ? (
+                      <tr>
+                        <td colSpan={7} className="py-12 text-center text-[13px] text-app-muted">
+                          {t('facilities.buildings.noResults')}
+                        </td>
+                      </tr>
+                    ) : (
+                      buildings.map((building, idx) => (
+                        <tr
+                          key={building.id}
+                          onClick={() => setSelectedBuilding(building)}
+                          className={`cursor-pointer border-b border-app-border transition-colors last:border-0 hover:bg-surface-muted ${selectedBuilding?.id === building.id ? 'bg-surface-muted' : ''}`}
+                        >
+                          <td className="px-5 py-3.5 text-[13px] text-app-muted">
+                            {(currentPage - 1) * PAGE_SIZE + idx + 1}
+                          </td>
+                          <td className="px-5 py-3.5">
+                            <div className="flex items-center gap-2.5">
+                              {/* Building avatar */}
+                              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary text-[13px] font-bold text-on-primary">
+                                {building.name.charAt(0)}
+                              </div>
+                              <span className="font-semibold text-app">{building.name}</span>
+                            </div>
+                          </td>
+                          <td className="px-5 py-3.5">
+                            <span className="rounded-md bg-surface-muted px-2 py-0.5 text-[13px] font-bold text-app-muted">
+                              {building.floors}
+                            </span>
+                          </td>
+                          <td className="px-5 py-3.5 text-app-muted">{building.rooms}</td>
+                          <td className="px-5 py-3.5">
+                            <div className="flex items-center gap-2">
+                              <div className="h-1.5 w-24 overflow-hidden rounded-full bg-surface-muted">
+                                <div
+                                  className="h-1.5 rounded-full bg-primary"
+                                  style={{ width: `${building.occupancyRate}%` }}
+                                />
+                              </div>
+                              <span className="min-w-[40px] text-right text-[13px] font-semibold text-app-muted">
+                                {building.occupancyRate}%
+                              </span>
+                            </div>
+                            <p className="mt-0.5 text-[13px] text-app-muted">
+                              {building.occupiedRooms}/{building.rooms} {t('facilities.buildings.detailPanel.rooms').toLowerCase()}
+                            </p>
+                          </td>
+                          <td className="px-5 py-3.5 text-app-muted font-medium">
+                            {new Intl.NumberFormat('vi-VN').format(building.baseRoomPrice)} đ
+                          </td>
+                          <td className="px-5 py-3.5">
+                            <span
+                              className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[13px] font-semibold ${
+                                building.status === 'active'
+                                  ? 'bg-success/10 text-success ring-1 ring-success/30'
+                                  : 'bg-surface-muted text-app-muted ring-1 ring-app-border'
+                              }`}
+                            >
+                              {building.status === 'active' ? t('facilities.buildings.active') : t('facilities.buildings.inactive')}
+                            </span>
+                          </td>
+                        </tr>
+                      ))
                     )}
                   </tbody>
                 </table>
@@ -629,7 +664,7 @@ export function BuildingsPage() {
               <div className="shrink-0 border-t border-app-border px-4 py-3">
                 <Pagination
                   currentPage={currentPage}
-                  totalItems={filtered.length}
+                  totalItems={totalElements}
                   pageSize={PAGE_SIZE}
                   onPageChange={setCurrentPage}
                 />
@@ -643,6 +678,14 @@ export function BuildingsPage() {
               key={selectedBuilding.id}
               building={selectedBuilding}
               onClose={() => setSelectedBuilding(null)}
+              onUpdated={() => {
+                reload();
+                // Optionally update selected building to reflect changes immediately
+              }}
+              onDeleted={() => {
+                setSelectedBuilding(null)
+                reload()
+              }}
             />
           )}
         </div>

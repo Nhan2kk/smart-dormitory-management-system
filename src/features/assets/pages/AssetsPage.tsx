@@ -1,106 +1,191 @@
-import { Search, Plus, X, Download } from 'lucide-react'
-import { useState } from 'react'
+import { Search, Plus, X, Download, Loader2, Trash2 } from 'lucide-react'
+import { useState, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useAppStore } from '../../../app/store'
+
 import { Dropdown, Pagination } from '../../../common/components'
-import { MOCK_ASSETS, MOCK_BEDS } from '../../../mocks/assets.mock'
+import { useAssets } from '../hooks/useAssets'
+import { assetApi } from '../api/asset.api'
+import { roomApi } from '../../rooms/api/room.api'
+import { useBuildings } from '../../buildings/hooks/useBuildings'
+import { useFloors } from '../../floors/hooks/useFloors'
+import { useRooms } from '../../rooms/hooks/useRooms'
 import type {
   AssetRecord,
-  BedRecord,
   AssetStatus,
   AssetCondition,
-  BedStatus,
-  BedType,
 } from '../../../common/types/asset.type'
 
-const CONDITION_MAP: Record<AssetCondition, { label: string; cls: string }> = {
-  good: { label: 'Tốt', cls: 'bg-success/10 text-success ring-1 ring-success/30' },
-  damaged: { label: 'Hư hỏng', cls: 'bg-danger/10 text-danger ring-1 ring-danger/30' },
-  maintenance: { label: 'Đang sửa chữa', cls: 'bg-warning/10 text-warning ring-1 ring-warning/30' },
-}
+const BED_STATUS_MAP = (t: any): Record<string, { label: string; cls: string }> => ({
+  empty: { label: t('facilities.assets.bedStatus.empty'), cls: 'bg-success/10 text-success ring-1 ring-success/30' },
+  occupied: { label: t('facilities.assets.bedStatus.occupied'), cls: 'bg-primary/10 text-primary ring-1 ring-primary/30' },
+  reserved: { label: t('facilities.assets.bedStatus.reserved'), cls: 'bg-accent/10 text-accent ring-1 ring-accent/30' },
+  maintenance: { label: t('facilities.assets.bedStatus.maintenance'), cls: 'bg-warning/10 text-warning ring-1 ring-warning/30' },
+  available: { label: t('facilities.assets.bedStatus.available'), cls: 'bg-success/10 text-success ring-1 ring-success/30' },
+  inactive: { label: t('facilities.assets.bedStatus.inactive'), cls: 'bg-surface-muted text-app ring-1 ring-app-border' },
+})
 
-const STATUS_MAP: Record<AssetStatus, { label: string; cls: string }> = {
-  active: { label: 'Hoạt động', cls: 'bg-primary/10 text-primary ring-1 ring-primary/30' },
-  inactive: { label: 'Ngừng sử dụng', cls: 'bg-surface-muted text-app ring-1 ring-app-border' },
-}
+const CONDITION_MAP = (t: any): Record<AssetCondition, { label: string; cls: string }> => ({
+  good: { label: t('facilities.assets.conditionMap.good'), cls: 'bg-success/10 text-success ring-1 ring-success/30' },
+  damaged: { label: t('facilities.assets.conditionMap.damaged'), cls: 'bg-danger/10 text-danger ring-1 ring-danger/30' },
+  maintenance: { label: t('facilities.assets.conditionMap.maintenance'), cls: 'bg-warning/10 text-warning ring-1 ring-warning/30' },
+})
 
-const BED_STATUS_MAP: Record<BedStatus, { label: string; cls: string }> = {
-  empty: { label: 'Trống', cls: 'bg-success/10 text-success ring-1 ring-success/30' },
-  occupied: { label: 'Đang sử dụng', cls: 'bg-primary/10 text-primary ring-1 ring-primary/30' },
-  reserved: { label: 'Đã đặt trước', cls: 'bg-accent/10 text-accent ring-1 ring-accent/30' },
-  maintenance: { label: 'Bảo trì', cls: 'bg-warning/10 text-warning ring-1 ring-warning/30' },
-  inactive: { label: 'Ngừng sử dụng', cls: 'bg-surface-muted text-app ring-1 ring-app-border' },
-}
+const STATUS_MAP = (t: any): Record<AssetStatus, { label: string; cls: string }> => ({
+  active: { label: t('facilities.assets.statusMap.active'), cls: 'bg-primary/10 text-primary ring-1 ring-primary/30' },
+  inactive: { label: t('facilities.assets.statusMap.inactive'), cls: 'bg-surface-muted text-app ring-1 ring-app-border' },
+})
 
 const PAGE_SIZE = 10
 
 // ─── Modal Chi Tiết Tài Sản ──────────────────────────────────────────────────
-function AssetModal({ asset, onClose }: { asset: AssetRecord; onClose: () => void }) {
+function AssetModal({ asset, onClose, onUpdated, onDeleted }: { asset: AssetRecord; onClose: () => void; onUpdated: () => void; onDeleted: () => void }) {
+  const { t } = useTranslation()
+  const [tab, setTab] = useState<'info' | 'history'>('info')
   const [condition, setCondition] = useState<AssetCondition>(asset.condition)
   const [status, setStatus] = useState<AssetStatus>(asset.status)
+  const [isSaving, setIsSaving] = useState(false)
+  const [history, setHistory] = useState<any[]>([])
+
+  useEffect(() => {
+    if (tab === 'history') {
+      assetApi.getMaintenanceHistory(asset.id).then(setHistory).catch(e => console.error(e))
+    }
+  }, [tab, asset.id])
+
+  const handleSave = async () => {
+    setIsSaving(true)
+    try {
+      await assetApi.update(asset.id, { condition, status })
+      onUpdated()
+      onClose()
+    } catch (e: any) {
+      alert(e.message || 'Lỗi cập nhật tài sản')
+    } finally {
+      setIsSaving(false)
+    }
+  }
+
+  const handleDelete = async () => {
+    if (!window.confirm(t('facilities.assets.detailModal.deleteConfirm'))) return
+    try {
+      await assetApi.remove(asset.id)
+      onDeleted()
+      onClose()
+    } catch (e: any) {
+      alert(e.message || 'Lỗi khi xóa tài sản')
+    }
+  }
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center mobile-overlay backdrop-blur-sm p-4">
       <div className="flex w-full max-w-lg flex-col overflow-hidden rounded-xl bg-surface shadow-2xl">
         <div className="flex items-center justify-between border-b border-app-border px-5 py-4">
-          <h2 className="text-sm font-semibold text-app">Chi tiết tài sản</h2>
+          <h2 className="text-sm font-semibold text-app">{t('facilities.assets.detailModal.title')}</h2>
+          <div className="flex items-center gap-1">
+            <button
+              onClick={handleDelete}
+              className="flex h-8 w-8 items-center justify-center rounded-full text-danger hover:bg-danger/10 transition"
+              title={t('facilities.assets.detailModal.deleteTitle')}
+            >
+              <Trash2 size={15} />
+            </button>
+            <button
+              onClick={onClose}
+              className="flex h-8 w-8 items-center justify-center rounded-full text-app-muted hover:bg-surface-muted hover:text-app-muted transition"
+            >
+              <X size={15} />
+            </button>
+          </div>
+        </div>
+
+        <div className="flex px-5 border-b border-app-border bg-surface-muted shrink-0 gap-4">
           <button
-            onClick={onClose}
-            className="rounded-xl p-2 text-app-muted hover:bg-surface-muted hover:text-app-muted transition"
+            onClick={() => setTab('info')}
+            className={`py-3 text-[13px] font-medium border-b-2 transition ${tab === 'info' ? 'border-app-border text-app' : 'border-transparent text-app-muted hover:text-app'}`}
           >
-            <X size={18} />
+            {t('facilities.assets.detailModal.generalInfoTab')}
+          </button>
+          <button
+            onClick={() => setTab('history')}
+            className={`py-3 text-[13px] font-medium border-b-2 transition ${tab === 'history' ? 'border-app-border text-app' : 'border-transparent text-app-muted hover:text-app'}`}
+          >
+            {t('facilities.assets.detailModal.historyTab')}
           </button>
         </div>
 
         <div className="flex-1 overflow-y-auto px-5 py-4 flex flex-col gap-4">
-          <div className="grid grid-cols-2 gap-4">
-            <div className="flex flex-col gap-1">
-              <span className="text-[13px] text-app-muted">Mã tài sản</span>
-              <span className="text-[13px] font-semibold text-app">{asset.code}</span>
-            </div>
-            <div className="flex flex-col gap-1">
-              <span className="text-[13px] text-app-muted">Tên tài sản</span>
-              <span className="text-[13px] font-semibold text-app">{asset.name}</span>
-            </div>
-            <div className="flex flex-col gap-1">
-              <span className="text-[13px] text-app-muted">Vị trí</span>
-              <span className="text-[13px] font-semibold text-app">
-                {asset.buildingName} - {asset.floorName} - {asset.roomCode}
-              </span>
-            </div>
-            <div className="flex flex-col gap-1">
-              <span className="text-[13px] text-app-muted">Ngày đưa vào SD</span>
-              <span className="text-[13px] font-semibold text-app">{asset.inUseDate}</span>
-            </div>
-          </div>
+          {tab === 'info' ? (
+            <>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="flex flex-col gap-1">
+                  <span className="text-[13px] text-app-muted">{t('facilities.assets.detailModal.code')}</span>
+                  <span className="text-[13px] font-semibold text-app">{asset.code}</span>
+                </div>
+                <div className="flex flex-col gap-1">
+                  <span className="text-[13px] text-app-muted">{t('facilities.assets.detailModal.name')}</span>
+                  <span className="text-[13px] font-semibold text-app">{asset.name}</span>
+                </div>
+                <div className="flex flex-col gap-1">
+                  <span className="text-[13px] text-app-muted">{t('facilities.assets.detailModal.location')}</span>
+                  <span className="text-[13px] font-semibold text-app">
+                    {asset.buildingName ? `${asset.buildingName} - ${asset.floorName} - ${asset.roomCode}` : t('facilities.assets.detailModal.general')}
+                  </span>
+                </div>
+                <div className="flex flex-col gap-1">
+                  <span className="text-[13px] text-app-muted">{t('facilities.assets.detailModal.inUseDate')}</span>
+                  <span className="text-[13px] font-semibold text-app">{asset.inUseDate}</span>
+                </div>
+              </div>
 
-          <div className="h-px bg-surface-muted my-2" />
+              <div className="h-px bg-surface-muted my-2" />
 
-          <div className="grid grid-cols-2 gap-4">
-            <div className="flex flex-col gap-1.5">
-              <label className="text-[13px] font-semibold text-app-muted">Tình trạng</label>
-              <Dropdown
-                value={condition}
-                onChange={(v) => setCondition(v as AssetCondition)}
-                options={[
-                  { value: 'good', label: 'Tốt' },
-                  { value: 'damaged', label: 'Hư hỏng' },
-                  { value: 'maintenance', label: 'Đang sửa chữa' },
-                ]}
-              />
+              <div className="grid grid-cols-2 gap-4">
+                <div className="flex flex-col gap-1.5">
+                  <label className="text-[13px] font-semibold text-app-muted">{t('facilities.assets.detailModal.condition')}</label>
+                  <Dropdown
+                    value={condition}
+                    onChange={(v) => setCondition(v as AssetCondition)}
+                    options={[
+                      { value: 'good', label: t('facilities.assets.conditionMap.good') },
+                      { value: 'damaged', label: t('facilities.assets.conditionMap.damaged') },
+                      { value: 'maintenance', label: t('facilities.assets.conditionMap.maintenance') },
+                    ]}
+                  />
+                </div>
+                <div className="flex flex-col gap-1.5">
+                  <label className="text-[13px] font-semibold text-app-muted">{t('facilities.assets.detailModal.status')}</label>
+                  <Dropdown
+                    value={status}
+                    onChange={(v) => setStatus(v as AssetStatus)}
+                    options={[
+                      { value: 'active', label: t('facilities.assets.statusMap.active') },
+                      { value: 'inactive', label: t('facilities.assets.statusMap.inactive') },
+                    ]}
+                  />
+                </div>
+              </div>
+            </>
+          ) : (
+            <div className="flex flex-col gap-3">
+              {history.length > 0 ? (
+                history.map((m) => (
+                  <div key={m.id} className="flex flex-col gap-1 p-3 rounded-lg border border-app-border bg-surface-muted">
+                    <div className="flex justify-between items-center">
+                      <span className="text-[13px] font-semibold text-app">{m.description}</span>
+                    </div>
+                    <div className="flex justify-between text-[12px] text-app-muted mt-1">
+                      <span>{new Date(m.maintenanceDate).toLocaleDateString('vi-VN')}</span>
+                      <span>{t('facilities.assets.detailModal.performedBy')}: {m.performedBy || t('facilities.assets.detailModal.none')}</span>
+                    </div>
+                  </div>
+                ))
+              ) : (
+                <div className="text-center py-6 text-[13px] text-app-muted italic">
+                  {t('facilities.assets.detailModal.noHistory')}
+                </div>
+              )}
             </div>
-            <div className="flex flex-col gap-1.5">
-              <label className="text-[13px] font-semibold text-app-muted">Trạng thái</label>
-              <Dropdown
-                value={status}
-                onChange={(v) => setStatus(v as AssetStatus)}
-                options={[
-                  { value: 'active', label: 'Hoạt động' },
-                  { value: 'inactive', label: 'Ngừng sử dụng' },
-                ]}
-              />
-            </div>
-          </div>
+          )}
         </div>
 
         <div className="flex items-center justify-end gap-3 border-t border-app-border bg-surface-muted px-5 py-4">
@@ -108,10 +193,15 @@ function AssetModal({ asset, onClose }: { asset: AssetRecord; onClose: () => voi
             onClick={onClose}
             className="rounded-xl px-4 py-2 text-[13px] font-medium text-app-muted hover:bg-surface-muted transition"
           >
-            Hủy bỏ
+            {t('facilities.assets.detailModal.cancel')}
           </button>
-          <button className="rounded-xl bg-primary px-5 py-2 text-[13px] font-semibold text-on-primary shadow-sm hover:bg-primary transition">
-            Lưu thay đổi
+          <button
+            disabled={isSaving}
+            onClick={handleSave}
+            className="flex items-center gap-2 rounded-xl bg-primary px-5 py-2 text-[13px] font-semibold text-on-primary shadow-sm hover:bg-primary transition disabled:opacity-50"
+          >
+            {isSaving && <Loader2 size={14} className="animate-spin" />}
+            {t('facilities.assets.detailModal.save')}
           </button>
         </div>
       </div>
@@ -119,23 +209,41 @@ function AssetModal({ asset, onClose }: { asset: AssetRecord; onClose: () => voi
   )
 }
 
+
+
 // ─── Modal Chi Tiết Giường ───────────────────────────────────────────────────
-function BedModal({ bed, onClose }: { bed: BedRecord; onClose: () => void }) {
+function BedModal({ bed, onClose, onUpdated }: { bed: any; onClose: () => void; onUpdated: () => void }) {
   const { t } = useTranslation()
-  const { notify } = useAppStore()
   const [tab, setTab] = useState<'info' | 'history'>('info')
-  const [bedStatus, setBedStatus] = useState<BedStatus>(bed.bedStatus)
+  const [bedStatus, setBedStatus] = useState(bed.status)
+  const [isSaving, setIsSaving] = useState(false)
+
+  const handleSave = async () => {
+    setIsSaving(true)
+    try {
+      await roomApi.updateBed(bed.roomId, bed.id, {
+        status: bedStatus,
+        studentId: bedStatus === 'occupied' ? bed.studentId : null,
+      })
+      onUpdated()
+      onClose()
+    } catch (e: any) {
+      alert(e.message || 'Lỗi cập nhật giường')
+    } finally {
+      setIsSaving(false)
+    }
+  }
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center mobile-overlay backdrop-blur-sm p-4">
       <div className="flex w-full max-w-2xl max-h-[90vh] flex-col overflow-hidden rounded-xl bg-surface shadow-2xl">
         <div className="shrink-0 flex items-center justify-between border-b border-app-border px-5 py-4">
           <div className="flex items-center gap-3">
-            <h2 className="text-sm font-semibold text-app">Chi tiết giường: {bed.bedCode}</h2>
+            <h2 className="text-sm font-semibold text-app">{t('facilities.assets.bedModal.title')}: {bed.bedCode}</h2>
             <span
-              className={`px-2 py-0.5 rounded text-[13px] font-semibold ${BED_STATUS_MAP[bed.bedStatus].cls}`}
+              className={`px-2 py-0.5 rounded text-[13px] font-semibold ${BED_STATUS_MAP(t)[bed.status]?.cls || ''}`}
             >
-              {BED_STATUS_MAP[bed.bedStatus].label}
+              {BED_STATUS_MAP(t)[bed.status]?.label || bed.status}
             </span>
           </div>
           <button
@@ -151,13 +259,7 @@ function BedModal({ bed, onClose }: { bed: BedRecord; onClose: () => void }) {
             onClick={() => setTab('info')}
             className={`py-3 text-[13px] font-medium border-b-2 transition ${tab === 'info' ? 'border-app-border text-app' : 'border-transparent text-app-muted hover:text-app'}`}
           >
-            Thông tin chung
-          </button>
-          <button
-            onClick={() => setTab('history')}
-            className={`py-3 text-[13px] font-medium border-b-2 transition ${tab === 'history' ? 'border-app-border text-app' : 'border-transparent text-app-muted hover:text-app'}`}
-          >
-            Lịch sử & Bảo trì
+            {t('facilities.assets.detailModal.generalInfoTab')}
           </button>
         </div>
 
@@ -165,30 +267,29 @@ function BedModal({ bed, onClose }: { bed: BedRecord; onClose: () => void }) {
           {tab === 'info' && (
             <>
               <div className="p-4 rounded-xl bg-surface-muted border border-app-border flex flex-col gap-3">
-                <h3 className="text-sm font-semibold text-app">Vị trí & Phân loại</h3>
+                <h3 className="text-sm font-semibold text-app">{t('facilities.assets.bedModal.locationAndType')}</h3>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="flex flex-col gap-1">
-                    <span className="text-[13px] text-app-muted">Mã tài sản gốc</span>
-                    <span className="text-[13px] font-semibold text-app">{bed.code}</span>
+                    <span className="text-[13px] text-app-muted">{t('facilities.assets.bedModal.roomBelong')}</span>
+                    <span className="text-[13px] font-semibold text-app">{bed.roomCode}</span>
                   </div>
                   <div className="flex flex-col gap-1">
-                    <span className="text-[13px] text-app-muted">Vị trí phòng</span>
+                    <span className="text-[13px] text-app-muted">{t('facilities.assets.bedModal.roomLocation')}</span>
                     <span className="text-[13px] font-semibold text-app">
-                      {bed.buildingName} - {bed.floorName} - {bed.roomCode}
+                      {bed.buildingName} - {bed.roomCode}
                     </span>
                   </div>
                   <div className="flex flex-col gap-1">
-                    <span className="text-[13px] text-app-muted">Loại giường</span>
+                    <span className="text-[13px] text-app-muted">{t('facilities.assets.bedModal.bedType')}</span>
                     <span className="text-[13px] font-semibold text-app">
-                      {bed.bedType === 'bunk' ? 'Giường tầng' : 'Giường đơn'}
+                      {bed.bedType === 'bunk' ? t('facilities.assets.bunkBed') : t('facilities.assets.singleBed')}
                     </span>
                   </div>
                   <div className="flex flex-col gap-1">
-                    <span className="text-[13px] text-app-muted">Vị trí cụ thể</span>
+                    <span className="text-[13px] text-app-muted">{t('facilities.assets.bedModal.specificLocation')}</span>
                     <span className="text-[13px] font-semibold text-app">
-                      {bed.position}{' '}
                       {bed.bedType === 'bunk'
-                        ? `(Tầng ${bed.bedLevel === 'top' ? 'trên' : 'dưới'})`
+                        ? `(${t('facilities.assets.bedModal.level')} ${bed.bedLevel === 'top' ? t('facilities.assets.bedModal.levelTop') : t('facilities.assets.bedModal.levelBottom')})`
                         : ''}
                     </span>
                   </div>
@@ -196,128 +297,61 @@ function BedModal({ bed, onClose }: { bed: BedRecord; onClose: () => void }) {
               </div>
 
               <div className="p-4 rounded-xl border border-primary bg-primary/10 flex flex-col gap-3">
-                <h3 className="text-sm font-semibold text-primary">Người đang sử dụng</h3>
-                {bed.currentStudentId ? (
+                <h3 className="text-sm font-semibold text-primary">{t('facilities.assets.bedModal.studentUsing')}</h3>
+                {bed.studentName ? (
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
                       <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center font-bold text-primary">
-                        {bed.currentStudentName?.charAt(0)}
+                        {bed.studentName.charAt(0)}
                       </div>
                       <div className="flex flex-col">
                         <span className="text-[13px] font-bold text-app">
-                          {bed.currentStudentName}
-                        </span>
-                        <span className="text-[13px] text-app-muted">
-                          MSSV: {bed.currentStudentId} | HSLT: {bed.recordId}
+                          {bed.studentName}
                         </span>
                       </div>
-                    </div>
-                    <div className="flex flex-col items-end">
-                      <span className="text-[13px] text-app-muted">Thời gian</span>
-                      <span className="text-[13px] font-medium text-app">
-                        {bed.startDate} đến {bed.endDate}
-                      </span>
                     </div>
                   </div>
                 ) : (
                   <span className="text-[13px] text-app-muted italic">
-                    Hiện không có người sử dụng
+                    {t('facilities.assets.bedModal.noStudent')}
                   </span>
                 )}
               </div>
 
               <div className="flex flex-col gap-1.5 w-1/2">
                 <label className="text-[13px] font-semibold text-app-muted">
-                  Cập nhật trạng thái giường
+                  {t('facilities.assets.bedModal.updateStatus')}
                 </label>
                 <Dropdown
                   value={bedStatus}
-                  onChange={(v) => setBedStatus(v as BedStatus)}
+                  onChange={(v) => setBedStatus(v)}
                   placement="top"
                   options={[
-                    { value: 'empty', label: 'Trống' },
-                    { value: 'maintenance', label: 'Bảo trì' },
-                    { value: 'inactive', label: 'Ngừng sử dụng' },
+                    { value: 'available', label: t('facilities.assets.bedStatus.available') },
+                    { value: 'occupied', label: t('facilities.assets.bedStatus.occupied') },
+                    { value: 'maintenance', label: t('facilities.assets.bedStatus.maintenance') },
                   ]}
                 />
               </div>
             </>
           )}
-
-          {tab === 'history' && (
-            <div className="flex flex-col gap-5">
-              <div className="flex flex-col gap-3">
-                <h3 className="text-sm font-semibold text-app">Lịch sử sử dụng (Gần đây)</h3>
-                {bed.studentHistory.length > 0 ? (
-                  <div className="flex flex-col gap-2">
-                    {bed.studentHistory.map((h) => (
-                      <div
-                        key={h.id}
-                        className="flex justify-between items-center p-3 rounded-lg border border-app-border bg-surface-muted"
-                      >
-                        <div className="flex flex-col">
-                          <span className="text-[13px] font-semibold text-app">
-                            {h.studentName} ({h.studentId})
-                          </span>
-                        </div>
-                        <span className="text-[13px] text-app-muted">
-                          {h.startDate} - {h.endDate || 'Nay'}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <span className="text-[13px] text-app-muted italic">Chưa có dữ liệu</span>
-                )}
-              </div>
-
-              <div className="flex flex-col gap-3">
-                <h3 className="text-sm font-semibold text-app">Lịch sử bảo trì & Sửa chữa</h3>
-                {bed.maintenanceHistory.length > 0 ? (
-                  <div className="flex flex-col gap-2">
-                    {bed.maintenanceHistory.map((m) => (
-                      <div
-                        key={m.id}
-                        className="flex flex-col gap-1 p-3 rounded-lg border border-warning bg-warning/10"
-                      >
-                        <div className="flex justify-between items-center">
-                          <span className="text-[13px] font-semibold text-app">
-                            {m.description}
-                          </span>
-                          <span
-                            className={`px-2 py-0.5 rounded text-[13px] font-bold uppercase ${m.status === 'completed' ? 'bg-success/10 text-success' : 'bg-warning/10 text-warning'}`}
-                          >
-                            {m.status === 'completed' ? 'Hoàn thành' : 'Đang xử lý'}
-                          </span>
-                        </div>
-                        <span className="text-[13px] text-app-muted">{m.date}</span>
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <span className="text-[13px] text-app-muted italic">Chưa có dữ liệu</span>
-                )}
-              </div>
-            </div>
-          )}
         </div>
 
-        <div className="shrink-0 flex items-center justify-between border-t border-app-border bg-surface-muted px-5 py-4">
-          <button
-            className="text-[13px] text-danger font-medium hover:text-danger transition"
-            onClick={() => notify(t('common.cannotDeleteBedHistory'), 'error')}
-          >
-            Xóa giường
-          </button>
+        <div className="shrink-0 flex items-center justify-end border-t border-app-border bg-surface-muted px-5 py-4">
           <div className="flex gap-3">
             <button
               onClick={onClose}
               className="rounded-xl px-4 py-2 text-[13px] font-medium text-app-muted hover:bg-surface-muted transition"
             >
-              Hủy bỏ
+              {t('facilities.assets.detailModal.cancel')}
             </button>
-            <button className="rounded-xl bg-primary px-5 py-2 text-[13px] font-semibold text-on-primary shadow-sm hover:bg-primary transition">
-              Lưu thay đổi
+            <button 
+              disabled={isSaving}
+              onClick={handleSave}
+              className="flex items-center gap-2 rounded-xl bg-primary px-5 py-2 text-[13px] font-semibold text-on-primary shadow-sm hover:bg-primary transition disabled:opacity-50"
+            >
+              {isSaving && <Loader2 size={14} className="animate-spin" />}
+              {t('facilities.assets.detailModal.save')}
             </button>
           </div>
         </div>
@@ -327,15 +361,55 @@ function BedModal({ bed, onClose }: { bed: BedRecord; onClose: () => void }) {
 }
 
 // ─── Modal Khai Báo Tài Sản ───────────────────────────────────────────────────
-function AddAssetModal({ onClose }: { onClose: () => void }) {
-  const [assetType, setAssetType] = useState<'asset' | 'bed'>('asset')
-  const [bedType, setBedType] = useState<BedType>('single')
+function AddAssetModal({ onClose, onSuccess }: { onClose: () => void; onSuccess: () => void }) {
+  const { t } = useTranslation()
+  const [code, setCode] = useState('')
+  const [name, setName] = useState('')
+  const [type, setType] = useState('Khác')
+  const [buildingId, setBuildingId] = useState('')
+  const [floorId, setFloorId] = useState('')
+  const [roomId, setRoomId] = useState('')
+  const [condition, setCondition] = useState<AssetCondition>('good')
+  const [status] = useState<AssetStatus>('active')
+
+  const [isSaving, setIsSaving] = useState(false)
+  const [errorMsg, setErrorMsg] = useState('')
+
+  const { buildings } = useBuildings({ size: 10 })
+  const { floors } = useFloors({ size: 10, buildingId })
+  const { rooms } = useRooms({ size: 10, buildingId, floorId })
+
+  const handleSave = async () => {
+    if (!code || !name) {
+      return alert(t('facilities.assets.addModal.requiredFields'))
+    }
+    setIsSaving(true)
+    setErrorMsg('')
+    try {
+      await assetApi.create({
+        code,
+        name,
+        type,
+        buildingId: buildingId || null,
+        floorId: floorId || null,
+        roomId: roomId || null,
+        condition,
+        status,
+        inUseDate: new Date().toISOString().split('T')[0],
+      })
+      onSuccess()
+    } catch (e: any) {
+      setErrorMsg(e.message || 'Lỗi khai báo tài sản')
+    } finally {
+      setIsSaving(false)
+    }
+  }
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center mobile-overlay backdrop-blur-sm p-4">
       <div className="flex w-full max-w-2xl flex-col overflow-hidden rounded-xl bg-surface shadow-2xl">
         <div className="flex items-center justify-between border-b border-app-border px-5 py-4">
-          <h2 className="text-sm font-semibold text-app">Khai báo tài sản mới</h2>
+          <h2 className="text-sm font-semibold text-app">{t('facilities.assets.addModal.title')}</h2>
           <button
             onClick={onClose}
             className="rounded-xl p-2 text-app-muted hover:bg-surface-muted hover:text-app-muted transition"
@@ -347,48 +421,51 @@ function AddAssetModal({ onClose }: { onClose: () => void }) {
         <div className="flex-1 overflow-y-auto px-5 py-5 flex flex-col gap-5">
           {/* Thông tin cơ bản */}
           <div className="flex flex-col gap-4">
-            <h3 className="text-sm font-semibold text-app">Thông tin cơ bản</h3>
+            <h3 className="text-sm font-semibold text-app">{t('facilities.assets.addModal.basicInfo')}</h3>
             <div className="grid grid-cols-2 gap-4">
               <div className="flex flex-col gap-1.5">
                 <label className="text-[13px] font-semibold text-app">
-                  Mã tài sản <span className="text-danger">*</span>
+                  {t('facilities.assets.addModal.code')} <span className="text-danger">*</span>
                 </label>
                 <input
                   type="text"
-                  placeholder="VD: TS-A-101-01"
+                  value={code}
+                  onChange={e => setCode(e.target.value)}
+                  placeholder={t('facilities.assets.addModal.codePlaceholder')}
                   className="w-full rounded-xl border border-app-border px-3 py-2 text-[13px] text-app focus:border-app-border focus:outline-none focus:ring-1 focus:ring-app-border"
                 />
               </div>
               <div className="flex flex-col gap-1.5">
                 <label className="text-[13px] font-semibold text-app">
-                  Tên tài sản <span className="text-danger">*</span>
+                  {t('facilities.assets.addModal.name')} <span className="text-danger">*</span>
                 </label>
                 <input
                   type="text"
-                  placeholder="VD: Máy lạnh Panasonic"
+                  value={name}
+                  onChange={e => setName(e.target.value)}
+                  placeholder={t('facilities.assets.addModal.namePlaceholder')}
                   className="w-full rounded-xl border border-app-border px-3 py-2 text-[13px] text-app focus:border-app-border focus:outline-none focus:ring-1 focus:ring-app-border"
                 />
               </div>
               <div className="flex flex-col gap-1.5">
-                <label className="text-[13px] font-semibold text-app">Phân loại</label>
-                <Dropdown
-                  value={assetType}
-                  onChange={(v) => setAssetType(v as 'asset' | 'bed')}
-                  options={[
-                    { value: 'asset', label: 'Tài sản chung' },
-                    { value: 'bed', label: 'Giường' },
-                  ]}
+                <label className="text-[13px] font-semibold text-app">{t('facilities.assets.addModal.type')}</label>
+                <input
+                  type="text"
+                  value={type}
+                  onChange={e => setType(e.target.value)}
+                  placeholder={t('facilities.assets.addModal.typePlaceholder')}
+                  className="w-full rounded-xl border border-app-border px-3 py-2 text-[13px] text-app focus:border-app-border focus:outline-none focus:ring-1 focus:ring-app-border"
                 />
               </div>
               <div className="flex flex-col gap-1.5">
-                <label className="text-[13px] font-semibold text-app">Tình trạng</label>
+                <label className="text-[13px] font-semibold text-app">{t('facilities.assets.detailModal.condition')}</label>
                 <Dropdown
-                  value={'good'}
-                  onChange={() => {}}
+                  value={condition}
+                  onChange={(v) => setCondition(v as AssetCondition)}
                   options={[
-                    { value: 'good', label: 'Tốt' },
-                    { value: 'damaged', label: 'Hư hỏng' },
-                    { value: 'maintenance', label: 'Đang sửa chữa' },
+                    { value: 'good', label: t('facilities.assets.conditionMap.good') },
+                    { value: 'damaged', label: t('facilities.assets.conditionMap.damaged') },
+                    { value: 'maintenance', label: t('facilities.assets.conditionMap.maintenance') },
                   ]}
                 />
               </div>
@@ -399,95 +476,47 @@ function AddAssetModal({ onClose }: { onClose: () => void }) {
 
           {/* Vị trí */}
           <div className="flex flex-col gap-4">
-            <h3 className="text-sm font-semibold text-app">Vị trí lắp đặt</h3>
+            <h3 className="text-sm font-semibold text-app">{t('facilities.assets.addModal.location')}</h3>
             <div className="grid grid-cols-3 gap-4">
               <div className="flex flex-col gap-1.5">
-                <label className="text-[13px] font-semibold text-app">Tòa nhà</label>
+                <label className="text-[13px] font-semibold text-app">{t('facilities.assets.addModal.building')}</label>
                 <Dropdown
-                  value={'A'}
-                  onChange={() => {}}
+                  value={buildingId}
+                  onChange={(val) => { setBuildingId(val); setFloorId(''); setRoomId(''); }}
                   placement="top"
-                  options={[{ value: 'A', label: 'Tòa A' }]}
+                  options={[
+                    { value: '', label: t('facilities.floors.addModal.buildingPlaceholder') },
+                    ...buildings.map(b => ({ value: b.id, label: b.name }))
+                  ]}
                 />
               </div>
               <div className="flex flex-col gap-1.5">
-                <label className="text-[13px] font-semibold text-app">Tầng</label>
+                <label className="text-[13px] font-semibold text-app">{t('facilities.assets.addModal.floor')}</label>
                 <Dropdown
-                  value={'F1'}
-                  onChange={() => {}}
+                  value={floorId}
+                  onChange={(val) => { setFloorId(val); setRoomId(''); }}
                   placement="top"
-                  options={[{ value: 'F1', label: 'Tầng 1' }]}
+                  options={[
+                    { value: '', label: t('facilities.floors.addModal.floorPlaceholder') },
+                    ...floors.map(f => ({ value: f.id, label: f.name }))
+                  ]}
                 />
               </div>
               <div className="flex flex-col gap-1.5">
-                <label className="text-[13px] font-semibold text-app">Phòng</label>
+                <label className="text-[13px] font-semibold text-app">{t('facilities.assets.addModal.room')}</label>
                 <Dropdown
-                  value={'101'}
-                  onChange={() => {}}
+                  value={roomId}
+                  onChange={setRoomId}
                   placement="top"
-                  options={[{ value: '101', label: 'A-101' }]}
+                  options={[
+                    { value: '', label: t('facilities.rooms.detailPanel.roomName') },
+                    ...rooms.map(r => ({ value: r.id, label: r.code }))
+                  ]}
                 />
               </div>
             </div>
+            {errorMsg && <p className="text-[13px] text-danger">{errorMsg}</p>}
           </div>
-
-          {/* Thông tin Giường */}
-          {assetType === 'bed' && (
-            <>
-              <div className="h-px bg-surface-muted" />
-              <div className="flex flex-col gap-4">
-                <h3 className="text-sm font-semibold text-app">Thông tin Giường</h3>
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="flex flex-col gap-1.5">
-                    <label className="text-[13px] font-semibold text-app">
-                      Mã / Số hiệu giường <span className="text-danger">*</span>
-                    </label>
-                    <input
-                      type="text"
-                      placeholder="VD: G01"
-                      className="w-full rounded-xl border border-app-border px-3 py-2 text-[13px] text-app focus:border-app-border focus:outline-none focus:ring-1 focus:ring-app-border"
-                    />
-                  </div>
-                  <div className="flex flex-col gap-1.5">
-                    <label className="text-[13px] font-semibold text-app">Loại giường</label>
-                    <Dropdown
-                      value={bedType}
-                      onChange={(v) => setBedType(v as BedType)}
-                      placement="top"
-                      options={[
-                        { value: 'single', label: 'Giường đơn' },
-                        { value: 'bunk', label: 'Giường tầng' },
-                      ]}
-                    />
-                  </div>
-                  <div className="flex flex-col gap-1.5">
-                    <label className="text-[13px] font-semibold text-app">
-                      Vị trí cụ thể trong phòng
-                    </label>
-                    <input
-                      type="text"
-                      placeholder="VD: Góc trái, gần cửa sổ"
-                      className="w-full rounded-xl border border-app-border px-3 py-2 text-[13px] text-app focus:border-app-border focus:outline-none focus:ring-1 focus:ring-app-border"
-                    />
-                  </div>
-                  {bedType === 'bunk' && (
-                    <div className="flex flex-col gap-1.5">
-                      <label className="text-[13px] font-semibold text-app">Vị trí tầng</label>
-                      <Dropdown
-                        value={'bottom'}
-                        onChange={() => {}}
-                        placement="top"
-                        options={[
-                          { value: 'bottom', label: 'Tầng dưới' },
-                          { value: 'top', label: 'Tầng trên' },
-                        ]}
-                      />
-                    </div>
-                  )}
-                </div>
-              </div>
-            </>
-          )}
         </div>
 
         <div className="flex items-center justify-end gap-3 border-t border-app-border bg-surface-muted px-5 py-4">
@@ -495,10 +524,15 @@ function AddAssetModal({ onClose }: { onClose: () => void }) {
             onClick={onClose}
             className="rounded-xl px-4 py-2 text-[13px] font-medium text-app-muted hover:bg-surface-muted transition"
           >
-            Hủy bỏ
+            {t('facilities.assets.addModal.cancel')}
           </button>
-          <button className="rounded-xl bg-primary px-5 py-2 text-[13px] font-semibold text-on-primary shadow-sm hover:bg-primary transition">
-            Lưu tài sản
+          <button
+            disabled={isSaving}
+            onClick={handleSave}
+            className="flex items-center gap-2 rounded-xl bg-primary px-5 py-2 text-[13px] font-semibold text-on-primary shadow-sm hover:bg-primary transition disabled:opacity-50"
+          >
+            {isSaving && <Loader2 size={14} className="animate-spin" />}
+            {t('facilities.assets.addModal.save')}
           </button>
         </div>
       </div>
@@ -506,8 +540,8 @@ function AddAssetModal({ onClose }: { onClose: () => void }) {
   )
 }
 
-// ─── Trang Quản Lý Tài Sản ───────────────────────────────────────────────────
 export function AssetsPage() {
+  const { t } = useTranslation()
   const [activeTab, setActiveTab] = useState<'all' | 'beds'>('all')
   const [search, setSearch] = useState('')
   const [buildingFilter, setBuildingFilter] = useState('all')
@@ -515,50 +549,54 @@ export function AssetsPage() {
 
   const [isAddModalOpen, setIsAddModalOpen] = useState(false)
   const [selectedAsset, setSelectedAsset] = useState<AssetRecord | null>(null)
-  const [selectedBed, setSelectedBed] = useState<BedRecord | null>(null)
+  const [selectedBed, setSelectedBed] = useState<any | null>(null)
 
-  const filteredAssets = MOCK_ASSETS.filter((a) => {
-    if (
-      search &&
-      !a.name.toLowerCase().includes(search.toLowerCase()) &&
-      !a.code.toLowerCase().includes(search.toLowerCase())
-    )
-      return false
-    if (buildingFilter !== 'all' && a.buildingName !== buildingFilter) return false
-    return true
+  const { assets, totalElements, isLoading, reload } = useAssets({
+    page: currentPage - 1,
+    size: PAGE_SIZE,
+    keyword: search,
+    buildingId: buildingFilter === 'all' ? '' : buildingFilter,
   })
 
-  const filteredBeds = MOCK_BEDS.filter((b) => {
-    if (
-      search &&
-      !b.bedCode.toLowerCase().includes(search.toLowerCase()) &&
-      !b.code.toLowerCase().includes(search.toLowerCase())
-    )
-      return false
-    if (buildingFilter !== 'all' && b.buildingName !== buildingFilter) return false
-    return true
+  // Lấy dữ liệu phòng để trích xuất giường
+  const { rooms, reload: reloadRooms } = useRooms({
+    size: 10,
+    keyword: search,
+    buildingId: buildingFilter === 'all' ? '' : buildingFilter,
   })
 
-  const activeItems = activeTab === 'all' ? filteredAssets : filteredBeds
+  const { buildings } = useBuildings({ size: 10 })
+
+  const allBeds = rooms.flatMap(room => room.beds.map((bed: any) => ({
+    ...bed,
+    bedCode: `${room.code}-${bed.code}`,
+    roomId: room.id,
+    buildingName: room.buildingName,
+    roomCode: room.code,
+    bedType: room.hasBunkBeds ? 'bunk' : 'single',
+    bedLevel: room.hasBunkBeds ? (parseInt(bed.code) % 2 === 0 ? 'top' : 'bottom') : 'none',
+  })))
+
+  const activeItems = activeTab === 'all' ? assets : allBeds
   const safePage = Math.min(currentPage, Math.max(1, Math.ceil(activeItems.length / PAGE_SIZE)))
   const pageStart = (safePage - 1) * PAGE_SIZE
-  const paginatedAssets = filteredAssets.slice(pageStart, pageStart + PAGE_SIZE)
-  const paginatedBeds = filteredBeds.slice(pageStart, pageStart + PAGE_SIZE)
+  const paginatedBeds = allBeds.slice(pageStart, pageStart + PAGE_SIZE)
+  const finalTotalElements = activeTab === 'all' ? totalElements : allBeds.length
 
   return (
     <div className="flex w-full h-full flex-col overflow-hidden">
       {/* Header */}
       <div className="shrink-0 h-14 flex items-center justify-between">
-        <h1 className="text-[22px] font-semibold text-app">Quản lý tài sản phòng</h1>
+        <h1 className="text-[22px] font-semibold text-app">{t('facilities.assets.title')}</h1>
         <div className="flex gap-3">
           <button className="flex items-center gap-2 rounded-xl border border-app-border bg-surface px-4 py-2 text-[13px] font-medium text-app-muted hover:bg-surface-muted transition">
-            <Download size={16} /> Xuất dữ liệu
+            <Download size={16} /> {t('facilities.floors.export')}
           </button>
           <button
             className="flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-[13px] font-semibold text-on-primary shadow-sm hover:bg-primary transition"
             onClick={() => setIsAddModalOpen(true)}
           >
-            <Plus size={16} /> Khai báo tài sản
+            <Plus size={16} /> {t('facilities.assets.declare')}
           </button>
         </div>
       </div>
@@ -573,7 +611,7 @@ export function AssetsPage() {
             }}
             className={`text-[13px] font-bold relative pb-4 -mb-4 transition ${activeTab === 'all' ? 'text-app' : 'text-app-muted hover:text-app'}`}
           >
-            Tất cả tài sản chung
+            {t('facilities.assets.tabs.allAssets')}
             {activeTab === 'all' && (
               <div className="absolute bottom-0 left-0 w-full h-0.5 bg-primary rounded-t" />
             )}
@@ -585,7 +623,7 @@ export function AssetsPage() {
             }}
             className={`text-[13px] font-bold relative pb-4 -mb-4 transition ${activeTab === 'beds' ? 'text-app' : 'text-app-muted hover:text-app'}`}
           >
-            Quản lý giường
+            {t('facilities.assets.tabs.bedManagement')}
             {activeTab === 'beds' && (
               <div className="absolute bottom-0 left-0 w-full h-0.5 bg-primary rounded-t" />
             )}
@@ -597,7 +635,7 @@ export function AssetsPage() {
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-app-muted" size={14} />
             <input
               type="text"
-              placeholder="Tìm mã hoặc tên..."
+              placeholder={t('facilities.assets.searchPlaceholder')}
               value={search}
               onChange={(e) => {
                 setSearch(e.target.value)
@@ -613,9 +651,8 @@ export function AssetsPage() {
               setCurrentPage(1)
             }}
             options={[
-              { value: 'all', label: 'Tất cả tòa' },
-              { value: 'Tòa A', label: 'Tòa A' },
-              { value: 'Tòa B', label: 'Tòa B' },
+              { value: 'all', label: t('facilities.floors.allBuildings') },
+              ...buildings.map((b) => ({ value: b.id, label: b.name })),
             ]}
           />
         </div>
@@ -628,55 +665,70 @@ export function AssetsPage() {
             <table className="w-full text-left text-[13px] whitespace-nowrap">
               <thead className="sticky top-0 bg-surface-muted backdrop-blur z-10 border-b border-app-border">
                 <tr>
-                  <th className="px-5 py-3 font-semibold text-app-muted text-[13px] tracking-wide uppercase">
-                    Mã tài sản
+                  <th className="px-5 py-3 font-semibold text-app-muted text-[13px] tracking-wide">
+                    {t('facilities.assets.addModal.code')}
                   </th>
-                  <th className="px-5 py-3 font-semibold text-app-muted text-[13px] tracking-wide uppercase">
-                    Tên tài sản
+                  <th className="px-5 py-3 font-semibold text-app-muted text-[13px] tracking-wide">
+                    {t('facilities.assets.addModal.name')}
                   </th>
-                  <th className="px-5 py-3 font-semibold text-app-muted text-[13px] tracking-wide uppercase">
-                    Loại
+                  <th className="px-5 py-3 font-semibold text-app-muted text-[13px] tracking-wide">
+                    {t('facilities.assets.addModal.type')}
                   </th>
-                  <th className="px-5 py-3 font-semibold text-app-muted text-[13px] tracking-wide uppercase">
-                    Vị trí
+                  <th className="px-5 py-3 font-semibold text-app-muted text-[13px] tracking-wide">
+                    {t('facilities.assets.detailModal.location')}
                   </th>
-                  <th className="px-5 py-3 font-semibold text-app-muted text-[13px] tracking-wide uppercase">
-                    Tình trạng
+                  <th className="px-5 py-3 font-semibold text-app-muted text-[13px] tracking-wide">
+                    {t('facilities.assets.detailModal.condition')}
                   </th>
-                  <th className="px-5 py-3 font-semibold text-app-muted text-[13px] tracking-wide uppercase">
-                    Trạng thái
+                  <th className="px-5 py-3 font-semibold text-app-muted text-[13px] tracking-wide">
+                    {t('facilities.assets.detailModal.status')}
                   </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-app-border">
-                {paginatedAssets.map((asset) => (
-                  <tr
-                    key={asset.id}
-                    className="hover:bg-surface-muted cursor-pointer transition"
-                    onClick={() => setSelectedAsset(asset)}
-                  >
-                    <td className="px-5 py-3 font-medium text-app">{asset.code}</td>
-                    <td className="px-5 py-3 text-app">{asset.name}</td>
-                    <td className="px-5 py-3 text-app-muted">{asset.type}</td>
-                    <td className="px-5 py-3 text-app">
-                      {asset.buildingName} - {asset.roomCode}
-                    </td>
-                    <td className="px-5 py-3">
-                      <span
-                        className={`px-2.5 py-1 rounded-lg text-[13px] font-medium ${CONDITION_MAP[asset.condition].cls}`}
-                      >
-                        {CONDITION_MAP[asset.condition].label}
-                      </span>
-                    </td>
-                    <td className="px-5 py-3">
-                      <span
-                        className={`px-2.5 py-1 rounded-lg text-[13px] font-medium ${STATUS_MAP[asset.status].cls}`}
-                      >
-                        {STATUS_MAP[asset.status].label}
-                      </span>
+                {isLoading ? (
+                  <tr>
+                    <td colSpan={6} className="py-12 text-center text-[13px] text-app-muted">
+                      <Loader2 size={24} className="animate-spin mx-auto text-primary" />
+                      <p className="mt-2">{t('facilities.floors.loading')}</p>
                     </td>
                   </tr>
-                ))}
+                ) : assets.length === 0 ? (
+                  <tr>
+                    <td colSpan={6} className="py-12 text-center text-app-muted">
+                      {t('facilities.floors.noResults')}
+                    </td>
+                  </tr>
+                ) : (
+                  assets.map((asset) => (
+                    <tr
+                      key={asset.id}
+                      className="hover:bg-surface-muted cursor-pointer transition"
+                      onClick={() => setSelectedAsset(asset)}
+                    >
+                      <td className="px-5 py-3 font-medium text-app">{asset.code}</td>
+                      <td className="px-5 py-3 text-app">{asset.name}</td>
+                      <td className="px-5 py-3 text-app-muted">{asset.type}</td>
+                      <td className="px-5 py-3 text-app">
+                        {asset.buildingName ? `${asset.buildingName} - ${asset.roomCode}` : t('facilities.assets.detailModal.general')}
+                      </td>
+                      <td className="px-5 py-3">
+                        <span
+                          className={`px-2.5 py-1 rounded-lg text-[13px] font-medium ${CONDITION_MAP(t)[asset.condition]?.cls || ''}`}
+                        >
+                          {CONDITION_MAP(t)[asset.condition]?.label || asset.condition}
+                        </span>
+                      </td>
+                      <td className="px-5 py-3">
+                        <span
+                          className={`px-2.5 py-1 rounded-lg text-[13px] font-medium ${STATUS_MAP(t)[asset.status]?.cls || ''}`}
+                        >
+                          {STATUS_MAP(t)[asset.status]?.label || asset.status}
+                        </span>
+                      </td>
+                    </tr>
+                  ))
+                )}
               </tbody>
             </table>
           </div>
@@ -687,20 +739,20 @@ export function AssetsPage() {
             <table className="w-full text-left text-[13px] whitespace-nowrap">
               <thead className="sticky top-0 bg-surface-muted backdrop-blur z-10 border-b border-app-border">
                 <tr>
-                  <th className="px-5 py-3 font-semibold text-app-muted text-[13px] tracking-wide uppercase">
-                    Mã giường
+                  <th className="px-5 py-3 font-semibold text-app-muted text-[13px] tracking-wide">
+                    {t('facilities.assets.bedModal.bedCode')}
                   </th>
-                  <th className="px-5 py-3 font-semibold text-app-muted text-[13px] tracking-wide uppercase">
-                    Vị trí phòng
+                  <th className="px-5 py-3 font-semibold text-app-muted text-[13px] tracking-wide">
+                    {t('facilities.assets.bedModal.roomLocation')}
                   </th>
-                  <th className="px-5 py-3 font-semibold text-app-muted text-[13px] tracking-wide uppercase">
-                    Loại giường
+                  <th className="px-5 py-3 font-semibold text-app-muted text-[13px] tracking-wide">
+                    {t('facilities.assets.bedModal.bedType')}
                   </th>
-                  <th className="px-5 py-3 font-semibold text-app-muted text-[13px] tracking-wide uppercase">
-                    Sinh viên đang dùng
+                  <th className="px-5 py-3 font-semibold text-app-muted text-[13px] tracking-wide">
+                    {t('facilities.assets.bedModal.studentUsing')}
                   </th>
-                  <th className="px-5 py-3 font-semibold text-app-muted text-[13px] tracking-wide uppercase">
-                    Trạng thái
+                  <th className="px-5 py-3 font-semibold text-app-muted text-[13px] tracking-wide">
+                    {t('facilities.assets.detailModal.status')}
                   </th>
                 </tr>
               </thead>
@@ -717,26 +769,26 @@ export function AssetsPage() {
                     </td>
                     <td className="px-5 py-3 text-app-muted">
                       {bed.bedType === 'bunk'
-                        ? `Tầng ${bed.bedLevel === 'top' ? 'trên' : 'dưới'}`
-                        : 'Giường đơn'}
+                        ? `${t('facilities.assets.bedModal.level')} ${bed.bedLevel === 'top' ? t('facilities.assets.bedModal.levelTop') : t('facilities.assets.bedModal.levelBottom')}`
+                        : t('facilities.assets.singleBed')}
                     </td>
                     <td className="px-5 py-3">
-                      {bed.currentStudentName ? (
+                      {bed.studentName ? (
                         <div className="flex items-center gap-2">
                           <div className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center font-bold text-primary text-[13px]">
-                            {bed.currentStudentName.charAt(0)}
+                            {bed.studentName.charAt(0)}
                           </div>
-                          <span className="font-medium text-app">{bed.currentStudentName}</span>
+                          <span className="font-medium text-app">{bed.studentName}</span>
                         </div>
                       ) : (
-                        <span className="text-app-muted italic">Trống</span>
+                        <span className="text-app-muted italic">{t('facilities.assets.bedStatus.empty')}</span>
                       )}
                     </td>
                     <td className="px-5 py-3">
                       <span
-                        className={`px-2.5 py-1 rounded-lg text-[13px] font-medium ${BED_STATUS_MAP[bed.bedStatus].cls}`}
+                        className={`px-2.5 py-1 rounded-lg text-[13px] font-medium ${BED_STATUS_MAP(t)[bed.status]?.cls || ''}`}
                       >
-                        {BED_STATUS_MAP[bed.bedStatus].label}
+                        {BED_STATUS_MAP(t)[bed.status]?.label || bed.status}
                       </span>
                     </td>
                   </tr>
@@ -745,19 +797,20 @@ export function AssetsPage() {
             </table>
           </div>
         )}
+
         <div className="border-app-border shrink-0 border-t px-5 py-3">
           <Pagination
             currentPage={safePage}
-            totalItems={activeItems.length}
+            totalItems={finalTotalElements}
             pageSize={PAGE_SIZE}
             onPageChange={setCurrentPage}
           />
         </div>
       </div>
 
-      {isAddModalOpen && <AddAssetModal onClose={() => setIsAddModalOpen(false)} />}
-      {selectedAsset && <AssetModal asset={selectedAsset} onClose={() => setSelectedAsset(null)} />}
-      {selectedBed && <BedModal bed={selectedBed} onClose={() => setSelectedBed(null)} />}
+      {isAddModalOpen && <AddAssetModal onClose={() => setIsAddModalOpen(false)} onSuccess={() => { setIsAddModalOpen(false); reload(); }} />}
+      {selectedAsset && <AssetModal asset={selectedAsset} onClose={() => setSelectedAsset(null)} onUpdated={() => reload()} onDeleted={() => { setSelectedAsset(null); reload(); }} />}
+      {selectedBed && <BedModal bed={selectedBed} onClose={() => setSelectedBed(null)} onUpdated={() => reloadRooms()} />}
     </div>
   )
 }
