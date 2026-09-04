@@ -12,6 +12,8 @@ import {
   Warehouse,
   FileText,
   Send,
+  ClipboardList,
+  ArrowLeftRight,
 } from 'lucide-react'
 import type { AppRoutePath, SidebarNavigationItem } from '../../common/types'
 import { ROUTE_PATHS } from './route.constants'
@@ -58,6 +60,20 @@ export const MAIN_NAVIGATION: (SidebarNavigationItem & { path: AppRoutePath })[]
     ],
   },
   { id: 'records', labelKey: 'common.records', path: ROUTE_PATHS.records, icon: FileText },
+  {
+    id: 'requests',
+    labelKey: 'common.requestManagement',
+    path: ROUTE_PATHS.roomTransferRequests,
+    icon: ClipboardList,
+    children: [
+      {
+        id: 'room-transfer-requests',
+        labelKey: 'common.roomTransferRequests',
+        path: ROUTE_PATHS.roomTransferRequests,
+        icon: ArrowLeftRight,
+      },
+    ],
+  },
   {
     id: 'notifications',
     labelKey: 'common.notifications',

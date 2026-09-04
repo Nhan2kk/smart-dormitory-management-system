@@ -20,6 +20,7 @@ import { StudentDebtsPage } from '../../features/student-debts'
 import { StudentDashboardPage } from '../../features/student-dashboard'
 import { ProfileEditPage } from '../../features/profile'
 import { NotificationComposePage, NotificationManagementPage } from '../../features/notifications'
+import { RoomTransferRequestsPage } from '../../features/room-transfer-requests'
 
 export const appRoutes: RouteObject[] = [
   {
@@ -58,6 +59,15 @@ export const appRoutes: RouteObject[] = [
                   { path: ROUTE_SEGMENTS.packages, Component: ComingSoonPage },
                   { path: ROUTE_SEGMENTS.reports, Component: ComingSoonPage },
                   { path: ROUTE_SEGMENTS.records, Component: RecordsPage },
+                  {
+                    path: ROUTE_SEGMENTS.requests,
+                    children: [
+                      {
+                        path: ROUTE_SEGMENTS.roomTransferRequests,
+                        Component: RoomTransferRequestsPage,
+                      },
+                    ],
+                  },
                   {
                     path: ROUTE_SEGMENTS.notifications,
                     children: [
