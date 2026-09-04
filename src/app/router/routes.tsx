@@ -22,6 +22,7 @@ import { ProfileEditPage } from '../../features/profile'
 import { NotificationComposePage, NotificationManagementPage } from '../../features/notifications'
 import { RoomTransferRequestsPage } from '../../features/room-transfer-requests'
 import { RoomCheckoutRequestsPage } from '../../features/room-checkout-requests'
+import { SupportMaintenanceRequestsPage } from '../../features/support-maintenance-requests'
 
 export const appRoutes: RouteObject[] = [
   {
@@ -70,6 +71,10 @@ export const appRoutes: RouteObject[] = [
                       {
                         path: ROUTE_SEGMENTS.roomCheckoutRequests,
                         Component: RoomCheckoutRequestsPage,
+                      },
+                      {
+                        path: ROUTE_SEGMENTS.supportMaintenanceRequests,
+                        Component: SupportMaintenanceRequestsPage,
                       },
                     ],
                   },

@@ -15,6 +15,7 @@ import {
   ClipboardList,
   ArrowLeftRight,
   LogOut,
+  Wrench,
 } from 'lucide-react'
 import type { AppRoutePath, SidebarNavigationItem } from '../../common/types'
 import { ROUTE_PATHS } from './route.constants'
@@ -78,6 +79,12 @@ export const MAIN_NAVIGATION: (SidebarNavigationItem & { path: AppRoutePath })[]
         labelKey: 'common.roomCheckoutRequests',
         path: ROUTE_PATHS.roomCheckoutRequests,
         icon: LogOut,
+      },
+      {
+        id: 'support-maintenance-requests',
+        labelKey: 'common.supportMaintenanceRequests',
+        path: ROUTE_PATHS.supportMaintenanceRequests,
+        icon: Wrench,
       },
     ],
   },
