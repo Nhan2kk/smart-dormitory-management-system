@@ -267,7 +267,7 @@ export function RoomTransferRequestsPage() {
                     onClick={() => setSelectedId(request.id)}
                     className={`border-app-border cursor-pointer border-t transition ${selectedId === request.id ? 'bg-surface-muted' : 'hover:bg-surface-muted'}`}
                   >
-                    <td className="text-app-muted px-3 py-2.5">
+                    <td data-column="index" className="text-app-muted px-3 py-2.5">
                       {(safePage - 1) * PAGE_SIZE + index + 1}
                     </td>
                     <td className="text-app px-3 py-2.5 font-semibold">{request.id}</td>
@@ -288,10 +288,8 @@ export function RoomTransferRequestsPage() {
                       <p className="text-app-muted mt-0.5">{request.desiredLocation.bed}</p>
                     </td>
                     <td className="text-app px-3 py-2.5">{formatDateTime(request.submittedAt)}</td>
-                    <td className="px-3 py-2.5">
-                      <span
-                        className={`${STATUS_CLASS[request.status]} inline-flex rounded-md px-2 py-1 font-semibold`}
-                      >
+                    <td data-column="status" className="px-3 py-2.5">
+                      <span className={`${STATUS_CLASS[request.status]} status-badge`}>
                         {t(`roomTransfer.status.${request.status}`)}
                       </span>
                     </td>
@@ -393,7 +391,7 @@ function RequestDetails({
     <aside className="border-app-border bg-surface flex min-h-[420px] flex-col overflow-hidden rounded-xl border xl:min-h-0">
       <div className="border-app-border flex shrink-0 items-center justify-between border-b px-4 py-3">
         <h2 className="text-app text-sm font-semibold">{t('roomTransfer.details.title')}</h2>
-        <span className={`${STATUS_CLASS[request.status]} rounded-md px-2 py-1 font-semibold`}>
+        <span className={`${STATUS_CLASS[request.status]} status-badge`}>
           {t(`roomTransfer.status.${request.status}`)}
         </span>
       </div>

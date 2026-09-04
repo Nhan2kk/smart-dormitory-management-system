@@ -96,7 +96,7 @@ export function StudentDashboardPage() {
         <section className="border-app-border bg-surface flex flex-col rounded-xl border p-4 xl:col-span-4 xl:min-h-0 xl:overflow-hidden">
           <div className="flex items-center justify-between">
             <h2 className="text-app text-sm font-semibold">{t('studentDashboard.studentInfo')}</h2>
-            <span className="soft-success rounded-md px-2 py-1 text-[13px] font-semibold">
+            <span className="soft-success status-badge text-[13px]">
               {t('studentDashboard.active')}
             </span>
           </div>
@@ -252,7 +252,7 @@ export function StudentDashboardPage() {
               </p>
             </div>
             <div className="flex gap-3 text-[13px]">
-                <span className="text-primary flex items-center gap-1">
+              <span className="text-primary flex items-center gap-1">
                 <Zap size={14} />
                 {t('studentDashboard.electricity')}
               </span>

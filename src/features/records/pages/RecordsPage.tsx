@@ -205,9 +205,7 @@ function RecordDetailPanel({
                 </div>
                 <div className="flex flex-col items-start">
                   <span className="text-app-muted text-[13px] mb-1">Trạng thái</span>
-                  <span
-                    className={`inline-flex px-2 py-0.5 rounded text-[13px] font-medium ${STATUS_MAP[record.status].cls}`}
-                  >
+                  <span className={`status-badge text-[13px] ${STATUS_MAP[record.status].cls}`}>
                     {STATUS_MAP[record.status].label}
                   </span>
                 </div>
@@ -545,6 +543,9 @@ export function RecordsPage() {
                 <thead className="sticky top-0 z-10 bg-surface-muted border-b border-app-border">
                   <tr>
                     <th className="px-5 py-3 font-semibold text-app-muted text-[13px] tracking-wide uppercase">
+                      {t('common.sequenceNumber')}
+                    </th>
+                    <th className="px-5 py-3 font-semibold text-app-muted text-[13px] tracking-wide uppercase">
                       MÃ HỒ SƠ
                     </th>
                     <th className="px-5 py-3 font-semibold text-app-muted text-[13px] tracking-wide uppercase">
@@ -570,12 +571,12 @@ export function RecordsPage() {
                 <tbody className="divide-y divide-app-border">
                   {paginated.length === 0 ? (
                     <tr>
-                      <td colSpan={7} className="py-12 text-center text-app-muted">
+                      <td colSpan={8} className="py-12 text-center text-app-muted">
                         Không tìm thấy hồ sơ nào.
                       </td>
                     </tr>
                   ) : (
-                    paginated.map((r) => {
+                    paginated.map((r, index) => {
                       const isSelected = selectedRecord?.id === r.id
                       return (
                         <tr
@@ -583,6 +584,9 @@ export function RecordsPage() {
                           onClick={() => setSelectedRecord(r)}
                           className={`cursor-pointer transition hover:bg-surface-muted ${isSelected ? 'bg-primary/10' : ''}`}
                         >
+                          <td data-column="index" className="px-5 py-3 text-center text-app-muted">
+                            {(currentPage - 1) * PAGE_SIZE + index + 1}
+                          </td>
                           <td className="px-5 py-3 font-semibold text-app">{r.contractCode}</td>
                           <td className="px-5 py-3">
                             <span
@@ -609,9 +613,9 @@ export function RecordsPage() {
                               ({r.durationMonths} tháng)
                             </div>
                           </td>
-                          <td className="px-5 py-3 text-center">
+                          <td data-column="status" className="px-5 py-3 text-center">
                             <span
-                              className={`inline-flex px-2.5 py-1 rounded-md text-[13px] font-semibold ${STATUS_MAP[r.status].cls}`}
+                              className={`status-badge text-[13px] ${STATUS_MAP[r.status].cls}`}
                             >
                               {STATUS_MAP[r.status].label}
                             </span>

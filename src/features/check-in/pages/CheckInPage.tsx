@@ -1,66 +1,93 @@
-import { useEffect, useState } from 'react'
+import {
+  BedDouble,
+  Check,
+  CheckCircle2,
+  ClipboardCheck,
+  Droplets,
+  FileLock2,
+  Home,
+  ImagePlus,
+  Info,
+  Upload,
+  Wrench,
+  X,
+  Zap,
+} from 'lucide-react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
-import { CheckCircle2, ClipboardCheck, Droplets, Zap } from 'lucide-react'
+import { ROUTE_PATHS } from '../../../app/router/route.constants'
+import { useAppStore } from '../../../app/store'
+import { Button, Dropdown } from '../../../common/components'
+import type { CheckInRecord, HandoverAsset } from '../../../common/types/check-in.type'
 import { getPendingCheckIn, submitCheckIn } from '../api/check-in.api'
 import { AssetChecklist } from '../components/AssetChecklist'
-import type { CheckInRecord } from '../../../common/types/check-in.type'
-import { ROUTE_SEGMENTS } from '../../../app/router/route.constants'
-import { useAppStore } from '../../../app/store'
 
 export function CheckInPage() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const { notify } = useAppStore()
   const navigate = useNavigate()
   const [record, setRecord] = useState<CheckInRecord | null>(null)
   const [isLoading, setIsLoading] = useState(true)
-  const [issueDesc, setIssueDesc] = useState('')
   const [hasSignature, setHasSignature] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [reportAssetId, setReportAssetId] = useState<string | null>(null)
+  const [reportType, setReportType] = useState('damaged')
+  const [reportNote, setReportNote] = useState('')
+  const [evidenceNames, setEvidenceNames] = useState<string[]>([])
+  const [completed, setCompleted] = useState(false)
+  const locale = i18n.resolvedLanguage === 'en' ? 'en-US' : 'vi-VN'
 
   useEffect(() => {
     getPendingCheckIn()
-      .then((data) => {
-        setRecord(data)
-      })
+      .then(setRecord)
       .finally(() => setIsLoading(false))
   }, [])
 
-  if (isLoading) {
+  if (isLoading)
     return (
-      <div className="flex h-full items-center justify-center">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-app-border border-t-primary" />
+      <div className="grid h-full place-items-center">
+        <div className="border-app-border h-8 w-8 animate-spin rounded-full border-4 border-t-primary" />
       </div>
     )
-  }
+  if (!record) return <EmptyState />
 
-  if (!record) {
-    return (
-      <div className="flex h-full flex-col items-center justify-center gap-4">
-        <div className="flex h-16 w-16 items-center justify-center rounded-full bg-success/10 text-success">
-          <CheckCircle2 size={32} />
-        </div>
-        <div className="text-center">
-          <h2 className="text-app text-sm font-semibold">{t('checkIn.noPendingCheckIn')}</h2>
-          <p className="mt-1 text-sm text-app-muted">{t('checkIn.noPendingCheckInDesc')}</p>
-        </div>
-      </div>
+  const locked = Boolean(record.lockedAt)
+  const selectedAsset = record.assets.find((asset) => asset.id === reportAssetId) ?? null
+  const allChecked = record.assets.every((asset) => asset.status !== 'unchecked')
+  const issueCount = record.assets.filter((asset) => asset.status === 'issue').length
+  const updateAsset = (id: string, changes: Partial<HandoverAsset>) =>
+    setRecord((current) =>
+      current
+        ? {
+            ...current,
+            assets: current.assets.map((asset) =>
+              asset.id === id ? { ...asset, ...changes } : asset,
+            ),
+          }
+        : current,
     )
+  const openReport = (asset: HandoverAsset) => {
+    setReportAssetId(asset.id)
+    setReportType(asset.issueType ?? 'damaged')
+    setReportNote(asset.note ?? '')
+    setEvidenceNames(asset.evidenceNames ?? [])
   }
-
-  const handleUpdateAssetStatus = (id: string, status: 'ok' | 'issue') => {
-    setRecord((prev) => {
-      if (!prev) return prev
-      return {
-        ...prev,
-        assets: prev.assets.map((a) => (a.id === id ? { ...a, status } : a)),
-      }
+  const saveReport = (event: FormEvent) => {
+    event.preventDefault()
+    if (!selectedAsset || !reportNote.trim()) {
+      notify(t('checkIn.issueRequired'), 'warning')
+      return
+    }
+    updateAsset(selectedAsset.id, {
+      status: 'issue',
+      issueType: reportType,
+      note: reportNote,
+      evidenceNames,
     })
+    setReportAssetId(null)
+    notify(t('checkIn.reportSaved'), 'success')
   }
-
-  const allChecked = record.assets.every((a) => a.status !== 'unchecked')
-  const hasIssue = record.assets.some((a) => a.status === 'issue')
-
   const handleSubmit = async () => {
     if (!allChecked || !hasSignature) {
       notify(t('checkIn.requireAllChecked'), 'warning')
@@ -68,19 +95,28 @@ export function CheckInPage() {
     }
     setIsSubmitting(true)
     try {
-      const success = await submitCheckIn({
+      const result = await submitCheckIn({
         recordId: record.id,
-        assets: record.assets.map((a) => ({ id: a.id, status: a.status as 'ok' | 'issue' })),
-        hasIssue,
-        issueDescription: issueDesc,
+        assets: record.assets.map((asset) => ({
+          id: asset.id,
+          name: asset.name,
+          status: asset.status as 'ok' | 'issue',
+          issueType: asset.issueType,
+          note: asset.note,
+          evidenceNames: asset.evidenceNames,
+        })),
         hasSignature,
       })
-      if (success) {
-        notify(t('checkIn.successAlert'), 'success')
-        navigate(`/${ROUTE_SEGMENTS.student}`)
-      } else {
-        notify(t('checkIn.submitError'), 'error')
-      }
+      setRecord({
+        ...record,
+        status: 'completed',
+        hasSignature: true,
+        actualCheckInDate: result.completedAt,
+        lockedAt: result.completedAt,
+        maintenanceRequests: result.maintenanceRequests,
+      })
+      setCompleted(true)
+      notify(t('checkIn.successAlert'), 'success')
     } catch {
       notify(t('checkIn.submitError'), 'error')
     } finally {
@@ -89,125 +125,411 @@ export function CheckInPage() {
   }
 
   return (
-    <div className="flex h-full flex-col gap-4 overflow-hidden">
-      {/* Header */}
-      <div className="shrink-0">
+    <div className="app-scrollbar flex h-full min-h-0 flex-col gap-3 overflow-y-auto text-[13px] xl:overflow-hidden">
+      <header className="shrink-0">
         <h1 className="text-app text-[22px] font-semibold">{t('checkIn.title')}</h1>
-        <p className="mt-1 text-sm text-app-muted">{t('checkIn.subtitle')}</p>
-      </div>
-
-      <div className="flex min-h-0 flex-1 gap-3">
-        {/* Left Column: Info & Checklist */}
-        <div className="app-scrollbar flex min-w-0 flex-1 flex-col gap-6 overflow-y-auto pb-4 pr-2">
+        <p className="text-app-muted mt-1">{t('checkIn.subtitle')}</p>
+      </header>
+      <Stepper completed={locked} />
+      <div className="grid min-h-0 flex-1 gap-3 xl:grid-cols-[minmax(650px,1fr)_370px]">
+        <div className="app-scrollbar min-h-[540px] overflow-y-auto xl:min-h-0">
           <AssetChecklist
             assets={record.assets}
-            onUpdateAssetStatus={handleUpdateAssetStatus}
-            issueDescription={issueDesc}
-            onChangeIssueDescription={setIssueDesc}
+            locked={locked}
+            onMarkOk={(id) =>
+              updateAsset(id, {
+                status: 'ok',
+                issueType: undefined,
+                note: undefined,
+                evidenceNames: [],
+              })
+            }
+            onReport={openReport}
           />
         </div>
-
-        {/* Right Column: Info Summary & Submit */}
-        <div className="app-scrollbar flex w-[360px] shrink-0 flex-col gap-3 overflow-y-auto pb-2 pl-1 pr-1">
-          {/* Registration Info */}
-          <div className="shrink-0 rounded-xl border border-app-border bg-surface shadow-sm">
-            <div className="border-b border-app-border px-4 py-3">
-              <h3 className="text-app text-sm font-semibold">{t('checkIn.registrationInfo')}</h3>
-            </div>
-            <div className="flex flex-col gap-3 p-4">
-              <div>
-                <span className="text-app-muted text-[13px]">{t('checkIn.student')}</span>
-                <p className="text-sm font-semibold text-app">
-                  {record.studentName} - {record.studentId}
-                </p>
-              </div>
-              <div>
-                <span className="text-app-muted text-[13px]">{t('checkIn.location')}</span>
-                <p className="text-sm font-semibold text-app">{record.location}</p>
-              </div>
-              <div className="flex gap-4">
-                <div className="flex-1">
-                  <span className="text-app-muted text-[13px]">{t('checkIn.room')}</span>
-                  <p className="text-sm font-semibold text-primary">{record.roomCode}</p>
-                </div>
-                <div className="flex-1">
-                  <span className="text-app-muted text-[13px]">{t('checkIn.bed')}</span>
-                  <p className="text-sm font-semibold text-success">{record.bedCode}</p>
-                </div>
-              </div>
-              <div>
-                <span className="text-app-muted text-[13px]">{t('checkIn.stayStartDate')}</span>
-                <p className="text-sm font-semibold text-app">
-                  {new Date(record.stayStartDate).toLocaleDateString('vi-VN')}
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {/* Initial Meters */}
-          <div className="shrink-0 rounded-xl border border-app-border bg-surface shadow-sm">
-            <div className="border-b border-app-border px-4 py-3">
-              <h3 className="text-app text-sm font-semibold">{t('checkIn.initialMeters')}</h3>
-              <p className="text-app-muted mt-0.5 text-[13px]">{t('checkIn.initialMetersDesc')}</p>
-            </div>
-            <div className="flex gap-3 p-4">
-              <div className="flex flex-1 items-center gap-3 rounded-lg border border-app-border bg-surface-muted p-2.5">
-                <div className="soft-warning flex h-8 w-8 shrink-0 items-center justify-center rounded-full">
-                  <Zap size={16} />
-                </div>
-                <div>
-                  <span className="text-app-muted text-[13px]">{t('checkIn.electricity')}</span>
-                  <p className="text-app text-sm font-semibold">
-                    {record.initialElectricity} <span className="text-[13px] font-normal">kWh</span>
+        <aside className="app-scrollbar min-h-[480px] space-y-3 overflow-y-auto xl:min-h-0">
+          <RoomSummary record={record} locale={locale} />
+          <MeterSummary record={record} />
+          <section className="border-app-border bg-surface rounded-xl border p-4">
+            <h2 className="text-app text-sm font-semibold">
+              {locked ? t('checkIn.handoverLocked') : t('checkIn.confirmTitle')}
+            </h2>
+            {locked ? (
+              <div className="mt-3 space-y-3">
+                <div className="soft-success flex items-start gap-2 rounded-lg p-3">
+                  <FileLock2 size={17} className="mt-0.5 shrink-0" />
+                  <p>
+                    {t('checkIn.lockedDescription', {
+                      date: new Intl.DateTimeFormat(locale, {
+                        dateStyle: 'short',
+                        timeStyle: 'short',
+                      }).format(new Date(record.lockedAt!)),
+                    })}
                   </p>
                 </div>
+                {record.maintenanceRequests?.length ? (
+                  <div className="soft-warning rounded-lg p-3">
+                    <p className="font-semibold">
+                      {t('checkIn.generatedRequests', { count: record.maintenanceRequests.length })}
+                    </p>
+                    <ul className="mt-2 space-y-1">
+                      {record.maintenanceRequests.map((request) => (
+                        <li key={request.id}>
+                          {request.id} · {request.assetName}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ) : null}
               </div>
-              <div className="flex flex-1 items-center gap-3 rounded-lg border border-app-border bg-surface-muted p-2.5">
-                <div className="soft-secondary flex h-8 w-8 shrink-0 items-center justify-center rounded-full">
-                  <Droplets size={16} />
+            ) : (
+              <>
+                <label className="mt-3 flex cursor-pointer items-start gap-3">
+                  <input
+                    type="checkbox"
+                    checked={hasSignature}
+                    onChange={(event) => setHasSignature(event.target.checked)}
+                    className="accent-primary mt-0.5 h-4 w-4"
+                  />
+                  <span className="text-app leading-5">{t('checkIn.confirmSignature')}</span>
+                </label>
+                <div className="soft-danger mt-3 flex gap-2 rounded-lg p-3">
+                  <Info className="mt-0.5 shrink-0" size={16} />
+                  <p>{t('checkIn.lockWarning')}</p>
                 </div>
-                <div>
-                  <span className="text-app-muted text-[13px]">{t('checkIn.water')}</span>
-                  <p className="text-app text-sm font-semibold">
-                    {record.initialWater} <span className="text-[13px] font-normal">m³</span>
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Confirmation & Submit */}
-          <div className="shrink-0 rounded-xl border border-primary/20 bg-primary/5 p-4 shadow-sm">
-            <label className="flex cursor-pointer items-start gap-3">
-              <div className="mt-0.5">
-                <input
-                  type="checkbox"
-                  checked={hasSignature}
-                  onChange={(e) => setHasSignature(e.target.checked)}
-                  className="h-4 w-4 rounded border-app-border text-primary focus:ring-primary"
-                />
-              </div>
-              <p className="text-app text-[13px] font-medium leading-relaxed">
-                {t('checkIn.confirmSignature')}
-              </p>
-            </label>
-
-            <button
-              type="button"
-              disabled={isSubmitting}
-              onClick={handleSubmit}
-              className="bg-primary text-on-primary mt-4 flex w-full items-center justify-center gap-2 rounded-lg py-2.5 text-sm font-semibold shadow-sm transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              <ClipboardCheck size={18} />
-              {isSubmitting ? t('checkIn.submitting') : t('checkIn.submitBtn')}
-            </button>
-            {!allChecked && (
-              <p className="text-danger mt-2 text-center text-[13px]">
-                {t('checkIn.requireAllChecked')}
-              </p>
+                <button
+                  type="button"
+                  disabled={isSubmitting || !allChecked || !hasSignature}
+                  onClick={() => void handleSubmit()}
+                  className="bg-primary text-on-primary mt-3 flex w-full items-center justify-center gap-2 rounded-lg py-2.5 font-semibold disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  <ClipboardCheck size={17} />
+                  {isSubmitting ? t('checkIn.submitting') : t('checkIn.submitBtn')}
+                </button>
+                <p className="text-app-muted mt-2 text-center">
+                  {t('checkIn.summary', {
+                    checked: record.assets.filter((asset) => asset.status !== 'unchecked').length,
+                    total: record.assets.length,
+                    issues: issueCount,
+                  })}
+                </p>
+              </>
             )}
+          </section>
+        </aside>
+      </div>
+
+      {selectedAsset && (
+        <IssueModal
+          asset={selectedAsset}
+          type={reportType}
+          note={reportNote}
+          evidenceNames={evidenceNames}
+          onTypeChange={setReportType}
+          onNoteChange={setReportNote}
+          onEvidenceChange={setEvidenceNames}
+          onClose={() => setReportAssetId(null)}
+          onSubmit={saveReport}
+        />
+      )}
+      {completed && (
+        <SuccessModal
+          issueCount={issueCount}
+          onClose={() => setCompleted(false)}
+          onViewRequests={() => void navigate(ROUTE_PATHS.studentRequests)}
+          onHome={() => void navigate(ROUTE_PATHS.studentHome)}
+        />
+      )}
+    </div>
+  )
+}
+
+function Stepper({ completed }: { completed: boolean }) {
+  const { t } = useTranslation()
+  const steps = ['inspect', 'confirm', 'complete'] as const
+  return (
+    <div className="border-app-border bg-surface hidden shrink-0 items-center rounded-xl border px-32 py-3 md:flex">
+      {steps.map((step, index) => (
+        <div key={step} className="contents">
+          <div className="flex shrink-0 items-center">
+            <span
+              className={`${completed || index === 0 ? 'bg-primary text-on-primary' : 'bg-surface-muted text-app-muted'} grid h-7 w-7 shrink-0 place-items-center rounded-full font-semibold`}
+            >
+              {completed && index < 2 ? <Check size={14} /> : index + 1}
+            </span>
+            <div className="ml-2">
+              <p className="text-app font-semibold">{t(`checkIn.steps.${step}`)}</p>
+              <p className="text-app-muted">{t(`checkIn.steps.${step}Hint`)}</p>
+            </div>
           </div>
+          {index < steps.length - 1 && <span className="bg-app-border mx-4 h-px min-w-5 flex-1" />}
         </div>
+      ))}
+    </div>
+  )
+}
+
+function RoomSummary({ record, locale }: { record: CheckInRecord; locale: string }) {
+  const { t } = useTranslation()
+  const fields = [
+    ['building', record.building],
+    ['floor', record.floor],
+    ['room', record.roomCode],
+    ['bed', record.bedCode],
+    ['roomType', record.roomType],
+    ['checkInDate', new Intl.DateTimeFormat(locale).format(new Date(record.stayStartDate))],
+  ]
+  return (
+    <section className="border-app-border bg-surface rounded-xl border p-4">
+      <h2 className="text-app text-sm font-semibold">{t('checkIn.roomInformation')}</h2>
+      <div className="bg-surface-muted mt-3 grid h-24 place-items-center rounded-lg">
+        <BedDouble className="text-primary" size={36} />
+        <span className="sr-only">{t('checkIn.roomImage')}</span>
+      </div>
+      <dl className="mt-3 grid grid-cols-2 gap-2">
+        {fields.map(([key, value]) => (
+          <div key={key}>
+            <dt className="text-app-muted">{t(`checkIn.${key}`)}</dt>
+            <dd className="text-app font-semibold">{value}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  )
+}
+
+function MeterSummary({ record }: { record: CheckInRecord }) {
+  const { t } = useTranslation()
+  return (
+    <section className="border-app-border bg-surface rounded-xl border p-4">
+      <h2 className="text-app text-sm font-semibold">{t('checkIn.initialMeters')}</h2>
+      <p className="text-app-muted mt-1">{t('checkIn.initialMetersDesc')}</p>
+      <div className="mt-3 grid grid-cols-2 gap-3">
+        <Meter
+          icon={<Zap size={17} />}
+          tone="soft-warning"
+          label={`${t('checkIn.electricity')} (kWh)`}
+          value={record.initialElectricity}
+        />
+        <Meter
+          icon={<Droplets size={17} />}
+          tone="soft-primary"
+          label={`${t('checkIn.water')} (m³)`}
+          value={record.initialWater}
+        />
+      </div>
+    </section>
+  )
+}
+function Meter({
+  icon,
+  tone,
+  label,
+  value,
+}: {
+  icon: React.ReactNode
+  tone: string
+  label: string
+  value: number
+}) {
+  return (
+    <div className="border-app-border bg-surface-muted flex items-center gap-2 rounded-lg border p-3">
+      <span className={`${tone} grid h-8 w-8 place-items-center rounded-full`}>{icon}</span>
+      <div>
+        <p className="text-app-muted">{label}</p>
+        <strong className="text-app text-sm">{value}</strong>
+      </div>
+    </div>
+  )
+}
+
+function IssueModal({
+  asset,
+  type,
+  note,
+  evidenceNames,
+  onTypeChange,
+  onNoteChange,
+  onEvidenceChange,
+  onClose,
+  onSubmit,
+}: {
+  asset: HandoverAsset
+  type: string
+  note: string
+  evidenceNames: string[]
+  onTypeChange: (value: string) => void
+  onNoteChange: (value: string) => void
+  onEvidenceChange: (value: string[]) => void
+  onClose: () => void
+  onSubmit: (event: FormEvent) => void
+}) {
+  const { t } = useTranslation()
+  return (
+    <div
+      className="mobile-overlay fixed inset-0 z-50 flex items-center justify-center p-4"
+      onMouseDown={onClose}
+    >
+      <form
+        onSubmit={onSubmit}
+        onMouseDown={(event) => event.stopPropagation()}
+        className="border-app-border bg-surface w-full max-w-md overflow-hidden rounded-xl border shadow-2xl"
+      >
+        <ModalHeader
+          title={asset.status === 'issue' ? t('checkIn.editReport') : t('checkIn.reportIssue')}
+          onClose={onClose}
+        />
+        <div className="space-y-4 p-5">
+          <ReadOnly label={t('checkIn.asset')} value={asset.name} />
+          <label className="block">
+            <span className="text-app mb-1 block font-semibold">
+              {t('checkIn.issueCondition')} *
+            </span>
+            <Dropdown
+              value={type}
+              onChange={onTypeChange}
+              options={['damaged', 'missing', 'notWorking', 'abnormal'].map((value) => ({
+                value,
+                label: t(`checkIn.issueTypes.${value}`),
+              }))}
+            />
+          </label>
+          <label className="block">
+            <span className="text-app mb-1 block font-semibold">
+              {t('checkIn.issueDescriptionLabel')} *
+            </span>
+            <textarea
+              required
+              maxLength={500}
+              rows={4}
+              value={note}
+              onChange={(event) => onNoteChange(event.target.value)}
+              placeholder={t('checkIn.issuePlaceholder')}
+              className="border-app-border bg-surface-muted text-app focus-token w-full resize-none rounded-lg border p-3"
+            />
+            <span className="text-app-muted mt-1 block text-right">{note.length}/500</span>
+          </label>
+          <label className="border-primary text-primary flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-dashed p-3 font-semibold">
+            <ImagePlus size={17} />
+            {t('checkIn.uploadEvidence')}
+            <input
+              type="file"
+              accept="image/png,image/jpeg"
+              multiple
+              className="hidden"
+              onChange={(event) =>
+                onEvidenceChange(
+                  Array.from(event.target.files ?? [])
+                    .slice(0, 5)
+                    .map((file) => file.name),
+                )
+              }
+            />
+          </label>
+          {evidenceNames.length > 0 && (
+            <div className="soft-primary flex items-center gap-2 rounded-lg p-3">
+              <Upload size={16} />
+              {t('checkIn.imageCount', { count: evidenceNames.length })}
+            </div>
+          )}
+        </div>
+        <div className="border-app-border flex justify-end gap-2 border-t p-4">
+          <Button type="button" variant="secondary" onClick={onClose}>
+            {t('common.cancel')}
+          </Button>
+          <Button type="submit">
+            {asset.status === 'issue' ? t('checkIn.updateReport') : t('checkIn.saveReport')}
+          </Button>
+        </div>
+      </form>
+    </div>
+  )
+}
+
+function SuccessModal({
+  issueCount,
+  onClose,
+  onViewRequests,
+  onHome,
+}: {
+  issueCount: number
+  onClose: () => void
+  onViewRequests: () => void
+  onHome: () => void
+}) {
+  const { t } = useTranslation()
+  return (
+    <div className="mobile-overlay fixed inset-0 z-50 grid place-items-center p-4">
+      <div className="border-app-border bg-surface w-full max-w-md rounded-xl border p-5 text-center shadow-2xl">
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label={t('common.close')}
+          className="text-app-muted interactive-muted ml-auto grid h-8 w-8 place-items-center rounded-lg"
+        >
+          <X size={18} />
+        </button>
+        <span className="soft-success mx-auto grid h-16 w-16 place-items-center rounded-full">
+          <CheckCircle2 size={34} />
+        </span>
+        <h2 className="text-app mt-4 text-sm font-semibold">{t('checkIn.successTitle')}</h2>
+        <p className="text-app-muted mt-2 leading-5">
+          {t('checkIn.successDescription', { count: issueCount })}
+        </p>
+        <div className="mt-5 grid grid-cols-2 gap-2">
+          <Button variant="secondary" onClick={onViewRequests}>
+            <span className="flex items-center justify-center gap-1">
+              <Wrench size={15} />
+              {t('checkIn.viewRequests')}
+            </span>
+          </Button>
+          <Button onClick={onHome}>
+            <span className="flex items-center justify-center gap-1">
+              <Home size={15} />
+              {t('checkIn.backHome')}
+            </span>
+          </Button>
+        </div>
+      </div>
+    </div>
+  )
+}
+function ModalHeader({ title, onClose }: { title: string; onClose: () => void }) {
+  const { t } = useTranslation()
+  return (
+    <div className="border-app-border flex items-center justify-between border-b px-5 py-4">
+      <h2 className="text-app text-sm font-semibold">{title}</h2>
+      <button
+        type="button"
+        onClick={onClose}
+        aria-label={t('common.close')}
+        className="text-app-muted interactive-muted rounded-lg p-1"
+      >
+        <X size={18} />
+      </button>
+    </div>
+  )
+}
+function ReadOnly({ label, value }: { label: string; value: string }) {
+  return (
+    <div>
+      <span className="text-app-muted mb-1 block">{label}</span>
+      <div className="border-app-border bg-surface-muted text-app rounded-lg border p-2.5 font-medium">
+        {value}
+      </div>
+    </div>
+  )
+}
+function EmptyState() {
+  const { t } = useTranslation()
+  return (
+    <div className="flex h-full flex-col items-center justify-center gap-4">
+      <span className="soft-success grid h-16 w-16 place-items-center rounded-full">
+        <CheckCircle2 size={32} />
+      </span>
+      <div className="text-center">
+        <h2 className="text-app text-sm font-semibold">{t('checkIn.noPendingCheckIn')}</h2>
+        <p className="text-app-muted mt-1">{t('checkIn.noPendingCheckInDesc')}</p>
       </div>
     </div>
   )

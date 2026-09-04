@@ -3,12 +3,6 @@ import { formatDate } from '../../../common/utils/date'
 import { GENDER_LABELS } from '../constants'
 import type { Student } from '../../../common/types'
 
-const RESIDENCY_STATUS_LABELS: Record<string, string> = {
-  resident: 'Đang lưu trú',
-  checked_out: 'Đã trả phòng',
-  pending: 'Chờ xét duyệt trả phòng',
-}
-
 const residencyClasses: Record<string, string> = {
   resident: 'bg-success/10 text-success ring-1 ring-success/30',
   checked_out: 'bg-surface-muted text-app ring-1 ring-app-border',
@@ -19,10 +13,12 @@ export function StudentTable({
   students,
   isLoading,
   onView,
+  startIndex = 0,
 }: {
   students: Student[]
   isLoading: boolean
   onView: (student: Student) => void
+  startIndex?: number
 }) {
   const { t, i18n } = useTranslation()
 
@@ -33,42 +29,46 @@ export function StudentTable({
 
   return (
     <div className="app-scrollbar h-full overflow-auto">
-      <table className="w-full min-w-[1000px] text-left text-[13px] whitespace-nowrap">
+      <table className="w-full min-w-[1320px] text-left text-[13px] whitespace-nowrap">
         <thead className="sticky top-0 bg-surface-muted backdrop-blur z-10 border-b border-app-border uppercase tracking-wide text-[13px] text-app-muted font-semibold">
           <tr>
-            <th className="px-5 py-3">Sinh viên</th>
-            <th className="px-5 py-3">Giới tính</th>
-            <th className="px-5 py-3">Khoa / Khóa</th>
-            <th className="px-5 py-3">Phòng ở</th>
-            <th className="px-5 py-3">Ngày sinh</th>
-            <th className="px-5 py-3">Trạng thái lưu trú</th>
+            <th className="px-5 py-3">{t('common.sequenceNumber')}</th>
+            <th className="px-5 py-3">{t('students.fields.studentCode')}</th>
+            <th className="px-5 py-3">{t('students.fields.student')}</th>
+            <th className="px-5 py-3">{t('students.fields.gender')}</th>
+            <th className="px-5 py-3">{t('students.fields.faculty')}</th>
+            <th className="px-5 py-3">{t('students.fields.course')}</th>
+            <th className="px-5 py-3">{t('students.fields.room')}</th>
+            <th className="px-5 py-3">{t('students.fields.dateOfBirth')}</th>
+            <th className="px-5 py-3">{t('students.fields.residencyStatus')}</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-app-border">
-          {students.map((student) => (
+          {students.map((student, index) => (
             <tr
               key={student.id}
               className="hover:bg-surface-muted cursor-pointer transition"
               onClick={() => onView(student)}
             >
+              <td data-column="index" className="px-5 py-4 text-center text-app-muted">
+                {startIndex + index + 1}
+              </td>
+              <td className="px-5 py-4 font-medium text-app">{student.studentCode}</td>
               <td className="px-5 py-4">
                 <div className="font-semibold text-app">{student.fullName}</div>
-                <div className="text-app-muted text-[13px] mt-0.5">MSSV: {student.studentCode}</div>
               </td>
               <td className="px-5 py-4 text-app">{t(GENDER_LABELS[student.gender])}</td>
-              <td className="px-5 py-4">
-                <div className="text-app">{student.faculty ?? '—'}</div>
-                <div className="text-app-muted text-[13px] mt-0.5">{student.course ?? '—'}</div>
-              </td>
+              <td className="px-5 py-4 text-app">{student.faculty ?? '—'}</td>
+              <td className="px-5 py-4 text-app">{student.course ?? '—'}</td>
               <td className="px-5 py-4 font-medium text-app">{student.roomNumber ?? '—'}</td>
               <td className="px-5 py-4 text-app">
                 {formatDate(student.dateOfBirth, i18n.resolvedLanguage)}
               </td>
-              <td className="px-5 py-4">
+              <td data-column="status" className="px-5 py-4">
                 <span
-                  className={`rounded-lg px-2.5 py-1 text-[13px] font-medium ${residencyClasses[student.residencyStatus]}`}
+                  className={`status-badge text-[13px] ${residencyClasses[student.residencyStatus]}`}
                 >
-                  {RESIDENCY_STATUS_LABELS[student.residencyStatus]}
+                  {t(`students.residencyStatus.${student.residencyStatus}`)}
                 </span>
               </td>
             </tr>

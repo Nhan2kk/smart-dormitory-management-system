@@ -96,7 +96,22 @@ Tài liệu này là nguồn quy ước chung cho toàn bộ đồ án. Mọi m�
 - Không tự ý sử dụng cỡ chữ khác ba mức trên. Chỉ được thêm kích thước khác khi người dùng hoặc đặc tả giao diện yêu cầu rõ ràng cho trường hợp cụ thể.
 - Giá trị mặc định `13px` phải được khai báo ở stylesheet gốc; component vẫn phải khai báo rõ `text-[13px]`, `text-sm` hoặc `text-[22px]` khi cần bảo đảm đúng cấp độ nội dung.
 
-## 11. Checklist khi tạo màn hình mới
+## 11. Quy chuẩn bảng dữ liệu và badge trạng thái
+
+- Mọi bảng dữ liệu phải có cột `STT`. Tiêu đề của tất cả các cột phải căn giữa; dữ liệu của cột checkbox `STT`, `Trạng thái` và `Mức độ` cũng phải căn giữa.
+- Mỗi ô trong bảng phải có đường viền phân cách nhẹ. Chỉ dùng màu semantic `border-app-border` với độ đậm thấp; không dùng viền đen, navy đậm hoặc màu trực tiếp.
+- Header bảng dùng nền semantic nhạt và phải dễ phân biệt với phần thân. Khi hover một dòng, dùng màu xanh semantic rất nhạt như `bg-secondary/10`; màu hover phải nhẹ hơn nền header và không làm mất khả năng đọc của badge.
+- Bảng phải hỗ trợ hover toàn dòng. Dòng đang được chọn có thể dùng `bg-secondary/20` để khác với trạng thái hover nhưng không được dùng màu quá đậm.
+- Không ép các cột co lại khiến chữ, ngày tháng hoặc badge xuống dòng bất thường. Khi tổng chiều rộng cột vượt vùng hiển thị, đặt `min-width` phù hợp cho bảng và cho phép cuộn ngang nội bộ bằng `overflow-x-auto` hoặc `overflow-auto`.
+- Với bảng dài, phần thân bảng phải cuộn nội bộ; header bảng hoặc phần tiêu đề/tổng số của danh sách phải dùng `sticky` khi cần để vẫn hiển thị trong lúc cuộn.
+- Các bảng cùng cấu trúc nghiệp vụ phải dùng chung kích thước cột, ưu tiên `table-fixed` kết hợp `colgroup`. Cột thao tác phải có chiều rộng cố định để nút không bị dịch chuyển khi trạng thái dữ liệu thay đổi.
+- Badge biểu đạt `Trạng thái`, `Tình trạng` hoặc `Mức độ` phải dùng pattern chung `status-badge`: bo tròn hoàn toàn, chữ `font-normal`, không xuống dòng, padding dọc `4px` và padding ngang `12px`. Padding ngang phải lớn hơn gấp đôi padding dọc.
+- Badge chỉ dùng màu semantic theo ý nghĩa: xanh lá cho thành công/đang hoạt động, vàng cho chờ xử lý/cảnh báo, hồng hoặc đỏ cho từ chối/lỗi và màu trung tính cho trạng thái chưa xử lý hoặc ngừng hoạt động.
+- Ô trạng thái trong bảng phải khai báo `data-column="status"`; ô mức độ khai báo `data-column="priority"`; ô STT khai báo `data-column="index"` để nhận quy tắc căn chỉnh dùng chung.
+- Không gộp nhiều trường dữ liệu quan trọng vào một cột nếu người dùng cần tìm kiếm, lọc hoặc đối chiếu riêng. Riêng bảng sinh viên, `Mã sinh viên`, `Sinh viên`, `Khoa` và `Khóa` phải là các cột độc lập.
+- Trang danh sách sinh viên phải có các hành động `Thêm sinh viên`, `Import` và `Export`. Nhãn, thông báo và trạng thái của các hành động này phải có đầy đủ bản dịch Việt/Anh.
+
+## 12. Checklist khi tạo màn hình mới
 
 1. Tạo feature đúng cấu trúc và bổ sung mock data nếu API chưa có.
 2. Khai báo type trong `src/common/types`.
@@ -105,6 +120,7 @@ Tài liệu này là nguồn quy ước chung cho toàn bộ đồ án. Mọi m�
 5. Chỉ sử dụng semantic color utilities từ Tailwind theme; không dùng màu trực tiếp, CSS variable trực tiếp trong JSX hoặc gradient.
 6. Dùng tiêu đề `22px`, bỏ eyebrow và giữ padding không quá `20px`.
 7. Khóa cuộn toàn trang; thiết kế vùng cuộn nội bộ và pagination cho dữ liệu dài.
-8. Tái sử dụng component trong `src/common/components` trước khi tạo component mới.
-9. Kiểm tra giao diện ở sidebar mở, sidebar thu gọn, mobile, light theme và dark theme.
-10. Chạy format, lint và build trước khi hoàn tất.
+8. Với bảng dữ liệu, kiểm tra STT, căn giữa header, border ô, hover dòng, badge, sticky header và cuộn ngang khi thiếu không gian.
+9. Tái sử dụng component trong `src/common/components` trước khi tạo component mới.
+10. Kiểm tra giao diện ở sidebar mở, sidebar thu gọn, mobile, light theme và dark theme.
+11. Chạy format, lint và build trước khi hoàn tất.

@@ -21,7 +21,7 @@ function BuildingDetailPanel({
   building,
   onClose,
   onUpdated,
-  onDeleted
+  onDeleted,
 }: {
   building: BuildingRecord
   onClose: () => void
@@ -86,7 +86,9 @@ function BuildingDetailPanel({
       {/* ── Header ── */}
       <div className="flex items-center justify-between border-b border-app-border px-5 py-4">
         <div>
-          <p className="text-sm font-semibold text-app">{t('facilities.buildings.detailPanel.title')}</p>
+          <p className="text-sm font-semibold text-app">
+            {t('facilities.buildings.detailPanel.title')}
+          </p>
           <p className="mt-0.5 text-[13px] text-app-muted">{editData.name}</p>
         </div>
         <div className="flex items-center gap-1">
@@ -110,18 +112,24 @@ function BuildingDetailPanel({
 
       {/* ── Body ── */}
       <div className="flex flex-1 flex-col gap-5 overflow-y-auto p-5">
-        {errorMsg && <div className="rounded-lg bg-danger/10 p-3 text-[13px] text-danger">{errorMsg}</div>}
+        {errorMsg && (
+          <div className="rounded-lg bg-danger/10 p-3 text-[13px] text-danger">{errorMsg}</div>
+        )}
         {/* Status row */}
         <div className="flex items-center justify-between">
-          <span className="text-[13px] text-app-muted">{t('facilities.buildings.detailPanel.status')}</span>
+          <span className="text-[13px] text-app-muted">
+            {t('facilities.buildings.detailPanel.status')}
+          </span>
           <span
-            className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[13px] font-semibold ${
+            className={`status-badge text-[13px] ${
               currentStatus === 'active'
                 ? 'bg-success/10 text-success ring-1 ring-success/30'
                 : 'bg-surface-muted text-app-muted ring-1 ring-app-border'
             }`}
           >
-            {currentStatus === 'active' ? t('facilities.buildings.active') : t('facilities.buildings.inactive')}
+            {currentStatus === 'active'
+              ? t('facilities.buildings.active')
+              : t('facilities.buildings.inactive')}
           </span>
         </div>
 
@@ -147,7 +155,9 @@ function BuildingDetailPanel({
         {/* Occupancy bar */}
         <div className="rounded-xl border border-app-border bg-surface-muted p-4">
           <div className="mb-2 flex items-center justify-between">
-            <span className="text-[13px] font-medium text-app-muted">{t('facilities.buildings.detailPanel.occupancyRate')}</span>
+            <span className="text-[13px] font-medium text-app-muted">
+              {t('facilities.buildings.detailPanel.occupancyRate')}
+            </span>
             <span className="text-[13px] font-bold text-app">{editData.occupancyRate}%</span>
           </div>
           <div className="h-2 w-full overflow-hidden rounded-full bg-surface-muted">
@@ -157,14 +167,19 @@ function BuildingDetailPanel({
             />
           </div>
           <p className="mt-1.5 text-[13px] text-app-muted">
-            {t('facilities.buildings.roomOccupied', { occupied: editData.occupiedRooms, total: editData.rooms })}
+            {t('facilities.buildings.roomOccupied', {
+              occupied: editData.occupiedRooms,
+              total: editData.rooms,
+            })}
           </p>
         </div>
 
         {/* Info list */}
         <div className="flex flex-col gap-2">
           <div className="flex items-center justify-between px-1">
-            <h3 className="text-sm font-semibold text-app">{t('facilities.buildings.detailPanel.basicInfo')}</h3>
+            <h3 className="text-sm font-semibold text-app">
+              {t('facilities.buildings.detailPanel.basicInfo')}
+            </h3>
             <button
               type="button"
               onClick={() => setIsEditing(!isEditing)}
@@ -237,8 +252,12 @@ function BuildingDetailPanel({
           className="flex cursor-pointer items-center justify-between rounded-xl border border-app-border bg-surface-muted px-4 py-3 transition hover:bg-surface-muted"
         >
           <div>
-            <p className="text-[13px] font-semibold text-app">{t('facilities.buildings.detailPanel.statusToggle')}</p>
-            <p className="text-[13px] text-app-muted">{t('facilities.buildings.detailPanel.statusDesc')}</p>
+            <p className="text-[13px] font-semibold text-app">
+              {t('facilities.buildings.detailPanel.statusToggle')}
+            </p>
+            <p className="text-[13px] text-app-muted">
+              {t('facilities.buildings.detailPanel.statusDesc')}
+            </p>
           </div>
           <div
             className={`relative h-5 w-9 rounded-full transition-colors ${currentStatus === 'active' ? 'bg-primary' : 'bg-surface-muted'}`}
@@ -306,7 +325,9 @@ function AddBuildingModal({ onClose, onSuccess }: { onClose: () => void; onSucce
     <div className="fixed inset-0 z-50 flex items-center justify-center mobile-overlay backdrop-blur-sm">
       <div className="w-full max-w-md overflow-hidden rounded-xl bg-surface shadow-2xl">
         <div className="flex items-center justify-between border-b border-app-border px-5 py-5">
-          <p className="mt-0.5 text-sm font-semibold text-app">{t('facilities.buildings.addModal.title')}</p>
+          <p className="mt-0.5 text-sm font-semibold text-app">
+            {t('facilities.buildings.addModal.title')}
+          </p>
           <button
             type="button"
             onClick={onClose}
@@ -318,7 +339,9 @@ function AddBuildingModal({ onClose, onSuccess }: { onClose: () => void; onSucce
         <div className="p-6 flex flex-col gap-4 text-[13px] text-app-muted">
           {errorMsg && <div className="rounded-lg bg-danger/10 p-3 text-danger">{errorMsg}</div>}
           <div className="flex flex-col gap-1.5">
-            <label className="font-semibold text-app">{t('facilities.buildings.addModal.buildingName')}</label>
+            <label className="font-semibold text-app">
+              {t('facilities.buildings.addModal.buildingName')}
+            </label>
             <input
               type="text"
               value={name}
@@ -328,7 +351,9 @@ function AddBuildingModal({ onClose, onSuccess }: { onClose: () => void; onSucce
             />
           </div>
           <div className="flex flex-col gap-1.5">
-            <label className="font-semibold text-app">{t('facilities.buildings.addModal.basePrice')}</label>
+            <label className="font-semibold text-app">
+              {t('facilities.buildings.addModal.basePrice')}
+            </label>
             <input
               type="number"
               value={baseRoomPrice}
@@ -338,7 +363,9 @@ function AddBuildingModal({ onClose, onSuccess }: { onClose: () => void; onSucce
             />
           </div>
           <div className="flex flex-col gap-1.5">
-            <label className="font-semibold text-app">{t('facilities.buildings.addModal.status')}</label>
+            <label className="font-semibold text-app">
+              {t('facilities.buildings.addModal.status')}
+            </label>
             <Dropdown
               value={status}
               onChange={(v) => setStatus(v as 'active' | 'inactive')}
@@ -434,12 +461,22 @@ export function BuildingsPage() {
 
   return (
     <>
-      {showAddModal && <AddBuildingModal onClose={() => setShowAddModal(false)} onSuccess={() => { setShowAddModal(false); reload(); }} />}
+      {showAddModal && (
+        <AddBuildingModal
+          onClose={() => setShowAddModal(false)}
+          onSuccess={() => {
+            setShowAddModal(false)
+            reload()
+          }}
+        />
+      )}
       <div className="flex h-full flex-col overflow-hidden">
         {/* ── Page header ── */}
         <div className="flex shrink-0 items-center justify-between">
           <div>
-            <h1 className="mt-0.5 text-[22px] font-semibold text-app">{t('facilities.buildings.title')}</h1>
+            <h1 className="mt-0.5 text-[22px] font-semibold text-app">
+              {t('facilities.buildings.title')}
+            </h1>
           </div>
           <div className="flex items-center gap-2.5">
             <button
@@ -606,7 +643,10 @@ export function BuildingsPage() {
                           onClick={() => setSelectedBuilding(building)}
                           className={`cursor-pointer border-b border-app-border transition-colors last:border-0 hover:bg-surface-muted ${selectedBuilding?.id === building.id ? 'bg-surface-muted' : ''}`}
                         >
-                          <td className="px-5 py-3.5 text-[13px] text-app-muted">
+                          <td
+                            data-column="index"
+                            className="px-5 py-3.5 text-[13px] text-app-muted"
+                          >
                             {(currentPage - 1) * PAGE_SIZE + idx + 1}
                           </td>
                           <td className="px-5 py-3.5">
@@ -637,21 +677,24 @@ export function BuildingsPage() {
                               </span>
                             </div>
                             <p className="mt-0.5 text-[13px] text-app-muted">
-                              {building.occupiedRooms}/{building.rooms} {t('facilities.buildings.detailPanel.rooms').toLowerCase()}
+                              {building.occupiedRooms}/{building.rooms}{' '}
+                              {t('facilities.buildings.detailPanel.rooms').toLowerCase()}
                             </p>
                           </td>
                           <td className="px-5 py-3.5 text-app-muted font-medium">
                             {new Intl.NumberFormat('vi-VN').format(building.baseRoomPrice)} đ
                           </td>
-                          <td className="px-5 py-3.5">
+                          <td data-column="status" className="px-5 py-3.5">
                             <span
-                              className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[13px] font-semibold ${
+                              className={`status-badge text-[13px] ${
                                 building.status === 'active'
                                   ? 'bg-success/10 text-success ring-1 ring-success/30'
                                   : 'bg-surface-muted text-app-muted ring-1 ring-app-border'
                               }`}
                             >
-                              {building.status === 'active' ? t('facilities.buildings.active') : t('facilities.buildings.inactive')}
+                              {building.status === 'active'
+                                ? t('facilities.buildings.active')
+                                : t('facilities.buildings.inactive')}
                             </span>
                           </td>
                         </tr>
@@ -679,7 +722,7 @@ export function BuildingsPage() {
               building={selectedBuilding}
               onClose={() => setSelectedBuilding(null)}
               onUpdated={() => {
-                reload();
+                reload()
                 // Optionally update selected building to reflect changes immediately
               }}
               onDeleted={() => {

@@ -259,7 +259,7 @@ export function StudentDebtsPage() {
               <tbody>
                 {rows.map((debt, index) => (
                   <tr key={debt.id} className="border-app-border border-t">
-                    <td className="text-app-muted px-4 py-3">
+                    <td data-column="index" className="text-app-muted px-4 py-3">
                       {(safePage - 1) * PAGE_SIZE + index + 1}
                     </td>
                     <td className="px-4 py-3">
@@ -292,10 +292,8 @@ export function StudentDebtsPage() {
                         </p>
                       )}
                     </td>
-                    <td className="px-4 py-3">
-                      <span
-                        className={`inline-flex rounded-md px-2 py-1 text-[13px] font-semibold ${STATUS_STYLES[debt.status]}`}
-                      >
+                    <td data-column="status" className="px-4 py-3">
+                      <span className={`status-badge text-[13px] ${STATUS_STYLES[debt.status]}`}>
                         {t(`studentDebts.status.${debt.status}`)}
                       </span>
                     </td>
@@ -451,6 +449,7 @@ export function StudentDebtsPage() {
           <table className="w-full min-w-[760px]">
             <thead className="bg-surface-muted text-app-muted text-left text-[13px]">
               <tr>
+                <th className="px-4 py-2.5 font-semibold">{t('common.sequenceNumber')}</th>
                 {(
                   [
                     'transactionDate',
@@ -468,8 +467,11 @@ export function StudentDebtsPage() {
               </tr>
             </thead>
             <tbody>
-              {MOCK_STUDENT_TRANSACTIONS.map((transaction) => (
+              {MOCK_STUDENT_TRANSACTIONS.map((transaction, index) => (
                 <tr key={transaction.id} className="border-app-border border-t">
+                  <td data-column="index" className="text-app-muted px-4 py-2.5 text-center">
+                    {index + 1}
+                  </td>
                   <td className="text-app px-4 py-2.5">{formatDateTime(transaction.paidAt)}</td>
                   <td className="text-app px-4 py-2.5">
                     {t(`studentDebts.transactions.${transaction.description}`)}
@@ -480,8 +482,8 @@ export function StudentDebtsPage() {
                   <td className="text-app px-4 py-2.5 font-medium">
                     {formatCurrency(transaction.amount)}
                   </td>
-                  <td className="px-4 py-2.5">
-                    <span className="soft-success rounded-md px-2 py-1 text-[13px] font-semibold">
+                  <td data-column="status" className="px-4 py-2.5">
+                    <span className="soft-success status-badge text-[13px]">
                       {t('studentDebts.transactions.success')}
                     </span>
                   </td>

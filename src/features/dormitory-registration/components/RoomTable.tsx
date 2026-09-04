@@ -32,13 +32,7 @@ function StatusBadge({ status }: { status: DormRoom['status'] }) {
   }
 
   const { label, cls } = config[status]
-  return (
-    <span
-      className={`inline-flex rounded-full border px-3 py-0.5 text-[13px] font-semibold ${cls}`}
-    >
-      {label}
-    </span>
-  )
+  return <span className={`status-badge border text-[13px] ${cls}`}>{label}</span>
 }
 
 function formatPrice(amount: number): string {
@@ -67,22 +61,22 @@ export function RoomTable({
       </h3>
 
       {/* Table */}
-      <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-md border border-app-border">
+      <div className="border-app-border/50 flex min-h-0 flex-1 flex-col overflow-hidden rounded-md border">
         {/* Header */}
-        <div className="bg-surface-muted flex shrink-0 items-center border-b border-app-border">
-          <div className="w-10 border-r border-app-border px-2.5 py-1.5 text-center text-[13px] font-semibold text-app-muted">
-            #
+        <div className="bg-secondary/10 border-app-border/50 flex shrink-0 items-center border-b">
+          <div className="border-app-border/50 w-10 border-r px-2.5 py-1.5 text-center text-[13px] font-semibold text-app-muted">
+            <span className="sr-only">{t('dormRegistration.table.select')}</span>
           </div>
-          <div className="w-12 border-r border-app-border px-2.5 py-1.5 text-center text-[13px] font-semibold text-app-muted">
+          <div className="border-app-border/50 w-12 border-r px-2.5 py-1.5 text-center text-[13px] font-semibold text-app-muted">
             {t('dormRegistration.table.stt')}
           </div>
-          <div className="w-20 border-r border-app-border px-2.5 py-1.5 text-center text-[13px] font-semibold text-app-muted">
+          <div className="border-app-border/50 w-20 border-r px-2.5 py-1.5 text-center text-[13px] font-semibold text-app-muted">
             {t('dormRegistration.table.roomCode')}
           </div>
-          <div className="w-12 border-r border-app-border px-2.5 py-1.5 text-center text-[13px] font-semibold text-app-muted">
+          <div className="border-app-border/50 w-12 border-r px-2.5 py-1.5 text-center text-[13px] font-semibold text-app-muted">
             {t('dormRegistration.table.capacity')}
           </div>
-          <div className="w-32 border-r border-app-border px-2.5 py-1.5 text-center text-[13px] font-semibold text-app-muted">
+          <div className="border-app-border/50 w-32 border-r px-2.5 py-1.5 text-center text-[13px] font-semibold text-app-muted">
             {t('dormRegistration.table.pricePerMonth')}
           </div>
           <div className="flex-1 px-2.5 py-1.5 text-center text-[13px] font-semibold text-app-muted">
@@ -108,15 +102,15 @@ export function RoomTable({
                     if (isDisabled) onUnavailableRoom(room.status as 'full' | 'maintenance')
                     else onSelectRoom(room)
                   }}
-                  className={`flex items-center border-b border-app-border transition-colors ${
+                  className={`border-app-border/50 flex items-center border-b transition-colors ${
                     isSelected
-                      ? 'bg-secondary/10'
+                      ? 'bg-secondary/20'
                       : isDisabled
                         ? 'bg-surface-muted/50 cursor-not-allowed'
-                        : 'cursor-pointer hover:bg-surface-muted'
+                        : 'cursor-pointer hover:bg-secondary/10'
                   }`}
                 >
-                  <div className="border-app-border flex w-10 items-center justify-center border-r px-2.5 py-2">
+                  <div className="border-app-border/50 flex w-10 items-center justify-center border-r px-2.5 py-2">
                     <input
                       type="radio"
                       name="dorm-room-selection"
@@ -126,16 +120,16 @@ export function RoomTable({
                       className="border-app-border h-4 w-4 accent-primary"
                     />
                   </div>
-                  <div className="border-app-border text-app-muted w-12 border-r px-2.5 py-2 text-center text-[13px]">
+                  <div className="border-app-border/50 text-app-muted w-12 border-r px-2.5 py-2 text-center text-[13px]">
                     {(safePage - 1) * PAGE_SIZE + idx + 1}
                   </div>
-                  <div className="border-app-border text-app-muted w-20 border-r px-2.5 py-2 text-center text-[13px]">
+                  <div className="border-app-border/50 text-app-muted w-20 border-r px-2.5 py-2 text-center text-[13px]">
                     {room.code}
                   </div>
-                  <div className="border-app-border text-app-muted w-12 border-r px-2.5 py-2 text-center text-[13px]">
+                  <div className="border-app-border/50 text-app-muted w-12 border-r px-2.5 py-2 text-center text-[13px]">
                     {room.capacity}
                   </div>
-                  <div className="border-app-border text-app-muted w-32 border-r px-2.5 py-2 text-center text-[13px]">
+                  <div className="border-app-border/50 text-app-muted w-32 border-r px-2.5 py-2 text-center text-[13px]">
                     {formatPrice(room.pricePerMonth)}
                   </div>
                   <div className="flex flex-1 items-center justify-center px-2.5 py-2">

@@ -342,8 +342,8 @@ export function DashboardPage() {
                   <span
                     className={
                       item.status === 'new'
-                        ? 'soft-success rounded px-1.5 py-0.5 text-[13px]'
-                        : 'soft-warning rounded px-1.5 py-0.5 text-[13px]'
+                        ? 'soft-success status-badge text-[13px]'
+                        : 'soft-warning status-badge text-[13px]'
                     }
                   >
                     {t(`dashboard.admin.registrationStatus.${item.status}`)}

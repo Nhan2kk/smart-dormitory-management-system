@@ -39,7 +39,7 @@ export function ProfileEditPage() {
               <ProfileAvatar profile={profile} />
               <h2 className="text-app mt-3 text-sm font-semibold">{profile.fullName}</h2>
               <p className="text-app-muted mt-1">{profile.studentCode}</p>
-              <span className="soft-success text-success mt-2 rounded-full px-3 py-1 font-semibold">
+              <span className="soft-success status-badge text-success mt-2">
                 {t('profile.activeAccount')}
               </span>
             </section>

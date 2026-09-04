@@ -111,7 +111,7 @@ export function StudentDetails({ student }: { student: Student }) {
             <span className="text-[13px] text-app-muted font-medium">Trạng thái cư trú</span>
             <div>
               <span
-                className={`rounded-lg px-2.5 py-1 text-[13px] font-medium ${residencyClasses[student.residencyStatus]}`}
+                className={`status-badge text-[13px] ${residencyClasses[student.residencyStatus]}`}
               >
                 {RESIDENCY_STATUS_LABELS[student.residencyStatus]}
               </span>

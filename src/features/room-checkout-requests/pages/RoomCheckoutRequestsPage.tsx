@@ -316,7 +316,7 @@ export function RoomCheckoutRequestsPage() {
                         className="accent-primary h-4 w-4"
                       />
                     </td>
-                    <td className="text-app-muted px-3 py-2.5">
+                    <td data-column="index" className="text-app-muted px-3 py-2.5">
                       {(safePage - 1) * PAGE_SIZE + index + 1}
                     </td>
                     <td className="text-app px-3 py-2.5 font-semibold">{request.id}</td>
@@ -334,10 +334,8 @@ export function RoomCheckoutRequestsPage() {
                       {formatDate(request.expectedCheckoutDate)}
                     </td>
                     <td className="text-app px-3 py-2.5">{formatDateTime(request.submittedAt)}</td>
-                    <td className="px-3 py-2.5">
-                      <span
-                        className={`${STATUS_CLASS[request.status]} rounded-md px-2 py-1 font-semibold`}
-                      >
+                    <td data-column="status" className="px-3 py-2.5">
+                      <span className={`${STATUS_CLASS[request.status]} status-badge`}>
                         {t(`roomCheckout.status.${request.status}`)}
                       </span>
                     </td>
@@ -435,7 +433,7 @@ function CheckoutDetails({
     <aside className="border-app-border bg-surface flex min-h-[420px] flex-col overflow-hidden rounded-xl border xl:min-h-0">
       <div className="border-app-border flex shrink-0 items-center justify-between border-b px-4 py-3">
         <h2 className="text-app text-sm font-semibold">{t('roomCheckout.details.title')}</h2>
-        <span className={`${STATUS_CLASS[request.status]} rounded-md px-2 py-1 font-semibold`}>
+        <span className={`${STATUS_CLASS[request.status]} status-badge`}>
           {t(`roomCheckout.status.${request.status}`)}
         </span>
       </div>

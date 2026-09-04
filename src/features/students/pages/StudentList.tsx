@@ -1,18 +1,23 @@
-import { X, Users, User, UserCheck } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { Download, Plus, Upload, X, Users, User, UserCheck } from 'lucide-react'
+import { useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useAppStore } from '../../../app/store'
+import { Button } from '../../../common/components'
 import { Pagination } from '../../../common/components/Pagination'
 import { DEFAULT_PAGE_SIZE } from '../../../common/constants'
 import { useDebounce } from '../../../common/hooks/useDebounce'
 import { StudentDetails } from '../components/StudentDetails'
 import { StudentFilters } from '../components/StudentFilters'
 import { StudentTable } from '../components/StudentTable'
+import { GENDER_LABELS } from '../constants'
 import { useStudents, useStudentStats } from '../hooks/useStudents'
 
 import type { StudentFilters as Filters, StudentPanel } from '../../../common/types'
 
 export function StudentList() {
   const { t } = useTranslation()
+  const { notify } = useAppStore()
+  const importInputRef = useRef<HTMLInputElement>(null)
   const [filters, setFilters] = useState<Filters>({
     keyword: '',
     faculty: '',
@@ -44,32 +49,100 @@ export function StudentList() {
       filters.residencyStatus,
     ],
   )
-  
-  const {
-    students,
-    totalElements,
-    totalPages,
-    isLoading,
-    error,
-  } = useStudents(query)
-  
+
+  const { students, totalElements, totalPages, isLoading, error } = useStudents(query)
+
   const stats = useStudentStats()
-  
+
   const safePage = Math.min(currentPage, Math.max(1, totalPages))
 
   const totalStats = stats.totalStudents
   const maleCount = stats.maleCount
   const femaleCount = stats.femaleCount
-  
+
   const malePercentage = totalStats ? Math.round((maleCount / totalStats) * 100) : 0
   const femalePercentage = totalStats ? Math.round((femaleCount / totalStats) * 100) : 0
+
+  const handleExport = () => {
+    const escapeCsv = (value: string | null | undefined) =>
+      `"${String(value ?? '').replaceAll('"', '""')}"`
+    const rows = students.map((student) =>
+      [
+        student.studentCode,
+        student.fullName,
+        t(GENDER_LABELS[student.gender]),
+        student.faculty,
+        student.course,
+        student.roomNumber,
+        student.dateOfBirth,
+        t(`students.residencyStatus.${student.residencyStatus}`),
+      ]
+        .map(escapeCsv)
+        .join(','),
+    )
+    const headings = [
+      t('students.fields.studentCode'),
+      t('students.fields.student'),
+      t('students.fields.gender'),
+      t('students.fields.faculty'),
+      t('students.fields.course'),
+      t('students.fields.room'),
+      t('students.fields.dateOfBirth'),
+      t('students.fields.residencyStatus'),
+    ]
+      .map(escapeCsv)
+      .join(',')
+    const blob = new Blob([`\ufeff${headings}\n${rows.join('\n')}`], {
+      type: 'text/csv;charset=utf-8',
+    })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = 'danh-sach-sinh-vien.csv'
+    link.click()
+    URL.revokeObjectURL(url)
+    notify(t('students.exportSuccess'), 'success')
+  }
 
   return (
     <section className="flex h-full w-full min-h-0 flex-col overflow-hidden">
       <div className="mb-2 flex shrink-0 flex-col gap-4">
-        <div>
-          <h1 className="text-app text-[22px] font-semibold tracking-tight">Danh sách Sinh viên</h1>
-          {/* <p className="text-app-muted mt-1">Giám sát và kiểm soát danh sách sinh viên nội trú</p> */}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h1 className="text-app text-[22px] font-semibold tracking-tight">
+            {t('students.title')}
+          </h1>
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            <input
+              ref={importInputRef}
+              type="file"
+              accept=".csv,.xlsx,.xls"
+              className="hidden"
+              onChange={(event) => {
+                const file = event.target.files?.[0]
+                if (file) notify(t('students.importSuccess', { file: file.name }), 'success')
+                event.target.value = ''
+              }}
+            />
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => importInputRef.current?.click()}
+            >
+              <span className="flex items-center gap-2">
+                <Upload size={16} /> {t('students.import')}
+              </span>
+            </Button>
+            <Button type="button" variant="secondary" onClick={handleExport}>
+              <span className="flex items-center gap-2">
+                <Download size={16} /> {t('students.export')}
+              </span>
+            </Button>
+            <Button type="button" onClick={() => notify(t('students.addMockNotice'))}>
+              <span className="flex items-center gap-2">
+                <Plus size={16} /> {t('students.add')}
+              </span>
+            </Button>
+          </div>
         </div>
 
         {/* Statistics Cards */}
@@ -134,6 +207,7 @@ export function StudentList() {
             <StudentTable
               students={students}
               isLoading={isLoading}
+              startIndex={(safePage - 1) * DEFAULT_PAGE_SIZE}
               onView={(student) => setPanel({ mode: 'view', student })}
             />
           </div>

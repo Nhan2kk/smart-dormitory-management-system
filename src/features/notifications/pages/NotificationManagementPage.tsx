@@ -189,7 +189,7 @@ export function NotificationManagementPage() {
               <tbody>
                 {pageItems.map((notification, index) => (
                   <tr key={notification.id} className="border-app-border border-t">
-                    <td className="text-app-muted px-3 py-2.5">
+                    <td data-column="index" className="text-app-muted px-3 py-2.5">
                       {(page - 1) * PAGE_SIZE + index + 1}
                     </td>
                     <td className="px-3 py-2.5">
@@ -209,10 +209,8 @@ export function NotificationManagementPage() {
                         {t(`adminNotifications.roles.${notification.senderRole}`)}
                       </p>
                     </td>
-                    <td className="px-3 py-2.5">
-                      <span
-                        className={`${STATUS_CLASS[notification.status]} inline-flex rounded-full px-2 py-1 font-semibold`}
-                      >
+                    <td data-column="status" className="px-3 py-2.5">
+                      <span className={`${STATUS_CLASS[notification.status]} status-badge`}>
                         {t(`adminNotifications.status.${notification.status}`)}
                       </span>
                     </td>

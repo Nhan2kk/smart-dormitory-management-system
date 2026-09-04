@@ -7,6 +7,18 @@ export interface HandoverAsset {
   quantity: number
   status: 'ok' | 'issue' | 'unchecked'
   note?: string
+  issueType?: string
+  evidenceNames?: string[]
+}
+
+export interface CheckInMaintenanceRequest {
+  id: string
+  assetId: string
+  assetName: string
+  source: 'check_in'
+  status: 'pending'
+  description: string
+  evidenceNames: string[]
 }
 
 export interface CheckInRecord {
@@ -17,6 +29,9 @@ export interface CheckInRecord {
   roomCode: string
   bedCode: string
   location: string // Khu/Tòa/Tầng
+  building: string
+  floor: string
+  roomType: string
   expectedCheckInDate: string
   actualCheckInDate?: string
   stayStartDate: string
@@ -28,4 +43,11 @@ export interface CheckInRecord {
   depositPaid: number
   hasSignature: boolean
   issueDescription?: string
+  lockedAt?: string
+  maintenanceRequests?: CheckInMaintenanceRequest[]
+}
+
+export interface CheckInSubmissionResult {
+  completedAt: string
+  maintenanceRequests: CheckInMaintenanceRequest[]
 }

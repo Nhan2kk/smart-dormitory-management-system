@@ -24,7 +24,7 @@ import type {
   StudentRequestKind,
   StudentRequestStatus,
 } from '../../../common/types'
-import { MOCK_STUDENT_REQUESTS } from '../../../mocks/student-requests.mock'
+import { getMockStudentRequests } from '../../../mocks/student-requests.mock'
 
 const PAGE_SIZE = 5
 const CURRENT_LOCATION = { building: 'Tòa A', room: 'A101', bed: 'Giường 01' }
@@ -53,7 +53,7 @@ const EMPTY_DRAFT: StudentRequestDraft = {
 export function StudentRequestsPage() {
   const { t, i18n } = useTranslation()
   const { notify } = useAppStore()
-  const [requests, setRequests] = useState(MOCK_STUDENT_REQUESTS)
+  const [requests, setRequests] = useState(getMockStudentRequests)
   const [activeKind, setActiveKind] = useState<'all' | StudentRequestKind>('all')
   const [keyword, setKeyword] = useState('')
   const [fromDate, setFromDate] = useState('')
@@ -246,7 +246,7 @@ export function StudentRequestsPage() {
                 const KindIcon = kind.icon
                 return (
                   <tr key={request.id} className="border-app-border border-t">
-                    <td className="text-app-muted px-3 py-3">
+                    <td data-column="index" className="text-app-muted px-3 py-3">
                       {(safePage - 1) * PAGE_SIZE + index + 1}
                     </td>
                     <td className="text-app px-3 py-3 font-semibold">{request.id}</td>
@@ -264,10 +264,8 @@ export function StudentRequestsPage() {
                     </td>
                     <td className="text-app max-w-80 px-3 py-3">{t(request.summaryKey)}</td>
                     <td className="text-app px-3 py-3">{formatDate(request.submittedAt)}</td>
-                    <td className="px-3 py-3">
-                      <span
-                        className={`${STATUS_CLASS[request.status]} rounded-md px-2 py-1 font-semibold`}
-                      >
+                    <td data-column="status" className="px-3 py-3">
+                      <span className={`${STATUS_CLASS[request.status]} status-badge`}>
                         {t(`studentRequests.status.${request.status}`)}
                       </span>
                     </td>

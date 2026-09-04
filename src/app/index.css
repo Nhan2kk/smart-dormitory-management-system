@@ -38,6 +38,41 @@ a {
   -webkit-tap-highlight-color: transparent;
 }
 
+/* System-wide table convention: every data table uses a visible cell grid and
+   column labels are centered. */
+table {
+  border-collapse: collapse;
+}
+
+table th,
+table td {
+  border: 1px solid color-mix(in srgb, var(--color-app-border) 34%, transparent);
+}
+
+table thead th {
+  background: color-mix(in srgb, var(--color-surface-muted) 52%, var(--color-surface));
+  text-align: center !important;
+}
+
+table tbody tr {
+  transition: background-color 160ms ease;
+}
+
+table tbody tr:hover {
+  background: color-mix(in srgb, var(--color-surface-muted) 34%, var(--color-surface)) !important;
+}
+
+table tbody td[data-column='index'],
+table tbody td[data-column='priority'],
+table tbody td[data-column='status'] {
+  text-align: center;
+}
+
+table tbody td[data-column='status'],
+table tbody td[data-column='status'] * {
+  font-weight: 400 !important;
+}
+
 /* Recharts makes its SVG wrapper focusable after pointer interaction. The chart
    itself is not a form control, so suppress only that browser focus frame. */
 .recharts-wrapper:focus,
@@ -143,6 +178,15 @@ a {
 .soft-danger {
   background: color-mix(in srgb, var(--color-danger) 11%, var(--color-surface));
   color: var(--color-danger);
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  padding: 4px 12px;
+  font-weight: 400;
 }
 
 .interactive-muted:hover {

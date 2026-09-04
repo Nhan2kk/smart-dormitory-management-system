@@ -86,3 +86,23 @@ export const MOCK_STUDENT_REQUESTS: StudentRequest[] = [
     status: 'approved',
   },
 ]
+
+const GENERATED_CHECK_IN_REQUESTS: StudentRequest[] = []
+
+export function addMockCheckInMaintenanceRequests(ids: string[]) {
+  ids.forEach((id) => {
+    if (!GENERATED_CHECK_IN_REQUESTS.some((request) => request.id === id)) {
+      GENERATED_CHECK_IN_REQUESTS.push({
+        id,
+        kind: 'supportMaintenance',
+        summaryKey: 'studentRequests.mock.checkInAssetIssue',
+        submittedAt: new Date().toISOString(),
+        status: 'pending',
+      })
+    }
+  })
+}
+
+export function getMockStudentRequests() {
+  return [...GENERATED_CHECK_IN_REQUESTS, ...MOCK_STUDENT_REQUESTS]
+}

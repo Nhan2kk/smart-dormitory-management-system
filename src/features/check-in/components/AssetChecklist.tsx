@@ -1,101 +1,200 @@
-import { AlertCircle, CheckCircle2, ImagePlus } from 'lucide-react'
+import {
+  AlertCircle,
+  Armchair,
+  CheckCircle2,
+  ChevronDown,
+  ChevronRight,
+  Droplets,
+  Package,
+  Pencil,
+  Zap,
+} from 'lucide-react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { HandoverAsset } from '../../../common/types/check-in.type'
 
 interface AssetChecklistProps {
   assets: HandoverAsset[]
-  onUpdateAssetStatus: (id: string, status: 'ok' | 'issue') => void
-  issueDescription: string
-  onChangeIssueDescription: (desc: string) => void
+  locked: boolean
+  onMarkOk: (id: string) => void
+  onReport: (asset: HandoverAsset) => void
 }
 
-export function AssetChecklist({
-  assets,
-  onUpdateAssetStatus,
-  issueDescription,
-  onChangeIssueDescription,
-}: AssetChecklistProps) {
-  const { t } = useTranslation()
+const CATEGORY_ICONS = {
+  'Nội thất': Armchair,
+  'Thiết bị điện': Zap,
+  'Thiết bị vệ sinh': Droplets,
+  Khác: Package,
+} as const
 
-  const hasAnyIssue = assets.some((a) => a.status === 'issue')
+export function AssetChecklist({ assets, locked, onMarkOk, onReport }: AssetChecklistProps) {
+  const { t } = useTranslation()
+  const categories = Array.from(new Set(assets.map((asset) => asset.category)))
+  const [openCategories, setOpenCategories] = useState<string[]>(categories)
+  const toggleCategory = (category: string) =>
+    setOpenCategories((current) =>
+      current.includes(category)
+        ? current.filter((item) => item !== category)
+        : [...current, category],
+    )
 
   return (
-    <div className="flex flex-col gap-4">
-      {/* List of assets */}
-      <div className="flex flex-col gap-2 rounded-xl border border-app-border bg-surface p-4 shadow-sm">
-        <h3 className="text-app mb-2 text-sm font-semibold">{t('checkIn.assetVerification')}</h3>
-
-        <div className="flex flex-col gap-3">
-          {assets.map((asset) => (
-            <div
-              key={asset.id}
-              className={`flex items-center justify-between rounded-lg border p-3 transition-colors ${
-                asset.status === 'ok'
-                  ? 'border-success/30 bg-success/5'
-                  : asset.status === 'issue'
-                    ? 'border-danger/30 bg-danger/5'
-                    : 'border-app-border bg-surface-muted'
-              }`}
-            >
-              <div className="flex flex-col">
-                <span className="text-sm font-semibold text-app">{asset.name}</span>
-                <span className="text-app-muted text-[13px]">{asset.category}</span>
-              </div>
-
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => onUpdateAssetStatus(asset.id, 'ok')}
-                  className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-[13px] font-medium transition-colors ${
-                    asset.status === 'ok'
-                      ? 'bg-success text-on-primary'
-                      : 'border border-app-border bg-surface text-app-muted hover:bg-success/10 hover:text-success hover:border-success/30'
-                  }`}
-                >
-                  <CheckCircle2 size={14} />
-                  {t('checkIn.assetOk')}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onUpdateAssetStatus(asset.id, 'issue')}
-                  className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-[13px] font-medium transition-colors ${
-                    asset.status === 'issue'
-                      ? 'bg-danger text-on-primary'
-                      : 'border border-app-border bg-surface text-app-muted hover:bg-danger/10 hover:text-danger hover:border-danger/30'
-                  }`}
-                >
-                  <AlertCircle size={14} />
-                  {t('checkIn.assetIssue')}
-                </button>
-              </div>
-            </div>
-          ))}
+    <section className="border-app-border bg-surface rounded-xl border">
+      <div className="border-app-border bg-surface sticky top-0 z-20 flex items-start justify-between gap-3 rounded-t-xl border-b p-4">
+        <div>
+          <h2 className="text-app text-sm font-semibold">{t('checkIn.assetListTitle')}</h2>
+          <p className="text-app-muted mt-1">{t('checkIn.assetListDescription')}</p>
         </div>
+        <span className="soft-primary shrink-0 rounded-lg px-3 py-1.5 font-semibold">
+          {t('checkIn.checkedProgress', {
+            checked: assets.filter((asset) => asset.status !== 'unchecked').length,
+            total: assets.length,
+          })}
+        </span>
       </div>
+      <div className="space-y-2 p-3">
+        {categories.map((category) => {
+          const items = assets.filter((asset) => asset.category === category)
+          const isOpen = openCategories.includes(category)
+          const Icon = CATEGORY_ICONS[category as keyof typeof CATEGORY_ICONS] ?? Package
+          return (
+            <div key={category} className="border-app-border overflow-hidden rounded-lg border">
+              <button
+                type="button"
+                onClick={() => toggleCategory(category)}
+                className="bg-surface-muted text-app flex w-full items-center gap-2 px-3 py-2.5 text-left font-semibold"
+              >
+                {isOpen ? <ChevronDown size={15} /> : <ChevronRight size={15} />}
+                <Icon className="text-primary" size={16} />
+                <span className="flex-1">{category}</span>
+                <span className="text-app-muted font-normal">({items.length})</span>
+              </button>
+              {isOpen && (
+                <div className="app-scrollbar overflow-x-auto">
+                  <table className="w-full min-w-[990px] table-fixed border-collapse text-left">
+                    <colgroup>
+                      <col className="w-[60px]" />
+                      <col className="w-[180px]" />
+                      <col className="w-[160px]" />
+                      <col className="w-[190px]" />
+                      <col className="w-[120px]" />
+                      <col className="w-[280px]" />
+                    </colgroup>
+                    <thead className="text-app-muted border-app-border border-t">
+                      <tr>
+                        <th className="px-3 py-2 font-semibold">{t('common.sequenceNumber')}</th>
+                        {['asset', 'status', 'note', 'evidence', 'actions'].map((key) => (
+                          <th key={key} className="px-3 py-2 font-semibold">
+                            {t(`checkIn.assetTable.${key}`)}
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {items.map((asset) => (
+                        <tr key={asset.id} className="border-app-border h-14 border-t">
+                          <td
+                            data-column="index"
+                            className="text-app-muted px-3 py-2.5 text-center"
+                          >
+                            {assets.findIndex((item) => item.id === asset.id) + 1}
+                          </td>
+                          <td className="text-app truncate px-3 py-2.5 font-medium">
+                            {asset.name}
+                            {asset.quantity > 1 && (
+                              <span className="text-app-muted ml-1">×{asset.quantity}</span>
+                            )}
+                          </td>
+                          <td data-column="status" className="overflow-hidden px-3 py-2.5">
+                            {asset.status === 'ok' && (
+                              <Status
+                                className="soft-success"
+                                icon={<CheckCircle2 size={13} />}
+                                label={t('checkIn.assetOk')}
+                              />
+                            )}
+                            {asset.status === 'issue' && (
+                              <Status
+                                className="soft-warning"
+                                icon={<AlertCircle size={13} />}
+                                label={t('checkIn.hasIssue')}
+                              />
+                            )}
+                            {asset.status === 'unchecked' && (
+                              <span className="status-badge bg-surface-muted text-app-muted min-w-[126px]">
+                                {t('checkIn.unchecked')}
+                              </span>
+                            )}
+                          </td>
+                          <td className="text-app-muted px-3 py-2.5">
+                            <span className="block truncate" title={asset.note}>
+                              {asset.note || '—'}
+                            </span>
+                          </td>
+                          <td className="text-app-muted px-3 py-2.5">
+                            {asset.evidenceNames?.length
+                              ? t('checkIn.imageCount', { count: asset.evidenceNames.length })
+                              : '—'}
+                          </td>
+                          <td className="px-3 py-2.5">
+                            <div className="grid grid-cols-[128px_104px] items-center gap-2">
+                              {!locked && (
+                                <button
+                                  type="button"
+                                  onClick={() => onMarkOk(asset.id)}
+                                  tabIndex={asset.status === 'ok' ? -1 : 0}
+                                  aria-hidden={asset.status === 'ok'}
+                                  className={`border-app-border text-success interactive-muted h-9 w-32 whitespace-nowrap rounded-lg border px-2 py-1.5 font-semibold ${asset.status === 'ok' ? 'invisible' : ''}`}
+                                >
+                                  {t('checkIn.assetOk')}
+                                </button>
+                              )}
+                              {!locked && (
+                                <button
+                                  type="button"
+                                  onClick={() => onReport(asset)}
+                                  className={`${asset.status === 'issue' ? 'bg-primary text-on-primary' : 'border-primary text-primary border'} flex h-9 w-[104px] items-center justify-center gap-1 whitespace-nowrap rounded-lg px-2 py-1.5 font-semibold`}
+                                >
+                                  {asset.status === 'issue' && <Pencil size={13} />}
+                                  {asset.status === 'issue'
+                                    ? t('checkIn.editReport')
+                                    : t('checkIn.assetIssue')}
+                                </button>
+                              )}
+                              {locked && (
+                                <span className="text-app-muted col-span-2">
+                                  {t('checkIn.locked')}
+                                </span>
+                              )}
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+          )
+        })}
+      </div>
+    </section>
+  )
+}
 
-      {/* Report issue section */}
-      {hasAnyIssue && (
-        <div className="animate-in fade-in slide-in-from-top-2 flex flex-col gap-3 rounded-xl border border-warning/30 bg-warning/5 p-4">
-          <div className="flex items-center gap-2 text-warning">
-            <AlertCircle size={18} />
-            <h4 className="text-sm font-semibold">{t('checkIn.reportIssue')}</h4>
-          </div>
-          <p className="text-warning/80 text-[13px]">{t('checkIn.reportIssueDesc')}</p>
-          <textarea
-            value={issueDescription}
-            onChange={(e) => onChangeIssueDescription(e.target.value)}
-            placeholder={t('checkIn.issuePlaceholder')}
-            className="min-h-[100px] w-full resize-none rounded-lg border border-warning/20 bg-surface p-3 text-sm text-app outline-none focus:border-warning focus:ring-1 focus:ring-warning"
-          />
-          <button
-            type="button"
-            className="flex w-fit items-center gap-2 rounded-lg border border-warning/30 bg-surface px-4 py-2 text-sm font-medium text-warning transition-colors hover:bg-warning/10"
-          >
-            <ImagePlus size={16} />
-            {t('checkIn.uploadEvidence')}
-          </button>
-        </div>
-      )}
-    </div>
+function Status({
+  className,
+  icon,
+  label,
+}: {
+  className: string
+  icon: React.ReactNode
+  label: string
+}) {
+  return (
+    <span className={`${className} status-badge min-w-[126px] gap-1`}>
+      {icon}
+      {label}
+    </span>
   )
 }
