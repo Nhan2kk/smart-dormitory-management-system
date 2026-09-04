@@ -1,4 +1,11 @@
-import { ClipboardList, DoorOpen, LayoutDashboard, UserRound, WalletCards } from 'lucide-react'
+import {
+  ClipboardList,
+  DoorOpen,
+  LayoutDashboard,
+  Send,
+  UserRound,
+  WalletCards,
+} from 'lucide-react'
 import type { AppRoutePath, SidebarNavigationItem } from '../../common/types'
 import { ROUTE_PATHS } from './route.constants'
 
@@ -27,6 +34,12 @@ export const STUDENT_NAVIGATION: (SidebarNavigationItem & { path: AppRoutePath }
     labelKey: 'common.debts',
     path: ROUTE_PATHS.studentDebts,
     icon: WalletCards,
+  },
+  {
+    id: 'student-requests',
+    labelKey: 'common.myRequests',
+    path: ROUTE_PATHS.studentRequests,
+    icon: Send,
   },
   {
     id: 'student-profile',

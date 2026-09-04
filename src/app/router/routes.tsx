@@ -23,6 +23,7 @@ import { NotificationComposePage, NotificationManagementPage } from '../../featu
 import { RoomTransferRequestsPage } from '../../features/room-transfer-requests'
 import { RoomCheckoutRequestsPage } from '../../features/room-checkout-requests'
 import { SupportMaintenanceRequestsPage } from '../../features/support-maintenance-requests'
+import { StudentRequestsPage } from '../../features/student-requests'
 
 export const appRoutes: RouteObject[] = [
   {
@@ -108,6 +109,7 @@ export const appRoutes: RouteObject[] = [
                   { path: ROUTE_SEGMENTS.studentCheckIn, Component: CheckInPage },
                   { path: ROUTE_SEGMENTS.studentDebts, Component: StudentDebtsPage },
                   { path: ROUTE_SEGMENTS.studentProfile, Component: ProfileEditPage },
+                  { path: ROUTE_SEGMENTS.studentRequests, Component: StudentRequestsPage },
                 ],
               },
             ],
