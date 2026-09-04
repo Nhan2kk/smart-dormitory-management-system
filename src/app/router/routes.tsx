@@ -21,6 +21,7 @@ import { StudentDashboardPage } from '../../features/student-dashboard'
 import { ProfileEditPage } from '../../features/profile'
 import { NotificationComposePage, NotificationManagementPage } from '../../features/notifications'
 import { RoomTransferRequestsPage } from '../../features/room-transfer-requests'
+import { RoomCheckoutRequestsPage } from '../../features/room-checkout-requests'
 
 export const appRoutes: RouteObject[] = [
   {
@@ -65,6 +66,10 @@ export const appRoutes: RouteObject[] = [
                       {
                         path: ROUTE_SEGMENTS.roomTransferRequests,
                         Component: RoomTransferRequestsPage,
+                      },
+                      {
+                        path: ROUTE_SEGMENTS.roomCheckoutRequests,
+                        Component: RoomCheckoutRequestsPage,
                       },
                     ],
                   },

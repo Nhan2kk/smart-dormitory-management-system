@@ -24,6 +24,7 @@ export const en = {
     records: 'Residency records',
     requestManagement: 'Request management',
     roomTransferRequests: 'Room transfer requests',
+    roomCheckoutRequests: 'Room checkout requests',
     reports: 'Reports',
     systemReport: 'System report',
     search: 'Search students, rooms, devices...',
@@ -132,6 +133,69 @@ export const en = {
     messages: {
       approved: 'Room transfer request approved.',
       rejected: 'Room transfer request rejected.',
+      received: 'Sample request received.',
+      downloaded: 'Sample attachment downloaded.',
+    },
+  },
+  roomCheckout: {
+    title: 'Room checkout requests',
+    receive: 'Receive request',
+    moreActions: 'More actions',
+    stats: {
+      total: 'Total requests',
+      pending: 'Pending',
+      approved: 'Approved',
+      rejected: 'Rejected',
+    },
+    status: { pending: 'Pending', approved: 'Approved', rejected: 'Rejected' },
+    filters: {
+      search: 'Search by request ID or student name...',
+      advanced: 'Advanced filters',
+      reset: 'Reset filters',
+      allStatuses: 'All statuses',
+      allBuildings: 'All buildings',
+      allRooms: 'All rooms',
+      fromDate: 'From date',
+      toDate: 'To date',
+    },
+    table: {
+      selectAll: 'Select all requests on this page',
+      selectRow: 'Select request {{id}}',
+      index: 'No.',
+      requestId: 'Request ID',
+      student: 'Student',
+      currentRoom: 'Current room',
+      expectedDate: 'Expected checkout',
+      submittedAt: 'Submitted at',
+      status: 'Status',
+      actions: 'Actions',
+      noResults: 'No matching requests found.',
+    },
+    details: {
+      title: 'Room checkout request details',
+      empty: 'Select a request to view its details.',
+      studentInfo: 'Student information',
+      faculty: 'Faculty',
+      className: 'Class',
+      phone: 'Phone',
+      email: 'Email',
+      currentRoom: 'Current room information',
+      requestInfo: 'Checkout request information',
+      expectedDate: 'Expected checkout date',
+      reason: 'Checkout reason',
+      studentNote: 'Student note',
+      attachments: 'Attachments',
+      noAttachments: 'No attachments.',
+      history: 'Processing history',
+    },
+    history: {
+      submitted: 'Student submitted the request',
+      awaitingApproval: 'Awaiting approval',
+    },
+    actions: { reject: 'Reject', approve: 'Approve' },
+    messages: {
+      approved: 'Room checkout request approved.',
+      rejected: 'Room checkout request rejected.',
       received: 'Sample request received.',
       downloaded: 'Sample attachment downloaded.',
     },
@@ -1008,7 +1072,7 @@ export const en = {
         requiredFields: 'Please fill out all required fields',
       },
     },
-        rooms: {
+    rooms: {
       title: 'Room Management',
       add: 'Add Room',
       totalRooms: 'Total Rooms',
@@ -1020,7 +1084,7 @@ export const en = {
       all: 'All',
       active: 'Active',
       table: {
-        price: 'Room Price'
+        price: 'Room Price',
       },
       singleBed: 'Single',
       bunkBed: 'Bunk',
@@ -1032,7 +1096,7 @@ export const en = {
         useBunkBeds: 'Use bunk beds',
         save: 'Add Room',
         cancel: 'Cancel',
-        requiredFields: 'Please fill out all required fields'
+        requiredFields: 'Please fill out all required fields',
       },
       detailPanel: {
         title: 'Room Details',
@@ -1053,10 +1117,10 @@ export const en = {
         bedMap: 'Bed Map',
         cancel: 'Cancel',
         save: 'Save Changes',
-        selectPrompt: 'Please select a room'
-      }
+        selectPrompt: 'Please select a room',
+      },
     },
-        assets: {
+    assets: {
       title: 'Asset Management',
       declare: 'Declare Asset',
       searchPlaceholder: 'Search assets...',
@@ -1064,7 +1128,7 @@ export const en = {
       bunkBed: 'Bunk Bed',
       tabs: {
         allAssets: 'All Assets',
-        bedManagement: 'Bed Management'
+        bedManagement: 'Bed Management',
       },
       addModal: {
         title: 'Add New Asset',
@@ -1081,7 +1145,7 @@ export const en = {
         room: 'Room',
         save: 'Save Asset',
         cancel: 'Cancel',
-        requiredFields: 'Please fill out required fields'
+        requiredFields: 'Please fill out required fields',
       },
       detailModal: {
         title: 'Asset Details',
@@ -1100,7 +1164,7 @@ export const en = {
         save: 'Save Changes',
         cancel: 'Close',
         deleteTitle: 'Delete Asset',
-        deleteConfirm: 'Are you sure you want to delete this asset?'
+        deleteConfirm: 'Are you sure you want to delete this asset?',
       },
       bedModal: {
         title: 'Bed Details',
@@ -1114,16 +1178,16 @@ export const en = {
         bedType: 'Bed Type',
         studentUsing: 'Student Using',
         noStudent: 'None',
-        updateStatus: 'Update Status'
+        updateStatus: 'Update Status',
       },
       conditionMap: {
         good: 'Good',
         maintenance: 'Maintenance',
-        damaged: 'Damaged'
+        damaged: 'Damaged',
       },
       statusMap: {
         active: 'Ready',
-        inactive: 'Inactive'
+        inactive: 'Inactive',
       },
       bedStatus: {
         empty: 'Empty',
@@ -1131,8 +1195,8 @@ export const en = {
         reserved: 'Reserved',
         maintenance: 'Maintenance',
         available: 'Available',
-        inactive: 'Inactive'
-      }
-    }
-  }
+        inactive: 'Inactive',
+      },
+    },
+  },
 } as const

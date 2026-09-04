@@ -14,6 +14,7 @@ import {
   Send,
   ClipboardList,
   ArrowLeftRight,
+  LogOut,
 } from 'lucide-react'
 import type { AppRoutePath, SidebarNavigationItem } from '../../common/types'
 import { ROUTE_PATHS } from './route.constants'
@@ -71,6 +72,12 @@ export const MAIN_NAVIGATION: (SidebarNavigationItem & { path: AppRoutePath })[]
         labelKey: 'common.roomTransferRequests',
         path: ROUTE_PATHS.roomTransferRequests,
         icon: ArrowLeftRight,
+      },
+      {
+        id: 'room-checkout-requests',
+        labelKey: 'common.roomCheckoutRequests',
+        path: ROUTE_PATHS.roomCheckoutRequests,
+        icon: LogOut,
       },
     ],
   },

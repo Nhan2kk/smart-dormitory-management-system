@@ -24,6 +24,7 @@ export const vi = {
     records: 'Hồ sơ lưu trú',
     requestManagement: 'Quản lý yêu cầu',
     roomTransferRequests: 'Yêu cầu chuyển phòng',
+    roomCheckoutRequests: 'Yêu cầu trả phòng',
     reports: 'Báo cáo',
     systemReport: 'Báo cáo hệ thống',
     search: 'Tìm kiếm sinh viên, phòng, thiết bị...',
@@ -132,6 +133,69 @@ export const vi = {
     messages: {
       approved: 'Đã phê duyệt yêu cầu chuyển phòng.',
       rejected: 'Đã từ chối yêu cầu chuyển phòng.',
+      received: 'Đã tiếp nhận yêu cầu mẫu.',
+      downloaded: 'Đã tải tài liệu mẫu.',
+    },
+  },
+  roomCheckout: {
+    title: 'Yêu cầu trả phòng',
+    receive: 'Tiếp nhận yêu cầu',
+    moreActions: 'Thao tác khác',
+    stats: {
+      total: 'Tổng yêu cầu',
+      pending: 'Chờ duyệt',
+      approved: 'Đã duyệt',
+      rejected: 'Đã từ chối',
+    },
+    status: { pending: 'Chờ duyệt', approved: 'Đã duyệt', rejected: 'Đã từ chối' },
+    filters: {
+      search: 'Tìm kiếm theo mã yêu cầu, tên sinh viên...',
+      advanced: 'Bộ lọc nâng cao',
+      reset: 'Xóa bộ lọc',
+      allStatuses: 'Tất cả trạng thái',
+      allBuildings: 'Tất cả tòa nhà',
+      allRooms: 'Tất cả phòng',
+      fromDate: 'Từ ngày',
+      toDate: 'Đến ngày',
+    },
+    table: {
+      selectAll: 'Chọn tất cả yêu cầu trên trang',
+      selectRow: 'Chọn yêu cầu {{id}}',
+      index: 'STT',
+      requestId: 'Mã yêu cầu',
+      student: 'Sinh viên',
+      currentRoom: 'Phòng hiện tại',
+      expectedDate: 'Ngày dự kiến trả',
+      submittedAt: 'Ngày gửi',
+      status: 'Trạng thái',
+      actions: 'Thao tác',
+      noResults: 'Không tìm thấy yêu cầu phù hợp.',
+    },
+    details: {
+      title: 'Chi tiết yêu cầu trả phòng',
+      empty: 'Chọn một yêu cầu để xem chi tiết.',
+      studentInfo: 'Thông tin sinh viên',
+      faculty: 'Khoa',
+      className: 'Lớp',
+      phone: 'Số điện thoại',
+      email: 'Email',
+      currentRoom: 'Thông tin phòng hiện tại',
+      requestInfo: 'Thông tin yêu cầu trả phòng',
+      expectedDate: 'Ngày dự kiến trả phòng',
+      reason: 'Lý do trả phòng',
+      studentNote: 'Ghi chú của sinh viên',
+      attachments: 'Tài liệu đính kèm',
+      noAttachments: 'Không có tài liệu đính kèm.',
+      history: 'Lịch sử xử lý',
+    },
+    history: {
+      submitted: 'Sinh viên gửi yêu cầu',
+      awaitingApproval: 'Đang chờ phê duyệt',
+    },
+    actions: { reject: 'Từ chối', approve: 'Phê duyệt' },
+    messages: {
+      approved: 'Đã phê duyệt yêu cầu trả phòng.',
+      rejected: 'Đã từ chối yêu cầu trả phòng.',
       received: 'Đã tiếp nhận yêu cầu mẫu.',
       downloaded: 'Đã tải tài liệu mẫu.',
     },
@@ -978,7 +1042,8 @@ export const vi = {
         singleBed: 'Giường đơn',
         bunkBed: 'Giường tầng',
         bedsPerRoom: 'Số giường / phòng',
-        customInfoDesc: 'Tùy chỉnh thông số chi tiết cho từng phòng. Các thay đổi sẽ được áp dụng khi tạo tầng.',
+        customInfoDesc:
+          'Tùy chỉnh thông số chi tiết cho từng phòng. Các thay đổi sẽ được áp dụng khi tạo tầng.',
         addRoom: 'Thêm phòng',
         tableIndex: 'STT',
         tableRoomCode: 'Mã phòng',
@@ -999,7 +1064,7 @@ export const vi = {
         requiredFields: 'Vui lòng nhập đủ thông tin bắt buộc',
       },
     },
-            rooms: {
+    rooms: {
       title: 'Quản lý phòng',
       add: 'Thêm phòng',
       totalRooms: 'Tổng số phòng',
@@ -1011,7 +1076,7 @@ export const vi = {
       all: 'Tất cả',
       active: 'Đang sử dụng',
       table: {
-        price: 'Giá phòng'
+        price: 'Giá phòng',
       },
       singleBed: 'Đơn',
       bunkBed: 'Tầng',
@@ -1023,7 +1088,7 @@ export const vi = {
         useBunkBeds: 'Sử dụng giường tầng',
         save: 'Thêm phòng',
         cancel: 'Hủy',
-        requiredFields: 'Vui lòng nhập đủ thông tin'
+        requiredFields: 'Vui lòng nhập đủ thông tin',
       },
       detailPanel: {
         title: 'Chi tiết phòng',
@@ -1044,10 +1109,10 @@ export const vi = {
         bedMap: 'Sơ đồ giường',
         cancel: 'Hủy bỏ',
         save: 'Lưu thay đổi',
-        selectPrompt: 'Vui lòng chọn một phòng'
-      }
+        selectPrompt: 'Vui lòng chọn một phòng',
+      },
     },
-        assets: {
+    assets: {
       title: 'Quản lý tài sản',
       declare: 'Khai báo tài sản',
       searchPlaceholder: 'Tìm kiếm tài sản...',
@@ -1055,7 +1120,7 @@ export const vi = {
       bunkBed: 'Giường tầng',
       tabs: {
         allAssets: 'Tất cả tài sản',
-        bedManagement: 'Quản lý giường'
+        bedManagement: 'Quản lý giường',
       },
       addModal: {
         title: 'Thêm tài sản mới',
@@ -1072,7 +1137,7 @@ export const vi = {
         room: 'Phòng',
         save: 'Lưu tài sản',
         cancel: 'Hủy',
-        requiredFields: 'Vui lòng nhập đầy đủ thông tin'
+        requiredFields: 'Vui lòng nhập đầy đủ thông tin',
       },
       detailModal: {
         title: 'Chi tiết tài sản',
@@ -1091,7 +1156,7 @@ export const vi = {
         save: 'Lưu thay đổi',
         cancel: 'Đóng',
         deleteTitle: 'Xóa tài sản',
-        deleteConfirm: 'Bạn có chắc chắn muốn xóa tài sản này?'
+        deleteConfirm: 'Bạn có chắc chắn muốn xóa tài sản này?',
       },
       bedModal: {
         title: 'Chi tiết giường',
@@ -1105,16 +1170,16 @@ export const vi = {
         bedType: 'Loại giường',
         studentUsing: 'Sinh viên đang sử dụng',
         noStudent: 'Chưa có',
-        updateStatus: 'Cập nhật trạng thái'
+        updateStatus: 'Cập nhật trạng thái',
       },
       conditionMap: {
         good: 'Tốt',
         maintenance: 'Bảo trì',
-        damaged: 'Hư hỏng'
+        damaged: 'Hư hỏng',
       },
       statusMap: {
         active: 'Sẵn sàng',
-        inactive: 'Ngưng sử dụng'
+        inactive: 'Ngưng sử dụng',
       },
       bedStatus: {
         empty: 'Trống',
@@ -1122,8 +1187,8 @@ export const vi = {
         reserved: 'Đã giữ chỗ',
         maintenance: 'Bảo trì',
         available: 'Khả dụng',
-        inactive: 'Vô hiệu'
-      }
-    }
-  }
+        inactive: 'Vô hiệu',
+      },
+    },
+  },
 } as const
