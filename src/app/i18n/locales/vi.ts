@@ -278,6 +278,7 @@ export const vi = {
   revenueReport: {
     title: 'Thống kê doanh thu',
     currency: '₫',
+    exportPdf: 'In báo cáo',
     exportExcel: 'Xuất dữ liệu',
     buildingLabel: 'Tòa {{name}}',
     shortMonth: 'T{{month}}',
