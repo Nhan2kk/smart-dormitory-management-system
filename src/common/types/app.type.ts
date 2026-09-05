@@ -26,6 +26,8 @@ export type AppRoutePath =
   | '/ai-alerts'
   | '/payments'
   | '/reports'
+  | '/reports/occupancy'
+  | '/reports/utilities'
   | '/records'
   | '/requests'
   | '/requests/room-transfers'

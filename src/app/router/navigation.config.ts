@@ -21,6 +21,8 @@ import {
   ListChecks,
   Settings,
   ShieldCheck,
+  BedDouble,
+  Droplets,
 } from 'lucide-react'
 import type { AppRoutePath, SidebarNavigationItem } from '../../common/types'
 import { ROUTE_PATHS } from './route.constants'
@@ -156,8 +158,22 @@ export const MAIN_NAVIGATION: (SidebarNavigationItem & { path: AppRoutePath })[]
 export const REPORT_NAVIGATION: SidebarNavigationItem & { path: AppRoutePath } = {
   id: 'reports',
   labelKey: 'common.systemReport',
-  path: ROUTE_PATHS.reports,
+  path: ROUTE_PATHS.occupancyReport,
   icon: BarChart3,
+  children: [
+    {
+      id: 'occupancy-report',
+      labelKey: 'common.occupancyReport',
+      path: ROUTE_PATHS.occupancyReport,
+      icon: BedDouble,
+    },
+    {
+      id: 'utility-report',
+      labelKey: 'common.utilityReport',
+      path: ROUTE_PATHS.utilityReport,
+      icon: Droplets,
+    },
+  ],
 }
 export const ADMIN_NAVIGATION = [...MAIN_NAVIGATION, REPORT_NAVIGATION]
 export const HEADER_ACTIONS = { notifications: BellRing } as const
