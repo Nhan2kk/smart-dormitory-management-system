@@ -23,6 +23,7 @@ import {
   ShieldCheck,
   BedDouble,
   Droplets,
+  Banknote,
 } from 'lucide-react'
 import type { AppRoutePath, SidebarNavigationItem } from '../../common/types'
 import { ROUTE_PATHS } from './route.constants'
@@ -172,6 +173,12 @@ export const REPORT_NAVIGATION: SidebarNavigationItem & { path: AppRoutePath } =
       labelKey: 'common.utilityReport',
       path: ROUTE_PATHS.utilityReport,
       icon: Droplets,
+    },
+    {
+      id: 'revenue-report',
+      labelKey: 'common.revenueReport',
+      path: ROUTE_PATHS.revenueReport,
+      icon: Banknote,
     },
   ],
 }

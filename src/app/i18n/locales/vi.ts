@@ -35,6 +35,7 @@ export const vi = {
     systemReport: 'Báo cáo - Thống kê',
     occupancyReport: 'Thống kê công suất phòng',
     utilityReport: 'Thống kê điện nước',
+    revenueReport: 'Thống kê doanh thu',
     search: 'Tìm kiếm sinh viên, phòng, thiết bị...',
     notifications: 'Thông báo',
     notificationManagement: 'Quản lý thông báo',
@@ -272,6 +273,55 @@ export const vi = {
     },
     messages: {
       exported: 'Đã xuất báo cáo điện nước.',
+    },
+  },
+  revenueReport: {
+    title: 'Thống kê doanh thu',
+    currency: '₫',
+    exportExcel: 'Xuất dữ liệu',
+    buildingLabel: 'Tòa {{name}}',
+    shortMonth: 'T{{month}}',
+    semesters: {
+      semester_1: 'Học kỳ 1',
+      semester_2: 'Học kỳ 2',
+    },
+    categories: {
+      room: 'Tiền phòng',
+      utilities: 'Điện nước',
+      services: 'Dịch vụ khác',
+      penalties: 'Phí phạt',
+    },
+    filters: {
+      academicYear: 'Năm học',
+      fromMonth: 'Từ tháng {{month}}',
+      toMonth: 'Đến tháng {{month}}',
+      allBuildings: 'Tất cả tòa nhà',
+      allCategories: 'Tất cả khoản thu',
+      reset: 'Xóa bộ lọc',
+    },
+    metrics: {
+      total: 'Tổng doanh thu',
+      other: 'Dịch vụ và phí khác',
+      vsPrevious: 'so với kỳ trước',
+    },
+    charts: {
+      monthly: 'Doanh thu theo tháng',
+      composition: 'Cơ cấu doanh thu',
+      byBuilding: 'Doanh thu theo tòa nhà',
+    },
+    table: {
+      topRooms: 'Top 5 phòng có doanh thu cao nhất',
+      byCategory: 'Doanh thu theo loại khoản thu',
+      room: 'Phòng',
+      building: 'Tòa nhà',
+      category: 'Loại khoản thu',
+      amount: 'Số tiền',
+      ratio: 'Tỷ lệ',
+      change: 'So với kỳ trước',
+    },
+    messages: {
+      exported: 'Đã xuất báo cáo doanh thu.',
+      printOpened: 'Đã mở hộp thoại in báo cáo.',
     },
   },
   roomTransfer: {

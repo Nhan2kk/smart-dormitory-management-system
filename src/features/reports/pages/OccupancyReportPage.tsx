@@ -3,8 +3,6 @@ import type { LucideIcon } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
-  Bar,
-  BarChart,
   CartesianGrid,
   Cell,
   Legend,
@@ -138,10 +136,6 @@ export function OccupancyReportPage() {
       month: t('occupancyReport.shortMonth', { month: currentMonth }),
       current: getRate(sum(rows, 'occupiedBeds'), sum(rows, 'totalBeds')),
       previous: getRate(sum(previous, 'occupiedBeds'), sum(previous, 'totalBeds')),
-      vacantDays: Math.max(
-        1,
-        Math.round((100 - getRate(sum(rows, 'occupiedBeds'), sum(rows, 'totalBeds'))) / 1.25),
-      ),
     }
   })
 
@@ -166,24 +160,6 @@ export function OccupancyReportPage() {
       previousRate: previousByBuilding(item),
     }
   })
-
-  const roomTypeData = OCCUPANCY_ROOM_TYPES.filter(
-    (item) => roomType === 'all' || item === roomType,
-  ).map((item) => {
-    const rows = currentRows.filter((row) => row.roomType === item)
-    return {
-      name: displayRoomType(item),
-      occupancy: getRate(sum(rows, 'occupiedBeds'), sum(rows, 'totalBeds')),
-      occupied: sum(rows, 'occupiedBeds'),
-      total: sum(rows, 'totalBeds'),
-    }
-  })
-
-  const comparisonData = buildingSummary.map((item) => ({
-    building: displayBuilding(item.building),
-    previous: item.previousRate,
-    current: item.occupancyRate,
-  }))
 
   const resetFilters = () => {
     setAcademicYear('2025 - 2026')
@@ -228,7 +204,7 @@ export function OccupancyReportPage() {
   const paginatedBuildings = buildingSummary.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
 
   return (
-    <section className="app-scrollbar flex h-full min-h-0 flex-col gap-3 overflow-y-auto text-[13px]">
+    <section className="app-scrollbar flex h-full min-h-0 flex-col gap-3 overflow-y-auto text-[13px] xl:overflow-hidden">
       <header className="flex shrink-0 flex-wrap items-center justify-between gap-3">
         <h1 className="text-app text-[22px] font-semibold">{t('occupancyReport.title')}</h1>
         <Button variant="secondary" onClick={exportReport}>
@@ -344,8 +320,8 @@ export function OccupancyReportPage() {
         />
       </div>
 
-      <div className="grid shrink-0 gap-3 xl:grid-cols-12">
-        <article className="border-app-border bg-surface flex h-[270px] flex-col rounded-xl border p-3 xl:col-span-8">
+      <div className="grid shrink-0 gap-3 xl:min-h-0 xl:flex-[1.05_1_0%] xl:shrink xl:grid-cols-12">
+        <article className="border-app-border bg-surface flex h-[270px] flex-col rounded-xl border p-3 xl:col-span-8 xl:h-full">
           <h2 className="text-app text-sm font-semibold">{t('occupancyReport.charts.trend')}</h2>
           <div className="mt-2 min-h-0 flex-1">
             <ResponsiveContainer width="100%" height="100%">
@@ -386,7 +362,7 @@ export function OccupancyReportPage() {
           </div>
         </article>
 
-        <article className="border-app-border bg-surface flex h-[270px] flex-col rounded-xl border p-3 xl:col-span-4">
+        <article className="border-app-border bg-surface flex h-[270px] flex-col rounded-xl border p-3 xl:col-span-4 xl:h-full">
           <h2 className="text-app text-sm font-semibold">
             {t('occupancyReport.charts.byBuilding')}
           </h2>
@@ -435,134 +411,11 @@ export function OccupancyReportPage() {
         </article>
       </div>
 
-      <div className="grid shrink-0 gap-3 xl:grid-cols-3">
-        <article className="border-app-border bg-surface flex h-[220px] flex-col rounded-xl border p-3">
-          <h2 className="text-app text-sm font-semibold">
-            {t('occupancyReport.charts.byRoomType')}
-          </h2>
-          <div className="mt-2 min-h-0 flex-1">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart
-                data={roomTypeData}
-                layout="vertical"
-                margin={{ top: 0, right: 12, left: 8, bottom: 0 }}
-              >
-                <CartesianGrid
-                  horizontal={false}
-                  strokeDasharray="3 3"
-                  className="stroke-app-border"
-                />
-                <XAxis type="number" domain={[0, 100]} hide />
-                <YAxis
-                  type="category"
-                  dataKey="name"
-                  width={92}
-                  axisLine={false}
-                  tickLine={false}
-                  tick={{ fontSize: 11 }}
-                />
-                <Tooltip />
-                <Bar
-                  dataKey="occupancy"
-                  name={t('occupancyReport.table.occupancy')}
-                  className="fill-primary"
-                  radius={[0, 5, 5, 0]}
-                  barSize={16}
-                />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </article>
-
-        <article className="border-app-border bg-surface flex h-[220px] flex-col rounded-xl border p-3">
-          <h2 className="text-app text-sm font-semibold">
-            {t('occupancyReport.charts.comparison')}
-          </h2>
-          <div className="mt-2 min-h-0 flex-1">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={comparisonData} margin={{ top: 8, right: 4, left: -18, bottom: 0 }}>
-                <CartesianGrid
-                  vertical={false}
-                  strokeDasharray="3 3"
-                  className="stroke-app-border"
-                />
-                <XAxis
-                  dataKey="building"
-                  axisLine={false}
-                  tickLine={false}
-                  tick={{ fontSize: 11 }}
-                />
-                <YAxis
-                  domain={[0, 100]}
-                  axisLine={false}
-                  tickLine={false}
-                  tick={{ fontSize: 11 }}
-                />
-                <Tooltip />
-                <Legend />
-                <Bar
-                  dataKey="previous"
-                  name={previousYear}
-                  className="fill-secondary"
-                  radius={[4, 4, 0, 0]}
-                  barSize={15}
-                />
-                <Bar
-                  dataKey="current"
-                  name={academicYear}
-                  className="fill-success"
-                  radius={[4, 4, 0, 0]}
-                  barSize={15}
-                />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </article>
-
-        <article className="border-app-border bg-surface flex h-[220px] flex-col rounded-xl border p-3">
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <h2 className="text-app text-sm font-semibold">
-                {t('occupancyReport.charts.vacantTime')}
-              </h2>
-              <strong className="text-app mt-2 block text-[22px] font-semibold">
-                {trendData[Number(month) - 1]?.vacantDays ?? 0} {t('occupancyReport.days')}
-              </strong>
-            </div>
-            <span className={`${rateChange >= 0 ? 'soft-success' : 'soft-danger'} status-badge`}>
-              {rateChange >= 0 ? '↑' : '↓'} {Math.abs(rateChange)}%
-            </span>
-          </div>
-          <div className="mt-1 min-h-0 flex-1">
-            <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={trendData} margin={{ top: 4, right: 8, left: -22, bottom: 0 }}>
-                <CartesianGrid
-                  vertical={false}
-                  strokeDasharray="3 3"
-                  className="stroke-app-border"
-                />
-                <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fontSize: 10 }} />
-                <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 10 }} />
-                <Tooltip />
-                <Line
-                  type="monotone"
-                  dataKey="vacantDays"
-                  name={t('occupancyReport.days')}
-                  className="stroke-primary"
-                  strokeWidth={2.5}
-                  dot={{ r: 2 }}
-                />
-              </LineChart>
-            </ResponsiveContainer>
-          </div>
-        </article>
-      </div>
-
-      <article className="border-app-border bg-surface flex min-h-[250px] shrink-0 flex-col overflow-hidden rounded-xl border">
+      <article className="border-app-border bg-surface flex min-h-[250px] shrink-0 flex-col overflow-hidden rounded-xl border xl:min-h-0 xl:flex-[0.95_1_0%] xl:shrink">
         <h2 className="text-app border-app-border shrink-0 border-b p-3 text-sm font-semibold">
           {t('occupancyReport.table.title')}
         </h2>
-        <div className="app-scrollbar min-h-0 flex-1 overflow-auto">
+        <div className="app-scrollbar min-h-0 flex-1 overflow-x-auto overflow-y-hidden">
           <table className="w-full min-w-[980px] table-fixed whitespace-nowrap">
             <colgroup>
               <col className="w-[70px]" />
