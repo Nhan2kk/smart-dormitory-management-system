@@ -26,6 +26,7 @@ import { SupportMaintenanceRequestsPage } from '../../features/support-maintenan
 import { StudentRequestsPage } from '../../features/student-requests'
 import { RegistrationCampaignsPage } from '../../features/registration-campaigns'
 import { AccessControlPage } from '../../features/access-control'
+import { OccupancyReportPage } from '../../features/reports'
 
 export const appRoutes: RouteObject[] = [
   {
@@ -61,7 +62,7 @@ export const appRoutes: RouteObject[] = [
                   { path: ROUTE_SEGMENTS.iot, Component: ComingSoonPage },
                   { path: ROUTE_SEGMENTS.aiAlerts, Component: ComingSoonPage },
                   { path: ROUTE_SEGMENTS.payments, Component: ComingSoonPage },
-                  { path: ROUTE_SEGMENTS.reports, Component: ComingSoonPage },
+                  { path: ROUTE_SEGMENTS.reports, Component: OccupancyReportPage },
                   { path: ROUTE_SEGMENTS.records, Component: RecordsPage },
                   {
                     path: ROUTE_SEGMENTS.requests,
