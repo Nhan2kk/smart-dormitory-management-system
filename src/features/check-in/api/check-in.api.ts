@@ -1,6 +1,14 @@
 import { MOCK_PENDING_CHECK_IN } from '../../../mocks/check-in.mock'
-import { addMockCheckInMaintenanceRequests } from '../../../mocks/student-requests.mock'
-import type { CheckInRecord, CheckInSubmissionResult } from '../../../common/types/check-in.type'
+import {
+  addMockCheckInMaintenanceRequests,
+  addMockCheckInRoomTransferRequest,
+} from '../../../mocks/student-requests.mock'
+import type { RoomTransferFormDraft } from '../../../common/types'
+import type {
+  CheckInRecord,
+  CheckInSubmissionResult,
+  CheckInRoomTransferResult,
+} from '../../../common/types/check-in.type'
 
 let mockCheckInRecord: CheckInRecord = structuredClone(MOCK_PENDING_CHECK_IN)
 
@@ -56,5 +64,32 @@ export async function submitCheckIn(data: {
         maintenanceRequests,
       })
     }, 600)
+  })
+}
+
+/**
+ * Gửi yêu cầu chuyển phòng phát sinh từ biên bản nhận phòng có sự cố. Yêu cầu đi
+ * theo đúng luồng chuyển phòng hiện có nên được đưa vào danh sách yêu cầu của sinh viên.
+ */
+export async function submitCheckInRoomTransfer(
+  draft: RoomTransferFormDraft,
+): Promise<CheckInRoomTransferResult> {
+  return new Promise((resolve) => {
+    setTimeout(() => {
+      const request = addMockCheckInRoomTransferRequest()
+      mockCheckInRecord = {
+        ...mockCheckInRecord,
+        roomTransferRequest: {
+          id: request.id,
+          status: request.status,
+          submittedAt: request.submittedAt,
+          desiredBuilding: draft.desiredBuilding,
+          desiredRoom: draft.desiredRoom,
+          desiredBed: draft.desiredBed,
+          reason: draft.description,
+        },
+      }
+      resolve({ request: mockCheckInRecord.roomTransferRequest! })
+    }, 500)
   })
 }

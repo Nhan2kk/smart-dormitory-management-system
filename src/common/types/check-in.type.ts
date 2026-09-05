@@ -21,6 +21,16 @@ export interface CheckInMaintenanceRequest {
   evidenceNames: string[]
 }
 
+export interface CheckInRoomTransferRequest {
+  id: string
+  status: 'pending' | 'approved' | 'rejected'
+  submittedAt: string
+  desiredBuilding: string
+  desiredRoom: string
+  desiredBed: string
+  reason: string
+}
+
 export interface CheckInRecord {
   id: string
   registrationId: string
@@ -45,9 +55,14 @@ export interface CheckInRecord {
   issueDescription?: string
   lockedAt?: string
   maintenanceRequests?: CheckInMaintenanceRequest[]
+  roomTransferRequest?: CheckInRoomTransferRequest
 }
 
 export interface CheckInSubmissionResult {
   completedAt: string
   maintenanceRequests: CheckInMaintenanceRequest[]
+}
+
+export interface CheckInRoomTransferResult {
+  request: CheckInRoomTransferRequest
 }
