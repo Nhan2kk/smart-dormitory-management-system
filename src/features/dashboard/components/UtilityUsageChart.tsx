@@ -133,36 +133,52 @@ export function UtilityUsageChart({ data }: UtilityUsageChartProps) {
         ) : (
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={chartData} margin={{ top: 12, right: 12, left: -18, bottom: 0 }}>
-              <CartesianGrid
-                stroke="var(--color-app-border)"
-                strokeDasharray="4 4"
-                vertical={false}
-              />
+              <CartesianGrid strokeDasharray="4 4" vertical={false} className="stroke-app-border" />
               <XAxis
                 dataKey="label"
                 axisLine={false}
                 tickLine={false}
                 minTickGap={22}
                 interval="preserveStartEnd"
-                tick={{ fill: 'var(--color-app-muted)', fontSize: 11 }}
+                tick={{ fontSize: 11 }}
+                className="[&_.recharts-cartesian-axis-tick-value]:fill-app-muted"
                 dy={8}
               />
               <YAxis
                 axisLine={false}
                 tickLine={false}
-                tick={{ fill: 'var(--color-app-muted)', fontSize: 10 }}
+                tick={{ fontSize: 10 }}
+                className="[&_.recharts-cartesian-axis-tick-value]:fill-app-muted"
                 width={42}
               />
               <Tooltip
-                cursor={{ stroke: 'var(--color-secondary)', strokeDasharray: '4 4' }}
-                contentStyle={{
-                  border: '1px solid var(--color-app-border)',
-                  borderRadius: 10,
-                  background: 'var(--color-surface)',
-                  boxShadow:
-                    '0 10px 28px color-mix(in srgb, var(--color-primary) 16%, transparent)',
+                cursor={false}
+                content={({ active, label, payload }) => {
+                  if (!active || !payload?.length) return null
+                  return (
+                    <div className="border-app-border bg-surface min-w-44 rounded-lg border p-3 shadow-lg">
+                      <p className="text-app mb-2 font-semibold">{label}</p>
+                      <div className="space-y-1.5">
+                        {payload.map((item) => (
+                          <div
+                            key={String(item.dataKey)}
+                            className="flex items-center justify-between gap-4"
+                          >
+                            <span className="text-app-muted flex items-center gap-2">
+                              <span
+                                className={`h-2.5 w-2.5 shrink-0 rounded-full ${item.dataKey === 'electricity' ? 'bg-primary' : 'bg-accent'}`}
+                              />
+                              {item.name}
+                            </span>
+                            <strong className="text-app font-semibold">
+                              {Number(item.value ?? 0).toLocaleString(locale)} {item.unit}
+                            </strong>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )
                 }}
-                labelStyle={{ color: 'var(--color-app)', fontWeight: 700 }}
               />
               {showElectricity && (
                 <Line
@@ -170,14 +186,14 @@ export function UtilityUsageChart({ data }: UtilityUsageChartProps) {
                   dataKey="electricity"
                   name={electricityLabel}
                   unit=" kWh"
-                  stroke="var(--color-primary)"
+                  className="stroke-primary"
                   strokeWidth={3}
                   dot={
                     chartData.length <= 31
-                      ? { r: 3, fill: 'var(--color-surface)', strokeWidth: 2 }
+                      ? { r: 3, className: 'fill-surface stroke-primary', strokeWidth: 2 }
                       : false
                   }
-                  activeDot={{ r: 6, strokeWidth: 3 }}
+                  activeDot={{ r: 6, className: 'fill-surface stroke-primary', strokeWidth: 3 }}
                   animationDuration={900}
                 />
               )}
@@ -187,14 +203,14 @@ export function UtilityUsageChart({ data }: UtilityUsageChartProps) {
                   dataKey="water"
                   name={waterLabel}
                   unit=" m³"
-                  stroke="var(--color-accent)"
+                  className="stroke-accent"
                   strokeWidth={3}
                   dot={
                     chartData.length <= 31
-                      ? { r: 3, fill: 'var(--color-surface)', strokeWidth: 2 }
+                      ? { r: 3, className: 'fill-surface stroke-accent', strokeWidth: 2 }
                       : false
                   }
-                  activeDot={{ r: 6, strokeWidth: 3 }}
+                  activeDot={{ r: 6, className: 'fill-surface stroke-accent', strokeWidth: 3 }}
                   animationDuration={1100}
                 />
               )}

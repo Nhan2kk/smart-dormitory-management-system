@@ -2,14 +2,14 @@
 :root {
   /* 10 colors from the approved palette */
   --palette-navy: #0d1e4c;
-  --palette-mauve: #c48cb3;
-  --palette-blush: #e5c9d7;
+  --palette-violet: #7567a6;
+  --palette-lavender: #dedaf0;
   --palette-sky: #83a6ce;
   --palette-steel: #26415e;
   --palette-ink: #0b1b32;
   --palette-green: #4caf50;
   --palette-amber: #ffc107;
-  --palette-pink: #e91e63;
+  --palette-red: #dc2626;
   --palette-gray: #9e9e9e;
 
   /* White, black and 8 supporting colors */
@@ -22,7 +22,7 @@
   --palette-plum: #7b5c77;
   --palette-forest: #2e7d32;
   --palette-ochre: #c58b00;
-  --palette-berry: #b9154d;
+  --palette-red-dark: #991b1b;
 
   /* Light theme */
   --app-color-canvas: var(--palette-frost);
@@ -34,10 +34,11 @@
   --app-color-primary: var(--palette-navy);
   --app-color-on-primary: var(--palette-white);
   --app-color-secondary: var(--palette-sky);
-  --app-color-accent: var(--palette-mauve);
+  --app-color-accent: var(--palette-violet);
   --app-color-success: var(--palette-green);
   --app-color-warning: var(--palette-amber);
-  --app-color-danger: var(--palette-pink);
+  --app-color-danger: var(--palette-red);
+  --app-color-chart-danger: color-mix(in srgb, var(--palette-red) 58%, var(--palette-white));
   color-scheme: light;
 }
 
@@ -46,29 +47,30 @@
   --app-color-surface: var(--palette-navy);
   --app-color-surface-muted: var(--palette-steel);
   --app-color-text: var(--palette-white);
-  --app-color-text-muted: var(--palette-blush);
+  --app-color-text-muted: var(--palette-lavender);
   --app-color-border: var(--palette-denim);
   --app-color-primary: var(--palette-sky);
   --app-color-on-primary: var(--palette-ink);
-  --app-color-secondary: var(--palette-blush);
-  --app-color-accent: var(--palette-mauve);
+  --app-color-secondary: var(--palette-lavender);
+  --app-color-accent: var(--palette-violet);
   --app-color-success: var(--palette-green);
   --app-color-warning: var(--palette-amber);
-  --app-color-danger: var(--palette-pink);
+  --app-color-danger: var(--palette-red);
+  --app-color-chart-danger: color-mix(in srgb, var(--palette-red) 68%, var(--palette-white));
   color-scheme: dark;
 }
 
 /* Tailwind v4 theme: generates bg-*, text-*, border-* and ring-* utilities. */
 @theme inline {
   --color-navy: var(--palette-navy);
-  --color-mauve: var(--palette-mauve);
-  --color-blush: var(--palette-blush);
+  --color-violet: var(--palette-violet);
+  --color-lavender: var(--palette-lavender);
   --color-sky: var(--palette-sky);
   --color-steel: var(--palette-steel);
   --color-ink: var(--palette-ink);
   --color-green: var(--palette-green);
   --color-amber: var(--palette-amber);
-  --color-pink: var(--palette-pink);
+  --color-red: var(--palette-red);
   --color-gray: var(--palette-gray);
   --color-white: var(--palette-white);
   --color-black: var(--palette-black);
@@ -79,7 +81,7 @@
   --color-plum: var(--palette-plum);
   --color-forest: var(--palette-forest);
   --color-ochre: var(--palette-ochre);
-  --color-berry: var(--palette-berry);
+  --color-red-dark: var(--palette-red-dark);
 
   --color-canvas: var(--app-color-canvas);
   --color-surface: var(--app-color-surface);
@@ -94,4 +96,5 @@
   --color-success: var(--app-color-success);
   --color-warning: var(--app-color-warning);
   --color-danger: var(--app-color-danger);
+  --color-chart-danger: var(--app-color-chart-danger);
 }

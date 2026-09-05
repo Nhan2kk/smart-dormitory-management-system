@@ -24,6 +24,7 @@ import {
   BedDouble,
   Droplets,
   Banknote,
+  ReceiptText,
 } from 'lucide-react'
 import type { AppRoutePath, SidebarNavigationItem } from '../../common/types'
 import { ROUTE_PATHS } from './route.constants'
@@ -173,6 +174,12 @@ export const REPORT_NAVIGATION: SidebarNavigationItem & { path: AppRoutePath } =
       labelKey: 'common.utilityReport',
       path: ROUTE_PATHS.utilityReport,
       icon: Droplets,
+    },
+    {
+      id: 'debt-report',
+      labelKey: 'common.debtReport',
+      path: ROUTE_PATHS.debtReport,
+      icon: ReceiptText,
     },
     {
       id: 'revenue-report',

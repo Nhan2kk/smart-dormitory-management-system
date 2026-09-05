@@ -26,7 +26,12 @@ import { SupportMaintenanceRequestsPage } from '../../features/support-maintenan
 import { StudentRequestsPage } from '../../features/student-requests'
 import { RegistrationCampaignsPage } from '../../features/registration-campaigns'
 import { AccessControlPage } from '../../features/access-control'
-import { OccupancyReportPage, RevenueReportPage, UtilityReportPage } from '../../features/reports'
+import {
+  DebtReportPage,
+  OccupancyReportPage,
+  RevenueReportPage,
+  UtilityReportPage,
+} from '../../features/reports'
 
 export const appRoutes: RouteObject[] = [
   {
@@ -76,6 +81,10 @@ export const appRoutes: RouteObject[] = [
                       {
                         path: ROUTE_SEGMENTS.utilityReport,
                         Component: UtilityReportPage,
+                      },
+                      {
+                        path: ROUTE_SEGMENTS.debtReport,
+                        Component: DebtReportPage,
                       },
                       {
                         path: ROUTE_SEGMENTS.revenueReport,

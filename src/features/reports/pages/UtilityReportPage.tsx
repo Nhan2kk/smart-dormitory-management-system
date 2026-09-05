@@ -54,7 +54,7 @@ function UtilityMetricCard({
   tone: string
 }) {
   return (
-    <article className="border-app-border bg-surface flex min-h-24 items-center gap-3 rounded-xl border p-3">
+    <article className="border-app-border bg-surface flex min-h-20 items-center gap-3 rounded-xl border p-3">
       <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${tone}`}>
         <Icon size={22} />
       </span>
@@ -221,7 +221,7 @@ export function UtilityReportPage() {
   }
 
   return (
-    <section className="app-scrollbar flex h-full min-h-0 flex-col gap-3 overflow-y-auto text-[13px]">
+    <section className="app-scrollbar flex h-full min-h-0 flex-col gap-3 overflow-y-auto text-[13px] xl:overflow-hidden">
       <header className="flex shrink-0 flex-wrap items-center justify-between gap-3">
         <h1 className="text-app text-[22px] font-semibold">{t('utilityReport.title')}</h1>
         <Button variant="secondary" onClick={exportReport}>
@@ -338,8 +338,8 @@ export function UtilityReportPage() {
         />
       </div>
 
-      <div className="grid shrink-0 gap-3 xl:grid-cols-12">
-        <article className="border-app-border bg-surface flex h-[270px] flex-col rounded-xl border p-3 xl:col-span-8">
+      <div className="grid shrink-0 gap-3 xl:min-h-[190px] xl:flex-[0.9_1_0%] xl:shrink xl:grid-cols-12">
+        <article className="border-app-border bg-surface flex h-[270px] flex-col rounded-xl border p-3 xl:col-span-8 xl:h-full">
           <h2 className="text-app text-sm font-semibold">{t('utilityReport.charts.trend')}</h2>
           <div className="mt-2 min-h-0 flex-1">
             <ResponsiveContainer width="100%" height="100%">
@@ -385,7 +385,7 @@ export function UtilityReportPage() {
           </div>
         </article>
 
-        <article className="border-app-border bg-surface flex h-[270px] flex-col rounded-xl border p-3 xl:col-span-4">
+        <article className="border-app-border bg-surface flex h-[270px] flex-col rounded-xl border p-3 xl:col-span-4 xl:h-full">
           <h2 className="text-app text-sm font-semibold">
             {t('utilityReport.charts.expenseRatio')}
           </h2>
@@ -434,7 +434,7 @@ export function UtilityReportPage() {
         </article>
       </div>
 
-      <article className="border-app-border bg-surface flex min-h-[430px] shrink-0 flex-col overflow-hidden rounded-xl border">
+      <article className="border-app-border bg-surface flex min-h-[320px] shrink-0 flex-[1.1_1_0%] flex-col overflow-hidden rounded-xl border xl:min-h-0 xl:shrink">
         <div className="border-app-border flex shrink-0 flex-wrap items-center justify-between gap-2 border-b p-3">
           <div className="flex min-w-0 flex-1 items-center gap-3">
             <h2 className="text-app shrink-0 text-sm font-semibold">

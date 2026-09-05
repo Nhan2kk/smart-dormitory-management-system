@@ -415,7 +415,7 @@ export function OccupancyReportPage() {
         <h2 className="text-app border-app-border shrink-0 border-b p-3 text-sm font-semibold">
           {t('occupancyReport.table.title')}
         </h2>
-        <div className="app-scrollbar min-h-0 flex-1 overflow-x-auto overflow-y-hidden">
+        <div className="app-scrollbar min-h-0 flex-1 overflow-auto">
           <table className="w-full min-w-[980px] table-fixed whitespace-nowrap">
             <colgroup>
               <col className="w-[70px]" />

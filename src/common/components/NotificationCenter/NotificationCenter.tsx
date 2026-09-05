@@ -57,7 +57,7 @@ export function NotificationCenter({
       >
         <Bell size={19} />
         {unreadCount > 0 && (
-          <span className="absolute -right-0.5 -top-0.5 grid min-h-4 min-w-4 place-items-center rounded-full bg-[var(--color-danger)] px-1 text-[13px] font-bold text-[var(--palette-white)]">
+          <span className="bg-danger text-on-primary absolute -top-0.5 -right-0.5 grid min-h-4 min-w-4 place-items-center rounded-full px-1 text-[13px] font-bold">
             {unreadCount > 9 ? '9+' : unreadCount}
           </span>
         )}
@@ -117,7 +117,7 @@ export function NotificationCenter({
                           {t(notification.titleKey)}
                         </h3>
                         {!notification.isRead && (
-                          <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[var(--color-primary)]" />
+                          <span className="bg-primary mt-1.5 h-2 w-2 shrink-0 rounded-full" />
                         )}
                       </div>
                       <p className="text-app-muted mt-1 line-clamp-2 text-[13px] leading-5">

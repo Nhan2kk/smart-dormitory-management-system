@@ -49,8 +49,10 @@ Tài liệu này là nguồn quy ước chung cho toàn bộ đồ án. Mọi m�
 - Hệ màu được đăng ký bằng `@theme inline` của Tailwind v4. Component dùng các class semantic như `bg-surface`, `bg-surface-muted`, `text-app`, `text-app-muted`, `border-app-border`, `bg-primary`, `text-on-primary`, `text-success`, `text-warning` và `text-danger`.
 - Chỉ dùng CSS class riêng cho pattern phức hợp được tái sử dụng hoặc trường hợp thư viện bên thứ ba không nhận class Tailwind.
 - Không viết mã HEX/RGB trực tiếp trong component hoặc page.
+- `src/assets/styles/tokens.css` là nơi duy nhất được phép khai báo giá trị màu gốc. JSX/TSX và các stylesheet khác không được viết mã màu trực tiếp, không dùng màu mặc định như `red-*`, `blue-*`, không dùng arbitrary color như `bg-[...]` và không truyền `var(--color-*)` qua inline style hoặc prop màu.
+- Component luôn dùng utility màu semantic do Tailwind đăng ký như `bg-primary`, `text-danger`, `border-app-border`, `fill-success` và `stroke-accent`. Với thư viện bên thứ ba, ưu tiên `className` semantic hoặc custom renderer dùng utility Tailwind.
 - Không sử dụng `linear-gradient`, `radial-gradient` hoặc gradient dưới bất kỳ hình thức nào.
-- Hạn chế số màu xuất hiện đồng thời trên một màn hình. Dùng navy làm màu chính; sky, mauve và blush tạo điểm nhấn; xanh lá, vàng và hồng chỉ biểu đạt trạng thái.
+- Hạn chế số màu xuất hiện đồng thời trên một màn hình. Dùng navy làm màu chính; sky, violet và lavender tạo điểm nhấn; xanh lá, vàng và đỏ chỉ biểu đạt trạng thái. Hệ thống không sử dụng màu hồng.
 - Giao diện phải hỗ trợ light/dark theme bằng cách đổi semantic token, không sửa component.
 - Màu chữ và nền phải đủ tương phản; tránh giao diện quá nhạt hoặc chỉ có một sắc xanh.
 
@@ -109,7 +111,7 @@ Tài liệu này là nguồn quy ước chung cho toàn bộ đồ án. Mọi m�
 - Với bảng dài, phần thân bảng phải cuộn nội bộ; header bảng hoặc phần tiêu đề/tổng số của danh sách phải dùng `sticky` khi cần để vẫn hiển thị trong lúc cuộn.
 - Các bảng cùng cấu trúc nghiệp vụ phải dùng chung kích thước cột, ưu tiên `table-fixed` kết hợp `colgroup`. Cột thao tác phải có chiều rộng cố định để nút không bị dịch chuyển khi trạng thái dữ liệu thay đổi.
 - Badge biểu đạt `Trạng thái`, `Tình trạng` hoặc `Mức độ` phải dùng pattern chung `status-badge`: bo tròn hoàn toàn, chữ `font-normal`, không xuống dòng, padding dọc `4px` và padding ngang `12px`. Padding ngang phải lớn hơn gấp đôi padding dọc.
-- Badge chỉ dùng màu semantic theo ý nghĩa: xanh lá cho thành công/đang hoạt động, vàng cho chờ xử lý/cảnh báo, hồng hoặc đỏ cho từ chối/lỗi và màu trung tính cho trạng thái chưa xử lý hoặc ngừng hoạt động.
+- Badge chỉ dùng màu semantic theo ý nghĩa: xanh lá cho thành công/đang hoạt động, vàng cho chờ xử lý/cảnh báo, đỏ cho từ chối/lỗi và màu trung tính cho trạng thái chưa xử lý hoặc ngừng hoạt động. Không sử dụng màu hồng cho badge hoặc bất kỳ thành phần giao diện nào.
 - Ô trạng thái trong bảng phải khai báo `data-column="status"`; ô mức độ khai báo `data-column="priority"`; ô STT khai báo `data-column="index"` để nhận quy tắc căn chỉnh dùng chung.
 - Không gộp nhiều trường dữ liệu quan trọng vào một cột nếu người dùng cần tìm kiếm, lọc hoặc đối chiếu riêng. Riêng bảng sinh viên, `Mã sinh viên`, `Sinh viên`, `Khoa` và `Khóa` phải là các cột độc lập.
 - Trang danh sách sinh viên phải có các hành động `Thêm sinh viên`, `Import` và `Export`. Nhãn, thông báo và trạng thái của các hành động này phải có đầy đủ bản dịch Việt/Anh.

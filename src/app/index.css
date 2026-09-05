@@ -84,11 +84,11 @@ table tbody td[data-column='status'] * {
 .surface-card {
   border: 1px solid color-mix(in srgb, var(--color-secondary) 45%, var(--color-app-border));
   background: var(--color-surface);
-  box-shadow: 0 10px 28px color-mix(in srgb, var(--palette-mauve) 14%, transparent);
+  box-shadow: 0 10px 28px color-mix(in srgb, var(--palette-violet) 14%, transparent);
 }
 
 .sidebar-surface {
-  background: color-mix(in srgb, var(--palette-blush) 10%, var(--color-surface));
+  background: color-mix(in srgb, var(--palette-lavender) 10%, var(--color-surface));
 }
 
 .sidebar-active {
@@ -141,13 +141,13 @@ table tbody td[data-column='status'] * {
 }
 
 .card-accent {
-  background: color-mix(in srgb, var(--palette-mauve) 13%, var(--color-surface));
-  border-top: 3px solid var(--palette-mauve);
+  background: color-mix(in srgb, var(--palette-violet) 13%, var(--color-surface));
+  border-top: 3px solid var(--palette-violet);
 }
 
 .card-danger {
-  background: color-mix(in srgb, var(--palette-pink) 8%, var(--color-surface));
-  border-top: 3px solid var(--palette-pink);
+  background: color-mix(in srgb, var(--palette-red) 8%, var(--color-surface));
+  border-top: 3px solid var(--palette-red);
 }
 
 .soft-primary {
