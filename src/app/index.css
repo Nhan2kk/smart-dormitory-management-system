@@ -59,7 +59,7 @@ table tbody tr {
 }
 
 table tbody tr:hover {
-  background: color-mix(in srgb, var(--color-surface-muted) 34%, var(--color-surface)) !important;
+  background: color-mix(in srgb, var(--color-secondary) 10%, var(--color-surface)) !important;
 }
 
 table tbody td[data-column='index'],

@@ -1,18 +1,14 @@
 import {
   Building2,
   Check,
-  CheckCircle2,
   Clock3,
   Eye,
   Filter,
   Image,
-  Inbox,
   MoreVertical,
-  Plus,
   RotateCcw,
   Search,
   Wrench,
-  XCircle,
   Zap,
 } from 'lucide-react'
 import { useMemo, useState, type ReactNode } from 'react'
@@ -113,40 +109,11 @@ export function SupportMaintenanceRequestsPage() {
       nextStatus === 'approved' ? 'success' : 'warning',
     )
   }
-  const statCards = [
-    { key: 'total', icon: Inbox, value: totals.total, tone: 'soft-primary' },
-    { key: 'pending', icon: Clock3, value: totals.pending, tone: 'soft-warning' },
-    { key: 'approved', icon: CheckCircle2, value: totals.approved, tone: 'soft-success' },
-    { key: 'rejected', icon: XCircle, value: totals.rejected, tone: 'soft-danger' },
-  ] as const
-
   return (
     <div className="app-scrollbar flex h-full min-h-0 flex-col gap-3 overflow-y-auto text-[13px] xl:overflow-hidden">
-      <header className="flex shrink-0 items-center justify-between gap-3">
+      <header className="shrink-0">
         <h1 className="text-app text-[22px] font-semibold">{t('supportMaintenance.title')}</h1>
-        <Button onClick={() => notify(t('supportMaintenance.messages.received'), 'success')}>
-          <span className="flex items-center gap-2">
-            <Plus size={16} /> {t('supportMaintenance.receive')}
-          </span>
-        </Button>
       </header>
-
-      <section className="grid shrink-0 grid-cols-2 gap-3 xl:grid-cols-4">
-        {statCards.map(({ key, icon: Icon, value, tone }) => (
-          <article
-            key={key}
-            className="border-app-border bg-surface flex items-center gap-3 rounded-xl border p-3"
-          >
-            <span className={`${tone} grid h-10 w-10 shrink-0 place-items-center rounded-full`}>
-              <Icon size={19} />
-            </span>
-            <div>
-              <p className="text-app-muted">{t(`supportMaintenance.stats.${key}`)}</p>
-              <p className="text-app text-[22px] font-semibold">{value}</p>
-            </div>
-          </article>
-        ))}
-      </section>
 
       <div className="grid min-h-0 flex-1 gap-3 xl:grid-cols-[minmax(650px,1fr)_370px]">
         <section className="border-app-border bg-surface flex min-h-[560px] flex-col overflow-hidden rounded-xl border xl:min-h-0">
@@ -175,13 +142,22 @@ export function SupportMaintenanceRequestsPage() {
             </div>
             {showAdvanced && (
               <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_1fr_auto]">
-                <FilterDropdown
+                <Dropdown
                   value={status}
-                  setValue={setStatus}
-                  setPage={setPage}
-                  options={['pending', 'approved', 'rejected']}
-                  namespace="status"
-                  allLabel={t('supportMaintenance.filters.allStatuses')}
+                  onChange={(value) => {
+                    setStatus(value)
+                    setPage(1)
+                  }}
+                  options={[
+                    {
+                      value: 'all',
+                      label: `${t('supportMaintenance.filters.allStatuses')} (${totals.total})`,
+                    },
+                    ...(['pending', 'approved', 'rejected'] as const).map((value) => ({
+                      value,
+                      label: `${t(`supportMaintenance.status.${value}`)} (${totals[value]})`,
+                    })),
+                  ]}
                 />
                 <FilterDropdown
                   value={issueType}

@@ -523,7 +523,7 @@ function AddFloorModal({ onClose, onSuccess }: { onClose: () => void; onSuccess:
         {/* Header */}
         <div className="flex shrink-0 items-center justify-between border-b border-app-border px-5 py-5">
           <div>
-            <p className="mt-0.5 text-sm font-semibold text-app">
+            <p className="mt-0.5 text-[18px] font-semibold text-app">
               {t('facilities.floors.addModal.title')}
             </p>
           </div>

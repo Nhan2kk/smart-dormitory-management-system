@@ -28,7 +28,7 @@ Tài liệu này là nguồn quy ước chung cho toàn bộ đồ án. Mọi m�
 - Header và sidebar không cuộn theo nội dung trang.
 - Mọi flex/grid chứa vùng cuộn phải có `min-height: 0` để không làm vỡ viewport.
 - Padding ngoài của giao diện tối đa `20px`. Ưu tiên khoảng cách theo hệ 4px: `4`, `8`, `12`, `16`, `20`.
-- Tiêu đề chính của trang là `22px`; không sử dụng eyebrow hoặc dòng nhãn viết hoa phía trên tiêu đề.
+- Tiêu đề chính của trang là `22px`; không sử dụng eyebrow, dòng nhãn viết hoa phía trên tiêu đề hoặc subtitle/dòng mô tả nhỏ ngay bên dưới tiêu đề. Nếu nội dung hướng dẫn nghiệp vụ thật sự cần thiết, đặt nội dung đó trong card hoặc vùng nội dung phù hợp thay vì đặt trong header trang.
 - Card dùng bo góc vừa phải, border nhẹ và màu nền semantic. Không dùng khoảng trắng quá lớn làm giao diện loãng.
 - Bảng dữ liệu phải có header rõ ràng, vùng thân bảng cuộn nội bộ khi cần và thanh phân trang ở phía dưới bên phải.
 - Giao diện phải responsive. Trên màn hình nhỏ, sidebar chuyển thành drawer; nội dung dài được cuộn trong vùng main thay vì cuộn `body`.
@@ -79,6 +79,7 @@ Tài liệu này là nguồn quy ước chung cho toàn bộ đồ án. Mọi m�
 - Biểu đồ, cảnh báo và lịch phải co giãn theo phần chiều cao còn lại, không tạo thêm hàng làm cuộn toàn trang.
 - Trang danh sách sinh viên có tìm kiếm, lọc trạng thái, lọc phòng, xem/thêm/sửa/xóa dữ liệu mẫu và phân trang.
 - Khi thay đổi tìm kiếm hoặc bộ lọc, phân trang quay về trang đầu.
+- Các màn hình danh sách thuộc `Quản lý yêu cầu` và màn hình `Quản lý thông báo` không hiển thị hàng card thống kê phía trên bảng. Số lượng theo từng trạng thái phải được hiển thị trực tiếp trong lựa chọn của bộ lọc trạng thái, bao gồm cả tổng số ở lựa chọn `Tất cả`.
 
 ## 9. Chất lượng mã nguồn
 
@@ -92,8 +93,10 @@ Tài liệu này là nguồn quy ước chung cho toàn bộ đồ án. Mọi m�
 
 - Cỡ chữ mặc định cho toàn bộ nội dung giao diện là `13px`.
 - Tiêu đề chính của trang dùng cỡ chữ `22px` và độ đậm `font-semibold`.
+- Header của màn hình nghiệp vụ chỉ hiển thị một tiêu đề chính; không thêm subtitle hoặc dòng mô tả nhỏ ngay bên dưới tiêu đề.
+- Tiêu đề chính của tất cả modal và confirm dialog dùng cỡ chữ `18px` và độ đậm `font-semibold`.
 - Tiêu đề phụ, tiêu đề card và tiêu đề từng nhóm thông tin dùng cỡ chữ `14px` và độ đậm `font-semibold`.
-- Không tự ý sử dụng cỡ chữ khác ba mức trên. Chỉ được thêm kích thước khác khi người dùng hoặc đặc tả giao diện yêu cầu rõ ràng cho trường hợp cụ thể.
+- Không tự ý sử dụng cỡ chữ khác bốn mức trên. Chỉ được thêm kích thước khác khi người dùng hoặc đặc tả giao diện yêu cầu rõ ràng cho trường hợp cụ thể.
 - Giá trị mặc định `13px` phải được khai báo ở stylesheet gốc; component vẫn phải khai báo rõ `text-[13px]`, `text-sm` hoặc `text-[22px]` khi cần bảo đảm đúng cấp độ nội dung.
 
 ## 11. Quy chuẩn bảng dữ liệu và badge trạng thái
@@ -118,7 +121,7 @@ Tài liệu này là nguồn quy ước chung cho toàn bộ đồ án. Mọi m�
 3. Khai báo route bằng constants và thêm navigation nếu cần.
 4. Thêm đầy đủ key tiếng Việt và tiếng Anh.
 5. Chỉ sử dụng semantic color utilities từ Tailwind theme; không dùng màu trực tiếp, CSS variable trực tiếp trong JSX hoặc gradient.
-6. Dùng tiêu đề `22px`, bỏ eyebrow và giữ padding không quá `20px`.
+6. Dùng tiêu đề `22px`, bỏ eyebrow và subtitle bên dưới tiêu đề, đồng thời giữ padding không quá `20px`.
 7. Khóa cuộn toàn trang; thiết kế vùng cuộn nội bộ và pagination cho dữ liệu dài.
 8. Với bảng dữ liệu, kiểm tra STT, căn giữa header, border ô, hover dòng, badge, sticky header và cuộn ngang khi thiếu không gian.
 9. Tái sử dụng component trong `src/common/components` trước khi tạo component mới.

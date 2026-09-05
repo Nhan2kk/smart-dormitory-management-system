@@ -1,66 +1,79 @@
-import { Search, Plus, X, Download, Loader2, Trash2 } from 'lucide-react'
+import { Download, Loader2, Plus, RotateCcw, Search, Trash2, X } from 'lucide-react'
+import type { TFunction } from 'i18next'
 import { useState, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { Dropdown, Pagination } from '../../../common/components'
+import { Button, Dropdown, Pagination } from '../../../common/components'
+import { getErrorMessage } from '../../../common/services/interceptor'
 import { useAssets } from '../hooks/useAssets'
-import { assetApi } from '../api/asset.api'
+import { assetApi, type MaintenanceHistoryItem } from '../api/asset.api'
 import { roomApi } from '../../rooms/api/room.api'
 import { useBuildings } from '../../buildings/hooks/useBuildings'
 import { useFloors } from '../../floors/hooks/useFloors'
 import { useRooms } from '../../rooms/hooks/useRooms'
 import type { AssetRecord, AssetStatus, AssetCondition } from '../../../common/types/asset.type'
+import type { BedRecord as RoomBedRecord } from '../../../common/types/room.type'
 
-const BED_STATUS_MAP = (t: any): Record<string, { label: string; cls: string }> => ({
+type ManagedBed = RoomBedRecord & {
+  bedCode: string
+  roomId: string
+  buildingName: string
+  roomCode: string
+  bedType: 'single' | 'bunk'
+  bedLevel: 'top' | 'bottom' | 'none'
+  studentId?: string
+}
+
+const BED_STATUS_MAP = (t: TFunction): Record<string, { label: string; cls: string }> => ({
   empty: {
     label: t('facilities.assets.bedStatus.empty'),
-    cls: 'bg-success/10 text-success ring-1 ring-success/30',
+    cls: 'soft-success',
   },
   occupied: {
     label: t('facilities.assets.bedStatus.occupied'),
-    cls: 'bg-primary/10 text-primary ring-1 ring-primary/30',
+    cls: 'soft-primary',
   },
   reserved: {
     label: t('facilities.assets.bedStatus.reserved'),
-    cls: 'bg-accent/10 text-accent ring-1 ring-accent/30',
+    cls: 'soft-accent',
   },
   maintenance: {
     label: t('facilities.assets.bedStatus.maintenance'),
-    cls: 'bg-warning/10 text-warning ring-1 ring-warning/30',
+    cls: 'soft-warning',
   },
   available: {
     label: t('facilities.assets.bedStatus.available'),
-    cls: 'bg-success/10 text-success ring-1 ring-success/30',
+    cls: 'soft-success',
   },
   inactive: {
     label: t('facilities.assets.bedStatus.inactive'),
-    cls: 'bg-surface-muted text-app ring-1 ring-app-border',
+    cls: 'bg-surface-muted text-app-muted',
   },
 })
 
-const CONDITION_MAP = (t: any): Record<AssetCondition, { label: string; cls: string }> => ({
+const CONDITION_MAP = (t: TFunction): Record<AssetCondition, { label: string; cls: string }> => ({
   good: {
     label: t('facilities.assets.conditionMap.good'),
-    cls: 'bg-success/10 text-success ring-1 ring-success/30',
+    cls: 'soft-success',
   },
   damaged: {
     label: t('facilities.assets.conditionMap.damaged'),
-    cls: 'bg-danger/10 text-danger ring-1 ring-danger/30',
+    cls: 'soft-danger',
   },
   maintenance: {
     label: t('facilities.assets.conditionMap.maintenance'),
-    cls: 'bg-warning/10 text-warning ring-1 ring-warning/30',
+    cls: 'soft-warning',
   },
 })
 
-const STATUS_MAP = (t: any): Record<AssetStatus, { label: string; cls: string }> => ({
+const STATUS_MAP = (t: TFunction): Record<AssetStatus, { label: string; cls: string }> => ({
   active: {
     label: t('facilities.assets.statusMap.active'),
-    cls: 'bg-primary/10 text-primary ring-1 ring-primary/30',
+    cls: 'soft-primary',
   },
   inactive: {
     label: t('facilities.assets.statusMap.inactive'),
-    cls: 'bg-surface-muted text-app ring-1 ring-app-border',
+    cls: 'bg-surface-muted text-app-muted',
   },
 })
 
@@ -83,7 +96,7 @@ function AssetModal({
   const [condition, setCondition] = useState<AssetCondition>(asset.condition)
   const [status, setStatus] = useState<AssetStatus>(asset.status)
   const [isSaving, setIsSaving] = useState(false)
-  const [history, setHistory] = useState<any[]>([])
+  const [history, setHistory] = useState<MaintenanceHistoryItem[]>([])
 
   useEffect(() => {
     if (tab === 'history') {
@@ -100,8 +113,8 @@ function AssetModal({
       await assetApi.update(asset.id, { condition, status })
       onUpdated()
       onClose()
-    } catch (e: any) {
-      alert(e.message || 'Lỗi cập nhật tài sản')
+    } catch (error: unknown) {
+      alert(t(getErrorMessage(error)))
     } finally {
       setIsSaving(false)
     }
@@ -113,8 +126,8 @@ function AssetModal({
       await assetApi.remove(asset.id)
       onDeleted()
       onClose()
-    } catch (e: any) {
-      alert(e.message || 'Lỗi khi xóa tài sản')
+    } catch (error: unknown) {
+      alert(t(getErrorMessage(error)))
     }
   }
 
@@ -122,7 +135,7 @@ function AssetModal({
     <div className="fixed inset-0 z-50 flex items-center justify-center mobile-overlay backdrop-blur-sm p-4">
       <div className="flex w-full max-w-lg flex-col overflow-hidden rounded-xl bg-surface shadow-2xl">
         <div className="flex items-center justify-between border-b border-app-border px-5 py-4">
-          <h2 className="text-sm font-semibold text-app">
+          <h2 className="text-[18px] font-semibold text-app">
             {t('facilities.assets.detailModal.title')}
           </h2>
           <div className="flex items-center gap-1">
@@ -282,7 +295,7 @@ function BedModal({
   onClose,
   onUpdated,
 }: {
-  bed: any
+  bed: ManagedBed
   onClose: () => void
   onUpdated: () => void
 }) {
@@ -300,8 +313,8 @@ function BedModal({
       })
       onUpdated()
       onClose()
-    } catch (e: any) {
-      alert(e.message || 'Lỗi cập nhật giường')
+    } catch (error: unknown) {
+      alert(t(getErrorMessage(error)))
     } finally {
       setIsSaving(false)
     }
@@ -312,7 +325,7 @@ function BedModal({
       <div className="flex w-full max-w-2xl max-h-[90vh] flex-col overflow-hidden rounded-xl bg-surface shadow-2xl">
         <div className="shrink-0 flex items-center justify-between border-b border-app-border px-5 py-4">
           <div className="flex items-center gap-3">
-            <h2 className="text-sm font-semibold text-app">
+            <h2 className="text-[18px] font-semibold text-app">
               {t('facilities.assets.bedModal.title')}: {bed.bedCode}
             </h2>
             <span
@@ -411,7 +424,9 @@ function BedModal({
                 </label>
                 <Dropdown
                   value={bedStatus}
-                  onChange={(v) => setBedStatus(v)}
+                  onChange={(value) =>
+                    setBedStatus(value as 'available' | 'occupied' | 'maintenance')
+                  }
                   placement="top"
                   options={[
                     { value: 'available', label: t('facilities.assets.bedStatus.available') },
@@ -485,8 +500,8 @@ function AddAssetModal({ onClose, onSuccess }: { onClose: () => void; onSuccess:
         inUseDate: new Date().toISOString().split('T')[0],
       })
       onSuccess()
-    } catch (e: any) {
-      setErrorMsg(e.message || 'Lỗi khai báo tài sản')
+    } catch (error: unknown) {
+      setErrorMsg(t(getErrorMessage(error)))
     } finally {
       setIsSaving(false)
     }
@@ -496,7 +511,7 @@ function AddAssetModal({ onClose, onSuccess }: { onClose: () => void; onSuccess:
     <div className="fixed inset-0 z-50 flex items-center justify-center mobile-overlay backdrop-blur-sm p-4">
       <div className="flex w-full max-w-2xl flex-col overflow-hidden rounded-xl bg-surface shadow-2xl">
         <div className="flex items-center justify-between border-b border-app-border px-5 py-4">
-          <h2 className="text-sm font-semibold text-app">
+          <h2 className="text-[18px] font-semibold text-app">
             {t('facilities.assets.addModal.title')}
           </h2>
           <button
@@ -658,17 +673,21 @@ export function AssetsPage() {
   const [activeTab, setActiveTab] = useState<'all' | 'beds'>('all')
   const [search, setSearch] = useState('')
   const [buildingFilter, setBuildingFilter] = useState('all')
+  const [conditionFilter, setConditionFilter] = useState<'all' | AssetCondition>('all')
+  const [statusFilter, setStatusFilter] = useState<'all' | AssetStatus>('all')
   const [currentPage, setCurrentPage] = useState(1)
 
   const [isAddModalOpen, setIsAddModalOpen] = useState(false)
   const [selectedAsset, setSelectedAsset] = useState<AssetRecord | null>(null)
-  const [selectedBed, setSelectedBed] = useState<any | null>(null)
+  const [selectedBed, setSelectedBed] = useState<ManagedBed | null>(null)
 
   const { assets, totalElements, isLoading, reload } = useAssets({
     page: currentPage - 1,
     size: PAGE_SIZE,
     keyword: search,
     buildingId: buildingFilter === 'all' ? '' : buildingFilter,
+    condition: conditionFilter === 'all' ? undefined : conditionFilter,
+    status: statusFilter === 'all' ? undefined : statusFilter,
   })
 
   // Lấy dữ liệu phòng để trích xuất giường
@@ -681,7 +700,7 @@ export function AssetsPage() {
   const { buildings } = useBuildings({ size: 10 })
 
   const allBeds = rooms.flatMap((room) =>
-    room.beds.map((bed: any) => ({
+    room.beds.map((bed): ManagedBed => ({
       ...bed,
       bedCode: `${room.code}-${bed.code}`,
       roomId: room.id,
@@ -692,62 +711,68 @@ export function AssetsPage() {
     })),
   )
 
-  const activeItems = activeTab === 'all' ? assets : allBeds
-  const safePage = Math.min(currentPage, Math.max(1, Math.ceil(activeItems.length / PAGE_SIZE)))
+  const finalTotalElements = activeTab === 'all' ? totalElements : allBeds.length
+  const safePage = Math.min(currentPage, Math.max(1, Math.ceil(finalTotalElements / PAGE_SIZE)))
   const pageStart = (safePage - 1) * PAGE_SIZE
   const paginatedBeds = allBeds.slice(pageStart, pageStart + PAGE_SIZE)
-  const finalTotalElements = activeTab === 'all' ? totalElements : allBeds.length
+
+  const resetFilters = () => {
+    setSearch('')
+    setBuildingFilter('all')
+    setConditionFilter('all')
+    setStatusFilter('all')
+    setCurrentPage(1)
+  }
 
   return (
-    <div className="flex w-full h-full flex-col overflow-hidden">
-      {/* Header */}
-      <div className="shrink-0 h-14 flex items-center justify-between">
-        <h1 className="text-[22px] font-semibold text-app">{t('facilities.assets.title')}</h1>
-        <div className="flex gap-3">
-          <button className="flex items-center gap-2 rounded-xl border border-app-border bg-surface px-4 py-2 text-[13px] font-medium text-app-muted hover:bg-surface-muted transition">
-            <Download size={16} /> {t('facilities.floors.export')}
-          </button>
-          <button
-            className="flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-[13px] font-semibold text-on-primary shadow-sm hover:bg-primary transition"
-            onClick={() => setIsAddModalOpen(true)}
-          >
-            <Plus size={16} /> {t('facilities.assets.declare')}
-          </button>
+    <div className="flex h-full min-h-0 w-full flex-col gap-3 overflow-hidden text-[13px]">
+      <header className="flex shrink-0 flex-wrap items-center justify-between gap-3">
+        <h1 className="text-app text-[22px] font-semibold">{t('facilities.assets.title')}</h1>
+        <div className="flex flex-wrap justify-end gap-2">
+          <Button variant="secondary">
+            <span className="flex items-center gap-2">
+              <Download size={16} /> {t('facilities.floors.export')}
+            </span>
+          </Button>
+          <Button onClick={() => setIsAddModalOpen(true)}>
+            <span className="flex items-center gap-2">
+              <Plus size={16} /> {t('facilities.assets.declare')}
+            </span>
+          </Button>
         </div>
-      </div>
+      </header>
 
-      {/* Tabs & Filters */}
-      <div className="shrink-0 flex items-center justify-between border-b border-app-border pb-4 mt-2">
+      <div className="border-app-border flex shrink-0 border-b">
         <div className="flex gap-5">
           <button
+            type="button"
             onClick={() => {
               setActiveTab('all')
               setCurrentPage(1)
             }}
-            className={`text-[13px] font-bold relative pb-4 -mb-4 transition ${activeTab === 'all' ? 'text-app' : 'text-app-muted hover:text-app'}`}
+            className={`${activeTab === 'all' ? 'border-primary text-primary' : 'border-transparent text-app-muted'} border-b-2 px-1 py-2.5 font-semibold transition`}
           >
             {t('facilities.assets.tabs.allAssets')}
-            {activeTab === 'all' && (
-              <div className="absolute bottom-0 left-0 w-full h-0.5 bg-primary rounded-t" />
-            )}
           </button>
           <button
+            type="button"
             onClick={() => {
               setActiveTab('beds')
               setCurrentPage(1)
             }}
-            className={`text-[13px] font-bold relative pb-4 -mb-4 transition ${activeTab === 'beds' ? 'text-app' : 'text-app-muted hover:text-app'}`}
+            className={`${activeTab === 'beds' ? 'border-primary text-primary' : 'border-transparent text-app-muted'} border-b-2 px-1 py-2.5 font-semibold transition`}
           >
             {t('facilities.assets.tabs.bedManagement')}
-            {activeTab === 'beds' && (
-              <div className="absolute bottom-0 left-0 w-full h-0.5 bg-primary rounded-t" />
-            )}
           </button>
         </div>
+      </div>
 
-        <div className="flex gap-3">
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-app-muted" size={14} />
+      <section className="border-app-border bg-surface flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border">
+        <div
+          className={`border-app-border grid shrink-0 gap-2 border-b p-3 ${activeTab === 'all' ? 'md:grid-cols-[minmax(240px,1fr)_180px_180px_180px_auto]' : 'md:grid-cols-[minmax(240px,1fr)_200px_auto]'}`}
+        >
+          <label className="focus-group border-app-border bg-surface-muted flex min-w-0 items-center rounded-lg border px-3">
+            <Search className="text-app-muted shrink-0" size={16} />
             <input
               type="text"
               placeholder={t('facilities.assets.searchPlaceholder')}
@@ -756,9 +781,9 @@ export function AssetsPage() {
                 setSearch(e.target.value)
                 setCurrentPage(1)
               }}
-              className="w-64 rounded-xl border border-app-border bg-surface py-2 pl-9 pr-3 text-[13px] text-app focus:outline-none focus:ring-2 focus:ring-app-border"
+              className="text-app min-w-0 flex-1 bg-transparent px-2 py-2 outline-none"
             />
-          </div>
+          </label>
           <Dropdown
             value={buildingFilter}
             onChange={(value) => {
@@ -770,40 +795,81 @@ export function AssetsPage() {
               ...buildings.map((b) => ({ value: b.id, label: b.name })),
             ]}
           />
+          {activeTab === 'all' && (
+            <>
+              <Dropdown
+                value={conditionFilter}
+                onChange={(value) => {
+                  setConditionFilter(value as 'all' | AssetCondition)
+                  setCurrentPage(1)
+                }}
+                options={[
+                  { value: 'all', label: t('facilities.assets.filters.allConditions') },
+                  ...(['good', 'maintenance', 'damaged'] as const).map((value) => ({
+                    value,
+                    label: t(`facilities.assets.conditionMap.${value}`),
+                  })),
+                ]}
+              />
+              <Dropdown
+                value={statusFilter}
+                onChange={(value) => {
+                  setStatusFilter(value as 'all' | AssetStatus)
+                  setCurrentPage(1)
+                }}
+                options={[
+                  { value: 'all', label: t('facilities.assets.filters.allStatuses') },
+                  ...(['active', 'inactive'] as const).map((value) => ({
+                    value,
+                    label: t(`facilities.assets.statusMap.${value}`),
+                  })),
+                ]}
+              />
+            </>
+          )}
+          <Button variant="secondary" onClick={resetFilters}>
+            <span className="flex items-center justify-center gap-2 whitespace-nowrap">
+              <RotateCcw size={15} /> {t('facilities.assets.filters.reset')}
+            </span>
+          </Button>
         </div>
-      </div>
 
-      {/* Tables */}
-      <div className="flex-1 overflow-hidden flex flex-col mt-4 bg-surface rounded-xl border border-app-border shadow-sm">
         {activeTab === 'all' && (
-          <div className="flex-1 overflow-auto">
-            <table className="w-full text-left text-[13px] whitespace-nowrap">
-              <thead className="sticky top-0 bg-surface-muted backdrop-blur z-10 border-b border-app-border">
+          <div className="app-scrollbar min-h-0 flex-1 overflow-auto">
+            <table className="w-full min-w-[1050px] border-collapse whitespace-nowrap text-left">
+              <colgroup>
+                <col className="w-[72px]" />
+                <col className="w-[170px]" />
+                <col />
+                <col className="w-[190px]" />
+                <col className="w-[190px]" />
+                <col className="w-[160px]" />
+                <col className="w-[170px]" />
+              </colgroup>
+              <thead className="table-head text-app-muted sticky top-0 z-10">
                 <tr>
-                  <th className="px-5 py-3 font-semibold text-app-muted text-[13px] tracking-wide">
-                    {t('common.sequenceNumber')}
-                  </th>
-                  <th className="px-5 py-3 font-semibold text-app-muted text-[13px] tracking-wide">
+                  <th className="px-4 py-2.5 font-semibold">{t('common.sequenceNumber')}</th>
+                  <th className="px-4 py-2.5 font-semibold">
                     {t('facilities.assets.addModal.code')}
                   </th>
-                  <th className="px-5 py-3 font-semibold text-app-muted text-[13px] tracking-wide">
+                  <th className="px-4 py-2.5 font-semibold">
                     {t('facilities.assets.addModal.name')}
                   </th>
-                  <th className="px-5 py-3 font-semibold text-app-muted text-[13px] tracking-wide">
+                  <th className="px-4 py-2.5 font-semibold">
                     {t('facilities.assets.addModal.type')}
                   </th>
-                  <th className="px-5 py-3 font-semibold text-app-muted text-[13px] tracking-wide">
+                  <th className="px-4 py-2.5 font-semibold">
                     {t('facilities.assets.detailModal.location')}
                   </th>
-                  <th className="px-5 py-3 font-semibold text-app-muted text-[13px] tracking-wide">
+                  <th className="px-4 py-2.5 font-semibold">
                     {t('facilities.assets.detailModal.condition')}
                   </th>
-                  <th className="px-5 py-3 font-semibold text-app-muted text-[13px] tracking-wide">
+                  <th className="px-4 py-2.5 font-semibold">
                     {t('facilities.assets.detailModal.status')}
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-app-border">
+              <tbody>
                 {isLoading ? (
                   <tr>
                     <td colSpan={7} className="py-12 text-center text-[13px] text-app-muted">
@@ -821,28 +887,28 @@ export function AssetsPage() {
                   assets.map((asset, index) => (
                     <tr
                       key={asset.id}
-                      className="hover:bg-surface-muted cursor-pointer transition"
+                      className="hover:bg-secondary/10 cursor-pointer"
                       onClick={() => setSelectedAsset(asset)}
                     >
-                      <td data-column="index" className="px-5 py-3 text-center text-app-muted">
+                      <td data-column="index" className="text-app-muted px-4 py-3">
                         {(safePage - 1) * PAGE_SIZE + index + 1}
                       </td>
-                      <td className="px-5 py-3 font-medium text-app">{asset.code}</td>
-                      <td className="px-5 py-3 text-app">{asset.name}</td>
-                      <td className="px-5 py-3 text-app-muted">{asset.type}</td>
-                      <td className="px-5 py-3 text-app">
+                      <td className="text-app px-4 py-3 font-semibold">{asset.code}</td>
+                      <td className="text-app px-4 py-3">{asset.name}</td>
+                      <td className="text-app-muted px-4 py-3">{asset.type}</td>
+                      <td className="text-app px-4 py-3">
                         {asset.buildingName
                           ? `${asset.buildingName} - ${asset.roomCode}`
                           : t('facilities.assets.detailModal.general')}
                       </td>
-                      <td className="px-5 py-3">
+                      <td data-column="status" className="px-4 py-3">
                         <span
                           className={`status-badge text-[13px] ${CONDITION_MAP(t)[asset.condition]?.cls || ''}`}
                         >
                           {CONDITION_MAP(t)[asset.condition]?.label || asset.condition}
                         </span>
                       </td>
-                      <td data-column="status" className="px-5 py-3">
+                      <td data-column="status" className="px-4 py-3">
                         <span
                           className={`status-badge text-[13px] ${STATUS_MAP(t)[asset.status]?.cls || ''}`}
                         >
@@ -858,50 +924,56 @@ export function AssetsPage() {
         )}
 
         {activeTab === 'beds' && (
-          <div className="flex-1 overflow-auto">
-            <table className="w-full text-left text-[13px] whitespace-nowrap">
-              <thead className="sticky top-0 bg-surface-muted backdrop-blur z-10 border-b border-app-border">
+          <div className="app-scrollbar min-h-0 flex-1 overflow-auto">
+            <table className="w-full min-w-[950px] border-collapse whitespace-nowrap text-left">
+              <colgroup>
+                <col className="w-[72px]" />
+                <col className="w-[190px]" />
+                <col className="w-[220px]" />
+                <col className="w-[200px]" />
+                <col />
+                <col className="w-[170px]" />
+              </colgroup>
+              <thead className="table-head text-app-muted sticky top-0 z-10">
                 <tr>
-                  <th className="px-5 py-3 font-semibold text-app-muted text-[13px] tracking-wide">
-                    {t('common.sequenceNumber')}
-                  </th>
-                  <th className="px-5 py-3 font-semibold text-app-muted text-[13px] tracking-wide">
+                  <th className="px-4 py-2.5 font-semibold">{t('common.sequenceNumber')}</th>
+                  <th className="px-4 py-2.5 font-semibold">
                     {t('facilities.assets.bedModal.bedCode')}
                   </th>
-                  <th className="px-5 py-3 font-semibold text-app-muted text-[13px] tracking-wide">
+                  <th className="px-4 py-2.5 font-semibold">
                     {t('facilities.assets.bedModal.roomLocation')}
                   </th>
-                  <th className="px-5 py-3 font-semibold text-app-muted text-[13px] tracking-wide">
+                  <th className="px-4 py-2.5 font-semibold">
                     {t('facilities.assets.bedModal.bedType')}
                   </th>
-                  <th className="px-5 py-3 font-semibold text-app-muted text-[13px] tracking-wide">
+                  <th className="px-4 py-2.5 font-semibold">
                     {t('facilities.assets.bedModal.studentUsing')}
                   </th>
-                  <th className="px-5 py-3 font-semibold text-app-muted text-[13px] tracking-wide">
+                  <th className="px-4 py-2.5 font-semibold">
                     {t('facilities.assets.detailModal.status')}
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-app-border">
+              <tbody>
                 {paginatedBeds.map((bed, index) => (
                   <tr
                     key={bed.id}
-                    className="hover:bg-surface-muted cursor-pointer transition"
+                    className="hover:bg-secondary/10 cursor-pointer"
                     onClick={() => setSelectedBed(bed)}
                   >
-                    <td data-column="index" className="px-5 py-3 text-center text-app-muted">
+                    <td data-column="index" className="text-app-muted px-4 py-3">
                       {(safePage - 1) * PAGE_SIZE + index + 1}
                     </td>
-                    <td className="px-5 py-3 font-bold text-app">{bed.bedCode}</td>
-                    <td className="px-5 py-3 text-app">
+                    <td className="text-app px-4 py-3 font-semibold">{bed.bedCode}</td>
+                    <td className="text-app px-4 py-3">
                       {bed.buildingName} - {bed.roomCode}
                     </td>
-                    <td className="px-5 py-3 text-app-muted">
+                    <td className="text-app-muted px-4 py-3">
                       {bed.bedType === 'bunk'
                         ? `${t('facilities.assets.bedModal.level')} ${bed.bedLevel === 'top' ? t('facilities.assets.bedModal.levelTop') : t('facilities.assets.bedModal.levelBottom')}`
                         : t('facilities.assets.singleBed')}
                     </td>
-                    <td className="px-5 py-3">
+                    <td className="px-4 py-3">
                       {bed.studentName ? (
                         <div className="flex items-center gap-2">
                           <div className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center font-bold text-primary text-[13px]">
@@ -915,7 +987,7 @@ export function AssetsPage() {
                         </span>
                       )}
                     </td>
-                    <td data-column="status" className="px-5 py-3">
+                    <td data-column="status" className="px-4 py-3">
                       <span
                         className={`status-badge text-[13px] ${BED_STATUS_MAP(t)[bed.status]?.cls || ''}`}
                       >
@@ -929,7 +1001,7 @@ export function AssetsPage() {
           </div>
         )}
 
-        <div className="border-app-border shrink-0 border-t px-5 py-3">
+        <div className="border-app-border shrink-0 border-t p-3">
           <Pagination
             currentPage={safePage}
             totalItems={finalTotalElements}
@@ -937,7 +1009,7 @@ export function AssetsPage() {
             onPageChange={setCurrentPage}
           />
         </div>
-      </div>
+      </section>
 
       {isAddModalOpen && (
         <AddAssetModal

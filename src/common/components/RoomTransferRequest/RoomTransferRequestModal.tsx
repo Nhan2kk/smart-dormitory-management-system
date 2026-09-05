@@ -43,7 +43,7 @@ export function RoomTransferRequestModal({
       >
         <div className="border-app-border flex items-start justify-between border-b px-5 py-4">
           <div>
-            <h2 className="text-app text-sm font-semibold">
+            <h2 className="text-app text-[18px] font-semibold">
               {t('studentRequests.form.roomTransfer.title')}
             </h2>
             <p className="text-app-muted mt-1">{t('studentRequests.form.subtitle')}</p>

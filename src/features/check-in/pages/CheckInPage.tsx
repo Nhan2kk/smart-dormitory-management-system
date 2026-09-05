@@ -161,7 +161,6 @@ export function CheckInPage() {
     <div className="app-scrollbar flex h-full min-h-0 flex-col gap-3 overflow-y-auto text-[13px] xl:overflow-hidden">
       <header className="shrink-0">
         <h1 className="text-app text-[22px] font-semibold">{t('checkIn.title')}</h1>
-        <p className="text-app-muted mt-1">{t('checkIn.subtitle')}</p>
       </header>
       <Stepper completed={locked} />
       <div className="grid min-h-0 flex-1 gap-3 xl:grid-cols-[minmax(650px,1fr)_370px]">
@@ -597,7 +596,7 @@ function SuccessModal({
         <span className="soft-success mx-auto grid h-16 w-16 place-items-center rounded-full">
           <CheckCircle2 size={34} />
         </span>
-        <h2 className="text-app mt-4 text-sm font-semibold">{t('checkIn.successTitle')}</h2>
+        <h2 className="text-app mt-4 text-[18px] font-semibold">{t('checkIn.successTitle')}</h2>
         <p className="text-app-muted mt-2 leading-5">
           {t('checkIn.successDescription', { count: issueCount })}
         </p>
@@ -633,7 +632,7 @@ function ModalHeader({ title, onClose }: { title: string; onClose: () => void })
   const { t } = useTranslation()
   return (
     <div className="border-app-border flex items-center justify-between border-b px-5 py-4">
-      <h2 className="text-app text-sm font-semibold">{title}</h2>
+      <h2 className="text-app text-[18px] font-semibold">{title}</h2>
       <button
         type="button"
         onClick={onClose}

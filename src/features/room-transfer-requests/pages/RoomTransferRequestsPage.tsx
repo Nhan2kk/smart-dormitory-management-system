@@ -3,18 +3,14 @@ import {
   Building2,
   CalendarDays,
   Check,
-  CheckCircle2,
   Clock3,
   Download,
   Eye,
   FileText,
   Image,
-  Inbox,
   MoreVertical,
-  Plus,
   RotateCcw,
   Search,
-  XCircle,
 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -120,40 +116,11 @@ export function RoomTransferRequestsPage() {
     { value: 'all', label: t('roomTransfer.filters.all') },
     ...['Tòa A', 'Tòa B', 'Tòa C'].map((building) => ({ value: building, label: building })),
   ]
-  const statCards = [
-    { key: 'total', icon: Inbox, value: totals.total, tone: 'soft-primary' },
-    { key: 'pending', icon: Clock3, value: totals.pending, tone: 'soft-warning' },
-    { key: 'approved', icon: CheckCircle2, value: totals.approved, tone: 'soft-success' },
-    { key: 'rejected', icon: XCircle, value: totals.rejected, tone: 'soft-danger' },
-  ] as const
-
   return (
     <div className="flex h-full min-h-0 flex-col gap-3 overflow-hidden text-[13px]">
-      <header className="flex shrink-0 items-center justify-between gap-3">
+      <header className="shrink-0">
         <h1 className="text-app text-[22px] font-semibold">{t('roomTransfer.title')}</h1>
-        <Button onClick={() => notify(t('roomTransfer.messages.received'), 'success')}>
-          <span className="flex items-center gap-2">
-            <Plus size={16} /> {t('roomTransfer.receive')}
-          </span>
-        </Button>
       </header>
-
-      <section className="grid shrink-0 grid-cols-2 gap-3 xl:grid-cols-4">
-        {statCards.map(({ key, icon: Icon, value, tone }) => (
-          <article
-            key={key}
-            className="border-app-border bg-surface flex items-center gap-3 rounded-xl border p-3"
-          >
-            <span className={`${tone} grid h-10 w-10 shrink-0 place-items-center rounded-full`}>
-              <Icon size={19} />
-            </span>
-            <div>
-              <p className="text-app-muted">{t(`roomTransfer.stats.${key}`)}</p>
-              <p className="text-app text-[22px] font-semibold">{value}</p>
-            </div>
-          </article>
-        ))}
-      </section>
 
       <div className="grid min-h-0 flex-1 gap-3 xl:grid-cols-[minmax(650px,1fr)_370px]">
         <section className="border-app-border bg-surface flex min-h-0 flex-col overflow-hidden rounded-xl border">
@@ -188,10 +155,13 @@ export function RoomTransferRequestsPage() {
                   setPage(1)
                 }}
                 options={[
-                  { value: 'all', label: t('roomTransfer.filters.allStatuses') },
+                  {
+                    value: 'all',
+                    label: `${t('roomTransfer.filters.allStatuses')} (${totals.total})`,
+                  },
                   ...(['pending', 'approved', 'rejected'] as const).map((value) => ({
                     value,
-                    label: t(`roomTransfer.status.${value}`),
+                    label: `${t(`roomTransfer.status.${value}`)} (${totals[value]})`,
                   })),
                 ]}
               />

@@ -64,7 +64,7 @@ export function ConfirmDialog({
             <Icon size={22} />
           </span>
           <div className="min-w-0 flex-1">
-            <h2 id="confirm-dialog-title" className="text-app text-sm font-semibold">
+            <h2 id="confirm-dialog-title" className="text-app text-[18px] font-semibold">
               {title}
             </h2>
             <p id="confirm-dialog-message" className="text-app-muted mt-2 text-sm leading-6">

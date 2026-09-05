@@ -1,9 +1,7 @@
 import {
   BellRing,
-  Clock3,
   Copy,
   Eye,
-  FilePenLine,
   Info,
   LayoutTemplate,
   Pencil,
@@ -87,13 +85,6 @@ export function NotificationManagementPage() {
         }).format(new Date(value))
       : '—'
 
-  const statCards = [
-    { key: 'total', icon: BellRing, value: MOCK_TOTALS.total, tone: 'soft-primary' },
-    { key: 'sent', icon: Send, value: MOCK_TOTALS.sent, tone: 'soft-success' },
-    { key: 'scheduled', icon: Clock3, value: MOCK_TOTALS.scheduled, tone: 'soft-warning' },
-    { key: 'draft', icon: FilePenLine, value: MOCK_TOTALS.draft, tone: 'soft-accent' },
-  ] as const
-
   return (
     <div className="flex h-full min-h-0 flex-col gap-3 overflow-hidden text-[13px]">
       <header className="flex shrink-0 items-center justify-between gap-4">
@@ -104,23 +95,6 @@ export function NotificationManagementPage() {
           </span>
         </Button>
       </header>
-
-      <section className="grid shrink-0 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        {statCards.map(({ key, icon: Icon, value, tone }) => (
-          <article
-            key={key}
-            className="border-app-border bg-surface flex items-center gap-3 rounded-xl border p-3"
-          >
-            <span className={`${tone} grid h-10 w-10 shrink-0 place-items-center rounded-full`}>
-              <Icon size={19} />
-            </span>
-            <div>
-              <p className="text-app-muted">{t(`adminNotifications.stats.${key}`)}</p>
-              <p className="text-app text-[22px] font-semibold">{value}</p>
-            </div>
-          </article>
-        ))}
-      </section>
 
       <div className="grid min-h-0 flex-1 gap-3 xl:grid-cols-[minmax(0,1fr)_280px]">
         <section className="border-app-border bg-surface flex min-h-0 flex-col overflow-hidden rounded-xl border">
@@ -144,10 +118,13 @@ export function NotificationManagementPage() {
                 setPage(1)
               }}
               options={[
-                { value: 'all', label: t('adminNotifications.filters.allStatuses') },
+                {
+                  value: 'all',
+                  label: `${t('adminNotifications.filters.allStatuses')} (${MOCK_TOTALS.total})`,
+                },
                 ...(['sent', 'scheduled', 'draft'] as const).map((value) => ({
                   value,
-                  label: t(`adminNotifications.status.${value}`),
+                  label: `${t(`adminNotifications.status.${value}`)} (${MOCK_TOTALS[value]})`,
                 })),
               ]}
             />

@@ -233,7 +233,7 @@ export function StudentList() {
             onMouseDown={(event) => event.stopPropagation()}
           >
             <div className="flex items-center justify-between border-b border-app-border px-5 py-4 shrink-0">
-              <h2 className="text-sm font-semibold text-app">Chi tiết sinh viên</h2>
+              <h2 className="text-[18px] font-semibold text-app">Chi tiết sinh viên</h2>
               <button
                 type="button"
                 onClick={() => setPanel(null)}

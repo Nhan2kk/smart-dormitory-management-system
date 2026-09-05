@@ -156,7 +156,6 @@ export function StudentRequestsPage() {
       <header className="flex shrink-0 items-start justify-between gap-3">
         <div>
           <h1 className="text-app text-[22px] font-semibold">{t('studentRequests.title')}</h1>
-          <p className="text-app-muted mt-1">{t('studentRequests.subtitle')}</p>
         </div>
         <Button onClick={openCreate}>
           <span className="flex items-center gap-2">
@@ -326,7 +325,7 @@ export function StudentRequestsPage() {
           >
             <div className="border-app-border flex items-start justify-between border-b px-5 py-4">
               <div>
-                <h2 className="text-app text-sm font-semibold">
+                <h2 className="text-app text-[18px] font-semibold">
                   {formKind
                     ? t(`studentRequests.form.${formKind}.title`)
                     : t('studentRequests.modal.title')}

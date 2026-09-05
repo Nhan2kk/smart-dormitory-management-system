@@ -33,6 +33,7 @@ export type AppRoutePath =
   | '/requests/support-maintenance'
   | '/registrations/campaigns'
   | '/registrations/applications'
+  | '/settings/access-control'
   | '/notifications'
   | '/notifications/new'
   | '/student'

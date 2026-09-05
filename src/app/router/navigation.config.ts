@@ -19,6 +19,8 @@ import {
   CalendarCog,
   CalendarDays,
   ListChecks,
+  Settings,
+  ShieldCheck,
 } from 'lucide-react'
 import type { AppRoutePath, SidebarNavigationItem } from '../../common/types'
 import { ROUTE_PATHS } from './route.constants'
@@ -135,6 +137,20 @@ export const MAIN_NAVIGATION: (SidebarNavigationItem & { path: AppRoutePath })[]
   { id: 'iot', labelKey: 'common.iot', path: ROUTE_PATHS.iot, icon: Boxes },
   { id: 'ai-alerts', labelKey: 'common.aiAlerts', path: ROUTE_PATHS.aiAlerts, icon: Bot },
   { id: 'payments', labelKey: 'common.payments', path: ROUTE_PATHS.payments, icon: CreditCard },
+  {
+    id: 'system-settings',
+    labelKey: 'common.systemSettings',
+    path: ROUTE_PATHS.accessControl,
+    icon: Settings,
+    children: [
+      {
+        id: 'access-control',
+        labelKey: 'common.accessControl',
+        path: ROUTE_PATHS.accessControl,
+        icon: ShieldCheck,
+      },
+    ],
+  },
 ]
 
 export const REPORT_NAVIGATION: SidebarNavigationItem & { path: AppRoutePath } = {

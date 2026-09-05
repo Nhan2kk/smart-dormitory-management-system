@@ -26,7 +26,7 @@ export function TransferRoomModal({ record, onClose, onConfirm }: Props) {
     <div className="fixed inset-0 z-[60] flex items-center justify-center mobile-overlay backdrop-blur-sm p-4">
       <div className="w-full max-w-lg overflow-hidden rounded-xl bg-surface shadow-2xl">
         <div className="flex items-center justify-between border-b border-app-border px-5 py-5">
-          <p className="text-sm font-semibold text-app">Yêu cầu Chuyển phòng</p>
+          <p className="text-[18px] font-semibold text-app">Yêu cầu Chuyển phòng</p>
           <button
             onClick={onClose}
             className="rounded-full text-app-muted hover:bg-surface-muted hover:text-app-muted transition p-1"

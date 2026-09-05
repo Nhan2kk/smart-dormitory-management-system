@@ -131,11 +131,6 @@ export function DashboardPage() {
           <h1 className="text-app text-[22px] font-semibold">
             {t('dashboard.admin.greeting', { name: user?.fullName ?? t('common.administrator') })}
           </h1>
-          <p className="text-app-muted mt-1">
-            {new Intl.DateTimeFormat(locale, { dateStyle: 'full' }).format(
-              new Date(MOCK_ADMIN_DASHBOARD.updatedAt),
-            )}
-          </p>
         </div>
         <div className="border-app-border bg-surface text-app hidden items-center gap-2 rounded-lg border px-3 py-2 font-medium shadow-sm sm:flex">
           <CalendarDays size={17} />

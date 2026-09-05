@@ -325,7 +325,7 @@ function AddBuildingModal({ onClose, onSuccess }: { onClose: () => void; onSucce
     <div className="fixed inset-0 z-50 flex items-center justify-center mobile-overlay backdrop-blur-sm">
       <div className="w-full max-w-md overflow-hidden rounded-xl bg-surface shadow-2xl">
         <div className="flex items-center justify-between border-b border-app-border px-5 py-5">
-          <p className="mt-0.5 text-sm font-semibold text-app">
+          <p className="mt-0.5 text-[18px] font-semibold text-app">
             {t('facilities.buildings.addModal.title')}
           </p>
           <button

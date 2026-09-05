@@ -25,6 +25,7 @@ import { RoomCheckoutRequestsPage } from '../../features/room-checkout-requests'
 import { SupportMaintenanceRequestsPage } from '../../features/support-maintenance-requests'
 import { StudentRequestsPage } from '../../features/student-requests'
 import { RegistrationCampaignsPage } from '../../features/registration-campaigns'
+import { AccessControlPage } from '../../features/access-control'
 
 export const appRoutes: RouteObject[] = [
   {
@@ -99,6 +100,15 @@ export const appRoutes: RouteObject[] = [
                       {
                         path: ROUTE_SEGMENTS.registrationApplications,
                         Component: ComingSoonPage,
+                      },
+                    ],
+                  },
+                  {
+                    path: ROUTE_SEGMENTS.settings,
+                    children: [
+                      {
+                        path: ROUTE_SEGMENTS.accessControl,
+                        Component: AccessControlPage,
                       },
                     ],
                   },

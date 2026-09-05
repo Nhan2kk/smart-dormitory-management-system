@@ -78,9 +78,6 @@ export function StudentDashboardPage() {
               name: user?.fullName ?? t('studentDashboard.studentFallback'),
             })}
           </h1>
-          <p className="text-app-muted mt-1">
-            {new Intl.DateTimeFormat(locale, { dateStyle: 'full' }).format(new Date())}
-          </p>
         </div>
         <button
           type="button"

@@ -528,7 +528,7 @@ function AddRoomModal({ onClose, onSuccess }: { onClose: () => void; onSuccess: 
     <div className="fixed inset-0 z-50 flex items-center justify-center mobile-overlay backdrop-blur-sm p-4">
       <div className="w-full max-w-md overflow-hidden rounded-xl bg-surface shadow-2xl flex flex-col">
         <div className="flex shrink-0 items-center justify-between border-b border-app-border px-5 py-5">
-          <p className="mt-0.5 text-sm font-semibold text-app">
+          <p className="mt-0.5 text-[18px] font-semibold text-app">
             {t('facilities.rooms.addModal.title')}
           </p>
           <button

@@ -89,7 +89,6 @@ export function RegistrationCampaignsPage() {
       <header className="flex shrink-0 flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="text-app text-[22px] font-semibold">{t('registrationCampaign.title')}</h1>
-          <p className="text-app-muted mt-1">{t('registrationCampaign.description')}</p>
         </div>
         <Button onClick={() => setShowCreate(true)}>
           <span className="flex items-center gap-2">
@@ -791,7 +790,7 @@ function CreateCampaignModal({
 function ModalHeader({ title, onClose }: { title: string; onClose: () => void }) {
   return (
     <div className="border-app-border flex items-center justify-between border-b px-5 py-4">
-      <h2 className="text-app text-sm font-semibold">{title}</h2>
+      <h2 className="text-app text-[18px] font-semibold">{title}</h2>
       <button
         type="button"
         onClick={onClose}

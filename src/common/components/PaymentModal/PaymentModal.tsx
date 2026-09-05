@@ -93,7 +93,7 @@ export function PaymentModal({ debt, account, title, onClose, onConfirm }: Payme
         className="border-app-border bg-surface app-scrollbar max-h-[calc(100vh-32px)] w-full max-w-[680px] overflow-y-auto rounded-xl border shadow-xl"
       >
         <header className="border-app-border flex items-center justify-between gap-3 border-b px-5 py-4">
-          <h2 id="student-payment-title" className="text-app text-[22px] font-semibold">
+          <h2 id="student-payment-title" className="text-app text-[18px] font-semibold">
             {title ??
               t('studentDebts.paymentModal.title', {
                 type: t(`studentDebts.chargeType.${debt.chargeType}`),
