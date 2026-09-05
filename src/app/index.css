@@ -189,6 +189,21 @@ table tbody td[data-column='status'] * {
   font-weight: 400;
 }
 
+.form-input {
+  width: 100%;
+  border: 1px solid var(--color-app-border);
+  border-radius: 8px;
+  background: var(--color-surface);
+  color: var(--color-app);
+  padding: 8px 12px;
+  outline: none;
+}
+
+.form-input:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 14%, transparent);
+}
+
 .interactive-muted:hover {
   background: var(--color-surface-muted);
   color: var(--color-primary);

@@ -16,6 +16,9 @@ import {
   ArrowLeftRight,
   LogOut,
   Wrench,
+  CalendarCog,
+  CalendarDays,
+  ListChecks,
 } from 'lucide-react'
 import type { AppRoutePath, SidebarNavigationItem } from '../../common/types'
 import { ROUTE_PATHS } from './route.constants'
@@ -109,10 +112,29 @@ export const MAIN_NAVIGATION: (SidebarNavigationItem & { path: AppRoutePath })[]
       },
     ],
   },
+  {
+    id: 'registrations',
+    labelKey: 'common.registrationManagement',
+    path: ROUTE_PATHS.registrationCampaigns,
+    icon: CalendarDays,
+    children: [
+      {
+        id: 'registration-campaigns',
+        labelKey: 'common.registrationCampaigns',
+        path: ROUTE_PATHS.registrationCampaigns,
+        icon: CalendarCog,
+      },
+      {
+        id: 'registration-applications',
+        labelKey: 'common.registrationApplications',
+        path: ROUTE_PATHS.registrationApplications,
+        icon: ListChecks,
+      },
+    ],
+  },
   { id: 'iot', labelKey: 'common.iot', path: ROUTE_PATHS.iot, icon: Boxes },
   { id: 'ai-alerts', labelKey: 'common.aiAlerts', path: ROUTE_PATHS.aiAlerts, icon: Bot },
   { id: 'payments', labelKey: 'common.payments', path: ROUTE_PATHS.payments, icon: CreditCard },
-  { id: 'packages', labelKey: 'common.packages', path: ROUTE_PATHS.packages, icon: Package },
 ]
 
 export const REPORT_NAVIGATION: SidebarNavigationItem & { path: AppRoutePath } = {
