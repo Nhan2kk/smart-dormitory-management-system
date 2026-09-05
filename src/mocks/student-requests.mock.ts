@@ -103,6 +103,21 @@ export function addMockCheckInMaintenanceRequests(ids: string[]) {
   })
 }
 
+export function addMockCheckInRoomTransferRequest(): StudentRequest {
+  const transferCount = GENERATED_CHECK_IN_REQUESTS.filter(
+    (request) => request.kind === 'roomTransfer',
+  ).length
+  const request: StudentRequest = {
+    id: `YCCP-CI-${String(transferCount + 1).padStart(3, '0')}`,
+    kind: 'roomTransfer',
+    summaryKey: 'studentRequests.mock.checkInRoomTransfer',
+    submittedAt: new Date().toISOString(),
+    status: 'pending',
+  }
+  GENERATED_CHECK_IN_REQUESTS.unshift(request)
+  return request
+}
+
 export function getMockStudentRequests() {
   return [...GENERATED_CHECK_IN_REQUESTS, ...MOCK_STUDENT_REQUESTS]
 }

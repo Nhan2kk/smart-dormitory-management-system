@@ -1,4 +1,5 @@
 import {
+  ArrowLeftRight,
   BedDouble,
   Check,
   CheckCircle2,
@@ -18,9 +19,14 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import { ROUTE_PATHS } from '../../../app/router/route.constants'
 import { useAppStore } from '../../../app/store'
-import { Button, Dropdown } from '../../../common/components'
-import type { CheckInRecord, HandoverAsset } from '../../../common/types/check-in.type'
-import { getPendingCheckIn, submitCheckIn } from '../api/check-in.api'
+import { Button, Dropdown, RoomTransferRequestModal } from '../../../common/components'
+import type { RoomTransferFormDraft } from '../../../common/types'
+import type {
+  CheckInRecord,
+  CheckInRoomTransferRequest,
+  HandoverAsset,
+} from '../../../common/types/check-in.type'
+import { getPendingCheckIn, submitCheckIn, submitCheckInRoomTransfer } from '../api/check-in.api'
 import { AssetChecklist } from '../components/AssetChecklist'
 
 export function CheckInPage() {
@@ -36,6 +42,8 @@ export function CheckInPage() {
   const [reportNote, setReportNote] = useState('')
   const [evidenceNames, setEvidenceNames] = useState<string[]>([])
   const [completed, setCompleted] = useState(false)
+  const [transferOpen, setTransferOpen] = useState(false)
+  const [isTransferring, setIsTransferring] = useState(false)
   const locale = i18n.resolvedLanguage === 'en' ? 'en-US' : 'vi-VN'
 
   useEffect(() => {
@@ -122,6 +130,31 @@ export function CheckInPage() {
     } finally {
       setIsSubmitting(false)
     }
+  }
+  // Phòng có sự cố khi nhận phòng thì sinh viên được gửi yêu cầu chuyển phòng
+  // theo đúng luồng chuyển phòng đang dùng trong hệ thống.
+  const handleTransferSubmit = async (draft: RoomTransferFormDraft) => {
+    if (!draft.description.trim()) {
+      notify(t('studentRequests.messages.required'), 'warning')
+      return
+    }
+    setIsTransferring(true)
+    try {
+      const result = await submitCheckInRoomTransfer(draft)
+      setRecord((current) =>
+        current ? { ...current, roomTransferRequest: result.request } : current,
+      )
+      setTransferOpen(false)
+      notify(t('checkIn.transferCreated', { id: result.request.id }), 'success')
+    } catch {
+      notify(t('checkIn.transferError'), 'error')
+    } finally {
+      setIsTransferring(false)
+    }
+  }
+  const openTransfer = () => {
+    setCompleted(false)
+    setTransferOpen(true)
   }
 
   return (
@@ -216,6 +249,15 @@ export function CheckInPage() {
               </>
             )}
           </section>
+          {issueCount > 0 && (
+            <TransferCard
+              issueCount={issueCount}
+              request={record.roomTransferRequest}
+              locale={locale}
+              onOpen={openTransfer}
+              onViewRequests={() => void navigate(ROUTE_PATHS.studentRequests)}
+            />
+          )}
         </aside>
       </div>
 
@@ -235,9 +277,23 @@ export function CheckInPage() {
       {completed && (
         <SuccessModal
           issueCount={issueCount}
+          canTransfer={issueCount > 0 && !record.roomTransferRequest}
           onClose={() => setCompleted(false)}
+          onTransfer={openTransfer}
           onViewRequests={() => void navigate(ROUTE_PATHS.studentRequests)}
           onHome={() => void navigate(ROUTE_PATHS.studentHome)}
+        />
+      )}
+      {transferOpen && (
+        <RoomTransferRequestModal
+          currentLocation={{
+            building: record.building,
+            room: record.roomCode,
+            bed: record.bedCode,
+          }}
+          isSubmitting={isTransferring}
+          onClose={() => setTransferOpen(false)}
+          onSubmit={(draft) => void handleTransferSubmit(draft)}
         />
       )}
     </div>
@@ -446,14 +502,83 @@ function IssueModal({
   )
 }
 
+/**
+ * Khi biên bản nhận phòng có ít nhất một sự cố được báo cáo, sinh viên được mở
+ * luồng chuyển phòng ngay tại đây thay vì phải sang trang "Yêu cầu của tôi".
+ */
+function TransferCard({
+  issueCount,
+  request,
+  locale,
+  onOpen,
+  onViewRequests,
+}: {
+  issueCount: number
+  request?: CheckInRoomTransferRequest
+  locale: string
+  onOpen: () => void
+  onViewRequests: () => void
+}) {
+  const { t } = useTranslation()
+  return (
+    <section className="border-app-border bg-surface rounded-xl border p-4">
+      <h2 className="text-app text-sm font-semibold">{t('checkIn.transferTitle')}</h2>
+      {request ? (
+        <div className="mt-3 space-y-3">
+          <div className="soft-success rounded-lg p-3">
+            <p className="font-semibold">{t('checkIn.transferSubmitted', { id: request.id })}</p>
+            <p className="mt-1">
+              {t('checkIn.transferDesired', {
+                building: request.desiredBuilding,
+                room: request.desiredRoom,
+                bed: request.desiredBed,
+              })}
+            </p>
+            <p className="mt-1">
+              {t('checkIn.transferSubmittedAt', {
+                date: new Intl.DateTimeFormat(locale, {
+                  dateStyle: 'short',
+                  timeStyle: 'short',
+                }).format(new Date(request.submittedAt)),
+              })}
+            </p>
+          </div>
+          <Button variant="secondary" className="w-full" onClick={onViewRequests}>
+            <span className="flex items-center justify-center gap-1">
+              <ArrowLeftRight size={15} />
+              {t('checkIn.viewTransferRequest')}
+            </span>
+          </Button>
+        </div>
+      ) : (
+        <>
+          <p className="text-app-muted mt-1">{t('checkIn.transferHint', { count: issueCount })}</p>
+          <button
+            type="button"
+            onClick={onOpen}
+            className="border-primary text-primary mt-3 flex w-full items-center justify-center gap-2 rounded-lg border py-2.5 font-semibold"
+          >
+            <ArrowLeftRight size={17} />
+            {t('checkIn.requestTransfer')}
+          </button>
+        </>
+      )}
+    </section>
+  )
+}
+
 function SuccessModal({
   issueCount,
+  canTransfer,
   onClose,
+  onTransfer,
   onViewRequests,
   onHome,
 }: {
   issueCount: number
+  canTransfer: boolean
   onClose: () => void
+  onTransfer: () => void
   onViewRequests: () => void
   onHome: () => void
 }) {
@@ -476,7 +601,17 @@ function SuccessModal({
         <p className="text-app-muted mt-2 leading-5">
           {t('checkIn.successDescription', { count: issueCount })}
         </p>
-        <div className="mt-5 grid grid-cols-2 gap-2">
+        {canTransfer && (
+          <button
+            type="button"
+            onClick={onTransfer}
+            className="border-primary text-primary mt-4 flex w-full items-center justify-center gap-2 rounded-lg border py-2.5 font-semibold"
+          >
+            <ArrowLeftRight size={17} />
+            {t('checkIn.requestTransfer')}
+          </button>
+        )}
+        <div className="mt-3 grid grid-cols-2 gap-2">
           <Button variant="secondary" onClick={onViewRequests}>
             <span className="flex items-center justify-center gap-1">
               <Wrench size={15} />

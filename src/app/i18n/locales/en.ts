@@ -413,6 +413,7 @@ export const en = {
       transferRoommate: 'Transfer to share a room with a classmate.',
       fanBroken: 'The ceiling fan is very noisy.',
       checkInAssetIssue: 'Maintenance request automatically created from the check-in record.',
+      checkInRoomTransfer: 'Room transfer request created because the handed-over room had issues.',
     },
   },
   profile: {
@@ -1260,6 +1261,16 @@ export const en = {
     viewRequests: 'View requests',
     backHome: 'Back home',
     submitError: 'Unable to complete check-in. Please try again.',
+    transferTitle: 'Room transfer due to issues',
+    transferHint:
+      '{{count}} issues were reported for this room. You can send a request to transfer to another room.',
+    requestTransfer: 'Request room transfer',
+    transferSubmitted: 'Room transfer request {{id}} has been sent.',
+    transferDesired: 'Desired room: {{building}} · {{room}} · {{bed}}',
+    transferSubmittedAt: 'Sent at {{date}}. The request is awaiting management approval.',
+    viewTransferRequest: 'View transfer request',
+    transferCreated: 'Room transfer request {{id}} sent successfully.',
+    transferError: 'Unable to send the room transfer request. Please try again.',
   },
   facilities: {
     buildings: {

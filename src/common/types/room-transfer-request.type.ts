@@ -37,3 +37,21 @@ export type RoomTransferRequest = {
   attachments: RoomTransferAttachment[]
   history: RoomTransferHistoryItem[]
 }
+
+export type RoomTransferPlace = {
+  building: string
+  room: string
+  bed: string
+}
+
+export type RoomTransferFormDraft = {
+  desiredBuilding: string
+  desiredRoom: string
+  desiredBed: string
+  description: string
+}
+
+export type UpdateRoomTransferDraft = <K extends keyof RoomTransferFormDraft>(
+  key: K,
+  value: RoomTransferFormDraft[K],
+) => void

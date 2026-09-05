@@ -413,6 +413,7 @@ export const vi = {
       transferRoommate: 'Xin chuyển sang ở cùng bạn học.',
       fanBroken: 'Quạt trần phát tiếng ồn lớn.',
       checkInAssetIssue: 'Yêu cầu bảo trì được tạo tự động từ biên bản nhận phòng.',
+      checkInRoomTransfer: 'Yêu cầu chuyển phòng do phòng nhận có sự cố khi bàn giao.',
     },
   },
   profile: {
@@ -1248,6 +1249,16 @@ export const vi = {
     viewRequests: 'Xem yêu cầu',
     backHome: 'Về trang chủ',
     submitError: 'Không thể hoàn tất nhận phòng. Vui lòng thử lại.',
+    transferTitle: 'Chuyển phòng do sự cố',
+    transferHint:
+      'Phòng nhận có {{count}} sự cố đã được báo cáo. Bạn có thể gửi yêu cầu chuyển sang phòng khác.',
+    requestTransfer: 'Yêu cầu chuyển phòng',
+    transferSubmitted: 'Đã gửi yêu cầu chuyển phòng {{id}}.',
+    transferDesired: 'Phòng mong muốn: {{building}} · {{room}} · {{bed}}',
+    transferSubmittedAt: 'Gửi lúc {{date}}. Yêu cầu đang chờ Ban quản lý duyệt.',
+    viewTransferRequest: 'Xem yêu cầu chuyển phòng',
+    transferCreated: 'Đã gửi yêu cầu chuyển phòng {{id}} thành công.',
+    transferError: 'Không thể gửi yêu cầu chuyển phòng. Vui lòng thử lại.',
   },
   facilities: {
     buildings: {

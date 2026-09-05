@@ -18,7 +18,15 @@ import {
 import { useMemo, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
-import { Button, Dropdown, Pagination } from '../../../common/components'
+import {
+  Button,
+  CurrentLocationFields,
+  DescriptionField,
+  Pagination,
+  RoomTransferFields,
+  SelectField,
+} from '../../../common/components'
+import { EMPTY_ROOM_TRANSFER_DRAFT } from '../../../common/constants'
 import type {
   StudentRequestDraft,
   StudentRequestKind,
@@ -40,9 +48,7 @@ const KIND_STYLE: Record<StudentRequestKind, { icon: typeof Wrench; tone: string
 }
 const EMPTY_DRAFT: StudentRequestDraft = {
   kind: 'roomTransfer',
-  desiredBuilding: 'Tòa B',
-  desiredRoom: 'B205',
-  desiredBed: 'Giường 02',
+  ...EMPTY_ROOM_TRANSFER_DRAFT,
   checkoutDate: '',
   issueType: 'electrical',
   issueLocation: 'room',
@@ -435,7 +441,9 @@ function RequestForm({
           </span>
           <span className="text-app-muted">{t('studentRequests.form.confirm')}</span>
         </div>
-        {draft.kind === 'roomTransfer' && <RoomTransferFields draft={draft} update={update} />}
+        {draft.kind === 'roomTransfer' && (
+          <RoomTransferFields currentLocation={CURRENT_LOCATION} draft={draft} update={update} />
+        )}
         {draft.kind === 'roomCheckout' && <RoomCheckoutFields draft={draft} update={update} />}
         {draft.kind === 'supportMaintenance' && <SupportFields draft={draft} update={update} />}
       </div>
@@ -453,68 +461,6 @@ type UpdateDraft = <K extends keyof StudentRequestDraft>(
   key: K,
   value: StudentRequestDraft[K],
 ) => void
-function CurrentLocation() {
-  const { t } = useTranslation()
-  return (
-    <div>
-      <h3 className="text-app mb-2 text-sm font-semibold">
-        {t('studentRequests.form.currentInfo')}
-      </h3>
-      <div className="grid grid-cols-3 gap-3">
-        <ReadOnlyField
-          label={t('studentRequests.form.building')}
-          value={CURRENT_LOCATION.building}
-        />
-        <ReadOnlyField label={t('studentRequests.form.room')} value={CURRENT_LOCATION.room} />
-        <ReadOnlyField label={t('studentRequests.form.bed')} value={CURRENT_LOCATION.bed} />
-      </div>
-    </div>
-  )
-}
-function RoomTransferFields({
-  draft,
-  update,
-}: {
-  draft: StudentRequestDraft
-  update: UpdateDraft
-}) {
-  const { t } = useTranslation()
-  return (
-    <div className="space-y-4">
-      <CurrentLocation />
-      <div>
-        <h3 className="text-app mb-2 text-sm font-semibold">
-          {t('studentRequests.form.desiredInfo')}
-        </h3>
-        <div className="grid gap-3 sm:grid-cols-3">
-          <SelectField
-            label={t('studentRequests.form.building')}
-            value={draft.desiredBuilding}
-            onChange={(value) => update('desiredBuilding', value)}
-            options={['Tòa A', 'Tòa B', 'Tòa C']}
-          />
-          <SelectField
-            label={t('studentRequests.form.room')}
-            value={draft.desiredRoom}
-            onChange={(value) => update('desiredRoom', value)}
-            options={['A201', 'B205', 'C301']}
-          />
-          <SelectField
-            label={t('studentRequests.form.bed')}
-            value={draft.desiredBed}
-            onChange={(value) => update('desiredBed', value)}
-            options={['Giường 01', 'Giường 02', 'Giường 03']}
-          />
-        </div>
-      </div>
-      <DescriptionField
-        label={t('studentRequests.form.transferReason')}
-        value={draft.description}
-        onChange={(value) => update('description', value)}
-      />
-    </div>
-  )
-}
 function RoomCheckoutFields({
   draft,
   update,
@@ -525,7 +471,7 @@ function RoomCheckoutFields({
   const { t } = useTranslation()
   return (
     <div className="space-y-4">
-      <CurrentLocation />
+      <CurrentLocationFields location={CURRENT_LOCATION} />
       <label className="block">
         <span className="text-app mb-1 block font-semibold">
           {t('studentRequests.form.checkoutDate')} *
@@ -566,7 +512,7 @@ function SupportFields({ draft, update }: { draft: StudentRequestDraft; update: 
           translate
         />
       </div>
-      <CurrentLocation />
+      <CurrentLocationFields location={CURRENT_LOCATION} />
       <fieldset>
         <legend className="text-app mb-2 font-semibold">
           {t('studentRequests.form.priority')} *
@@ -596,70 +542,6 @@ function SupportFields({ draft, update }: { draft: StudentRequestDraft; update: 
       >
         <Upload size={16} /> {t('studentRequests.form.addImages')}
       </button>
-    </div>
-  )
-}
-function DescriptionField({
-  label,
-  value,
-  onChange,
-}: {
-  label: string
-  value: string
-  onChange: (value: string) => void
-}) {
-  const { t } = useTranslation()
-  return (
-    <label className="block">
-      <span className="text-app mb-1 block font-semibold">{label} *</span>
-      <textarea
-        required
-        maxLength={500}
-        rows={4}
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        placeholder={t('studentRequests.form.descriptionPlaceholder')}
-        className="border-app-border bg-surface-muted text-app focus-token w-full resize-none rounded-lg border p-3"
-      />
-      <span className="text-app-muted mt-1 block text-right">{value.length}/500</span>
-    </label>
-  )
-}
-function SelectField({
-  label,
-  value,
-  onChange,
-  options,
-  translate = false,
-}: {
-  label: string
-  value: string
-  onChange: (value: string) => void
-  options: string[]
-  translate?: boolean
-}) {
-  const { t } = useTranslation()
-  return (
-    <label>
-      <span className="text-app mb-1 block">{label}</span>
-      <Dropdown
-        value={value}
-        onChange={onChange}
-        options={options.map((option) => ({
-          value: option,
-          label: translate ? t(`studentRequests.options.${option}`) : option,
-        }))}
-      />
-    </label>
-  )
-}
-function ReadOnlyField({ label, value }: { label: string; value: string }) {
-  return (
-    <div>
-      <span className="text-app-muted mb-1 block">{label}</span>
-      <div className="border-app-border bg-surface-muted text-app rounded-lg border p-2.5 font-medium">
-        {value}
-      </div>
     </div>
   )
 }
