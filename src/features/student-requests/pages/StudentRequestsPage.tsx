@@ -34,7 +34,6 @@ import type {
 } from '../../../common/types'
 import { getMockStudentRequests } from '../../../mocks/student-requests.mock'
 
-const PAGE_SIZE = 5
 const CURRENT_LOCATION = { building: 'Tòa A', room: 'A101', bed: 'Giường 01' }
 const STATUS_CLASS: Record<StudentRequestStatus, string> = {
   pending: 'soft-warning',
@@ -65,6 +64,7 @@ export function StudentRequestsPage() {
   const [fromDate, setFromDate] = useState('')
   const [toDate, setToDate] = useState('')
   const [page, setPage] = useState(1)
+  const [pageSize, setPageSize] = useState(10)
   const [createOpen, setCreateOpen] = useState(false)
   const [formKind, setFormKind] = useState<StudentRequestKind | null>(null)
   const [draft, setDraft] = useState<StudentRequestDraft>(EMPTY_DRAFT)
@@ -95,8 +95,8 @@ export function StudentRequestsPage() {
       )
     })
   }, [activeKind, fromDate, keyword, locale, requests, t, toDate])
-  const safePage = Math.min(page, Math.max(1, Math.ceil(filtered.length / PAGE_SIZE)))
-  const pageItems = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE)
+  const safePage = Math.min(page, Math.max(1, Math.ceil(filtered.length / pageSize)))
+  const pageItems = filtered.slice((safePage - 1) * pageSize, safePage * pageSize)
 
   const openCreate = () => {
     setFormKind(null)
@@ -252,7 +252,7 @@ export function StudentRequestsPage() {
                 return (
                   <tr key={request.id} className="border-app-border border-t">
                     <td data-column="index" className="text-app-muted px-3 py-3">
-                      {(safePage - 1) * PAGE_SIZE + index + 1}
+                      {(safePage - 1) * pageSize + index + 1}
                     </td>
                     <td className="text-app px-3 py-3 font-semibold">{request.id}</td>
                     <td className="px-3 py-3">
@@ -308,7 +308,8 @@ export function StudentRequestsPage() {
           <Pagination
             currentPage={safePage}
             totalItems={filtered.length}
-            pageSize={PAGE_SIZE}
+            pageSize={pageSize}
+            onPageSizeChange={setPageSize}
             onPageChange={setPage}
           />
         </div>

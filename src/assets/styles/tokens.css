@@ -43,12 +43,12 @@
 }
 
 [data-theme='dark'] {
-  --app-color-canvas: var(--palette-ink);
-  --app-color-surface: var(--palette-navy);
-  --app-color-surface-muted: var(--palette-steel);
+  --app-color-canvas: var(--palette-black);
+  --app-color-surface: color-mix(in srgb, var(--palette-ink) 46%, var(--palette-black));
+  --app-color-surface-muted: color-mix(in srgb, var(--palette-steel) 30%, var(--palette-black));
   --app-color-text: var(--palette-white);
-  --app-color-text-muted: var(--palette-lavender);
-  --app-color-border: var(--palette-denim);
+  --app-color-text-muted: var(--palette-mist);
+  --app-color-border: color-mix(in srgb, var(--palette-denim) 46%, var(--palette-black));
   --app-color-primary: var(--palette-sky);
   --app-color-on-primary: var(--palette-ink);
   --app-color-secondary: var(--palette-lavender);

@@ -33,8 +33,6 @@ import {
   UTILITY_FLOORS,
 } from '../../../mocks/utility-report.mock'
 
-const PAGE_SIZE = 8
-
 const electricityUsage = (row: UtilityRoomReading) =>
   row.currentElectricity - row.previousElectricity
 const waterUsage = (row: UtilityRoomReading) => row.currentWater - row.previousWater
@@ -80,6 +78,7 @@ export function UtilityReportPage() {
   const [keyword, setKeyword] = useState('')
   const [onlyAnomalies, setOnlyAnomalies] = useState(false)
   const [page, setPage] = useState(1)
+  const [pageSize, setPageSize] = useState(10)
   const locale = i18n.resolvedLanguage === 'en' ? 'en-US' : 'vi-VN'
   const formatNumber = useMemo(() => new Intl.NumberFormat(locale), [locale])
   const displayBuilding = (value: string) =>
@@ -136,8 +135,8 @@ export function UtilityReportPage() {
       (!normalizedKeyword || row.room.toLocaleLowerCase(locale).includes(normalizedKeyword)) &&
       (!onlyAnomalies || Math.abs(getChange(row)) >= 30),
   )
-  const safePage = Math.min(page, Math.max(1, Math.ceil(tableRows.length / PAGE_SIZE)))
-  const paginatedRows = tableRows.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE)
+  const safePage = Math.min(page, Math.max(1, Math.ceil(tableRows.length / pageSize)))
+  const paginatedRows = tableRows.slice((safePage - 1) * pageSize, safePage * pageSize)
 
   const totalElectricity = scopeRows.reduce((total, row) => total + electricityUsage(row), 0)
   const totalWater = scopeRows.reduce((total, row) => total + waterUsage(row), 0)
@@ -363,12 +362,56 @@ export function UtilityReportPage() {
                   tickLine={false}
                   tick={{ fontSize: 11 }}
                 />
-                <Tooltip />
+                <Tooltip
+                  cursor={false}
+                  content={({ active, label, payload }) => {
+                    if (!active || !payload?.length) return null
+                    return (
+                      <div className="border-app-border bg-surface min-w-52 rounded-lg border p-3 shadow-lg">
+                        <p className="text-app mb-2 font-semibold">{label}</p>
+                        <div className="space-y-1.5">
+                          {[
+                            {
+                              key: 'electricity',
+                              label: t('utilityReport.metrics.electricity'),
+                              marker: 'bg-primary',
+                              unit: 'kWh',
+                            },
+                            {
+                              key: 'water',
+                              label: t('utilityReport.metrics.water'),
+                              marker: 'bg-secondary',
+                              unit: 'm³',
+                            },
+                          ].map((series) => {
+                            const item = payload.find((entry) => entry.dataKey === series.key)
+                            return (
+                              <div
+                                key={series.key}
+                                className="flex items-center justify-between gap-4"
+                              >
+                                <span className="text-app flex items-center gap-2">
+                                  <span
+                                    className={`h-2.5 w-2.5 shrink-0 rounded-full ${series.marker}`}
+                                  />
+                                  {series.label}
+                                </span>
+                                <strong className="text-app font-semibold">
+                                  {formatNumber.format(Number(item?.value ?? 0))} {series.unit}
+                                </strong>
+                              </div>
+                            )
+                          })}
+                        </div>
+                      </div>
+                    )
+                  }}
+                />
                 <Bar
                   yAxisId="electricity"
                   dataKey="electricity"
                   name={t('utilityReport.metrics.electricity')}
-                  className="fill-primary"
+                  className="!fill-primary"
                   radius={[4, 4, 0, 0]}
                   barSize={24}
                 />
@@ -376,12 +419,22 @@ export function UtilityReportPage() {
                   yAxisId="water"
                   dataKey="water"
                   name={t('utilityReport.metrics.water')}
-                  className="fill-secondary"
+                  className="!fill-secondary"
                   radius={[4, 4, 0, 0]}
                   barSize={24}
                 />
               </BarChart>
             </ResponsiveContainer>
+          </div>
+          <div className="flex shrink-0 items-center justify-center gap-5 pt-1">
+            <span className="text-app flex items-center gap-1.5">
+              <span className="bg-primary h-2.5 w-2.5 rounded-sm" />
+              {t('utilityReport.metrics.electricity')}
+            </span>
+            <span className="text-app flex items-center gap-1.5">
+              <span className="bg-secondary h-2.5 w-2.5 rounded-sm" />
+              {t('utilityReport.metrics.water')}
+            </span>
           </div>
         </article>
 
@@ -419,7 +472,7 @@ export function UtilityReportPage() {
                 const rate = grandTotal === 0 ? 0 : ((item.value / grandTotal) * 100).toFixed(1)
                 return (
                   <div key={item.key} className="flex items-center justify-between gap-4">
-                    <span className="text-app-muted flex items-center gap-2">
+                    <span className="text-app flex items-center gap-2">
                       <span
                         className={`h-2.5 w-2.5 rounded-full ${item.className.replace('fill-', 'bg-')}`}
                       />
@@ -523,7 +576,7 @@ export function UtilityReportPage() {
                   return (
                     <tr key={row.id} className="hover:bg-secondary/10">
                       <td data-column="index" className="text-app-muted px-3 py-2.5">
-                        {(safePage - 1) * PAGE_SIZE + index + 1}
+                        {(safePage - 1) * pageSize + index + 1}
                       </td>
                       <td className="text-app px-3 py-2.5 text-center font-semibold">{row.room}</td>
                       <td className="px-3 py-2.5 text-center">{displayBuilding(row.building)}</td>
@@ -572,7 +625,8 @@ export function UtilityReportPage() {
           <Pagination
             currentPage={safePage}
             totalItems={tableRows.length}
-            pageSize={PAGE_SIZE}
+            pageSize={pageSize}
+            onPageSizeChange={setPageSize}
             onPageChange={setPage}
           />
         </div>

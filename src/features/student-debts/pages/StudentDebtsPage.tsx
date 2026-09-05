@@ -1,7 +1,5 @@
 import {
   CalendarDays,
-  ChevronLeft,
-  ChevronRight,
   CircleDollarSign,
   Download,
   Eye,
@@ -19,11 +17,9 @@ import {
   MOCK_STUDENT_PAYMENT_ACCOUNT,
   MOCK_STUDENT_TRANSACTIONS,
 } from '../../../mocks/student-debts.mock'
-import { PaymentModal } from '../../../common/components'
+import { Pagination, PaymentModal } from '../../../common/components'
 
 type DebtTab = 'all' | 'unpaid' | 'due' | 'paid' | 'overdue'
-
-const PAGE_SIZE = 5
 
 const STATUS_STYLES: Record<StudentDebtStatus, string> = {
   overdue: 'soft-danger',
@@ -53,6 +49,7 @@ export function StudentDebtsPage() {
   const [typeFilter, setTypeFilter] = useState<'all' | StudentDebtChargeType>('all')
   const [periodFilter, setPeriodFilter] = useState('')
   const [page, setPage] = useState(1)
+  const [pageSize, setPageSize] = useState(10)
   const [selectedDebt, setSelectedDebt] = useState<StudentDebt | null>(null)
 
   const formatCurrency = (value: number) =>
@@ -98,9 +95,9 @@ export function StudentDebtsPage() {
       ),
     [periodFilter, statusFilter, tab, typeFilter],
   )
-  const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))
+  const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize))
   const safePage = Math.min(page, pageCount)
-  const rows = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE)
+  const rows = filtered.slice((safePage - 1) * pageSize, safePage * pageSize)
   const chartData = [
     { key: 'overdue', value: totals.overdue },
     { key: 'due', value: totals.due },
@@ -260,7 +257,7 @@ export function StudentDebtsPage() {
                 {rows.map((debt, index) => (
                   <tr key={debt.id} className="border-app-border border-t">
                     <td data-column="index" className="text-app-muted px-4 py-3">
-                      {(safePage - 1) * PAGE_SIZE + index + 1}
+                      {(safePage - 1) * pageSize + index + 1}
                     </td>
                     <td className="px-4 py-3">
                       <p className="text-app font-semibold">{debt.contractCode}</p>
@@ -325,37 +322,14 @@ export function StudentDebtsPage() {
               </tbody>
             </table>
           </div>
-          <footer className="border-app-border flex items-center justify-between border-t px-4 py-3">
-            <p className="text-app-muted">
-              {t('studentDebts.showing', {
-                start: filtered.length ? (safePage - 1) * PAGE_SIZE + 1 : 0,
-                end: Math.min(safePage * PAGE_SIZE, filtered.length),
-                total: filtered.length,
-              })}
-            </p>
-            <div className="flex items-center gap-1">
-              <button
-                type="button"
-                aria-label={t('common.previousPage')}
-                disabled={safePage === 1}
-                onClick={() => setPage((value) => Math.max(1, value - 1))}
-                className="border-app-border text-app-muted rounded-lg border p-2 disabled:opacity-40"
-              >
-                <ChevronLeft size={15} />
-              </button>
-              <span className="bg-primary text-on-primary flex h-8 min-w-8 items-center justify-center rounded-lg font-semibold">
-                {safePage}
-              </span>
-              <button
-                type="button"
-                aria-label={t('common.nextPage')}
-                disabled={safePage === pageCount}
-                onClick={() => setPage((value) => Math.min(pageCount, value + 1))}
-                className="border-app-border text-app-muted rounded-lg border p-2 disabled:opacity-40"
-              >
-                <ChevronRight size={15} />
-              </button>
-            </div>
+          <footer className="border-app-border border-t px-4 py-3">
+            <Pagination
+              currentPage={safePage}
+              totalItems={filtered.length}
+              pageSize={pageSize}
+              onPageChange={setPage}
+              onPageSizeChange={setPageSize}
+            />
           </footer>
         </section>
 

@@ -5,7 +5,6 @@ import { useTranslation } from 'react-i18next'
 import {
   CartesianGrid,
   Cell,
-  Legend,
   Line,
   LineChart,
   Pie,
@@ -28,8 +27,6 @@ import {
   OCCUPANCY_BUILDINGS,
   OCCUPANCY_ROOM_TYPES,
 } from '../../../mocks/occupancy-report.mock'
-
-const PAGE_SIZE = 4
 
 const sum = (rows: OccupancySnapshot[], key: 'totalRooms' | 'totalBeds' | 'occupiedBeds') =>
   rows.reduce((total, row) => total + row[key], 0)
@@ -75,6 +72,7 @@ export function OccupancyReportPage() {
   const [roomType, setRoomType] = useState('all')
   const [month, setMonth] = useState('6')
   const [page, setPage] = useState(1)
+  const [pageSize, setPageSize] = useState(10)
   const locale = i18n.resolvedLanguage === 'en' ? 'en-US' : 'vi-VN'
   const numberFormatter = useMemo(() => new Intl.NumberFormat(locale), [locale])
 
@@ -201,7 +199,8 @@ export function OccupancyReportPage() {
     notify(t('occupancyReport.messages.exported'), 'success')
   }
 
-  const paginatedBuildings = buildingSummary.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
+  const safePage = Math.min(page, Math.max(1, Math.ceil(buildingSummary.length / pageSize)))
+  const paginatedBuildings = buildingSummary.slice((safePage - 1) * pageSize, safePage * pageSize)
 
   return (
     <section className="app-scrollbar flex h-full min-h-0 flex-col gap-3 overflow-y-auto text-[13px] xl:overflow-hidden">
@@ -339,26 +338,69 @@ export function OccupancyReportPage() {
                   tick={{ fontSize: 11 }}
                   unit="%"
                 />
-                <Tooltip />
-                <Legend />
+                <Tooltip
+                  cursor={false}
+                  content={({ active, label, payload }) => {
+                    if (!active || !payload?.length) return null
+                    return (
+                      <div className="border-app-border bg-surface min-w-48 rounded-lg border p-3 shadow-lg">
+                        <p className="text-app mb-2 font-semibold">{label}</p>
+                        <div className="space-y-1.5">
+                          {[
+                            { key: 'previous', label: previousYear, marker: 'bg-accent' },
+                            { key: 'current', label: academicYear, marker: 'bg-primary' },
+                          ].map((series) => {
+                            const item = payload.find((entry) => entry.dataKey === series.key)
+                            return (
+                              <div
+                                key={series.key}
+                                className="flex items-center justify-between gap-4"
+                              >
+                                <span className="text-app flex items-center gap-2">
+                                  <span
+                                    className={`h-2.5 w-2.5 shrink-0 rounded-full ${series.marker}`}
+                                  />
+                                  {series.label}
+                                </span>
+                                <strong className="text-app font-semibold">
+                                  {Number(item?.value ?? 0).toFixed(1)}%
+                                </strong>
+                              </div>
+                            )
+                          })}
+                        </div>
+                      </div>
+                    )
+                  }}
+                />
                 <Line
                   type="monotone"
                   dataKey="previous"
                   name={previousYear}
-                  className="stroke-secondary"
+                  className="!stroke-accent"
                   strokeWidth={2}
-                  dot={{ r: 2 }}
+                  dot={{ r: 2.5, className: 'fill-surface stroke-accent', strokeWidth: 2 }}
                 />
                 <Line
                   type="monotone"
                   dataKey="current"
                   name={academicYear}
-                  className="stroke-primary"
+                  className="!stroke-primary"
                   strokeWidth={2.5}
-                  dot={{ r: 3 }}
+                  dot={{ r: 3, className: 'fill-surface stroke-primary', strokeWidth: 2 }}
                 />
               </LineChart>
             </ResponsiveContainer>
+          </div>
+          <div className="flex shrink-0 items-center justify-center gap-5 pt-1">
+            <span className="text-app flex items-center gap-1.5">
+              <span className="bg-accent h-0.5 w-4 rounded-full" />
+              {previousYear}
+            </span>
+            <span className="text-app flex items-center gap-1.5">
+              <span className="bg-primary h-0.5 w-4 rounded-full" />
+              {academicYear}
+            </span>
           </div>
         </article>
 
@@ -397,7 +439,7 @@ export function OccupancyReportPage() {
             <div className="space-y-2 pr-2">
               {buildingSummary.map((item, index) => (
                 <div key={item.building} className="flex items-center justify-between gap-4">
-                  <span className="text-app-muted flex items-center gap-2">
+                  <span className="text-app flex items-center gap-2">
                     <span
                       className={`h-2.5 w-2.5 rounded-full ${['bg-primary', 'bg-secondary', 'bg-warning', 'bg-accent'][index]}`}
                     />
@@ -454,7 +496,7 @@ export function OccupancyReportPage() {
                 return (
                   <tr key={item.building} className="hover:bg-secondary/10">
                     <td data-column="index" className="text-app-muted px-3 py-2.5">
-                      {(page - 1) * PAGE_SIZE + index + 1}
+                      {(safePage - 1) * pageSize + index + 1}
                     </td>
                     <td className="text-app px-3 py-2.5 font-semibold">
                       {displayBuilding(item.building)}
@@ -494,9 +536,10 @@ export function OccupancyReportPage() {
         </div>
         <div className="border-app-border shrink-0 border-t p-3">
           <Pagination
-            currentPage={page}
+            currentPage={safePage}
             totalItems={buildingSummary.length}
-            pageSize={PAGE_SIZE}
+            pageSize={pageSize}
+            onPageSizeChange={setPageSize}
             onPageChange={setPage}
           />
         </div>

@@ -662,13 +662,13 @@ export function RoomsPage() {
   const [selectedRoom, setSelectedRoom] = useState<RoomRecord | null>(null)
   const [showAddModal, setShowAddModal] = useState(false)
   const [currentPage, setCurrentPage] = useState(1)
-  const PAGE_SIZE = 10
+  const [pageSize, setPageSize] = useState(10)
 
   const queryStatus = activeTab === 'all' ? '' : activeTab
 
   const { rooms, totalElements, isLoading, reload } = useRooms({
     page: currentPage - 1,
-    size: PAGE_SIZE,
+    size: pageSize,
     keyword: search,
     buildingId: buildingFilter === 'all' ? '' : buildingFilter,
     floorId: floorFilter === 'all' ? '' : floorFilter,
@@ -936,7 +936,7 @@ export function RoomsPage() {
                             className={`cursor-pointer transition hover:bg-surface-muted ${isSelected ? 'bg-primary/10' : ''}`}
                           >
                             <td data-column="index" className="px-5 py-4 text-app-muted">
-                              {(currentPage - 1) * PAGE_SIZE + idx + 1}
+                              {(currentPage - 1) * pageSize + idx + 1}
                             </td>
                             <td className="px-5 py-4 font-semibold text-primary">{room.code}</td>
                             <td className="px-5 py-4 text-app-muted">{room.type}</td>
@@ -965,7 +965,8 @@ export function RoomsPage() {
                 <Pagination
                   currentPage={currentPage}
                   totalItems={totalElements}
-                  pageSize={PAGE_SIZE}
+                  pageSize={pageSize}
+                  onPageSizeChange={setPageSize}
                   onPageChange={setCurrentPage}
                 />
               </div>

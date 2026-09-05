@@ -328,7 +328,7 @@ export function RecordsPage() {
   const [activeModal, setActiveModal] = useState<RecordAction | null>(null)
 
   const [currentPage, setCurrentPage] = useState(1)
-  const PAGE_SIZE = 10
+  const [pageSize, setPageSize] = useState(10)
   const locale = i18n.resolvedLanguage === 'en' ? 'en-US' : 'vi-VN'
   const statusMap = STATUS_MAP(t)
   const typeMap = TYPE_MAP(t)
@@ -353,8 +353,8 @@ export function RecordsPage() {
     return matchSearch && matchStatus && matchType && matchBuilding
   })
 
-  const safePage = Math.min(currentPage, Math.max(1, Math.ceil(filtered.length / PAGE_SIZE)))
-  const paginated = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE)
+  const safePage = Math.min(currentPage, Math.max(1, Math.ceil(filtered.length / pageSize)))
+  const paginated = filtered.slice((safePage - 1) * pageSize, safePage * pageSize)
 
   const resetFilters = () => {
     setSearch('')
@@ -533,7 +533,7 @@ export function RecordsPage() {
                         className={`cursor-pointer ${isSelected ? 'bg-secondary/20' : 'hover:bg-secondary/10'}`}
                       >
                         <td data-column="index" className="text-app-muted px-4 py-3">
-                          {(safePage - 1) * PAGE_SIZE + index + 1}
+                          {(safePage - 1) * pageSize + index + 1}
                         </td>
                         <td className="text-app px-4 py-3 font-semibold">{r.contractCode}</td>
                         <td className="px-4 py-3 text-center">
@@ -578,7 +578,8 @@ export function RecordsPage() {
           <Pagination
             currentPage={safePage}
             totalItems={filtered.length}
-            pageSize={PAGE_SIZE}
+            pageSize={pageSize}
+            onPageSizeChange={setPageSize}
             onPageChange={setCurrentPage}
           />
         </div>

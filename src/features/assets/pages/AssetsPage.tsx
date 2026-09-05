@@ -676,6 +676,7 @@ export function AssetsPage() {
   const [conditionFilter, setConditionFilter] = useState<'all' | AssetCondition>('all')
   const [statusFilter, setStatusFilter] = useState<'all' | AssetStatus>('all')
   const [currentPage, setCurrentPage] = useState(1)
+  const [pageSize, setPageSize] = useState(PAGE_SIZE)
 
   const [isAddModalOpen, setIsAddModalOpen] = useState(false)
   const [selectedAsset, setSelectedAsset] = useState<AssetRecord | null>(null)
@@ -683,7 +684,7 @@ export function AssetsPage() {
 
   const { assets, totalElements, isLoading, reload } = useAssets({
     page: currentPage - 1,
-    size: PAGE_SIZE,
+    size: pageSize,
     keyword: search,
     buildingId: buildingFilter === 'all' ? '' : buildingFilter,
     condition: conditionFilter === 'all' ? undefined : conditionFilter,
@@ -712,9 +713,9 @@ export function AssetsPage() {
   )
 
   const finalTotalElements = activeTab === 'all' ? totalElements : allBeds.length
-  const safePage = Math.min(currentPage, Math.max(1, Math.ceil(finalTotalElements / PAGE_SIZE)))
-  const pageStart = (safePage - 1) * PAGE_SIZE
-  const paginatedBeds = allBeds.slice(pageStart, pageStart + PAGE_SIZE)
+  const safePage = Math.min(currentPage, Math.max(1, Math.ceil(finalTotalElements / pageSize)))
+  const pageStart = (safePage - 1) * pageSize
+  const paginatedBeds = allBeds.slice(pageStart, pageStart + pageSize)
 
   const resetFilters = () => {
     setSearch('')
@@ -891,7 +892,7 @@ export function AssetsPage() {
                       onClick={() => setSelectedAsset(asset)}
                     >
                       <td data-column="index" className="text-app-muted px-4 py-3">
-                        {(safePage - 1) * PAGE_SIZE + index + 1}
+                        {(safePage - 1) * pageSize + index + 1}
                       </td>
                       <td className="text-app px-4 py-3 font-semibold">{asset.code}</td>
                       <td className="text-app px-4 py-3">{asset.name}</td>
@@ -962,7 +963,7 @@ export function AssetsPage() {
                     onClick={() => setSelectedBed(bed)}
                   >
                     <td data-column="index" className="text-app-muted px-4 py-3">
-                      {(safePage - 1) * PAGE_SIZE + index + 1}
+                      {(safePage - 1) * pageSize + index + 1}
                     </td>
                     <td className="text-app px-4 py-3 font-semibold">{bed.bedCode}</td>
                     <td className="text-app px-4 py-3">
@@ -1005,7 +1006,8 @@ export function AssetsPage() {
           <Pagination
             currentPage={safePage}
             totalItems={finalTotalElements}
-            pageSize={PAGE_SIZE}
+            pageSize={pageSize}
+            onPageSizeChange={setPageSize}
             onPageChange={setCurrentPage}
           />
         </div>

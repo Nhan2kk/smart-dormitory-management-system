@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
 import { Button } from '../../../common/components'
 import { Pagination } from '../../../common/components/Pagination'
-import { DEFAULT_PAGE_SIZE } from '../../../common/constants'
 import { useDebounce } from '../../../common/hooks/useDebounce'
 import { StudentDetails } from '../components/StudentDetails'
 import { StudentFilters } from '../components/StudentFilters'
@@ -27,13 +26,14 @@ export function StudentList() {
   })
   const [panel, setPanel] = useState<StudentPanel>(null)
   const [currentPage, setCurrentPage] = useState(1)
+  const [pageSize, setPageSize] = useState(10)
 
   const debouncedKeyword = useDebounce(filters.keyword)
 
   const query = useMemo(
     () => ({
       page: currentPage - 1,
-      size: DEFAULT_PAGE_SIZE,
+      size: pageSize,
       keyword: debouncedKeyword,
       faculty: filters.faculty,
       course: filters.course,
@@ -42,6 +42,7 @@ export function StudentList() {
     }),
     [
       currentPage,
+      pageSize,
       debouncedKeyword,
       filters.faculty,
       filters.course,
@@ -207,7 +208,7 @@ export function StudentList() {
             <StudentTable
               students={students}
               isLoading={isLoading}
-              startIndex={(safePage - 1) * DEFAULT_PAGE_SIZE}
+              startIndex={(safePage - 1) * pageSize}
               onView={(student) => setPanel({ mode: 'view', student })}
             />
           </div>
@@ -217,7 +218,8 @@ export function StudentList() {
           <Pagination
             currentPage={safePage}
             totalItems={totalElements}
-            pageSize={DEFAULT_PAGE_SIZE}
+            pageSize={pageSize}
+            onPageSizeChange={setPageSize}
             onPageChange={setCurrentPage}
           />
         </div>

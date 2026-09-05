@@ -10,7 +10,6 @@ import type {
 } from '../../../common/types'
 import { MOCK_REGISTRATION_CAMPAIGNS } from '../../../mocks/registration-campaigns.mock'
 
-const PAGE_SIZE = 6
 const STATUS_CLASS: Record<RegistrationCampaignStatus, string> = {
   open: 'soft-success',
   upcoming: 'soft-warning',
@@ -41,6 +40,7 @@ export function RegistrationCampaignsPage() {
   const [fromDate, setFromDate] = useState('')
   const [toDate, setToDate] = useState('')
   const [page, setPage] = useState(1)
+  const [pageSize, setPageSize] = useState(10)
   const [selected, setSelected] = useState<RegistrationCampaign | null>(null)
   const [showCreate, setShowCreate] = useState(false)
   const locale = i18n.resolvedLanguage === 'en' ? 'en-US' : 'vi-VN'
@@ -61,8 +61,8 @@ export function RegistrationCampaignsPage() {
       )
     })
   }, [academicYear, campaigns, fromDate, keyword, locale, semester, status, toDate])
-  const safePage = Math.min(page, Math.max(1, Math.ceil(filtered.length / PAGE_SIZE)))
-  const pageItems = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE)
+  const safePage = Math.min(page, Math.max(1, Math.ceil(filtered.length / pageSize)))
+  const pageItems = filtered.slice((safePage - 1) * pageSize, safePage * pageSize)
 
   const resetFilters = () => {
     setKeyword('')
@@ -199,7 +199,7 @@ export function RegistrationCampaignsPage() {
                 {pageItems.map((item, index) => (
                   <tr key={item.id} className="cursor-pointer" onClick={() => setSelected(item)}>
                     <td data-column="index" className="text-app-muted px-3 py-3">
-                      {(safePage - 1) * PAGE_SIZE + index + 1}
+                      {(safePage - 1) * pageSize + index + 1}
                     </td>
                     <td className="text-app px-3 py-3 font-semibold">{item.code}</td>
                     <td className="text-app px-3 py-3">{item.name}</td>
@@ -258,7 +258,8 @@ export function RegistrationCampaignsPage() {
             <Pagination
               currentPage={safePage}
               totalItems={filtered.length}
-              pageSize={PAGE_SIZE}
+              pageSize={pageSize}
+              onPageSizeChange={setPageSize}
               onPageChange={setPage}
             />
           </div>

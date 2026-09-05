@@ -27,6 +27,7 @@ export type AppRoutePath =
   | '/payments'
   | '/reports'
   | '/reports/occupancy'
+  | '/reports/rooms'
   | '/reports/utilities'
   | '/reports/debts'
   | '/reports/revenue'

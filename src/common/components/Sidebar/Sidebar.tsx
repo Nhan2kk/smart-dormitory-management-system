@@ -1,10 +1,20 @@
 import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, LogOut, X } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
-import { NavLink, useLocation, useNavigate } from 'react-router'
+import { NavLink, useLocation } from 'react-router'
 import logo from '../../../assets/images/logo.png'
 import { useAuthStore } from '../../../app/store/auth.store'
 import type { SidebarNavigationItem, SidebarProps } from '../../types'
+
+const AUTH_ROLE_LABEL_KEYS: Record<string, string> = {
+  ADMIN: 'common.roles.admin',
+  ADMINISTRATOR: 'common.roles.admin',
+  STUDENT: 'common.roles.student',
+  STAFF: 'common.roles.staff',
+  ACCOUNTANT: 'common.roles.accountant',
+  SECURITY: 'common.roles.security',
+}
 
 export function Sidebar({
   items,
@@ -17,36 +27,78 @@ export function Sidebar({
   const { t } = useTranslation()
   const { user } = useAuthStore()
   const location = useLocation()
-  const navigate = useNavigate()
+  const roleLabelKey = user?.role
+    ? (AUTH_ROLE_LABEL_KEYS[user.role.toUpperCase()] ?? 'common.roles.user')
+    : 'common.roles.user'
   const labelVisibility = collapsed ? 'lg:hidden' : ''
   const [accountMenuOpen, setAccountMenuOpen] = useState(false)
-
-  // Track which parent items have their sub-menu expanded
-  const [expandedItems, setExpandedItems] = useState<Set<string>>(() => {
-    // Auto-expand parent if a child is currently active
-    const active = new Set<string>()
-    items.forEach((item) => {
-      if (
+  const [expandedItem, setExpandedItem] = useState<string | null>(() => {
+    return (
+      items.find((item) =>
         item.children?.some(
-          (child) => location.pathname === child.path || location.pathname.startsWith(child.path),
-        )
-      ) {
-        active.add(item.id)
-      }
-    })
-    return active
+          (child) =>
+            location.pathname === child.path || location.pathname.startsWith(`${child.path}/`),
+        ),
+      )?.id ?? null
+    )
   })
+  const [collapsedMenu, setCollapsedMenu] = useState<{
+    item: SidebarNavigationItem
+    top: number
+  } | null>(null)
+  const flyoutCloseTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const accountAreaRef = useRef<HTMLDivElement | null>(null)
+
+  useEffect(
+    () => () => {
+      if (flyoutCloseTimer.current) clearTimeout(flyoutCloseTimer.current)
+    },
+    [],
+  )
+
+  useEffect(() => {
+    if (!accountMenuOpen) return
+
+    const closeAccountMenu = (event: PointerEvent) => {
+      if (!accountAreaRef.current?.contains(event.target as Node)) setAccountMenuOpen(false)
+    }
+    const closeAccountMenuOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setAccountMenuOpen(false)
+    }
+
+    document.addEventListener('pointerdown', closeAccountMenu)
+    document.addEventListener('keydown', closeAccountMenuOnEscape)
+    return () => {
+      document.removeEventListener('pointerdown', closeAccountMenu)
+      document.removeEventListener('keydown', closeAccountMenuOnEscape)
+    }
+  }, [accountMenuOpen])
 
   const toggleExpanded = (id: string) => {
-    setExpandedItems((prev) => {
-      const next = new Set(prev)
-      if (next.has(id)) {
-        next.delete(id)
-      } else {
-        next.add(id)
-      }
-      return next
-    })
+    setExpandedItem((current) => (current === id ? null : id))
+    setAccountMenuOpen(false)
+  }
+
+  const cancelFlyoutClose = () => {
+    if (!flyoutCloseTimer.current) return
+    clearTimeout(flyoutCloseTimer.current)
+    flyoutCloseTimer.current = null
+  }
+
+  const closeFlyoutLater = () => {
+    cancelFlyoutClose()
+    flyoutCloseTimer.current = setTimeout(() => setCollapsedMenu(null), 140)
+  }
+
+  const showCollapsedMenu = (item: SidebarNavigationItem, target: HTMLElement) => {
+    cancelFlyoutClose()
+    const estimatedHeight = 44 + (item.children?.length ?? 0) * 38
+    const top = Math.max(
+      12,
+      Math.min(target.getBoundingClientRect().top, window.innerHeight - estimatedHeight - 12),
+    )
+    setCollapsedMenu({ item, top })
+    setAccountMenuOpen(false)
   }
 
   const isParentActive = (item: SidebarNavigationItem): boolean => {
@@ -61,26 +113,32 @@ export function Sidebar({
 
     // Item with children = collapsible parent group
     if (item.children && item.children.length > 0) {
-      const isExpanded = expandedItems.has(item.id)
+      const isExpanded = expandedItem === item.id
       const parentActive = isParentActive(item)
+      const isCompact = collapsed && !mobileOpen
 
       return (
-        <div key={item.id}>
+        <div key={item.id} onMouseLeave={isCompact ? closeFlyoutLater : undefined}>
           <button
             type="button"
-            title={collapsed ? t(item.labelKey) : undefined}
-            onClick={() => {
-              if (collapsed) {
-                void navigate(item.children![0]!.path)
-                onMobileClose()
+            aria-expanded={isCompact ? collapsedMenu?.item.id === item.id : isExpanded}
+            aria-haspopup={isCompact ? 'menu' : undefined}
+            onMouseEnter={(event) => {
+              if (isCompact) showCollapsedMenu(item, event.currentTarget)
+            }}
+            onClick={(event) => {
+              if (isCompact) {
+                showCollapsedMenu(item, event.currentTarget)
                 return
               }
               toggleExpanded(item.id)
             }}
-            className={`relative flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${collapsed ? 'lg:justify-center lg:px-2' : ''} ${parentActive ? 'sidebar-active font-bold' : 'text-app-muted interactive-muted'}`}
+            className={`relative flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-medium transition ${collapsed ? 'lg:justify-center lg:px-2' : ''} ${parentActive ? 'sidebar-active' : 'text-app-muted interactive-muted'}`}
           >
             <Icon className="shrink-0" size={19} strokeWidth={1.9} />
-            <span className={`flex-1 text-left ${labelVisibility}`}>{t(item.labelKey)}</span>
+            <span className={`flex-1 text-left font-medium ${labelVisibility}`}>
+              {t(item.labelKey)}
+            </span>
             {!collapsed && (
               <span className="lg:block hidden">
                 {isExpanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
@@ -93,7 +151,7 @@ export function Sidebar({
           </button>
 
           {/* Sub-menu */}
-          {isExpanded && !collapsed && (
+          {isExpanded && (!collapsed || mobileOpen) && (
             <div className="mt-0.5 ml-3 space-y-0.5 border-l border-current/10 pl-3">
               {item.children.map((child) => {
                 const ChildIcon = child.icon
@@ -105,7 +163,7 @@ export function Sidebar({
                     title={collapsed ? t(child.labelKey) : undefined}
                     onClick={onMobileClose}
                     className={({ isActive }) =>
-                      `flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition ${isActive ? 'sidebar-active font-bold' : 'text-app-muted interactive-muted'}`
+                      `flex items-center gap-3 rounded-xl px-3 py-2 text-[13px] font-medium transition ${isActive ? 'sidebar-active' : 'text-app-muted interactive-muted'}`
                     }
                   >
                     <ChildIcon className="shrink-0" size={16} strokeWidth={1.9} />
@@ -128,7 +186,7 @@ export function Sidebar({
         title={collapsed ? t(item.labelKey) : undefined}
         onClick={onMobileClose}
         className={({ isActive }) =>
-          `relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${collapsed ? 'lg:justify-center lg:px-2' : ''} ${isActive ? 'sidebar-active font-bold' : 'text-app-muted interactive-muted'}`
+          `relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-medium transition ${collapsed ? 'lg:justify-center lg:px-2' : ''} ${isActive ? 'sidebar-active' : 'text-app-muted interactive-muted'}`
         }
       >
         <Icon className="shrink-0" size={19} strokeWidth={1.9} />
@@ -152,7 +210,11 @@ export function Sidebar({
       >
         <button
           type="button"
-          onClick={onToggleCollapse}
+          onClick={() => {
+            setCollapsedMenu(null)
+            setAccountMenuOpen(false)
+            onToggleCollapse()
+          }}
           title={t(collapsed ? 'common.expandSidebar' : 'common.collapseSidebar')}
           className="collapse-trigger hidden lg:grid"
         >
@@ -180,15 +242,15 @@ export function Sidebar({
           </button>
         </div>
         <nav
-          className="app-scrollbar min-h-0 flex-1 space-y-1 overflow-y-auto"
+          className="sidebar-scroll min-h-0 flex-1 space-y-1 overflow-y-auto"
           aria-label={t('common.managementSystem')}
         >
           {items.map(renderItem)}
         </nav>
-        <div className="border-app-border relative mt-2 border-t pt-2">
+        <div ref={accountAreaRef} className="border-app-border relative mt-1 border-t pt-1">
           {accountMenuOpen && (
             <div
-              className={`border-app-border bg-surface absolute bottom-12 z-20 rounded-lg border p-1.5 shadow-lg ${collapsed ? 'left-0 lg:w-52' : 'right-0 left-0'}`}
+              className={`border-app-border bg-surface absolute bottom-11 z-20 rounded-xl border p-1.5 shadow-lg ${collapsed ? 'left-0 lg:w-52' : 'right-0 left-0'}`}
             >
               <button
                 type="button"
@@ -197,9 +259,11 @@ export function Sidebar({
                   onMobileClose()
                   onLogoutRequest()
                 }}
-                className="soft-danger flex w-full items-center gap-2.5 rounded-md px-3 py-2.5 text-left text-sm font-semibold"
+                className="text-danger interactive-muted flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left text-sm font-semibold"
               >
-                <LogOut size={17} />
+                <span className="soft-danger grid h-7 w-7 shrink-0 place-items-center rounded-lg">
+                  <LogOut size={15} />
+                </span>
                 <span>{t('common.logout')}</span>
               </button>
             </div>
@@ -208,10 +272,13 @@ export function Sidebar({
             type="button"
             aria-expanded={accountMenuOpen}
             aria-label={t('common.accountMenu')}
-            onClick={() => setAccountMenuOpen((current) => !current)}
-            className={`interactive-muted mt-2 flex w-full items-center gap-3 rounded-lg px-2 py-1.5 text-left ${collapsed ? 'lg:justify-center lg:px-0' : ''}`}
+            onClick={() => {
+              setCollapsedMenu(null)
+              setAccountMenuOpen((current) => !current)
+            }}
+            className={`interactive-muted mt-1 flex w-full items-center gap-2 rounded-xl px-1.5 py-1 text-left ${collapsed ? 'lg:justify-center lg:px-0' : ''}`}
           >
-            <div className="soft-accent grid h-9 w-9 shrink-0 place-items-center rounded-full text-sm font-bold">
+            <div className="soft-accent grid h-8 w-8 shrink-0 place-items-center rounded-full text-[13px] font-bold">
               {user?.fullName
                 ? user.fullName
                     .split(' ')
@@ -222,11 +289,11 @@ export function Sidebar({
                 : 'SD'}
             </div>
             <div className={`min-w-0 flex-1 ${labelVisibility}`}>
-              <p className="text-app truncate text-sm font-semibold">
+              <p className="text-app truncate text-[13px] leading-4 font-semibold">
                 {user?.fullName ?? t('common.administrator')}
               </p>
-              <p className="text-app-muted truncate text-[13px]">
-                {user?.role ?? t('common.administrator')}
+              <p className="text-app-muted truncate text-xs leading-4">
+                {t(roleLabelKey)}
               </p>
             </div>
             {accountMenuOpen ? (
@@ -237,6 +304,48 @@ export function Sidebar({
           </button>
         </div>
       </aside>
+      {collapsed &&
+        !mobileOpen &&
+        collapsedMenu?.item.children &&
+        createPortal(
+          <div
+            role="menu"
+            aria-label={t(collapsedMenu.item.labelKey)}
+            onMouseEnter={cancelFlyoutClose}
+            onMouseLeave={closeFlyoutLater}
+            className="border-app-border bg-surface fixed left-[88px] z-[70] min-w-56 rounded-xl border p-1.5 shadow-lg"
+            style={{ top: collapsedMenu.top }}
+          >
+            <p className="text-app border-app-border border-b px-2.5 py-2 text-[13px] font-medium">
+              {t(collapsedMenu.item.labelKey)}
+            </p>
+            <div className="mt-1 space-y-0.5">
+              {collapsedMenu.item.children.map((child) => {
+                const ChildIcon = child.icon
+                return (
+                  <NavLink
+                    key={child.id}
+                    role="menuitem"
+                    to={child.path}
+                    end={child.end}
+                    onClick={() => {
+                      setExpandedItem(collapsedMenu.item.id)
+                      setCollapsedMenu(null)
+                      onMobileClose()
+                    }}
+                    className={({ isActive }) =>
+                      `flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] font-medium transition ${isActive ? 'sidebar-active' : 'text-app-muted interactive-muted'}`
+                    }
+                  >
+                    <ChildIcon className="shrink-0" size={16} strokeWidth={1.9} />
+                    <span>{t(child.labelKey)}</span>
+                  </NavLink>
+                )
+              })}
+            </div>
+          </div>,
+          document.body,
+        )}
     </>
   )
 }

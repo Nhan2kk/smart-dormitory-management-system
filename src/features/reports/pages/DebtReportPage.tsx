@@ -23,7 +23,6 @@ import {
   MOCK_DEBT_REPORT,
 } from '../../../mocks/debt-report.mock'
 
-const PAGE_SIZE = 8
 const STATUS_CLASS: Record<DebtReportStatus, string> = {
   overdue: 'soft-danger',
   reminder: 'soft-warning',
@@ -83,6 +82,7 @@ export function DebtReportPage() {
   const [keyword, setKeyword] = useState('')
   const [sortBy, setSortBy] = useState('overdue')
   const [page, setPage] = useState(1)
+  const [pageSize, setPageSize] = useState(10)
   const locale = i18n.resolvedLanguage === 'en' ? 'en-US' : 'vi-VN'
   const formatter = useMemo(() => new Intl.NumberFormat(locale), [locale])
   const currency = (value: number) => `${formatter.format(value)} ${t('debtReport.currency')}`
@@ -119,8 +119,8 @@ export function DebtReportPage() {
     if (sortBy === 'newest') return right.issuedDate.localeCompare(left.issuedDate)
     return right.overdueDays - left.overdueDays
   })
-  const safePage = Math.min(page, Math.max(1, Math.ceil(sortedRows.length / PAGE_SIZE)))
-  const pageRows = sortedRows.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE)
+  const safePage = Math.min(page, Math.max(1, Math.ceil(sortedRows.length / pageSize)))
+  const pageRows = sortedRows.slice((safePage - 1) * pageSize, safePage * pageSize)
 
   const totalByStatus = (value: DebtReportStatus) =>
     scopeRows.filter((row) => row.status === value).reduce((sum, row) => sum + row.amount, 0)
@@ -363,7 +363,7 @@ export function DebtReportPage() {
                             const item = payload.find((entry) => entry.dataKey === key)
                             return (
                               <div key={key} className="flex items-center justify-between gap-4">
-                                <span className="text-app-muted flex items-center gap-2">
+                                <span className="text-app flex items-center gap-2">
                                   <span
                                     className={`h-2.5 w-2.5 shrink-0 rounded-full ${DEBT_SERIES[key].marker}`}
                                   />
@@ -407,7 +407,7 @@ export function DebtReportPage() {
           </div>
           <div className="flex shrink-0 flex-wrap justify-center gap-x-4 gap-y-1 pt-1">
             {(['current', 'overdue', 'paid'] as const).map((key) => (
-              <span key={key} className="text-app-muted flex items-center gap-1.5">
+              <span key={key} className="text-app flex items-center gap-1.5">
                 <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${DEBT_SERIES[key].marker}`} />
                 {t(`debtReport.metrics.${DEBT_SERIES_LABEL[key]}`)}
               </span>
@@ -460,7 +460,7 @@ export function DebtReportPage() {
           </div>
           <div className="flex shrink-0 flex-wrap justify-center gap-x-4 gap-y-1 pt-1">
             {(['current', 'overdue'] as const).map((key) => (
-              <span key={key} className="text-app-muted flex items-center gap-1.5">
+              <span key={key} className="text-app flex items-center gap-1.5">
                 <span className={`h-2.5 w-2.5 shrink-0 rounded-sm ${DEBT_SERIES[key].marker}`} />
                 {t(`debtReport.metrics.${key}`)}
               </span>
@@ -534,7 +534,7 @@ export function DebtReportPage() {
                 pageRows.map((row, index) => (
                   <tr key={row.id} className="hover:bg-secondary/10">
                     <td data-column="index" className="text-app-muted px-3 py-2">
-                      {(safePage - 1) * PAGE_SIZE + index + 1}
+                      {(safePage - 1) * pageSize + index + 1}
                     </td>
                     <td className="px-3 py-2 text-center font-semibold">{row.studentCode}</td>
                     <td className="px-3 py-2">{row.studentName}</td>
@@ -565,7 +565,8 @@ export function DebtReportPage() {
           <Pagination
             currentPage={safePage}
             totalItems={sortedRows.length}
-            pageSize={PAGE_SIZE}
+            pageSize={pageSize}
+            onPageSizeChange={setPageSize}
             onPageChange={setPage}
           />
         </div>

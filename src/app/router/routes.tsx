@@ -30,6 +30,7 @@ import {
   DebtReportPage,
   OccupancyReportPage,
   RevenueReportPage,
+  RoomReportPage,
   UtilityReportPage,
 } from '../../features/reports'
 
@@ -73,6 +74,10 @@ export const appRoutes: RouteObject[] = [
                       {
                         index: true,
                         element: <Navigate replace to={ROUTE_PATHS.occupancyReport} />,
+                      },
+                      {
+                        path: ROUTE_SEGMENTS.roomReport,
+                        Component: RoomReportPage,
                       },
                       {
                         path: ROUTE_SEGMENTS.occupancyReport,

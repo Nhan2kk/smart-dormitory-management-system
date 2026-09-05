@@ -411,13 +411,13 @@ export function BuildingsPage() {
   const [selectedBuilding, setSelectedBuilding] = useState<BuildingRecord | null>(null)
   const [showAddModal, setShowAddModal] = useState(false)
   const [currentPage, setCurrentPage] = useState(1)
-  const PAGE_SIZE = 10
+  const [pageSize, setPageSize] = useState(10)
 
   const queryStatus = activeTab === 'all' ? (statusFilter === 'all' ? '' : statusFilter) : activeTab
 
   const { buildings, totalElements, isLoading, reload } = useBuildings({
     page: currentPage - 1,
-    size: PAGE_SIZE,
+    size: pageSize,
     keyword: search,
     status: queryStatus as 'active' | 'inactive' | '',
   })
@@ -647,7 +647,7 @@ export function BuildingsPage() {
                             data-column="index"
                             className="px-5 py-3.5 text-[13px] text-app-muted"
                           >
-                            {(currentPage - 1) * PAGE_SIZE + idx + 1}
+                            {(currentPage - 1) * pageSize + idx + 1}
                           </td>
                           <td className="px-5 py-3.5">
                             <div className="flex items-center gap-2.5">
@@ -708,7 +708,8 @@ export function BuildingsPage() {
                 <Pagination
                   currentPage={currentPage}
                   totalItems={totalElements}
-                  pageSize={PAGE_SIZE}
+                  pageSize={pageSize}
+                  onPageSizeChange={setPageSize}
                   onPageChange={setCurrentPage}
                 />
               </div>

@@ -31,6 +31,7 @@ Tài liệu này là nguồn quy ước chung cho toàn bộ đồ án. Mọi m�
 - Tiêu đề chính của trang là `22px`; không sử dụng eyebrow, dòng nhãn viết hoa phía trên tiêu đề hoặc subtitle/dòng mô tả nhỏ ngay bên dưới tiêu đề. Nếu nội dung hướng dẫn nghiệp vụ thật sự cần thiết, đặt nội dung đó trong card hoặc vùng nội dung phù hợp thay vì đặt trong header trang.
 - Card dùng bo góc vừa phải, border nhẹ và màu nền semantic. Không dùng khoảng trắng quá lớn làm giao diện loãng.
 - Bảng dữ liệu phải có header rõ ràng, vùng thân bảng cuộn nội bộ khi cần và thanh phân trang ở phía dưới bên phải.
+- Mọi bảng dùng chung component `Pagination`: cụm nút điều hướng và bộ chọn số dòng nằm bên trái, thông tin phạm vi đang hiển thị nằm bên phải. Bộ chọn số dòng bắt buộc hỗ trợ `10`, `20`, `50`, `100`, `200` và `500` dòng mỗi trang.
 - Giao diện phải responsive. Trên màn hình nhỏ, sidebar chuyển thành drawer; nội dung dài được cuộn trong vùng main thay vì cuộn `body`.
 
 ## 4. Sidebar dùng chung
@@ -41,6 +42,8 @@ Tài liệu này là nguồn quy ước chung cho toàn bộ đồ án. Mọi m�
 - Khi mở, phần đầu hiển thị logo và tiêu đề “Hệ thống quản lý KTX DN”. Khi thu gọn chỉ hiển thị logo.
 - Logo có icon màu trắng; có thể đổi màu nền bằng biến màu.
 - Menu active phải dễ nhận biết nhưng không lạm dụng màu. Nhãn menu lấy từ i18n, không viết cứng.
+- Các nhóm menu cha hoạt động theo dạng accordion, tại một thời điểm chỉ mở một nhóm. Khi sidebar thu gọn, nút cha không điều hướng mà mở flyout tương tác để người dùng chọn menu con. Tất cả nhãn điều hướng, bao gồm item cấp một, menu cha, submenu và flyout, dùng `font-medium`.
+- Khu vực tài khoản cuối sidebar phải gọn; menu tài khoản hiển thị thao tác đăng xuất trong popover riêng, không dùng một khối cảnh báo lớn.
 
 ## 5. Hệ thống màu
 
@@ -54,6 +57,7 @@ Tài liệu này là nguồn quy ước chung cho toàn bộ đồ án. Mọi m�
 - Không sử dụng `linear-gradient`, `radial-gradient` hoặc gradient dưới bất kỳ hình thức nào.
 - Hạn chế số màu xuất hiện đồng thời trên một màn hình. Dùng navy làm màu chính; sky, violet và lavender tạo điểm nhấn; xanh lá, vàng và đỏ chỉ biểu đạt trạng thái. Hệ thống không sử dụng màu hồng.
 - Giao diện phải hỗ trợ light/dark theme bằng cách đổi semantic token, không sửa component.
+- Dark theme ưu tiên nền đen hoặc xám than trung tính cho canvas, surface, sidebar và topbar; navy chỉ dùng làm màu nhận diện hoặc điểm nhấn, không phủ xanh toàn bộ màn hình.
 - Màu chữ và nền phải đủ tương phản; tránh giao diện quá nhạt hoặc chỉ có một sắc xanh.
 
 ## 6. Đa ngôn ngữ
@@ -77,6 +81,7 @@ Tài liệu này là nguồn quy ước chung cho toàn bộ đồ án. Mọi m�
 - Dashboard phải là màn hình tổng hợp gọn trong một viewport desktop: tiêu đề, hành động chính, thẻ chỉ số và vùng tổng quan vận hành.
 - Chỉ số, biểu đồ, cảnh báo và lịch trên dashboard phải đọc từ mock data hoặc API, không viết trực tiếp dữ liệu trong JSX.
 - Biểu đồ phải dùng thư viện biểu đồ của dự án, hỗ trợ responsive, animation, tooltip và phản hồi hover; không tự vẽ biểu đồ bằng SVG tĩnh.
+- Chuỗi dữ liệu trên biểu đồ phải dùng màu semantic đủ tương phản và phân biệt rõ nhau; chú thích dùng màu chữ chính, còn tooltip phải hiển thị dấu màu trùng với từng chuỗi dữ liệu.
 - Thẻ thống kê phải ngắn gọn; chi tiết dài chuyển sang trang nghiệp vụ tương ứng.
 - Biểu đồ, cảnh báo và lịch phải co giãn theo phần chiều cao còn lại, không tạo thêm hàng làm cuộn toàn trang.
 - Trang danh sách sinh viên có tìm kiếm, lọc trạng thái, lọc phòng, xem/thêm/sửa/xóa dữ liệu mẫu và phân trang.

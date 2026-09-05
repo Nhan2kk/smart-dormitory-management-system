@@ -21,7 +21,6 @@ import {
   MOCK_NOTIFICATION_TEMPLATES,
 } from '../../../mocks/admin-notifications.mock'
 
-const PAGE_SIZE = 6
 const MOCK_TOTALS = {
   total: MOCK_ADMIN_NOTIFICATIONS.length,
   sent: MOCK_ADMIN_NOTIFICATIONS.filter((item) => item.status === 'sent').length,
@@ -49,6 +48,7 @@ export function NotificationManagementPage() {
   const [status, setStatus] = useState('all')
   const [audience, setAudience] = useState('all')
   const [page, setPage] = useState(1)
+  const [pageSize, setPageSize] = useState(10)
   const locale = i18n.resolvedLanguage === 'en' ? 'en-US' : 'vi-VN'
 
   const filtered = useMemo(() => {
@@ -67,7 +67,8 @@ export function NotificationManagementPage() {
     })
   }, [audience, locale, search, status, t])
 
-  const pageItems = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
+  const safePage = Math.min(page, Math.max(1, Math.ceil(filtered.length / pageSize)))
+  const pageItems = filtered.slice((safePage - 1) * pageSize, safePage * pageSize)
   const resetFilters = () => {
     setSearch('')
     setStatus('all')
@@ -167,7 +168,7 @@ export function NotificationManagementPage() {
                 {pageItems.map((notification, index) => (
                   <tr key={notification.id} className="border-app-border border-t">
                     <td data-column="index" className="text-app-muted px-3 py-2.5">
-                      {(page - 1) * PAGE_SIZE + index + 1}
+                      {(safePage - 1) * pageSize + index + 1}
                     </td>
                     <td className="px-3 py-2.5">
                       <p className="text-app font-semibold">{t(notification.titleKey)}</p>
@@ -230,9 +231,10 @@ export function NotificationManagementPage() {
           </div>
           <div className="border-app-border shrink-0 border-t p-3">
             <Pagination
-              currentPage={page}
+              currentPage={safePage}
               totalItems={filtered.length}
-              pageSize={PAGE_SIZE}
+              pageSize={pageSize}
+              onPageSizeChange={setPageSize}
               onPageChange={setPage}
             />
           </div>

@@ -26,11 +26,11 @@ import {
   REVENUE_CATEGORIES,
 } from '../../../mocks/revenue-report.mock'
 
-const CATEGORY_STYLE: Record<RevenueCategory, { fill: string; soft: string; marker: string }> = {
-  room: { fill: 'fill-primary', soft: 'soft-primary', marker: 'bg-primary' },
-  utilities: { fill: 'fill-secondary', soft: 'soft-secondary', marker: 'bg-secondary' },
-  services: { fill: 'fill-warning', soft: 'soft-warning', marker: 'bg-warning' },
-  penalties: { fill: 'fill-danger', soft: 'soft-danger', marker: 'bg-danger' },
+const CATEGORY_STYLE: Record<RevenueCategory, { fill: string; marker: string }> = {
+  room: { fill: 'fill-primary', marker: 'bg-primary' },
+  utilities: { fill: 'fill-secondary', marker: 'bg-secondary' },
+  services: { fill: 'fill-warning', marker: 'bg-warning' },
+  penalties: { fill: 'fill-danger', marker: 'bg-danger' },
 }
 
 const sumAmount = (rows: RevenueSnapshot[]) => rows.reduce((total, row) => total + row.amount, 0)
@@ -348,7 +348,7 @@ export function RevenueReportPage() {
                             if (!item) return null
                             return (
                               <div key={value} className="flex items-center justify-between gap-4">
-                                <span className="text-app-muted flex items-center gap-2">
+                                <span className="text-app flex items-center gap-2">
                                   <span
                                     className={`h-2.5 w-2.5 shrink-0 rounded-full ${CATEGORY_STYLE[value].marker}`}
                                   />
@@ -401,7 +401,7 @@ export function RevenueReportPage() {
           </div>
           <div className="flex shrink-0 flex-wrap items-center justify-center gap-x-4 gap-y-1 pt-1">
             {REVENUE_CATEGORIES.map((value) => (
-              <span key={value} className="text-app-muted flex items-center gap-1.5">
+              <span key={value} className="text-app flex items-center gap-1.5">
                 <span
                   className={`h-2.5 w-2.5 shrink-0 rounded-sm ${CATEGORY_STYLE[value].marker}`}
                 />
@@ -450,9 +450,9 @@ export function RevenueReportPage() {
             <div className="space-y-3 pr-2">
               {compositionData.map((item) => (
                 <div key={item.category} className="flex items-center justify-between gap-4">
-                  <span className="text-app-muted flex items-center gap-2">
+                  <span className="text-app flex items-center gap-2">
                     <span
-                      className={`h-2.5 w-2.5 rounded-full ${CATEGORY_STYLE[item.category].soft}`}
+                      className={`h-2.5 w-2.5 rounded-full ${CATEGORY_STYLE[item.category].marker}`}
                     />
                     {t(`revenueReport.categories.${item.category}`)}
                   </span>
@@ -489,18 +489,57 @@ export function RevenueReportPage() {
                   tick={{ fontSize: 10 }}
                   tickFormatter={(value) => `${Math.round(Number(value) / 1_000_000)}M`}
                 />
-                <Tooltip />
+                <Tooltip
+                  cursor={false}
+                  content={({ active, label, payload }) => {
+                    if (!active || !payload?.length) return null
+                    return (
+                      <div className="border-app-border bg-surface min-w-52 rounded-lg border p-3 shadow-lg">
+                        <p className="text-app mb-2 font-semibold">{label}</p>
+                        <div className="space-y-1.5">
+                          {REVENUE_CATEGORIES.map((value) => {
+                            const item = payload.find((entry) => entry.dataKey === value)
+                            return (
+                              <div key={value} className="flex items-center justify-between gap-4">
+                                <span className="text-app flex items-center gap-2">
+                                  <span
+                                    className={`h-2.5 w-2.5 shrink-0 rounded-full ${CATEGORY_STYLE[value].marker}`}
+                                  />
+                                  {t(`revenueReport.categories.${value}`)}
+                                </span>
+                                <strong className="text-app font-semibold">
+                                  {currency(Number(item?.value ?? 0))}
+                                </strong>
+                              </div>
+                            )
+                          })}
+                        </div>
+                      </div>
+                    )
+                  }}
+                />
                 {REVENUE_CATEGORIES.map((value) => (
                   <Bar
                     key={value}
                     dataKey={value}
                     stackId="building"
+                    name={t(`revenueReport.categories.${value}`)}
                     className={CATEGORY_STYLE[value].fill}
                     barSize={42}
                   />
                 ))}
               </BarChart>
             </ResponsiveContainer>
+          </div>
+          <div className="flex shrink-0 flex-wrap items-center justify-center gap-x-3 gap-y-1 pt-1">
+            {REVENUE_CATEGORIES.map((value) => (
+              <span key={value} className="text-app flex items-center gap-1.5">
+                <span
+                  className={`h-2.5 w-2.5 shrink-0 rounded-sm ${CATEGORY_STYLE[value].marker}`}
+                />
+                {t(`revenueReport.categories.${value}`)}
+              </span>
+            ))}
           </div>
         </article>
 
@@ -532,7 +571,9 @@ export function RevenueReportPage() {
                     </td>
                     <td className="px-2 py-1.5 text-center font-semibold">{item.room}</td>
                     <td className="px-2 py-1.5 text-center">{displayBuilding(item.building)}</td>
-                    <td className="px-2 py-1.5 text-right">{currency(item.amount)}</td>
+                    <td className="text-primary px-2 py-1.5 text-right font-semibold tabular-nums">
+                      {currency(item.amount)}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -571,7 +612,9 @@ export function RevenueReportPage() {
                         {index + 1}
                       </td>
                       <td className="px-2 py-2">{t(`revenueReport.categories.${value}`)}</td>
-                      <td className="px-2 py-2 text-right">{currency(categoryTotals[value])}</td>
+                      <td className="text-primary px-2 py-2 text-right font-semibold tabular-nums">
+                        {currency(categoryTotals[value])}
+                      </td>
                       <td className="px-2 py-2 text-center">
                         {total === 0 ? 0 : ((categoryTotals[value] / total) * 100).toFixed(1)}%
                       </td>

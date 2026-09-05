@@ -1,7 +1,7 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { DormFloor, DormRoom } from '../../../common/types'
+import { Pagination } from '../../../common/components'
 
 interface RoomTableProps {
   floor: DormFloor | null
@@ -48,9 +48,10 @@ export function RoomTable({
 }: RoomTableProps) {
   const { t } = useTranslation()
   const [page, setPage] = useState(1)
-  const pageCount = Math.max(1, Math.ceil(rooms.length / PAGE_SIZE))
+  const [pageSize, setPageSize] = useState(PAGE_SIZE)
+  const pageCount = Math.max(1, Math.ceil(rooms.length / pageSize))
   const safePage = Math.min(page, pageCount)
-  const visibleRooms = rooms.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE)
+  const visibleRooms = rooms.slice((safePage - 1) * pageSize, safePage * pageSize)
 
   return (
     <div className="border-app-border bg-surface flex min-h-0 flex-1 flex-col rounded-lg border p-4 shadow-sm">
@@ -121,7 +122,7 @@ export function RoomTable({
                     />
                   </div>
                   <div className="border-app-border/50 text-app-muted w-12 border-r px-2.5 py-2 text-center text-[13px]">
-                    {(safePage - 1) * PAGE_SIZE + idx + 1}
+                    {(safePage - 1) * pageSize + idx + 1}
                   </div>
                   <div className="border-app-border/50 text-app-muted w-20 border-r px-2.5 py-2 text-center text-[13px]">
                     {room.code}
@@ -142,7 +143,7 @@ export function RoomTable({
         </div>
       </div>
 
-      <div className="mt-3 flex items-center justify-between gap-3">
+      <div className="mt-3 flex min-w-0 flex-wrap items-center gap-3">
         <div className="flex min-w-0 flex-wrap items-center gap-3">
           <div className="flex items-center gap-1.5">
             <div className="h-1.5 w-1.5 rounded-full bg-success" />
@@ -161,42 +162,15 @@ export function RoomTable({
             </span>
           </div>
         </div>
-
-        <nav className="flex shrink-0 items-center gap-1" aria-label={t('common.pagination')}>
-          <button
-            type="button"
-            aria-label={t('common.previousPage')}
-            disabled={safePage === 1}
-            onClick={() => setPage((current) => Math.max(1, current - 1))}
-            className="border-app-border text-app-muted grid h-8 w-8 place-items-center rounded-lg border disabled:opacity-40"
-          >
-            <ChevronLeft size={15} />
-          </button>
-          {Array.from({ length: pageCount }, (_, index) => index + 1).map((pageNumber) => (
-            <button
-              key={pageNumber}
-              type="button"
-              aria-current={safePage === pageNumber ? 'page' : undefined}
-              onClick={() => setPage(pageNumber)}
-              className={`grid h-8 min-w-8 place-items-center rounded-lg px-2 font-semibold ${
-                safePage === pageNumber
-                  ? 'bg-primary text-on-primary'
-                  : 'text-app-muted hover:bg-surface-muted'
-              }`}
-            >
-              {pageNumber}
-            </button>
-          ))}
-          <button
-            type="button"
-            aria-label={t('common.nextPage')}
-            disabled={safePage === pageCount}
-            onClick={() => setPage((current) => Math.min(pageCount, current + 1))}
-            className="border-app-border text-app-muted grid h-8 w-8 place-items-center rounded-lg border disabled:opacity-40"
-          >
-            <ChevronRight size={15} />
-          </button>
-        </nav>
+      </div>
+      <div className="mt-3">
+        <Pagination
+          currentPage={safePage}
+          totalItems={rooms.length}
+          pageSize={pageSize}
+          onPageChange={setPage}
+          onPageSizeChange={setPageSize}
+        />
       </div>
     </div>
   )

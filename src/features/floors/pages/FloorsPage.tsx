@@ -909,13 +909,13 @@ export function FloorsPage() {
   const [selectedFloor, setSelectedFloor] = useState<FloorRecord | null>(null)
   const [showAddModal, setShowAddModal] = useState(false)
   const [currentPage, setCurrentPage] = useState(1)
-  const PAGE_SIZE = 10
+  const [pageSize, setPageSize] = useState(10)
 
   const queryStatus = activeTab === 'all' ? (statusFilter === 'all' ? '' : statusFilter) : activeTab
 
   const { floors, totalElements, isLoading, reload } = useFloors({
     page: currentPage - 1,
-    size: PAGE_SIZE,
+    size: pageSize,
     keyword: search,
     buildingId: buildingFilter === 'all' ? '' : buildingFilter,
     status: queryStatus,
@@ -1183,7 +1183,7 @@ export function FloorsPage() {
                           className={`cursor-pointer border-b border-app-border transition-colors last:border-0 hover:bg-surface-muted ${selectedFloor?.id === floor.id ? 'bg-surface-muted' : ''}`}
                         >
                           <td data-column="index" className="px-4 py-3 text-[13px] text-app-muted">
-                            {(currentPage - 1) * PAGE_SIZE + idx + 1}
+                            {(currentPage - 1) * pageSize + idx + 1}
                           </td>
                           <td className="px-4 py-3">
                             <span className="font-semibold text-app">{floor.name}</span>
@@ -1215,7 +1215,8 @@ export function FloorsPage() {
                 <Pagination
                   currentPage={currentPage}
                   totalItems={totalElements}
-                  pageSize={PAGE_SIZE}
+                  pageSize={pageSize}
+                  onPageSizeChange={setPageSize}
                   onPageChange={setCurrentPage}
                 />
               </div>

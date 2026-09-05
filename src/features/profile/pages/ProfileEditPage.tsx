@@ -1,5 +1,7 @@
 import { ContactRound, GraduationCap, IdCard, UserRound, WalletCards } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import type { StudentAccountProfile } from '../../../common/types'
 import { getStudentProfile } from '../api/profile.api'
 import { ProfileAvatar, ProfileField, ProfileSection } from '../components/ProfileUi'
 
@@ -9,7 +11,39 @@ function ProfileValue({ children }: { children: string }) {
 
 export function ProfileEditPage() {
   const { t } = useTranslation()
-  const profile = getStudentProfile()
+  const [profile, setProfile] = useState<StudentAccountProfile | null>(null)
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    let cancelled = false
+
+    getStudentProfile()
+      .then((data) => {
+        if (!cancelled) setProfile(data)
+      })
+      .catch((reason: unknown) => {
+        if (!cancelled) {
+          setError(reason instanceof Error ? reason.message : 'Không thể tải hồ sơ sinh viên')
+        }
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  if (error) {
+    return <div className="text-danger grid h-full place-items-center p-6">{error}</div>
+  }
+
+  if (!profile) {
+    return (
+      <div className="grid h-full place-items-center">
+        <div className="border-app-border h-8 w-8 animate-spin rounded-full border-4 border-t-primary" />
+      </div>
+    )
+  }
+
   const maskedAccountNumber = `•••• •••• ${profile.payment.accountNumber.slice(-4)}`
   const educationDetails = [
     [t('profile.fields.program'), profile.education.program],

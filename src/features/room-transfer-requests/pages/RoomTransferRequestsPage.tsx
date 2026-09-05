@@ -19,8 +19,6 @@ import { Button, Dropdown, Pagination } from '../../../common/components'
 import type { RoomTransferRequest, RoomTransferRequestStatus } from '../../../common/types'
 import { MOCK_ROOM_TRANSFER_REQUESTS } from '../../../mocks/room-transfer-requests.mock'
 
-const PAGE_SIZE = 8
-
 const STATUS_CLASS: Record<RoomTransferRequestStatus, string> = {
   pending: 'soft-warning',
   approved: 'soft-success',
@@ -39,6 +37,7 @@ export function RoomTransferRequestsPage() {
   const [fromDate, setFromDate] = useState('')
   const [toDate, setToDate] = useState('')
   const [page, setPage] = useState(1)
+  const [pageSize, setPageSize] = useState(10)
   const [note, setNote] = useState('')
   const locale = i18n.resolvedLanguage === 'en' ? 'en-US' : 'vi-VN'
 
@@ -72,8 +71,8 @@ export function RoomTransferRequestsPage() {
     })
   }, [currentBuilding, desiredBuilding, fromDate, keyword, locale, requests, status, toDate])
 
-  const safePage = Math.min(page, Math.max(1, Math.ceil(filtered.length / PAGE_SIZE)))
-  const pageItems = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE)
+  const safePage = Math.min(page, Math.max(1, Math.ceil(filtered.length / pageSize)))
+  const pageItems = filtered.slice((safePage - 1) * pageSize, safePage * pageSize)
   const selected = requests.find((request) => request.id === selectedId) ?? null
 
   const resetFilters = () => {
@@ -238,7 +237,7 @@ export function RoomTransferRequestsPage() {
                     className={`border-app-border cursor-pointer border-t transition ${selectedId === request.id ? 'bg-surface-muted' : 'hover:bg-surface-muted'}`}
                   >
                     <td data-column="index" className="text-app-muted px-3 py-2.5">
-                      {(safePage - 1) * PAGE_SIZE + index + 1}
+                      {(safePage - 1) * pageSize + index + 1}
                     </td>
                     <td className="text-app px-3 py-2.5 font-semibold">{request.id}</td>
                     <td className="px-3 py-2.5">
@@ -303,7 +302,8 @@ export function RoomTransferRequestsPage() {
             <Pagination
               currentPage={safePage}
               totalItems={filtered.length}
-              pageSize={PAGE_SIZE}
+              pageSize={pageSize}
+              onPageSizeChange={setPageSize}
               onPageChange={setPage}
             />
           </div>

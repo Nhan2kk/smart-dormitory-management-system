@@ -14,17 +14,29 @@ import { useMemo, useState, type MouseEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
 import { Button, ConfirmDialog, Dropdown, Pagination } from '../../../common/components'
-import type { AccessRole, AccessStatus, AccessUser, SystemPermission } from '../../../common/types'
+import type {
+  AccessRole,
+  AccessRoleKey,
+  AccessStatus,
+  AccessUser,
+  SystemPermission,
+} from '../../../common/types'
 import {
   MOCK_ACCESS_ROLES,
   MOCK_ACCESS_USERS,
   MOCK_SYSTEM_PERMISSIONS,
 } from '../../../mocks/access-control.mock'
 
-const PAGE_SIZE = 6
 const STATUS_CLASS: Record<AccessStatus, string> = {
   active: 'soft-success',
   disabled: 'soft-warning',
+}
+const ROLE_CLASS: Record<AccessRoleKey, string> = {
+  staff: 'soft-accent',
+  student: 'soft-primary',
+  administrator: 'soft-danger',
+  accountant: 'soft-warning',
+  security: 'soft-success',
 }
 type AccessTarget = { kind: 'user'; item: AccessUser } | { kind: 'role'; item: AccessRole }
 type ConfirmAction =
@@ -41,6 +53,7 @@ export function AccessControlPage() {
   const [roleFilter, setRoleFilter] = useState('all')
   const [statusFilter, setStatusFilter] = useState('all')
   const [page, setPage] = useState(1)
+  const [pageSize, setPageSize] = useState(10)
   const [actionId, setActionId] = useState<string | null>(null)
   const [detailsTarget, setDetailsTarget] = useState<AccessTarget | null>(null)
   const [permissionTarget, setPermissionTarget] = useState<AccessTarget | null>(null)
@@ -69,9 +82,9 @@ export function AccessControlPage() {
     )
   }, [keyword, locale, roles, statusFilter, t])
   const activeRows = tab === 'users' ? filteredUsers : filteredRoles
-  const safePage = Math.min(page, Math.max(1, Math.ceil(activeRows.length / PAGE_SIZE)))
-  const pageUsers = filteredUsers.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE)
-  const pageRoles = filteredRoles.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE)
+  const safePage = Math.min(page, Math.max(1, Math.ceil(activeRows.length / pageSize)))
+  const pageUsers = filteredUsers.slice((safePage - 1) * pageSize, safePage * pageSize)
+  const pageRoles = filteredRoles.slice((safePage - 1) * pageSize, safePage * pageSize)
 
   const roleById = (id: string) => roles.find((role) => role.id === id) ?? roles[0]!
   const resetFilters = () => {
@@ -216,7 +229,7 @@ export function AccessControlPage() {
             <UsersTable
               users={pageUsers}
               roles={roles}
-              startIndex={(safePage - 1) * PAGE_SIZE}
+              startIndex={(safePage - 1) * pageSize}
               locale={locale}
               actionId={actionId}
               onToggleActions={setActionId}
@@ -229,7 +242,7 @@ export function AccessControlPage() {
           ) : (
             <RolesTable
               roles={pageRoles}
-              startIndex={(safePage - 1) * PAGE_SIZE}
+              startIndex={(safePage - 1) * pageSize}
               locale={locale}
               actionId={actionId}
               onToggleActions={setActionId}
@@ -245,7 +258,8 @@ export function AccessControlPage() {
           <Pagination
             currentPage={safePage}
             totalItems={activeRows.length}
-            pageSize={PAGE_SIZE}
+            pageSize={pageSize}
+            onPageSizeChange={setPageSize}
             onPageChange={setPage}
           />
         </div>
@@ -352,7 +366,7 @@ function UsersTable({
               <td className="text-app px-3 py-3">{user.code}</td>
               <td className="text-app px-3 py-3">{user.email}</td>
               <td className="px-3 py-3">
-                <span className="status-badge soft-primary">
+                <span className={`status-badge ${ROLE_CLASS[role.key]}`}>
                   {t(`accessControl.roles.${role.key}`)}
                 </span>
               </td>
@@ -440,7 +454,7 @@ function RolesTable({
               {startIndex + index + 1}
             </td>
             <td className="px-3 py-3">
-              <span className="status-badge soft-primary">
+              <span className={`status-badge ${ROLE_CLASS[role.key]}`}>
                 {t(`accessControl.roles.${role.key}`)}
               </span>
             </td>
@@ -827,7 +841,9 @@ function TargetHeader({ target, role }: { target: AccessTarget; role: AccessRole
         <p className="text-app-muted mt-1 truncate">{subtitle}</p>
       </div>
       <div className="text-right">
-        <span className="status-badge soft-primary">{t(`accessControl.roles.${role.key}`)}</span>
+        <span className={`status-badge ${ROLE_CLASS[role.key]}`}>
+          {t(`accessControl.roles.${role.key}`)}
+        </span>
         <div className="mt-1">
           <StatusBadge status={target.item.status} />
         </div>

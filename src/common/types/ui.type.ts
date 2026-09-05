@@ -59,4 +59,6 @@ export type PaginationProps = {
   totalItems: number
   pageSize: number
   onPageChange: (page: number) => void
+  onPageSizeChange: (pageSize: number) => void
+  pageSizeOptions?: readonly number[]
 }

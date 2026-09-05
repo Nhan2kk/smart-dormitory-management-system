@@ -164,6 +164,12 @@ export const REPORT_NAVIGATION: SidebarNavigationItem & { path: AppRoutePath } =
   icon: BarChart3,
   children: [
     {
+      id: 'room-report',
+      labelKey: 'common.roomReport',
+      path: ROUTE_PATHS.roomReport,
+      icon: Building2,
+    },
+    {
       id: 'occupancy-report',
       labelKey: 'common.occupancyReport',
       path: ROUTE_PATHS.occupancyReport,
