@@ -39,7 +39,9 @@ async function fetchWithRefresh<T>(
 ): Promise<T> {
   const session = getAuthSession()
   const headers = new Headers(options.headers)
-  headers.set('Content-Type', 'application/json')
+  if (!(options.body instanceof FormData) && !headers.has('Content-Type')) {
+    headers.set('Content-Type', 'application/json')
+  }
 
   const token = options.token ?? session?.accessToken
   if (token) headers.set('Authorization', `Bearer ${token}`)

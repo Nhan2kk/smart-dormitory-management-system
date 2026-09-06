@@ -153,6 +153,12 @@ export const MAIN_NAVIGATION: (SidebarNavigationItem & { path: AppRoutePath })[]
         path: ROUTE_PATHS.accessControl,
         icon: ShieldCheck,
       },
+      {
+        id: 'regulations',
+        labelKey: 'common.regulations',
+        path: ROUTE_PATHS.regulations,
+        icon: FileText,
+      },
     ],
   },
 ]

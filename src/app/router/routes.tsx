@@ -26,6 +26,7 @@ import { SupportMaintenanceRequestsPage } from '../../features/support-maintenan
 import { StudentRequestsPage } from '../../features/student-requests'
 import { RegistrationCampaignsPage } from '../../features/registration-campaigns'
 import { AccessControlPage } from '../../features/access-control'
+import { RegulationsPage } from '../../features/regulations'
 import {
   DebtReportPage,
   OccupancyReportPage,
@@ -144,6 +145,10 @@ export const appRoutes: RouteObject[] = [
                       {
                         path: ROUTE_SEGMENTS.accessControl,
                         Component: AccessControlPage,
+                      },
+                      {
+                        path: ROUTE_SEGMENTS.regulations,
+                        Component: RegulationsPage,
                       },
                     ],
                   },

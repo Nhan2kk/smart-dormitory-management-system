@@ -39,6 +39,7 @@ export type AppRoutePath =
   | '/registrations/campaigns'
   | '/registrations/applications'
   | '/settings/access-control'
+  | '/settings/regulations'
   | '/notifications'
   | '/notifications/new'
   | '/student'
