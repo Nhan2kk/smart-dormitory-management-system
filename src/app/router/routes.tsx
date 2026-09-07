@@ -28,6 +28,7 @@ import { RegistrationCampaignsPage } from '../../features/registration-campaigns
 import { AccessControlPage } from '../../features/access-control'
 import { RegulationsPage } from '../../features/regulations'
 import { ChatAiConfigPage } from '../../features/chat-ai-config'
+import { PaymentManagementPage } from '../../features/payments'
 import {
   DebtReportPage,
   OccupancyReportPage,
@@ -69,7 +70,7 @@ export const appRoutes: RouteObject[] = [
                   },
                   { path: ROUTE_SEGMENTS.iot, Component: ComingSoonPage },
                   { path: ROUTE_SEGMENTS.aiAlerts, Component: ComingSoonPage },
-                  { path: ROUTE_SEGMENTS.payments, Component: ComingSoonPage },
+                  { path: ROUTE_SEGMENTS.payments, Component: PaymentManagementPage },
                   {
                     path: ROUTE_SEGMENTS.reports,
                     children: [
