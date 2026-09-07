@@ -27,6 +27,7 @@ import { StudentRequestsPage } from '../../features/student-requests'
 import { RegistrationCampaignsPage } from '../../features/registration-campaigns'
 import { AccessControlPage } from '../../features/access-control'
 import { RegulationsPage } from '../../features/regulations'
+import { ChatAiConfigPage } from '../../features/chat-ai-config'
 import {
   DebtReportPage,
   OccupancyReportPage,
@@ -149,6 +150,10 @@ export const appRoutes: RouteObject[] = [
                       {
                         path: ROUTE_SEGMENTS.regulations,
                         Component: RegulationsPage,
+                      },
+                      {
+                        path: ROUTE_SEGMENTS.chatAiConfig,
+                        Component: ChatAiConfigPage,
                       },
                     ],
                   },

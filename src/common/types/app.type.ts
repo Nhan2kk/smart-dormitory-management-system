@@ -40,6 +40,7 @@ export type AppRoutePath =
   | '/registrations/applications'
   | '/settings/access-control'
   | '/settings/regulations'
+  | '/settings/chat-ai'
   | '/notifications'
   | '/notifications/new'
   | '/student'

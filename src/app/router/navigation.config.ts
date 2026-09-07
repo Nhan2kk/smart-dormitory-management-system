@@ -159,6 +159,12 @@ export const MAIN_NAVIGATION: (SidebarNavigationItem & { path: AppRoutePath })[]
         path: ROUTE_PATHS.regulations,
         icon: FileText,
       },
+      {
+        id: 'chat-ai-config',
+        labelKey: 'common.chatAiConfig',
+        path: ROUTE_PATHS.chatAiConfig,
+        icon: Bot,
+      },
     ],
   },
 ]
