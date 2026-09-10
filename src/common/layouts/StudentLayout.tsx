@@ -20,7 +20,16 @@ export function StudentLayout() {
   const { t, i18n } = useTranslation()
   const { pathname } = useLocation()
   const navigate = useNavigate()
-  const { notifications, unreadCount, markAsRead, markAllAsRead } = useNotificationStore()
+  const {
+    notifications,
+    unreadCount,
+    loading: notificationsLoading,
+    socketConnected,
+    error: notificationsError,
+    markAsRead,
+    markAllAsRead,
+    acknowledge,
+  } = useNotificationStore()
   const { logout, user } = useAuthStore()
   const [mobileOpen, setMobileOpen] = useState(false)
   const [logoutDialogOpen, setLogoutDialogOpen] = useState(false)
@@ -87,9 +96,13 @@ export function StudentLayout() {
               <NotificationCenter
                 notifications={notifications}
                 unreadCount={unreadCount}
-                onMarkAllAsRead={markAllAsRead}
+                loading={notificationsLoading}
+                socketConnected={socketConnected}
+                error={notificationsError}
+                onMarkAllAsRead={() => void markAllAsRead()}
+                onAcknowledge={(id) => void acknowledge(id)}
                 onSelect={(notification) => {
-                  markAsRead(notification.id)
+                  void markAsRead(notification.id)
                   if (notification.targetPath) void navigate(notification.targetPath)
                 }}
               />

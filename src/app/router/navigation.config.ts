@@ -104,11 +104,17 @@ export const MAIN_NAVIGATION: (SidebarNavigationItem & { path: AppRoutePath })[]
     icon: BellRing,
     children: [
       {
-        id: 'notification-management',
-        labelKey: 'common.notificationManagement',
+        id: 'notification-inbox',
+        labelKey: 'common.notificationInbox',
         path: ROUTE_PATHS.notifications,
         icon: BellRing,
         end: true,
+      },
+      {
+        id: 'notification-management',
+        labelKey: 'common.notificationManagement',
+        path: ROUTE_PATHS.notificationManagement,
+        icon: BellRing,
       },
       {
         id: 'notification-create',
@@ -208,4 +214,5 @@ export const REPORT_NAVIGATION: SidebarNavigationItem & { path: AppRoutePath } =
   ],
 }
 export const ADMIN_NAVIGATION = [...MAIN_NAVIGATION, REPORT_NAVIGATION]
+export const EMPLOYEE_NAVIGATION = MAIN_NAVIGATION.filter((item) => item.id === 'notifications')
 export const HEADER_ACTIONS = { notifications: BellRing } as const

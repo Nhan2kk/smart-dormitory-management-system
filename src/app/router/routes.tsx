@@ -19,7 +19,11 @@ import { CheckInPage } from '../../features/check-in/pages/CheckInPage'
 import { StudentDebtsPage } from '../../features/student-debts'
 import { StudentDashboardPage } from '../../features/student-dashboard'
 import { ProfileEditPage } from '../../features/profile'
-import { NotificationComposePage, NotificationManagementPage } from '../../features/notifications'
+import {
+  NotificationComposePage,
+  NotificationManagementPage,
+  NotifyInboxPage,
+} from '../../features/notifications'
 import { RoomTransferRequestsPage } from '../../features/room-transfer-requests'
 import { RoomCheckoutRequestsPage } from '../../features/room-checkout-requests'
 import { SupportMaintenanceRequestsPage } from '../../features/support-maintenance-requests'
@@ -50,6 +54,30 @@ export const appRoutes: RouteObject[] = [
       {
         Component: RequireAuth,
         children: [
+          {
+            element: <RequireRole allowed={['ADMIN', 'EMPLOYEE']} />,
+            children: [
+              {
+                Component: DashboardLayout,
+                children: [
+                  {
+                    path: ROUTE_SEGMENTS.notifications,
+                    children: [
+                      { index: true, Component: NotifyInboxPage },
+                      {
+                        path: ROUTE_SEGMENTS.notificationManagement,
+                        Component: NotificationManagementPage,
+                      },
+                      {
+                        path: ROUTE_SEGMENTS.notificationCreate,
+                        Component: NotificationComposePage,
+                      },
+                    ],
+                  },
+                ],
+              },
+            ],
+          },
           // ── Admin portal ──────────────────────────────────────────
           {
             element: <RequireRole allowed={['ADMIN']} />,
@@ -119,16 +147,6 @@ export const appRoutes: RouteObject[] = [
                     ],
                   },
                   {
-                    path: ROUTE_SEGMENTS.notifications,
-                    children: [
-                      { index: true, Component: NotificationManagementPage },
-                      {
-                        path: ROUTE_SEGMENTS.notificationCreate,
-                        Component: NotificationComposePage,
-                      },
-                    ],
-                  },
-                  {
                     path: ROUTE_SEGMENTS.registrations,
                     children: [
                       {
@@ -179,6 +197,7 @@ export const appRoutes: RouteObject[] = [
                   { path: ROUTE_SEGMENTS.studentDebts, Component: StudentDebtsPage },
                   { path: ROUTE_SEGMENTS.studentProfile, Component: ProfileEditPage },
                   { path: ROUTE_SEGMENTS.studentRequests, Component: StudentRequestsPage },
+                  { path: ROUTE_SEGMENTS.studentNotifications, Component: NotifyInboxPage },
                   {
                     path: ROUTE_SEGMENTS.studentResidencyRecord,
                     Component: StudentResidencyRecordPage,
