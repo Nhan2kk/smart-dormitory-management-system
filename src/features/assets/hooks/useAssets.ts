@@ -15,7 +15,17 @@ export function useAssets(query: AssetQuery = {}) {
     setIsLoading(true)
     setError(null)
     try {
-      const res = await assetApi.getAll({ page, size, keyword, buildingId, floorId, roomId, type, condition, status })
+      const res = await assetApi.getAll({
+        page,
+        size,
+        keyword,
+        buildingId,
+        floorId,
+        roomId,
+        type,
+        condition,
+        status,
+      })
       setAssets(res.content)
       setTotalElements(res.totalElements)
       setTotalPages(res.totalPages)

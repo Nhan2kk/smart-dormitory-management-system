@@ -1,7 +1,11 @@
-import { useCallback, useMemo, useState } from 'react'
-import { ChevronRight } from 'lucide-react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { ChevronRight, Clock3 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { useNavigate } from 'react-router'
 import { useAppStore } from '../../../app/store'
+import { ROUTE_PATHS } from '../../../app/router/route.constants'
+import { getErrorMessage } from '../../../common/services/interceptor'
+import { PRICING_CONFIG } from '../../../common/constants'
 import type {
   DormBed,
   DormBuilding,
@@ -10,21 +14,23 @@ import type {
   DormRegistrationStep,
   DormRoom,
   PricingPeriod,
+  RegistrationRecord,
   StudentDebt,
 } from '../../../common/types'
+import { buildingApi } from '../../buildings/api/building.api'
+import { floorApi } from '../../floors/api/floor.api'
+import { roomApi } from '../../rooms/api/room.api'
+import { registrationApi } from '../api/registration.api'
+import { mapBuilding, mapFloor, mapRoom } from '../utils/mapFacilities'
 import { MOCK_STUDENT_PAYMENT_ACCOUNT } from '../../../mocks/student-debts.mock'
-import {
-  MOCK_DORM_BUILDINGS,
-  MOCK_DORM_FLOORS,
-  MOCK_DORM_ROOMS,
-  PRICING_CONFIG,
-} from '../../../mocks/dorm-registration.mock'
 import { RegistrationStepper } from '../components/RegistrationStepper'
 import { BuildingFloorSelector } from '../components/BuildingFloorSelector'
 import { RoomTable } from '../components/RoomTable'
 import { BedLayoutPanel } from '../components/BedLayoutPanel'
 import { SelectionSummary } from '../components/SelectionSummary'
-import { PaymentModal } from '../../../common/components'
+import { Button, PaymentModal } from '../../../common/components'
+
+const ACTIVE_STATUSES: RegistrationRecord['status'][] = ['pending_payment', 'paid', 'approved']
 
 function computeStep(selection: DormRegistrationSelection): DormRegistrationStep {
   if (!selection.building) return 1
@@ -37,104 +43,189 @@ function computeStep(selection: DormRegistrationSelection): DormRegistrationStep
 export function DormRegistrationPage() {
   const { t } = useTranslation()
   const { notify } = useAppStore()
+  const navigate = useNavigate()
   const [paymentDebt, setPaymentDebt] = useState<StudentDebt | null>(null)
+  const [pendingRegistrationId, setPendingRegistrationId] = useState<string | null>(null)
+  const [isLoading, setIsLoading] = useState(true)
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [existingRegistration, setExistingRegistration] = useState<RegistrationRecord | null>(null)
 
-  const [selection, setSelection] = useState<DormRegistrationSelection>(() => {
-    const building = MOCK_DORM_BUILDINGS[0]
-    const floor = MOCK_DORM_FLOORS.find((item) => item.id === 'A2') ?? null
-    const room = MOCK_DORM_ROOMS.find((item) => item.code === 'A2.02') ?? null
-    const bed = room?.beds.find((item) => item.code === '07') ?? null
-    return { building, floor, room, bed, pricingPeriod: '6months' }
+  const [buildings, setBuildings] = useState<DormBuilding[]>([])
+  const [floorsForBuilding, setFloorsForBuilding] = useState<DormFloor[]>([])
+  const [roomsForFloor, setRoomsForFloor] = useState<DormRoom[]>([])
+
+  const [selection, setSelection] = useState<DormRegistrationSelection>({
+    building: null,
+    floor: null,
+    room: null,
+    bed: null,
+    pricingPeriod: '6months',
   })
 
   const currentStep = computeStep(selection)
 
-  // ── Derived data ──────────────────────────────────────────────────────────
+  useEffect(() => {
+    let cancelled = false
+    Promise.all([buildingApi.getAll({ size: 100, status: 'active' }), registrationApi.getMine()])
+      .then(([buildingsRes, registration]) => {
+        if (cancelled) return
+        setBuildings(buildingsRes.content.map(mapBuilding))
+        setExistingRegistration(
+          registration && ACTIVE_STATUSES.includes(registration.status) ? registration : null,
+        )
+      })
+      .catch((e: unknown) => notify(getErrorMessage(e), 'error'))
+      .finally(() => {
+        if (!cancelled) setIsLoading(false)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [notify])
 
-  const floorsForBuilding = useMemo(
-    () =>
-      selection.building
-        ? MOCK_DORM_FLOORS.filter((f) => f.buildingId === selection.building!.id)
-        : [],
-    [selection.building],
-  )
+  useEffect(() => {
+    if (!selection.building) {
+      setFloorsForBuilding([])
+      return
+    }
+    let cancelled = false
+    floorApi
+      .getAll({ buildingId: selection.building.id, size: 100 })
+      .then((res) => {
+        if (!cancelled) setFloorsForBuilding(res.content.map(mapFloor))
+      })
+      .catch((e: unknown) => notify(getErrorMessage(e), 'error'))
+    return () => {
+      cancelled = true
+    }
+  }, [selection.building, notify])
 
-  const roomsForFloor = useMemo(
-    () =>
-      selection.floor
-        ? MOCK_DORM_ROOMS.filter(
-            (r) => r.buildingId === selection.building?.id && r.floorId === selection.floor!.id,
-          )
-        : [],
-    [selection.building, selection.floor],
-  )
+  useEffect(() => {
+    if (!selection.floor) {
+      setRoomsForFloor([])
+      return
+    }
+    let cancelled = false
+    roomApi
+      .getAll({ floorId: selection.floor.id, size: 100 })
+      .then((res) => {
+        if (!cancelled) setRoomsForFloor(res.content.map(mapRoom))
+      })
+      .catch((e: unknown) => notify(getErrorMessage(e), 'error'))
+    return () => {
+      cancelled = true
+    }
+  }, [selection.floor, notify])
 
   // ── Handlers ──────────────────────────────────────────────────────────────
 
   const handleSelectBuilding = useCallback((building: DormBuilding) => {
-    const firstFloor = MOCK_DORM_FLOORS.find((f) => f.buildingId === building.id) ?? null
-    setSelection((prev) => ({
-      ...prev,
-      building,
-      floor: firstFloor,
-      room: null,
-      bed: null,
-    }))
+    setSelection((prev) => ({ ...prev, building, floor: null, room: null, bed: null }))
   }, [])
 
   const handleSelectFloor = useCallback((floor: DormFloor) => {
-    setSelection((prev) => ({
-      ...prev,
-      floor,
-      room: null,
-      bed: null,
-    }))
+    setSelection((prev) => ({ ...prev, floor, room: null, bed: null }))
   }, [])
 
   const handleSelectRoom = useCallback((room: DormRoom) => {
-    setSelection((prev) => ({
-      ...prev,
-      room,
-      bed: null,
-    }))
+    setSelection((prev) => ({ ...prev, room, bed: null }))
   }, [])
 
   const handleSelectBed = useCallback((bed: DormBed) => {
-    setSelection((prev) => ({
-      ...prev,
-      bed: prev.bed?.id === bed.id ? null : bed,
-    }))
+    setSelection((prev) => ({ ...prev, bed: prev.bed?.id === bed.id ? null : bed }))
   }, [])
 
   const handleChangePeriod = useCallback((period: PricingPeriod) => {
     setSelection((prev) => ({ ...prev, pricingPeriod: period }))
   }, [])
 
-  const handlePayNow = useCallback(() => {
+  const createRegistration = useCallback(async () => {
     if (!selection.building || !selection.floor || !selection.room || !selection.bed) {
       notify(t('dormRegistration.completeSelectionWarning'), 'warning')
-      return
+      return null
     }
-    const paymentPeriod = new Date().toISOString().slice(0, 7)
-    setPaymentDebt({
-      id: `registration-${selection.room.id}-${selection.bed.id}`,
-      contractCode: `REG-${selection.room.code}`,
-      room: `${selection.room.code} · ${selection.floor.name} · ${selection.building.name}`,
-      period: paymentPeriod,
-      chargeType: 'room',
-      amount: selection.room.pricePerMonth * PRICING_CONFIG[selection.pricingPeriod].months,
-      dueDate: new Date().toISOString().slice(0, 10),
-      status: 'upcoming',
+    return registrationApi.create({
+      buildingId: selection.building.id,
+      floorId: selection.floor.id,
+      roomId: selection.room.id,
+      bedId: selection.bed.id,
+      pricingPeriod: selection.pricingPeriod,
     })
   }, [notify, selection, t])
 
-  const handlePayLater = useCallback(() => {
-    if (!selection.building || !selection.floor || !selection.room || !selection.bed) {
-      notify(t('dormRegistration.completeSelectionWarning'), 'warning')
-      return
+  const handlePayNow = useCallback(async () => {
+    if (!selection.building || !selection.floor || !selection.room) return
+    setIsSubmitting(true)
+    try {
+      const registration = await createRegistration()
+      if (!registration) return
+      setPendingRegistrationId(registration.id)
+      const paymentPeriod = new Date().toISOString().slice(0, 7)
+      setPaymentDebt({
+        id: registration.id,
+        contractCode: `REG-${selection.room.code}`,
+        room: `${selection.room.code} · ${selection.floor.name} · ${selection.building.name}`,
+        period: paymentPeriod,
+        chargeType: 'room',
+        amount: registration.totalAmount,
+        dueDate: new Date().toISOString().slice(0, 10),
+        status: 'upcoming',
+      })
+    } catch (e) {
+      notify(getErrorMessage(e), 'error')
+    } finally {
+      setIsSubmitting(false)
     }
-    notify(t('dormRegistration.payLaterConfirm'), 'success')
-  }, [notify, selection, t])
+  }, [createRegistration, notify, selection])
+
+  const handlePayLater = useCallback(async () => {
+    setIsSubmitting(true)
+    try {
+      const registration = await createRegistration()
+      if (!registration) return
+      setExistingRegistration(registration)
+      notify(t('dormRegistration.payLaterConfirm'), 'success')
+    } catch (e) {
+      notify(getErrorMessage(e), 'error')
+    } finally {
+      setIsSubmitting(false)
+    }
+  }, [createRegistration, notify, t])
+
+  const handlePaymentConfirm = useCallback(async () => {
+    if (!pendingRegistrationId) return
+    try {
+      const paid = await registrationApi.pay(pendingRegistrationId)
+      setPaymentDebt(null)
+      notify(t('dormRegistration.paymentConfirmed'), 'success')
+      if (paid.status === 'approved') {
+        navigate(ROUTE_PATHS.studentCheckIn)
+        return
+      }
+      setExistingRegistration(paid)
+    } catch (e) {
+      notify(getErrorMessage(e), 'error')
+    }
+  }, [navigate, notify, pendingRegistrationId, t])
+
+  const roomCode = useMemo(() => selection.room?.code, [selection.room])
+
+  if (isLoading) {
+    return (
+      <div className="grid h-full place-items-center">
+        <div className="border-app-border h-8 w-8 animate-spin rounded-full border-4 border-t-primary" />
+      </div>
+    )
+  }
+
+  if (existingRegistration) {
+    return (
+      <ExistingRegistrationPanel
+        registration={existingRegistration}
+        onGoToCheckIn={() => navigate(ROUTE_PATHS.studentCheckIn)}
+      />
+    )
+  }
 
   return (
     <div className="flex h-full flex-col gap-3 overflow-hidden">
@@ -143,14 +234,11 @@ export function DormRegistrationPage() {
           debt={paymentDebt}
           account={MOCK_STUDENT_PAYMENT_ACCOUNT}
           title={t('dormRegistration.paymentModalTitle', {
-            room: selection.room?.code,
+            room: roomCode,
             bed: selection.bed?.code,
           })}
           onClose={() => setPaymentDebt(null)}
-          onConfirm={() => {
-            setPaymentDebt(null)
-            notify(t('dormRegistration.paymentConfirmed'), 'success')
-          }}
+          onConfirm={() => void handlePaymentConfirm()}
         />
       )}
       {/* ── Page header ── */}
@@ -174,7 +262,7 @@ export function DormRegistrationPage() {
         <div className="flex min-w-0 flex-1 flex-col gap-2.5 overflow-hidden">
           <div className="shrink-0">
             <BuildingFloorSelector
-              buildings={MOCK_DORM_BUILDINGS}
+              buildings={buildings}
               floors={floorsForBuilding}
               selectedBuilding={selection.building}
               selectedFloor={selection.floor}
@@ -224,10 +312,50 @@ export function DormRegistrationPage() {
         <SelectionSummary
           selection={selection}
           onChangePeriod={handleChangePeriod}
-          onPayNow={handlePayNow}
-          onPayLater={handlePayLater}
+          onPayNow={() => void handlePayNow()}
+          onPayLater={() => void handlePayLater()}
+          isSubmitting={isSubmitting}
         />
       </div>
+    </div>
+  )
+}
+
+function ExistingRegistrationPanel({
+  registration,
+  onGoToCheckIn,
+}: {
+  registration: RegistrationRecord
+  onGoToCheckIn: () => void
+}) {
+  const { t } = useTranslation()
+  const period = PRICING_CONFIG[registration.pricingPeriod]
+  const isApproved = registration.status === 'approved'
+  return (
+    <div className="flex h-full flex-col items-center justify-center gap-4 text-center">
+      <span className="soft-primary grid h-16 w-16 place-items-center rounded-full">
+        <Clock3 size={30} />
+      </span>
+      <div>
+        <h2 className="text-app text-[18px] font-semibold">
+          {t('dormRegistration.existing.title', { defaultValue: 'Bạn đã có đăng ký KTX' })}
+        </h2>
+        <p className="text-app-muted mt-2">
+          {registration.buildingName} · {registration.roomCode} ·{' '}
+          {t('dormRegistration.summary.bed')} {registration.bedCode}
+        </p>
+        <p className="text-app-muted mt-1">
+          {t(`dormRegistration.registrationStatus.${registration.status}`, {
+            defaultValue: registration.status,
+          })}{' '}
+          · {period ? t(period.labelKey) : registration.pricingPeriod}
+        </p>
+      </div>
+      {isApproved && (
+        <Button onClick={onGoToCheckIn}>
+          {t('dormRegistration.existing.goToCheckIn', { defaultValue: 'Đến trang nhận phòng' })}
+        </Button>
+      )}
     </div>
   )
 }

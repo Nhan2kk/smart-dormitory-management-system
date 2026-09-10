@@ -1,13 +1,14 @@
 import { AlertTriangle, BedSingle, Building2, CreditCard, Layers, MapPin } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { DormRegistrationSelection, PricingPeriod } from '../../../common/types'
-import { PRICING_CONFIG } from '../../../mocks/dorm-registration.mock'
+import { PRICING_CONFIG } from '../../../common/constants'
 
 interface SelectionSummaryProps {
   selection: DormRegistrationSelection
   onChangePeriod: (period: PricingPeriod) => void
   onPayNow: () => void
   onPayLater: () => void
+  isSubmitting?: boolean
 }
 
 export function SelectionSummary({
@@ -15,6 +16,7 @@ export function SelectionSummary({
   onChangePeriod,
   onPayNow,
   onPayLater,
+  isSubmitting = false,
 }: SelectionSummaryProps) {
   const { t, i18n } = useTranslation()
   const { building, floor, room, bed, pricingPeriod } = selection
@@ -26,7 +28,11 @@ export function SelectionSummary({
     {
       icon: Building2,
       label: t('dormRegistration.summary.building'),
-      value: building ? `${building.name} - ${building.area}` : '—',
+      value: building
+        ? building.area
+          ? `${building.name} - ${building.area}`
+          : building.name
+        : '—',
       valueColor: 'text-primary',
       iconColor: 'text-app-muted',
     },
@@ -121,7 +127,8 @@ export function SelectionSummary({
       <button
         type="button"
         onClick={onPayNow}
-        className="bg-primary text-on-primary flex h-11 shrink-0 items-center justify-center gap-2 rounded-lg px-8 text-sm font-semibold shadow-sm transition hover:opacity-90"
+        disabled={isSubmitting}
+        className="bg-primary text-on-primary flex h-11 shrink-0 items-center justify-center gap-2 rounded-lg px-8 text-sm font-semibold shadow-sm transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
       >
         <CreditCard size={16} />
         {t('dormRegistration.payNow')}
@@ -129,7 +136,8 @@ export function SelectionSummary({
       <button
         type="button"
         onClick={onPayLater}
-        className="border-primary bg-surface text-primary hover:bg-surface-muted flex h-11 shrink-0 items-center justify-center rounded-lg border px-8 text-sm font-semibold transition"
+        disabled={isSubmitting}
+        className="border-primary bg-surface text-primary hover:bg-surface-muted flex h-11 shrink-0 items-center justify-center rounded-lg border px-8 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50"
       >
         {t('dormRegistration.payLater')}
       </button>

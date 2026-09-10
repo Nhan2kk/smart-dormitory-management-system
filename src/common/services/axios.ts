@@ -25,7 +25,9 @@ async function parseResponse<T>(response: Response): Promise<T> {
       body && typeof body === 'object' && 'message' in body && typeof body.message === 'string'
         ? body.message
         : `Yêu cầu thất bại (${response.status})`
-    throw new Error(message)
+    const error = new Error(message) as Error & { status?: number }
+    error.status = response.status
+    throw error
   }
 
   if (response.status === 204) return undefined as T

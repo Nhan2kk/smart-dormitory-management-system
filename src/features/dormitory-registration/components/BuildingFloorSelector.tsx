@@ -24,7 +24,7 @@ export function BuildingFloorSelector({
 
   const buildingOptions = buildings.map((b) => ({
     value: b.id,
-    label: `${b.name} - ${b.area}`,
+    label: b.area ? `${b.name} - ${b.area}` : b.name,
   }))
 
   const floorOptions = floors.map((f) => ({

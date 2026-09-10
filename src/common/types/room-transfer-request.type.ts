@@ -1,10 +1,14 @@
 export type RoomTransferRequestStatus = 'pending' | 'approved' | 'rejected'
 
 export type RoomTransferLocation = {
-  room: string
-  floor: string
-  bed: string
+  buildingId?: string | null
   building: string
+  floorId?: string | null
+  floor: string
+  roomId?: string | null
+  room: string
+  bedId?: string | null
+  bed: string
 }
 
 export type RoomTransferAttachment = {
@@ -12,6 +16,7 @@ export type RoomTransferAttachment = {
   name: string
   size: string
   kind: 'document' | 'image'
+  url?: string
 }
 
 export type RoomTransferHistoryItem = {
@@ -36,6 +41,7 @@ export type RoomTransferRequest = {
   reason: string
   attachments: RoomTransferAttachment[]
   history: RoomTransferHistoryItem[]
+  originCheckInId?: string | null
 }
 
 export type RoomTransferPlace = {
@@ -45,10 +51,12 @@ export type RoomTransferPlace = {
 }
 
 export type RoomTransferFormDraft = {
-  desiredBuilding: string
-  desiredRoom: string
-  desiredBed: string
+  desiredBuildingId: string
+  desiredFloorId: string
+  desiredRoomId: string
+  desiredBedId: string
   description: string
+  attachmentIds: string[]
 }
 
 export type UpdateRoomTransferDraft = <K extends keyof RoomTransferFormDraft>(

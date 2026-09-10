@@ -56,18 +56,11 @@ export interface DormRegistrationSelection {
 }
 
 export type RegistrationStatus =
-  'draft' | 'pending_payment' | 'paid' | 'approved' | 'rejected' | 'cancelled' | 'expired'
+  'pending_payment' | 'paid' | 'approved' | 'rejected' | 'cancelled' | 'expired'
 
 export interface RegistrationRecord {
   id: string
   studentId: string
-  studentName: string
-  faculty: string
-  course: string
-  gender: string
-  semester: string
-  registrationType: string
-  expectedDuration: string
   buildingId: string
   buildingName: string
   floorId: string
@@ -75,54 +68,14 @@ export interface RegistrationRecord {
   roomId: string
   roomCode: string
   bedId: string
-  bedLabel: string
+  bedCode: string
   pricingPeriod: PricingPeriod
   totalAmount: number
   status: RegistrationStatus
   paymentDeadline: string | null
-  rejectionReason: string | null
-  reviewedBy: string | null
-  reviewedAt: string | null
-  notes: string | null
-  createdBy: string
+  processedNote: string | null
+  processedBy: string | null
+  processedAt: string | null
   createdAt: string
-  updatedBy: string | null
-  updatedAt: string | null
-}
-
-export type CheckInStatus = 'pending' | 'checked_in' | 'issue_reported'
-
-export interface CheckInRecord {
-  id: string
-  registrationId: string
-  studentId: string
-  studentName: string
-  roomId: string
-  roomCode: string
-  bedId: string
-  bedLabel: string
-  location: string // "Khu/Tòa/Tầng"
-  checkInDate: string
-  startDate: string
-  status: CheckInStatus
-  staffId: string | null
-  assetsChecklist: AssetCheckItem[]
-  initialElectricity: number
-  initialWater: number
-  deposit: number
-  handoverDocument: string | null
-  signature: string | null
-  notes: string | null
-  createdBy: string
-  createdAt: string
-  updatedBy: string | null
-  updatedAt: string | null
-}
-
-export interface AssetCheckItem {
-  id: string
-  name: string
-  quantity: number
-  condition: 'good' | 'damaged' | 'missing'
-  notes?: string
+  updatedAt: string
 }

@@ -10,6 +10,7 @@ export type AuthUser = {
   role: string
   active: boolean
   createdAt: string
+  studentCode?: string | null
 }
 
 export type AuthTokens = {

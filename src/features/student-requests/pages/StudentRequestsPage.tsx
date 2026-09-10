@@ -15,7 +15,7 @@ import {
   X,
   XCircle,
 } from 'lucide-react'
-import { useMemo, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
 import {
@@ -27,14 +27,22 @@ import {
   SelectField,
 } from '../../../common/components'
 import { EMPTY_ROOM_TRANSFER_DRAFT } from '../../../common/constants'
+import { getErrorMessage } from '../../../common/services/interceptor'
 import type {
+  RoomTransferPlace,
   StudentRequestDraft,
   StudentRequestKind,
   StudentRequestStatus,
+  UpdateRoomTransferDraft,
 } from '../../../common/types'
-import { getMockStudentRequests } from '../../../mocks/student-requests.mock'
+import { attachmentApi } from '../../attachments/api/attachment.api'
+import { residencyRecordApi } from '../../records/api/residency-record.api'
+import { roomCheckoutRequestApi } from '../../room-checkout-requests/api/room-checkout-request.api'
+import { roomTransferRequestApi } from '../../room-transfer-requests/api/room-transfer-request.api'
+import { supportMaintenanceRequestApi } from '../../support-maintenance-requests/api/support-maintenance-request.api'
+import { useMyRequests } from '../hooks/useMyRequests'
 
-const CURRENT_LOCATION = { building: 'Tòa A', room: 'A101', bed: 'Giường 01' }
+const EMPTY_LOCATION: RoomTransferPlace = { building: '—', room: '—', bed: '—' }
 const STATUS_CLASS: Record<StudentRequestStatus, string> = {
   pending: 'soft-warning',
   approved: 'soft-success',
@@ -52,13 +60,16 @@ const EMPTY_DRAFT: StudentRequestDraft = {
   issueType: 'electrical',
   issueLocation: 'room',
   priority: 'medium',
+  title: '',
   description: '',
+  attachmentIds: [],
 }
 
 export function StudentRequestsPage() {
   const { t, i18n } = useTranslation()
   const { notify } = useAppStore()
-  const [requests, setRequests] = useState(getMockStudentRequests)
+  const { requests, reload } = useMyRequests()
+  const [currentLocation, setCurrentLocation] = useState<RoomTransferPlace>(EMPTY_LOCATION)
   const [activeKind, setActiveKind] = useState<'all' | StudentRequestKind>('all')
   const [keyword, setKeyword] = useState('')
   const [fromDate, setFromDate] = useState('')
@@ -68,7 +79,22 @@ export function StudentRequestsPage() {
   const [createOpen, setCreateOpen] = useState(false)
   const [formKind, setFormKind] = useState<StudentRequestKind | null>(null)
   const [draft, setDraft] = useState<StudentRequestDraft>(EMPTY_DRAFT)
+  const [isSubmitting, setIsSubmitting] = useState(false)
   const locale = i18n.resolvedLanguage === 'en' ? 'en-US' : 'vi-VN'
+
+  useEffect(() => {
+    residencyRecordApi
+      .getMine()
+      .then((record) => {
+        if (!record) return
+        setCurrentLocation({
+          building: record.buildingName ?? '—',
+          room: record.roomCode ?? '—',
+          bed: record.bedCode ?? '—',
+        })
+      })
+      .catch(() => {})
+  }, [])
 
   const totals = useMemo(
     () => ({
@@ -89,12 +115,12 @@ export function StudentRequestsPage() {
         (activeKind === 'all' || item.kind === activeKind) &&
         (!search ||
           item.id.toLocaleLowerCase(locale).includes(search) ||
-          t(item.summaryKey).toLocaleLowerCase(locale).includes(search)) &&
+          item.summary.toLocaleLowerCase(locale).includes(search)) &&
         (!fromDate || submittedDate >= fromDate) &&
         (!toDate || submittedDate <= toDate)
       )
     })
-  }, [activeKind, fromDate, keyword, locale, requests, t, toDate])
+  }, [activeKind, fromDate, keyword, locale, requests, toDate])
   const safePage = Math.min(page, Math.max(1, Math.ceil(filtered.length / pageSize)))
   const pageItems = filtered.slice((safePage - 1) * pageSize, safePage * pageSize)
 
@@ -107,28 +133,61 @@ export function StudentRequestsPage() {
     setFormKind(kind)
     setDraft({ ...EMPTY_DRAFT, kind })
   }
-  const submitRequest = (event: FormEvent) => {
+  const submitRequest = async (event: FormEvent) => {
     event.preventDefault()
-    if (!formKind || !draft.description.trim()) {
+    if (!formKind) return
+    if (
+      formKind === 'roomTransfer' &&
+      (!draft.desiredRoomId || !draft.desiredBedId || !draft.description.trim())
+    ) {
       notify(t('studentRequests.messages.required'), 'warning')
       return
     }
-    const prefix =
-      formKind === 'roomTransfer' ? 'YCCP' : formKind === 'roomCheckout' ? 'YCTP' : 'YCBT'
-    setRequests((current) => [
-      {
-        id: `${prefix}${String(current.length + 1).padStart(3, '0')}`,
-        kind: formKind,
-        summaryKey: `studentRequests.created.${formKind}`,
-        submittedAt: new Date().toISOString(),
-        status: 'pending',
-      },
-      ...current,
-    ])
-    setPage(1)
-    setActiveKind('all')
-    setCreateOpen(false)
-    notify(t('studentRequests.messages.created'), 'success')
+    if (formKind === 'roomCheckout' && (!draft.checkoutDate || !draft.description.trim())) {
+      notify(t('studentRequests.messages.required'), 'warning')
+      return
+    }
+    if (formKind === 'supportMaintenance' && (!draft.title.trim() || !draft.description.trim())) {
+      notify(t('studentRequests.messages.required'), 'warning')
+      return
+    }
+    setIsSubmitting(true)
+    try {
+      if (formKind === 'roomTransfer') {
+        await roomTransferRequestApi.create({
+          desiredBuildingId: draft.desiredBuildingId,
+          desiredFloorId: draft.desiredFloorId || undefined,
+          desiredRoomId: draft.desiredRoomId,
+          desiredBedId: draft.desiredBedId,
+          reason: draft.description,
+          attachmentIds: draft.attachmentIds,
+        })
+      } else if (formKind === 'roomCheckout') {
+        await roomCheckoutRequestApi.create({
+          expectedCheckoutDate: draft.checkoutDate,
+          reason: draft.description,
+          attachmentIds: draft.attachmentIds,
+        })
+      } else {
+        await supportMaintenanceRequestApi.create({
+          issueType: draft.issueType,
+          issueLocation: draft.issueLocation,
+          priority: draft.priority,
+          title: draft.title,
+          description: draft.description,
+          attachmentIds: draft.attachmentIds,
+        })
+      }
+      await reload()
+      setPage(1)
+      setActiveKind('all')
+      setCreateOpen(false)
+      notify(t('studentRequests.messages.created'), 'success')
+    } catch (e) {
+      notify(getErrorMessage(e), 'error')
+    } finally {
+      setIsSubmitting(false)
+    }
   }
   const formatDate = (value: string) =>
     new Intl.DateTimeFormat(locale, {
@@ -267,7 +326,7 @@ export function StudentRequestsPage() {
                         </span>
                       </span>
                     </td>
-                    <td className="text-app max-w-80 px-3 py-3">{t(request.summaryKey)}</td>
+                    <td className="text-app max-w-80 px-3 py-3">{request.summary}</td>
                     <td className="text-app px-3 py-3">{formatDate(request.submittedAt)}</td>
                     <td data-column="status" className="px-3 py-3">
                       <span className={`${STATUS_CLASS[request.status]} status-badge`}>
@@ -318,7 +377,9 @@ export function StudentRequestsPage() {
       {createOpen && (
         <div
           className="mobile-overlay fixed inset-0 z-50 flex items-center justify-center p-4"
-          onMouseDown={() => setCreateOpen(false)}
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setCreateOpen(false)
+          }}
         >
           <div
             className={`border-app-border bg-surface flex max-h-[90vh] w-full flex-col overflow-hidden rounded-xl border shadow-2xl ${formKind ? 'max-w-3xl' : 'max-w-md'}`}
@@ -349,8 +410,10 @@ export function StudentRequestsPage() {
             {formKind ? (
               <RequestForm
                 draft={draft}
+                currentLocation={currentLocation}
+                isSubmitting={isSubmitting}
                 setDraft={setDraft}
-                onSubmit={submitRequest}
+                onSubmit={(event) => void submitRequest(event)}
                 onBack={() => setFormKind(null)}
               />
             ) : (
@@ -413,11 +476,15 @@ function RequestKindPicker({
 
 function RequestForm({
   draft,
+  currentLocation,
+  isSubmitting,
   setDraft,
   onSubmit,
   onBack,
 }: {
   draft: StudentRequestDraft
+  currentLocation: RoomTransferPlace
+  isSubmitting: boolean
   setDraft: (draft: StudentRequestDraft) => void
   onSubmit: (event: FormEvent) => void
   onBack: () => void
@@ -442,16 +509,26 @@ function RequestForm({
           <span className="text-app-muted">{t('studentRequests.form.confirm')}</span>
         </div>
         {draft.kind === 'roomTransfer' && (
-          <RoomTransferFields currentLocation={CURRENT_LOCATION} draft={draft} update={update} />
+          <RoomTransferFields
+            currentLocation={currentLocation}
+            draft={draft}
+            update={update as unknown as UpdateRoomTransferDraft}
+          />
         )}
-        {draft.kind === 'roomCheckout' && <RoomCheckoutFields draft={draft} update={update} />}
-        {draft.kind === 'supportMaintenance' && <SupportFields draft={draft} update={update} />}
+        {draft.kind === 'roomCheckout' && (
+          <RoomCheckoutFields draft={draft} currentLocation={currentLocation} update={update} />
+        )}
+        {draft.kind === 'supportMaintenance' && (
+          <SupportFields draft={draft} currentLocation={currentLocation} update={update} />
+        )}
       </div>
       <div className="border-app-border flex justify-end gap-2 border-t p-4">
         <Button type="button" variant="secondary" onClick={onBack}>
           {t('common.cancel')}
         </Button>
-        <Button type="submit">{t('studentRequests.form.submit')}</Button>
+        <Button type="submit" disabled={isSubmitting}>
+          {isSubmitting ? t('checkIn.submitting') : t('studentRequests.form.submit')}
+        </Button>
       </div>
     </form>
   )
@@ -463,15 +540,17 @@ type UpdateDraft = <K extends keyof StudentRequestDraft>(
 ) => void
 function RoomCheckoutFields({
   draft,
+  currentLocation,
   update,
 }: {
   draft: StudentRequestDraft
+  currentLocation: RoomTransferPlace
   update: UpdateDraft
 }) {
   const { t } = useTranslation()
   return (
     <div className="space-y-4">
-      <CurrentLocationFields location={CURRENT_LOCATION} />
+      <CurrentLocationFields location={currentLocation} />
       <label className="block">
         <span className="text-app mb-1 block font-semibold">
           {t('studentRequests.form.checkoutDate')} *
@@ -492,10 +571,44 @@ function RoomCheckoutFields({
     </div>
   )
 }
-function SupportFields({ draft, update }: { draft: StudentRequestDraft; update: UpdateDraft }) {
+function SupportFields({
+  draft,
+  currentLocation,
+  update,
+}: {
+  draft: StudentRequestDraft
+  currentLocation: RoomTransferPlace
+  update: UpdateDraft
+}) {
   const { t } = useTranslation()
+  const { notify } = useAppStore()
+  const [isUploading, setIsUploading] = useState(false)
+  const handleFiles = async (files: File[]) => {
+    if (!files.length) return
+    setIsUploading(true)
+    try {
+      const uploaded = await attachmentApi.uploadAll(files.slice(0, 5))
+      update('attachmentIds', [...draft.attachmentIds, ...uploaded.map((item) => item.id)])
+    } catch (e) {
+      notify(getErrorMessage(e), 'error')
+    } finally {
+      setIsUploading(false)
+    }
+  }
   return (
     <div className="space-y-4">
+      <label className="block">
+        <span className="text-app mb-1 block font-semibold">
+          {t('studentRequests.form.subject', { defaultValue: 'Tiêu đề' })} *
+        </span>
+        <input
+          required
+          maxLength={200}
+          value={draft.title}
+          onChange={(event) => update('title', event.target.value)}
+          className="border-app-border bg-surface-muted text-app focus-token w-full rounded-lg border p-2.5"
+        />
+      </label>
       <div className="grid gap-3 sm:grid-cols-2">
         <SelectField
           label={t('studentRequests.form.issueType')}
@@ -512,7 +625,7 @@ function SupportFields({ draft, update }: { draft: StudentRequestDraft; update: 
           translate
         />
       </div>
-      <CurrentLocationFields location={CURRENT_LOCATION} />
+      <CurrentLocationFields location={currentLocation} />
       <fieldset>
         <legend className="text-app mb-2 font-semibold">
           {t('studentRequests.form.priority')} *
@@ -536,12 +649,24 @@ function SupportFields({ draft, update }: { draft: StudentRequestDraft; update: 
         value={draft.description}
         onChange={(value) => update('description', value)}
       />
-      <button
-        type="button"
-        className="border-primary text-primary flex items-center gap-2 rounded-lg border border-dashed px-4 py-3 font-semibold"
-      >
-        <Upload size={16} /> {t('studentRequests.form.addImages')}
-      </button>
+      <label className="border-primary text-primary flex cursor-pointer items-center gap-2 rounded-lg border border-dashed px-4 py-3 font-semibold">
+        <Upload size={16} />
+        {isUploading
+          ? t('common.loading', { defaultValue: 'Đang tải...' })
+          : t('studentRequests.form.addImages')}
+        <input
+          type="file"
+          accept="image/png,image/jpeg"
+          multiple
+          className="hidden"
+          onChange={(event) => void handleFiles(Array.from(event.target.files ?? []))}
+        />
+      </label>
+      {draft.attachmentIds.length > 0 && (
+        <p className="text-app-muted">
+          {t('checkIn.imageCount', { count: draft.attachmentIds.length })}
+        </p>
+      )}
     </div>
   )
 }

@@ -35,7 +35,10 @@ export function RoomTransferRequestModal({
   return (
     <div
       className="mobile-overlay fixed inset-0 z-50 flex items-center justify-center p-4"
-      onMouseDown={onClose}
+      onMouseDown={(event) => {
+        // Chỉ đóng modal khi click thẳng vào overlay, không đóng khi click vào nội dung bên trong
+        if (event.target === event.currentTarget) onClose()
+      }}
     >
       <div
         className="border-app-border bg-surface flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-xl border shadow-2xl"

@@ -16,6 +16,7 @@ import type { HandoverAsset } from '../../../common/types/check-in.type'
 interface AssetChecklistProps {
   assets: HandoverAsset[]
   locked: boolean
+  savingAssetId?: string | null
   onMarkOk: (id: string) => void
   onReport: (asset: HandoverAsset) => void
 }
@@ -27,7 +28,13 @@ const CATEGORY_ICONS = {
   Khác: Package,
 } as const
 
-export function AssetChecklist({ assets, locked, onMarkOk, onReport }: AssetChecklistProps) {
+export function AssetChecklist({
+  assets,
+  locked,
+  savingAssetId,
+  onMarkOk,
+  onReport,
+}: AssetChecklistProps) {
   const { t } = useTranslation()
   const categories = Array.from(new Set(assets.map((asset) => asset.category)))
   const [openCategories, setOpenCategories] = useState<string[]>(categories)
@@ -132,8 +139,8 @@ export function AssetChecklist({ assets, locked, onMarkOk, onReport }: AssetChec
                             </span>
                           </td>
                           <td className="text-app-muted px-3 py-2.5">
-                            {asset.evidenceNames?.length
-                              ? t('checkIn.imageCount', { count: asset.evidenceNames.length })
+                            {asset.evidence?.length
+                              ? t('checkIn.imageCount', { count: asset.evidence.length })
                               : '—'}
                           </td>
                           <td className="px-3 py-2.5">
@@ -142,9 +149,10 @@ export function AssetChecklist({ assets, locked, onMarkOk, onReport }: AssetChec
                                 <button
                                   type="button"
                                   onClick={() => onMarkOk(asset.id)}
+                                  disabled={savingAssetId === asset.id}
                                   tabIndex={asset.status === 'ok' ? -1 : 0}
                                   aria-hidden={asset.status === 'ok'}
-                                  className={`border-app-border text-success interactive-muted h-9 w-32 whitespace-nowrap rounded-lg border px-2 py-1.5 font-semibold ${asset.status === 'ok' ? 'invisible' : ''}`}
+                                  className={`border-app-border text-success interactive-muted h-9 w-32 whitespace-nowrap rounded-lg border px-2 py-1.5 font-semibold disabled:opacity-50 ${asset.status === 'ok' ? 'invisible' : ''}`}
                                 >
                                   {t('checkIn.assetOk')}
                                 </button>
@@ -153,7 +161,8 @@ export function AssetChecklist({ assets, locked, onMarkOk, onReport }: AssetChec
                                 <button
                                   type="button"
                                   onClick={() => onReport(asset)}
-                                  className={`${asset.status === 'issue' ? 'bg-primary text-on-primary' : 'border-primary text-primary border'} flex h-9 w-[104px] items-center justify-center gap-1 whitespace-nowrap rounded-lg px-2 py-1.5 font-semibold`}
+                                  disabled={savingAssetId === asset.id}
+                                  className={`${asset.status === 'issue' ? 'bg-primary text-on-primary' : 'border-primary text-primary border'} flex h-9 w-[104px] items-center justify-center gap-1 whitespace-nowrap rounded-lg px-2 py-1.5 font-semibold disabled:opacity-50`}
                                 >
                                   {asset.status === 'issue' && <Pencil size={13} />}
                                   {asset.status === 'issue'

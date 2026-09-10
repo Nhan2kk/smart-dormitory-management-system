@@ -26,26 +26,26 @@ Authorization: Bearer <access_token>
 
 ```ts
 type Student = {
-  id: string;
-  studentCode: string;
-  fullName: string;
-  gender: 'male' | 'female' | 'other';
-  dateOfBirth: string | null;
-  cccd?: string | null;
-  email?: string | null;
-  phone?: string | null;
-  address?: string | null;
-  faculty?: string | null;
-  course?: string | null;
-  emergencyContact?: string | null;
-  roomNumber?: string | null;
-  residencyStatus: 'resident' | 'checked_out' | 'pending';
-  startDate?: string | null;
-  endDate?: string | null;
-  notes?: string | null;
-  status: 'active' | 'reserved' | 'inactive';
-  createdAt: string;
-};
+  id: string
+  studentCode: string
+  fullName: string
+  gender: 'male' | 'female' | 'other'
+  dateOfBirth: string | null
+  cccd?: string | null
+  email?: string | null
+  phone?: string | null
+  address?: string | null
+  faculty?: string | null
+  course?: string | null
+  emergencyContact?: string | null
+  roomNumber?: string | null
+  residencyStatus: 'resident' | 'checked_out' | 'pending'
+  startDate?: string | null
+  endDate?: string | null
+  notes?: string | null
+  status: 'active' | 'reserved' | 'inactive'
+  createdAt: string
+}
 ```
 
 ### Mappings từ backend
@@ -209,18 +209,18 @@ GET /students/{id}
 ## 5. Example axios usage
 
 ```ts
-const BASE_URL = 'http://localhost:8080/api/sdms/v1';
+const BASE_URL = 'http://localhost:8080/api/sdms/v1'
 
 const getStudents = async (params?: {
-  page?: number;
-  size?: number;
-  keyword?: string | null;
-  faculty?: string | null;
-  course?: string | null;
-  roomNumber?: string | null;
-  residencyStatus?: 'resident' | 'checked_out' | 'pending' | null;
+  page?: number
+  size?: number
+  keyword?: string | null
+  faculty?: string | null
+  course?: string | null
+  roomNumber?: string | null
+  residencyStatus?: 'resident' | 'checked_out' | 'pending' | null
 }) => {
-  const token = localStorage.getItem('accessToken');
+  const token = localStorage.getItem('accessToken')
 
   const response = await fetch(`${BASE_URL}/students/searchRequest`, {
     method: 'POST',
@@ -237,10 +237,10 @@ const getStudents = async (params?: {
       roomNumber: params?.roomNumber ?? null,
       residencyStatus: params?.residencyStatus ?? null,
     }),
-  });
+  })
 
-  return response.json();
-};
+  return response.json()
+}
 ```
 
 ---

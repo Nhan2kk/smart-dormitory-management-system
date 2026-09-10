@@ -20,13 +20,20 @@ import { useNavigate } from 'react-router'
 import { ROUTE_PATHS } from '../../../app/router/route.constants'
 import { useAppStore } from '../../../app/store'
 import { Button, Dropdown, RoomTransferRequestModal } from '../../../common/components'
-import type { RoomTransferFormDraft } from '../../../common/types'
+import { getErrorMessage } from '../../../common/services/interceptor'
+import type { AttachmentRecord, RoomTransferFormDraft } from '../../../common/types'
 import type {
   CheckInRecord,
   CheckInRoomTransferRequest,
   HandoverAsset,
 } from '../../../common/types/check-in.type'
-import { getPendingCheckIn, submitCheckIn, submitCheckInRoomTransfer } from '../api/check-in.api'
+import { attachmentApi } from '../../attachments/api/attachment.api'
+import {
+  getPendingCheckIn,
+  submitCheckIn,
+  submitCheckInRoomTransfer,
+  updateAssetEvaluation,
+} from '../api/check-in.api'
 import { AssetChecklist } from '../components/AssetChecklist'
 
 export function CheckInPage() {
@@ -40,7 +47,9 @@ export function CheckInPage() {
   const [reportAssetId, setReportAssetId] = useState<string | null>(null)
   const [reportType, setReportType] = useState('damaged')
   const [reportNote, setReportNote] = useState('')
-  const [evidenceNames, setEvidenceNames] = useState<string[]>([])
+  const [reportEvidence, setReportEvidence] = useState<AttachmentRecord[]>([])
+  const [isUploadingEvidence, setIsUploadingEvidence] = useState(false)
+  const [savingAssetId, setSavingAssetId] = useState<string | null>(null)
   const [completed, setCompleted] = useState(false)
   const [transferOpen, setTransferOpen] = useState(false)
   const [isTransferring, setIsTransferring] = useState(false)
@@ -49,8 +58,9 @@ export function CheckInPage() {
   useEffect(() => {
     getPendingCheckIn()
       .then(setRecord)
+      .catch((e: unknown) => notify(getErrorMessage(e), 'error'))
       .finally(() => setIsLoading(false))
-  }, [])
+  }, [notify])
 
   if (isLoading)
     return (
@@ -64,37 +74,59 @@ export function CheckInPage() {
   const selectedAsset = record.assets.find((asset) => asset.id === reportAssetId) ?? null
   const allChecked = record.assets.every((asset) => asset.status !== 'unchecked')
   const issueCount = record.assets.filter((asset) => asset.status === 'issue').length
-  const updateAsset = (id: string, changes: Partial<HandoverAsset>) =>
-    setRecord((current) =>
-      current
-        ? {
-            ...current,
-            assets: current.assets.map((asset) =>
-              asset.id === id ? { ...asset, ...changes } : asset,
-            ),
-          }
-        : current,
-    )
+
+  const markOk = async (assetId: string) => {
+    setSavingAssetId(assetId)
+    try {
+      const updated = await updateAssetEvaluation(record.id, assetId, { status: 'ok' })
+      setRecord(updated)
+    } catch (e) {
+      notify(getErrorMessage(e), 'error')
+    } finally {
+      setSavingAssetId(null)
+    }
+  }
   const openReport = (asset: HandoverAsset) => {
     setReportAssetId(asset.id)
     setReportType(asset.issueType ?? 'damaged')
     setReportNote(asset.note ?? '')
-    setEvidenceNames(asset.evidenceNames ?? [])
+    setReportEvidence(asset.evidence ?? [])
   }
-  const saveReport = (event: FormEvent) => {
+  const handleEvidenceFiles = async (files: File[]) => {
+    const remaining = 5 - reportEvidence.length
+    if (remaining <= 0 || !files.length) return
+    setIsUploadingEvidence(true)
+    try {
+      const uploaded = await attachmentApi.uploadAll(files.slice(0, remaining))
+      setReportEvidence((current) => [...current, ...uploaded])
+    } catch (e) {
+      notify(getErrorMessage(e), 'error')
+    } finally {
+      setIsUploadingEvidence(false)
+    }
+  }
+  const saveReport = async (event: FormEvent) => {
     event.preventDefault()
     if (!selectedAsset || !reportNote.trim()) {
       notify(t('checkIn.issueRequired'), 'warning')
       return
     }
-    updateAsset(selectedAsset.id, {
-      status: 'issue',
-      issueType: reportType,
-      note: reportNote,
-      evidenceNames,
-    })
-    setReportAssetId(null)
-    notify(t('checkIn.reportSaved'), 'success')
+    setSavingAssetId(selectedAsset.id)
+    try {
+      const updated = await updateAssetEvaluation(record.id, selectedAsset.id, {
+        status: 'issue',
+        issueType: reportType,
+        note: reportNote,
+        evidenceAttachmentIds: reportEvidence.map((item) => item.id),
+      })
+      setRecord(updated)
+      setReportAssetId(null)
+      notify(t('checkIn.reportSaved'), 'success')
+    } catch (e) {
+      notify(getErrorMessage(e), 'error')
+    } finally {
+      setSavingAssetId(null)
+    }
   }
   const handleSubmit = async () => {
     if (!allChecked || !hasSignature) {
@@ -103,18 +135,7 @@ export function CheckInPage() {
     }
     setIsSubmitting(true)
     try {
-      const result = await submitCheckIn({
-        recordId: record.id,
-        assets: record.assets.map((asset) => ({
-          id: asset.id,
-          name: asset.name,
-          status: asset.status as 'ok' | 'issue',
-          issueType: asset.issueType,
-          note: asset.note,
-          evidenceNames: asset.evidenceNames,
-        })),
-        hasSignature,
-      })
+      const result = await submitCheckIn({ recordId: record.id, hasSignature })
       setRecord({
         ...record,
         status: 'completed',
@@ -125,8 +146,8 @@ export function CheckInPage() {
       })
       setCompleted(true)
       notify(t('checkIn.successAlert'), 'success')
-    } catch {
-      notify(t('checkIn.submitError'), 'error')
+    } catch (e) {
+      notify(getErrorMessage(e), 'error')
     } finally {
       setIsSubmitting(false)
     }
@@ -134,20 +155,20 @@ export function CheckInPage() {
   // Phòng có sự cố khi nhận phòng thì sinh viên được gửi yêu cầu chuyển phòng
   // theo đúng luồng chuyển phòng đang dùng trong hệ thống.
   const handleTransferSubmit = async (draft: RoomTransferFormDraft) => {
-    if (!draft.description.trim()) {
+    if (!draft.description.trim() || !draft.desiredRoomId || !draft.desiredBedId) {
       notify(t('studentRequests.messages.required'), 'warning')
       return
     }
     setIsTransferring(true)
     try {
-      const result = await submitCheckInRoomTransfer(draft)
+      const result = await submitCheckInRoomTransfer(record.id, draft)
       setRecord((current) =>
         current ? { ...current, roomTransferRequest: result.request } : current,
       )
       setTransferOpen(false)
       notify(t('checkIn.transferCreated', { id: result.request.id }), 'success')
-    } catch {
-      notify(t('checkIn.transferError'), 'error')
+    } catch (e) {
+      notify(getErrorMessage(e), 'error')
     } finally {
       setIsTransferring(false)
     }
@@ -168,14 +189,8 @@ export function CheckInPage() {
           <AssetChecklist
             assets={record.assets}
             locked={locked}
-            onMarkOk={(id) =>
-              updateAsset(id, {
-                status: 'ok',
-                issueType: undefined,
-                note: undefined,
-                evidenceNames: [],
-              })
-            }
+            savingAssetId={savingAssetId}
+            onMarkOk={(id) => void markOk(id)}
             onReport={openReport}
           />
         </div>
@@ -265,12 +280,14 @@ export function CheckInPage() {
           asset={selectedAsset}
           type={reportType}
           note={reportNote}
-          evidenceNames={evidenceNames}
+          evidence={reportEvidence}
+          isUploading={isUploadingEvidence}
+          isSaving={savingAssetId === selectedAsset.id}
           onTypeChange={setReportType}
           onNoteChange={setReportNote}
-          onEvidenceChange={setEvidenceNames}
+          onFilesSelected={(files) => void handleEvidenceFiles(files)}
           onClose={() => setReportAssetId(null)}
-          onSubmit={saveReport}
+          onSubmit={(event) => void saveReport(event)}
         />
       )}
       {completed && (
@@ -402,20 +419,24 @@ function IssueModal({
   asset,
   type,
   note,
-  evidenceNames,
+  evidence,
+  isUploading,
+  isSaving,
   onTypeChange,
   onNoteChange,
-  onEvidenceChange,
+  onFilesSelected,
   onClose,
   onSubmit,
 }: {
   asset: HandoverAsset
   type: string
   note: string
-  evidenceNames: string[]
+  evidence: AttachmentRecord[]
+  isUploading: boolean
+  isSaving: boolean
   onTypeChange: (value: string) => void
   onNoteChange: (value: string) => void
-  onEvidenceChange: (value: string[]) => void
+  onFilesSelected: (files: File[]) => void
   onClose: () => void
   onSubmit: (event: FormEvent) => void
 }) {
@@ -466,25 +487,25 @@ function IssueModal({
           </label>
           <label className="border-primary text-primary flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-dashed p-3 font-semibold">
             <ImagePlus size={17} />
-            {t('checkIn.uploadEvidence')}
+            {isUploading
+              ? t('common.loading', { defaultValue: 'Đang tải...' })
+              : t('checkIn.uploadEvidence')}
             <input
               type="file"
               accept="image/png,image/jpeg"
               multiple
+              disabled={isUploading || evidence.length >= 5}
               className="hidden"
-              onChange={(event) =>
-                onEvidenceChange(
-                  Array.from(event.target.files ?? [])
-                    .slice(0, 5)
-                    .map((file) => file.name),
-                )
-              }
+              onChange={(event) => {
+                onFilesSelected(Array.from(event.target.files ?? []))
+                event.target.value = ''
+              }}
             />
           </label>
-          {evidenceNames.length > 0 && (
+          {evidence.length > 0 && (
             <div className="soft-primary flex items-center gap-2 rounded-lg p-3">
               <Upload size={16} />
-              {t('checkIn.imageCount', { count: evidenceNames.length })}
+              {t('checkIn.imageCount', { count: evidence.length })}
             </div>
           )}
         </div>
@@ -492,7 +513,7 @@ function IssueModal({
           <Button type="button" variant="secondary" onClick={onClose}>
             {t('common.cancel')}
           </Button>
-          <Button type="submit">
+          <Button type="submit" disabled={isSaving}>
             {asset.status === 'issue' ? t('checkIn.updateReport') : t('checkIn.saveReport')}
           </Button>
         </div>

@@ -1,69 +1,119 @@
-import { MOCK_PENDING_CHECK_IN } from '../../../mocks/check-in.mock'
-import {
-  addMockCheckInMaintenanceRequests,
-  addMockCheckInRoomTransferRequest,
-} from '../../../mocks/student-requests.mock'
+import { httpClient } from '../../../common/services/axios'
+import { isNotFoundError } from '../../../common/services/interceptor'
+import { roomTransferRequestApi } from '../../room-transfer-requests/api/room-transfer-request.api'
 import type { RoomTransferFormDraft } from '../../../common/types'
 import type {
   CheckInRecord,
+  CheckInRoomTransferRequest,
   CheckInSubmissionResult,
   CheckInRoomTransferResult,
+  HandoverAsset,
 } from '../../../common/types/check-in.type'
 
-let mockCheckInRecord: CheckInRecord = structuredClone(MOCK_PENDING_CHECK_IN)
+interface CheckInRecordDto {
+  id: string
+  registrationId: string
+  studentId: string
+  roomId: string
+  roomCode: string
+  bedId: string
+  bedCode: string
+  building: string
+  floor: string
+  roomType: string
+  expectedCheckInDate: string
+  actualCheckInDate: string | null
+  stayStartDate: string
+  status: string
+  assets: HandoverAsset[]
+  initialElectricity: number | null
+  initialWater: number | null
+  depositPaid: number | null
+  hasSignature: boolean
+  lockedAt: string | null
+}
+
+function mapRecord(dto: CheckInRecordDto): CheckInRecord {
+  return {
+    id: dto.id,
+    registrationId: dto.registrationId,
+    studentId: dto.studentId,
+    roomId: dto.roomId,
+    roomCode: dto.roomCode,
+    bedId: dto.bedId,
+    bedCode: dto.bedCode,
+    building: dto.building,
+    floor: dto.floor,
+    roomType: dto.roomType,
+    expectedCheckInDate: dto.expectedCheckInDate,
+    actualCheckInDate: dto.actualCheckInDate ?? undefined,
+    stayStartDate: dto.stayStartDate,
+    status: dto.status as CheckInRecord['status'],
+    assets: dto.assets,
+    initialElectricity: dto.initialElectricity ?? 0,
+    initialWater: dto.initialWater ?? 0,
+    depositPaid: dto.depositPaid ?? 0,
+    hasSignature: dto.hasSignature,
+    lockedAt: dto.lockedAt ?? undefined,
+  }
+}
+
+async function findExistingRoomTransferRequest(
+  checkInId: string,
+): Promise<CheckInRoomTransferRequest | undefined> {
+  const page = await roomTransferRequestApi.getMine(0, 50)
+  const match = page.content.find((request) => request.originCheckInId === checkInId)
+  if (!match) return undefined
+  return {
+    id: match.id,
+    status: match.status,
+    submittedAt: match.submittedAt,
+    desiredBuilding: match.desiredLocation.building,
+    desiredRoom: match.desiredLocation.room,
+    desiredBed: match.desiredLocation.bed,
+    reason: match.reason,
+  }
+}
 
 export async function getPendingCheckIn(): Promise<CheckInRecord | null> {
-  // This feature does not have a BE endpoint yet. Keep its mock independent from
-  // the global flag so the rest of the application can continue using the BE.
-  return new Promise((resolve) =>
-    setTimeout(() => resolve(structuredClone(mockCheckInRecord)), 350),
+  let record: CheckInRecordDto
+  try {
+    record = await httpClient<CheckInRecordDto>('/check-in/me')
+  } catch (error) {
+    if (isNotFoundError(error)) return null
+    throw error
+  }
+  const mapped = mapRecord(record)
+  mapped.roomTransferRequest = await findExistingRoomTransferRequest(mapped.id).catch(
+    () => undefined,
   )
+  return mapped
+}
+
+export async function updateAssetEvaluation(
+  checkInId: string,
+  assetId: string,
+  body: {
+    status: 'ok' | 'issue'
+    issueType?: string
+    note?: string
+    evidenceAttachmentIds?: string[]
+  },
+): Promise<CheckInRecord> {
+  const dto = await httpClient<CheckInRecordDto>(`/check-in/${checkInId}/assets/${assetId}`, {
+    method: 'PUT',
+    body: JSON.stringify(body),
+  })
+  return mapRecord(dto)
 }
 
 export async function submitCheckIn(data: {
   recordId: string
-  assets: {
-    id: string
-    name: string
-    status: 'ok' | 'issue'
-    issueType?: string
-    note?: string
-    evidenceNames?: string[]
-  }[]
   hasSignature: boolean
 }): Promise<CheckInSubmissionResult> {
-  return new Promise((resolve) => {
-    setTimeout(() => {
-      const completedAt = new Date().toISOString()
-      const maintenanceRequests = data.assets
-        .filter((asset) => asset.status === 'issue')
-        .map((asset, index) => ({
-          id: `YCBT-CI-${String(index + 1).padStart(3, '0')}`,
-          assetId: asset.id,
-          assetName: asset.name,
-          source: 'check_in' as const,
-          status: 'pending' as const,
-          description: asset.note ?? '',
-          evidenceNames: asset.evidenceNames ?? [],
-        }))
-      mockCheckInRecord = {
-        ...mockCheckInRecord,
-        status: 'completed',
-        actualCheckInDate: completedAt,
-        lockedAt: completedAt,
-        hasSignature: data.hasSignature,
-        assets: mockCheckInRecord.assets.map((asset) => {
-          const submittedAsset = data.assets.find((item) => item.id === asset.id)
-          return submittedAsset ? { ...asset, ...submittedAsset } : asset
-        }),
-        maintenanceRequests,
-      }
-      addMockCheckInMaintenanceRequests(maintenanceRequests.map((request) => request.id))
-      resolve({
-        completedAt,
-        maintenanceRequests,
-      })
-    }, 600)
+  return httpClient<CheckInSubmissionResult>(`/check-in/${data.recordId}/submit`, {
+    method: 'POST',
+    body: JSON.stringify({ hasSignature: data.hasSignature }),
   })
 }
 
@@ -72,24 +122,34 @@ export async function submitCheckIn(data: {
  * theo đúng luồng chuyển phòng hiện có nên được đưa vào danh sách yêu cầu của sinh viên.
  */
 export async function submitCheckInRoomTransfer(
+  checkInId: string,
   draft: RoomTransferFormDraft,
 ): Promise<CheckInRoomTransferResult> {
-  return new Promise((resolve) => {
-    setTimeout(() => {
-      const request = addMockCheckInRoomTransferRequest()
-      mockCheckInRecord = {
-        ...mockCheckInRecord,
-        roomTransferRequest: {
-          id: request.id,
-          status: request.status,
-          submittedAt: request.submittedAt,
-          desiredBuilding: draft.desiredBuilding,
-          desiredRoom: draft.desiredRoom,
-          desiredBed: draft.desiredBed,
-          reason: draft.description,
-        },
-      }
-      resolve({ request: mockCheckInRecord.roomTransferRequest! })
-    }, 500)
+  const dto = await httpClient<{
+    id: string
+    status: 'pending' | 'approved' | 'rejected'
+    submittedAt: string
+    desiredLocation: { building: string; room: string; bed: string }
+    reason: string
+  }>(`/check-in/${checkInId}/room-transfer-request`, {
+    method: 'POST',
+    body: JSON.stringify({
+      desiredBuildingId: draft.desiredBuildingId,
+      desiredFloorId: draft.desiredFloorId || undefined,
+      desiredRoomId: draft.desiredRoomId,
+      desiredBedId: draft.desiredBedId,
+      reason: draft.description,
+    }),
   })
+  return {
+    request: {
+      id: dto.id,
+      status: dto.status,
+      submittedAt: dto.submittedAt,
+      desiredBuilding: dto.desiredLocation.building,
+      desiredRoom: dto.desiredLocation.room,
+      desiredBed: dto.desiredLocation.bed,
+      reason: dto.reason,
+    },
+  }
 }

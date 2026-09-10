@@ -12,12 +12,22 @@ import {
   RotateCcw,
   Search,
 } from 'lucide-react'
-import { useMemo, useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
 import { Button, Dropdown, Pagination } from '../../../common/components'
-import type { RoomCheckoutRequest, RoomCheckoutRequestStatus } from '../../../common/types'
-import { MOCK_ROOM_CHECKOUT_REQUESTS } from '../../../mocks/room-checkout-requests.mock'
+import { useDebounce } from '../../../common/hooks/useDebounce'
+import { getErrorMessage } from '../../../common/services/interceptor'
+import type {
+  BuildingRecord,
+  RoomCheckoutRequest,
+  RoomCheckoutRequestStatus,
+  RoomRecord,
+} from '../../../common/types'
+import { buildingApi } from '../../buildings/api/building.api'
+import { roomApi } from '../../rooms/api/room.api'
+import { roomCheckoutRequestApi } from '../api/room-checkout-request.api'
+import { useRoomCheckoutRequestsAdmin } from '../hooks/useRoomCheckoutRequestsAdmin'
 
 const STATUS_CLASS: Record<RoomCheckoutRequestStatus, string> = {
   pending: 'soft-warning',
@@ -28,53 +38,60 @@ const STATUS_CLASS: Record<RoomCheckoutRequestStatus, string> = {
 export function RoomCheckoutRequestsPage() {
   const { t, i18n } = useTranslation()
   const { notify } = useAppStore()
-  const [requests, setRequests] = useState(MOCK_ROOM_CHECKOUT_REQUESTS)
-  const [selectedId, setSelectedId] = useState(MOCK_ROOM_CHECKOUT_REQUESTS[0]?.id ?? '')
+  const [buildings, setBuildings] = useState<BuildingRecord[]>([])
+  const [rooms, setRooms] = useState<RoomRecord[]>([])
+  const [selectedId, setSelectedId] = useState('')
   const [selectedRows, setSelectedRows] = useState<string[]>([])
   const [keyword, setKeyword] = useState('')
   const [status, setStatus] = useState('all')
   const [building, setBuilding] = useState('all')
   const [room, setRoom] = useState('all')
-  const [fromDate, setFromDate] = useState('')
-  const [toDate, setToDate] = useState('')
   const [showAdvanced, setShowAdvanced] = useState(true)
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(10)
+  const [note, setNote] = useState('')
+  const [isProcessing, setIsProcessing] = useState(false)
   const locale = i18n.resolvedLanguage === 'en' ? 'en-US' : 'vi-VN'
+  const debouncedKeyword = useDebounce(keyword, 350)
 
-  const totals = useMemo(
-    () => ({
-      total: requests.length,
-      pending: requests.filter((item) => item.status === 'pending').length,
-      approved: requests.filter((item) => item.status === 'approved').length,
-      rejected: requests.filter((item) => item.status === 'rejected').length,
-    }),
-    [requests],
-  )
+  useEffect(() => {
+    buildingApi
+      .getAll({ size: 100 })
+      .then((res) => setBuildings(res.content))
+      .catch(() => {})
+  }, [])
 
-  const filtered = useMemo(() => {
-    const search = keyword.trim().toLocaleLowerCase(locale)
-    return requests.filter((item) => {
-      const submittedDate = item.submittedAt.slice(0, 10)
-      return (
-        (!search ||
-          item.id.toLocaleLowerCase(locale).includes(search) ||
-          item.studentCode.toLocaleLowerCase(locale).includes(search) ||
-          item.studentName.toLocaleLowerCase(locale).includes(search)) &&
-        (status === 'all' || item.status === status) &&
-        (building === 'all' || item.building === building) &&
-        (room === 'all' || item.room === room) &&
-        (!fromDate || submittedDate >= fromDate) &&
-        (!toDate || submittedDate <= toDate)
-      )
-    })
-  }, [building, fromDate, keyword, locale, requests, room, status, toDate])
+  useEffect(() => {
+    if (building === 'all') {
+      setRooms([])
+      return
+    }
+    roomApi
+      .getAll({ buildingId: building, size: 100 })
+      .then((res) => setRooms(res.content))
+      .catch(() => {})
+  }, [building])
 
-  const safePage = Math.min(page, Math.max(1, Math.ceil(filtered.length / pageSize)))
-  const pageItems = filtered.slice((safePage - 1) * pageSize, safePage * pageSize)
-  const selected = requests.find((item) => item.id === selectedId) ?? null
+  const { items, totalElements, totals, isLoading, error, reload } = useRoomCheckoutRequestsAdmin({
+    page: page - 1,
+    size: pageSize,
+    keyword: debouncedKeyword || undefined,
+    status: status === 'all' ? undefined : status,
+    building: building === 'all' ? undefined : building,
+    room: room === 'all' ? undefined : room,
+  })
+
+  useEffect(() => {
+    if (error) notify(getErrorMessage(error), 'error')
+  }, [error, notify])
+
+  useEffect(() => {
+    if (!selectedId && items.length > 0) setSelectedId(items[0].id)
+  }, [items, selectedId])
+
+  const selected = items.find((item) => item.id === selectedId) ?? null
   const allPageRowsSelected =
-    pageItems.length > 0 && pageItems.every((item) => selectedRows.includes(item.id))
+    items.length > 0 && items.every((item) => selectedRows.includes(item.id))
 
   const formatDateTime = (value: string) =>
     new Intl.DateTimeFormat(locale, {
@@ -97,36 +114,39 @@ export function RoomCheckoutRequestsPage() {
     setStatus('all')
     setBuilding('all')
     setRoom('all')
-    setFromDate('')
-    setToDate('')
     setPage(1)
   }
 
-  const updateStatus = (nextStatus: RoomCheckoutRequestStatus) => {
+  const updateStatus = async (nextStatus: 'approved' | 'rejected') => {
     if (!selected) return
-    setRequests((current) =>
-      current.map((item) => (item.id === selected.id ? { ...item, status: nextStatus } : item)),
-    )
-    notify(
-      t(
-        nextStatus === 'approved'
-          ? 'roomCheckout.messages.approved'
-          : 'roomCheckout.messages.rejected',
-      ),
-      nextStatus === 'approved' ? 'success' : 'warning',
-    )
+    setIsProcessing(true)
+    try {
+      if (nextStatus === 'approved') await roomCheckoutRequestApi.approve(selected.id, note)
+      else await roomCheckoutRequestApi.reject(selected.id, note)
+      setNote('')
+      await reload()
+      notify(
+        t(
+          nextStatus === 'approved'
+            ? 'roomCheckout.messages.approved'
+            : 'roomCheckout.messages.rejected',
+        ),
+        nextStatus === 'approved' ? 'success' : 'warning',
+      )
+    } catch (e) {
+      notify(getErrorMessage(e), 'error')
+    } finally {
+      setIsProcessing(false)
+    }
   }
 
   const buildingOptions = [
     { value: 'all', label: t('roomCheckout.filters.allBuildings') },
-    ...['Tòa A', 'Tòa B', 'Tòa C'].map((value) => ({ value, label: value })),
+    ...buildings.map((item) => ({ value: item.id, label: item.name })),
   ]
   const roomOptions = [
     { value: 'all', label: t('roomCheckout.filters.allRooms') },
-    ...Array.from(new Set(requests.map((item) => item.room))).map((value) => ({
-      value,
-      label: value,
-    })),
+    ...rooms.map((item) => ({ value: item.id, label: item.code })),
   ]
 
   return (
@@ -183,6 +203,7 @@ export function RoomCheckoutRequestsPage() {
                   value={building}
                   onChange={(value) => {
                     setBuilding(value)
+                    setRoom('all')
                     setPage(1)
                   }}
                   options={buildingOptions}
@@ -195,28 +216,8 @@ export function RoomCheckoutRequestsPage() {
                   }}
                   options={roomOptions}
                 />
-                <div className="grid grid-cols-2 gap-2">
-                  {[
-                    { value: fromDate, setter: setFromDate, label: 'fromDate' },
-                    { value: toDate, setter: setToDate, label: 'toDate' },
-                  ].map((dateInput) => (
-                    <label
-                      key={dateInput.label}
-                      className="border-app-border bg-surface-muted text-app-muted flex items-center gap-1 rounded-xl border px-2"
-                    >
-                      <CalendarDays size={14} className="shrink-0" />
-                      <input
-                        type="date"
-                        value={dateInput.value}
-                        onChange={(event) => {
-                          dateInput.setter(event.target.value)
-                          setPage(1)
-                        }}
-                        aria-label={t(`roomCheckout.filters.${dateInput.label}`)}
-                        className="text-app min-w-0 flex-1 bg-transparent py-2 outline-none"
-                      />
-                    </label>
-                  ))}
+                <div className="text-app-muted flex items-center px-2">
+                  {t('roomCheckout.details.expectedDate')}
                 </div>
                 <button
                   type="button"
@@ -240,8 +241,8 @@ export function RoomCheckoutRequestsPage() {
                       onChange={(event) =>
                         setSelectedRows((current) =>
                           event.target.checked
-                            ? Array.from(new Set([...current, ...pageItems.map((item) => item.id)]))
-                            : current.filter((id) => !pageItems.some((item) => item.id === id)),
+                            ? Array.from(new Set([...current, ...items.map((item) => item.id)]))
+                            : current.filter((id) => !items.some((item) => item.id === id)),
                         )
                       }
                       aria-label={t('roomCheckout.table.selectAll')}
@@ -265,74 +266,84 @@ export function RoomCheckoutRequestsPage() {
                 </tr>
               </thead>
               <tbody>
-                {pageItems.map((request, index) => (
-                  <tr
-                    key={request.id}
-                    onClick={() => setSelectedId(request.id)}
-                    className={`border-app-border cursor-pointer border-t transition ${selectedId === request.id ? 'bg-surface-muted' : 'hover:bg-surface-muted'}`}
-                  >
-                    <td className="px-3 py-2.5">
-                      <input
-                        type="checkbox"
-                        checked={selectedRows.includes(request.id)}
-                        onClick={(event) => event.stopPropagation()}
-                        onChange={(event) =>
-                          setSelectedRows((current) =>
-                            event.target.checked
-                              ? [...current, request.id]
-                              : current.filter((id) => id !== request.id),
-                          )
-                        }
-                        aria-label={t('roomCheckout.table.selectRow', { id: request.id })}
-                        className="accent-primary h-4 w-4"
-                      />
-                    </td>
-                    <td data-column="index" className="text-app-muted px-3 py-2.5">
-                      {(safePage - 1) * pageSize + index + 1}
-                    </td>
-                    <td className="text-app px-3 py-2.5 font-semibold">{request.id}</td>
-                    <td className="px-3 py-2.5">
-                      <p className="text-app font-semibold">{request.studentName}</p>
-                      <p className="text-app-muted mt-0.5">{request.studentCode}</p>
-                    </td>
-                    <td className="px-3 py-2.5">
-                      <p className="text-app font-medium">
-                        {request.room} · {request.floor}
-                      </p>
-                      <p className="text-app-muted mt-0.5">{request.bed}</p>
-                    </td>
-                    <td className="text-app px-3 py-2.5 font-medium">
-                      {formatDate(request.expectedCheckoutDate)}
-                    </td>
-                    <td className="text-app px-3 py-2.5">{formatDateTime(request.submittedAt)}</td>
-                    <td data-column="status" className="px-3 py-2.5">
-                      <span className={`${STATUS_CLASS[request.status]} status-badge`}>
-                        {t(`roomCheckout.status.${request.status}`)}
-                      </span>
-                    </td>
-                    <td className="px-3 py-2.5">
-                      <div className="flex items-center gap-1">
-                        <button
-                          type="button"
-                          title={t('common.view')}
-                          aria-label={t('common.view')}
-                          className="text-app-muted interactive-muted grid h-8 w-8 place-items-center rounded-lg"
-                        >
-                          <Eye size={15} />
-                        </button>
-                        <button
-                          type="button"
-                          title={t('roomCheckout.moreActions')}
-                          aria-label={t('roomCheckout.moreActions')}
-                          className="text-app-muted interactive-muted grid h-8 w-8 place-items-center rounded-lg"
-                        >
-                          <MoreVertical size={15} />
-                        </button>
-                      </div>
+                {isLoading && (
+                  <tr>
+                    <td colSpan={9} className="text-app-muted py-12 text-center">
+                      {t('common.loading', { defaultValue: 'Đang tải...' })}
                     </td>
                   </tr>
-                ))}
-                {!pageItems.length && (
+                )}
+                {!isLoading &&
+                  items.map((request, index) => (
+                    <tr
+                      key={request.id}
+                      onClick={() => setSelectedId(request.id)}
+                      className={`border-app-border cursor-pointer border-t transition ${selectedId === request.id ? 'bg-surface-muted' : 'hover:bg-surface-muted'}`}
+                    >
+                      <td className="px-3 py-2.5">
+                        <input
+                          type="checkbox"
+                          checked={selectedRows.includes(request.id)}
+                          onClick={(event) => event.stopPropagation()}
+                          onChange={(event) =>
+                            setSelectedRows((current) =>
+                              event.target.checked
+                                ? [...current, request.id]
+                                : current.filter((id) => id !== request.id),
+                            )
+                          }
+                          aria-label={t('roomCheckout.table.selectRow', { id: request.id })}
+                          className="accent-primary h-4 w-4"
+                        />
+                      </td>
+                      <td data-column="index" className="text-app-muted px-3 py-2.5">
+                        {(page - 1) * pageSize + index + 1}
+                      </td>
+                      <td className="text-app px-3 py-2.5 font-semibold">{request.id}</td>
+                      <td className="px-3 py-2.5">
+                        <p className="text-app font-semibold">{request.studentName}</p>
+                        <p className="text-app-muted mt-0.5">{request.studentCode}</p>
+                      </td>
+                      <td className="px-3 py-2.5">
+                        <p className="text-app font-medium">
+                          {request.room} · {request.floor}
+                        </p>
+                        <p className="text-app-muted mt-0.5">{request.bed}</p>
+                      </td>
+                      <td className="text-app px-3 py-2.5 font-medium">
+                        {formatDate(request.expectedCheckoutDate)}
+                      </td>
+                      <td className="text-app px-3 py-2.5">
+                        {formatDateTime(request.submittedAt)}
+                      </td>
+                      <td data-column="status" className="px-3 py-2.5">
+                        <span className={`${STATUS_CLASS[request.status]} status-badge`}>
+                          {t(`roomCheckout.status.${request.status}`)}
+                        </span>
+                      </td>
+                      <td className="px-3 py-2.5">
+                        <div className="flex items-center gap-1">
+                          <button
+                            type="button"
+                            title={t('common.view')}
+                            aria-label={t('common.view')}
+                            className="text-app-muted interactive-muted grid h-8 w-8 place-items-center rounded-lg"
+                          >
+                            <Eye size={15} />
+                          </button>
+                          <button
+                            type="button"
+                            title={t('roomCheckout.moreActions')}
+                            aria-label={t('roomCheckout.moreActions')}
+                            className="text-app-muted interactive-muted grid h-8 w-8 place-items-center rounded-lg"
+                          >
+                            <MoreVertical size={15} />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                {!isLoading && items.length === 0 && (
                   <tr>
                     <td colSpan={9} className="text-app-muted py-12 text-center">
                       {t('roomCheckout.table.noResults')}
@@ -344,8 +355,8 @@ export function RoomCheckoutRequestsPage() {
           </div>
           <div className="border-app-border shrink-0 border-t p-3">
             <Pagination
-              currentPage={safePage}
-              totalItems={filtered.length}
+              currentPage={page}
+              totalItems={totalElements}
               pageSize={pageSize}
               onPageSizeChange={setPageSize}
               onPageChange={setPage}
@@ -356,9 +367,10 @@ export function RoomCheckoutRequestsPage() {
         <CheckoutDetails
           request={selected}
           locale={locale}
+          isProcessing={isProcessing}
           onClose={() => setSelectedId('')}
-          onApprove={() => updateStatus('approved')}
-          onReject={() => updateStatus('rejected')}
+          onApprove={() => void updateStatus('approved')}
+          onReject={() => void updateStatus('rejected')}
           onDownload={() => notify(t('roomCheckout.messages.downloaded'), 'success')}
         />
       </div>
@@ -369,6 +381,7 @@ export function RoomCheckoutRequestsPage() {
 function CheckoutDetails({
   request,
   locale,
+  isProcessing,
   onClose,
   onApprove,
   onReject,
@@ -376,6 +389,7 @@ function CheckoutDetails({
 }: {
   request: RoomCheckoutRequest | null
   locale: string
+  isProcessing: boolean
   onClose: () => void
   onApprove: () => void
   onReject: () => void
@@ -467,7 +481,10 @@ function CheckoutDetails({
               value={request.reason}
               icon={<FileText size={15} />}
             />
-            <InfoRow label={t('roomCheckout.details.studentNote')} value={request.studentNote} />
+            <InfoRow
+              label={t('roomCheckout.details.studentNote')}
+              value={request.studentNote || '—'}
+            />
           </div>
         </DetailSection>
 
@@ -477,9 +494,11 @@ function CheckoutDetails({
           {request.attachments.length ? (
             <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-1 2xl:grid-cols-2">
               {request.attachments.map((attachment) => (
-                <button
+                <a
                   key={attachment.id}
-                  type="button"
+                  href={attachment.url ?? '#'}
+                  target="_blank"
+                  rel="noreferrer"
                   onClick={onDownload}
                   className="border-app-border interactive-muted flex min-w-0 items-center gap-2 rounded-lg border p-2 text-left"
                 >
@@ -493,7 +512,7 @@ function CheckoutDetails({
                     <span className="text-app-muted block">{attachment.size}</span>
                   </span>
                   <Download className="text-primary shrink-0" size={15} />
-                </button>
+                </a>
               ))}
             </div>
           ) : (
@@ -523,10 +542,14 @@ function CheckoutDetails({
         <Button variant="secondary" onClick={onClose}>
           {t('common.close')}
         </Button>
-        <Button variant="danger" onClick={onReject} disabled={request.status !== 'pending'}>
+        <Button
+          variant="danger"
+          onClick={onReject}
+          disabled={isProcessing || request.status !== 'pending'}
+        >
           {t('roomCheckout.actions.reject')}
         </Button>
-        <Button onClick={onApprove} disabled={request.status !== 'pending'}>
+        <Button onClick={onApprove} disabled={isProcessing || request.status !== 'pending'}>
           {t('roomCheckout.actions.approve')}
         </Button>
       </div>

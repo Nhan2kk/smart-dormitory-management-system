@@ -1,6 +1,7 @@
 import {
   ClipboardList,
   DoorOpen,
+  FileBadge,
   LayoutDashboard,
   Send,
   UserRound,
@@ -28,6 +29,12 @@ export const STUDENT_NAVIGATION: (SidebarNavigationItem & { path: AppRoutePath }
     labelKey: 'common.checkIn',
     path: ROUTE_PATHS.studentCheckIn,
     icon: DoorOpen,
+  },
+  {
+    id: 'student-residency-record',
+    labelKey: 'common.residencyRecord',
+    path: ROUTE_PATHS.studentResidencyRecord,
+    icon: FileBadge,
   },
   {
     id: 'debts',

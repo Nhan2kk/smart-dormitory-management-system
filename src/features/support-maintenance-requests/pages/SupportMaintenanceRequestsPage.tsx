@@ -11,16 +11,21 @@ import {
   Wrench,
   Zap,
 } from 'lucide-react'
-import { useMemo, useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
 import { Button, Dropdown, Pagination } from '../../../common/components'
+import { useDebounce } from '../../../common/hooks/useDebounce'
+import { getErrorMessage } from '../../../common/services/interceptor'
 import type {
+  BuildingRecord,
   SupportMaintenancePriority,
   SupportMaintenanceRequest,
   SupportMaintenanceStatus,
 } from '../../../common/types'
-import { MOCK_SUPPORT_MAINTENANCE_REQUESTS } from '../../../mocks/support-maintenance-requests.mock'
+import { buildingApi } from '../../buildings/api/building.api'
+import { supportMaintenanceRequestApi } from '../api/support-maintenance-request.api'
+import { useSupportMaintenanceRequestsAdmin } from '../hooks/useSupportMaintenanceRequestsAdmin'
 
 const STATUS_CLASS: Record<SupportMaintenanceStatus, string> = {
   pending: 'soft-warning',
@@ -36,8 +41,8 @@ const PRIORITY_CLASS: Record<SupportMaintenancePriority, string> = {
 export function SupportMaintenanceRequestsPage() {
   const { t, i18n } = useTranslation()
   const { notify } = useAppStore()
-  const [requests, setRequests] = useState(MOCK_SUPPORT_MAINTENANCE_REQUESTS)
-  const [selectedId, setSelectedId] = useState(MOCK_SUPPORT_MAINTENANCE_REQUESTS[0]?.id ?? '')
+  const [buildings, setBuildings] = useState<BuildingRecord[]>([])
+  const [selectedId, setSelectedId] = useState('')
   const [selectedRows, setSelectedRows] = useState<string[]>([])
   const [keyword, setKeyword] = useState('')
   const [status, setStatus] = useState('all')
@@ -48,36 +53,38 @@ export function SupportMaintenanceRequestsPage() {
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(10)
   const [note, setNote] = useState('')
+  const [isProcessing, setIsProcessing] = useState(false)
   const locale = i18n.resolvedLanguage === 'en' ? 'en-US' : 'vi-VN'
+  const debouncedKeyword = useDebounce(keyword, 350)
 
-  const totals = useMemo(
-    () => ({
-      total: requests.length,
-      pending: requests.filter((item) => item.status === 'pending').length,
-      approved: requests.filter((item) => item.status === 'approved').length,
-      rejected: requests.filter((item) => item.status === 'rejected').length,
-    }),
-    [requests],
-  )
-  const filtered = useMemo(() => {
-    const search = keyword.trim().toLocaleLowerCase(locale)
-    return requests.filter(
-      (item) =>
-        (!search ||
-          item.id.toLocaleLowerCase(locale).includes(search) ||
-          item.studentName.toLocaleLowerCase(locale).includes(search) ||
-          t(item.titleKey).toLocaleLowerCase(locale).includes(search)) &&
-        (status === 'all' || item.status === status) &&
-        (issueType === 'all' || item.issueType === issueType) &&
-        (priority === 'all' || item.priority === priority) &&
-        (building === 'all' || item.building === building),
-    )
-  }, [building, issueType, keyword, locale, priority, requests, status, t])
-  const safePage = Math.min(page, Math.max(1, Math.ceil(filtered.length / pageSize)))
-  const pageItems = filtered.slice((safePage - 1) * pageSize, safePage * pageSize)
-  const selected = requests.find((item) => item.id === selectedId) ?? null
-  const allSelected =
-    pageItems.length > 0 && pageItems.every((item) => selectedRows.includes(item.id))
+  useEffect(() => {
+    buildingApi
+      .getAll({ size: 100 })
+      .then((res) => setBuildings(res.content))
+      .catch(() => {})
+  }, [])
+
+  const { items, totalElements, totals, isLoading, error, reload } =
+    useSupportMaintenanceRequestsAdmin({
+      page: page - 1,
+      size: pageSize,
+      keyword: debouncedKeyword || undefined,
+      status: status === 'all' ? undefined : status,
+      issueType: issueType === 'all' ? undefined : issueType,
+      priority: priority === 'all' ? undefined : priority,
+      buildingId: building === 'all' ? undefined : building,
+    })
+
+  useEffect(() => {
+    if (error) notify(getErrorMessage(error), 'error')
+  }, [error, notify])
+
+  useEffect(() => {
+    if (!selectedId && items.length > 0) setSelectedId(items[0].id)
+  }, [items, selectedId])
+
+  const selected = items.find((item) => item.id === selectedId) ?? null
+  const allSelected = items.length > 0 && items.every((item) => selectedRows.includes(item.id))
 
   const formatDate = (value: string) =>
     new Intl.DateTimeFormat(locale, {
@@ -95,20 +102,32 @@ export function SupportMaintenanceRequestsPage() {
     setBuilding('all')
     setPage(1)
   }
-  const updateStatus = (nextStatus: SupportMaintenanceStatus) => {
+  const updateStatus = async (nextStatus: 'approved' | 'rejected') => {
     if (!selected) return
-    setRequests((current) =>
-      current.map((item) => (item.id === selected.id ? { ...item, status: nextStatus } : item)),
-    )
-    notify(
-      t(
-        nextStatus === 'approved'
-          ? 'supportMaintenance.messages.approved'
-          : 'supportMaintenance.messages.rejected',
-      ),
-      nextStatus === 'approved' ? 'success' : 'warning',
-    )
+    setIsProcessing(true)
+    try {
+      if (nextStatus === 'approved') await supportMaintenanceRequestApi.approve(selected.id, note)
+      else await supportMaintenanceRequestApi.reject(selected.id, note)
+      setNote('')
+      await reload()
+      notify(
+        t(
+          nextStatus === 'approved'
+            ? 'supportMaintenance.messages.approved'
+            : 'supportMaintenance.messages.rejected',
+        ),
+        nextStatus === 'approved' ? 'success' : 'warning',
+      )
+    } catch (e) {
+      notify(getErrorMessage(e), 'error')
+    } finally {
+      setIsProcessing(false)
+    }
   }
+  const buildingOptions = [
+    { value: 'all', label: t('supportMaintenance.filters.allBuildings') },
+    ...buildings.map((item) => ({ value: item.id, label: item.name })),
+  ]
   return (
     <div className="app-scrollbar flex h-full min-h-0 flex-col gap-3 overflow-y-auto text-[13px] xl:overflow-hidden">
       <header className="shrink-0">
@@ -181,10 +200,7 @@ export function SupportMaintenanceRequestsPage() {
                     setBuilding(value)
                     setPage(1)
                   }}
-                  options={[
-                    { value: 'all', label: t('supportMaintenance.filters.allBuildings') },
-                    ...['Tòa A', 'Tòa B', 'Tòa C'].map((value) => ({ value, label: value })),
-                  ]}
+                  options={buildingOptions}
                 />
                 <button
                   type="button"
@@ -208,8 +224,8 @@ export function SupportMaintenanceRequestsPage() {
                       onChange={(event) =>
                         setSelectedRows((current) =>
                           event.target.checked
-                            ? Array.from(new Set([...current, ...pageItems.map((item) => item.id)]))
-                            : current.filter((id) => !pageItems.some((item) => item.id === id)),
+                            ? Array.from(new Set([...current, ...items.map((item) => item.id)]))
+                            : current.filter((id) => !items.some((item) => item.id === id)),
                         )
                       }
                       aria-label={t('supportMaintenance.table.selectAll')}
@@ -235,68 +251,74 @@ export function SupportMaintenanceRequestsPage() {
                 </tr>
               </thead>
               <tbody>
-                {pageItems.map((request, index) => (
-                  <tr
-                    key={request.id}
-                    onClick={() => setSelectedId(request.id)}
-                    className={`border-app-border cursor-pointer border-t transition ${selectedId === request.id ? 'bg-surface-muted' : 'hover:bg-surface-muted'}`}
-                  >
-                    <td className="px-3 py-2.5">
-                      <input
-                        type="checkbox"
-                        checked={selectedRows.includes(request.id)}
-                        onClick={(event) => event.stopPropagation()}
-                        onChange={(event) =>
-                          setSelectedRows((current) =>
-                            event.target.checked
-                              ? [...current, request.id]
-                              : current.filter((id) => id !== request.id),
-                          )
-                        }
-                        aria-label={t('supportMaintenance.table.selectRow', { id: request.id })}
-                        className="accent-primary h-4 w-4"
-                      />
-                    </td>
-                    <td data-column="index" className="text-app-muted px-3 py-2.5">
-                      {(safePage - 1) * pageSize + index + 1}
-                    </td>
-                    <td className="text-app px-3 py-2.5 font-semibold">{request.id}</td>
-                    <td className="text-app max-w-36 px-3 py-2.5 font-medium">
-                      {t(request.titleKey)}
-                    </td>
-                    <td className="text-app-muted px-3 py-2.5">
-                      {t(`supportMaintenance.issueType.${request.issueType}`)}
-                    </td>
-                    <td className="text-app px-3 py-2.5">
-                      {request.building} · {request.room}
-                    </td>
-                    <td className="px-3 py-2.5">
-                      <p className="text-app font-medium">{request.studentName}</p>
-                      <p className="text-app-muted">{request.studentCode}</p>
-                    </td>
-                    <td className="text-app px-3 py-2.5">{formatDate(request.submittedAt)}</td>
-                    <td data-column="priority" className="px-3 py-2.5">
-                      <span className={`${PRIORITY_CLASS[request.priority]} status-badge`}>
-                        {t(`supportMaintenance.priority.${request.priority}`)}
-                      </span>
-                    </td>
-                    <td data-column="status" className="px-3 py-2.5">
-                      <span className={`${STATUS_CLASS[request.status]} status-badge`}>
-                        {t(`supportMaintenance.status.${request.status}`)}
-                      </span>
-                    </td>
-                    <td className="px-3 py-2.5">
-                      <div className="flex">
-                        <ActionButton label={t('common.view')} icon={<Eye size={15} />} />
-                        <ActionButton
-                          label={t('supportMaintenance.moreActions')}
-                          icon={<MoreVertical size={15} />}
-                        />
-                      </div>
+                {isLoading && (
+                  <tr>
+                    <td colSpan={11} className="text-app-muted py-12 text-center">
+                      {t('common.loading', { defaultValue: 'Đang tải...' })}
                     </td>
                   </tr>
-                ))}
-                {!pageItems.length && (
+                )}
+                {!isLoading &&
+                  items.map((request, index) => (
+                    <tr
+                      key={request.id}
+                      onClick={() => setSelectedId(request.id)}
+                      className={`border-app-border cursor-pointer border-t transition ${selectedId === request.id ? 'bg-surface-muted' : 'hover:bg-surface-muted'}`}
+                    >
+                      <td className="px-3 py-2.5">
+                        <input
+                          type="checkbox"
+                          checked={selectedRows.includes(request.id)}
+                          onClick={(event) => event.stopPropagation()}
+                          onChange={(event) =>
+                            setSelectedRows((current) =>
+                              event.target.checked
+                                ? [...current, request.id]
+                                : current.filter((id) => id !== request.id),
+                            )
+                          }
+                          aria-label={t('supportMaintenance.table.selectRow', { id: request.id })}
+                          className="accent-primary h-4 w-4"
+                        />
+                      </td>
+                      <td data-column="index" className="text-app-muted px-3 py-2.5">
+                        {(page - 1) * pageSize + index + 1}
+                      </td>
+                      <td className="text-app px-3 py-2.5 font-semibold">{request.id}</td>
+                      <td className="text-app max-w-36 px-3 py-2.5 font-medium">{request.title}</td>
+                      <td className="text-app-muted px-3 py-2.5">
+                        {t(`supportMaintenance.issueType.${request.issueType}`)}
+                      </td>
+                      <td className="text-app px-3 py-2.5">
+                        {request.building} · {request.room}
+                      </td>
+                      <td className="px-3 py-2.5">
+                        <p className="text-app font-medium">{request.studentName}</p>
+                        <p className="text-app-muted">{request.studentCode}</p>
+                      </td>
+                      <td className="text-app px-3 py-2.5">{formatDate(request.submittedAt)}</td>
+                      <td data-column="priority" className="px-3 py-2.5">
+                        <span className={`${PRIORITY_CLASS[request.priority]} status-badge`}>
+                          {t(`supportMaintenance.priority.${request.priority}`)}
+                        </span>
+                      </td>
+                      <td data-column="status" className="px-3 py-2.5">
+                        <span className={`${STATUS_CLASS[request.status]} status-badge`}>
+                          {t(`supportMaintenance.status.${request.status}`)}
+                        </span>
+                      </td>
+                      <td className="px-3 py-2.5">
+                        <div className="flex">
+                          <ActionButton label={t('common.view')} icon={<Eye size={15} />} />
+                          <ActionButton
+                            label={t('supportMaintenance.moreActions')}
+                            icon={<MoreVertical size={15} />}
+                          />
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                {!isLoading && items.length === 0 && (
                   <tr>
                     <td colSpan={11} className="text-app-muted py-12 text-center">
                       {t('supportMaintenance.table.noResults')}
@@ -308,8 +330,8 @@ export function SupportMaintenanceRequestsPage() {
           </div>
           <div className="border-app-border shrink-0 border-t p-3">
             <Pagination
-              currentPage={safePage}
-              totalItems={filtered.length}
+              currentPage={page}
+              totalItems={totalElements}
               pageSize={pageSize}
               onPageSizeChange={setPageSize}
               onPageChange={setPage}
@@ -321,10 +343,11 @@ export function SupportMaintenanceRequestsPage() {
           request={selected}
           locale={locale}
           note={note}
+          isProcessing={isProcessing}
           onNoteChange={setNote}
           onClose={() => setSelectedId('')}
-          onApprove={() => updateStatus('approved')}
-          onReject={() => updateStatus('rejected')}
+          onApprove={() => void updateStatus('approved')}
+          onReject={() => void updateStatus('rejected')}
         />
       </div>
     </div>
@@ -369,6 +392,7 @@ function RequestDetails({
   request,
   locale,
   note,
+  isProcessing,
   onNoteChange,
   onClose,
   onApprove,
@@ -377,6 +401,7 @@ function RequestDetails({
   request: SupportMaintenanceRequest | null
   locale: string
   note: string
+  isProcessing: boolean
   onNoteChange: (value: string) => void
   onClose: () => void
   onApprove: () => void
@@ -434,7 +459,7 @@ function RequestDetails({
         </DetailSection>
         <DetailSection title={t('supportMaintenance.details.requestInfo')}>
           <div className="border-app-border divide-app-border divide-y overflow-hidden rounded-lg border">
-            <InfoRow label={t('supportMaintenance.details.subject')} value={t(request.titleKey)} />
+            <InfoRow label={t('supportMaintenance.details.subject')} value={request.title} />
             <InfoRow
               label={t('supportMaintenance.details.issueType')}
               value={t(`supportMaintenance.issueType.${request.issueType}`)}
@@ -447,7 +472,7 @@ function RequestDetails({
             />
             <InfoRow
               label={t('supportMaintenance.details.description')}
-              value={t(request.descriptionKey)}
+              value={request.description}
             />
             <InfoRow
               label={t('supportMaintenance.details.priority')}
@@ -506,10 +531,14 @@ function RequestDetails({
         <Button variant="secondary" onClick={onClose}>
           {t('common.close')}
         </Button>
-        <Button variant="danger" onClick={onReject} disabled={request.status !== 'pending'}>
+        <Button
+          variant="danger"
+          onClick={onReject}
+          disabled={isProcessing || request.status !== 'pending'}
+        >
           {t('supportMaintenance.actions.reject')}
         </Button>
-        <Button onClick={onApprove} disabled={request.status !== 'pending'}>
+        <Button onClick={onApprove} disabled={isProcessing || request.status !== 'pending'}>
           {t('supportMaintenance.actions.approve')}
         </Button>
       </div>

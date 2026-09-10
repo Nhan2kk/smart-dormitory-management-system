@@ -40,14 +40,14 @@ Authorization: Bearer <access_token>
 
 ```ts
 type PageResponse<T> = {
-  content: T[];
-  page: number;
-  size: number;
-  totalElements: number;
-  totalPages: number;
-  first: boolean;
-  last: boolean;
-};
+  content: T[]
+  page: number
+  size: number
+  totalElements: number
+  totalPages: number
+  first: boolean
+  last: boolean
+}
 ```
 
 ---
@@ -58,15 +58,15 @@ type PageResponse<T> = {
 
 ```ts
 type Building = {
-  id: string;
-  name: string;
-  floors: number;         // tổng số tầng — tự tính từ dữ liệu Floor
-  rooms: number;           // tổng số phòng — tự tính từ dữ liệu Room
-  occupiedRooms: number;   // số phòng có >=1 giường đang ở
-  occupancyRate: number;   // occupiedRooms / rooms * 100 (làm tròn 1 chữ số thập phân)
-  status: 'active' | 'inactive';
-  baseRoomPrice: number;
-};
+  id: string
+  name: string
+  floors: number // tổng số tầng — tự tính từ dữ liệu Floor
+  rooms: number // tổng số phòng — tự tính từ dữ liệu Room
+  occupiedRooms: number // số phòng có >=1 giường đang ở
+  occupancyRate: number // occupiedRooms / rooms * 100 (làm tròn 1 chữ số thập phân)
+  status: 'active' | 'inactive'
+  baseRoomPrice: number
+}
 ```
 
 `floors`, `rooms`, `occupiedRooms`, `occupancyRate` là các trường **tính toán động** mỗi lần gọi
@@ -74,13 +74,13 @@ API (không lưu trong DB), nên luôn phản ánh đúng dữ liệu hiện t�
 
 ### 5.2 APIs
 
-| Method | Path | Ghi chú |
-|---|---|---|
-| GET | `/buildings?page=0&size=10&keyword=&status=` | `status`: `active` \| `inactive` \| bỏ trống |
-| GET | `/buildings/{id}` | Chi tiết 1 tòa |
-| POST | `/buildings` | Tạo tòa mới |
-| PUT | `/buildings/{id}` | Cập nhật tòa |
-| DELETE | `/buildings/{id}` | Xóa tòa (chỉ khi tòa **chưa có** tầng/phòng nào, nếu không trả `409` — hãy đổi `status` sang `inactive` thay vì xóa) |
+| Method | Path                                         | Ghi chú                                                                                                              |
+| ------ | -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| GET    | `/buildings?page=0&size=10&keyword=&status=` | `status`: `active` \| `inactive` \| bỏ trống                                                                         |
+| GET    | `/buildings/{id}`                            | Chi tiết 1 tòa                                                                                                       |
+| POST   | `/buildings`                                 | Tạo tòa mới                                                                                                          |
+| PUT    | `/buildings/{id}`                            | Cập nhật tòa                                                                                                         |
+| DELETE | `/buildings/{id}`                            | Xóa tòa (chỉ khi tòa **chưa có** tầng/phòng nào, nếu không trả `409` — hãy đổi `status` sang `inactive` thay vì xóa) |
 
 ### 5.3 Request body (POST/PUT)
 
@@ -117,18 +117,18 @@ API (không lưu trong DB), nên luôn phản ánh đúng dữ liệu hiện t�
 
 ```ts
 type Floor = {
-  id: string;
-  name: string;
-  symbol: string | null;
-  buildingId: string;
-  buildingName: string;
-  rooms: number;           // tổng số phòng trên tầng
-  beds: number;             // tổng số giường trên tầng
-  occupancyRate: number;    // occupiedBeds / beds * 100 (làm tròn 1 chữ số thập phân)
-  status: 'active' | 'empty' | 'maintenance' | 'disabled';
-  template: string | null;
-  baseRoomPrice: number | null; // null nghĩa là kế thừa baseRoomPrice của tòa (BE đã tự fallback khi trả response)
-};
+  id: string
+  name: string
+  symbol: string | null
+  buildingId: string
+  buildingName: string
+  rooms: number // tổng số phòng trên tầng
+  beds: number // tổng số giường trên tầng
+  occupancyRate: number // occupiedBeds / beds * 100 (làm tròn 1 chữ số thập phân)
+  status: 'active' | 'empty' | 'maintenance' | 'disabled'
+  template: string | null
+  baseRoomPrice: number | null // null nghĩa là kế thừa baseRoomPrice của tòa (BE đã tự fallback khi trả response)
+}
 ```
 
 Lưu ý: khác với Building (tính `occupancyRate` theo số **phòng** có người ở), Floor tính
@@ -136,13 +136,13 @@ Lưu ý: khác với Building (tính `occupancyRate` theo số **phòng** có ng
 
 ### 6.2 APIs
 
-| Method | Path | Ghi chú |
-|---|---|---|
-| GET | `/floors?page=0&size=10&buildingId=&status=&keyword=` | lọc theo tòa / trạng thái / tên-ký hiệu tầng |
-| GET | `/floors/{id}` | Chi tiết 1 tầng |
-| POST | `/floors` | Tạo tầng mới |
-| PUT | `/floors/{id}` | Cập nhật tầng |
-| DELETE | `/floors/{id}` | Xóa tầng (chỉ khi tầng **chưa có** phòng nào, nếu không trả `409`) |
+| Method | Path                                                  | Ghi chú                                                            |
+| ------ | ----------------------------------------------------- | ------------------------------------------------------------------ |
+| GET    | `/floors?page=0&size=10&buildingId=&status=&keyword=` | lọc theo tòa / trạng thái / tên-ký hiệu tầng                       |
+| GET    | `/floors/{id}`                                        | Chi tiết 1 tầng                                                    |
+| POST   | `/floors`                                             | Tạo tầng mới                                                       |
+| PUT    | `/floors/{id}`                                        | Cập nhật tầng                                                      |
+| DELETE | `/floors/{id}`                                        | Xóa tầng (chỉ khi tầng **chưa có** phòng nào, nếu không trả `409`) |
 
 ### 6.3 Request body (POST/PUT)
 
@@ -167,43 +167,43 @@ Lưu ý: khác với Building (tính `occupancyRate` theo số **phòng** có ng
 
 ```ts
 type Bed = {
-  id: string;
-  code: string;
-  status: 'available' | 'occupied' | 'maintenance';
-  studentId: string | null;
-  studentName: string | null; // null nếu giường trống
-};
+  id: string
+  code: string
+  status: 'available' | 'occupied' | 'maintenance'
+  studentId: string | null
+  studentName: string | null // null nếu giường trống
+}
 
 type Room = {
-  id: string;
-  code: string;
-  buildingId: string;
-  buildingName: string;
-  floorId: string;
-  floorName: string;
-  type: string | null;
-  area: number | null;
-  capacity: number;
-  hasBunkBeds: boolean;
-  occupants: number;      // số giường đang OCCUPIED — tự tính
-  status: 'active' | 'empty' | 'maintenance';
-  price: number | null;
-  notes: string | null;
-  beds: Bed[];
-};
+  id: string
+  code: string
+  buildingId: string
+  buildingName: string
+  floorId: string
+  floorName: string
+  type: string | null
+  area: number | null
+  capacity: number
+  hasBunkBeds: boolean
+  occupants: number // số giường đang OCCUPIED — tự tính
+  status: 'active' | 'empty' | 'maintenance'
+  price: number | null
+  notes: string | null
+  beds: Bed[]
+}
 ```
 
 ### 7.2 APIs
 
-| Method | Path | Ghi chú |
-|---|---|---|
-| GET | `/rooms?page=&size=&keyword=&buildingId=&floorId=&status=` | tìm theo mã phòng |
-| POST | `/rooms/searchRequest` (hoặc `/rooms/search`) | body giống query params, dùng khi filter phức tạp |
-| GET | `/rooms/{id}` | Chi tiết phòng, gồm danh sách `beds` |
-| POST | `/rooms` | Tạo phòng — **BE tự sinh `capacity` giường** với mã `01, 02, 03...`, trạng thái mặc định `available` |
-| PUT | `/rooms/{id}` | Cập nhật phòng — nếu tăng `capacity`, BE tự thêm giường mới; nếu giảm, BE chỉ xóa được giường đang trống (`available`/`maintenance`), nếu không đủ giường trống để xóa sẽ trả `409` |
-| DELETE | `/rooms/{id}` | Xóa phòng (chỉ khi **không còn giường nào đang có người ở**, nếu không trả `409`) |
-| PUT | `/rooms/{roomId}/beds/{bedId}` | Cập nhật trạng thái 1 giường cụ thể |
+| Method | Path                                                       | Ghi chú                                                                                                                                                                             |
+| ------ | ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| GET    | `/rooms?page=&size=&keyword=&buildingId=&floorId=&status=` | tìm theo mã phòng                                                                                                                                                                   |
+| POST   | `/rooms/searchRequest` (hoặc `/rooms/search`)              | body giống query params, dùng khi filter phức tạp                                                                                                                                   |
+| GET    | `/rooms/{id}`                                              | Chi tiết phòng, gồm danh sách `beds`                                                                                                                                                |
+| POST   | `/rooms`                                                   | Tạo phòng — **BE tự sinh `capacity` giường** với mã `01, 02, 03...`, trạng thái mặc định `available`                                                                                |
+| PUT    | `/rooms/{id}`                                              | Cập nhật phòng — nếu tăng `capacity`, BE tự thêm giường mới; nếu giảm, BE chỉ xóa được giường đang trống (`available`/`maintenance`), nếu không đủ giường trống để xóa sẽ trả `409` |
+| DELETE | `/rooms/{id}`                                              | Xóa phòng (chỉ khi **không còn giường nào đang có người ở**, nếu không trả `409`)                                                                                                   |
+| PUT    | `/rooms/{roomId}/beds/{bedId}`                             | Cập nhật trạng thái 1 giường cụ thể                                                                                                                                                 |
 
 ### 7.3 Tạo/cập nhật phòng — request body
 
@@ -252,39 +252,39 @@ PUT /rooms/{roomId}/beds/{bedId}
 
 ```ts
 type Asset = {
-  id: string;
-  code: string;
-  name: string;
-  type: string;            // chuỗi tự do, ví dụ "AC", "BED", "FAN"...
-  buildingId: string | null;
-  buildingName: string | null;
-  floorId: string | null;
-  floorName: string | null;
-  roomId: string | null;
-  roomCode: string | null;
-  condition: 'good' | 'damaged' | 'maintenance';
-  status: 'active' | 'inactive';
-  inUseDate: string | null;  // yyyy-MM-dd
-  notes: string | null;
-  createdBy: string | null;  // username người tạo, tự lấy từ JWT
-  createdAt: string;
-  updatedBy: string | null;
-  updatedAt: string;
-};
+  id: string
+  code: string
+  name: string
+  type: string // chuỗi tự do, ví dụ "AC", "BED", "FAN"...
+  buildingId: string | null
+  buildingName: string | null
+  floorId: string | null
+  floorName: string | null
+  roomId: string | null
+  roomCode: string | null
+  condition: 'good' | 'damaged' | 'maintenance'
+  status: 'active' | 'inactive'
+  inUseDate: string | null // yyyy-MM-dd
+  notes: string | null
+  createdBy: string | null // username người tạo, tự lấy từ JWT
+  createdAt: string
+  updatedBy: string | null
+  updatedAt: string
+}
 ```
 
 ### 8.2 APIs
 
-| Method | Path | Ghi chú |
-|---|---|---|
-| GET | `/assets?page=&size=&keyword=&buildingId=&floorId=&roomId=&type=&condition=&status=` | tìm theo mã/tên tài sản |
-| POST | `/assets/searchRequest` (hoặc `/assets/search`) | body giống query params |
-| GET | `/assets/{id}` | Chi tiết tài sản |
-| POST | `/assets` | Thêm tài sản mới |
-| PUT | `/assets/{id}` | Cập nhật tài sản |
-| DELETE | `/assets/{id}` | Xóa tài sản (và toàn bộ lịch sử bảo trì liên quan) |
-| GET | `/assets/{id}/maintenance-history` | Lấy lịch sử bảo trì (mới nhất trước) |
-| POST | `/assets/{id}/maintenance-history` | Thêm 1 lần bảo trì — BE tự chuyển `condition` tài sản sang `maintenance` |
+| Method | Path                                                                                 | Ghi chú                                                                  |
+| ------ | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------ |
+| GET    | `/assets?page=&size=&keyword=&buildingId=&floorId=&roomId=&type=&condition=&status=` | tìm theo mã/tên tài sản                                                  |
+| POST   | `/assets/searchRequest` (hoặc `/assets/search`)                                      | body giống query params                                                  |
+| GET    | `/assets/{id}`                                                                       | Chi tiết tài sản                                                         |
+| POST   | `/assets`                                                                            | Thêm tài sản mới                                                         |
+| PUT    | `/assets/{id}`                                                                       | Cập nhật tài sản                                                         |
+| DELETE | `/assets/{id}`                                                                       | Xóa tài sản (và toàn bộ lịch sử bảo trì liên quan)                       |
+| GET    | `/assets/{id}/maintenance-history`                                                   | Lấy lịch sử bảo trì (mới nhất trước)                                     |
+| POST   | `/assets/{id}/maintenance-history`                                                   | Thêm 1 lần bảo trì — BE tự chuyển `condition` tài sản sang `maintenance` |
 
 ### 8.3 Request body — tạo/cập nhật tài sản
 
@@ -339,21 +339,21 @@ không BE trả `400`.
 ## 9. Ví dụ gọi API (axios/fetch style)
 
 ```ts
-const BASE_URL = 'http://localhost:8080/api/sdms/v1';
+const BASE_URL = 'http://localhost:8080/api/sdms/v1'
 
 async function createRoom(payload: {
-  code: string;
-  buildingId: string;
-  floorId: string;
-  type?: string;
-  area?: number;
-  capacity: number;
-  hasBunkBeds: boolean;
-  status?: string;
-  price?: number;
-  notes?: string;
+  code: string
+  buildingId: string
+  floorId: string
+  type?: string
+  area?: number
+  capacity: number
+  hasBunkBeds: boolean
+  status?: string
+  price?: number
+  notes?: string
 }) {
-  const token = localStorage.getItem('accessToken');
+  const token = localStorage.getItem('accessToken')
   const response = await fetch(`${BASE_URL}/rooms`, {
     method: 'POST',
     headers: {
@@ -361,12 +361,12 @@ async function createRoom(payload: {
       Authorization: `Bearer ${token}`,
     },
     body: JSON.stringify(payload),
-  });
+  })
   if (!response.ok) {
-    const error = await response.json();
-    throw new Error(error.message);
+    const error = await response.json()
+    throw new Error(error.message)
   }
-  return response.json(); // Room, đã kèm beds tự sinh theo capacity
+  return response.json() // Room, đã kèm beds tự sinh theo capacity
 }
 ```
 

@@ -4,19 +4,22 @@ export type StudentRequestStatus = 'pending' | 'approved' | 'rejected'
 export type StudentRequest = {
   id: string
   kind: StudentRequestKind
-  summaryKey: string
+  summary: string
   submittedAt: string
   status: StudentRequestStatus
 }
 
 export type StudentRequestDraft = {
   kind: StudentRequestKind
-  desiredBuilding: string
-  desiredRoom: string
-  desiredBed: string
+  desiredBuildingId: string
+  desiredFloorId: string
+  desiredRoomId: string
+  desiredBedId: string
   checkoutDate: string
   issueType: string
   issueLocation: string
   priority: 'low' | 'medium' | 'high'
+  title: string
   description: string
+  attachmentIds: string[]
 }

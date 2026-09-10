@@ -13,8 +13,8 @@ export type SupportMaintenanceRequest = {
   className: string
   phone: string
   email: string
-  titleKey: string
-  descriptionKey: string
+  title: string
+  description: string
   issueType: SupportMaintenanceIssueType
   priority: SupportMaintenancePriority
   status: SupportMaintenanceStatus

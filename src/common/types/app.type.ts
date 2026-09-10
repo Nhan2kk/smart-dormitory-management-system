@@ -49,3 +49,4 @@ export type AppRoutePath =
   | '/student/debts'
   | '/student/profile'
   | '/student/requests'
+  | '/student/residency-record'

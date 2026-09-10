@@ -6,7 +6,7 @@ const viAssets = {
   bunkBed: 'Giường tầng',
   tabs: {
     allAssets: 'Tất cả tài sản',
-    bedManagement: 'Quản lý giường'
+    bedManagement: 'Quản lý giường',
   },
   addModal: {
     title: 'Thêm tài sản mới',
@@ -23,7 +23,7 @@ const viAssets = {
     room: 'Phòng',
     save: 'Lưu tài sản',
     cancel: 'Hủy',
-    requiredFields: 'Vui lòng nhập đầy đủ thông tin'
+    requiredFields: 'Vui lòng nhập đầy đủ thông tin',
   },
   detailModal: {
     title: 'Chi tiết tài sản',
@@ -42,7 +42,7 @@ const viAssets = {
     save: 'Lưu thay đổi',
     cancel: 'Đóng',
     deleteTitle: 'Xóa tài sản',
-    deleteConfirm: 'Bạn có chắc chắn muốn xóa tài sản này?'
+    deleteConfirm: 'Bạn có chắc chắn muốn xóa tài sản này?',
   },
   bedModal: {
     title: 'Chi tiết giường',
@@ -61,11 +61,11 @@ const viAssets = {
   conditionMap: {
     good: 'Tốt',
     maintenance: 'Bảo trì',
-    damaged: 'Hư hỏng'
+    damaged: 'Hư hỏng',
   },
   statusMap: {
     active: 'Sẵn sàng',
-    inactive: 'Ngưng sử dụng'
+    inactive: 'Ngưng sử dụng',
   },
   bedStatus: {
     empty: 'Trống',
@@ -73,9 +73,9 @@ const viAssets = {
     reserved: 'Đã giữ chỗ',
     maintenance: 'Bảo trì',
     available: 'Khả dụng',
-    inactive: 'Vô hiệu'
-  }
-};
+    inactive: 'Vô hiệu',
+  },
+}
 
 const enAssets = {
   title: 'Asset Management',
@@ -85,7 +85,7 @@ const enAssets = {
   bunkBed: 'Bunk Bed',
   tabs: {
     allAssets: 'All Assets',
-    bedManagement: 'Bed Management'
+    bedManagement: 'Bed Management',
   },
   addModal: {
     title: 'Add New Asset',
@@ -102,7 +102,7 @@ const enAssets = {
     room: 'Room',
     save: 'Save Asset',
     cancel: 'Cancel',
-    requiredFields: 'Please fill out required fields'
+    requiredFields: 'Please fill out required fields',
   },
   detailModal: {
     title: 'Asset Details',
@@ -121,7 +121,7 @@ const enAssets = {
     save: 'Save Changes',
     cancel: 'Close',
     deleteTitle: 'Delete Asset',
-    deleteConfirm: 'Are you sure you want to delete this asset?'
+    deleteConfirm: 'Are you sure you want to delete this asset?',
   },
   bedModal: {
     title: 'Bed Details',
@@ -140,11 +140,11 @@ const enAssets = {
   conditionMap: {
     good: 'Good',
     maintenance: 'Maintenance',
-    damaged: 'Damaged'
+    damaged: 'Damaged',
   },
   statusMap: {
     active: 'Ready',
-    inactive: 'Inactive'
+    inactive: 'Inactive',
   },
   bedStatus: {
     empty: 'Empty',
@@ -152,11 +152,17 @@ const enAssets = {
     reserved: 'Reserved',
     maintenance: 'Maintenance',
     available: 'Available',
-    inactive: 'Inactive'
-  }
-};
+    inactive: 'Inactive',
+  },
+}
 
-const fs = require("fs");
-fs.writeFileSync("d:/Nam_4/DATN/smart-dormitory-management-system/assets_vi.json", JSON.stringify(viAssets, null, 2));
-fs.writeFileSync("d:/Nam_4/DATN/smart-dormitory-management-system/assets_en.json", JSON.stringify(enAssets, null, 2));
-console.log("Done");
+const fs = require('fs')
+fs.writeFileSync(
+  'd:/Nam_4/DATN/smart-dormitory-management-system/assets_vi.json',
+  JSON.stringify(viAssets, null, 2),
+)
+fs.writeFileSync(
+  'd:/Nam_4/DATN/smart-dormitory-management-system/assets_en.json',
+  JSON.stringify(enAssets, null, 2),
+)
+console.log('Done')

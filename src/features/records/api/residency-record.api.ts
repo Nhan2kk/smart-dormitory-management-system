@@ -1,0 +1,34 @@
+import { httpClient } from '../../../common/services/axios'
+import { isNotFoundError } from '../../../common/services/interceptor'
+import type { PaginatedResponse, ResidencyRecordResponse } from '../../../common/types'
+
+export interface ResidencyRecordSearchQuery {
+  page?: number
+  size?: number
+  studentId?: string
+  recordType?: string
+}
+
+export const residencyRecordApi = {
+  async getMine(): Promise<ResidencyRecordResponse | null> {
+    try {
+      return await httpClient<ResidencyRecordResponse>('/residency-records/me')
+    } catch (error) {
+      if (isNotFoundError(error)) return null
+      throw error
+    }
+  },
+
+  async search(
+    query: ResidencyRecordSearchQuery = {},
+  ): Promise<PaginatedResponse<ResidencyRecordResponse>> {
+    const params = new URLSearchParams()
+    if (query.page !== undefined) params.set('page', String(query.page))
+    if (query.size !== undefined) params.set('size', String(query.size))
+    if (query.studentId) params.set('studentId', query.studentId)
+    if (query.recordType) params.set('recordType', query.recordType)
+    return httpClient<PaginatedResponse<ResidencyRecordResponse>>(
+      `/residency-records?${params.toString()}`,
+    )
+  },
+}

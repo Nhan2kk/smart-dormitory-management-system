@@ -1,4 +1,6 @@
-export type CheckInStatus = 'pending' | 'completed' | 'issue_reported'
+import type { AttachmentRecord } from './attachment.type'
+
+export type CheckInStatus = 'pending' | 'completed'
 
 export interface HandoverAsset {
   id: string
@@ -8,7 +10,7 @@ export interface HandoverAsset {
   status: 'ok' | 'issue' | 'unchecked'
   note?: string
   issueType?: string
-  evidenceNames?: string[]
+  evidence: AttachmentRecord[]
 }
 
 export interface CheckInMaintenanceRequest {
@@ -18,7 +20,6 @@ export interface CheckInMaintenanceRequest {
   source: 'check_in'
   status: 'pending'
   description: string
-  evidenceNames: string[]
 }
 
 export interface CheckInRoomTransferRequest {
@@ -34,11 +35,11 @@ export interface CheckInRoomTransferRequest {
 export interface CheckInRecord {
   id: string
   registrationId: string
-  studentId: string // MSSV
-  studentName: string
+  studentId: string
+  roomId: string
   roomCode: string
+  bedId: string
   bedCode: string
-  location: string // Khu/Tòa/Tầng
   building: string
   floor: string
   roomType: string
@@ -46,13 +47,11 @@ export interface CheckInRecord {
   actualCheckInDate?: string
   stayStartDate: string
   status: CheckInStatus
-  staffName?: string
   assets: HandoverAsset[]
   initialElectricity: number
   initialWater: number
   depositPaid: number
   hasSignature: boolean
-  issueDescription?: string
   lockedAt?: string
   maintenanceRequests?: CheckInMaintenanceRequest[]
   roomTransferRequest?: CheckInRoomTransferRequest

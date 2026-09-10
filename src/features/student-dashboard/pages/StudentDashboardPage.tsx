@@ -60,7 +60,7 @@ export function StudentDashboardPage() {
     {
       key: 'residenceRecord',
       icon: FileText,
-      action: () => notify(t('studentDashboard.recordComingSoon')),
+      action: () => navigate(ROUTE_PATHS.studentResidencyRecord),
     },
     {
       key: 'support',

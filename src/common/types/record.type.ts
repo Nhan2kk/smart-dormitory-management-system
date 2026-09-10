@@ -1,71 +1,25 @@
-export type RecordType = 'new' | 'extension' | 'room_transfer' | 'bed_transfer'
-export type RecordStatus =
-  'draft' | 'pending_payment' | 'active' | 'expired' | 'ended' | 'cancelled'
-export type PaymentStatus = 'completed' | 'pending' | 'none'
+export type ResidencyRecordType = 'new' | 'room_transfer' | 'checkout'
 
-export interface ResidencyRecord {
+export interface ResidencyRecordResponse {
   id: string
-  contractCode: string
-  recordType: RecordType
-  studentName: string
+  code: string
   studentId: string
-  className: string
-  buildingName: string
-  roomCode: string // Tầng/Phòng
-  roomType: string
-  bedCode: string // Số giường
-  area: number
-
-  // Thời gian & Trạng thái
-  createdAt: string
-  startDate: string
-  endDate: string
-  durationMonths: number
-  status: RecordStatus
-
-  // Thanh toán
-  roomPrice: number
-  deposit: number
-  totalAmount: number
-  paymentStatus: PaymentStatus
-  paymentDate?: string
-  paymentMethod?: string
-
-  // Bổ sung cho các nghiệp vụ
-  registrationId?: string
-
-  // Gia hạn
-  extensionDate?: string
-  newExtensionDuration?: number
-  extensionReason?: string
-  extensionBy?: string
-
-  // Chuyển phòng / Chuyển giường
-  oldLocation?: {
-    buildingName: string
-    roomCode: string
-    bedCode: string
-  }
-  newLocation?: {
-    buildingName: string
-    roomCode: string
-    bedCode: string
-  }
-  transferReason?: string
-
-  // Kết thúc
-  actualCheckoutDate?: string
-  endedDate?: string
-  endedReason?: string
-
-  // Hủy
-  cancelledDate?: string
-  cancelledBy?: string
-  cancelReason?: string
-
-  // Log
-  createdBy?: string
-  approvedBy?: string
-  updatedAt?: string
-  updatedBy?: string
+  studentCode: string | null
+  recordType: ResidencyRecordType
+  buildingId: string | null
+  buildingName: string | null
+  floorId: string | null
+  floorName: string | null
+  roomId: string | null
+  roomCode: string | null
+  bedId: string | null
+  bedCode: string | null
+  oldBuildingName: string | null
+  oldRoomCode: string | null
+  oldBedCode: string | null
+  registrationId: string | null
+  roomTransferRequestId: string | null
+  roomCheckoutRequestId: string | null
+  effectiveDate: string
+  endedReason: string | null
 }

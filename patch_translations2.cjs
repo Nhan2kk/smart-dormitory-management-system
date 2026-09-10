@@ -1,7 +1,7 @@
-const fs = require('fs');
+const fs = require('fs')
 
-const viPath = 'd:/Nam_4/DATN/smart-dormitory-management-system/src/app/i18n/locales/vi.ts';
-const enPath = 'd:/Nam_4/DATN/smart-dormitory-management-system/src/app/i18n/locales/en.ts';
+const viPath = 'd:/Nam_4/DATN/smart-dormitory-management-system/src/app/i18n/locales/vi.ts'
+const enPath = 'd:/Nam_4/DATN/smart-dormitory-management-system/src/app/i18n/locales/en.ts'
 
 const viRoomsObj = `    rooms: {
       title: 'Quản lý phòng',
@@ -50,7 +50,7 @@ const viRoomsObj = `    rooms: {
         save: 'Lưu thay đổi',
         selectPrompt: 'Vui lòng chọn một phòng'
       }
-    },`;
+    },`
 
 const viAssetsObj = `    assets: {
       title: 'Quản lý tài sản',
@@ -129,7 +129,7 @@ const viAssetsObj = `    assets: {
         available: 'Khả dụng',
         inactive: 'Vô hiệu'
       }
-    }`;
+    }`
 
 const enRoomsObj = `    rooms: {
       title: 'Room Management',
@@ -178,7 +178,7 @@ const enRoomsObj = `    rooms: {
         save: 'Save Changes',
         selectPrompt: 'Please select a room'
       }
-    },`;
+    },`
 
 const enAssetsObj = `    assets: {
       title: 'Asset Management',
@@ -257,35 +257,38 @@ const enAssetsObj = `    assets: {
         available: 'Available',
         inactive: 'Inactive'
       }
-    }`;
+    }`
 
 function patchFile(filePath, roomsObj, assetsObj) {
-  let content = fs.readFileSync(filePath, 'utf8');
+  let content = fs.readFileSync(filePath, 'utf8')
 
   // Replace rooms block if it exists
-  const roomsRegex = /rooms:\s*\{[\s\S]*?\},?\s*\r?\n\s*assets:/;
+  const roomsRegex = /rooms:\s*\{[\s\S]*?\},?\s*\r?\n\s*assets:/
   if (roomsRegex.test(content)) {
-    content = content.replace(roomsRegex, roomsObj + '\n    assets:');
+    content = content.replace(roomsRegex, roomsObj + '\n    assets:')
   } else {
     // maybe there's no assets after rooms?
-    const roomsEndRegex = /rooms:\s*\{[\s\S]*?\},?\s*\r?\n\s*\}\s*\r?\n\}\s*as const/;
+    const roomsEndRegex = /rooms:\s*\{[\s\S]*?\},?\s*\r?\n\s*\}\s*\r?\n\}\s*as const/
     if (roomsEndRegex.test(content)) {
-        content = content.replace(roomsEndRegex, roomsObj + '\n  }\n} as const');
+      content = content.replace(roomsEndRegex, roomsObj + '\n  }\n} as const')
     }
   }
 
   // Replace assets block if it exists
-  const assetsRegex = /assets:\s*\{[\s\S]*?\}\s*\r?\n\s*\}\s*\r?\n\}\s*as const/;
+  const assetsRegex = /assets:\s*\{[\s\S]*?\}\s*\r?\n\s*\}\s*\r?\n\}\s*as const/
   if (assetsRegex.test(content)) {
-    content = content.replace(assetsRegex, assetsObj + '\n  }\n} as const');
+    content = content.replace(assetsRegex, assetsObj + '\n  }\n} as const')
   } else {
-      // Append assets at the end if it doesn't exist
-      content = content.replace(/\s*\r?\n\s*\}\s*\r?\n\}\s*as const/, '\n,\n' + assetsObj + '\n  }\n} as const');
+    // Append assets at the end if it doesn't exist
+    content = content.replace(
+      /\s*\r?\n\s*\}\s*\r?\n\}\s*as const/,
+      '\n,\n' + assetsObj + '\n  }\n} as const',
+    )
   }
 
-  fs.writeFileSync(filePath, content, 'utf8');
+  fs.writeFileSync(filePath, content, 'utf8')
 }
 
-patchFile(viPath, viRoomsObj, viAssetsObj);
-patchFile(enPath, enRoomsObj, enAssetsObj);
-console.log('Done patching.');
+patchFile(viPath, viRoomsObj, viAssetsObj)
+patchFile(enPath, enRoomsObj, enAssetsObj)
+console.log('Done patching.')

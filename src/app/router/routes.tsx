@@ -12,7 +12,7 @@ import { RedirectIfAuth, RequireAuth, RequireRole } from './auth-guards'
 import { BuildingsPage } from '../../features/buildings'
 import { FloorsPage } from '../../features/floors'
 import { RoomsPage } from '../../features/rooms'
-import { RecordsPage } from '../../features/records'
+import { RecordsPage, StudentResidencyRecordPage } from '../../features/records'
 import { AssetsPage } from '../../features/assets'
 import { DormRegistrationPage } from '../../features/dormitory-registration'
 import { CheckInPage } from '../../features/check-in/pages/CheckInPage'
@@ -179,6 +179,10 @@ export const appRoutes: RouteObject[] = [
                   { path: ROUTE_SEGMENTS.studentDebts, Component: StudentDebtsPage },
                   { path: ROUTE_SEGMENTS.studentProfile, Component: ProfileEditPage },
                   { path: ROUTE_SEGMENTS.studentRequests, Component: StudentRequestsPage },
+                  {
+                    path: ROUTE_SEGMENTS.studentResidencyRecord,
+                    Component: StudentResidencyRecordPage,
+                  },
                 ],
               },
             ],

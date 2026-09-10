@@ -292,9 +292,7 @@ export function Sidebar({
               <p className="text-app truncate text-[13px] leading-4 font-semibold">
                 {user?.fullName ?? t('common.administrator')}
               </p>
-              <p className="text-app-muted truncate text-xs leading-4">
-                {t(roleLabelKey)}
-              </p>
+              <p className="text-app-muted truncate text-xs leading-4">{t(roleLabelKey)}</p>
             </div>
             {accountMenuOpen ? (
               <ChevronDown className={`text-app-muted ${labelVisibility}`} size={16} />

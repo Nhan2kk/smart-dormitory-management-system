@@ -12,12 +12,20 @@ import {
   RotateCcw,
   Search,
 } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
 import { Button, Dropdown, Pagination } from '../../../common/components'
-import type { RoomTransferRequest, RoomTransferRequestStatus } from '../../../common/types'
-import { MOCK_ROOM_TRANSFER_REQUESTS } from '../../../mocks/room-transfer-requests.mock'
+import { useDebounce } from '../../../common/hooks/useDebounce'
+import { getErrorMessage } from '../../../common/services/interceptor'
+import type {
+  BuildingRecord,
+  RoomTransferRequest,
+  RoomTransferRequestStatus,
+} from '../../../common/types'
+import { buildingApi } from '../../buildings/api/building.api'
+import { roomTransferRequestApi } from '../api/room-transfer-request.api'
+import { useRoomTransferRequestsAdmin } from '../hooks/useRoomTransferRequestsAdmin'
 
 const STATUS_CLASS: Record<RoomTransferRequestStatus, string> = {
   pending: 'soft-warning',
@@ -28,8 +36,8 @@ const STATUS_CLASS: Record<RoomTransferRequestStatus, string> = {
 export function RoomTransferRequestsPage() {
   const { t, i18n } = useTranslation()
   const { notify } = useAppStore()
-  const [requests, setRequests] = useState(MOCK_ROOM_TRANSFER_REQUESTS)
-  const [selectedId, setSelectedId] = useState(MOCK_ROOM_TRANSFER_REQUESTS[0]?.id ?? '')
+  const [buildings, setBuildings] = useState<BuildingRecord[]>([])
+  const [selectedId, setSelectedId] = useState('')
   const [keyword, setKeyword] = useState('')
   const [status, setStatus] = useState('all')
   const [currentBuilding, setCurrentBuilding] = useState('all')
@@ -39,41 +47,37 @@ export function RoomTransferRequestsPage() {
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(10)
   const [note, setNote] = useState('')
+  const [isProcessing, setIsProcessing] = useState(false)
   const locale = i18n.resolvedLanguage === 'en' ? 'en-US' : 'vi-VN'
+  const debouncedKeyword = useDebounce(keyword, 350)
 
-  const totals = useMemo(
-    () => ({
-      total: requests.length,
-      pending: requests.filter((request) => request.status === 'pending').length,
-      approved: requests.filter((request) => request.status === 'approved').length,
-      rejected: requests.filter((request) => request.status === 'rejected').length,
-    }),
-    [requests],
-  )
+  useEffect(() => {
+    buildingApi
+      .getAll({ size: 100 })
+      .then((res) => setBuildings(res.content))
+      .catch(() => {})
+  }, [])
 
-  const filtered = useMemo(() => {
-    const normalizedKeyword = keyword.trim().toLocaleLowerCase(locale)
-    return requests.filter((request) => {
-      const submittedDate = request.submittedAt.slice(0, 10)
-      const matchesKeyword =
-        !normalizedKeyword ||
-        request.id.toLocaleLowerCase(locale).includes(normalizedKeyword) ||
-        request.studentName.toLocaleLowerCase(locale).includes(normalizedKeyword) ||
-        request.studentCode.toLocaleLowerCase(locale).includes(normalizedKeyword)
-      return (
-        matchesKeyword &&
-        (status === 'all' || request.status === status) &&
-        (currentBuilding === 'all' || request.currentLocation.building === currentBuilding) &&
-        (desiredBuilding === 'all' || request.desiredLocation.building === desiredBuilding) &&
-        (!fromDate || submittedDate >= fromDate) &&
-        (!toDate || submittedDate <= toDate)
-      )
-    })
-  }, [currentBuilding, desiredBuilding, fromDate, keyword, locale, requests, status, toDate])
+  const { items, totalElements, totals, isLoading, error, reload } = useRoomTransferRequestsAdmin({
+    page: page - 1,
+    size: pageSize,
+    keyword: debouncedKeyword || undefined,
+    status: status === 'all' ? undefined : status,
+    currentBuilding: currentBuilding === 'all' ? undefined : currentBuilding,
+    desiredBuilding: desiredBuilding === 'all' ? undefined : desiredBuilding,
+    fromDate: fromDate || undefined,
+    toDate: toDate || undefined,
+  })
 
-  const safePage = Math.min(page, Math.max(1, Math.ceil(filtered.length / pageSize)))
-  const pageItems = filtered.slice((safePage - 1) * pageSize, safePage * pageSize)
-  const selected = requests.find((request) => request.id === selectedId) ?? null
+  useEffect(() => {
+    if (error) notify(getErrorMessage(error), 'error')
+  }, [error, notify])
+
+  useEffect(() => {
+    if (!selectedId && items.length > 0) setSelectedId(items[0].id)
+  }, [items, selectedId])
+
+  const selected = items.find((request) => request.id === selectedId) ?? null
 
   const resetFilters = () => {
     setKeyword('')
@@ -85,21 +89,27 @@ export function RoomTransferRequestsPage() {
     setPage(1)
   }
 
-  const updateStatus = (nextStatus: RoomTransferRequestStatus) => {
+  const updateStatus = async (nextStatus: 'approved' | 'rejected') => {
     if (!selected) return
-    setRequests((current) =>
-      current.map((request) =>
-        request.id === selected.id ? { ...request, status: nextStatus } : request,
-      ),
-    )
-    notify(
-      t(
-        nextStatus === 'approved'
-          ? 'roomTransfer.messages.approved'
-          : 'roomTransfer.messages.rejected',
-      ),
-      nextStatus === 'approved' ? 'success' : 'warning',
-    )
+    setIsProcessing(true)
+    try {
+      if (nextStatus === 'approved') await roomTransferRequestApi.approve(selected.id, note)
+      else await roomTransferRequestApi.reject(selected.id, note)
+      setNote('')
+      await reload()
+      notify(
+        t(
+          nextStatus === 'approved'
+            ? 'roomTransfer.messages.approved'
+            : 'roomTransfer.messages.rejected',
+        ),
+        nextStatus === 'approved' ? 'success' : 'warning',
+      )
+    } catch (e) {
+      notify(getErrorMessage(e), 'error')
+    } finally {
+      setIsProcessing(false)
+    }
   }
 
   const formatDateTime = (value: string) =>
@@ -113,7 +123,7 @@ export function RoomTransferRequestsPage() {
 
   const buildingOptions = [
     { value: 'all', label: t('roomTransfer.filters.all') },
-    ...['Tòa A', 'Tòa B', 'Tòa C'].map((building) => ({ value: building, label: building })),
+    ...buildings.map((building) => ({ value: building.id, label: building.name })),
   ]
   return (
     <div className="flex h-full min-h-0 flex-col gap-3 overflow-hidden text-[13px]">
@@ -230,65 +240,75 @@ export function RoomTransferRequestsPage() {
                 </tr>
               </thead>
               <tbody>
-                {pageItems.map((request, index) => (
-                  <tr
-                    key={request.id}
-                    onClick={() => setSelectedId(request.id)}
-                    className={`border-app-border cursor-pointer border-t transition ${selectedId === request.id ? 'bg-surface-muted' : 'hover:bg-surface-muted'}`}
-                  >
-                    <td data-column="index" className="text-app-muted px-3 py-2.5">
-                      {(safePage - 1) * pageSize + index + 1}
-                    </td>
-                    <td className="text-app px-3 py-2.5 font-semibold">{request.id}</td>
-                    <td className="px-3 py-2.5">
-                      <p className="text-app font-semibold">{request.studentName}</p>
-                      <p className="text-app-muted mt-0.5">{request.studentCode}</p>
-                    </td>
-                    <td className="px-3 py-2.5">
-                      <p className="text-app font-medium">
-                        {request.currentLocation.room} · {request.currentLocation.floor}
-                      </p>
-                      <p className="text-app-muted mt-0.5">{request.currentLocation.bed}</p>
-                    </td>
-                    <td className="px-3 py-2.5">
-                      <p className="text-app font-medium">
-                        {request.desiredLocation.room} · {request.desiredLocation.floor}
-                      </p>
-                      <p className="text-app-muted mt-0.5">{request.desiredLocation.bed}</p>
-                    </td>
-                    <td className="text-app px-3 py-2.5">{formatDateTime(request.submittedAt)}</td>
-                    <td data-column="status" className="px-3 py-2.5">
-                      <span className={`${STATUS_CLASS[request.status]} status-badge`}>
-                        {t(`roomTransfer.status.${request.status}`)}
-                      </span>
-                    </td>
-                    <td className="px-3 py-2.5">
-                      <div className="flex items-center gap-1">
-                        <button
-                          type="button"
-                          title={t('common.view')}
-                          aria-label={t('common.view')}
-                          onClick={(event) => {
-                            event.stopPropagation()
-                            setSelectedId(request.id)
-                          }}
-                          className="text-app-muted interactive-muted grid h-8 w-8 place-items-center rounded-lg"
-                        >
-                          <Eye size={15} />
-                        </button>
-                        <button
-                          type="button"
-                          title={t('roomTransfer.moreActions')}
-                          aria-label={t('roomTransfer.moreActions')}
-                          className="text-app-muted interactive-muted grid h-8 w-8 place-items-center rounded-lg"
-                        >
-                          <MoreVertical size={15} />
-                        </button>
-                      </div>
+                {isLoading && (
+                  <tr>
+                    <td colSpan={8} className="text-app-muted py-12 text-center">
+                      {t('common.loading', { defaultValue: 'Đang tải...' })}
                     </td>
                   </tr>
-                ))}
-                {pageItems.length === 0 && (
+                )}
+                {!isLoading &&
+                  items.map((request, index) => (
+                    <tr
+                      key={request.id}
+                      onClick={() => setSelectedId(request.id)}
+                      className={`border-app-border cursor-pointer border-t transition ${selectedId === request.id ? 'bg-surface-muted' : 'hover:bg-surface-muted'}`}
+                    >
+                      <td data-column="index" className="text-app-muted px-3 py-2.5">
+                        {(page - 1) * pageSize + index + 1}
+                      </td>
+                      <td className="text-app px-3 py-2.5 font-semibold">{request.id}</td>
+                      <td className="px-3 py-2.5">
+                        <p className="text-app font-semibold">{request.studentName}</p>
+                        <p className="text-app-muted mt-0.5">{request.studentCode}</p>
+                      </td>
+                      <td className="px-3 py-2.5">
+                        <p className="text-app font-medium">
+                          {request.currentLocation.room} · {request.currentLocation.floor}
+                        </p>
+                        <p className="text-app-muted mt-0.5">{request.currentLocation.bed}</p>
+                      </td>
+                      <td className="px-3 py-2.5">
+                        <p className="text-app font-medium">
+                          {request.desiredLocation.room} · {request.desiredLocation.floor}
+                        </p>
+                        <p className="text-app-muted mt-0.5">{request.desiredLocation.bed}</p>
+                      </td>
+                      <td className="text-app px-3 py-2.5">
+                        {formatDateTime(request.submittedAt)}
+                      </td>
+                      <td data-column="status" className="px-3 py-2.5">
+                        <span className={`${STATUS_CLASS[request.status]} status-badge`}>
+                          {t(`roomTransfer.status.${request.status}`)}
+                        </span>
+                      </td>
+                      <td className="px-3 py-2.5">
+                        <div className="flex items-center gap-1">
+                          <button
+                            type="button"
+                            title={t('common.view')}
+                            aria-label={t('common.view')}
+                            onClick={(event) => {
+                              event.stopPropagation()
+                              setSelectedId(request.id)
+                            }}
+                            className="text-app-muted interactive-muted grid h-8 w-8 place-items-center rounded-lg"
+                          >
+                            <Eye size={15} />
+                          </button>
+                          <button
+                            type="button"
+                            title={t('roomTransfer.moreActions')}
+                            aria-label={t('roomTransfer.moreActions')}
+                            className="text-app-muted interactive-muted grid h-8 w-8 place-items-center rounded-lg"
+                          >
+                            <MoreVertical size={15} />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                {!isLoading && items.length === 0 && (
                   <tr>
                     <td colSpan={8} className="text-app-muted py-12 text-center">
                       {t('roomTransfer.table.noResults')}
@@ -300,8 +320,8 @@ export function RoomTransferRequestsPage() {
           </div>
           <div className="border-app-border shrink-0 border-t p-3">
             <Pagination
-              currentPage={safePage}
-              totalItems={filtered.length}
+              currentPage={page}
+              totalItems={totalElements}
               pageSize={pageSize}
               onPageSizeChange={setPageSize}
               onPageChange={setPage}
@@ -313,9 +333,10 @@ export function RoomTransferRequestsPage() {
           request={selected}
           note={note}
           locale={locale}
+          isProcessing={isProcessing}
           onNoteChange={setNote}
-          onApprove={() => updateStatus('approved')}
-          onReject={() => updateStatus('rejected')}
+          onApprove={() => void updateStatus('approved')}
+          onReject={() => void updateStatus('rejected')}
           onDownload={() => notify(t('roomTransfer.messages.downloaded'), 'success')}
         />
       </div>
@@ -327,6 +348,7 @@ function RequestDetails({
   request,
   note,
   locale,
+  isProcessing,
   onNoteChange,
   onApprove,
   onReject,
@@ -335,6 +357,7 @@ function RequestDetails({
   request: RoomTransferRequest | null
   note: string
   locale: string
+  isProcessing: boolean
   onNoteChange: (value: string) => void
   onApprove: () => void
   onReject: () => void
@@ -421,9 +444,11 @@ function RequestDetails({
           {request.attachments.length ? (
             <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-1 2xl:grid-cols-2">
               {request.attachments.map((attachment) => (
-                <button
+                <a
                   key={attachment.id}
-                  type="button"
+                  href={attachment.url ?? '#'}
+                  target="_blank"
+                  rel="noreferrer"
                   onClick={onDownload}
                   className="border-app-border interactive-muted flex min-w-0 items-center gap-2 rounded-lg border p-2 text-left"
                 >
@@ -441,7 +466,7 @@ function RequestDetails({
                     <span className="text-app-muted block">{attachment.size}</span>
                   </span>
                   <Download className="text-primary shrink-0" size={15} />
-                </button>
+                </a>
               ))}
             </div>
           ) : (
@@ -490,10 +515,14 @@ function RequestDetails({
         </DetailSection>
       </div>
       <div className="border-app-border grid shrink-0 grid-cols-2 gap-3 border-t p-4">
-        <Button variant="danger" onClick={onReject} disabled={request.status !== 'pending'}>
+        <Button
+          variant="danger"
+          onClick={onReject}
+          disabled={isProcessing || request.status !== 'pending'}
+        >
           {t('roomTransfer.actions.reject')}
         </Button>
-        <Button onClick={onApprove} disabled={request.status !== 'pending'}>
+        <Button onClick={onApprove} disabled={isProcessing || request.status !== 'pending'}>
           {t('roomTransfer.actions.approve')}
         </Button>
       </div>

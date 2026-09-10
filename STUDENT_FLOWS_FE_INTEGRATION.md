@@ -1,39 +1,57 @@
-# Yêu cầu tích hợp API — Luồng tự phục vụ của Sinh viên
+# Frontend Integration Guide — Luồng tự phục vụ của Sinh viên
 
-> **Trạng thái tài liệu:** Đây là tài liệu **yêu cầu (requirements)** cho các API **chưa được
-> backend triển khai**. Toàn bộ luồng mô tả bên dưới hiện đang chạy bằng **mock data phía
-> frontend** (`src/mocks/*`, không gọi API thật). Mục tiêu của tài liệu là mô tả đầy đủ nghiệp vụ,
-> dữ liệu và trạng thái mà FE đang cài đặt, để BE thiết kế và hiện thực API tương ứng.
+> **Trạng thái tài liệu:** Toàn bộ API mô tả bên dưới **đã được backend hiện thực** (không còn là
+> mock/yêu cầu). Tài liệu này thay thế bản nháp yêu cầu trước đó và mô tả đúng response thật của
+> server, theo đúng phong cách `FE_STUDENT_INTEGRATION.md` và `FACILITIES_FE_INTEGRATION.md`.
 >
-> Tên trường/endpoint đề xuất bên dưới có thể điều chỉnh theo quy ước của BE — quan trọng là giữ
-> đúng **ý nghĩa nghiệp vụ** và **các trường dữ liệu** đã liệt kê. Sau khi BE chốt API, FE sẽ cập
-> nhật lại theo response thật (tương tự cách đã làm với `FE_STUDENT_INTEGRATION.md` và
-> `FACILITIES_FE_INTEGRATION.md`).
+> 5 luồng: **Đăng ký KTX → Nhận phòng → Yêu cầu chuyển phòng / Yêu cầu trả phòng / Yêu cầu hỗ trợ &
+> bảo trì**. 3 luồng yêu cầu cuối đều có 2 phía (sinh viên tạo/theo dõi, nhân viên duyệt) và dùng
+> chung 1 resource.
 
-## 0. Phạm vi tài liệu
+## 0. Có gì khác so với bản yêu cầu gốc (đọc trước khi tích hợp)
 
-5 luồng nghiệp vụ của **sinh viên**, theo đúng thứ tự vòng đời lưu trú:
+Trong lúc hiện thực, một số điểm "cần BE xác nhận" trong bản yêu cầu gốc đã được quyết định như
+sau — FE cần theo đúng các điểm này:
 
-1. [Đăng ký KTX](#3-luồng-1-đăng-ký-ktx-dormitory-registration)
-2. [Nhận phòng](#4-luồng-2-nhận-phòng-check-in)
-3. [Yêu cầu chuyển phòng](#5-luồng-3-yêu-cầu-chuyển-phòng-room-transfer-request)
-4. [Yêu cầu trả phòng](#6-luồng-4-yêu-cầu-trả-phòng-room-checkout-request)
-5. [Yêu cầu hỗ trợ & bảo trì](#7-luồng-5-yêu-cầu-hỗ-trợ--bảo-trì-support--maintenance-request)
-
-3 luồng yêu cầu (3, 4, 5) đều có **2 phía**: sinh viên tạo/theo dõi yêu cầu (trang "Yêu cầu của
-tôi") và nhân viên KTX duyệt yêu cầu (3 trang quản trị riêng: Yêu cầu chuyển phòng / Yêu cầu trả
-phòng / Yêu cầu hỗ trợ & bảo trì). Tài liệu mô tả **cả 2 phía** vì chúng dùng chung 1 resource và
-BE cần API đáp ứng cả hai.
-
-Các API **Buildings / Floors / Rooms / Beds / Assets** đã được BE hiện thực (xem
-`FACILITIES_FE_INTEGRATION.md`) — luồng Đăng ký KTX và Nhận phòng sẽ **tái sử dụng** các API đó
-thay vì yêu cầu thêm, phần tương ứng bên dưới sẽ ghi chú rõ.
+1. **`id` chính là mã hiển thị**, không tách riêng UUID nội bộ và mã hiển thị như đề xuất ban đầu.
+   Ví dụ: `REG-3F2A9B1C4D`, `YCCP-7F3A9B2C`, `YCCP-CI-1A2B3C4D`, `YCTP-9E8D7C6B`,
+   `YCBT-4B3A2C1D`, `YCBT-CI-5D4C3B2A`. FE dùng thẳng giá trị `id` trả về để hiển thị và để gọi các
+   API `GET/PUT .../{id}` tiếp theo — không cần trường `code` riêng.
+2. **Vị trí mong muốn khi chuyển phòng dùng ID thật** (`desiredBuildingId/desiredFloorId/
+desiredRoomId/desiredBedId`), không dùng chuỗi tên tự do (`"Tòa B"`, `"B205"`...) như bản nháp —
+   để BE khoá giường và validate tính khả dụng khi duyệt.
+3. **Vị trí hiện tại** (`currentLocation` của yêu cầu chuyển phòng; `building/floor/room/bed` của
+   yêu cầu trả phòng) do BE **tự tra từ hồ sơ lưu trú hiện tại** của sinh viên — sinh viên không
+   cần và không thể tự nhập.
+4. Đăng ký KTX bổ sung `POST /registrations/{id}/cancel` (sinh viên tự huỷ khi chưa duyệt) và
+   `PUT /registrations/{id}/approve|reject` (nhân viên) — bản yêu cầu gốc chưa liệt kê 2 việc này
+   dù trạng thái `paid` vốn được mô tả là "chờ BQL duyệt".
+5. Giường được **giữ chỗ tạm** bằng trạng thái `bed.status = reserved` (giá trị mới, thêm vào cạnh
+   `available/occupied/maintenance`) ngay khi tạo đăng ký, chuyển `occupied` khi đăng ký được duyệt,
+   trả lại `available` khi bị từ chối/huỷ/hết hạn thanh toán.
+6. `ResidencyRecord` (hồ sơ lưu trú) là **resource hoàn toàn mới**, tự sinh khi đăng ký/chuyển
+   phòng/trả phòng được duyệt, đồng bộ luôn `Student.roomNumber`/`Student.status`. Xem mục 9.
+7. `className` trong các bản ghi (chuyển phòng, trả phòng, hỗ trợ & bảo trì) lấy từ
+   `Student.course` — hệ thống hiện không có khái niệm "lớp" tách riêng khỏi "khoá học".
+8. Upload đính kèm lưu trên **Cloudinary** (không lưu trên đĩa server) — dùng chung tài khoản
+   Cloudinary với module Quy định (`RegulationService`), khác folder (`sdms/attachments`). `url`
+   trả về là **URL Cloudinary tuyệt đối** (`https://res.cloudinary.com/...`), dùng thẳng, **không**
+   nối thêm `BASE_URL`. Ảnh (`kind: "image"`) được Cloudinary tối ưu/biến đổi tự động; tài liệu
+   khác lưu dạng `raw`.
+9. Trang "Yêu cầu của tôi" dùng **phương án A** — có endpoint tổng hợp `GET /me/requests`.
+10. Khi duyệt yêu cầu hỗ trợ & bảo trì có gắn tài sản gốc (sinh ra từ nhận phòng), BE **tự động ghi
+    lịch sử bảo trì** vào module Facilities Assets đã có sẵn (asset chuyển `condition = maintenance`).
+11. **Đăng ký KTX không còn qua bước nhân viên xét duyệt.** `POST /registrations/{id}/pay` giờ tự
+    hoàn tất luôn phần việc trước đây nằm ở `approve`: giường chuyển `occupied`, cập nhật
+    `Student.roomNumber`/`Student.status`, sinh `ResidencyRecord` và biên bản nhận phòng — response
+    trả về thẳng `status: "approved"`. FE thấy `status === 'approved'` sau khi gọi `pay` thì điều
+    hướng ngay sang `/student/check-in`. `PUT /registrations/{id}/approve|reject` (nhân viên) vẫn
+    còn API nhưng chỉ còn ý nghĩa xử lý các bản ghi cũ/ngoại lệ đang kẹt ở `paid`, không còn nằm
+    trong luồng chính.
 
 ---
 
 ## 1. Base URL & Authentication
-
-Giống các module đã tích hợp:
 
 ```text
 http://localhost:8080/api/sdms/v1
@@ -43,33 +61,26 @@ http://localhost:8080/api/sdms/v1
 Authorization: Bearer <access_token>
 ```
 
-Toàn bộ API trong tài liệu này là API của **sinh viên đang đăng nhập** (`me`) — BE lấy
-`studentId` từ JWT, **không** nhận `studentId` trong request body/query của các API tạo yêu cầu.
-Các API duyệt yêu cầu (phía nhân viên) yêu cầu role `admin`/`staff`.
+API tạo/xem yêu cầu của "tôi" luôn lấy `studentId` từ JWT — **không** nhận `studentId` trong
+request body/query. API duyệt (nhân viên) yêu cầu role `ADMIN` hoặc `EMPLOYEE` (hệ thống không có
+role `STAFF` riêng).
 
-## 2. Quy ước chung
-
-### 2.1 Định dạng lỗi
-
-Theo đúng quy ước đã dùng ở `FACILITIES_FE_INTEGRATION.md`:
+## 2. Định dạng lỗi & phân trang (dùng chung toàn bộ API bên dưới)
 
 ```json
 {
   "timestamp": "2026-08-30T09:30:12Z",
   "status": 400,
   "error": "Bad Request",
-  "message": "Mô tả sự cố không được để trống",
-  "path": "/api/sdms/v1/support-maintenance-requests"
+  "message": "reason: reason không được để trống",
+  "path": "/api/sdms/v1/room-transfer-requests"
 }
 ```
 
-- `400` — validate lỗi, hoặc vi phạm ràng buộc nghiệp vụ (ví dụ: gửi yêu cầu chuyển phòng khi đã
-  có 1 yêu cầu `pending`).
+- `400` — validate lỗi hoặc vi phạm ràng buộc nghiệp vụ.
 - `401/403` — chưa đăng nhập / không đúng vai trò.
-- `404` — không tìm thấy bản ghi, hoặc bản ghi không thuộc về sinh viên đang đăng nhập.
-- `409` — xung đột trạng thái (ví dụ: duyệt một yêu cầu đã được xử lý trước đó bởi nhân viên khác).
-
-### 2.2 Phân trang chung — `PageResponse<T>`
+- `404` — không tìm thấy bản ghi, hoặc bản ghi không thuộc về người gọi.
+- `409` — xung đột trạng thái (tạo trùng khi đã có yêu cầu `pending`, duyệt yêu cầu đã xử lý...).
 
 ```ts
 type PageResponse<T> = {
@@ -83,105 +94,125 @@ type PageResponse<T> = {
 }
 ```
 
-### 2.3 Định dạng ngày giờ
-
-Toàn bộ `submittedAt` / `createdAt` / `occurredAt`... là ISO-8601 UTC (`2026-08-20T09:30:00Z`). FE
-tự format theo locale (`vi-VN` / `en-US`) khi hiển thị.
-
-### 2.4 Mã yêu cầu (request code) hiển thị cho người dùng
-
-FE hiện đang hiển thị mã ngắn dễ đọc thay vì UUID, theo tiền tố từng loại:
-
-| Loại yêu cầu | Tiền tố mock hiện tại | Ghi chú |
-|---|---|---|
-| Đăng ký KTX | `REG-` | |
-| Chuyển phòng | `YCCP` | sinh từ luồng "Yêu cầu của tôi" |
-| Chuyển phòng (từ nhận phòng có sự cố) | `YCCP-CI-` | xem mục 4.6 |
-| Trả phòng | `YCTP` | |
-| Hỗ trợ & bảo trì | `YCBT` | |
-| Hỗ trợ & bảo trì (tự sinh từ nhận phòng có sự cố) | `YCBT-CI-` | xem mục 4.5 |
-
-Đề nghị BE giữ **1 mã định danh người dùng nhìn thấy được** (`id` dạng chuỗi như trên) song song
-với khóa chính nội bộ (UUID), vì mã này xuất hiện xuyên suốt UI (bảng danh sách, chi tiết, thông
-báo). Tiền tố/độ dài cụ thể do BE quyết định, miễn nhất quán và duy nhất.
-
-### 2.5 Đính kèm & minh chứng hình ảnh — **khoảng trống cần BE bổ sung**
-
-Ở tất cả các luồng có đính kèm (chuyển phòng, trả phòng, hỗ trợ & bảo trì, báo cáo sự cố khi nhận
-phòng), FE hiện tại **chỉ lưu `File.name`** (chưa upload thật, chưa có preview). Đây là mock tạm —
-BE cần cung cấp:
-
-- 1 endpoint upload file (multipart/form-data) trả về `{ id, name, size, kind, url }`, dùng chung
-  cho mọi loại yêu cầu.
-- Các trường `attachments` / `evidenceNames` / `attachmentNames` trong các model bên dưới sẽ đổi
-  thành mảng id/url trả về từ endpoint upload này thay vì chỉ tên file.
-
-Xem thêm mục [8](#8-tổng-hợp-mở--cần-be-xác-nhận).
+Toàn bộ ngày giờ (`submittedAt`, `createdAt`, `effectiveDate`...) là ISO-8601 UTC.
 
 ---
 
-## 3. Luồng 1: Đăng ký KTX (Dormitory Registration)
+## 3. Đính kèm (Attachments) — lưu trên Cloudinary
 
-### 3.1 Mô tả luồng
+Dùng chung cho mọi loại yêu cầu có ảnh/tài liệu minh chứng. File được BE upload thẳng lên
+**Cloudinary** ngay khi nhận request (không lưu tạm trên server) — cùng 1 tài khoản Cloudinary
+dùng cho module Quy định, nhưng tách riêng folder `sdms/attachments`.
 
-Trang `/student/register-dorm`. Sinh viên đi qua 5 bước chọn lựa (thanh tiến trình hiển thị theo
-bước hiện tại, tính từ lựa chọn đã có, không phải trạng thái lưu ở BE):
+### Upload
 
-1. Chọn **Tòa** → 2. Chọn **Tầng** → 3. Chọn **Phòng** (trong bảng phòng của tầng) → 4. Chọn
-   **Giường** (trong sơ đồ giường của phòng) → 5. Chọn **kỳ đóng phí** (`6 tháng` / `1 năm`) và
-   **Thanh toán ngay** hoặc **Thanh toán sau**.
+```http
+POST /attachments
+Content-Type: multipart/form-data
 
-- Danh sách Tòa/Tầng/Phòng/Giường: **tái sử dụng nguyên trạng API Buildings/Floors/Rooms đã có**
-  (`GET /buildings`, `GET /floors?buildingId=`, `GET /rooms?buildingId=&floorId=`) — Room object
-  đã có sẵn mảng `beds[]` với `status: available|occupied|maintenance` (xem
-  `FACILITIES_FE_INTEGRATION.md` mục 7.1). FE chỉ cần lọc theo tòa/tầng đang chọn, **không cần API
-  mới** cho bước 1–4.
-- Chọn phòng/giường không khả dụng (`full`/`maintenance`/`occupied`) sẽ bị chặn ở FE và hiển thị
-  cảnh báo — BE vẫn nên validate lại ở bước tạo đăng ký (phòng ngừa race-condition 2 sinh viên
-  chọn cùng giường).
-- **Thanh toán ngay**: mở modal QR chuyển khoản (hiện là UI giả lập, chưa nối cổng thanh toán
-  thật) — sau khi xác nhận, đơn đăng ký chuyển sang đã thanh toán.
-- **Thanh toán sau**: tạo đăng ký ở trạng thái chờ thanh toán, sinh viên thanh toán sau trong màn
-  Công nợ (`/student/debts`, đã có tài liệu riêng nếu BE đã làm — không thuộc phạm vi file này).
+file: <binary>
+```
 
-### 3.2 Data model đề xuất
+Giới hạn 10MB/file. Response:
+
+```json
+{
+  "id": "3d2b1a0c-...",
+  "name": "IMG_001.jpg",
+  "size": "245.3 KB",
+  "kind": "image",
+  "url": "https://res.cloudinary.com/<cloud_name>/image/upload/v1234567890/sdms/attachments/3d2b1a0c-....jpg",
+  "contentType": "image/jpeg"
+}
+```
+
+- `kind`: `"image"` nếu `contentType` bắt đầu bằng `image/` (upload lên Cloudinary dạng
+  `resource_type=image`, được tự động tối ưu/biến đổi), ngược lại `"document"` (dạng
+  `resource_type=raw` — pdf, docx...).
+- `url`: **URL Cloudinary tuyệt đối** (`secure_url`), dùng thẳng cho `<img src>`/tải xuống —
+  **không** nối thêm `BASE_URL` như trước đây (đã bỏ hẳn endpoint `GET /files/**` phục vụ local
+  disk). URL này public theo cơ chế của Cloudinary, không cần Bearer token để xem.
+- Nếu Cloudinary chưa được cấu hình (thiếu `CLOUDINARY_CLOUD_NAME`/`CLOUDINARY_API_KEY`/
+  `CLOUDINARY_API_SECRET`), API trả `503 Service Unavailable`.
+
+### Dùng trong các form khác
+
+Gọi `POST /attachments` trước, lấy `id` trả về, đưa vào mảng `attachmentIds` khi tạo yêu cầu. Các
+response của yêu cầu (chuyển phòng, trả phòng, hỗ trợ & bảo trì) sẽ trả lại mảng `attachments` đầy
+đủ metadata:
+
+```ts
+type AttachmentSummary = {
+  id: string
+  name: string
+  size: string
+  kind: 'document' | 'image'
+  url: string
+}
+```
+
+---
+
+## 4. Luồng 1: Đăng ký KTX (Registration)
+
+### 4.1 Data model
 
 ```ts
 type RegistrationStatus =
-  | 'draft'           // đang chọn, chưa submit — có thể không cần lưu ở BE
-  | 'pending_payment'  // đã chọn xong, chưa thanh toán
-  | 'paid'             // đã thanh toán, chờ BQL duyệt/ghi nhận
-  | 'approved'         // đã duyệt — sinh hồ sơ lưu trú (xem 3.4)
+  | 'pending_payment' // đã chọn phòng/giường, chưa thanh toán
+  | 'paid' // trạng thái trung gian, không còn tồn tại lâu — pay() tự chuyển thẳng sang approved
+  | 'approved' // pay() thành công — giường chuyển occupied, sinh hồ sơ lưu trú + biên bản nhận phòng
   | 'rejected'
-  | 'cancelled'
-  | 'expired'          // quá hạn thanh toán
+  | 'cancelled' // sinh viên tự huỷ khi chưa thanh toán
+  | 'expired' // quá hạn thanh toán (paymentDeadline), tự động khi GET/pay lần kế tiếp
 
-type DormRegistration = {
+type Registration = {
   id: string
-  studentId: string        // lấy từ JWT khi tạo
+  studentId: string
   buildingId: string
+  buildingName: string
   floorId: string
+  floorName: string
   roomId: string
+  roomCode: string
   bedId: string
+  bedCode: string
   pricingPeriod: '6months' | '1year'
-  totalAmount: number       // = room.price * số tháng theo pricingPeriod
+  totalAmount: number // room.price * (6 hoặc 12 tháng)
   status: RegistrationStatus
-  paymentDeadline: string | null
+  paymentDeadline: string | null // mặc định 72h sau khi tạo
+  processedNote: string | null
+  processedBy: string | null // username nhân viên đã duyệt/từ chối
+  processedAt: string | null
   createdAt: string
   updatedAt: string
 }
 ```
 
-### 3.3 API đề xuất
+Buildings/Floors/Rooms/Beds vẫn dùng nguyên API Facilities đã có (`GET /buildings`,
+`GET /floors?buildingId=`, `GET /rooms?buildingId=&floorId=`) để lấy dữ liệu chọn bước 1–4.
 
-| Method | Path | Mô tả |
-|---|---|---|
-| POST | `/registrations` | Tạo đăng ký mới cho sinh viên đang đăng nhập |
-| GET | `/registrations/me` | Đăng ký hiện tại của sinh viên (nếu có, để tiếp tục luồng dở dang) |
-| POST | `/registrations/{id}/pay` | Xác nhận thanh toán ngay → chuyển `paid` |
-| GET | `/registrations/{id}` | Chi tiết 1 đăng ký |
+### 4.2 API
 
-Request body `POST /registrations`:
+**Phía sinh viên:**
+
+| Method | Path                         | Mô tả                                                                    |
+| ------ | ---------------------------- | ------------------------------------------------------------------------ |
+| POST   | `/registrations`             | Tạo đăng ký mới                                                          |
+| GET    | `/registrations/me`          | Đăng ký gần nhất của tôi (404 nếu chưa từng đăng ký)                     |
+| POST   | `/registrations/{id}/pay`    | Xác nhận thanh toán ngay → tự hoàn tất → `approved` (không qua duyệt)    |
+| POST   | `/registrations/{id}/cancel` | Tự huỷ (chỉ khi `pending_payment`, tức trước khi gọi `pay`) → nhả giường |
+| GET    | `/registrations/{id}`        | Chi tiết 1 đăng ký (chủ sở hữu hoặc nhân viên)                           |
+
+**Phía nhân viên** (role `ADMIN`/`EMPLOYEE`):
+
+| Method | Path                                 | Mô tả                                                             |
+| ------ | ------------------------------------ | ----------------------------------------------------------------- |
+| GET    | `/registrations?page=&size=&status=` | Danh sách toàn hệ thống                                           |
+| PUT    | `/registrations/{id}/approve`        | Duyệt (chỉ khi `paid`) — body `{ "note": "..." }`                 |
+| PUT    | `/registrations/{id}/reject`         | Từ chối (khi `pending_payment`/`paid`) — body `{ "note": "..." }` |
+
+Request `POST /registrations`:
 
 ```json
 {
@@ -193,55 +224,47 @@ Request body `POST /registrations`:
 }
 ```
 
-### 3.4 Ràng buộc & liên kết dữ liệu — **cần BE xác nhận**
+### 4.3 Ràng buộc đã hiện thực
 
-- Mỗi sinh viên chỉ nên có **tối đa 1 đăng ký đang hoạt động** (`pending_payment`/`paid`/`approved`)
-  tại một thời điểm — BE trả `409` nếu tạo mới khi đã có đăng ký chưa kết thúc.
-- Giường đã chọn (`bedId`) nên được **giữ chỗ tạm** (soft-lock) ngay khi tạo đăng ký ở trạng thái
-  `pending_payment`, và **chính thức chuyển `occupied`** khi đăng ký chuyển `approved`, để tránh 2
-  sinh viên cùng chọn 1 giường.
-- **Khoảng trống hiện tại giữa 2 trang FE**: trang Đăng ký KTX (sinh viên) và trang **Hồ sơ lưu
-  trú** (`/records`, phía nhân viên — xem `ResidencyRecord` trong `src/common/types/record.type.ts`)
-  hiện là **2 luồng mock độc lập, chưa nối dữ liệu**. Đề xuất: khi đăng ký được `approved`, BE tự
-  sinh 1 `ResidencyRecord` (`recordType: 'new'`) để đồng bộ với trang quản trị Hồ sơ lưu trú, và
-  `registrationId` trên `ResidencyRecord` trỏ ngược lại đăng ký gốc. Cần BE xác nhận cách đặt tên/
-  luồng này có khớp với thiết kế backend hiện có không.
-- Thanh toán (QR chuyển khoản) hiện là **UI giả lập phía FE**, chưa gọi cổng thanh toán thật — nếu
-  BE đã có/định làm module thanh toán riêng, luồng `POST /registrations/{id}/pay` nên gọi vào đó
-  thay vì tự xử lý.
+- Mỗi sinh viên chỉ có **tối đa 1 đăng ký đang hoạt động** (`pending_payment`/`paid`/`approved`) —
+  tạo mới khi đã có sẽ trả `409`.
+- Giường được giữ chỗ (`bed.status = reserved`, `bed.studentId` được gán) ngay khi tạo, chuyển
+  `occupied` khi `approve`, trả về `available` khi `reject`/`cancel`/hết hạn thanh toán.
+- `GET /registrations/me` và `POST /registrations/{id}/pay` tự kiểm tra `paymentDeadline`: nếu đã
+  quá hạn mà vẫn `pending_payment`, tự chuyển `expired` và nhả giường (không cần cron job).
+- `pay` tự hoàn tất toàn bộ phần việc trước đây thuộc về `approve`, không cần nhân viên can thiệp:
+  - chuyển giường sang `occupied`;
+  - cập nhật `Student.roomNumber`/`Student.status = active`;
+  - tạo 1 `ResidencyRecord` loại `new` (mục 9);
+  - tạo sẵn 1 biên bản **Nhận phòng** (`CheckInRecord`, trạng thái `pending`) với danh sách tài sản
+    lấy từ module Facilities Assets theo phòng vừa thanh toán.
+  - response của `pay` trả về `status: "approved"` ngay lập tức — FE điều hướng sinh viên sang
+    `/student/check-in`, tại đó `GET /check-in/me` sẽ thấy ngay biên bản vừa tạo.
+- `PUT /registrations/{id}/approve|reject` (nhân viên) vẫn còn tồn tại nhưng chỉ dùng cho các bản
+  ghi ngoại lệ đang kẹt ở `paid` (ví dụ dữ liệu cũ) — không còn là bước bắt buộc trong luồng chuẩn.
 
 ---
 
-## 4. Luồng 2: Nhận phòng (Check-in)
+## 5. Luồng 2: Nhận phòng (Check-in)
 
-### 4.1 Mô tả luồng
-
-Trang `/student/check-in`. Áp dụng cho sinh viên đã có đăng ký `approved` / đã có lịch nhận phòng.
-Gồm 3 bước hiển thị trên stepper: **Kiểm tra tài sản → Xác nhận thông tin → Hoàn thành**.
-
-1. Sinh viên xem danh sách tài sản bàn giao trong phòng (nhóm theo danh mục: Nội thất / Thiết bị
-   điện / Thiết bị vệ sinh / Khác), với từng tài sản đánh dấu **"Không có vấn đề"** hoặc
-   **"Báo cáo"** sự cố (chọn loại sự cố + mô tả + tối đa 5 ảnh minh chứng).
-2. Khi **toàn bộ** tài sản đã được đánh giá (không còn "Chưa kiểm tra") và sinh viên tick xác nhận
-   chữ ký điện tử, nút "Xác nhận nhận phòng" mới bật.
-3. Xác nhận xong → biên bản **bị khoá vĩnh viễn** (không sửa được nữa, dùng để đối chiếu lúc trả
-   phòng) → mỗi tài sản có sự cố tự động sinh **1 yêu cầu Hỗ trợ & bảo trì** riêng (xem mục 4.5).
-4. **Mới bổ sung**: nếu có ít nhất 1 tài sản được báo cáo sự cố, sinh viên được phép gửi ngay
-   **1 yêu cầu Chuyển phòng** (dùng đúng form/luồng ở mục 5), không cần rời trang — xem mục 4.6.
-
-### 4.2 Data model đề xuất
+### 5.1 Data model
 
 ```ts
+type HandoverAssetStatus = 'unchecked' | 'ok' | 'issue'
+type HandoverIssueType = 'damaged' | 'missing' | 'notWorking' | 'abnormal'
+
 type HandoverAsset = {
-  id: string
+  id: string // = assetId trong module Facilities Assets
   name: string
-  category: string          // 'Nội thất' | 'Thiết bị điện' | 'Thiết bị vệ sinh' | 'Khác'
-  quantity: number
-  status: 'unchecked' | 'ok' | 'issue'
-  note?: string
-  issueType?: 'damaged' | 'missing' | 'notWorking' | 'abnormal'
-  evidenceNames?: string[]   // xem mục 2.5 — sẽ đổi thành id/url ảnh
+  category: string // = Asset.type
+  quantity: number // luôn = 1 (Facilities Assets quản lý theo từng món, không theo số lượng)
+  status: HandoverAssetStatus
+  note: string | null
+  issueType: HandoverIssueType | null
+  evidence: AttachmentSummary[]
 }
+
+type CheckInStatus = 'pending' | 'completed'
 
 type CheckInRecord = {
   id: string
@@ -251,55 +274,66 @@ type CheckInRecord = {
   roomCode: string
   bedId: string
   bedCode: string
-  building: string
-  floor: string
-  roomType: string
-  expectedCheckInDate: string
-  actualCheckInDate?: string   // set khi submit
-  stayStartDate: string        // ngày bắt đầu tính phí — có thể khác ngày nhận phòng thực tế
-  status: 'pending' | 'completed'
+  building: string // tên toà
+  floor: string // tên tầng
+  roomType: string | null
+  expectedCheckInDate: string // yyyy-MM-dd
+  actualCheckInDate: string | null // set khi submit
+  stayStartDate: string // yyyy-MM-dd
+  status: CheckInStatus
   assets: HandoverAsset[]
-  initialElectricity: number   // chỉ số điện ban đầu, BQL ghi nhận
-  initialWater: number
-  depositPaid: number
+  initialElectricity: number | null
+  initialWater: number | null
+  depositPaid: number | null
   hasSignature: boolean
-  lockedAt?: string            // != null nghĩa là biên bản đã khoá, không cho sửa
+  lockedAt: string | null // != null nghĩa là biên bản đã khoá, không sửa được nữa
 }
 ```
 
-### 4.3 API đề xuất
+> `initialElectricity`/`initialWater`/`depositPaid` hiện chưa có API riêng để nhân viên ghi nhận —
+> BE để sẵn 3 trường này trên `CheckInRecord` (mặc định `null`) cho một tác vụ sau, chưa nằm trong
+> phạm vi 5 luồng tự phục vụ này.
 
-| Method | Path | Mô tả |
-|---|---|---|
-| GET | `/check-in/me` | Lấy biên bản nhận phòng đang chờ xử lý của sinh viên (`null`/404 nếu không có) |
-| PUT | `/check-in/{id}/assets/{assetId}` | Cập nhật đánh giá 1 tài sản (`ok` hoặc `issue` + mô tả + ảnh) trước khi khoá |
-| POST | `/check-in/{id}/submit` | Xác nhận nhận phòng — khoá biên bản, trả về danh sách yêu cầu bảo trì vừa tự sinh |
+### 5.2 API
 
-Request body `PUT /check-in/{id}/assets/{assetId}`:
+| Method | Path                                   | Mô tả                                                         |
+| ------ | -------------------------------------- | ------------------------------------------------------------- |
+| GET    | `/check-in/me`                         | Biên bản nhận phòng đang `pending` của tôi (404 nếu không có) |
+| PUT    | `/check-in/{id}/assets/{assetId}`      | Đánh giá 1 tài sản (`ok` hoặc `issue` + mô tả + ảnh)          |
+| POST   | `/check-in/{id}/submit`                | Xác nhận nhận phòng — khoá biên bản, tự sinh yêu cầu bảo trì  |
+| POST   | `/check-in/{id}/room-transfer-request` | Gửi yêu cầu chuyển phòng ngay khi có sự cố (mục 5.4)          |
+
+Request `PUT /check-in/{id}/assets/{assetId}` (đánh dấu OK):
+
+```json
+{ "status": "ok" }
+```
+
+Đánh dấu có sự cố:
 
 ```json
 {
   "status": "issue",
   "issueType": "damaged",
   "note": "Cửa tủ quần áo bị kẹt",
-  "evidenceNames": ["IMG_001.jpg"]
+  "evidenceAttachmentIds": ["3d2b1a0c-..."]
 }
 ```
 
-Request body `POST /check-in/{id}/submit`:
+Request `POST /check-in/{id}/submit`:
 
 ```json
 { "hasSignature": true }
 ```
 
-Response:
+Response — trả `400` nếu còn tài sản `unchecked` hoặc `hasSignature` không phải `true`:
 
 ```json
 {
   "completedAt": "2026-09-05T02:00:00Z",
   "maintenanceRequests": [
     {
-      "id": "YCBT-CI-001",
+      "id": "YCBT-CI-5D4C3B2A",
       "assetId": "AST-04",
       "assetName": "Máy lạnh",
       "source": "check_in",
@@ -310,226 +344,180 @@ Response:
 }
 ```
 
-### 4.4 Danh sách tài sản bàn giao — tái sử dụng API Assets
+### 5.3 Sự cố tài sản → tự sinh yêu cầu Hỗ trợ & bảo trì
 
-Đề xuất: `assets` của 1 `CheckInRecord` chính là các bản ghi trong module **Facilities Assets**
-đã có (`GET /assets?roomId=`, xem `FACILITIES_FE_INTEGRATION.md` mục 8), lọc theo `roomId` của
-phòng sinh viên vừa nhận. FE nhóm theo `type`/danh mục để hiển thị. Cần BE xác nhận việc gắn nhãn
-danh mục hiển thị (`Nội thất`/`Thiết bị điện`/...) là suy ra từ `Asset.type` hay cần thêm 1 trường
-phân loại riêng.
+Mỗi tài sản `status: "issue"` khi `submit` tự sinh 1 `SupportMaintenanceRequest` với
+`source: "check_in"`, `originCheckInAssetId` = id tài sản — xuất hiện ngay trong
+`GET /support-maintenance-requests/me` của sinh viên và hàng đợi duyệt của nhân viên, dùng chung
+100% API với mục 8.
 
-### 4.5 Sự cố tài sản → tự sinh Yêu cầu Hỗ trợ & bảo trì
+### 5.4 Sự cố tài sản → gửi ngay Yêu cầu chuyển phòng
 
-Mỗi tài sản có `status = issue` khi submit sẽ tự sinh **1 bản ghi `SupportMaintenanceRequest`**
-(xem mục 7) với `source: 'check_in'`, `status: 'pending'`, gắn `assetId`/`assetName`, xuất hiện
-ngay trong danh sách "Yêu cầu của tôi" của sinh viên và trong hàng đợi duyệt của nhân viên — **dùng
-chung 100% API/DB với các yêu cầu hỗ trợ & bảo trì do sinh viên tự tạo** ở mục 7, chỉ khác giá trị
-`source`.
+Nếu biên bản có **≥ 1** tài sản `issue` (không cần đợi khoá biên bản):
 
-### 4.6 Sự cố tài sản → cho phép gửi Yêu cầu chuyển phòng ngay (mới bổ sung)
-
-Nghiệp vụ mới: nếu biên bản nhận phòng có **≥ 1** tài sản được báo cáo sự cố (không cần chờ khoá
-biên bản), UI hiển thị thêm nút **"Yêu cầu chuyển phòng"**. Bấm vào mở đúng form/modal chuyển
-phòng dùng chung với mục 5 (vị trí hiện tại lấy tự động từ `CheckInRecord`, không cho sửa; vị trí
-mong muốn + lý do do sinh viên nhập). Sau khi gửi:
-
-- Yêu cầu tạo ra là **1 `RoomTransferRequest` bình thường** (mục 5), không phải resource riêng —
-  chỉ khác ở việc mã hiển thị có thể mang tiền tố khác (`YCCP-CI-...`, xem mục 2.4) để phân biệt
-  nguồn gốc nếu BE muốn thống kê.
-- Mỗi biên bản nhận phòng chỉ tạo **tối đa 1** yêu cầu chuyển phòng theo cách này — sau khi đã có 1
-  yêu cầu (trạng thái bất kỳ), nút trên đổi thành hiển thị trạng thái yêu cầu đó thay vì cho tạo
-  thêm. Đề xuất BE thêm trường liên kết ngược, ví dụ `RoomTransferRequest.originCheckInId`, để ràng
-  buộc "1 biên bản → tối đa 1 yêu cầu chuyển phòng phát sinh từ nhận phòng".
-
-Đề xuất API bổ sung riêng cho thao tác này (hoặc dùng thẳng `POST /room-transfer-requests` ở mục
-5.3 kèm `originCheckInId` — BE chọn phương án phù hợp kiến trúc):
-
-| Method | Path | Mô tả |
-|---|---|---|
-| POST | `/check-in/{id}/room-transfer-request` | Tạo yêu cầu chuyển phòng từ biên bản nhận phòng đang có sự cố |
+```http
+POST /check-in/{id}/room-transfer-request
+```
 
 ```json
-// Request
 {
-  "desiredBuilding": "Tòa B",
-  "desiredRoom": "B205",
-  "desiredBed": "Giường 02",
+  "desiredBuildingId": "b2...",
+  "desiredFloorId": "f2...",
+  "desiredRoomId": "r2...",
+  "desiredBedId": "bed-02",
   "reason": "Phòng có nhiều thiết bị hư hỏng, ảnh hưởng sinh hoạt."
 }
 ```
 
-```json
-// Response — trả về RoomTransferRequest vừa tạo (xem cấu trúc ở mục 5.2)
-{
-  "id": "YCCP-CI-001",
-  "status": "pending",
-  "submittedAt": "2026-09-05T02:10:00Z",
-  "desiredLocation": { "building": "Tòa B", "room": "B205", "bed": "Giường 02", "floor": "T2" },
-  "reason": "Phòng có nhiều thiết bị hư hỏng, ảnh hưởng sinh hoạt."
-}
-```
+Trả về `RoomTransferRequest` bình thường (cấu trúc như mục 6.1) với `id` mang tiền tố
+`YCCP-CI-...` và `originCheckInId` = id biên bản. Mỗi biên bản chỉ tạo được **tối đa 1** yêu cầu
+theo cách này (`409` nếu gọi lại lần 2); vẫn tính vào giới hạn "tối đa 1 yêu cầu chuyển phòng đang
+`pending`" chung của sinh viên (mục 6.3).
 
 ---
 
-## 5. Luồng 3: Yêu cầu chuyển phòng (Room Transfer Request)
+## 6. Luồng 3: Yêu cầu chuyển phòng (Room Transfer Request)
 
-### 5.1 Mô tả luồng
-
-**Phía sinh viên** (`/student/requests`, tab "Chuyển phòng"): tạo yêu cầu qua form 1 bước gồm vị
-trí hiện tại (chỉ đọc, hệ thống tự điền từ hồ sơ lưu trú hiện tại của sinh viên), vị trí mong muốn
-(chọn tòa/phòng/giường mong muốn) và lý do (bắt buộc, tối đa 500 ký tự). Theo dõi trạng thái
-`pending` / `approved` / `rejected` trong bảng "Yêu cầu của tôi" (dùng chung với 2 loại yêu cầu
-khác, xem mục 8).
-
-**Phía nhân viên** (`/requests/room-transfers`): danh sách + bộ lọc (từ khoá, trạng thái, tòa hiện
-tại, tòa mong muốn, khoảng ngày gửi), xem chi tiết 1 yêu cầu (thông tin sinh viên, vị trí hiện
-tại/mong muốn, lý do, tài liệu đính kèm, lịch sử xử lý), nhập ghi chú xử lý, **Phê duyệt** hoặc
-**Từ chối** (chỉ khi yêu cầu đang `pending`).
-
-### 5.2 Data model đề xuất
+### 6.1 Data model
 
 ```ts
-type RoomTransferRequestStatus = 'pending' | 'approved' | 'rejected'
+type RoomTransferStatus = 'pending' | 'approved' | 'rejected'
 
-type RoomTransferLocation = { building: string; floor: string; room: string; bed: string }
+type RoomTransferLocation = {
+  buildingId: string | null
+  building: string | null
+  floorId: string | null
+  floor: string | null
+  roomId: string | null
+  room: string | null
+  bedId: string | null
+  bed: string | null
+}
+
+type RequestTimelineItem = {
+  status: 'submitted' | 'awaiting_approval' | 'approved' | 'rejected'
+  occurredAt: string
+  actor: string | null // username nhân viên xử lý, nếu có
+}
 
 type RoomTransferRequest = {
   id: string
   studentId: string
   studentCode: string
   studentName: string
-  faculty: string
-  className: string
-  phone: string
-  email: string
+  faculty: string | null
+  className: string | null // = Student.course
+  phone: string | null
+  email: string | null
   submittedAt: string
-  status: RoomTransferRequestStatus
-  currentLocation: RoomTransferLocation   // BE tự điền từ hồ sơ lưu trú hiện tại, sinh viên không nhập
+  status: RoomTransferStatus
+  currentLocation: RoomTransferLocation // BE tự tra từ hồ sơ lưu trú hiện tại
   desiredLocation: RoomTransferLocation
   reason: string
-  attachments: { id: string; name: string; size: string; kind: 'document' | 'image' }[]
-  processedNote?: string        // nhân viên nhập khi duyệt/từ chối
-  processedBy?: string
-  processedAt?: string
-  originCheckInId?: string      // có giá trị nếu tạo từ luồng nhận phòng (mục 4.6)
+  attachments: AttachmentSummary[]
+  processedNote: string | null
+  processedBy: string | null
+  processedAt: string | null
+  originCheckInId: string | null // có giá trị nếu tạo từ mục 5.4
+  history: RequestTimelineItem[]
 }
 ```
 
-`history` (dòng thời gian hiển thị ở FE — "Sinh viên gửi yêu cầu" / "Đang chờ phê duyệt" /
-"Yêu cầu đã được phê duyệt" / "Yêu cầu đã bị từ chối") nên được BE trả về dạng dữ liệu thô, không
-phải chuỗi dịch sẵn:
-
-```ts
-type RequestTimelineItem = {
-  status: 'submitted' | 'awaiting_approval' | 'approved' | 'rejected'
-  occurredAt: string
-  actor?: string   // tên nhân viên xử lý, nếu có
-}
-```
-
-(FE tự map `status` sang nhãn đa ngôn ngữ — áp dụng chung cho cả 3 loại yêu cầu ở mục 5/6/7, không
-lặp lại ở các mục sau.)
-
-### 5.3 API đề xuất
+### 6.2 API
 
 **Phía sinh viên:**
 
-| Method | Path | Mô tả |
-|---|---|---|
-| POST | `/room-transfer-requests` | Tạo yêu cầu mới |
-| GET | `/room-transfer-requests/me?page=&size=` | Danh sách yêu cầu của sinh viên đang đăng nhập |
-| GET | `/room-transfer-requests/{id}` | Chi tiết 1 yêu cầu (chỉ nếu thuộc sinh viên đó, hoặc là nhân viên) |
+| Method | Path                                     | Mô tả             |
+| ------ | ---------------------------------------- | ----------------- |
+| POST   | `/room-transfer-requests`                | Tạo yêu cầu mới   |
+| GET    | `/room-transfer-requests/me?page=&size=` | Danh sách của tôi |
+| GET    | `/room-transfer-requests/{id}`           | Chi tiết          |
 
-Request body `POST /room-transfer-requests`:
+Request body:
 
 ```json
 {
-  "desiredBuilding": "Tòa B",
-  "desiredRoom": "B205",
-  "desiredBed": "Giường 02",
+  "desiredBuildingId": "b2e2c3d4-...",
+  "desiredFloorId": "f2e2c3d4-...",
+  "desiredRoomId": "r2e2c3d4-...",
+  "desiredBedId": "bed-02",
   "reason": "Phòng hiện tại bị ồn vào ban đêm.",
-  "attachmentIds": ["att-001", "att-002"]
+  "attachmentIds": ["3d2b1a0c-..."]
 }
 ```
 
-**Phía nhân viên:**
+`desiredFloorId` là tuỳ chọn (có thể bỏ trống nếu FE không bắt chọn tầng riêng). `reason` bắt buộc,
+tối đa 500 ký tự.
 
-| Method | Path | Mô tả |
-|---|---|---|
-| GET | `/room-transfer-requests?page=&size=&keyword=&status=&currentBuilding=&desiredBuilding=&fromDate=&toDate=` | Danh sách + bộ lọc |
-| PUT | `/room-transfer-requests/{id}/approve` | Duyệt yêu cầu (body: `{ "note": "..." }`) |
-| PUT | `/room-transfer-requests/{id}/reject` | Từ chối yêu cầu (body: `{ "note": "..." }`) |
+**Phía nhân viên** (role `ADMIN`/`EMPLOYEE`):
 
-### 5.4 Ràng buộc nghiệp vụ & tác động dữ liệu — **cần BE xác nhận**
+| Method | Path                                                                                                       | Mô tả                                                   |
+| ------ | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| GET    | `/room-transfer-requests?page=&size=&keyword=&status=&currentBuilding=&desiredBuilding=&fromDate=&toDate=` | Danh sách + lọc (`fromDate`/`toDate` dạng `yyyy-MM-dd`) |
+| PUT    | `/room-transfer-requests/{id}/approve`                                                                     | Duyệt — body `{ "note": "..." }`                        |
+| PUT    | `/room-transfer-requests/{id}/reject`                                                                      | Từ chối — body `{ "note": "..." }`                      |
 
-- Sinh viên chỉ nên có **tối đa 1 yêu cầu chuyển phòng đang `pending`** tại một thời điểm — BE trả
-  `409`/`400` khi tạo mới nếu đã có yêu cầu `pending`.
-- Duyệt (`approve`) chỉ áp dụng được khi yêu cầu đang `pending` (BE trả `409` nếu yêu cầu đã được
-  xử lý bởi request khác trước đó — tránh 2 nhân viên duyệt trùng).
-- Khi **duyệt**: BE cần cập nhật giường cũ → `available`, giường mới → `occupied`, và tạo bản ghi
-  lịch sử chuyển phòng (tương ứng `ResidencyRecord` với `recordType: 'room_transfer'`,
-  `oldLocation`/`newLocation` — xem `src/common/types/record.type.ts`) để đồng bộ với trang quản
-  trị **Hồ sơ lưu trú**. Đây là điểm nối dữ liệu **hiện chưa có ở FE mock**, cần BE xác nhận thiết
-  kế.
-- Khi **từ chối**: không có tác động dữ liệu phòng/giường nào khác ngoài đổi `status`.
+### 6.3 Ràng buộc đã hiện thực
+
+- Tối đa **1 yêu cầu `pending`** tại một thời điểm/sinh viên → `409` nếu vi phạm.
+- Tạo mới yêu cầu **400** nếu giường mong muốn không còn `available`, hoặc sinh viên chưa có hồ sơ
+  lưu trú hiện tại (chưa từng nhận phòng).
+- `approve` **409** nếu yêu cầu không còn `pending`, hoặc giường mong muốn vừa hết `available`
+  (race-condition 2 yêu cầu cùng chọn 1 giường). Khi duyệt thành công, BE tự động:
+  - giường cũ → `available`; giường mới → `occupied`, gán `studentId`;
+  - cập nhật `Student.roomNumber`;
+  - tạo 1 `ResidencyRecord` loại `room_transfer` (mục 9).
+- `reject` chỉ đổi `status`, không tác động giường/hồ sơ lưu trú.
 
 ---
 
-## 6. Luồng 4: Yêu cầu trả phòng (Room Checkout Request)
+## 7. Luồng 4: Yêu cầu trả phòng (Room Checkout Request)
 
-### 6.1 Mô tả luồng
-
-Tương tự cấu trúc mục 5. **Phía sinh viên** (`/student/requests`, tab "Trả phòng"): form gồm vị trí
-hiện tại (chỉ đọc), **ngày dự kiến trả phòng** (bắt buộc, kiểu ngày) và lý do trả phòng (bắt buộc).
-**Phía nhân viên** (`/requests/room-checkouts`): danh sách + bộ lọc, xem chi tiết, **Phê duyệt**/
-**Từ chối** (chỉ khi `pending`).
-
-### 6.2 Data model đề xuất
+### 7.1 Data model
 
 ```ts
-type RoomCheckoutRequestStatus = 'pending' | 'approved' | 'rejected'
+type RoomCheckoutStatus = 'pending' | 'approved' | 'rejected'
 
 type RoomCheckoutRequest = {
   id: string
   studentId: string
   studentCode: string
   studentName: string
-  faculty: string
-  className: string
-  phone: string
-  email: string
-  building: string
-  floor: string
-  room: string
-  bed: string
+  faculty: string | null
+  className: string | null
+  phone: string | null
+  email: string | null
+  building: string // tên toà — BE tự tra từ hồ sơ lưu trú hiện tại
+  floor: string | null
+  room: string // mã phòng
+  bed: string // mã giường
   submittedAt: string
-  expectedCheckoutDate: string
-  status: RoomCheckoutRequestStatus
+  expectedCheckoutDate: string // yyyy-MM-dd
+  status: RoomCheckoutStatus
   reason: string
-  studentNote: string
-  attachments: { id: string; name: string; size: string; kind: 'document' | 'image' }[]
-  processedNote?: string
-  processedBy?: string
-  processedAt?: string
+  studentNote: string | null
+  attachments: AttachmentSummary[]
+  processedNote: string | null
+  processedBy: string | null
+  processedAt: string | null
+  history: RequestTimelineItem[]
 }
 ```
 
-### 6.3 API đề xuất
+### 7.2 API
 
 **Phía sinh viên:**
 
-| Method | Path | Mô tả |
-|---|---|---|
-| POST | `/room-checkout-requests` | Tạo yêu cầu trả phòng |
-| GET | `/room-checkout-requests/me?page=&size=` | Danh sách yêu cầu của sinh viên đang đăng nhập |
-| GET | `/room-checkout-requests/{id}` | Chi tiết 1 yêu cầu |
-
-Request body:
+| Method | Path                                     | Mô tả                 |
+| ------ | ---------------------------------------- | --------------------- |
+| POST   | `/room-checkout-requests`                | Tạo yêu cầu trả phòng |
+| GET    | `/room-checkout-requests/me?page=&size=` | Danh sách của tôi     |
+| GET    | `/room-checkout-requests/{id}`           | Chi tiết              |
 
 ```json
 {
   "expectedCheckoutDate": "2026-12-15",
-  "reason": "Kết thúc khóa học.",
+  "reason": "Kết thúc khoá học.",
   "studentNote": "",
   "attachmentIds": []
 }
@@ -537,47 +525,33 @@ Request body:
 
 **Phía nhân viên:**
 
-| Method | Path | Mô tả |
-|---|---|---|
-| GET | `/room-checkout-requests?page=&size=&keyword=&status=&building=&room=&fromDate=&toDate=` | Danh sách + bộ lọc |
-| PUT | `/room-checkout-requests/{id}/approve` | Duyệt (body: `{ "note": "..." }`) |
-| PUT | `/room-checkout-requests/{id}/reject` | Từ chối (body: `{ "note": "..." }`) |
+| Method | Path                                                                   | Mô tả                              |
+| ------ | ---------------------------------------------------------------------- | ---------------------------------- |
+| GET    | `/room-checkout-requests?page=&size=&keyword=&status=&building=&room=` | Danh sách + lọc                    |
+| PUT    | `/room-checkout-requests/{id}/approve`                                 | Duyệt — body `{ "note": "..." }`   |
+| PUT    | `/room-checkout-requests/{id}/reject`                                  | Từ chối — body `{ "note": "..." }` |
 
-### 6.4 Ràng buộc nghiệp vụ — **cần BE xác nhận**
+### 7.3 Ràng buộc đã hiện thực
 
-- Sinh viên chỉ nên có **tối đa 1 yêu cầu trả phòng đang `pending`**.
-- Khi **duyệt**: giường của sinh viên → `available`; hợp đồng/hồ sơ lưu trú tương ứng chuyển
-  `status: ended` (`ResidencyRecord`, có `actualCheckoutDate`/`endedDate`/`endedReason`) — cần
-  đối chiếu với luồng "trả phòng" đã có sẵn ở trang Hồ sơ lưu trú (`RecordsPage` đã có modal
-  `CheckoutModal` cho nhân viên tự trả phòng thủ công) để tránh 2 nguồn ghi đè nhau; BE xác nhận
-  yêu cầu trả phòng do sinh viên gửi có tự động hoàn tất luôn hồ sơ, hay chỉ là bước "xin phép",
-  còn thao tác trả phòng thực tế (đối chiếu tài sản, chỉ số điện nước) vẫn do nhân viên làm riêng
-  ở `RecordsPage` sau khi duyệt.
-- Không có nghiệp vụ liên quan đến kiểm tra công nợ trong phạm vi tài liệu này — nếu BE cần chặn
-  duyệt khi sinh viên còn nợ phí, cần bổ sung kiểm tra riêng (liên quan module Công nợ).
+- Tối đa **1 yêu cầu `pending`**/sinh viên → `409` nếu vi phạm; `400` nếu sinh viên chưa có hồ sơ
+  lưu trú hiện tại.
+- `approve` **tự động hoàn tất việc trả phòng** (không phải chỉ bước "xin phép"): giường →
+  `available`, `Student.roomNumber = null`, `Student.status = inactive`,
+  `Student.endDate = expectedCheckoutDate`, tạo `ResidencyRecord` loại `checkout` (mục 9). Nhân
+  viên không cần thao tác gì thêm ở nơi khác sau khi bấm duyệt.
+- Hệ thống **chưa kiểm tra công nợ** trước khi duyệt (ngoài phạm vi tài liệu này).
 
 ---
 
-## 7. Luồng 5: Yêu cầu hỗ trợ & bảo trì (Support & Maintenance Request)
+## 8. Luồng 5: Yêu cầu hỗ trợ & bảo trì (Support & Maintenance Request)
 
-### 7.1 Mô tả luồng
-
-**Phía sinh viên** (`/student/requests`, tab "Hỗ trợ & bảo trì"): form gồm loại sự cố (điện/nước/
-internet/thiết bị khác), vị trí (phòng/khu vực chung), vị trí hiện tại (chỉ đọc), mức độ ưu tiên
-(thấp/trung bình/cao — bắt buộc chọn), mô tả chi tiết (bắt buộc) và ảnh đính kèm (tùy chọn).
-**Phía nhân viên** (`/requests/support-maintenance`): danh sách + bộ lọc (từ khoá, trạng thái, mức
-độ ưu tiên, loại sự cố, tòa), xem chi tiết, **Phê duyệt**/**Từ chối** (chỉ khi `pending`).
-
-Loại yêu cầu này còn được **tự động sinh** từ luồng Nhận phòng khi có tài sản báo sự cố (mục 4.5)
-— dùng chung 100% resource, phân biệt bằng trường `source`.
-
-### 7.2 Data model đề xuất
+### 8.1 Data model
 
 ```ts
 type SupportMaintenanceStatus = 'pending' | 'approved' | 'rejected'
 type SupportMaintenancePriority = 'low' | 'medium' | 'high'
 type SupportMaintenanceIssueType =
-  | 'electrical' | 'plumbing' | 'internet' | 'doorLock' | 'appliance' | 'other'
+  'electrical' | 'plumbing' | 'internet' | 'doorLock' | 'appliance' | 'other'
 type SupportMaintenanceSource = 'student_submitted' | 'check_in'
 
 type SupportMaintenanceRequest = {
@@ -585,43 +559,37 @@ type SupportMaintenanceRequest = {
   studentId: string
   studentCode: string
   studentName: string
-  faculty: string
-  className: string
-  phone: string
-  email: string
+  faculty: string | null
+  className: string | null
+  phone: string | null
+  email: string | null
   title: string
   description: string
   issueType: SupportMaintenanceIssueType
   issueLocation: 'room' | 'commonArea'
   priority: SupportMaintenancePriority
   status: SupportMaintenanceStatus
-  building: string
-  room: string
+  building: string | null // BE tự tra từ hồ sơ lưu trú hiện tại
+  room: string | null // chỉ có giá trị khi issueLocation = 'room'
   submittedAt: string
-  attachments: { id: string; name: string; size: string; kind: 'document' | 'image' }[]
-  processedNote?: string
-  processedBy?: string
-  processedAt?: string
+  attachments: AttachmentSummary[]
+  processedNote: string | null
+  processedBy: string | null
+  processedAt: string | null
   source: SupportMaintenanceSource
-  originCheckInAssetId?: string   // có giá trị nếu source = 'check_in'
+  originCheckInAssetId: string | null
 }
 ```
 
-> Ghi chú: mock FE hiện dùng `titleKey`/`descriptionKey` (khóa i18n) vì dữ liệu mẫu cần đa ngôn
-> ngữ. Với dữ liệu thật do sinh viên nhập, BE trả **chuỗi văn bản thật** (`title`, `description`),
-> không phải khóa dịch.
-
-### 7.3 API đề xuất
+### 8.2 API
 
 **Phía sinh viên:**
 
-| Method | Path | Mô tả |
-|---|---|---|
-| POST | `/support-maintenance-requests` | Tạo yêu cầu hỗ trợ/bảo trì |
-| GET | `/support-maintenance-requests/me?page=&size=` | Danh sách yêu cầu của sinh viên đang đăng nhập (gồm cả yêu cầu tự sinh từ nhận phòng) |
-| GET | `/support-maintenance-requests/{id}` | Chi tiết 1 yêu cầu |
-
-Request body:
+| Method | Path                                           | Mô tả                                                    |
+| ------ | ---------------------------------------------- | -------------------------------------------------------- |
+| POST   | `/support-maintenance-requests`                | Tạo yêu cầu                                              |
+| GET    | `/support-maintenance-requests/me?page=&size=` | Danh sách của tôi (gồm cả yêu cầu tự sinh từ nhận phòng) |
+| GET    | `/support-maintenance-requests/{id}`           | Chi tiết                                                 |
 
 ```json
 {
@@ -634,110 +602,207 @@ Request body:
 }
 ```
 
+Lưu ý: **không** gửi `buildingId`/`roomId` — BE tự tra vị trí từ hồ sơ lưu trú hiện tại của sinh
+viên (chỉ set `room` khi `issueLocation = "room"`).
+
 **Phía nhân viên:**
 
-| Method | Path | Mô tả |
-|---|---|---|
-| GET | `/support-maintenance-requests?page=&size=&keyword=&status=&priority=&issueType=&building=` | Danh sách + bộ lọc |
-| PUT | `/support-maintenance-requests/{id}/approve` | Duyệt (body: `{ "note": "..." }`) |
-| PUT | `/support-maintenance-requests/{id}/reject` | Từ chối (body: `{ "note": "..." }`) |
+| Method | Path                                                                                          | Mô tả                              |
+| ------ | --------------------------------------------------------------------------------------------- | ---------------------------------- |
+| GET    | `/support-maintenance-requests?page=&size=&keyword=&status=&priority=&issueType=&buildingId=` | Danh sách + lọc                    |
+| PUT    | `/support-maintenance-requests/{id}/approve`                                                  | Duyệt — body `{ "note": "..." }`   |
+| PUT    | `/support-maintenance-requests/{id}/reject`                                                   | Từ chối — body `{ "note": "..." }` |
 
-### 7.4 Ràng buộc & gợi ý liên kết — **cần BE xác nhận**
+### 8.3 Ràng buộc đã hiện thực
 
-- Không giới hạn số lượng yêu cầu `pending` cùng lúc (khác với 2 loại yêu cầu trên) — sinh viên có
-  thể báo nhiều sự cố khác nhau.
-- Khi **duyệt** một yêu cầu có `originCheckInAssetId`, đề xuất BE liên kết sang **module Facilities
-  Assets** đã có sẵn: gọi tương đương `POST /assets/{assetId}/maintenance-history` để tự chuyển
-  `condition` tài sản sang `maintenance` và ghi log bảo trì, tránh nhân viên phải nhập lại thủ công
-  ở 2 nơi. Cần BE xác nhận có muốn nối 2 luồng này hay giữ tách biệt (yêu cầu chỉ là "đơn xin", còn
-  việc bảo trì tài sản nhân viên tạo thủ công sau khi duyệt).
-- `priority` chỉ mang tính hiển thị/sắp xếp ở giai đoạn hiện tại, không có SLA/deadline tự động đi
-  kèm — nếu nghiệp vụ cần, cần bổ sung riêng.
+- Không giới hạn số lượng yêu cầu `pending` cùng lúc.
+- `approve` một yêu cầu có `originCheckInAssetId` (sinh từ nhận phòng): BE tự gọi vào lịch sử bảo
+  trì của module Facilities Assets (tương đương `POST /assets/{assetId}/maintenance-history`),
+  chuyển `condition` tài sản sang `maintenance`.
+- `priority` hiện chỉ mang tính hiển thị/sắp xếp, chưa có SLA/deadline tự động.
 
 ---
 
-## 8. Trang tổng hợp "Yêu cầu của tôi" (`/student/requests`)
+## 9. Hồ sơ lưu trú (Residency Records) — resource mới
 
-FE hiển thị **1 bảng duy nhất** gộp cả 3 loại yêu cầu ở mục 5/6/7 (cột "Loại yêu cầu" phân biệt),
-kèm bộ đếm tổng/chờ duyệt/đã duyệt/từ chối và tìm kiếm/lọc theo loại + khoảng ngày gửi.
+Trước đây backend **chưa có** resource này; được thêm mới để đồng bộ dữ liệu giữa 5 luồng tự phục
+vụ và trang quản trị "Hồ sơ lưu trú" (nếu FE có trang tương ứng).
 
-Đề xuất 1 trong 2 phương án — **cần BE chọn và xác nhận**:
+```ts
+type ResidencyRecordType = 'new' | 'room_transfer' | 'checkout'
 
-- **Phương án A (khuyến nghị)**: BE cung cấp thêm 1 endpoint tổng hợp
-  `GET /me/requests?kind=&page=&size=&fromDate=&toDate=&keyword=` trả về danh sách rút gọn:
+type ResidencyRecord = {
+  id: string
+  studentId: string
+  recordType: ResidencyRecordType
+  buildingId: string | null
+  buildingName: string | null
+  floorId: string | null
+  floorName: string | null
+  roomId: string | null
+  roomCode: string | null
+  bedId: string | null
+  bedCode: string | null
+  oldBuildingName: string | null // chỉ có ở recordType = 'room_transfer'
+  oldRoomCode: string | null
+  oldBedCode: string | null
+  registrationId: string | null // có giá trị khi recordType = 'new'
+  roomTransferRequestId: string | null // có giá trị khi recordType = 'room_transfer'
+  roomCheckoutRequestId: string | null // có giá trị khi recordType = 'checkout'
+  effectiveDate: string
+  endedReason: string | null // lý do trả phòng, chỉ có ở recordType = 'checkout'
+}
+```
 
-  ```ts
-  type StudentRequestSummary = {
-    id: string
-    kind: 'roomTransfer' | 'roomCheckout' | 'supportMaintenance'
-    summary: string        // 1 dòng tóm tắt — vd lý do chuyển phòng, hoặc tiêu đề sự cố
-    submittedAt: string
-    status: 'pending' | 'approved' | 'rejected'
-  }
-  ```
+| Method | Path                                                    | Vai trò   | Mô tả                                                            |
+| ------ | ------------------------------------------------------- | --------- | ---------------------------------------------------------------- |
+| GET    | `/residency-records/me`                                 | Sinh viên | Nơi ở hiện tại (404 nếu chưa từng nhận phòng, hoặc đã trả phòng) |
+| GET    | `/residency-records?page=&size=&studentId=&recordType=` | Nhân viên | Toàn bộ lịch sử lưu trú                                          |
 
-  Khi sinh viên bấm "Xem", FE gọi tiếp `GET /{kind-endpoint}/{id}` tương ứng (mục 5.3/6.3/7.3) để
-  lấy đầy đủ chi tiết.
-
-- **Phương án B**: FE tự gọi 3 endpoint `GET .../me` ở mục 5/6/7 song song rồi gộp + sắp xếp lại
-  theo `submittedAt` ở phía client. Đơn giản hơn cho BE (không cần endpoint mới) nhưng tốn 3 lượt
-  gọi mỗi lần tải trang và phân trang tổng không chính xác tuyệt đối (phải phân trang từng nguồn
-  rồi merge).
-
----
-
-## 9. Bảng tổng hợp toàn bộ endpoint đề xuất
-
-| # | Method | Path | Vai trò | Mô tả |
-|---|---|---|---|---|
-| 1 | POST | `/registrations` | Sinh viên | Tạo đăng ký KTX |
-| 2 | GET | `/registrations/me` | Sinh viên | Đăng ký hiện tại |
-| 3 | POST | `/registrations/{id}/pay` | Sinh viên | Xác nhận thanh toán ngay |
-| 4 | GET | `/registrations/{id}` | Cả 2 | Chi tiết đăng ký |
-| 5 | GET | `/check-in/me` | Sinh viên | Biên bản nhận phòng đang chờ xử lý |
-| 6 | PUT | `/check-in/{id}/assets/{assetId}` | Sinh viên | Đánh giá 1 tài sản bàn giao |
-| 7 | POST | `/check-in/{id}/submit` | Sinh viên | Xác nhận nhận phòng, khoá biên bản |
-| 8 | POST | `/check-in/{id}/room-transfer-request` | Sinh viên | Gửi yêu cầu chuyển phòng từ nhận phòng có sự cố |
-| 9 | POST | `/room-transfer-requests` | Sinh viên | Tạo yêu cầu chuyển phòng |
-| 10 | GET | `/room-transfer-requests/me` | Sinh viên | Danh sách yêu cầu chuyển phòng của tôi |
-| 11 | GET | `/room-transfer-requests/{id}` | Cả 2 | Chi tiết yêu cầu chuyển phòng |
-| 12 | GET | `/room-transfer-requests` | Nhân viên | Danh sách + lọc toàn hệ thống |
-| 13 | PUT | `/room-transfer-requests/{id}/approve` | Nhân viên | Duyệt |
-| 14 | PUT | `/room-transfer-requests/{id}/reject` | Nhân viên | Từ chối |
-| 15 | POST | `/room-checkout-requests` | Sinh viên | Tạo yêu cầu trả phòng |
-| 16 | GET | `/room-checkout-requests/me` | Sinh viên | Danh sách yêu cầu trả phòng của tôi |
-| 17 | GET | `/room-checkout-requests/{id}` | Cả 2 | Chi tiết yêu cầu trả phòng |
-| 18 | GET | `/room-checkout-requests` | Nhân viên | Danh sách + lọc toàn hệ thống |
-| 19 | PUT | `/room-checkout-requests/{id}/approve` | Nhân viên | Duyệt |
-| 20 | PUT | `/room-checkout-requests/{id}/reject` | Nhân viên | Từ chối |
-| 21 | POST | `/support-maintenance-requests` | Sinh viên | Tạo yêu cầu hỗ trợ & bảo trì |
-| 22 | GET | `/support-maintenance-requests/me` | Sinh viên | Danh sách yêu cầu của tôi |
-| 23 | GET | `/support-maintenance-requests/{id}` | Cả 2 | Chi tiết yêu cầu |
-| 24 | GET | `/support-maintenance-requests` | Nhân viên | Danh sách + lọc toàn hệ thống |
-| 25 | PUT | `/support-maintenance-requests/{id}/approve` | Nhân viên | Duyệt |
-| 26 | PUT | `/support-maintenance-requests/{id}/reject` | Nhân viên | Từ chối |
-| 27 | GET | `/me/requests` | Sinh viên | (Tuỳ chọn — phương án A mục 8) Danh sách tổng hợp 3 loại yêu cầu |
-| 28 | POST | `/attachments` (tên đề xuất) | Cả 2 | Upload file đính kèm dùng chung (xem mục 2.5) |
+"Nơi ở hiện tại" = bản ghi mới nhất theo `effectiveDate` mà `recordType != 'checkout'`.
 
 ---
 
-## 10. Tổng hợp mở — cần BE xác nhận
+## 10. Trang tổng hợp "Yêu cầu của tôi"
 
-1. **Đăng ký ↔ Hồ sơ lưu trú**: khi đăng ký được duyệt/thanh toán, có tự sinh `ResidencyRecord`
-   phía quản trị (`/records`) không? (mục 3.4)
-2. **Thanh toán đăng ký**: dùng module Công nợ/thanh toán đã có sẵn, hay cần API thanh toán riêng
-   cho đăng ký? (mục 3.4)
-3. **Danh sách tài sản bàn giao lúc nhận phòng**: lấy trực tiếp từ `GET /assets?roomId=` (module
-   Facilities) hay là 1 checklist riêng do BE định nghĩa theo từng loại phòng? (mục 4.4)
-4. **Chuyển phòng được duyệt** → cập nhật giường cũ/mới + tạo lịch sử chuyển phòng ở `/records`
-   như thế nào? (mục 5.4)
-5. **Trả phòng do sinh viên yêu cầu** vs **trả phòng nhân viên tự thao tác** ở `/records` — duyệt
-   yêu cầu có tự hoàn tất luôn hồ sơ lưu trú, hay chỉ là bước "xin phép" trước? (mục 6.4)
-6. **Yêu cầu hỗ trợ & bảo trì được duyệt** có tự tạo bản ghi lịch sử bảo trì ở module Assets
-   không, hay nhân viên tự nhập tay sau đó? (mục 7.4)
-7. **Trang "Yêu cầu của tôi"**: chọn phương án A (endpoint tổng hợp) hay B (FE tự gộp 3 nguồn)?
-   (mục 8)
-8. **Upload đính kèm**: endpoint chung cho mọi loại yêu cầu, hay mỗi loại yêu cầu có endpoint
-   upload riêng gắn theo `requestId`? (mục 2.5)
-9. **Giới hạn 1 yêu cầu `pending`/loại** (chuyển phòng, trả phòng) — xác nhận ràng buộc và mã lỗi
-   trả về khi vi phạm.
+Đã chọn **phương án A** — endpoint tổng hợp:
+
+```http
+GET /me/requests?page=&size=&kind=&keyword=&fromDate=&toDate=
+```
+
+`kind` là 1 trong `roomTransfer | roomCheckout | supportMaintenance`, bỏ trống = lấy cả 3 loại.
+`fromDate`/`toDate` dạng `yyyy-MM-dd`, lọc theo `submittedAt`. `keyword` tìm trong `summary`.
+
+```ts
+type StudentRequestSummary = {
+  id: string
+  kind: 'roomTransfer' | 'roomCheckout' | 'supportMaintenance'
+  summary: string // = reason (chuyển/trả phòng) hoặc title (hỗ trợ & bảo trì)
+  submittedAt: string
+  status: 'pending' | 'approved' | 'rejected'
+}
+```
+
+Khi sinh viên bấm "Xem", gọi tiếp `GET /{kind-endpoint}/{id}` tương ứng (mục 6.2/7.2/8.2) để lấy
+đầy đủ chi tiết. Kết quả được BE gộp & sắp xếp theo `submittedAt` ở tầng service (không phải UNION
+SQL), phân trang chính xác trên tập đã gộp.
+
+---
+
+## 11. Ví dụ dùng fetch/axios
+
+```ts
+const BASE_URL = 'http://localhost:8080/api/sdms/v1'
+
+async function uploadAttachment(file: File, token: string) {
+  const form = new FormData()
+  form.append('file', file)
+  const res = await fetch(`${BASE_URL}/attachments`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}` },
+    body: form,
+  })
+  return res.json() // { id, name, size, kind, url, contentType }
+}
+
+async function createRoomTransferRequest(
+  token: string,
+  body: {
+    desiredBuildingId: string
+    desiredFloorId?: string
+    desiredRoomId: string
+    desiredBedId: string
+    reason: string
+    attachmentIds?: string[]
+  },
+) {
+  const res = await fetch(`${BASE_URL}/room-transfer-requests`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+    body: JSON.stringify(body),
+  })
+  if (!res.ok) throw await res.json()
+  return res.json()
+}
+```
+
+---
+
+## 12. Lưu ý quan trọng cho FE
+
+1. `id` trả về từ mọi endpoint tạo/duyệt yêu cầu **là mã hiển thị** — hiển thị thẳng, không cần
+   format thêm.
+2. Ảnh minh chứng/đính kèm phải upload qua `POST /attachments` **trước**, rồi mới gửi `id` vào
+   `attachmentIds`/`evidenceAttachmentIds` — không gửi kèm file trực tiếp trong body JSON tạo yêu
+   cầu.
+3. `attachment.url` **đã là URL Cloudinary đầy đủ** (`https://res.cloudinary.com/...`) — dùng
+   thẳng, **không** nối thêm `BASE_URL`. Đây là điểm khác so với thiết kế local-disk ban đầu.
+4. Vị trí hiện tại (chuyển phòng, trả phòng, hỗ trợ & bảo trì) luôn do BE tự tra — nếu sinh viên
+   chưa từng nhận phòng, các API tạo yêu cầu tương ứng trả `400`.
+5. Chuyển phòng và trả phòng đều giới hạn **tối đa 1 yêu cầu `pending`**/sinh viên; hỗ trợ & bảo trì
+   thì không giới hạn.
+6. `PricingPeriod` gửi lên là chuỗi `"6months"`/`"1year"` (không phải số tháng).
+7. `hasSignature` trong `POST /check-in/{id}/submit` phải là `true`, và mọi tài sản phải khác
+   `"unchecked"`, nếu không sẽ nhận `400`.
+8. Toàn bộ ngày dạng "chỉ ngày" (`expectedCheckoutDate`, `fromDate`, `toDate`...) dùng định dạng
+   `yyyy-MM-dd`.
+
+---
+
+## 13. Bảng tổng hợp toàn bộ endpoint
+
+| #   | Method | Path                                         | Vai trò   | Mô tả                                                   |
+| --- | ------ | -------------------------------------------- | --------- | ------------------------------------------------------- |
+| 1   | POST   | `/registrations`                             | Sinh viên | Tạo đăng ký KTX                                         |
+| 2   | GET    | `/registrations/me`                          | Sinh viên | Đăng ký gần nhất của tôi                                |
+| 3   | POST   | `/registrations/{id}/pay`                    | Sinh viên | Xác nhận thanh toán ngay → tự hoàn tất, không qua duyệt |
+| 4   | POST   | `/registrations/{id}/cancel`                 | Sinh viên | Tự huỷ đăng ký (trước khi thanh toán)                   |
+| 5   | GET    | `/registrations/{id}`                        | Cả 2      | Chi tiết đăng ký                                        |
+| 6   | GET    | `/registrations`                             | Nhân viên | Danh sách + lọc                                         |
+| 7   | PUT    | `/registrations/{id}/approve`                | Nhân viên | Duyệt (chỉ dùng cho bản ghi ngoại lệ còn kẹt ở `paid`)  |
+| 8   | PUT    | `/registrations/{id}/reject`                 | Nhân viên | Từ chối                                                 |
+| 9   | GET    | `/check-in/me`                               | Sinh viên | Biên bản nhận phòng đang chờ xử lý                      |
+| 10  | PUT    | `/check-in/{id}/assets/{assetId}`            | Sinh viên | Đánh giá 1 tài sản bàn giao                             |
+| 11  | POST   | `/check-in/{id}/submit`                      | Sinh viên | Xác nhận nhận phòng, khoá biên bản                      |
+| 12  | POST   | `/check-in/{id}/room-transfer-request`       | Sinh viên | Gửi yêu cầu chuyển phòng từ nhận phòng có sự cố         |
+| 13  | POST   | `/room-transfer-requests`                    | Sinh viên | Tạo yêu cầu chuyển phòng                                |
+| 14  | GET    | `/room-transfer-requests/me`                 | Sinh viên | Danh sách của tôi                                       |
+| 15  | GET    | `/room-transfer-requests/{id}`               | Cả 2      | Chi tiết                                                |
+| 16  | GET    | `/room-transfer-requests`                    | Nhân viên | Danh sách + lọc toàn hệ thống                           |
+| 17  | PUT    | `/room-transfer-requests/{id}/approve`       | Nhân viên | Duyệt                                                   |
+| 18  | PUT    | `/room-transfer-requests/{id}/reject`        | Nhân viên | Từ chối                                                 |
+| 19  | POST   | `/room-checkout-requests`                    | Sinh viên | Tạo yêu cầu trả phòng                                   |
+| 20  | GET    | `/room-checkout-requests/me`                 | Sinh viên | Danh sách của tôi                                       |
+| 21  | GET    | `/room-checkout-requests/{id}`               | Cả 2      | Chi tiết                                                |
+| 22  | GET    | `/room-checkout-requests`                    | Nhân viên | Danh sách + lọc toàn hệ thống                           |
+| 23  | PUT    | `/room-checkout-requests/{id}/approve`       | Nhân viên | Duyệt (tự hoàn tất trả phòng)                           |
+| 24  | PUT    | `/room-checkout-requests/{id}/reject`        | Nhân viên | Từ chối                                                 |
+| 25  | POST   | `/support-maintenance-requests`              | Sinh viên | Tạo yêu cầu hỗ trợ & bảo trì                            |
+| 26  | GET    | `/support-maintenance-requests/me`           | Sinh viên | Danh sách của tôi                                       |
+| 27  | GET    | `/support-maintenance-requests/{id}`         | Cả 2      | Chi tiết                                                |
+| 28  | GET    | `/support-maintenance-requests`              | Nhân viên | Danh sách + lọc toàn hệ thống                           |
+| 29  | PUT    | `/support-maintenance-requests/{id}/approve` | Nhân viên | Duyệt (tự ghi lịch sử bảo trì tài sản)                  |
+| 30  | PUT    | `/support-maintenance-requests/{id}/reject`  | Nhân viên | Từ chối                                                 |
+| 31  | GET    | `/residency-records/me`                      | Sinh viên | Nơi ở hiện tại                                          |
+| 32  | GET    | `/residency-records`                         | Nhân viên | Lịch sử lưu trú toàn hệ thống                           |
+| 33  | GET    | `/me/requests`                               | Sinh viên | Danh sách tổng hợp 3 loại yêu cầu                       |
+| 34  | POST   | `/attachments`                               | Cả 2      | Upload file đính kèm dùng chung (lưu trên Cloudinary)   |
+
+---
+
+## 14. Current project status
+
+Backend hiện đã hỗ trợ đầy đủ 34 endpoint ở mục 13, cùng với:
+
+- `BedStatus` có thêm giá trị `reserved` (giữ chỗ khi đăng ký chưa được duyệt).
+- Entity mới: `Registration`, `CheckInRecord` + `CheckInAssetEvaluation`, `RoomTransferRequest`,
+  `RoomCheckoutRequest`, `SupportMaintenanceRequest`, `ResidencyRecord`, `Attachment`.
+- Đính kèm lưu trên **Cloudinary** qua `CloudinaryStorageService` dùng chung với module Quy định,
+  folder cấu hình bởi `app.cloudinary.attachments-folder` (mặc định `sdms/attachments`, override
+  bằng biến môi trường `CLOUDINARY_ATTACHMENTS_FOLDER`). Cần khai báo `CLOUDINARY_CLOUD_NAME`,
+  `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` — nếu thiếu, `POST /attachments` trả `503`.
+- Hạn thanh toán đăng ký cấu hình qua `app.registration.payment-deadline-hours` (mặc định `72`).
+
+Các API Buildings/Floors/Rooms/Beds/Assets (`FACILITIES_FE_INTEGRATION.md`) và Students
+(`FE_STUDENT_INTEGRATION.md`) không đổi, vẫn dùng như tài liệu tương ứng.

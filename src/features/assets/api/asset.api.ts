@@ -97,7 +97,10 @@ export const assetApi = {
     return httpClient<MaintenanceHistoryItem[]>(`/assets/${id}/maintenance-history`)
   },
 
-  async addMaintenanceHistory(id: string, body: MaintenanceCreateBody): Promise<MaintenanceHistoryItem> {
+  async addMaintenanceHistory(
+    id: string,
+    body: MaintenanceCreateBody,
+  ): Promise<MaintenanceHistoryItem> {
     return httpClient<MaintenanceHistoryItem>(`/assets/${id}/maintenance-history`, {
       method: 'POST',
       body: JSON.stringify(body),

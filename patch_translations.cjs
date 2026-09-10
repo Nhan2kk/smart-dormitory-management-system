@@ -1,7 +1,7 @@
-const fs = require('fs');
+const fs = require('fs')
 
-const viPath = 'd:/Nam_4/DATN/smart-dormitory-management-system/src/app/i18n/locales/vi.ts';
-const enPath = 'd:/Nam_4/DATN/smart-dormitory-management-system/src/app/i18n/locales/en.ts';
+const viPath = 'd:/Nam_4/DATN/smart-dormitory-management-system/src/app/i18n/locales/vi.ts'
+const enPath = 'd:/Nam_4/DATN/smart-dormitory-management-system/src/app/i18n/locales/en.ts'
 
 const viAssetsObj = `    assets: {
       title: 'Quản lý tài sản',
@@ -80,7 +80,7 @@ const viAssetsObj = `    assets: {
         available: 'Khả dụng',
         inactive: 'Vô hiệu'
       }
-    },`;
+    },`
 
 const enAssetsObj = `    assets: {
       title: 'Asset Management',
@@ -159,7 +159,7 @@ const enAssetsObj = `    assets: {
         available: 'Available',
         inactive: 'Inactive'
       }
-    },`;
+    },`
 
 const viRoomsObj = `    rooms: {
       title: 'Quản lý phòng',
@@ -208,7 +208,7 @@ const viRoomsObj = `    rooms: {
         save: 'Lưu thay đổi',
         selectPrompt: 'Vui lòng chọn một phòng'
       }
-    },`;
+    },`
 
 const enRoomsObj = `    rooms: {
       title: 'Room Management',
@@ -257,32 +257,50 @@ const enRoomsObj = `    rooms: {
         save: 'Save Changes',
         selectPrompt: 'Please select a room'
       }
-    },`;
+    },`
 
-let viContent = fs.readFileSync(viPath, 'utf8');
-let enContent = fs.readFileSync(enPath, 'utf8');
+let viContent = fs.readFileSync(viPath, 'utf8')
+let enContent = fs.readFileSync(enPath, 'utf8')
 
 // Replace assets in vi.ts
-viContent = viContent.replace(/assets:\s*\{[\s\S]*?\}\n  \}\n\} as const/, viAssetsObj.slice(0, -1) + '\n  }\n} as const');
+viContent = viContent.replace(
+  /assets:\s*\{[\s\S]*?\}\n  \}\n\} as const/,
+  viAssetsObj.slice(0, -1) + '\n  }\n} as const',
+)
 
 // Replace rooms in vi.ts
-viContent = viContent.replace(/rooms:\s*\{[\s\S]*?assets:/, viRoomsObj + '\n' + viAssetsObj.split(':')[0] + ':');
+viContent = viContent.replace(
+  /rooms:\s*\{[\s\S]*?assets:/,
+  viRoomsObj + '\n' + viAssetsObj.split(':')[0] + ':',
+)
 
 // For en.ts, just inject rooms and assets before the closing brackets of facilities
 // assuming it doesn't have them yet or they are incomplete.
 if (enContent.includes('rooms:')) {
-  enContent = enContent.replace(/rooms:\s*\{[\s\S]*?\}\n  \}\n\} as const/, enRoomsObj.slice(0, -1) + '\n  }\n} as const');
+  enContent = enContent.replace(
+    /rooms:\s*\{[\s\S]*?\}\n  \}\n\} as const/,
+    enRoomsObj.slice(0, -1) + '\n  }\n} as const',
+  )
 } else {
-  enContent = enContent.replace(/\n  \}\n\} as const/, '\n' + enRoomsObj.slice(0, -1) + '\n  }\n} as const');
+  enContent = enContent.replace(
+    /\n  \}\n\} as const/,
+    '\n' + enRoomsObj.slice(0, -1) + '\n  }\n} as const',
+  )
 }
 
 if (enContent.includes('assets:')) {
-  enContent = enContent.replace(/assets:\s*\{[\s\S]*?\}\n  \}\n\} as const/, enAssetsObj.slice(0, -1) + '\n  }\n} as const');
+  enContent = enContent.replace(
+    /assets:\s*\{[\s\S]*?\}\n  \}\n\} as const/,
+    enAssetsObj.slice(0, -1) + '\n  }\n} as const',
+  )
 } else {
-  enContent = enContent.replace(/\n  \}\n\} as const/, '\n' + enAssetsObj.slice(0, -1) + '\n  }\n} as const');
+  enContent = enContent.replace(
+    /\n  \}\n\} as const/,
+    '\n' + enAssetsObj.slice(0, -1) + '\n  }\n} as const',
+  )
 }
 
-fs.writeFileSync(viPath, viContent);
-fs.writeFileSync(enPath, enContent);
+fs.writeFileSync(viPath, viContent)
+fs.writeFileSync(enPath, enContent)
 
-console.log("Translations patched successfully!");
+console.log('Translations patched successfully!')
