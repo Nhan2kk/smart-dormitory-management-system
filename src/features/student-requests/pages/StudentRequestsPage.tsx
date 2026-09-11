@@ -5,13 +5,12 @@ import {
   CalendarDays,
   Check,
   CheckCircle2,
+  ChevronDown,
   Clock3,
   DoorOpen,
-  Eye,
   FileText,
   Image,
   Inbox,
-  MoreHorizontal,
   Plus,
   Search,
   ThumbsDown,
@@ -37,8 +36,11 @@ import {
 import { EMPTY_ROOM_TRANSFER_DRAFT } from '../../../common/constants'
 import { getErrorMessage } from '../../../common/services/interceptor'
 import type {
+  AttachmentRecord,
   Bill,
+  BillStatus,
   RoomCheckoutRequest,
+  RoomTransferAttachment,
   RoomTransferPlace,
   RoomTransferRequest,
   StudentRequestDraft,
@@ -56,16 +58,31 @@ import { roomTransferRequestApi } from '../../room-transfer-requests/api/room-tr
 import { supportMaintenanceRequestApi } from '../../support-maintenance-requests/api/support-maintenance-request.api'
 import { useMyRequests } from '../hooks/useMyRequests'
 
+type ConfirmRepairHandler = (
+  result: 'done' | 'not_done',
+  feedback?: { note?: string; attachmentIds?: string[] },
+) => void
+
 const EMPTY_LOCATION: RoomTransferPlace = { building: '—', room: '—', bed: '—' }
 const STATUS_CLASS: Record<StudentRequestStatus, string> = {
   pending: 'soft-warning',
   approved: 'soft-success',
   rejected: 'soft-danger',
+  received: 'soft-primary',
+  repaired: 'soft-accent',
+  completed: 'soft-success',
+  reopened: 'soft-secondary',
 }
 const KIND_STYLE: Record<StudentRequestKind, { icon: typeof Wrench; tone: string }> = {
   roomTransfer: { icon: ArrowLeftRight, tone: 'soft-accent' },
   roomCheckout: { icon: DoorOpen, tone: 'soft-danger' },
   supportMaintenance: { icon: Wrench, tone: 'soft-warning' },
+}
+const BILL_STATUS_CLASS: Record<BillStatus, string> = {
+  pending: 'soft-warning',
+  paid: 'soft-success',
+  failed: 'soft-danger',
+  cancelled: 'bg-surface-muted text-app-muted',
 }
 const EMPTY_DRAFT: StudentRequestDraft = {
   kind: 'roomTransfer',
@@ -132,10 +149,17 @@ export function StudentRequestsPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [detailRequest])
 
-  const handleConfirmRepair = async (result: 'done' | 'not_done') => {
+  const handleConfirmRepair = async (
+    result: 'done' | 'not_done',
+    feedback?: { note?: string; attachmentIds?: string[] },
+  ) => {
     if (!detailRequest || detailRequest.kind !== 'supportMaintenance') return
     try {
-      await supportMaintenanceRequestApi.confirm(detailRequest.id, { result })
+      await supportMaintenanceRequestApi.confirm(detailRequest.id, {
+        result,
+        note: feedback?.note,
+        attachmentIds: feedback?.attachmentIds,
+      })
       await loadDetail(detailRequest.kind, detailRequest.id)
       await reload()
       notify(t('studentRequests.detail.confirmSuccess'), 'success')
@@ -144,15 +168,12 @@ export function StudentRequestsPage() {
     }
   }
 
-  const [billRefreshToken, setBillRefreshToken] = useState(0)
-
   const handlePayBill = async () => {
     if (!payingBill || !detailRequest) return
     try {
       await billApi.pay(payingBill.id, 'bank_transfer')
       setPayingBill(null)
       await loadDetail(detailRequest.kind, detailRequest.id)
-      setBillRefreshToken((value) => value + 1)
       notify(t('bills.messages.paid'), 'success')
     } catch (e) {
       notify(getErrorMessage(e), 'error')
@@ -369,10 +390,10 @@ export function StudentRequestsPage() {
         </div>
 
         <div className="app-scrollbar min-h-0 flex-1 overflow-auto">
-          <table className="w-full min-w-[760px] border-collapse text-left">
+          <table className="w-full min-w-[880px] border-collapse text-left">
             <thead className="table-head text-app-muted sticky top-0 z-10">
               <tr>
-                {['index', 'id', 'kind', 'summary', 'submittedAt', 'status', 'actions'].map(
+                {['index', 'id', 'kind', 'summary', 'submittedAt', 'status', 'paymentStatus'].map(
                   (key) => (
                     <th key={key} className="px-3 py-2.5 font-semibold">
                       {t(`studentRequests.table.${key}`)}
@@ -386,7 +407,11 @@ export function StudentRequestsPage() {
                 const kind = KIND_STYLE[request.kind]
                 const KindIcon = kind.icon
                 return (
-                  <tr key={request.id} className="border-app-border border-t">
+                  <tr
+                    key={request.id}
+                    onClick={() => openDetail(request.kind, request.id)}
+                    className="border-app-border hover:bg-surface-muted cursor-pointer border-t transition"
+                  >
                     <td data-column="index" className="text-app-muted px-3 py-3">
                       {(safePage - 1) * pageSize + index + 1}
                     </td>
@@ -410,23 +435,14 @@ export function StudentRequestsPage() {
                         {t(`studentRequests.status.${request.status}`)}
                       </span>
                     </td>
-                    <td className="px-3 py-3">
-                      <div className="flex items-center gap-1">
-                        <button
-                          type="button"
-                          onClick={() => openDetail(request.kind, request.id)}
-                          className="text-primary interactive-muted flex items-center gap-1 rounded-lg px-2 py-1 font-semibold"
-                        >
-                          <Eye size={15} /> {t('common.view')}
-                        </button>
-                        <button
-                          type="button"
-                          aria-label={t('studentRequests.more')}
-                          className="text-app-muted interactive-muted grid h-8 w-8 place-items-center rounded-lg"
-                        >
-                          <MoreHorizontal size={16} />
-                        </button>
-                      </div>
+                    <td data-column="paymentStatus" className="px-3 py-3">
+                      {request.billStatus ? (
+                        <span className={`${BILL_STATUS_CLASS[request.billStatus]} status-badge`}>
+                          {t(`bills.status.${request.billStatus}`)}
+                        </span>
+                      ) : (
+                        <span className="text-app-muted">—</span>
+                      )}
                     </td>
                   </tr>
                 )
@@ -507,10 +523,9 @@ export function StudentRequestsPage() {
           data={detailData}
           isLoading={isDetailLoading}
           locale={locale}
-          billRefreshToken={billRefreshToken}
           onClose={() => setDetailRequest(null)}
           onPayBill={setPayingBill}
-          onConfirmRepair={(result) => void handleConfirmRepair(result)}
+          onConfirmRepair={(result, feedback) => void handleConfirmRepair(result, feedback)}
         />
       )}
 
@@ -814,7 +829,6 @@ function RequestDetailModal({
   data,
   isLoading,
   locale,
-  billRefreshToken,
   onClose,
   onPayBill,
   onConfirmRepair,
@@ -823,10 +837,9 @@ function RequestDetailModal({
   data: RoomTransferRequest | RoomCheckoutRequest | SupportMaintenanceRequest | null
   isLoading: boolean
   locale: string
-  billRefreshToken: number
   onClose: () => void
   onPayBill: (bill: Bill) => void
-  onConfirmRepair: (result: 'done' | 'not_done') => void
+  onConfirmRepair: ConfirmRepairHandler
 }) {
   const { t } = useTranslation()
   const dateTime = (value: string) =>
@@ -843,7 +856,11 @@ function RequestDetailModal({
       ? SUPPORT_STATUS_CLASS[data?.status ?? 'pending']
       : TRANSFER_CHECKOUT_STATUS_CLASS[data?.status ?? 'pending']
   const statusI18nNamespace =
-    kind === 'roomTransfer' ? 'roomTransfer' : kind === 'roomCheckout' ? 'roomCheckout' : 'supportMaintenance'
+    kind === 'roomTransfer'
+      ? 'roomTransfer'
+      : kind === 'roomCheckout'
+        ? 'roomCheckout'
+        : 'supportMaintenance'
 
   return (
     <div
@@ -853,7 +870,7 @@ function RequestDetailModal({
       }}
     >
       <div
-        className="border-app-border bg-surface flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-xl border shadow-2xl"
+        className={`border-app-border bg-surface flex max-h-[90vh] w-full ${kind === 'supportMaintenance' ? 'max-w-4xl' : 'max-w-2xl'} flex-col overflow-hidden rounded-xl border shadow-2xl`}
         onMouseDown={(event) => event.stopPropagation()}
       >
         <div className="border-app-border flex shrink-0 items-center justify-between border-b px-5 py-4">
@@ -883,7 +900,9 @@ function RequestDetailModal({
             </p>
           )}
           {!isLoading && !data && (
-            <p className="text-app-muted py-8 text-center">{t('studentRequests.detail.notFound')}</p>
+            <p className="text-app-muted py-8 text-center">
+              {t('studentRequests.detail.notFound')}
+            </p>
           )}
           {!isLoading && data && kind === 'roomTransfer' && (
             <RoomTransferDetail request={data as RoomTransferRequest} dateTime={dateTime} />
@@ -901,7 +920,6 @@ function RequestDetailModal({
               request={data as SupportMaintenanceRequest}
               dateTime={dateTime}
               money={money}
-              billRefreshToken={billRefreshToken}
               onPayBill={onPayBill}
               onConfirmRepair={onConfirmRepair}
             />
@@ -952,7 +970,9 @@ function HistoryTimeline({
           </span>
           <div>
             <p className="text-app font-medium">{t(item.labelKey)}</p>
-            {item.occurredAt && <p className="text-app-muted mt-0.5">{dateTime(item.occurredAt)}</p>}
+            {item.occurredAt && (
+              <p className="text-app-muted mt-0.5">{dateTime(item.occurredAt)}</p>
+            )}
           </div>
         </div>
       ))}
@@ -983,9 +1003,14 @@ function LocationCard({
   )
 }
 
-function AttachmentList({ attachments }: { attachments: { id: string; name: string; kind: string; url?: string }[] }) {
+function AttachmentList({
+  attachments,
+}: {
+  attachments: { id: string; name: string; kind: string; url?: string }[]
+}) {
   const { t } = useTranslation()
-  if (!attachments.length) return <p className="text-app-muted">{t('roomTransfer.details.noAttachments')}</p>
+  if (!attachments.length)
+    return <p className="text-app-muted">{t('roomTransfer.details.noAttachments')}</p>
   return (
     <div className="grid gap-2 sm:grid-cols-2">
       {attachments.map((attachment) => (
@@ -1008,7 +1033,84 @@ function AttachmentList({ attachments }: { attachments: { id: string; name: stri
   )
 }
 
-function BillRow({ bill, money, onPayBill }: { bill: Bill; money: (value: number) => string; onPayBill: (bill: Bill) => void }) {
+function AttachmentGallery({
+  attachments,
+}: {
+  attachments: { id: string; name: string; kind: string; url?: string }[]
+}) {
+  const { t } = useTranslation()
+  const [preview, setPreview] = useState<{ url: string; name: string } | null>(null)
+
+  if (!attachments.length)
+    return <p className="text-app-muted">{t('roomTransfer.details.noAttachments')}</p>
+
+  return (
+    <>
+      <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+        {attachments.map((attachment) =>
+          attachment.kind === 'image' && attachment.url ? (
+            <button
+              key={attachment.id}
+              type="button"
+              onClick={() => setPreview({ url: attachment.url!, name: attachment.name })}
+              className="border-app-border interactive-muted aspect-square overflow-hidden rounded-lg border"
+            >
+              <img
+                src={attachment.url}
+                alt={attachment.name}
+                className="h-full w-full object-cover"
+              />
+            </button>
+          ) : (
+            <a
+              key={attachment.id}
+              href={attachment.url ?? '#'}
+              target="_blank"
+              rel="noreferrer"
+              className="border-app-border interactive-muted flex aspect-square flex-col items-center justify-center gap-1 rounded-lg border p-2"
+            >
+              <FileText className="text-primary" size={20} />
+              <span className="text-app w-full truncate text-center text-[11px]">
+                {attachment.name}
+              </span>
+            </a>
+          ),
+        )}
+      </div>
+      {preview && (
+        <div
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/80 p-6"
+          role="presentation"
+          onMouseDown={() => setPreview(null)}
+        >
+          <img
+            src={preview.url}
+            alt={preview.name}
+            className="max-h-full max-w-full rounded-lg object-contain"
+          />
+          <button
+            type="button"
+            onClick={() => setPreview(null)}
+            aria-label={t('common.close')}
+            className="absolute top-4 right-4 rounded-full bg-black/50 p-2 text-white"
+          >
+            <X size={20} />
+          </button>
+        </div>
+      )}
+    </>
+  )
+}
+
+function BillRow({
+  bill,
+  money,
+  onPayBill,
+}: {
+  bill: Bill
+  money: (value: number) => string
+  onPayBill: (bill: Bill) => void
+}) {
   const { t } = useTranslation()
   return (
     <div className="border-app-border flex items-center justify-between gap-2 rounded-lg border p-2.5">
@@ -1034,38 +1136,6 @@ function BillRow({ bill, money, onPayBill }: { bill: Bill; money: (value: number
   )
 }
 
-function LinkedBill({
-  billId,
-  money,
-  refreshToken,
-  onPayBill,
-}: {
-  billId: string
-  money: (value: number) => string
-  refreshToken: number
-  onPayBill: (bill: Bill) => void
-}) {
-  const [bill, setBill] = useState<Bill | null>(null)
-  useEffect(() => {
-    let cancelled = false
-    billApi
-      .getById(billId)
-      .then((result) => {
-        if (!cancelled) setBill(result)
-      })
-      .catch(() => {})
-    return () => {
-      cancelled = true
-    }
-  }, [billId, refreshToken])
-  if (!bill) return null
-  return (
-    <div className="mt-2">
-      <BillRow bill={bill} money={money} onPayBill={onPayBill} />
-    </div>
-  )
-}
-
 function RoomTransferDetail({
   request,
   dateTime,
@@ -1078,9 +1148,15 @@ function RoomTransferDetail({
     <>
       <DetailSection title={t('roomTransfer.details.transferInfo')}>
         <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
-          <LocationCard label={t('roomTransfer.details.currentRoom')} location={request.currentLocation} />
+          <LocationCard
+            label={t('roomTransfer.details.currentRoom')}
+            location={request.currentLocation}
+          />
           <ArrowRight className="text-primary" size={18} />
-          <LocationCard label={t('roomTransfer.details.desiredRoom')} location={request.desiredLocation} />
+          <LocationCard
+            label={t('roomTransfer.details.desiredRoom')}
+            location={request.desiredLocation}
+          />
         </div>
       </DetailSection>
       <DetailSection title={t('roomTransfer.details.reason')}>
@@ -1112,7 +1188,9 @@ function RoomCheckoutDetail({
   onPayBill: (bill: Bill) => void
 }) {
   const { t } = useTranslation()
-  const date = new Intl.DateTimeFormat().format(new Date(`${request.expectedCheckoutDate}T00:00:00`))
+  const date = new Intl.DateTimeFormat().format(
+    new Date(`${request.expectedCheckoutDate}T00:00:00`),
+  )
   return (
     <>
       <DetailSection title={t('roomCheckout.details.currentRoom')}>
@@ -1132,9 +1210,20 @@ function RoomCheckoutDetail({
       </DetailSection>
       <DetailSection title={t('roomCheckout.details.requestInfo')}>
         <div className="border-app-border divide-app-border divide-y overflow-hidden rounded-lg border">
-          <InfoRow label={t('roomCheckout.details.expectedDate')} value={date} icon={<CalendarDays size={15} />} />
-          <InfoRow label={t('roomCheckout.details.reason')} value={request.reason} icon={<FileText size={15} />} />
-          <InfoRow label={t('roomCheckout.details.studentNote')} value={request.studentNote || '—'} />
+          <InfoRow
+            label={t('roomCheckout.details.expectedDate')}
+            value={date}
+            icon={<CalendarDays size={15} />}
+          />
+          <InfoRow
+            label={t('roomCheckout.details.reason')}
+            value={request.reason}
+            icon={<FileText size={15} />}
+          />
+          <InfoRow
+            label={t('roomCheckout.details.studentNote')}
+            value={request.studentNote || '—'}
+          />
         </div>
       </DetailSection>
       <DetailSection
@@ -1145,10 +1234,23 @@ function RoomCheckoutDetail({
       {request.status === 'approved' && request.depositAmount !== null && (
         <DetailSection title={t('roomCheckout.details.settlement')}>
           <div className="border-app-border divide-app-border divide-y overflow-hidden rounded-lg border">
-            <InfoRow label={t('roomCheckout.details.depositAmount')} value={money(request.depositAmount)} icon={<Wallet size={15} />} />
-            <InfoRow label={t('roomCheckout.details.outstandingDebt')} value={money(request.outstandingDebt ?? 0)} />
-            <InfoRow label={t('roomCheckout.details.depositRefundAmount')} value={money(request.depositRefundAmount ?? 0)} />
-            <InfoRow label={t('roomCheckout.details.remainingDebtAfterDeposit')} value={money(request.remainingDebtAfterDeposit ?? 0)} />
+            <InfoRow
+              label={t('roomCheckout.details.depositAmount')}
+              value={money(request.depositAmount)}
+              icon={<Wallet size={15} />}
+            />
+            <InfoRow
+              label={t('roomCheckout.details.outstandingDebt')}
+              value={money(request.outstandingDebt ?? 0)}
+            />
+            <InfoRow
+              label={t('roomCheckout.details.depositRefundAmount')}
+              value={money(request.depositRefundAmount ?? 0)}
+            />
+            <InfoRow
+              label={t('roomCheckout.details.remainingDebtAfterDeposit')}
+              value={money(request.remainingDebtAfterDeposit ?? 0)}
+            />
           </div>
           {request.bills.length > 0 && (
             <div className="mt-2 space-y-2">
@@ -1170,97 +1272,303 @@ function SupportMaintenanceDetail({
   request,
   dateTime,
   money,
-  billRefreshToken,
   onPayBill,
   onConfirmRepair,
 }: {
   request: SupportMaintenanceRequest
   dateTime: (value: string) => string
   money: (value: number) => string
-  billRefreshToken: number
   onPayBill: (bill: Bill) => void
-  onConfirmRepair: (result: 'done' | 'not_done') => void
+  onConfirmRepair: ConfirmRepairHandler
 }) {
   const { t } = useTranslation()
+  const { notify } = useAppStore()
+  const [showNotDoneForm, setShowNotDoneForm] = useState(false)
+  const [feedbackNote, setFeedbackNote] = useState('')
+  const [feedbackAttachments, setFeedbackAttachments] = useState<AttachmentRecord[]>([])
+  const [isUploadingFeedback, setIsUploadingFeedback] = useState(false)
+  const [expandedFeedback, setExpandedFeedback] = useState<Set<number>>(new Set())
+  const toggleFeedback = (index: number) => {
+    setExpandedFeedback((current) => {
+      const next = new Set(current)
+      if (next.has(index)) next.delete(index)
+      else next.add(index)
+      return next
+    })
+  }
+  // Requests reopened before studentFeedbackHistory existed have no history rows — fall back to
+  // the legacy "latest" snapshot fields so their feedback still shows up.
+  const feedbackEntries: {
+    result: 'done' | 'not_done' | null
+    note: string | null
+    attachments: RoomTransferAttachment[]
+    occurredAt: string
+  }[] =
+    request.studentFeedbackHistory.length > 0
+      ? request.studentFeedbackHistory
+      : request.studentFeedbackNote || request.studentFeedbackAttachments.length > 0
+        ? [
+            {
+              result: null,
+              note: request.studentFeedbackNote,
+              attachments: request.studentFeedbackAttachments,
+              occurredAt: request.studentFeedbackAt ?? request.submittedAt,
+            },
+          ]
+        : []
+
+  const handleFeedbackFiles = async (files: File[]) => {
+    if (!files.length) return
+    setIsUploadingFeedback(true)
+    try {
+      const uploaded = await attachmentApi.uploadAll(files.slice(0, 5 - feedbackAttachments.length))
+      setFeedbackAttachments((current) => [...current, ...uploaded])
+    } catch (e) {
+      notify(getErrorMessage(e), 'error')
+    } finally {
+      setIsUploadingFeedback(false)
+    }
+  }
+
+  const cancelNotDoneForm = () => {
+    setShowNotDoneForm(false)
+    setFeedbackNote('')
+    setFeedbackAttachments([])
+  }
+
+  const submitNotDone = () => {
+    if (!feedbackNote.trim()) return
+    onConfirmRepair('not_done', {
+      note: feedbackNote.trim(),
+      attachmentIds: feedbackAttachments.map((item) => item.id),
+    })
+    cancelNotDoneForm()
+  }
+
+  // costAmount/costResponsibility only reflect the latest repair round and can go back to
+  // null/none after a cost-free re-repair, even though the bill from an earlier round still
+  // exists — the bill itself is the source of truth for what was actually charged.
+  const displayCostAmount = request.bill ? request.bill.amount : request.costAmount
+  const displayCostResponsibility = request.bill ? 'student' : request.costResponsibility
+
   return (
-    <>
-      <DetailSection title={t('supportMaintenance.details.requestInfo')}>
-        <div className="border-app-border divide-app-border divide-y overflow-hidden rounded-lg border">
-          <InfoRow label={t('supportMaintenance.details.subject')} value={request.title} />
-          <InfoRow
-            label={t('supportMaintenance.details.issueType')}
-            value={t(`supportMaintenance.issueType.${request.issueType}`)}
-            icon={<Wrench size={15} />}
-          />
-          <InfoRow
-            label={t('supportMaintenance.details.location')}
-            value={request.room ? `${request.building} · ${request.room}` : request.building}
-            icon={<Building2 size={15} />}
-          />
-          <InfoRow label={t('supportMaintenance.details.description')} value={request.description} />
-          <InfoRow
-            label={t('supportMaintenance.details.priority')}
-            value={t(`supportMaintenance.priority.${request.priority}`)}
-          />
-        </div>
-      </DetailSection>
-      <DetailSection
-        title={`${t('supportMaintenance.details.attachments')} (${request.attachments.length})`}
-      >
-        <AttachmentList attachments={request.attachments} />
-      </DetailSection>
-      {request.costAmount !== null && (
-        <DetailSection title={t('supportMaintenance.details.costInfo')}>
+    <div className="grid gap-4 md:grid-cols-[1fr_260px]">
+      <div className="min-w-0 space-y-4">
+        <DetailSection title={t('supportMaintenance.details.requestInfo')}>
           <div className="border-app-border divide-app-border divide-y overflow-hidden rounded-lg border">
-            <InfoRow label={t('supportMaintenance.details.costAmount')} value={money(request.costAmount)} />
-            {request.costResponsibility && (
-              <InfoRow
-                label={t('supportMaintenance.details.costResponsibility')}
-                value={t(`supportMaintenance.costResponsibility.${request.costResponsibility}`)}
-              />
-            )}
-          </div>
-          {request.billId && (
-            <LinkedBill
-              billId={request.billId}
-              money={money}
-              refreshToken={billRefreshToken}
-              onPayBill={onPayBill}
+            <InfoRow label={t('supportMaintenance.details.subject')} value={request.title} />
+            <InfoRow
+              label={t('supportMaintenance.details.issueType')}
+              value={t(`supportMaintenance.issueType.${request.issueType}`)}
+              icon={<Wrench size={15} />}
             />
-          )}
+            <InfoRow
+              label={t('supportMaintenance.details.location')}
+              value={request.room ? `${request.building} · ${request.room}` : request.building}
+              icon={<Building2 size={15} />}
+            />
+            <InfoRow
+              label={t('supportMaintenance.details.description')}
+              value={request.description}
+            />
+            <InfoRow
+              label={t('supportMaintenance.details.priority')}
+              value={t(`supportMaintenance.priority.${request.priority}`)}
+            />
+          </div>
         </DetailSection>
-      )}
-      {(request.studentFeedbackNote || request.reopenCount > 0) && (
-        <DetailSection title={t('supportMaintenance.details.studentFeedback')}>
-          <div className="border-app-border bg-surface-muted rounded-lg border p-3">
-            <p className="text-app-muted">
-              {t('supportMaintenance.details.reopenCount', { count: request.reopenCount })}
-            </p>
-            {request.studentFeedbackNote && (
-              <p className="text-app mt-1">{request.studentFeedbackNote}</p>
+        <DetailSection
+          title={`${t('supportMaintenance.details.attachments')} (${request.attachments.length})`}
+        >
+          <AttachmentGallery attachments={request.attachments} />
+        </DetailSection>
+        {(request.costAmount !== null ||
+          request.bill !== null ||
+          request.status === 'repaired' ||
+          request.status === 'completed') && (
+          <DetailSection title={t('supportMaintenance.details.costInfo')}>
+            <div className="border-app-border divide-app-border divide-y overflow-hidden rounded-lg border">
+              <InfoRow
+                label={t('supportMaintenance.details.costAmount')}
+                value={
+                  displayCostAmount
+                    ? money(displayCostAmount)
+                    : t('supportMaintenance.details.noCost')
+                }
+              />
+              {displayCostResponsibility && (
+                <InfoRow
+                  label={t('supportMaintenance.details.costResponsibility')}
+                  value={t(`supportMaintenance.costResponsibility.${displayCostResponsibility}`)}
+                />
+              )}
+              {request.billId && (
+                <InfoRow label={t('supportMaintenance.details.billId')} value={request.billId} />
+              )}
+              {request.bill && (
+                <div className="flex items-center justify-between gap-3 p-3">
+                  <span className="text-app-muted">
+                    {t('supportMaintenance.details.billStatus')}
+                  </span>
+                  <span className={`${BILL_STATUS_CLASS[request.bill.status]} status-badge`}>
+                    {t(`bills.status.${request.bill.status}`)}
+                  </span>
+                </div>
+              )}
+            </div>
+            {request.bill &&
+              (request.bill.status === 'pending' || request.bill.status === 'failed') && (
+                <Button onClick={() => onPayBill(request.bill!)} className="mt-2 w-full">
+                  <span className="flex items-center justify-center gap-2">
+                    <Wallet size={15} /> {t('bills.pay')}
+                  </span>
+                </Button>
+              )}
+          </DetailSection>
+        )}
+        {(feedbackEntries.length > 0 || request.reopenCount > 0) && (
+          <DetailSection title={t('supportMaintenance.details.studentFeedback')}>
+            <div className="space-y-2">
+              <p className="text-app-muted">
+                {t('supportMaintenance.details.reopenCount', { count: request.reopenCount })}
+              </p>
+              {feedbackEntries.map((item, index) => {
+                const isExpanded = expandedFeedback.has(index)
+                return (
+                  <div
+                    key={`${item.occurredAt}-${index}`}
+                    className="border-app-border bg-surface-muted overflow-hidden rounded-lg border"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => toggleFeedback(index)}
+                      aria-expanded={isExpanded}
+                      className="flex w-full items-center justify-between gap-3 p-3 text-left"
+                    >
+                      <span className="flex items-center gap-3">
+                        {item.result ? (
+                          <span
+                            className={`status-badge ${item.result === 'done' ? 'soft-success' : 'soft-warning'}`}
+                          >
+                            {t(
+                              item.result === 'done'
+                                ? 'studentRequests.detail.done'
+                                : 'studentRequests.detail.notDone',
+                            )}
+                          </span>
+                        ) : (
+                          <span className="status-badge soft-secondary">
+                            {t('supportMaintenance.details.feedbackGeneric')}
+                          </span>
+                        )}
+                        <span className="text-app-muted">{dateTime(item.occurredAt)}</span>
+                      </span>
+                      <ChevronDown
+                        size={16}
+                        className={`text-app-muted shrink-0 transition-transform ${isExpanded ? 'rotate-180' : ''}`}
+                      />
+                    </button>
+                    {isExpanded && (
+                      <div className="border-app-border space-y-3 border-t p-3">
+                        {item.note && (
+                          <div>
+                            <p className="text-app-muted mb-1 text-[12px] font-semibold">
+                              {t('supportMaintenance.details.feedbackReason')}
+                            </p>
+                            <p className="text-app">{item.note}</p>
+                          </div>
+                        )}
+                        {item.attachments.length > 0 && (
+                          <div>
+                            <p className="text-app-muted mb-1 text-[12px] font-semibold">
+                              {t('supportMaintenance.details.feedbackImages')}
+                            </p>
+                            <AttachmentGallery attachments={item.attachments} />
+                          </div>
+                        )}
+                        {!item.note && item.attachments.length === 0 && (
+                          <p className="text-app-muted">
+                            {t('supportMaintenance.details.noFeedbackDetail')}
+                          </p>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                )
+              })}
+            </div>
+          </DetailSection>
+        )}
+        {request.status === 'repaired' && (
+          <DetailSection title={t('studentRequests.detail.confirmRepairTitle')}>
+            {!showNotDoneForm ? (
+              <div className="grid grid-cols-2 gap-2">
+                <Button variant="secondary" onClick={() => setShowNotDoneForm(true)}>
+                  <span className="flex items-center justify-center gap-2">
+                    <ThumbsDown size={15} /> {t('studentRequests.detail.notDone')}
+                  </span>
+                </Button>
+                <Button onClick={() => onConfirmRepair('done')}>
+                  <span className="flex items-center justify-center gap-2">
+                    <ThumbsUp size={15} /> {t('studentRequests.detail.done')}
+                  </span>
+                </Button>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                <textarea
+                  required
+                  value={feedbackNote}
+                  onChange={(event) => setFeedbackNote(event.target.value)}
+                  placeholder={t('studentRequests.detail.notDoneReasonPlaceholder')}
+                  rows={3}
+                  className="border-app-border bg-surface text-app focus-token w-full resize-none rounded-lg border p-3"
+                />
+                <label className="border-primary text-primary flex cursor-pointer items-center gap-2 rounded-lg border border-dashed px-4 py-3 font-semibold">
+                  <Upload size={16} />
+                  {isUploadingFeedback
+                    ? t('common.loading', { defaultValue: 'Đang tải...' })
+                    : t('studentRequests.form.addImages')}
+                  <input
+                    type="file"
+                    accept="image/png,image/jpeg"
+                    multiple
+                    disabled={isUploadingFeedback || feedbackAttachments.length >= 5}
+                    className="hidden"
+                    onChange={(event) =>
+                      void handleFeedbackFiles(Array.from(event.target.files ?? []))
+                    }
+                  />
+                </label>
+                {feedbackAttachments.length > 0 && (
+                  <div>
+                    <p className="text-app-muted mb-1">
+                      {t('checkIn.imageCount', { count: feedbackAttachments.length })}
+                    </p>
+                    <AttachmentGallery attachments={feedbackAttachments} />
+                  </div>
+                )}
+                <div className="grid grid-cols-2 gap-2">
+                  <Button variant="secondary" onClick={cancelNotDoneForm}>
+                    {t('common.cancel')}
+                  </Button>
+                  <Button
+                    onClick={submitNotDone}
+                    disabled={!feedbackNote.trim() || isUploadingFeedback}
+                  >
+                    {t('studentRequests.detail.submitFeedback')}
+                  </Button>
+                </div>
+              </div>
             )}
-          </div>
+          </DetailSection>
+        )}
+      </div>
+      <div className="md:border-app-border min-w-0 md:border-l md:pl-4">
+        <DetailSection title={t('supportMaintenance.details.history')}>
+          <HistoryTimeline history={request.history} dateTime={dateTime} />
         </DetailSection>
-      )}
-      {request.status === 'repaired' && (
-        <DetailSection title={t('studentRequests.detail.confirmRepairTitle')}>
-          <div className="grid grid-cols-2 gap-2">
-            <Button variant="secondary" onClick={() => onConfirmRepair('not_done')}>
-              <span className="flex items-center justify-center gap-2">
-                <ThumbsDown size={15} /> {t('studentRequests.detail.notDone')}
-              </span>
-            </Button>
-            <Button onClick={() => onConfirmRepair('done')}>
-              <span className="flex items-center justify-center gap-2">
-                <ThumbsUp size={15} /> {t('studentRequests.detail.done')}
-              </span>
-            </Button>
-          </div>
-        </DetailSection>
-      )}
-      <DetailSection title={t('supportMaintenance.details.history')}>
-        <HistoryTimeline history={request.history} dateTime={dateTime} />
-      </DetailSection>
-    </>
+      </div>
+    </div>
   )
 }

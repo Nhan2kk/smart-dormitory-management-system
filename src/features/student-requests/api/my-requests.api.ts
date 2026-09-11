@@ -1,5 +1,6 @@
 import { httpClient } from '../../../common/services/axios'
 import type {
+  BillStatus,
   PaginatedResponse,
   StudentRequest,
   StudentRequestKind,
@@ -12,6 +13,8 @@ interface StudentRequestSummaryDto {
   summary: string
   submittedAt: string
   status: string
+  billId: string | null
+  billStatus: string | null
 }
 
 export interface MyRequestsQuery {
@@ -43,6 +46,8 @@ export const myRequestsApi = {
         summary: dto.summary,
         submittedAt: dto.submittedAt,
         status: dto.status as StudentRequestStatus,
+        billId: dto.billId,
+        billStatus: dto.billStatus as BillStatus | null,
       })),
     }
   },

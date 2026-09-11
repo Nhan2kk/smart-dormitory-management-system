@@ -1,9 +1,11 @@
 import { httpClient } from '../../../common/services/axios'
 import { mapRequestTimeline, type RawTimelineItem } from '../../../common/utils/requestTimeline'
 import type {
+  Bill,
   CostResponsibility,
   PaginatedResponse,
   RoomTransferAttachment,
+  StudentFeedbackHistoryItem,
   SupportMaintenanceIssueLocation,
   SupportMaintenanceIssueType,
   SupportMaintenancePriority,
@@ -41,10 +43,13 @@ interface SupportMaintenanceRequestDto {
   costAmount: number | null
   costResponsibility: string | null
   billId: string | null
+  bill: Bill | null
   completedAt: string | null
   completedBy: string | null
   studentFeedbackAt: string | null
   studentFeedbackNote: string | null
+  studentFeedbackAttachments: RoomTransferAttachment[] | null
+  studentFeedbackHistory: StudentFeedbackHistoryItem[] | null
   reopenCount: number
   history: RawTimelineItem[]
 }
@@ -78,10 +83,13 @@ function mapResponse(dto: SupportMaintenanceRequestDto): SupportMaintenanceReque
     costAmount: dto.costAmount,
     costResponsibility: dto.costResponsibility as CostResponsibility | null,
     billId: dto.billId,
+    bill: dto.bill,
     completedAt: dto.completedAt,
     completedBy: dto.completedBy,
     studentFeedbackAt: dto.studentFeedbackAt,
     studentFeedbackNote: dto.studentFeedbackNote,
+    studentFeedbackAttachments: dto.studentFeedbackAttachments ?? [],
+    studentFeedbackHistory: dto.studentFeedbackHistory ?? [],
     reopenCount: dto.reopenCount,
     history: mapRequestTimeline(dto.history ?? [], 'supportMaintenance', dto.status),
   }
@@ -105,6 +113,7 @@ export interface SupportMaintenanceRepairBody {
 export interface SupportMaintenanceConfirmBody {
   result: 'done' | 'not_done'
   note?: string
+  attachmentIds?: string[]
 }
 
 export interface SupportMaintenanceSearchQuery {

@@ -1,5 +1,8 @@
+import type { BillStatus } from './bill.type'
+
 export type StudentRequestKind = 'roomTransfer' | 'roomCheckout' | 'supportMaintenance'
-export type StudentRequestStatus = 'pending' | 'approved' | 'rejected'
+export type StudentRequestStatus =
+  'pending' | 'approved' | 'rejected' | 'received' | 'repaired' | 'completed' | 'reopened'
 
 export type StudentRequest = {
   id: string
@@ -7,6 +10,8 @@ export type StudentRequest = {
   summary: string
   submittedAt: string
   status: StudentRequestStatus
+  billId: string | null
+  billStatus: BillStatus | null
 }
 
 export type StudentRequestDraft = {
