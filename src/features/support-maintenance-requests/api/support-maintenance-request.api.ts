@@ -128,7 +128,7 @@ export interface SupportMaintenanceSearchQuery {
 
 export const supportMaintenanceRequestApi = {
   async create(body: SupportMaintenanceCreateBody): Promise<SupportMaintenanceRequest> {
-    const dto = await httpClient<SupportMaintenanceRequestDto>('/support-maintenance-requests', {
+    const dto = await httpClient<SupportMaintenanceRequestDto>('/student/maintenance-requests', {
       method: 'POST',
       body: JSON.stringify(body),
     })
@@ -137,14 +137,14 @@ export const supportMaintenanceRequestApi = {
 
   async getMine(page = 0, size = 10): Promise<PaginatedResponse<SupportMaintenanceRequest>> {
     const res = await httpClient<PaginatedResponse<SupportMaintenanceRequestDto>>(
-      `/support-maintenance-requests/me?page=${page}&size=${size}`,
+      `/student/maintenance-requests?page=${page}&size=${size}`,
     )
     return { ...res, content: res.content.map(mapResponse) }
   },
 
   async getById(id: string): Promise<SupportMaintenanceRequest> {
     const dto = await httpClient<SupportMaintenanceRequestDto>(
-      `/support-maintenance-requests/${id}`,
+      `/student/maintenance-requests/${id}`,
     )
     return mapResponse(dto)
   },
@@ -161,14 +161,14 @@ export const supportMaintenanceRequestApi = {
     if (query.issueType) params.set('issueType', query.issueType)
     if (query.buildingId) params.set('buildingId', query.buildingId)
     const res = await httpClient<PaginatedResponse<SupportMaintenanceRequestDto>>(
-      `/support-maintenance-requests?${params.toString()}`,
+      `/management/maintenance-requests?${params.toString()}`,
     )
     return { ...res, content: res.content.map(mapResponse) }
   },
 
   async receive(id: string, note?: string): Promise<SupportMaintenanceRequest> {
     const dto = await httpClient<SupportMaintenanceRequestDto>(
-      `/support-maintenance-requests/${id}/receive`,
+      `/management/maintenance-requests/${id}/receive`,
       { method: 'PUT', body: JSON.stringify({ note: note ?? null }) },
     )
     return mapResponse(dto)
@@ -176,7 +176,7 @@ export const supportMaintenanceRequestApi = {
 
   async reject(id: string, note?: string): Promise<SupportMaintenanceRequest> {
     const dto = await httpClient<SupportMaintenanceRequestDto>(
-      `/support-maintenance-requests/${id}/reject`,
+      `/management/maintenance-requests/${id}/reject`,
       { method: 'PUT', body: JSON.stringify({ note: note ?? null }) },
     )
     return mapResponse(dto)
@@ -184,7 +184,7 @@ export const supportMaintenanceRequestApi = {
 
   async repair(id: string, body: SupportMaintenanceRepairBody): Promise<SupportMaintenanceRequest> {
     const dto = await httpClient<SupportMaintenanceRequestDto>(
-      `/support-maintenance-requests/${id}/repair`,
+      `/management/maintenance-requests/${id}/repair`,
       { method: 'PUT', body: JSON.stringify(body) },
     )
     return mapResponse(dto)
@@ -195,7 +195,7 @@ export const supportMaintenanceRequestApi = {
     body: SupportMaintenanceConfirmBody,
   ): Promise<SupportMaintenanceRequest> {
     const dto = await httpClient<SupportMaintenanceRequestDto>(
-      `/support-maintenance-requests/${id}/confirm`,
+      `/student/maintenance-requests/${id}/confirmation`,
       { method: 'PUT', body: JSON.stringify(body) },
     )
     return mapResponse(dto)

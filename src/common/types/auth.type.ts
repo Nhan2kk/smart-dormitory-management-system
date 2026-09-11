@@ -1,3 +1,5 @@
+export type UserRole = 'ADMIN' | 'EMPLOYEE' | 'STUDENT'
+
 export type AuthUser = {
   id: string
   username: string
@@ -7,7 +9,8 @@ export type AuthUser = {
   address: string | null
   gender: string | null
   birthDate: string | null
-  role: string
+  role: UserRole
+  permissions: string[]
   active: boolean
   createdAt: string
   studentCode?: string | null

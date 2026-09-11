@@ -15,27 +15,27 @@ export type NotifyDispatchResponse = {
 
 export const notifyApi = {
   getMine(page = 0, size = 100) {
-    return httpClient<PaginatedResponse<NotifyApiResponse>>(`/notifies/me?page=${page}&size=${size}`)
+    return httpClient<PaginatedResponse<NotifyApiResponse>>(`/notifications?page=${page}&size=${size}`)
   },
 
   getUnreadCount() {
-    return httpClient<{ unreadCount: number }>('/notifies/me/unread-count')
+    return httpClient<{ unreadCount: number }>('/notifications/unread-count')
   },
 
   markAsRead(id: string) {
-    return httpClient<NotifyApiResponse>(`/notifies/me/${id}/read`, { method: 'PATCH' })
+    return httpClient<NotifyApiResponse>(`/notifications/${id}/read`, { method: 'PATCH' })
   },
 
   markAllAsRead() {
-    return httpClient<{ updatedCount: number }>('/notifies/me/read-all', { method: 'PATCH' })
+    return httpClient<{ updatedCount: number }>('/notifications/read-all', { method: 'PATCH' })
   },
 
   acknowledge(id: string) {
-    return httpClient<NotifyApiResponse>(`/notifies/me/${id}/acknowledge`, { method: 'PATCH' })
+    return httpClient<NotifyApiResponse>(`/notifications/${id}/acknowledgement`, { method: 'PATCH' })
   },
 
   create(input: DirectNotifyInput) {
-    return httpClient<NotifyDispatchResponse>('/notifies', {
+    return httpClient<NotifyDispatchResponse>('/management/notifications', {
       method: 'POST',
       body: JSON.stringify(input),
     })
@@ -46,33 +46,33 @@ export const announcementApi = {
   getAll(page = 0, size = 20, status?: AnnouncementStatus) {
     const params = new URLSearchParams({ page: String(page), size: String(size) })
     if (status) params.set('status', status)
-    return httpClient<PaginatedResponse<Announcement>>(`/announcements?${params.toString()}`)
+    return httpClient<PaginatedResponse<Announcement>>(`/management/announcements?${params.toString()}`)
   },
 
   getById(id: string) {
-    return httpClient<Announcement>(`/announcements/${id}`)
+    return httpClient<Announcement>(`/management/announcements/${id}`)
   },
 
   create(input: AnnouncementInput) {
-    return httpClient<Announcement>('/announcements', {
+    return httpClient<Announcement>('/management/announcements', {
       method: 'POST',
       body: JSON.stringify(input),
     })
   },
 
   update(id: string, input: AnnouncementInput) {
-    return httpClient<Announcement>(`/announcements/${id}`, {
+    return httpClient<Announcement>(`/management/announcements/${id}`, {
       method: 'PUT',
       body: JSON.stringify(input),
     })
   },
 
   publish(id: string) {
-    return httpClient<Announcement>(`/announcements/${id}/publish`, { method: 'POST' })
+    return httpClient<Announcement>(`/management/announcements/${id}/publish`, { method: 'POST' })
   },
 
   cancel(id: string) {
-    return httpClient<Announcement>(`/announcements/${id}/cancel`, { method: 'PATCH' })
+    return httpClient<Announcement>(`/management/announcements/${id}/cancel`, { method: 'PATCH' })
   },
 
   getDeliveryStats(id: string) {
@@ -81,6 +81,6 @@ export const announcementApi = {
       readCount: number
       unreadCount: number
       acknowledgedCount: number
-    }>(`/announcements/${id}/delivery-stats`)
+    }>(`/management/announcements/${id}/delivery-stats`)
   },
 }

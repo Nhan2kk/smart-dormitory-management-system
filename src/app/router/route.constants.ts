@@ -3,6 +3,7 @@ import type { AppRoutePath } from '../../common/types'
 export const ROUTE_PATHS = {
   root: '/',
   login: '/login',
+  forbidden: '/forbidden',
   dashboard: '/dashboard',
   students: '/students',
   rooms: '/facilities/rooms',
@@ -27,6 +28,7 @@ export const ROUTE_PATHS = {
   registrationCampaigns: '/registrations/campaigns',
   registrationApplications: '/registrations/applications',
   accessControl: '/settings/access-control',
+  auditLogs: '/settings/audit-logs',
   regulations: '/settings/regulations',
   chatAiConfig: '/settings/chat-ai',
   notifications: '/notifications',
@@ -44,6 +46,7 @@ export const ROUTE_PATHS = {
 
 export const ROUTE_SEGMENTS = {
   login: 'login',
+  forbidden: 'forbidden',
   dashboard: 'dashboard',
   students: 'students',
   rooms: 'rooms',
@@ -70,6 +73,7 @@ export const ROUTE_SEGMENTS = {
   registrationApplications: 'applications',
   settings: 'settings',
   accessControl: 'access-control',
+  auditLogs: 'audit-logs',
   regulations: 'regulations',
   chatAiConfig: 'chat-ai',
   notifications: 'notifications',

@@ -1,6 +1,7 @@
 import { Navigate, Outlet, useLocation } from 'react-router'
 import { useAuthStore } from '../store/auth.store'
 import { ROUTE_PATHS } from './route.constants'
+import { hasPermission } from '../../common/utils/permission'
 
 export function RequireAuth() {
   const { isAuthenticated } = useAuthStore()
@@ -40,6 +41,16 @@ export function RequireRole({ allowed }: { allowed: string[] }) {
           ? ROUTE_PATHS.notifications
           : ROUTE_PATHS.dashboard
     return <Navigate replace to={fallback} />
+  }
+
+  return <Outlet />
+}
+
+export function RequirePermission({ permission }: { permission: string }) {
+  const { user } = useAuthStore()
+
+  if (!hasPermission(user, permission)) {
+    return <Navigate replace to={ROUTE_PATHS.forbidden} />
   }
 
   return <Outlet />

@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Outlet, useLocation, useNavigate } from 'react-router'
 import { ROUTE_PATHS } from '../../app/router/route.constants'
-import { ADMIN_NAVIGATION, EMPLOYEE_NAVIGATION } from '../../app/router/navigation.config'
+import { ADMIN_NAVIGATION } from '../../app/router/navigation.config'
 import { useAppStore } from '../../app/store'
 import { useAuthStore } from '../../app/store/auth.store'
 import { useTheme } from '../../app/store/theme.store'
@@ -11,6 +11,7 @@ import { useNotificationStore } from '../../app/store/notification.store'
 import { NotificationCenter } from '../components/NotificationCenter'
 import { Sidebar } from '../components/Sidebar'
 import { ConfirmDialog } from '../components/ConfirmDialog'
+import { filterNavigationByPermission } from '../utils/permission'
 
 const SIDEBAR_STORAGE_KEY = 'smart-dorm.sidebar-collapsed'
 
@@ -37,7 +38,7 @@ export function DashboardLayout() {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(
     () => localStorage.getItem(SIDEBAR_STORAGE_KEY) === 'true',
   )
-  const navigation = user?.role === 'EMPLOYEE' ? EMPLOYEE_NAVIGATION : ADMIN_NAVIGATION
+  const navigation = filterNavigationByPermission(ADMIN_NAVIGATION, user)
   const currentPage = navigation.find((item) => pathname === item.path)
 
   useEffect(() => {

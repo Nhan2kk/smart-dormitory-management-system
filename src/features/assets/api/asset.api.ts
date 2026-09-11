@@ -68,40 +68,40 @@ export const assetApi = {
     if (query.type) params.set('type', query.type)
     if (query.condition) params.set('condition', query.condition)
     if (query.status) params.set('status', query.status)
-    return httpClient<PaginatedResponse<AssetRecord>>(`/assets?${params.toString()}`)
+    return httpClient<PaginatedResponse<AssetRecord>>(`/management/assets?${params.toString()}`)
   },
 
   async getById(id: string): Promise<AssetRecord> {
-    return httpClient<AssetRecord>(`/assets/${id}`)
+    return httpClient<AssetRecord>(`/management/assets/${id}`)
   },
 
   async create(body: AssetCreateBody): Promise<AssetRecord> {
-    return httpClient<AssetRecord>('/assets', {
+    return httpClient<AssetRecord>('/management/assets', {
       method: 'POST',
       body: JSON.stringify(body),
     })
   },
 
   async update(id: string, body: AssetUpdateBody): Promise<AssetRecord> {
-    return httpClient<AssetRecord>(`/assets/${id}`, {
+    return httpClient<AssetRecord>(`/management/assets/${id}`, {
       method: 'PUT',
       body: JSON.stringify(body),
     })
   },
 
   async remove(id: string): Promise<void> {
-    return httpClient<void>(`/assets/${id}`, { method: 'DELETE' })
+    return httpClient<void>(`/management/assets/${id}`, { method: 'DELETE' })
   },
 
   async getMaintenanceHistory(id: string): Promise<MaintenanceHistoryItem[]> {
-    return httpClient<MaintenanceHistoryItem[]>(`/assets/${id}/maintenance-history`)
+    return httpClient<MaintenanceHistoryItem[]>(`/management/assets/${id}/maintenance-history`)
   },
 
   async addMaintenanceHistory(
     id: string,
     body: MaintenanceCreateBody,
   ): Promise<MaintenanceHistoryItem> {
-    return httpClient<MaintenanceHistoryItem>(`/assets/${id}/maintenance-history`, {
+    return httpClient<MaintenanceHistoryItem>(`/management/assets/${id}/maintenance-history`, {
       method: 'POST',
       body: JSON.stringify(body),
     })

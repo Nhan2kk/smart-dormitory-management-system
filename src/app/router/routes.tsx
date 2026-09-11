@@ -8,7 +8,9 @@ import { IndexRedirect } from './index-redirect'
 import { NotFoundPage } from './not-found.page'
 import { ComingSoonPage } from './coming-soon.page'
 import { ROUTE_PATHS, ROUTE_SEGMENTS } from './route.constants'
-import { RedirectIfAuth, RequireAuth, RequireRole } from './auth-guards'
+import { RedirectIfAuth, RequireAuth, RequirePermission, RequireRole } from './auth-guards'
+import { PERMISSIONS } from '../../common/constants'
+import { ForbiddenPage } from './forbidden.page'
 import { BuildingsPage } from '../../features/buildings'
 import { FloorsPage } from '../../features/floors'
 import { RoomsPage } from '../../features/rooms'
@@ -30,6 +32,7 @@ import { SupportMaintenanceRequestsPage } from '../../features/support-maintenan
 import { StudentRequestsPage } from '../../features/student-requests'
 import { RegistrationCampaignsPage } from '../../features/registration-campaigns'
 import { AccessControlPage } from '../../features/access-control'
+import { AuditLogsPage } from '../../features/audit-logs'
 import { RegulationsPage } from '../../features/regulations'
 import { ChatAiConfigPage } from '../../features/chat-ai-config'
 import { PaymentManagementPage } from '../../features/payments'
@@ -65,12 +68,22 @@ export const appRoutes: RouteObject[] = [
                     children: [
                       { index: true, Component: NotifyInboxPage },
                       {
-                        path: ROUTE_SEGMENTS.notificationManagement,
-                        Component: NotificationManagementPage,
+                        element: <RequirePermission permission={PERMISSIONS.NOTIFICATION_MANAGE} />,
+                        children: [
+                          {
+                            path: ROUTE_SEGMENTS.notificationManagement,
+                            Component: NotificationManagementPage,
+                          },
+                        ],
                       },
                       {
-                        path: ROUTE_SEGMENTS.notificationCreate,
-                        Component: NotificationComposePage,
+                        element: <RequirePermission permission={PERMISSIONS.NOTIFICATION_SEND} />,
+                        children: [
+                          {
+                            path: ROUTE_SEGMENTS.notificationCreate,
+                            Component: NotificationComposePage,
+                          },
+                        ],
                       },
                     ],
                   },
@@ -80,27 +93,51 @@ export const appRoutes: RouteObject[] = [
           },
           // ── Admin portal ──────────────────────────────────────────
           {
-            element: <RequireRole allowed={['ADMIN']} />,
+            element: <RequireRole allowed={['ADMIN', 'EMPLOYEE']} />,
             children: [
               {
                 Component: DashboardLayout,
                 children: [
-                  { path: ROUTE_SEGMENTS.dashboard, Component: DashboardPage },
-                  { path: ROUTE_SEGMENTS.students, Component: StudentList },
+                  {
+                    element: <RequirePermission permission={PERMISSIONS.DASHBOARD_READ} />,
+                    children: [{ path: ROUTE_SEGMENTS.dashboard, Component: DashboardPage }],
+                  },
+                  {
+                    element: <RequirePermission permission={PERMISSIONS.STUDENT_READ} />,
+                    children: [{ path: ROUTE_SEGMENTS.students, Component: StudentList }],
+                  },
                   {
                     path: ROUTE_SEGMENTS.facilities,
                     children: [
-                      { path: ROUTE_SEGMENTS.buildings, Component: BuildingsPage },
-                      { path: ROUTE_SEGMENTS.floors, Component: FloorsPage },
-                      { path: ROUTE_SEGMENTS.rooms, Component: RoomsPage },
-                      { path: ROUTE_SEGMENTS.assets, Component: AssetsPage },
+                      {
+                        element: <RequirePermission permission={PERMISSIONS.FACILITY_READ} />,
+                        children: [
+                          { path: ROUTE_SEGMENTS.buildings, Component: BuildingsPage },
+                          { path: ROUTE_SEGMENTS.floors, Component: FloorsPage },
+                          { path: ROUTE_SEGMENTS.rooms, Component: RoomsPage },
+                        ],
+                      },
+                      {
+                        element: <RequirePermission permission={PERMISSIONS.ASSET_READ} />,
+                        children: [{ path: ROUTE_SEGMENTS.assets, Component: AssetsPage }],
+                      },
                     ],
                   },
-                  { path: ROUTE_SEGMENTS.iot, Component: ComingSoonPage },
-                  { path: ROUTE_SEGMENTS.aiAlerts, Component: ComingSoonPage },
-                  { path: ROUTE_SEGMENTS.payments, Component: PaymentManagementPage },
+                  {
+                    element: <RequirePermission permission={PERMISSIONS.IOT_READ} />,
+                    children: [{ path: ROUTE_SEGMENTS.iot, Component: ComingSoonPage }],
+                  },
+                  {
+                    element: <RequirePermission permission={PERMISSIONS.AI_READ} />,
+                    children: [{ path: ROUTE_SEGMENTS.aiAlerts, Component: ComingSoonPage }],
+                  },
+                  {
+                    element: <RequirePermission permission={PERMISSIONS.BILL_READ} />,
+                    children: [{ path: ROUTE_SEGMENTS.payments, Component: PaymentManagementPage }],
+                  },
                   {
                     path: ROUTE_SEGMENTS.reports,
+                    element: <RequirePermission permission={PERMISSIONS.REPORT_READ} />,
                     children: [
                       {
                         index: true,
@@ -128,21 +165,39 @@ export const appRoutes: RouteObject[] = [
                       },
                     ],
                   },
-                  { path: ROUTE_SEGMENTS.records, Component: RecordsPage },
+                  {
+                    element: <RequirePermission permission={PERMISSIONS.RESIDENCY_READ} />,
+                    children: [{ path: ROUTE_SEGMENTS.records, Component: RecordsPage }],
+                  },
                   {
                     path: ROUTE_SEGMENTS.requests,
                     children: [
                       {
-                        path: ROUTE_SEGMENTS.roomTransferRequests,
-                        Component: RoomTransferRequestsPage,
+                        element: <RequirePermission permission={PERMISSIONS.ROOM_TRANSFER_READ} />,
+                        children: [
+                          {
+                            path: ROUTE_SEGMENTS.roomTransferRequests,
+                            Component: RoomTransferRequestsPage,
+                          },
+                        ],
                       },
                       {
-                        path: ROUTE_SEGMENTS.roomCheckoutRequests,
-                        Component: RoomCheckoutRequestsPage,
+                        element: <RequirePermission permission={PERMISSIONS.ROOM_CHECKOUT_READ} />,
+                        children: [
+                          {
+                            path: ROUTE_SEGMENTS.roomCheckoutRequests,
+                            Component: RoomCheckoutRequestsPage,
+                          },
+                        ],
                       },
                       {
-                        path: ROUTE_SEGMENTS.supportMaintenanceRequests,
-                        Component: SupportMaintenanceRequestsPage,
+                        element: <RequirePermission permission={PERMISSIONS.MAINTENANCE_READ} />,
+                        children: [
+                          {
+                            path: ROUTE_SEGMENTS.supportMaintenanceRequests,
+                            Component: SupportMaintenanceRequestsPage,
+                          },
+                        ],
                       },
                     ],
                   },
@@ -150,12 +205,26 @@ export const appRoutes: RouteObject[] = [
                     path: ROUTE_SEGMENTS.registrations,
                     children: [
                       {
-                        path: ROUTE_SEGMENTS.registrationCampaigns,
-                        Component: RegistrationCampaignsPage,
+                        element: (
+                          <RequirePermission
+                            permission={PERMISSIONS.REGISTRATION_CAMPAIGN_MANAGE}
+                          />
+                        ),
+                        children: [
+                          {
+                            path: ROUTE_SEGMENTS.registrationCampaigns,
+                            Component: RegistrationCampaignsPage,
+                          },
+                        ],
                       },
                       {
-                        path: ROUTE_SEGMENTS.registrationApplications,
-                        Component: ComingSoonPage,
+                        element: <RequirePermission permission={PERMISSIONS.REGISTRATION_READ} />,
+                        children: [
+                          {
+                            path: ROUTE_SEGMENTS.registrationApplications,
+                            Component: ComingSoonPage,
+                          },
+                        ],
                       },
                     ],
                   },
@@ -163,16 +232,28 @@ export const appRoutes: RouteObject[] = [
                     path: ROUTE_SEGMENTS.settings,
                     children: [
                       {
-                        path: ROUTE_SEGMENTS.accessControl,
-                        Component: AccessControlPage,
+                        element: (
+                          <RequirePermission permission={PERMISSIONS.ACCESS_CONTROL_MANAGE} />
+                        ),
+                        children: [
+                          { path: ROUTE_SEGMENTS.accessControl, Component: AccessControlPage },
+                        ],
                       },
                       {
-                        path: ROUTE_SEGMENTS.regulations,
-                        Component: RegulationsPage,
+                        element: <RequirePermission permission={PERMISSIONS.AUDIT_LOG_READ} />,
+                        children: [{ path: ROUTE_SEGMENTS.auditLogs, Component: AuditLogsPage }],
                       },
                       {
-                        path: ROUTE_SEGMENTS.chatAiConfig,
-                        Component: ChatAiConfigPage,
+                        element: <RequirePermission permission={PERMISSIONS.REGULATION_READ} />,
+                        children: [
+                          { path: ROUTE_SEGMENTS.regulations, Component: RegulationsPage },
+                        ],
+                      },
+                      {
+                        element: <RequirePermission permission={PERMISSIONS.AI_CONFIGURE} />,
+                        children: [
+                          { path: ROUTE_SEGMENTS.chatAiConfig, Component: ChatAiConfigPage },
+                        ],
                       },
                     ],
                   },
@@ -180,6 +261,7 @@ export const appRoutes: RouteObject[] = [
               },
             ],
           },
+          { path: ROUTE_SEGMENTS.forbidden, Component: ForbiddenPage },
           // ── Student portal ────────────────────────────────────────
           {
             element: <RequireRole allowed={['STUDENT']} />,

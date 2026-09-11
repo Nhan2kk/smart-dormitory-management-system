@@ -30,6 +30,8 @@ export const en = {
     registrationApplications: 'Registration applications',
     systemSettings: 'System settings',
     accessControl: 'Access control',
+    auditLogs: 'System audit logs',
+    developerTools: 'Dev',
     regulations: 'Dormitory regulations',
     chatAiConfig: 'Chat AI configuration',
     myRequests: 'My requests',

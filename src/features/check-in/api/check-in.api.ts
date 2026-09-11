@@ -78,7 +78,7 @@ async function findExistingRoomTransferRequest(
 export async function getPendingCheckIn(): Promise<CheckInRecord | null> {
   let record: CheckInRecordDto
   try {
-    record = await httpClient<CheckInRecordDto>('/check-in/me')
+    record = await httpClient<CheckInRecordDto>('/student/check-in')
   } catch (error) {
     if (isNotFoundError(error)) return null
     throw error
@@ -100,7 +100,7 @@ export async function updateAssetEvaluation(
     evidenceAttachmentIds?: string[]
   },
 ): Promise<CheckInRecord> {
-  const dto = await httpClient<CheckInRecordDto>(`/check-in/${checkInId}/assets/${assetId}`, {
+  const dto = await httpClient<CheckInRecordDto>(`/student/check-in/${checkInId}/assets/${assetId}`, {
     method: 'PUT',
     body: JSON.stringify(body),
   })
@@ -111,7 +111,7 @@ export async function submitCheckIn(data: {
   recordId: string
   hasSignature: boolean
 }): Promise<CheckInSubmissionResult> {
-  return httpClient<CheckInSubmissionResult>(`/check-in/${data.recordId}/submit`, {
+  return httpClient<CheckInSubmissionResult>(`/student/check-in/${data.recordId}/submit`, {
     method: 'POST',
     body: JSON.stringify({ hasSignature: data.hasSignature }),
   })
@@ -131,7 +131,7 @@ export async function submitCheckInRoomTransfer(
     submittedAt: string
     desiredLocation: { building: string; room: string; bed: string }
     reason: string
-  }>(`/check-in/${checkInId}/room-transfer-request`, {
+  }>(`/student/check-in/${checkInId}/room-transfer-request`, {
     method: 'POST',
     body: JSON.stringify({
       desiredBuildingId: draft.desiredBuildingId,

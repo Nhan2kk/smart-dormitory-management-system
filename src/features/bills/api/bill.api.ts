@@ -15,12 +15,12 @@ export const billApi = {
   async getMine(page = 0, size = 10, status?: string): Promise<PaginatedResponse<Bill>> {
     const params = new URLSearchParams({ page: String(page), size: String(size) })
     if (status) params.set('status', status)
-    return httpClient<PaginatedResponse<Bill>>(`/bills/me?${params.toString()}`)
+    return httpClient<PaginatedResponse<Bill>>(`/student/bills?${params.toString()}`)
   },
 
   async getById(id: string): Promise<Bill | null> {
     try {
-      return await httpClient<Bill>(`/bills/${id}`)
+      return await httpClient<Bill>(`/student/bills/${id}`)
     } catch (error) {
       if (isNotFoundError(error)) return null
       throw error
@@ -28,7 +28,7 @@ export const billApi = {
   },
 
   async pay(id: string, paymentMethod: string): Promise<Bill> {
-    return httpClient<Bill>(`/bills/${id}/pay`, {
+    return httpClient<Bill>(`/student/bills/${id}/payment`, {
       method: 'POST',
       body: JSON.stringify({ paymentMethod }),
     })
@@ -42,6 +42,6 @@ export const billApi = {
     if (query.status) params.set('status', query.status)
     if (query.billType) params.set('billType', query.billType)
     if (query.keyword) params.set('keyword', query.keyword)
-    return httpClient<PaginatedResponse<Bill>>(`/bills?${params.toString()}`)
+    return httpClient<PaginatedResponse<Bill>>(`/management/bills?${params.toString()}`)
   },
 }

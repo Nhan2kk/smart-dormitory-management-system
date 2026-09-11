@@ -74,7 +74,7 @@ export interface RoomTransferSearchQuery {
 
 export const roomTransferRequestApi = {
   async create(body: RoomTransferCreateBody): Promise<RoomTransferRequest> {
-    const dto = await httpClient<RoomTransferRequestDto>('/room-transfer-requests', {
+    const dto = await httpClient<RoomTransferRequestDto>('/student/room-transfer-requests', {
       method: 'POST',
       body: JSON.stringify(body),
     })
@@ -83,13 +83,13 @@ export const roomTransferRequestApi = {
 
   async getMine(page = 0, size = 10): Promise<PaginatedResponse<RoomTransferRequest>> {
     const res = await httpClient<PaginatedResponse<RoomTransferRequestDto>>(
-      `/room-transfer-requests/me?page=${page}&size=${size}`,
+      `/student/room-transfer-requests?page=${page}&size=${size}`,
     )
     return { ...res, content: res.content.map(mapResponse) }
   },
 
   async getById(id: string): Promise<RoomTransferRequest> {
-    const dto = await httpClient<RoomTransferRequestDto>(`/room-transfer-requests/${id}`)
+    const dto = await httpClient<RoomTransferRequestDto>(`/student/room-transfer-requests/${id}`)
     return mapResponse(dto)
   },
 
@@ -106,13 +106,13 @@ export const roomTransferRequestApi = {
     if (query.fromDate) params.set('fromDate', query.fromDate)
     if (query.toDate) params.set('toDate', query.toDate)
     const res = await httpClient<PaginatedResponse<RoomTransferRequestDto>>(
-      `/room-transfer-requests?${params.toString()}`,
+      `/management/room-transfer-requests?${params.toString()}`,
     )
     return { ...res, content: res.content.map(mapResponse) }
   },
 
   async approve(id: string, note?: string): Promise<RoomTransferRequest> {
-    const dto = await httpClient<RoomTransferRequestDto>(`/room-transfer-requests/${id}/approve`, {
+    const dto = await httpClient<RoomTransferRequestDto>(`/management/room-transfer-requests/${id}/approve`, {
       method: 'PUT',
       body: JSON.stringify({ note: note ?? null }),
     })
@@ -120,7 +120,7 @@ export const roomTransferRequestApi = {
   },
 
   async reject(id: string, note?: string): Promise<RoomTransferRequest> {
-    const dto = await httpClient<RoomTransferRequestDto>(`/room-transfer-requests/${id}/reject`, {
+    const dto = await httpClient<RoomTransferRequestDto>(`/management/room-transfer-requests/${id}/reject`, {
       method: 'PUT',
       body: JSON.stringify({ note: note ?? null }),
     })

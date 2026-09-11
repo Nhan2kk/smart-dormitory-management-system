@@ -12,7 +12,7 @@ export interface RegistrationCreateBody {
 
 export const registrationApi = {
   async create(body: RegistrationCreateBody): Promise<RegistrationRecord> {
-    return httpClient<RegistrationRecord>('/registrations', {
+    return httpClient<RegistrationRecord>('/student/registrations', {
       method: 'POST',
       body: JSON.stringify(body),
     })
@@ -20,7 +20,7 @@ export const registrationApi = {
 
   async getMine(): Promise<RegistrationRecord | null> {
     try {
-      return await httpClient<RegistrationRecord>('/registrations/me')
+      return await httpClient<RegistrationRecord>('/student/registrations')
     } catch (error) {
       if (isNotFoundError(error)) return null
       throw error
@@ -28,14 +28,14 @@ export const registrationApi = {
   },
 
   async pay(id: string): Promise<RegistrationRecord> {
-    return httpClient<RegistrationRecord>(`/registrations/${id}/pay`, { method: 'POST' })
+    return httpClient<RegistrationRecord>(`/student/registrations/${id}/payment`, { method: 'POST' })
   },
 
   async cancel(id: string): Promise<RegistrationRecord> {
-    return httpClient<RegistrationRecord>(`/registrations/${id}/cancel`, { method: 'POST' })
+    return httpClient<RegistrationRecord>(`/student/registrations/${id}/cancellation`, { method: 'POST' })
   },
 
   async getById(id: string): Promise<RegistrationRecord> {
-    return httpClient<RegistrationRecord>(`/registrations/${id}`)
+    return httpClient<RegistrationRecord>(`/student/registrations/${id}`)
   },
 }

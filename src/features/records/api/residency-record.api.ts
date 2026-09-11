@@ -12,7 +12,7 @@ export interface ResidencyRecordSearchQuery {
 export const residencyRecordApi = {
   async getMine(): Promise<ResidencyRecordResponse | null> {
     try {
-      return await httpClient<ResidencyRecordResponse>('/residency-records/me')
+      return await httpClient<ResidencyRecordResponse>('/student/residency-records')
     } catch (error) {
       if (isNotFoundError(error)) return null
       throw error
@@ -28,7 +28,7 @@ export const residencyRecordApi = {
     if (query.studentId) params.set('studentId', query.studentId)
     if (query.recordType) params.set('recordType', query.recordType)
     return httpClient<PaginatedResponse<ResidencyRecordResponse>>(
-      `/residency-records?${params.toString()}`,
+      `/management/residency-records?${params.toString()}`,
     )
   },
 }

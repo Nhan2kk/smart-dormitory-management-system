@@ -28,7 +28,7 @@ export function RoomTransferFields({
 
   useEffect(() => {
     buildingApi
-      .getAll({ size: 100, status: 'active' })
+      .getAvailableForStudent({ size: 100, status: 'active' })
       .then((res) => setBuildings(res.content ?? []))
       .catch(() => {})
   }, [])
@@ -41,7 +41,7 @@ export function RoomTransferFields({
     let cancelled = false
     setLoadingRooms(true)
     roomApi
-      .getAll({ buildingId: draft.desiredBuildingId, size: 100 })
+      .getAvailableForStudent({ buildingId: draft.desiredBuildingId, size: 100 })
       .then((res) => {
         if (!cancelled) setRooms(res.content)
       })

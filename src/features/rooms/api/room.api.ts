@@ -49,35 +49,48 @@ export const roomApi = {
     if (query.buildingId) params.set('buildingId', query.buildingId)
     if (query.floorId) params.set('floorId', query.floorId)
     if (query.status) params.set('status', query.status)
-    return httpClient<PaginatedResponse<RoomRecord>>(`/rooms?${params.toString()}`)
+    return httpClient<PaginatedResponse<RoomRecord>>(`/management/rooms?${params.toString()}`)
   },
 
   async getById(id: string): Promise<RoomRecord> {
-    return httpClient<RoomRecord>(`/rooms/${id}`)
+    return httpClient<RoomRecord>(`/management/rooms/${id}`)
   },
 
   async create(body: RoomCreateBody): Promise<RoomRecord> {
-    return httpClient<RoomRecord>('/rooms', {
+    return httpClient<RoomRecord>('/management/rooms', {
       method: 'POST',
       body: JSON.stringify(body),
     })
   },
 
   async update(id: string, body: RoomUpdateBody): Promise<RoomRecord> {
-    return httpClient<RoomRecord>(`/rooms/${id}`, {
+    return httpClient<RoomRecord>(`/management/rooms/${id}`, {
       method: 'PUT',
       body: JSON.stringify(body),
     })
   },
 
   async remove(id: string): Promise<void> {
-    return httpClient<void>(`/rooms/${id}`, { method: 'DELETE' })
+    return httpClient<void>(`/management/rooms/${id}`, { method: 'DELETE' })
   },
 
   async updateBed(roomId: string, bedId: string, body: BedUpdateBody): Promise<RoomRecord> {
-    return httpClient<RoomRecord>(`/rooms/${roomId}/beds/${bedId}`, {
+    return httpClient<RoomRecord>(`/management/rooms/${roomId}/beds/${bedId}`, {
       method: 'PUT',
       body: JSON.stringify(body),
     })
+  },
+
+  async getAvailableForStudent(query: RoomQuery = {}): Promise<PaginatedResponse<RoomRecord>> {
+    const params = new URLSearchParams()
+    if (query.page !== undefined) params.set('page', String(query.page))
+    if (query.size !== undefined) params.set('size', String(query.size))
+    if (query.keyword) params.set('keyword', query.keyword)
+    if (query.buildingId) params.set('buildingId', query.buildingId)
+    if (query.floorId) params.set('floorId', query.floorId)
+    if (query.status) params.set('status', query.status)
+    return httpClient<PaginatedResponse<RoomRecord>>(
+      `/student/facilities/rooms?${params.toString()}`,
+    )
   },
 }

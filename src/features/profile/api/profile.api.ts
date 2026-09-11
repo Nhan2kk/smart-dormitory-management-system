@@ -124,7 +124,7 @@ function mapProfile(response: StudentProfileResponse): StudentAccountProfile {
 }
 
 export async function getStudentProfile(): Promise<StudentAccountProfile> {
-  const response = await httpClient<StudentProfileResponse>('/students/me', { method: 'POST' })
+  const response = await httpClient<StudentProfileResponse>('/student/profile')
   return mapProfile(response)
 }
 

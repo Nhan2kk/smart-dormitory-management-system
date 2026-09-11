@@ -48,6 +48,7 @@ export async function login(input: Omit<AuthLoginInput, 'rememberMe'>) {
         gender: 'Nam',
         birthDate: '2000-01-01',
         role: 'STUDENT',
+        permissions: [],
         active: true,
         createdAt: new Date().toISOString(),
       },

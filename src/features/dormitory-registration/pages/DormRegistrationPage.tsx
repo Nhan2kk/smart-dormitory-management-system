@@ -67,7 +67,10 @@ export function DormRegistrationPage() {
 
   useEffect(() => {
     let cancelled = false
-    Promise.all([buildingApi.getAll({ size: 100, status: 'active' }), registrationApi.getMine()])
+    Promise.all([
+      buildingApi.getAvailableForStudent({ size: 100, status: 'active' }),
+      registrationApi.getMine(),
+    ])
       .then(([buildingsRes, registration]) => {
         if (cancelled) return
         setBuildings(buildingsRes.content.map(mapBuilding))
@@ -91,7 +94,7 @@ export function DormRegistrationPage() {
     }
     let cancelled = false
     floorApi
-      .getAll({ buildingId: selection.building.id, size: 100 })
+      .getAvailableForStudent({ buildingId: selection.building.id, size: 100 })
       .then((res) => {
         if (!cancelled) setFloorsForBuilding(res.content.map(mapFloor))
       })
@@ -108,7 +111,7 @@ export function DormRegistrationPage() {
     }
     let cancelled = false
     roomApi
-      .getAll({ floorId: selection.floor.id, size: 100 })
+      .getAvailableForStudent({ floorId: selection.floor.id, size: 100 })
       .then((res) => {
         if (!cancelled) setRoomsForFloor(res.content.map(mapRoom))
       })

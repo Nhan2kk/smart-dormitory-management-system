@@ -36,7 +36,7 @@ export const myRequestsApi = {
     if (query.fromDate) params.set('fromDate', query.fromDate)
     if (query.toDate) params.set('toDate', query.toDate)
     const res = await httpClient<PaginatedResponse<StudentRequestSummaryDto>>(
-      `/me/requests?${params.toString()}`,
+      `/student/requests?${params.toString()}`,
     )
     return {
       ...res,

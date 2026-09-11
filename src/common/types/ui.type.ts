@@ -14,6 +14,7 @@ export type SidebarNavigationItem = {
   path: string
   icon: LucideIcon
   end?: boolean
+  permission?: string
   children?: SidebarNavigationItem[]
 }
 export type SidebarProps = {

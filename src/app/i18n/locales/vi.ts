@@ -30,6 +30,8 @@ export const vi = {
     registrationApplications: 'Danh sách đăng ký',
     systemSettings: 'Cài đặt hệ thống',
     accessControl: 'Phân quyền',
+    auditLogs: 'Nhật ký hệ thống',
+    developerTools: 'Dev',
     regulations: 'Quy định KTX',
     chatAiConfig: 'Cấu hình Chat AI',
     myRequests: 'Yêu cầu của tôi',

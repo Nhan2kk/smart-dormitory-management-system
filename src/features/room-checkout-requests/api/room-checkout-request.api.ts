@@ -96,7 +96,7 @@ export interface RoomCheckoutApproveBody {
 
 export const roomCheckoutRequestApi = {
   async create(body: RoomCheckoutCreateBody): Promise<RoomCheckoutRequest> {
-    const dto = await httpClient<RoomCheckoutRequestDto>('/room-checkout-requests', {
+    const dto = await httpClient<RoomCheckoutRequestDto>('/student/room-checkout-requests', {
       method: 'POST',
       body: JSON.stringify(body),
     })
@@ -105,13 +105,13 @@ export const roomCheckoutRequestApi = {
 
   async getMine(page = 0, size = 10): Promise<PaginatedResponse<RoomCheckoutRequest>> {
     const res = await httpClient<PaginatedResponse<RoomCheckoutRequestDto>>(
-      `/room-checkout-requests/me?page=${page}&size=${size}`,
+      `/student/room-checkout-requests?page=${page}&size=${size}`,
     )
     return { ...res, content: res.content.map(mapResponse) }
   },
 
   async getById(id: string): Promise<RoomCheckoutRequest> {
-    const dto = await httpClient<RoomCheckoutRequestDto>(`/room-checkout-requests/${id}`)
+    const dto = await httpClient<RoomCheckoutRequestDto>(`/student/room-checkout-requests/${id}`)
     return mapResponse(dto)
   },
 
@@ -126,13 +126,13 @@ export const roomCheckoutRequestApi = {
     if (query.building) params.set('building', query.building)
     if (query.room) params.set('room', query.room)
     const res = await httpClient<PaginatedResponse<RoomCheckoutRequestDto>>(
-      `/room-checkout-requests?${params.toString()}`,
+      `/management/room-checkout-requests?${params.toString()}`,
     )
     return { ...res, content: res.content.map(mapResponse) }
   },
 
   async approve(id: string, body: RoomCheckoutApproveBody = {}): Promise<RoomCheckoutRequest> {
-    const dto = await httpClient<RoomCheckoutRequestDto>(`/room-checkout-requests/${id}/approve`, {
+    const dto = await httpClient<RoomCheckoutRequestDto>(`/management/room-checkout-requests/${id}/approve`, {
       method: 'PUT',
       body: JSON.stringify({ note: body.note ?? null, extraCharges: body.extraCharges ?? [] }),
     })
@@ -140,7 +140,7 @@ export const roomCheckoutRequestApi = {
   },
 
   async reject(id: string, note?: string): Promise<RoomCheckoutRequest> {
-    const dto = await httpClient<RoomCheckoutRequestDto>(`/room-checkout-requests/${id}/reject`, {
+    const dto = await httpClient<RoomCheckoutRequestDto>(`/management/room-checkout-requests/${id}/reject`, {
       method: 'PUT',
       body: JSON.stringify({ note: note ?? null }),
     })

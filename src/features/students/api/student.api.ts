@@ -3,7 +3,7 @@ import type { PaginatedResponse, Student, StudentQuery } from '../../../common/t
 
 export const studentApi = {
   async getAll(query: StudentQuery) {
-    const response = await httpClient<PaginatedResponse<Student>>('/students/searchRequest', {
+    const response = await httpClient<PaginatedResponse<Student>>('/management/students/searchRequest', {
       method: 'POST',
       body: JSON.stringify({
         page: query.page,
@@ -42,7 +42,7 @@ export const studentApi = {
       totalStudents: number
       maleCount: number
       femaleCount: number
-    }>('/students/statistics', {
+    }>('/management/students/statistics', {
       method: 'GET',
     })
   },
