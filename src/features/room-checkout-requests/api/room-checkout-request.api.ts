@@ -1,7 +1,9 @@
 import { httpClient } from '../../../common/services/axios'
 import { mapRequestTimeline, type RawTimelineItem } from '../../../common/utils/requestTimeline'
 import type {
+  Bill,
   PaginatedResponse,
+  RoomCheckoutExtraCharge,
   RoomCheckoutRequest,
   RoomCheckoutRequestStatus,
   RoomTransferAttachment,
@@ -30,6 +32,14 @@ interface RoomCheckoutRequestDto {
   processedBy: string | null
   processedAt: string | null
   history: RawTimelineItem[]
+  depositAmount: number | null
+  totalIncurredCost: number | null
+  totalPaidCost: number | null
+  outstandingDebt: number | null
+  depositRefundAmount: number | null
+  remainingDebtAfterDeposit: number | null
+  settledAt: string | null
+  bills: Bill[] | null
 }
 
 function mapResponse(dto: RoomCheckoutRequestDto): RoomCheckoutRequest {
@@ -52,6 +62,14 @@ function mapResponse(dto: RoomCheckoutRequestDto): RoomCheckoutRequest {
     studentNote: dto.studentNote ?? '',
     attachments: dto.attachments ?? [],
     history: mapRequestTimeline(dto.history ?? [], 'roomCheckout', dto.status),
+    depositAmount: dto.depositAmount,
+    totalIncurredCost: dto.totalIncurredCost,
+    totalPaidCost: dto.totalPaidCost,
+    outstandingDebt: dto.outstandingDebt,
+    depositRefundAmount: dto.depositRefundAmount,
+    remainingDebtAfterDeposit: dto.remainingDebtAfterDeposit,
+    settledAt: dto.settledAt,
+    bills: dto.bills ?? [],
   }
 }
 
@@ -69,6 +87,11 @@ export interface RoomCheckoutSearchQuery {
   status?: string
   building?: string
   room?: string
+}
+
+export interface RoomCheckoutApproveBody {
+  note?: string
+  extraCharges?: RoomCheckoutExtraCharge[]
 }
 
 export const roomCheckoutRequestApi = {
@@ -108,10 +131,10 @@ export const roomCheckoutRequestApi = {
     return { ...res, content: res.content.map(mapResponse) }
   },
 
-  async approve(id: string, note?: string): Promise<RoomCheckoutRequest> {
+  async approve(id: string, body: RoomCheckoutApproveBody = {}): Promise<RoomCheckoutRequest> {
     const dto = await httpClient<RoomCheckoutRequestDto>(`/room-checkout-requests/${id}/approve`, {
       method: 'PUT',
-      body: JSON.stringify({ note: note ?? null }),
+      body: JSON.stringify({ note: body.note ?? null, extraCharges: body.extraCharges ?? [] }),
     })
     return mapResponse(dto)
   },

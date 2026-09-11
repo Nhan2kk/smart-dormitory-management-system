@@ -15,7 +15,6 @@ import type {
   DormRoom,
   PricingPeriod,
   RegistrationRecord,
-  StudentDebt,
 } from '../../../common/types'
 import { buildingApi } from '../../buildings/api/building.api'
 import { floorApi } from '../../floors/api/floor.api'
@@ -28,7 +27,9 @@ import { BuildingFloorSelector } from '../components/BuildingFloorSelector'
 import { RoomTable } from '../components/RoomTable'
 import { BedLayoutPanel } from '../components/BedLayoutPanel'
 import { SelectionSummary } from '../components/SelectionSummary'
-import { Button, PaymentModal } from '../../../common/components'
+import { Button, ConfirmDialog, PaymentModal } from '../../../common/components'
+
+type PendingPayment = { amount: number; description: string }
 
 const ACTIVE_STATUSES: RegistrationRecord['status'][] = ['pending_payment', 'paid', 'approved']
 
@@ -44,7 +45,7 @@ export function DormRegistrationPage() {
   const { t } = useTranslation()
   const { notify } = useAppStore()
   const navigate = useNavigate()
-  const [paymentDebt, setPaymentDebt] = useState<StudentDebt | null>(null)
+  const [pendingPayment, setPendingPayment] = useState<PendingPayment | null>(null)
   const [pendingRegistrationId, setPendingRegistrationId] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -160,16 +161,9 @@ export function DormRegistrationPage() {
       const registration = await createRegistration()
       if (!registration) return
       setPendingRegistrationId(registration.id)
-      const paymentPeriod = new Date().toISOString().slice(0, 7)
-      setPaymentDebt({
-        id: registration.id,
-        contractCode: `REG-${selection.room.code}`,
-        room: `${selection.room.code} · ${selection.floor.name} · ${selection.building.name}`,
-        period: paymentPeriod,
-        chargeType: 'room',
+      setPendingPayment({
         amount: registration.totalAmount,
-        dueDate: new Date().toISOString().slice(0, 10),
-        status: 'upcoming',
+        description: `${selection.room.code} · ${selection.floor.name} · ${selection.building.name}`,
       })
     } catch (e) {
       notify(getErrorMessage(e), 'error')
@@ -196,7 +190,7 @@ export function DormRegistrationPage() {
     if (!pendingRegistrationId) return
     try {
       const paid = await registrationApi.pay(pendingRegistrationId)
-      setPaymentDebt(null)
+      setPendingPayment(null)
       notify(t('dormRegistration.paymentConfirmed'), 'success')
       if (paid.status === 'approved') {
         navigate(ROUTE_PATHS.studentCheckIn)
@@ -209,6 +203,23 @@ export function DormRegistrationPage() {
   }, [navigate, notify, pendingRegistrationId, t])
 
   const roomCode = useMemo(() => selection.room?.code, [selection.room])
+  const [pendingCancelId, setPendingCancelId] = useState<string | null>(null)
+  const [isCancelling, setIsCancelling] = useState(false)
+
+  const handleCancelRegistration = useCallback(async () => {
+    if (!pendingCancelId) return
+    setIsCancelling(true)
+    try {
+      await registrationApi.cancel(pendingCancelId)
+      setExistingRegistration(null)
+      setPendingCancelId(null)
+      notify(t('dormRegistration.existing.cancelled'), 'success')
+    } catch (e) {
+      notify(getErrorMessage(e), 'error')
+    } finally {
+      setIsCancelling(false)
+    }
+  }, [notify, pendingCancelId, t])
 
   if (isLoading) {
     return (
@@ -220,24 +231,39 @@ export function DormRegistrationPage() {
 
   if (existingRegistration) {
     return (
-      <ExistingRegistrationPanel
-        registration={existingRegistration}
-        onGoToCheckIn={() => navigate(ROUTE_PATHS.studentCheckIn)}
-      />
+      <>
+        <ExistingRegistrationPanel
+          registration={existingRegistration}
+          onGoToCheckIn={() => navigate(ROUTE_PATHS.studentCheckIn)}
+          onCancel={() => setPendingCancelId(existingRegistration.id)}
+        />
+        <ConfirmDialog
+          open={Boolean(pendingCancelId)}
+          tone="danger"
+          title={t('dormRegistration.existing.cancelTitle')}
+          message={t('dormRegistration.existing.cancelMessage')}
+          confirmLabel={t('dormRegistration.existing.cancelConfirm')}
+          cancelLabel={t('common.cancel')}
+          loading={isCancelling}
+          onConfirm={() => void handleCancelRegistration()}
+          onCancel={() => setPendingCancelId(null)}
+        />
+      </>
     )
   }
 
   return (
     <div className="flex h-full flex-col gap-3 overflow-hidden">
-      {paymentDebt && (
+      {pendingPayment && (
         <PaymentModal
-          debt={paymentDebt}
+          amount={pendingPayment.amount}
+          description={pendingPayment.description}
           account={MOCK_STUDENT_PAYMENT_ACCOUNT}
           title={t('dormRegistration.paymentModalTitle', {
             room: roomCode,
             bed: selection.bed?.code,
           })}
-          onClose={() => setPaymentDebt(null)}
+          onClose={() => setPendingPayment(null)}
           onConfirm={() => void handlePaymentConfirm()}
         />
       )}
@@ -300,7 +326,9 @@ export function DormRegistrationPage() {
                 t(
                   status === 'occupied'
                     ? 'dormRegistration.bedOccupiedWarning'
-                    : 'dormRegistration.bedMaintenanceWarning',
+                    : status === 'reserved'
+                      ? 'dormRegistration.bedReservedWarning'
+                      : 'dormRegistration.bedMaintenanceWarning',
                 ),
                 'warning',
               )
@@ -324,13 +352,16 @@ export function DormRegistrationPage() {
 function ExistingRegistrationPanel({
   registration,
   onGoToCheckIn,
+  onCancel,
 }: {
   registration: RegistrationRecord
   onGoToCheckIn: () => void
+  onCancel: () => void
 }) {
   const { t } = useTranslation()
   const period = PRICING_CONFIG[registration.pricingPeriod]
   const isApproved = registration.status === 'approved'
+  const canCancel = registration.status === 'pending_payment'
   return (
     <div className="flex h-full flex-col items-center justify-center gap-4 text-center">
       <span className="soft-primary grid h-16 w-16 place-items-center rounded-full">
@@ -351,11 +382,18 @@ function ExistingRegistrationPanel({
           · {period ? t(period.labelKey) : registration.pricingPeriod}
         </p>
       </div>
-      {isApproved && (
-        <Button onClick={onGoToCheckIn}>
-          {t('dormRegistration.existing.goToCheckIn', { defaultValue: 'Đến trang nhận phòng' })}
-        </Button>
-      )}
+      <div className="flex items-center gap-2">
+        {isApproved && (
+          <Button onClick={onGoToCheckIn}>
+            {t('dormRegistration.existing.goToCheckIn', { defaultValue: 'Đến trang nhận phòng' })}
+          </Button>
+        )}
+        {canCancel && (
+          <Button variant="danger" onClick={onCancel}>
+            {t('dormRegistration.existing.cancel')}
+          </Button>
+        )}
+      </div>
     </div>
   )
 }

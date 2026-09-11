@@ -1,4 +1,4 @@
-export type PaymentTab = 'receivables' | 'transactions' | 'invoices'
+export type PaymentTab = 'receivables' | 'transactions' | 'invoices' | 'bills'
 export type ManagedPaymentStatus = 'paid' | 'unpaid' | 'overdue'
 export type ChargeType = 'dormitory' | 'utilities' | 'service'
 export type PaymentMethod = 'vnpay' | 'transfer' | 'cash'

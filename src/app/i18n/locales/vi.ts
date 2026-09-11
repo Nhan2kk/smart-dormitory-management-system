@@ -540,6 +540,16 @@ export const vi = {
       attachments: 'Tài liệu đính kèm',
       noAttachments: 'Không có tài liệu đính kèm.',
       history: 'Lịch sử xử lý',
+      extraCharges: 'Khoản phát sinh thêm',
+      chargeTitle: 'Nội dung',
+      chargeAsset: 'Tài sản liên quan',
+      chargeAmount: 'Số tiền',
+      addCharge: 'Thêm khoản phát sinh',
+      settlement: 'Quyết toán trả phòng',
+      depositAmount: 'Tiền cọc',
+      outstandingDebt: 'Tổng công nợ',
+      depositRefundAmount: 'Số tiền hoàn cọc',
+      remainingDebtAfterDeposit: 'Công nợ còn lại',
     },
     history: {
       submitted: 'Sinh viên gửi yêu cầu',
@@ -563,8 +573,20 @@ export const vi = {
       approved: 'Đã duyệt',
       rejected: 'Đã từ chối',
     },
-    status: { pending: 'Chờ duyệt', approved: 'Đã duyệt', rejected: 'Đã từ chối' },
+    status: {
+      pending: 'Chưa tiếp nhận',
+      received: 'Đã tiếp nhận',
+      repaired: 'Đã sửa chữa',
+      completed: 'Hoàn tất',
+      reopened: 'Mở lại',
+      rejected: 'Đã từ chối',
+    },
     priority: { high: 'Cao', medium: 'Trung bình', low: 'Thấp' },
+    costResponsibility: {
+      student: 'Sinh viên chịu',
+      dormitory: 'KTX chịu',
+      none: 'Không phát sinh',
+    },
     issueType: {
       electrical: 'Điện',
       plumbing: 'Nước',
@@ -616,17 +638,31 @@ export const vi = {
       history: 'Lịch sử xử lý',
       processingNote: 'Ghi chú xử lý',
       notePlaceholder: 'Nhập ghi chú (tùy chọn)',
+      costInfo: 'Chi phí sửa chữa',
+      costAmount: 'Số tiền',
+      noCost: 'Không phát sinh chi phí',
+      costResponsibility: 'Người chịu chi phí',
+      billId: 'Mã hoá đơn',
+      studentFeedback: 'Phản hồi của sinh viên',
+      reopenCount: 'Số lần mở lại: {{count}}',
+      repairForm: 'Xác nhận đã sửa chữa',
     },
     history: {
       submitted: 'Sinh viên gửi yêu cầu',
       awaitingApproval: 'Chờ quản trị viên phê duyệt',
+      received: 'BQL đã tiếp nhận',
+      repaired: 'Đã sửa chữa xong',
+      completed: 'Yêu cầu hoàn tất',
+      reopened: 'Sinh viên phản hồi chưa xong',
       approved: 'Yêu cầu đã được phê duyệt',
       rejected: 'Yêu cầu đã bị từ chối',
     },
-    actions: { reject: 'Từ chối', approve: 'Phê duyệt' },
+    actions: { reject: 'Từ chối', approve: 'Phê duyệt', receive: 'Tiếp nhận', repair: 'Đánh dấu đã sửa' },
     messages: {
       approved: 'Đã phê duyệt yêu cầu hỗ trợ.',
       rejected: 'Đã từ chối yêu cầu hỗ trợ.',
+      received: 'Đã tiếp nhận yêu cầu hỗ trợ.',
+      repaired: 'Đã đánh dấu yêu cầu là đã sửa chữa.',
     },
     mock: {
       light: {
@@ -747,6 +783,13 @@ export const vi = {
       roomTransfer: 'Yêu cầu chuyển phòng mới.',
       roomCheckout: 'Yêu cầu trả phòng mới.',
       supportMaintenance: 'Yêu cầu hỗ trợ và bảo trì mới.',
+    },
+    detail: {
+      notFound: 'Không tìm thấy thông tin yêu cầu.',
+      confirmSuccess: 'Đã ghi nhận phản hồi của bạn.',
+      confirmRepairTitle: 'Xác nhận kết quả sửa chữa',
+      done: 'Đã sửa xong',
+      notDone: 'Chưa sửa xong',
     },
     mock: {
       transferNearSchool: 'Xin chuyển từ A101 sang B205 do gần lớp học hơn.',
@@ -1319,6 +1362,7 @@ export const vi = {
     bedLegend: {
       available: 'Giường trống',
       occupied: 'Đã được chọn',
+      reserved: 'Đang giữ chỗ',
       maintenance: 'Bảo trì',
     },
     summary: {
@@ -1348,6 +1392,7 @@ export const vi = {
     roomUnavailableWarning: 'Phòng này đã đầy. Vui lòng chọn phòng khác.',
     roomMaintenanceWarning: 'Phòng này đang bảo trì và chưa thể đăng ký.',
     bedOccupiedWarning: 'Giường này đã có người đăng ký. Vui lòng chọn giường khác.',
+    bedReservedWarning: 'Giường này đang được giữ chỗ bởi sinh viên khác. Vui lòng chọn giường khác.',
     bedMaintenanceWarning: 'Giường này đang bảo trì và chưa thể đăng ký.',
     registrationStatus: {
       pending_payment: 'Chờ thanh toán',
@@ -1360,6 +1405,11 @@ export const vi = {
     existing: {
       title: 'Bạn đã có đăng ký KTX',
       goToCheckIn: 'Đến trang nhận phòng',
+      cancel: 'Huỷ đăng ký',
+      cancelTitle: 'Huỷ đăng ký KTX',
+      cancelMessage: 'Bạn có chắc chắn muốn huỷ đăng ký này? Giường đang giữ chỗ sẽ được giải phóng.',
+      cancelConfirm: 'Huỷ đăng ký',
+      cancelled: 'Đã huỷ đăng ký thành công.',
     },
   },
   studentDashboard: {
@@ -1440,6 +1490,7 @@ export const vi = {
       receivables: 'Khoản phải thu',
       transactions: 'Giao dịch thanh toán',
       invoices: 'Hóa đơn',
+      bills: 'Hoá đơn phát sinh',
     },
     filters: {
       academicYear: 'Năm học',
@@ -1454,6 +1505,7 @@ export const vi = {
       receivables: 'Tìm MSSV, tên sinh viên, phòng, mã khoản thu...',
       transactions: 'Tìm mã giao dịch, MSSV, tên sinh viên, mã tham chiếu...',
       invoices: 'Tìm mã hóa đơn, MSSV, tên sinh viên...',
+      bills: 'Tìm mã hoá đơn, MSSV, tên sinh viên...',
     },
     academicYears: {
       '2024-2025': '2024 - 2025',

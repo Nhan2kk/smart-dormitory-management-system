@@ -31,6 +31,10 @@ export const registrationApi = {
     return httpClient<RegistrationRecord>(`/registrations/${id}/pay`, { method: 'POST' })
   },
 
+  async cancel(id: string): Promise<RegistrationRecord> {
+    return httpClient<RegistrationRecord>(`/registrations/${id}/cancel`, { method: 'POST' })
+  },
+
   async getById(id: string): Promise<RegistrationRecord> {
     return httpClient<RegistrationRecord>(`/registrations/${id}`)
   },

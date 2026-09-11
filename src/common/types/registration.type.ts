@@ -2,7 +2,7 @@
 
 export type DormRegistrationStep = 1 | 2 | 3 | 4 | 5
 
-export type BedStatus = 'available' | 'occupied' | 'maintenance'
+export type BedStatus = 'available' | 'occupied' | 'maintenance' | 'reserved'
 
 export type RoomRegistrationStatus = 'available' | 'full' | 'maintenance'
 

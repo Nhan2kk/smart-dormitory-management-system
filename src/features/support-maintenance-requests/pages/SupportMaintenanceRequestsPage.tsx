@@ -19,6 +19,7 @@ import { useDebounce } from '../../../common/hooks/useDebounce'
 import { getErrorMessage } from '../../../common/services/interceptor'
 import type {
   BuildingRecord,
+  CostResponsibility,
   SupportMaintenancePriority,
   SupportMaintenanceRequest,
   SupportMaintenanceStatus,
@@ -29,9 +30,20 @@ import { useSupportMaintenanceRequestsAdmin } from '../hooks/useSupportMaintenan
 
 const STATUS_CLASS: Record<SupportMaintenanceStatus, string> = {
   pending: 'soft-warning',
-  approved: 'soft-success',
+  received: 'soft-primary',
+  repaired: 'soft-accent',
+  completed: 'soft-success',
+  reopened: 'soft-secondary',
   rejected: 'soft-danger',
 }
+const STATUS_VALUES: SupportMaintenanceStatus[] = [
+  'pending',
+  'received',
+  'repaired',
+  'completed',
+  'reopened',
+  'rejected',
+]
 const PRIORITY_CLASS: Record<SupportMaintenancePriority, string> = {
   high: 'soft-danger',
   medium: 'soft-warning',
@@ -102,22 +114,54 @@ export function SupportMaintenanceRequestsPage() {
     setBuilding('all')
     setPage(1)
   }
-  const updateStatus = async (nextStatus: 'approved' | 'rejected') => {
+  const [costAmount, setCostAmount] = useState('')
+  const [costResponsibility, setCostResponsibility] = useState<CostResponsibility>('none')
+
+  const handleReceive = async () => {
     if (!selected) return
     setIsProcessing(true)
     try {
-      if (nextStatus === 'approved') await supportMaintenanceRequestApi.approve(selected.id, note)
-      else await supportMaintenanceRequestApi.reject(selected.id, note)
+      await supportMaintenanceRequestApi.receive(selected.id, note)
       setNote('')
       await reload()
-      notify(
-        t(
-          nextStatus === 'approved'
-            ? 'supportMaintenance.messages.approved'
-            : 'supportMaintenance.messages.rejected',
-        ),
-        nextStatus === 'approved' ? 'success' : 'warning',
-      )
+      notify(t('supportMaintenance.messages.received'), 'success')
+    } catch (e) {
+      notify(getErrorMessage(e), 'error')
+    } finally {
+      setIsProcessing(false)
+    }
+  }
+
+  const handleReject = async () => {
+    if (!selected) return
+    setIsProcessing(true)
+    try {
+      await supportMaintenanceRequestApi.reject(selected.id, note)
+      setNote('')
+      await reload()
+      notify(t('supportMaintenance.messages.rejected'), 'warning')
+    } catch (e) {
+      notify(getErrorMessage(e), 'error')
+    } finally {
+      setIsProcessing(false)
+    }
+  }
+
+  const handleRepair = async () => {
+    if (!selected) return
+    setIsProcessing(true)
+    try {
+      const amount = Number(costAmount)
+      await supportMaintenanceRequestApi.repair(selected.id, {
+        note: note || undefined,
+        costAmount: costAmount && amount > 0 ? amount : undefined,
+        costResponsibility: costAmount && amount > 0 ? costResponsibility : 'none',
+      })
+      setNote('')
+      setCostAmount('')
+      setCostResponsibility('none')
+      await reload()
+      notify(t('supportMaintenance.messages.repaired'), 'success')
     } catch (e) {
       notify(getErrorMessage(e), 'error')
     } finally {
@@ -172,7 +216,7 @@ export function SupportMaintenanceRequestsPage() {
                       value: 'all',
                       label: `${t('supportMaintenance.filters.allStatuses')} (${totals.total})`,
                     },
-                    ...(['pending', 'approved', 'rejected'] as const).map((value) => ({
+                    ...STATUS_VALUES.map((value) => ({
                       value,
                       label: `${t(`supportMaintenance.status.${value}`)} (${totals[value]})`,
                     })),
@@ -343,11 +387,16 @@ export function SupportMaintenanceRequestsPage() {
           request={selected}
           locale={locale}
           note={note}
+          costAmount={costAmount}
+          costResponsibility={costResponsibility}
           isProcessing={isProcessing}
           onNoteChange={setNote}
+          onCostAmountChange={setCostAmount}
+          onCostResponsibilityChange={setCostResponsibility}
           onClose={() => setSelectedId('')}
-          onApprove={() => void updateStatus('approved')}
-          onReject={() => void updateStatus('rejected')}
+          onReceive={() => void handleReceive()}
+          onReject={() => void handleReject()}
+          onRepair={() => void handleRepair()}
         />
       </div>
     </div>
@@ -392,20 +441,30 @@ function RequestDetails({
   request,
   locale,
   note,
+  costAmount,
+  costResponsibility,
   isProcessing,
   onNoteChange,
+  onCostAmountChange,
+  onCostResponsibilityChange,
   onClose,
-  onApprove,
+  onReceive,
   onReject,
+  onRepair,
 }: {
   request: SupportMaintenanceRequest | null
   locale: string
   note: string
+  costAmount: string
+  costResponsibility: CostResponsibility
   isProcessing: boolean
   onNoteChange: (value: string) => void
+  onCostAmountChange: (value: string) => void
+  onCostResponsibilityChange: (value: CostResponsibility) => void
   onClose: () => void
-  onApprove: () => void
+  onReceive: () => void
   onReject: () => void
+  onRepair: () => void
 }) {
   const { t } = useTranslation()
   if (!request)
@@ -421,6 +480,8 @@ function RequestDetails({
     hour: '2-digit',
     minute: '2-digit',
   }).format(new Date(request.submittedAt))
+  const canReceiveOrReject = request.status === 'pending'
+  const canRepair = request.status === 'received' || request.status === 'reopened'
   return (
     <aside className="border-app-border bg-surface flex min-h-[440px] flex-col overflow-hidden rounded-xl border xl:min-h-0">
       <div className="border-app-border flex shrink-0 items-center justify-between border-b px-4 py-3">
@@ -481,25 +542,62 @@ function RequestDetails({
           </div>
         </DetailSection>
         <DetailSection
-          title={`${t('supportMaintenance.details.attachments')} (${request.attachmentNames.length})`}
+          title={`${t('supportMaintenance.details.attachments')} (${request.attachments.length})`}
         >
-          {request.attachmentNames.length ? (
+          {request.attachments.length ? (
             <div className="grid grid-cols-2 gap-2">
-              {request.attachmentNames.map((name) => (
-                <button
-                  key={name}
-                  type="button"
+              {request.attachments.map((attachment) => (
+                <a
+                  key={attachment.id}
+                  href={attachment.url ?? '#'}
+                  target="_blank"
+                  rel="noreferrer"
                   className="border-app-border interactive-muted flex min-h-20 flex-col items-center justify-center gap-1 rounded-lg border p-2"
                 >
                   <Image className="text-primary" size={22} />
-                  <span className="text-app max-w-full truncate">{name}</span>
-                </button>
+                  <span className="text-app max-w-full truncate">{attachment.name}</span>
+                </a>
               ))}
             </div>
           ) : (
             <p className="text-app-muted">{t('supportMaintenance.details.noAttachments')}</p>
           )}
         </DetailSection>
+        {(request.costAmount !== null || request.status === 'repaired' || request.status === 'completed') && (
+          <DetailSection title={t('supportMaintenance.details.costInfo')}>
+            <div className="border-app-border divide-app-border divide-y overflow-hidden rounded-lg border">
+              <InfoRow
+                label={t('supportMaintenance.details.costAmount')}
+                value={
+                  request.costAmount
+                    ? `${new Intl.NumberFormat(locale).format(request.costAmount)} đ`
+                    : t('supportMaintenance.details.noCost')
+                }
+              />
+              {request.costResponsibility && (
+                <InfoRow
+                  label={t('supportMaintenance.details.costResponsibility')}
+                  value={t(`supportMaintenance.costResponsibility.${request.costResponsibility}`)}
+                />
+              )}
+              {request.billId && (
+                <InfoRow label={t('supportMaintenance.details.billId')} value={request.billId} />
+              )}
+            </div>
+          </DetailSection>
+        )}
+        {(request.studentFeedbackNote || request.reopenCount > 0) && (
+          <DetailSection title={t('supportMaintenance.details.studentFeedback')}>
+            <div className="border-app-border bg-surface-muted rounded-lg border p-3">
+              <p className="text-app-muted">
+                {t('supportMaintenance.details.reopenCount', { count: request.reopenCount })}
+              </p>
+              {request.studentFeedbackNote && (
+                <p className="text-app mt-1">{request.studentFeedbackNote}</p>
+              )}
+            </div>
+          </DetailSection>
+        )}
         <DetailSection title={t('supportMaintenance.details.history')}>
           <div className="space-y-3">
             {request.history.map((item) => (
@@ -511,36 +609,98 @@ function RequestDetails({
                 </span>
                 <div>
                   <p className="text-app font-medium">{t(item.labelKey)}</p>
-                  {item.occurredAt && <p className="text-app-muted">{submittedAt}</p>}
+                  {item.occurredAt && (
+                    <p className="text-app-muted">
+                      {new Intl.DateTimeFormat(locale, {
+                        day: '2-digit',
+                        month: '2-digit',
+                        year: 'numeric',
+                        hour: '2-digit',
+                        minute: '2-digit',
+                      }).format(new Date(item.occurredAt))}
+                    </p>
+                  )}
                 </div>
               </div>
             ))}
           </div>
         </DetailSection>
-        <DetailSection title={t('supportMaintenance.details.processingNote')}>
-          <textarea
-            value={note}
-            onChange={(event) => onNoteChange(event.target.value)}
-            placeholder={t('supportMaintenance.details.notePlaceholder')}
-            rows={3}
-            className="border-app-border bg-surface-muted text-app focus-token w-full resize-none rounded-lg border p-3"
-          />
-        </DetailSection>
+        {canReceiveOrReject && (
+          <DetailSection title={t('supportMaintenance.details.processingNote')}>
+            <textarea
+              value={note}
+              onChange={(event) => onNoteChange(event.target.value)}
+              placeholder={t('supportMaintenance.details.notePlaceholder')}
+              rows={3}
+              className="border-app-border bg-surface-muted text-app focus-token w-full resize-none rounded-lg border p-3"
+            />
+          </DetailSection>
+        )}
+        {canRepair && (
+          <DetailSection title={t('supportMaintenance.details.repairForm')}>
+            <div className="space-y-3">
+              <textarea
+                value={note}
+                onChange={(event) => onNoteChange(event.target.value)}
+                placeholder={t('supportMaintenance.details.notePlaceholder')}
+                rows={2}
+                className="border-app-border bg-surface-muted text-app focus-token w-full resize-none rounded-lg border p-3"
+              />
+              <label className="block">
+                <span className="text-app-muted mb-1 block">
+                  {t('supportMaintenance.details.costAmount')}
+                </span>
+                <input
+                  type="number"
+                  min={0}
+                  value={costAmount}
+                  onChange={(event) => onCostAmountChange(event.target.value)}
+                  placeholder="0"
+                  className="border-app-border bg-surface-muted text-app focus-token w-full rounded-lg border p-2.5"
+                />
+              </label>
+              <fieldset>
+                <legend className="text-app-muted mb-1 block">
+                  {t('supportMaintenance.details.costResponsibility')}
+                </legend>
+                <div className="flex flex-wrap gap-4">
+                  {(['none', 'student', 'dormitory'] as const).map((value) => (
+                    <label key={value} className="text-app flex items-center gap-2">
+                      <input
+                        type="radio"
+                        checked={costResponsibility === value}
+                        onChange={() => onCostResponsibilityChange(value)}
+                        className="accent-primary"
+                      />
+                      {t(`supportMaintenance.costResponsibility.${value}`)}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+            </div>
+          </DetailSection>
+        )}
       </div>
       <div className="border-app-border grid shrink-0 grid-cols-3 gap-2 border-t p-4">
         <Button variant="secondary" onClick={onClose}>
           {t('common.close')}
         </Button>
-        <Button
-          variant="danger"
-          onClick={onReject}
-          disabled={isProcessing || request.status !== 'pending'}
-        >
-          {t('supportMaintenance.actions.reject')}
-        </Button>
-        <Button onClick={onApprove} disabled={isProcessing || request.status !== 'pending'}>
-          {t('supportMaintenance.actions.approve')}
-        </Button>
+        {canReceiveOrReject && (
+          <>
+            <Button variant="danger" onClick={onReject} disabled={isProcessing}>
+              {t('supportMaintenance.actions.reject')}
+            </Button>
+            <Button onClick={onReceive} disabled={isProcessing}>
+              {t('supportMaintenance.actions.receive')}
+            </Button>
+          </>
+        )}
+        {canRepair && (
+          <Button onClick={onRepair} disabled={isProcessing} className="col-span-2">
+            {t('supportMaintenance.actions.repair')}
+          </Button>
+        )}
+        {!canReceiveOrReject && !canRepair && <div className="col-span-2" />}
       </div>
     </aside>
   )

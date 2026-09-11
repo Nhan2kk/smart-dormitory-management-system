@@ -16,7 +16,7 @@ import { RecordsPage, StudentResidencyRecordPage } from '../../features/records'
 import { AssetsPage } from '../../features/assets'
 import { DormRegistrationPage } from '../../features/dormitory-registration'
 import { CheckInPage } from '../../features/check-in/pages/CheckInPage'
-import { StudentDebtsPage } from '../../features/student-debts'
+import { StudentBillsPage } from '../../features/bills'
 import { StudentDashboardPage } from '../../features/student-dashboard'
 import { ProfileEditPage } from '../../features/profile'
 import { NotificationComposePage, NotificationManagementPage } from '../../features/notifications'
@@ -176,7 +176,7 @@ export const appRoutes: RouteObject[] = [
                     Component: DormRegistrationPage,
                   },
                   { path: ROUTE_SEGMENTS.studentCheckIn, Component: CheckInPage },
-                  { path: ROUTE_SEGMENTS.studentDebts, Component: StudentDebtsPage },
+                  { path: ROUTE_SEGMENTS.studentDebts, Component: StudentBillsPage },
                   { path: ROUTE_SEGMENTS.studentProfile, Component: ProfileEditPage },
                   { path: ROUTE_SEGMENTS.studentRequests, Component: StudentRequestsPage },
                   {

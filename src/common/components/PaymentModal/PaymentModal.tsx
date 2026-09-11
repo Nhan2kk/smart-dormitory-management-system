@@ -1,12 +1,13 @@
 import { Clock3, Landmark, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { StudentDebt, StudentPaymentAccount } from '../../types'
+import type { StudentPaymentAccount } from '../../types'
 
 type PaymentModalProps = {
-  debt: StudentDebt
+  amount: number
+  description: string
   account: StudentPaymentAccount
-  title?: string
+  title: string
   onClose: () => void
   onConfirm: () => void
 }
@@ -43,20 +44,20 @@ function createQrPattern(seed: string) {
   })
 }
 
-export function PaymentModal({ debt, account, title, onClose, onConfirm }: PaymentModalProps) {
+export function PaymentModal({
+  amount: rawAmount,
+  description,
+  account,
+  title,
+  onClose,
+  onConfirm,
+}: PaymentModalProps) {
   const { t, i18n } = useTranslation()
   const [remainingSeconds, setRemainingSeconds] = useState(QR_DURATION_SECONDS)
-  const [year, month] = debt.period.split('-')
-  const roomCode = debt.room.split(' · ')[0]
-  const periodLabel = t('studentDebts.periodValue', { month, year })
-  const paymentContent = t('studentDebts.paymentModal.transferValue', {
-    room: roomCode,
-    month,
-    year,
-  })
-  const qrPattern = createQrPattern(`${debt.id}-${debt.amount}-${paymentContent}`)
+  const paymentContent = description
+  const qrPattern = createQrPattern(`${rawAmount}-${paymentContent}`)
   const amount =
-    new Intl.NumberFormat(i18n.resolvedLanguage === 'en' ? 'en-US' : 'vi-VN').format(debt.amount) +
+    new Intl.NumberFormat(i18n.resolvedLanguage === 'en' ? 'en-US' : 'vi-VN').format(rawAmount) +
     ` ${t('studentDebts.currency')}`
 
   useEffect(() => {
@@ -94,11 +95,7 @@ export function PaymentModal({ debt, account, title, onClose, onConfirm }: Payme
       >
         <header className="border-app-border flex items-center justify-between gap-3 border-b px-5 py-4">
           <h2 id="student-payment-title" className="text-app text-[18px] font-semibold">
-            {title ??
-              t('studentDebts.paymentModal.title', {
-                type: t(`studentDebts.chargeType.${debt.chargeType}`),
-                period: periodLabel,
-              })}
+            {title}
           </h2>
           <button
             type="button"

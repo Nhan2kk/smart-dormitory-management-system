@@ -10,6 +10,8 @@ const CAMEL_CASE_STATUS: Record<string, string> = {
   awaiting_approval: 'awaitingApproval',
 }
 
+const TERMINAL_STATUSES = new Set(['approved', 'rejected', 'completed', 'cancelled'])
+
 /**
  * BE trả history dạng thô ({status,occurredAt,actor}) tính từ submittedAt/processedAt — FE tự
  * map sang nhãn đa ngôn ngữ. `namespace` là tiền tố i18n (vd `roomTransfer`, `roomCheckout`,
@@ -27,7 +29,7 @@ export function mapRequestTimeline(
       id: `${item.status}-${index}`,
       labelKey: `${namespace}.history.${key}`,
       occurredAt: item.occurredAt ?? undefined,
-      state: isLast && currentStatus === 'pending' ? 'current' : 'completed',
+      state: isLast && !TERMINAL_STATUSES.has(currentStatus) ? 'current' : 'completed',
     }
   })
 }

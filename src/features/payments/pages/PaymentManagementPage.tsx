@@ -1,9 +1,13 @@
 import { Download, MoreVertical, RotateCcw, Search } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
 import { Button, Pagination } from '../../../common/components'
+import { useDebounce } from '../../../common/hooks/useDebounce'
 import type {
+  Bill,
+  BillStatus,
+  BillType,
   ChargeType,
   PaymentInvoice,
   PaymentMethod,
@@ -17,6 +21,14 @@ import {
   MOCK_PAYMENT_TRANSACTIONS,
   MOCK_RECEIVABLES,
 } from '../../../mocks/payment-management.mock'
+import { useBillsAdmin } from '../../bills/hooks/useBillsAdmin'
+
+const BILL_STATUS_CLASS: Record<BillStatus, string> = {
+  pending: 'soft-warning',
+  paid: 'soft-success',
+  failed: 'soft-danger',
+  cancelled: 'bg-surface-muted text-app-muted',
+}
 
 const STATUS_CLASS: Record<ManagedPaymentStatus, string> = {
   paid: 'soft-success',
@@ -40,6 +52,22 @@ export function PaymentManagementPage() {
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(10)
   const [selectedIds, setSelectedIds] = useState<string[]>([])
+  const [billStatus, setBillStatus] = useState<'all' | BillStatus>('all')
+  const [billType, setBillType] = useState<'all' | BillType>('all')
+  const debouncedKeyword = useDebounce(keyword, 350)
+
+  const {
+    items: billItems,
+    totalElements: billTotalElements,
+    isLoading: isBillsLoading,
+    error: billsError,
+  } = useBillsAdmin({
+    page: page - 1,
+    size: pageSize,
+    keyword: tab === 'bills' ? debouncedKeyword || undefined : undefined,
+    status: billStatus === 'all' ? undefined : billStatus,
+    billType: billType === 'all' ? undefined : billType,
+  })
 
   const locale = i18n.resolvedLanguage === 'en' ? 'en-US' : 'vi-VN'
   const money = (value: number) => new Intl.NumberFormat(locale).format(value)
@@ -93,7 +121,13 @@ export function PaymentManagementPage() {
   )
 
   const activeRows =
-    tab === 'receivables' ? receivables : tab === 'transactions' ? transactions : invoices
+    tab === 'receivables'
+      ? receivables
+      : tab === 'transactions'
+        ? transactions
+        : tab === 'invoices'
+          ? invoices
+          : []
   const safePage = Math.min(page, Math.max(1, Math.ceil(activeRows.length / pageSize)))
   const rows = activeRows.slice((safePage - 1) * pageSize, safePage * pageSize)
 
@@ -107,6 +141,8 @@ export function PaymentManagementPage() {
     setSemester('2')
     setDateFrom('2025-06-01')
     setDateTo('2025-06-30')
+    setBillStatus('all')
+    setBillType('all')
     setPage(1)
   }
   const changeTab = (value: PaymentTab) => {
@@ -114,6 +150,10 @@ export function PaymentManagementPage() {
     setSelectedIds([])
     resetFilters()
   }
+  useEffect(() => {
+    if (billsError && tab === 'bills') notify(billsError, 'error')
+  }, [billsError, notify, tab])
+
   const toggleSelected = (id: string) =>
     setSelectedIds((current) =>
       current.includes(id) ? current.filter((item) => item !== id) : [...current, id],
@@ -140,7 +180,7 @@ export function PaymentManagementPage() {
         className="border-app-border flex shrink-0 gap-2 overflow-x-auto border-b"
         aria-label={t('paymentManagement.title')}
       >
-        {(['receivables', 'transactions', 'invoices'] as PaymentTab[]).map((item) => (
+        {(['receivables', 'transactions', 'invoices', 'bills'] as PaymentTab[]).map((item) => (
           <button
             key={item}
             type="button"
@@ -152,6 +192,42 @@ export function PaymentManagementPage() {
         ))}
       </nav>
 
+      {tab === 'bills' ? (
+        <section className="border-app-border bg-surface grid shrink-0 gap-2 rounded-xl border p-3 md:grid-cols-2 xl:grid-cols-4">
+          <FilterSelect
+            label={t('paymentManagement.filters.status')}
+            value={billStatus}
+            onChange={(value) => {
+              setBillStatus(value as 'all' | BillStatus)
+              setPage(1)
+            }}
+            options={['all', 'pending', 'paid', 'failed', 'cancelled']}
+            optionKey="bills.status"
+          />
+          <FilterSelect
+            label={t('bills.table.billType')}
+            value={billType}
+            onChange={(value) => {
+              setBillType(value as 'all' | BillType)
+              setPage(1)
+            }}
+            options={['all', 'maintenanceCost', 'checkoutSettlement']}
+            optionKey="bills.type"
+          />
+          <label className="border-app-border focus-group flex h-10 min-w-0 items-center rounded-lg border px-3 md:col-span-2">
+            <Search size={16} className="text-app-muted shrink-0" />
+            <input
+              value={keyword}
+              onChange={(event) => {
+                setKeyword(event.target.value)
+                setPage(1)
+              }}
+              placeholder={t('paymentManagement.search.bills')}
+              className="text-app min-w-0 flex-1 bg-transparent px-2 outline-none"
+            />
+          </label>
+        </section>
+      ) : (
       <section className="border-app-border bg-surface grid shrink-0 gap-2 rounded-xl border p-3 md:grid-cols-2 xl:grid-cols-8">
         {tab === 'receivables' ? (
           <>
@@ -246,6 +322,7 @@ export function PaymentManagementPage() {
           </span>
         </Button>
       </section>
+      )}
 
       {tab === 'receivables' && (
         <section className="border-app-border bg-surface grid shrink-0 grid-cols-2 rounded-xl border sm:grid-cols-4">
@@ -279,16 +356,18 @@ export function PaymentManagementPage() {
                 {item === 'all' ? summary.total : summary[item]})
               </button>
             ))}
-          <Button
-            variant="secondary"
-            className="ml-auto"
-            onClick={() => notify(t('paymentManagement.messages.exported'), 'success')}
-          >
-            <span className="flex items-center gap-2">
-              <Download size={15} />
-              {t('paymentManagement.actions.export')}
-            </span>
-          </Button>
+          {tab !== 'bills' && (
+            <Button
+              variant="secondary"
+              className="ml-auto"
+              onClick={() => notify(t('paymentManagement.messages.exported'), 'success')}
+            >
+              <span className="flex items-center gap-2">
+                <Download size={15} />
+                {t('paymentManagement.actions.export')}
+              </span>
+            </Button>
+          )}
         </div>
 
         <div className="app-scrollbar min-h-0 flex-1 overflow-auto">
@@ -323,11 +402,14 @@ export function PaymentManagementPage() {
               onAction={() => notify(t('paymentManagement.messages.action'), 'success')}
             />
           )}
+          {tab === 'bills' && (
+            <BillsTable rows={billItems} isLoading={isBillsLoading} money={money} dateTime={dateTime} />
+          )}
         </div>
         <div className="border-app-border shrink-0 border-t p-3">
           <Pagination
-            currentPage={safePage}
-            totalItems={activeRows.length}
+            currentPage={tab === 'bills' ? page : safePage}
+            totalItems={tab === 'bills' ? billTotalElements : activeRows.length}
             pageSize={pageSize}
             onPageChange={setPage}
             onPageSizeChange={setPageSize}
@@ -716,6 +798,73 @@ function InvoicesTable({
               </td>
               <td className="p-2 text-center">
                 <ActionButton onAction={onAction} />
+              </td>
+            </tr>
+          ))
+        )}
+      </tbody>
+    </table>
+  )
+}
+
+function BillsTable({
+  rows,
+  isLoading,
+  money,
+  dateTime,
+}: {
+  rows: Bill[]
+  isLoading: boolean
+  money: (value: number) => string
+  dateTime: (value: string) => string
+}) {
+  const { t } = useTranslation()
+  return (
+    <table className="min-w-[1120px] w-full table-fixed">
+      <colgroup>
+        <col className="w-12" />
+        <col className="w-28" />
+        <col className="w-40" />
+        <col className="w-24" />
+        <col className="w-40" />
+        <col className="w-64" />
+        <col className="w-28" />
+        <col className="w-36" />
+        <col className="w-24" />
+      </colgroup>
+      <thead>
+        <tr>
+          {['index', 'id', 'billType', 'student', 'studentCode', 'title', 'amount', 'date', 'status'].map(
+            (key) => (
+              <th key={key} className="text-app sticky top-0 z-10 px-2 py-2.5 font-semibold">
+                {t(`bills.table.${key}`)}
+              </th>
+            ),
+          )}
+        </tr>
+      </thead>
+      <tbody>
+        {isLoading ? (
+          <EmptyRow columns={9} />
+        ) : rows.length === 0 ? (
+          <EmptyRow columns={9} />
+        ) : (
+          rows.map((row, index) => (
+            <tr key={row.id}>
+              <td data-column="index" className="p-2">
+                {index + 1}
+              </td>
+              <td className="p-2">{row.id}</td>
+              <td className="p-2">{t(`bills.type.${row.billType}`)}</td>
+              <td className="p-2">{row.studentName}</td>
+              <td className="p-2">{row.studentCode}</td>
+              <td className="p-2 truncate">{row.title}</td>
+              <td className="p-2 text-right">{money(row.amount)}</td>
+              <td className="p-2 text-center">{dateTime(row.paidAt ?? row.createdAt)}</td>
+              <td data-column="status" className="p-2">
+                <span className={`status-badge ${BILL_STATUS_CLASS[row.status]}`}>
+                  {t(`bills.status.${row.status}`)}
+                </span>
               </td>
             </tr>
           ))

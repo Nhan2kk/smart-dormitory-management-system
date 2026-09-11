@@ -9,8 +9,11 @@ import {
   Filter,
   Image,
   MoreVertical,
+  Plus,
   RotateCcw,
   Search,
+  Trash2,
+  Wallet,
 } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -20,6 +23,7 @@ import { useDebounce } from '../../../common/hooks/useDebounce'
 import { getErrorMessage } from '../../../common/services/interceptor'
 import type {
   BuildingRecord,
+  RoomCheckoutExtraCharge,
   RoomCheckoutRequest,
   RoomCheckoutRequestStatus,
   RoomRecord,
@@ -50,6 +54,7 @@ export function RoomCheckoutRequestsPage() {
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(10)
   const [note, setNote] = useState('')
+  const [extraCharges, setExtraCharges] = useState<RoomCheckoutExtraCharge[]>([])
   const [isProcessing, setIsProcessing] = useState(false)
   const locale = i18n.resolvedLanguage === 'en' ? 'en-US' : 'vi-VN'
   const debouncedKeyword = useDebounce(keyword, 350)
@@ -121,9 +126,16 @@ export function RoomCheckoutRequestsPage() {
     if (!selected) return
     setIsProcessing(true)
     try {
-      if (nextStatus === 'approved') await roomCheckoutRequestApi.approve(selected.id, note)
-      else await roomCheckoutRequestApi.reject(selected.id, note)
+      if (nextStatus === 'approved') {
+        await roomCheckoutRequestApi.approve(selected.id, {
+          note: note || undefined,
+          extraCharges: extraCharges.filter((charge) => charge.title.trim() && charge.amount > 0),
+        })
+      } else {
+        await roomCheckoutRequestApi.reject(selected.id, note)
+      }
       setNote('')
+      setExtraCharges([])
       await reload()
       notify(
         t(
@@ -368,6 +380,8 @@ export function RoomCheckoutRequestsPage() {
           request={selected}
           locale={locale}
           isProcessing={isProcessing}
+          extraCharges={extraCharges}
+          onExtraChargesChange={setExtraCharges}
           onClose={() => setSelectedId('')}
           onApprove={() => void updateStatus('approved')}
           onReject={() => void updateStatus('rejected')}
@@ -382,6 +396,8 @@ function CheckoutDetails({
   request,
   locale,
   isProcessing,
+  extraCharges,
+  onExtraChargesChange,
   onClose,
   onApprove,
   onReject,
@@ -390,6 +406,8 @@ function CheckoutDetails({
   request: RoomCheckoutRequest | null
   locale: string
   isProcessing: boolean
+  extraCharges: RoomCheckoutExtraCharge[]
+  onExtraChargesChange: (value: RoomCheckoutExtraCharge[]) => void
   onClose: () => void
   onApprove: () => void
   onReject: () => void
@@ -414,6 +432,20 @@ function CheckoutDetails({
   const date = new Intl.DateTimeFormat(locale).format(
     new Date(`${request.expectedCheckoutDate}T00:00:00`),
   )
+  const money = (value: number) => `${new Intl.NumberFormat(locale).format(value)} đ`
+  const addCharge = () =>
+    onExtraChargesChange([
+      ...extraCharges,
+      { title: '', relatedAsset: null, amount: 0, note: null },
+    ])
+  const updateCharge = (index: number, patch: Partial<RoomCheckoutExtraCharge>) =>
+    onExtraChargesChange(
+      extraCharges.map((charge, chargeIndex) =>
+        chargeIndex === index ? { ...charge, ...patch } : charge,
+      ),
+    )
+  const removeCharge = (index: number) =>
+    onExtraChargesChange(extraCharges.filter((_, chargeIndex) => chargeIndex !== index))
 
   return (
     <aside className="border-app-border bg-surface flex min-h-[420px] flex-col overflow-hidden rounded-xl border xl:min-h-0">
@@ -537,6 +569,106 @@ function CheckoutDetails({
             ))}
           </div>
         </DetailSection>
+
+        {request.status === 'pending' && (
+          <DetailSection title={t('roomCheckout.details.extraCharges')}>
+            <div className="space-y-2">
+              {extraCharges.map((charge, index) => (
+                <div
+                  key={index}
+                  className="border-app-border grid grid-cols-[1fr_1fr_100px_auto] gap-2 rounded-lg border p-2"
+                >
+                  <input
+                    value={charge.title}
+                    onChange={(event) => updateCharge(index, { title: event.target.value })}
+                    placeholder={t('roomCheckout.details.chargeTitle')}
+                    className="border-app-border bg-surface-muted text-app rounded-md border px-2 py-1.5"
+                  />
+                  <input
+                    value={charge.relatedAsset ?? ''}
+                    onChange={(event) =>
+                      updateCharge(index, { relatedAsset: event.target.value || null })
+                    }
+                    placeholder={t('roomCheckout.details.chargeAsset')}
+                    className="border-app-border bg-surface-muted text-app rounded-md border px-2 py-1.5"
+                  />
+                  <input
+                    type="number"
+                    min={0}
+                    value={charge.amount || ''}
+                    onChange={(event) =>
+                      updateCharge(index, { amount: Number(event.target.value) })
+                    }
+                    placeholder={t('roomCheckout.details.chargeAmount')}
+                    className="border-app-border bg-surface-muted text-app rounded-md border px-2 py-1.5"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => removeCharge(index)}
+                    aria-label={t('common.delete', { defaultValue: 'Xoá' })}
+                    className="text-danger interactive-muted grid place-items-center rounded-md"
+                  >
+                    <Trash2 size={16} />
+                  </button>
+                </div>
+              ))}
+              <button
+                type="button"
+                onClick={addCharge}
+                className="border-primary text-primary interactive-muted flex items-center gap-2 rounded-lg border border-dashed px-3 py-2 font-semibold"
+              >
+                <Plus size={15} /> {t('roomCheckout.details.addCharge')}
+              </button>
+            </div>
+          </DetailSection>
+        )}
+
+        {request.status === 'approved' && request.depositAmount !== null && (
+          <DetailSection title={t('roomCheckout.details.settlement')}>
+            <div className="border-app-border divide-app-border divide-y overflow-hidden rounded-lg border">
+              <InfoRow
+                label={t('roomCheckout.details.depositAmount')}
+                value={money(request.depositAmount)}
+                icon={<Wallet size={15} />}
+              />
+              <InfoRow
+                label={t('roomCheckout.details.outstandingDebt')}
+                value={money(request.outstandingDebt ?? 0)}
+              />
+              <InfoRow
+                label={t('roomCheckout.details.depositRefundAmount')}
+                value={money(request.depositRefundAmount ?? 0)}
+              />
+              <InfoRow
+                label={t('roomCheckout.details.remainingDebtAfterDeposit')}
+                value={money(request.remainingDebtAfterDeposit ?? 0)}
+              />
+            </div>
+            {request.bills.length > 0 && (
+              <div className="mt-2 space-y-2">
+                {request.bills.map((bill) => (
+                  <div
+                    key={bill.id}
+                    className="border-app-border flex items-center justify-between gap-2 rounded-lg border p-2.5"
+                  >
+                    <div className="min-w-0">
+                      <p className="text-app truncate font-medium">{bill.title}</p>
+                      <p className="text-app-muted">{bill.id}</p>
+                    </div>
+                    <div className="flex shrink-0 items-center gap-2">
+                      <span className="text-app font-semibold">{money(bill.amount)}</span>
+                      <span
+                        className={`status-badge ${bill.status === 'paid' ? 'soft-success' : 'soft-warning'}`}
+                      >
+                        {t(`bills.status.${bill.status}`)}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </DetailSection>
+        )}
       </div>
       <div className="border-app-border grid shrink-0 grid-cols-3 gap-2 border-t p-4">
         <Button variant="secondary" onClick={onClose}>

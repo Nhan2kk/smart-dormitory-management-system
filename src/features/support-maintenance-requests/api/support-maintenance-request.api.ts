@@ -1,11 +1,14 @@
 import { httpClient } from '../../../common/services/axios'
+import { mapRequestTimeline, type RawTimelineItem } from '../../../common/utils/requestTimeline'
 import type {
+  CostResponsibility,
   PaginatedResponse,
   RoomTransferAttachment,
-  RoomTransferHistoryItem,
+  SupportMaintenanceIssueLocation,
   SupportMaintenanceIssueType,
   SupportMaintenancePriority,
   SupportMaintenanceRequest,
+  SupportMaintenanceSource,
   SupportMaintenanceStatus,
 } from '../../../common/types'
 
@@ -33,33 +36,17 @@ interface SupportMaintenanceRequestDto {
   processedAt: string | null
   source: string
   originCheckInAssetId: string | null
-}
-
-function mapHistory(dto: SupportMaintenanceRequestDto): RoomTransferHistoryItem[] {
-  const items: RoomTransferHistoryItem[] = [
-    {
-      id: 'submitted',
-      labelKey: 'supportMaintenance.history.submitted',
-      occurredAt: dto.submittedAt,
-      state: 'completed',
-    },
-  ]
-  if (dto.status === 'pending') {
-    items.push({
-      id: 'awaiting_approval',
-      labelKey: 'supportMaintenance.history.awaitingApproval',
-      occurredAt: dto.submittedAt,
-      state: 'current',
-    })
-  } else {
-    items.push({
-      id: dto.status,
-      labelKey: `supportMaintenance.history.${dto.status}`,
-      occurredAt: dto.processedAt ?? undefined,
-      state: 'completed',
-    })
-  }
-  return items
+  receivedAt: string | null
+  repairedAt: string | null
+  costAmount: number | null
+  costResponsibility: string | null
+  billId: string | null
+  completedAt: string | null
+  completedBy: string | null
+  studentFeedbackAt: string | null
+  studentFeedbackNote: string | null
+  reopenCount: number
+  history: RawTimelineItem[]
 }
 
 function mapResponse(dto: SupportMaintenanceRequestDto): SupportMaintenanceRequest {
@@ -74,13 +61,29 @@ function mapResponse(dto: SupportMaintenanceRequestDto): SupportMaintenanceReque
     title: dto.title,
     description: dto.description,
     issueType: dto.issueType as SupportMaintenanceIssueType,
+    issueLocation: dto.issueLocation as SupportMaintenanceIssueLocation,
     priority: dto.priority as SupportMaintenancePriority,
     status: dto.status as SupportMaintenanceStatus,
     building: dto.building ?? '',
     room: dto.room ?? '',
     submittedAt: dto.submittedAt,
-    attachmentNames: (dto.attachments ?? []).map((attachment) => attachment.name),
-    history: mapHistory(dto),
+    attachments: dto.attachments ?? [],
+    processedNote: dto.processedNote,
+    processedBy: dto.processedBy,
+    processedAt: dto.processedAt,
+    source: dto.source as SupportMaintenanceSource,
+    originCheckInAssetId: dto.originCheckInAssetId,
+    receivedAt: dto.receivedAt,
+    repairedAt: dto.repairedAt,
+    costAmount: dto.costAmount,
+    costResponsibility: dto.costResponsibility as CostResponsibility | null,
+    billId: dto.billId,
+    completedAt: dto.completedAt,
+    completedBy: dto.completedBy,
+    studentFeedbackAt: dto.studentFeedbackAt,
+    studentFeedbackNote: dto.studentFeedbackNote,
+    reopenCount: dto.reopenCount,
+    history: mapRequestTimeline(dto.history ?? [], 'supportMaintenance', dto.status),
   }
 }
 
@@ -91,6 +94,17 @@ export interface SupportMaintenanceCreateBody {
   title: string
   description: string
   attachmentIds?: string[]
+}
+
+export interface SupportMaintenanceRepairBody {
+  note?: string
+  costAmount?: number
+  costResponsibility?: CostResponsibility
+}
+
+export interface SupportMaintenanceConfirmBody {
+  result: 'done' | 'not_done'
+  note?: string
 }
 
 export interface SupportMaintenanceSearchQuery {
@@ -143,9 +157,9 @@ export const supportMaintenanceRequestApi = {
     return { ...res, content: res.content.map(mapResponse) }
   },
 
-  async approve(id: string, note?: string): Promise<SupportMaintenanceRequest> {
+  async receive(id: string, note?: string): Promise<SupportMaintenanceRequest> {
     const dto = await httpClient<SupportMaintenanceRequestDto>(
-      `/support-maintenance-requests/${id}/approve`,
+      `/support-maintenance-requests/${id}/receive`,
       { method: 'PUT', body: JSON.stringify({ note: note ?? null }) },
     )
     return mapResponse(dto)
@@ -155,6 +169,25 @@ export const supportMaintenanceRequestApi = {
     const dto = await httpClient<SupportMaintenanceRequestDto>(
       `/support-maintenance-requests/${id}/reject`,
       { method: 'PUT', body: JSON.stringify({ note: note ?? null }) },
+    )
+    return mapResponse(dto)
+  },
+
+  async repair(id: string, body: SupportMaintenanceRepairBody): Promise<SupportMaintenanceRequest> {
+    const dto = await httpClient<SupportMaintenanceRequestDto>(
+      `/support-maintenance-requests/${id}/repair`,
+      { method: 'PUT', body: JSON.stringify(body) },
+    )
+    return mapResponse(dto)
+  },
+
+  async confirm(
+    id: string,
+    body: SupportMaintenanceConfirmBody,
+  ): Promise<SupportMaintenanceRequest> {
+    const dto = await httpClient<SupportMaintenanceRequestDto>(
+      `/support-maintenance-requests/${id}/confirm`,
+      { method: 'PUT', body: JSON.stringify(body) },
     )
     return mapResponse(dto)
   },

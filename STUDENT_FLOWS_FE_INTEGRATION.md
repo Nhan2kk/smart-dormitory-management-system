@@ -18,7 +18,7 @@ sau — FE cần theo đúng các điểm này:
    `YCBT-4B3A2C1D`, `YCBT-CI-5D4C3B2A`. FE dùng thẳng giá trị `id` trả về để hiển thị và để gọi các
    API `GET/PUT .../{id}` tiếp theo — không cần trường `code` riêng.
 2. **Vị trí mong muốn khi chuyển phòng dùng ID thật** (`desiredBuildingId/desiredFloorId/
-desiredRoomId/desiredBedId`), không dùng chuỗi tên tự do (`"Tòa B"`, `"B205"`...) như bản nháp —
+   desiredRoomId/desiredBedId`), không dùng chuỗi tên tự do (`"Tòa B"`, `"B205"`...) như bản nháp —
    để BE khoá giường và validate tính khả dụng khi duyệt.
 3. **Vị trí hiện tại** (`currentLocation` của yêu cầu chuyển phòng; `building/floor/room/bed` của
    yêu cầu trả phòng) do BE **tự tra từ hồ sơ lưu trú hiện tại** của sinh viên — sinh viên không
@@ -30,7 +30,7 @@ desiredRoomId/desiredBedId`), không dùng chuỗi tên tự do (`"Tòa B"`, `"B
    `available/occupied/maintenance`) ngay khi tạo đăng ký, chuyển `occupied` khi đăng ký được duyệt,
    trả lại `available` khi bị từ chối/huỷ/hết hạn thanh toán.
 6. `ResidencyRecord` (hồ sơ lưu trú) là **resource hoàn toàn mới**, tự sinh khi đăng ký/chuyển
-   phòng/trả phòng được duyệt, đồng bộ luôn `Student.roomNumber`/`Student.status`. Xem mục 9.
+   phòng/trả phòng được duyệt, đồng bộ luôn `Student.roomNumber`/`Student.status`. Xem mục 10.
 7. `className` trong các bản ghi (chuyển phòng, trả phòng, hỗ trợ & bảo trì) lấy từ
    `Student.course` — hệ thống hiện không có khái niệm "lớp" tách riêng khỏi "khoá học".
 8. Upload đính kèm lưu trên **Cloudinary** (không lưu trên đĩa server) — dùng chung tài khoản
@@ -48,6 +48,30 @@ desiredRoomId/desiredBedId`), không dùng chuỗi tên tự do (`"Tòa B"`, `"B
     hướng ngay sang `/student/check-in`. `PUT /registrations/{id}/approve|reject` (nhân viên) vẫn
     còn API nhưng chỉ còn ý nghĩa xử lý các bản ghi cũ/ngoại lệ đang kẹt ở `paid`, không còn nằm
     trong luồng chính.
+12. `ResidencyRecord` có thêm `code` (mã hồ sơ lưu trú hiển thị, dạng `RSDyyyyMMdd` + số thứ tự 3
+    chữ số tăng dần từ `001`, reset theo ngày) và `studentCode` (snapshot từ `Student.studentCode`
+    tại thời điểm ghi nhận) — xem mục 10.
+13. **(Cập nhật 2026-09-10) Nghiệp vụ chi phí phát sinh & thanh toán** — yêu cầu hỗ trợ & bảo trì
+    (mục 8) đổi hẳn luồng trạng thái để hỗ trợ chi phí sửa chữa/đền bù, và thêm resource `Bill`
+    hoàn toàn mới (mục 9) dùng chung cho cả chi phí sửa chữa và quyết toán trả phòng:
+    - `SupportMaintenanceStatus` đổi từ `pending/approved/rejected` thành
+      `pending/received/repaired/completed/reopened/rejected`. Endpoint `PUT .../approve` **đã bị
+      xoá**, thay bằng `PUT .../receive` (tiếp nhận) + `PUT .../repair` (đánh dấu đã sửa chữa, có
+      thể kèm chi phí) + `PUT .../confirm` (sinh viên xác nhận kết quả). Nếu sinh viên không phản
+      hồi trong `app.support-maintenance.auto-confirm-days` ngày (mặc định **7**) kể từ khi
+      `repair`, BE **tự động chuyển `completed`** ở lần đọc tiếp theo (khi FE gọi `GET .../me`,
+      `GET .../{id}` hoặc nhân viên gọi `GET /support-maintenance-requests`) — không cần polling
+      riêng, cứ load lại danh sách/chi tiết là thấy trạng thái mới nhất.
+    - Chi phí sửa chữa do sinh viên chịu (`costResponsibility: "student"`) tự sinh 1 `Bill`
+      (`billType: "maintenanceCost"`), sinh viên thanh toán **bất kỳ lúc nào** qua
+      `POST /bills/{id}/pay` — không cần chờ trả phòng.
+    - `RoomCheckoutRequest.approve` (mục 7) giờ tính **quyết toán trả phòng**: đối chiếu tiền cọc
+      (từ biên bản nhận phòng) với toàn bộ hoá đơn (`Bill`) của sinh viên còn chưa thanh toán, trả
+      thêm `depositRefundAmount`/`remainingDebtAfterDeposit`. Nhân viên có thể kèm `extraCharges`
+      trong body để ghi nhận hư hỏng/mất mát phát hiện lúc trả phòng.
+    - **Mô phỏng thanh toán** — giống `POST /registrations/{id}/pay` đã có, `POST /bills/{id}/pay`
+      **không** gọi cổng thanh toán thật, xác nhận thành công ngay lập tức và chuyển
+      `status: "paid"`.
 
 ---
 
@@ -84,25 +108,23 @@ role `STAFF` riêng).
 
 ```ts
 type PageResponse<T> = {
-  content: T[]
-  page: number
-  size: number
-  totalElements: number
-  totalPages: number
-  first: boolean
-  last: boolean
-}
+  content: T[];
+  page: number;
+  size: number;
+  totalElements: number;
+  totalPages: number;
+  first: boolean;
+  last: boolean;
+};
 ```
 
 Toàn bộ ngày giờ (`submittedAt`, `createdAt`, `effectiveDate`...) là ISO-8601 UTC.
 
 ---
 
-## 3. Đính kèm (Attachments) — lưu trên Cloudinary
+## 3. Đính kèm (Attachments)
 
-Dùng chung cho mọi loại yêu cầu có ảnh/tài liệu minh chứng. File được BE upload thẳng lên
-**Cloudinary** ngay khi nhận request (không lưu tạm trên server) — cùng 1 tài khoản Cloudinary
-dùng cho module Quy định, nhưng tách riêng folder `sdms/attachments`.
+Dùng chung cho mọi loại yêu cầu có ảnh/tài liệu minh chứng.
 
 ### Upload
 
@@ -121,19 +143,15 @@ Giới hạn 10MB/file. Response:
   "name": "IMG_001.jpg",
   "size": "245.3 KB",
   "kind": "image",
-  "url": "https://res.cloudinary.com/<cloud_name>/image/upload/v1234567890/sdms/attachments/3d2b1a0c-....jpg",
+  "url": "/files/3d2b1a0c-....jpg",
   "contentType": "image/jpeg"
 }
 ```
 
-- `kind`: `"image"` nếu `contentType` bắt đầu bằng `image/` (upload lên Cloudinary dạng
-  `resource_type=image`, được tự động tối ưu/biến đổi), ngược lại `"document"` (dạng
-  `resource_type=raw` — pdf, docx...).
-- `url`: **URL Cloudinary tuyệt đối** (`secure_url`), dùng thẳng cho `<img src>`/tải xuống —
-  **không** nối thêm `BASE_URL` như trước đây (đã bỏ hẳn endpoint `GET /files/**` phục vụ local
-  disk). URL này public theo cơ chế của Cloudinary, không cần Bearer token để xem.
-- Nếu Cloudinary chưa được cấu hình (thiếu `CLOUDINARY_CLOUD_NAME`/`CLOUDINARY_API_KEY`/
-  `CLOUDINARY_API_SECRET`), API trả `503 Service Unavailable`.
+- `kind`: `"image"` nếu `contentType` bắt đầu bằng `image/`, ngược lại `"document"`.
+- `url`: đường dẫn **tương đối**, nối trực tiếp vào `BASE_URL` (đã có `/api/sdms/v1`) để ra URL
+  đầy đủ, ví dụ `${BASE_URL}${url}` = `http://localhost:8080/api/sdms/v1/files/3d2b1a0c-....jpg`.
+  Endpoint `GET {BASE_URL}/files/**` **public, không cần Bearer token**.
 
 ### Dùng trong các form khác
 
@@ -143,12 +161,12 @@ response của yêu cầu (chuyển phòng, trả phòng, hỗ trợ & bảo tr�
 
 ```ts
 type AttachmentSummary = {
-  id: string
-  name: string
-  size: string
-  kind: 'document' | 'image'
-  url: string
-}
+  id: string;
+  name: string;
+  size: string;
+  kind: 'document' | 'image';
+  url: string;
+};
 ```
 
 ---
@@ -160,33 +178,33 @@ type AttachmentSummary = {
 ```ts
 type RegistrationStatus =
   | 'pending_payment' // đã chọn phòng/giường, chưa thanh toán
-  | 'paid' // trạng thái trung gian, không còn tồn tại lâu — pay() tự chuyển thẳng sang approved
-  | 'approved' // pay() thành công — giường chuyển occupied, sinh hồ sơ lưu trú + biên bản nhận phòng
+  | 'paid'            // trạng thái trung gian, không còn tồn tại lâu — pay() tự chuyển thẳng sang approved
+  | 'approved'        // pay() thành công — giường chuyển occupied, sinh hồ sơ lưu trú + biên bản nhận phòng
   | 'rejected'
-  | 'cancelled' // sinh viên tự huỷ khi chưa thanh toán
-  | 'expired' // quá hạn thanh toán (paymentDeadline), tự động khi GET/pay lần kế tiếp
+  | 'cancelled'       // sinh viên tự huỷ khi chưa thanh toán
+  | 'expired';        // quá hạn thanh toán (paymentDeadline), tự động khi GET/pay lần kế tiếp
 
 type Registration = {
-  id: string
-  studentId: string
-  buildingId: string
-  buildingName: string
-  floorId: string
-  floorName: string
-  roomId: string
-  roomCode: string
-  bedId: string
-  bedCode: string
-  pricingPeriod: '6months' | '1year'
-  totalAmount: number // room.price * (6 hoặc 12 tháng)
-  status: RegistrationStatus
-  paymentDeadline: string | null // mặc định 72h sau khi tạo
-  processedNote: string | null
-  processedBy: string | null // username nhân viên đã duyệt/từ chối
-  processedAt: string | null
-  createdAt: string
-  updatedAt: string
-}
+  id: string;
+  studentId: string;
+  buildingId: string;
+  buildingName: string;
+  floorId: string;
+  floorName: string;
+  roomId: string;
+  roomCode: string;
+  bedId: string;
+  bedCode: string;
+  pricingPeriod: '6months' | '1year';
+  totalAmount: number; // room.price * (6 hoặc 12 tháng)
+  status: RegistrationStatus;
+  paymentDeadline: string | null; // mặc định 72h sau khi tạo
+  processedNote: string | null;
+  processedBy: string | null; // username nhân viên đã duyệt/từ chối
+  processedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+};
 ```
 
 Buildings/Floors/Rooms/Beds vẫn dùng nguyên API Facilities đã có (`GET /buildings`,
@@ -196,21 +214,21 @@ Buildings/Floors/Rooms/Beds vẫn dùng nguyên API Facilities đã có (`GET /b
 
 **Phía sinh viên:**
 
-| Method | Path                         | Mô tả                                                                    |
-| ------ | ---------------------------- | ------------------------------------------------------------------------ |
-| POST   | `/registrations`             | Tạo đăng ký mới                                                          |
-| GET    | `/registrations/me`          | Đăng ký gần nhất của tôi (404 nếu chưa từng đăng ký)                     |
-| POST   | `/registrations/{id}/pay`    | Xác nhận thanh toán ngay → tự hoàn tất → `approved` (không qua duyệt)    |
-| POST   | `/registrations/{id}/cancel` | Tự huỷ (chỉ khi `pending_payment`, tức trước khi gọi `pay`) → nhả giường |
-| GET    | `/registrations/{id}`        | Chi tiết 1 đăng ký (chủ sở hữu hoặc nhân viên)                           |
+| Method | Path | Mô tả |
+|---|---|---|
+| POST | `/registrations` | Tạo đăng ký mới |
+| GET | `/registrations/me` | Đăng ký gần nhất của tôi (404 nếu chưa từng đăng ký) |
+| POST | `/registrations/{id}/pay` | Xác nhận thanh toán ngay → tự hoàn tất → `approved` (không qua duyệt) |
+| POST | `/registrations/{id}/cancel` | Tự huỷ (chỉ khi `pending_payment`, tức trước khi gọi `pay`) → nhả giường |
+| GET | `/registrations/{id}` | Chi tiết 1 đăng ký (chủ sở hữu hoặc nhân viên) |
 
 **Phía nhân viên** (role `ADMIN`/`EMPLOYEE`):
 
-| Method | Path                                 | Mô tả                                                             |
-| ------ | ------------------------------------ | ----------------------------------------------------------------- |
-| GET    | `/registrations?page=&size=&status=` | Danh sách toàn hệ thống                                           |
-| PUT    | `/registrations/{id}/approve`        | Duyệt (chỉ khi `paid`) — body `{ "note": "..." }`                 |
-| PUT    | `/registrations/{id}/reject`         | Từ chối (khi `pending_payment`/`paid`) — body `{ "note": "..." }` |
+| Method | Path | Mô tả |
+|---|---|---|
+| GET | `/registrations?page=&size=&status=` | Danh sách toàn hệ thống |
+| PUT | `/registrations/{id}/approve` | Duyệt (chỉ khi `paid`) — body `{ "note": "..." }` |
+| PUT | `/registrations/{id}/reject` | Từ chối (khi `pending_payment`/`paid`) — body `{ "note": "..." }` |
 
 Request `POST /registrations`:
 
@@ -235,7 +253,7 @@ Request `POST /registrations`:
 - `pay` tự hoàn tất toàn bộ phần việc trước đây thuộc về `approve`, không cần nhân viên can thiệp:
   - chuyển giường sang `occupied`;
   - cập nhật `Student.roomNumber`/`Student.status = active`;
-  - tạo 1 `ResidencyRecord` loại `new` (mục 9);
+  - tạo 1 `ResidencyRecord` loại `new` (mục 10);
   - tạo sẵn 1 biên bản **Nhận phòng** (`CheckInRecord`, trạng thái `pending`) với danh sách tài sản
     lấy từ module Facilities Assets theo phòng vừa thanh toán.
   - response của `pay` trả về `status: "approved"` ngay lập tức — FE điều hướng sinh viên sang
@@ -250,44 +268,44 @@ Request `POST /registrations`:
 ### 5.1 Data model
 
 ```ts
-type HandoverAssetStatus = 'unchecked' | 'ok' | 'issue'
-type HandoverIssueType = 'damaged' | 'missing' | 'notWorking' | 'abnormal'
+type HandoverAssetStatus = 'unchecked' | 'ok' | 'issue';
+type HandoverIssueType = 'damaged' | 'missing' | 'notWorking' | 'abnormal';
 
 type HandoverAsset = {
-  id: string // = assetId trong module Facilities Assets
-  name: string
-  category: string // = Asset.type
-  quantity: number // luôn = 1 (Facilities Assets quản lý theo từng món, không theo số lượng)
-  status: HandoverAssetStatus
-  note: string | null
-  issueType: HandoverIssueType | null
-  evidence: AttachmentSummary[]
-}
+  id: string; // = assetId trong module Facilities Assets
+  name: string;
+  category: string; // = Asset.type
+  quantity: number; // luôn = 1 (Facilities Assets quản lý theo từng món, không theo số lượng)
+  status: HandoverAssetStatus;
+  note: string | null;
+  issueType: HandoverIssueType | null;
+  evidence: AttachmentSummary[];
+};
 
-type CheckInStatus = 'pending' | 'completed'
+type CheckInStatus = 'pending' | 'completed';
 
 type CheckInRecord = {
-  id: string
-  registrationId: string
-  studentId: string
-  roomId: string
-  roomCode: string
-  bedId: string
-  bedCode: string
-  building: string // tên toà
-  floor: string // tên tầng
-  roomType: string | null
-  expectedCheckInDate: string // yyyy-MM-dd
-  actualCheckInDate: string | null // set khi submit
-  stayStartDate: string // yyyy-MM-dd
-  status: CheckInStatus
-  assets: HandoverAsset[]
-  initialElectricity: number | null
-  initialWater: number | null
-  depositPaid: number | null
-  hasSignature: boolean
-  lockedAt: string | null // != null nghĩa là biên bản đã khoá, không sửa được nữa
-}
+  id: string;
+  registrationId: string;
+  studentId: string;
+  roomId: string;
+  roomCode: string;
+  bedId: string;
+  bedCode: string;
+  building: string; // tên toà
+  floor: string; // tên tầng
+  roomType: string | null;
+  expectedCheckInDate: string; // yyyy-MM-dd
+  actualCheckInDate: string | null; // set khi submit
+  stayStartDate: string; // yyyy-MM-dd
+  status: CheckInStatus;
+  assets: HandoverAsset[];
+  initialElectricity: number | null;
+  initialWater: number | null;
+  depositPaid: number | null;
+  hasSignature: boolean;
+  lockedAt: string | null; // != null nghĩa là biên bản đã khoá, không sửa được nữa
+};
 ```
 
 > `initialElectricity`/`initialWater`/`depositPaid` hiện chưa có API riêng để nhân viên ghi nhận —
@@ -296,12 +314,12 @@ type CheckInRecord = {
 
 ### 5.2 API
 
-| Method | Path                                   | Mô tả                                                         |
-| ------ | -------------------------------------- | ------------------------------------------------------------- |
-| GET    | `/check-in/me`                         | Biên bản nhận phòng đang `pending` của tôi (404 nếu không có) |
-| PUT    | `/check-in/{id}/assets/{assetId}`      | Đánh giá 1 tài sản (`ok` hoặc `issue` + mô tả + ảnh)          |
-| POST   | `/check-in/{id}/submit`                | Xác nhận nhận phòng — khoá biên bản, tự sinh yêu cầu bảo trì  |
-| POST   | `/check-in/{id}/room-transfer-request` | Gửi yêu cầu chuyển phòng ngay khi có sự cố (mục 5.4)          |
+| Method | Path | Mô tả |
+|---|---|---|
+| GET | `/check-in/me` | Biên bản nhận phòng đang `pending` của tôi (404 nếu không có) |
+| PUT | `/check-in/{id}/assets/{assetId}` | Đánh giá 1 tài sản (`ok` hoặc `issue` + mô tả + ảnh) |
+| POST | `/check-in/{id}/submit` | Xác nhận nhận phòng — khoá biên bản, tự sinh yêu cầu bảo trì |
+| POST | `/check-in/{id}/room-transfer-request` | Gửi yêu cầu chuyển phòng ngay khi có sự cố (mục 5.4) |
 
 Request `PUT /check-in/{id}/assets/{assetId}` (đánh dấu OK):
 
@@ -381,57 +399,57 @@ theo cách này (`409` nếu gọi lại lần 2); vẫn tính vào giới hạn
 ### 6.1 Data model
 
 ```ts
-type RoomTransferStatus = 'pending' | 'approved' | 'rejected'
+type RoomTransferStatus = 'pending' | 'approved' | 'rejected';
 
 type RoomTransferLocation = {
-  buildingId: string | null
-  building: string | null
-  floorId: string | null
-  floor: string | null
-  roomId: string | null
-  room: string | null
-  bedId: string | null
-  bed: string | null
-}
+  buildingId: string | null;
+  building: string | null;
+  floorId: string | null;
+  floor: string | null;
+  roomId: string | null;
+  room: string | null;
+  bedId: string | null;
+  bed: string | null;
+};
 
 type RequestTimelineItem = {
-  status: 'submitted' | 'awaiting_approval' | 'approved' | 'rejected'
-  occurredAt: string
-  actor: string | null // username nhân viên xử lý, nếu có
-}
+  status: 'submitted' | 'awaiting_approval' | 'approved' | 'rejected';
+  occurredAt: string;
+  actor: string | null; // username nhân viên xử lý, nếu có
+};
 
 type RoomTransferRequest = {
-  id: string
-  studentId: string
-  studentCode: string
-  studentName: string
-  faculty: string | null
-  className: string | null // = Student.course
-  phone: string | null
-  email: string | null
-  submittedAt: string
-  status: RoomTransferStatus
-  currentLocation: RoomTransferLocation // BE tự tra từ hồ sơ lưu trú hiện tại
-  desiredLocation: RoomTransferLocation
-  reason: string
-  attachments: AttachmentSummary[]
-  processedNote: string | null
-  processedBy: string | null
-  processedAt: string | null
-  originCheckInId: string | null // có giá trị nếu tạo từ mục 5.4
-  history: RequestTimelineItem[]
-}
+  id: string;
+  studentId: string;
+  studentCode: string;
+  studentName: string;
+  faculty: string | null;
+  className: string | null; // = Student.course
+  phone: string | null;
+  email: string | null;
+  submittedAt: string;
+  status: RoomTransferStatus;
+  currentLocation: RoomTransferLocation; // BE tự tra từ hồ sơ lưu trú hiện tại
+  desiredLocation: RoomTransferLocation;
+  reason: string;
+  attachments: AttachmentSummary[];
+  processedNote: string | null;
+  processedBy: string | null;
+  processedAt: string | null;
+  originCheckInId: string | null; // có giá trị nếu tạo từ mục 5.4
+  history: RequestTimelineItem[];
+};
 ```
 
 ### 6.2 API
 
 **Phía sinh viên:**
 
-| Method | Path                                     | Mô tả             |
-| ------ | ---------------------------------------- | ----------------- |
-| POST   | `/room-transfer-requests`                | Tạo yêu cầu mới   |
-| GET    | `/room-transfer-requests/me?page=&size=` | Danh sách của tôi |
-| GET    | `/room-transfer-requests/{id}`           | Chi tiết          |
+| Method | Path | Mô tả |
+|---|---|---|
+| POST | `/room-transfer-requests` | Tạo yêu cầu mới |
+| GET | `/room-transfer-requests/me?page=&size=` | Danh sách của tôi |
+| GET | `/room-transfer-requests/{id}` | Chi tiết |
 
 Request body:
 
@@ -451,11 +469,11 @@ tối đa 500 ký tự.
 
 **Phía nhân viên** (role `ADMIN`/`EMPLOYEE`):
 
-| Method | Path                                                                                                       | Mô tả                                                   |
-| ------ | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
-| GET    | `/room-transfer-requests?page=&size=&keyword=&status=&currentBuilding=&desiredBuilding=&fromDate=&toDate=` | Danh sách + lọc (`fromDate`/`toDate` dạng `yyyy-MM-dd`) |
-| PUT    | `/room-transfer-requests/{id}/approve`                                                                     | Duyệt — body `{ "note": "..." }`                        |
-| PUT    | `/room-transfer-requests/{id}/reject`                                                                      | Từ chối — body `{ "note": "..." }`                      |
+| Method | Path | Mô tả |
+|---|---|---|
+| GET | `/room-transfer-requests?page=&size=&keyword=&status=&currentBuilding=&desiredBuilding=&fromDate=&toDate=` | Danh sách + lọc (`fromDate`/`toDate` dạng `yyyy-MM-dd`) |
+| PUT | `/room-transfer-requests/{id}/approve` | Duyệt — body `{ "note": "..." }` |
+| PUT | `/room-transfer-requests/{id}/reject` | Từ chối — body `{ "note": "..." }` |
 
 ### 6.3 Ràng buộc đã hiện thực
 
@@ -466,7 +484,7 @@ tối đa 500 ký tự.
   (race-condition 2 yêu cầu cùng chọn 1 giường). Khi duyệt thành công, BE tự động:
   - giường cũ → `available`; giường mới → `occupied`, gán `studentId`;
   - cập nhật `Student.roomNumber`;
-  - tạo 1 `ResidencyRecord` loại `room_transfer` (mục 9).
+  - tạo 1 `ResidencyRecord` loại `room_transfer` (mục 10).
 - `reject` chỉ đổi `status`, không tác động giường/hồ sơ lưu trú.
 
 ---
@@ -476,43 +494,52 @@ tối đa 500 ký tự.
 ### 7.1 Data model
 
 ```ts
-type RoomCheckoutStatus = 'pending' | 'approved' | 'rejected'
+type RoomCheckoutStatus = 'pending' | 'approved' | 'rejected';
 
 type RoomCheckoutRequest = {
-  id: string
-  studentId: string
-  studentCode: string
-  studentName: string
-  faculty: string | null
-  className: string | null
-  phone: string | null
-  email: string | null
-  building: string // tên toà — BE tự tra từ hồ sơ lưu trú hiện tại
-  floor: string | null
-  room: string // mã phòng
-  bed: string // mã giường
-  submittedAt: string
-  expectedCheckoutDate: string // yyyy-MM-dd
-  status: RoomCheckoutStatus
-  reason: string
-  studentNote: string | null
-  attachments: AttachmentSummary[]
-  processedNote: string | null
-  processedBy: string | null
-  processedAt: string | null
-  history: RequestTimelineItem[]
-}
+  id: string;
+  studentId: string;
+  studentCode: string;
+  studentName: string;
+  faculty: string | null;
+  className: string | null;
+  phone: string | null;
+  email: string | null;
+  building: string; // tên toà — BE tự tra từ hồ sơ lưu trú hiện tại
+  floor: string | null;
+  room: string; // mã phòng
+  bed: string; // mã giường
+  submittedAt: string;
+  expectedCheckoutDate: string; // yyyy-MM-dd
+  status: RoomCheckoutStatus;
+  reason: string;
+  studentNote: string | null;
+  attachments: AttachmentSummary[];
+  processedNote: string | null;
+  processedBy: string | null;
+  processedAt: string | null;
+  // Quyết toán — chỉ có giá trị SAU KHI approve (null khi còn pending/rejected). Xem mục 9.
+  depositAmount: number | null; // tiền cọc lấy từ biên bản nhận phòng gần nhất đã COMPLETED
+  totalIncurredCost: number | null; // tổng mọi Bill của sinh viên (trừ bill đã cancelled)
+  totalPaidCost: number | null; // tổng Bill đã status = "paid" (không bị trừ lại vào công nợ)
+  outstandingDebt: number | null; // tổng Bill còn "pending"/"failed" tại thời điểm duyệt
+  depositRefundAmount: number | null; // = max(0, depositAmount - outstandingDebt)
+  remainingDebtAfterDeposit: number | null; // = max(0, outstandingDebt - depositAmount)
+  settledAt: string | null;
+  bills: Bill[]; // toàn bộ hoá đơn của sinh viên (mục 9.1) — hiển thị bảng chi tiết quyết toán
+  history: RequestTimelineItem[];
+};
 ```
 
 ### 7.2 API
 
 **Phía sinh viên:**
 
-| Method | Path                                     | Mô tả                 |
-| ------ | ---------------------------------------- | --------------------- |
-| POST   | `/room-checkout-requests`                | Tạo yêu cầu trả phòng |
-| GET    | `/room-checkout-requests/me?page=&size=` | Danh sách của tôi     |
-| GET    | `/room-checkout-requests/{id}`           | Chi tiết              |
+| Method | Path | Mô tả |
+|---|---|---|
+| POST | `/room-checkout-requests` | Tạo yêu cầu trả phòng |
+| GET | `/room-checkout-requests/me?page=&size=` | Danh sách của tôi |
+| GET | `/room-checkout-requests/{id}` | Chi tiết |
 
 ```json
 {
@@ -525,11 +552,28 @@ type RoomCheckoutRequest = {
 
 **Phía nhân viên:**
 
-| Method | Path                                                                   | Mô tả                              |
-| ------ | ---------------------------------------------------------------------- | ---------------------------------- |
-| GET    | `/room-checkout-requests?page=&size=&keyword=&status=&building=&room=` | Danh sách + lọc                    |
-| PUT    | `/room-checkout-requests/{id}/approve`                                 | Duyệt — body `{ "note": "..." }`   |
-| PUT    | `/room-checkout-requests/{id}/reject`                                  | Từ chối — body `{ "note": "..." }` |
+| Method | Path | Mô tả |
+|---|---|---|
+| GET | `/room-checkout-requests?page=&size=&keyword=&status=&building=&room=` | Danh sách + lọc |
+| PUT | `/room-checkout-requests/{id}/approve` | Duyệt — **tự quyết toán** (xem body/response bên dưới) |
+| PUT | `/room-checkout-requests/{id}/reject` | Từ chối — body `{ "note": "..." }` |
+
+Request `PUT /room-checkout-requests/{id}/approve` — `extraCharges` dùng khi BQL phát hiện tài sản
+hư hỏng/mất mát **chưa từng được ghi nhận** qua yêu cầu hỗ trợ & bảo trì nào, cần tính vào quyết
+toán trả phòng ngay lúc duyệt:
+
+```json
+{
+  "note": "Đã kiểm tra phòng, phát hiện thêm hư hỏng chưa báo cáo.",
+  "extraCharges": [
+    { "title": "Vỡ kính cửa sổ", "relatedAsset": "Cửa sổ phòng 205", "amount": 350000, "note": "" }
+  ]
+}
+```
+
+`extraCharges` là tuỳ chọn (bỏ trống hoặc `[]` nếu không phát sinh gì thêm). Mỗi phần tử tự sinh 1
+`Bill` mới (`billType: "checkoutSettlement"`, `status: "pending"`) **trước khi** BE tính quyết toán,
+nên số tiền này được cộng ngay vào `outstandingDebt` của response trả về.
 
 ### 7.3 Ràng buộc đã hiện thực
 
@@ -537,59 +581,84 @@ type RoomCheckoutRequest = {
   lưu trú hiện tại.
 - `approve` **tự động hoàn tất việc trả phòng** (không phải chỉ bước "xin phép"): giường →
   `available`, `Student.roomNumber = null`, `Student.status = inactive`,
-  `Student.endDate = expectedCheckoutDate`, tạo `ResidencyRecord` loại `checkout` (mục 9). Nhân
+  `Student.endDate = expectedCheckoutDate`, tạo `ResidencyRecord` loại `checkout` (mục 10). Nhân
   viên không cần thao tác gì thêm ở nơi khác sau khi bấm duyệt.
-- Hệ thống **chưa kiểm tra công nợ** trước khi duyệt (ngoài phạm vi tài liệu này).
+- **Quyết toán chạy tự động trong `approve`** (mục 9.4): đối chiếu toàn bộ `Bill` của sinh viên
+  (không riêng gì bill sinh từ chính yêu cầu trả phòng này — gồm cả bill chi phí sửa chữa từ mục 8
+  chưa thanh toán) với tiền cọc lấy từ biên bản nhận phòng. Các khoản **đã `paid` trước đó không bị
+  cộng lại** vào `outstandingDebt`/trừ vào cọc.
 
 ---
 
 ## 8. Luồng 5: Yêu cầu hỗ trợ & bảo trì (Support & Maintenance Request)
 
+> **Cập nhật 2026-09-10:** luồng trạng thái đổi hẳn để khớp nghiệp vụ "sự cố → sửa chữa → chi phí
+> phát sinh → thanh toán → xác nhận" — xem điểm 13, mục 0 và mục 9 (Bill).
+
 ### 8.1 Data model
 
 ```ts
-type SupportMaintenanceStatus = 'pending' | 'approved' | 'rejected'
-type SupportMaintenancePriority = 'low' | 'medium' | 'high'
+type SupportMaintenanceStatus =
+  | 'pending'    // Chưa tiếp nhận
+  | 'received'   // Đã tiếp nhận — BQL đang xử lý
+  | 'repaired'   // Đã sửa chữa — chờ sinh viên xác nhận
+  | 'completed'  // Hoàn tất (sinh viên xác nhận "đã xong", hoặc auto-confirm sau N ngày)
+  | 'reopened'   // Sinh viên phản hồi "chưa xong" — BQL cần xử lý lại
+  | 'rejected';  // BQL từ chối (chỉ từ 'pending')
+type SupportMaintenancePriority = 'low' | 'medium' | 'high';
 type SupportMaintenanceIssueType =
-  'electrical' | 'plumbing' | 'internet' | 'doorLock' | 'appliance' | 'other'
-type SupportMaintenanceSource = 'student_submitted' | 'check_in'
+  | 'electrical' | 'plumbing' | 'internet' | 'doorLock' | 'appliance' | 'other';
+type SupportMaintenanceSource = 'student_submitted' | 'check_in';
+type CostResponsibility = 'student' | 'dormitory' | 'none';
 
 type SupportMaintenanceRequest = {
-  id: string
-  studentId: string
-  studentCode: string
-  studentName: string
-  faculty: string | null
-  className: string | null
-  phone: string | null
-  email: string | null
-  title: string
-  description: string
-  issueType: SupportMaintenanceIssueType
-  issueLocation: 'room' | 'commonArea'
-  priority: SupportMaintenancePriority
-  status: SupportMaintenanceStatus
-  building: string | null // BE tự tra từ hồ sơ lưu trú hiện tại
-  room: string | null // chỉ có giá trị khi issueLocation = 'room'
-  submittedAt: string
-  attachments: AttachmentSummary[]
-  processedNote: string | null
-  processedBy: string | null
-  processedAt: string | null
-  source: SupportMaintenanceSource
-  originCheckInAssetId: string | null
-}
+  id: string;
+  studentId: string;
+  studentCode: string;
+  studentName: string;
+  faculty: string | null;
+  className: string | null;
+  phone: string | null;
+  email: string | null;
+  title: string;
+  description: string;
+  issueType: SupportMaintenanceIssueType;
+  issueLocation: 'room' | 'commonArea';
+  priority: SupportMaintenancePriority;
+  status: SupportMaintenanceStatus;
+  building: string | null; // BE tự tra từ hồ sơ lưu trú hiện tại
+  room: string | null; // chỉ có giá trị khi issueLocation = 'room'
+  submittedAt: string;
+  attachments: AttachmentSummary[];
+  processedNote: string | null; // ghi chú của hành động BQL gần nhất (receive/reject/repair)
+  processedBy: string | null;
+  processedAt: string | null;
+  source: SupportMaintenanceSource;
+  originCheckInAssetId: string | null;
+  receivedAt: string | null; // mốc chuyển 'received'
+  repairedAt: string | null; // mốc chuyển 'repaired'
+  costAmount: number | null; // chi phí sửa chữa, do BQL nhập lúc 'repair'
+  costResponsibility: CostResponsibility | null;
+  billId: string | null; // có giá trị nếu costResponsibility = 'student' và costAmount > 0
+  completedAt: string | null;
+  completedBy: string | null; // username sinh viên, hoặc "system" nếu auto-confirm
+  studentFeedbackAt: string | null; // mốc sinh viên chọn "chưa sửa chữa xong"
+  studentFeedbackNote: string | null;
+  reopenCount: number; // số lần bị mở lại
+  history: RequestTimelineItem[]; // status thêm: 'received' | 'repaired' | 'reopened' | 'completed'
+};
 ```
 
 ### 8.2 API
 
 **Phía sinh viên:**
 
-| Method | Path                                           | Mô tả                                                    |
-| ------ | ---------------------------------------------- | -------------------------------------------------------- |
-| POST   | `/support-maintenance-requests`                | Tạo yêu cầu                                              |
-| GET    | `/support-maintenance-requests/me?page=&size=` | Danh sách của tôi (gồm cả yêu cầu tự sinh từ nhận phòng) |
-| GET    | `/support-maintenance-requests/{id}`           | Chi tiết                                                 |
+| Method | Path | Mô tả |
+|---|---|---|
+| POST | `/support-maintenance-requests` | Tạo yêu cầu |
+| GET | `/support-maintenance-requests/me?page=&size=` | Danh sách của tôi (gồm cả yêu cầu tự sinh từ nhận phòng) |
+| GET | `/support-maintenance-requests/{id}` | Chi tiết |
+| PUT | `/support-maintenance-requests/{id}/confirm` | Xác nhận kết quả sửa chữa — chỉ khi `status = 'repaired'` |
 
 ```json
 {
@@ -605,65 +674,206 @@ type SupportMaintenanceRequest = {
 Lưu ý: **không** gửi `buildingId`/`roomId` — BE tự tra vị trí từ hồ sơ lưu trú hiện tại của sinh
 viên (chỉ set `room` khi `issueLocation = "room"`).
 
+Request `PUT .../confirm`:
+
+```json
+{ "result": "done", "note": "" }
+```
+
+hoặc khi chưa xong (`status` chuyển `reopened`, BQL sẽ `repair` lại):
+
+```json
+{ "result": "not_done", "note": "Đèn vẫn chưa sáng lại như cũ." }
+```
+
+Nếu sinh viên **không gọi `confirm`** trong `app.support-maintenance.auto-confirm-days` ngày (mặc
+định **7**, tính từ `repairedAt`), BE tự chuyển `completed` (`completedBy: "system"`) ngay ở lần
+`GET .../me` hoặc `GET .../{id}` tiếp theo — không cần FE tự đếm ngày hay polling riêng, chỉ cần
+hiển thị đúng `status`/`completedBy` mỗi lần load lại.
+
 **Phía nhân viên:**
 
-| Method | Path                                                                                          | Mô tả                              |
-| ------ | --------------------------------------------------------------------------------------------- | ---------------------------------- |
-| GET    | `/support-maintenance-requests?page=&size=&keyword=&status=&priority=&issueType=&buildingId=` | Danh sách + lọc                    |
-| PUT    | `/support-maintenance-requests/{id}/approve`                                                  | Duyệt — body `{ "note": "..." }`   |
-| PUT    | `/support-maintenance-requests/{id}/reject`                                                   | Từ chối — body `{ "note": "..." }` |
+| Method | Path | Mô tả |
+|---|---|---|
+| GET | `/support-maintenance-requests?page=&size=&keyword=&status=&priority=&issueType=&buildingId=` | Danh sách + lọc |
+| PUT | `/support-maintenance-requests/{id}/receive` | Tiếp nhận — body `{ "note": "..." }`. Chỉ từ `pending` |
+| PUT | `/support-maintenance-requests/{id}/reject` | Từ chối — body `{ "note": "..." }`. Chỉ từ `pending` |
+| PUT | `/support-maintenance-requests/{id}/repair` | Đánh dấu đã sửa chữa, kèm chi phí (nếu có). Từ `received` hoặc `reopened` |
+
+Request `PUT .../repair` — không phát sinh chi phí (bỏ trống hoặc gửi `costAmount: 0`):
+
+```json
+{ "note": "Đã thay bóng đèn mới, hoạt động bình thường." }
+```
+
+Phát sinh chi phí **sinh viên chịu** — tự sinh 1 `Bill` (mục 9), `billId` trả về trong response:
+
+```json
+{
+  "note": "Đèn hỏng do sinh viên tự ý đấu nối sai, đã thay mới.",
+  "costAmount": 150000,
+  "costResponsibility": "student"
+}
+```
+
+`costResponsibility` nhận `"student"` (sinh viên chịu → tạo `Bill`), `"dormitory"` (KTX chịu →
+không tạo `Bill`, chỉ lưu để thống kê) hoặc `"none"`/bỏ trống (không có chi phí).
 
 ### 8.3 Ràng buộc đã hiện thực
 
 - Không giới hạn số lượng yêu cầu `pending` cùng lúc.
-- `approve` một yêu cầu có `originCheckInAssetId` (sinh từ nhận phòng): BE tự gọi vào lịch sử bảo
-  trì của module Facilities Assets (tương đương `POST /assets/{assetId}/maintenance-history`),
-  chuyển `condition` tài sản sang `maintenance`.
+- `repair` một yêu cầu có `originCheckInAssetId` (sinh từ nhận phòng): BE tự gọi vào lịch sử bảo
+  trì của module Facilities Assets (tương đương `POST /assets/{assetId}/maintenance-history`, có
+  kèm `costAmount` làm `cost`), chuyển `condition` tài sản sang `maintenance`. (Trước đây việc này
+  chạy ở bước `approve` cũ — nay chuyển đúng sang thời điểm "đã sửa chữa".)
+- `confirm` **409** nếu `status != 'repaired'`; `400` nếu `result` khác `"done"`/`"not_done"`.
+- `repair` **409** nếu `status` không phải `received`/`reopened`; `receive`/`reject` **409** nếu
+  `status != 'pending'`.
 - `priority` hiện chỉ mang tính hiển thị/sắp xếp, chưa có SLA/deadline tự động.
+- Endpoint `PUT .../approve` **không còn tồn tại** — FE cần đổi mọi lời gọi cũ sang `.../receive`.
 
 ---
 
-## 9. Hồ sơ lưu trú (Residency Records) — resource mới
+## 9. Bill — chi phí phát sinh & thanh toán
+
+Resource **hoàn toàn mới**, thêm để hiện thực đúng nghiệp vụ "sự cố → sửa chữa → chi phí phát sinh
+→ thanh toán → quyết toán trả phòng" do người dùng cung cấp. Dùng chung cho 2 nguồn phát sinh:
+
+- **Chi phí sửa chữa** (`billType: "maintenanceCost"`) — tự sinh khi nhân viên `repair` 1 yêu cầu
+  hỗ trợ & bảo trì (mục 8) với `costResponsibility: "student"` và `costAmount > 0`.
+- **Quyết toán trả phòng** (`billType: "checkoutSettlement"`) — tự sinh khi nhân viên `approve` 1
+  yêu cầu trả phòng (mục 7) kèm `extraCharges` (hư hỏng/mất mát phát hiện lúc kiểm phòng, chưa
+  từng được báo cáo qua yêu cầu hỗ trợ & bảo trì nào).
+
+**Không có API tạo Bill thủ công/tự do** — mọi `Bill` đều sinh ra từ 1 trong 2 luồng trên, đúng
+theo mô tả nghiệp vụ gốc ("hệ thống tạo Bill", không phải BQL tự nhập tay 1 khoản phí rời).
+
+### 9.1 Data model
+
+```ts
+type BillType = 'maintenanceCost' | 'checkoutSettlement';
+type BillSourceType = 'supportMaintenanceRequest' | 'roomCheckoutRequest';
+type BillStatus = 'pending' | 'paid' | 'failed' | 'cancelled'; // "Chờ thanh toán/Đã thanh toán/Thanh toán thất bại"
+
+type Bill = {
+  id: string; // mã hiển thị, dạng BILL-XXXXXXXX
+  studentId: string;
+  studentCode: string;
+  studentName: string;
+  billType: BillType;
+  sourceType: BillSourceType;
+  sourceId: string; // id của SupportMaintenanceRequest hoặc RoomCheckoutRequest tương ứng
+  title: string; // nội dung phát sinh
+  relatedAsset: string | null; // tài sản liên quan (chỉ có ở checkoutSettlement khi BQL nhập)
+  amount: number;
+  dueDate: string | null; // thời hạn thanh toán — hiện luôn null (sinh viên thanh toán bất kỳ lúc nào)
+  status: BillStatus;
+  paymentMethod: string | null;
+  paidAt: string | null;
+  createdBy: string | null; // username nhân viên tạo (qua repair/approve)
+  createdAt: string;
+  updatedAt: string;
+};
+```
+
+### 9.2 API
+
+**Phía sinh viên:**
+
+| Method | Path | Mô tả |
+|---|---|---|
+| GET | `/bills/me?page=&size=&status=` | Lịch sử tài chính — toàn bộ hoá đơn của tôi |
+| GET | `/bills/{id}` | Chi tiết 1 hoá đơn |
+| POST | `/bills/{id}/pay` | Thanh toán — chỉ khi `status` là `pending`/`failed` |
+
+Request `POST /bills/{id}/pay`:
+
+```json
+{ "paymentMethod": "momo" }
+```
+
+**Mô phỏng thanh toán** — giống hệt `POST /registrations/{id}/pay` đã có trong hệ thống: BE
+**không** gọi cổng thanh toán thật, xác nhận thành công ngay lập tức, chuyển `status: "paid"` và
+set `paidAt`. `paymentMethod` chỉ là nhãn hiển thị do FE gửi lên (`"momo"`, `"vnpay"`, `"cash"`,
+...), không được BE xác thực với bên thứ ba nào.
+
+**Phía nhân viên:**
+
+| Method | Path | Mô tả |
+|---|---|---|
+| GET | `/bills?page=&size=&studentId=&status=&billType=&keyword=` | Danh sách + lọc toàn hệ thống |
+
+### 9.3 Ràng buộc đã hiện thực
+
+- `pay` **404** nếu hoá đơn không thuộc về sinh viên đang đăng nhập; **409** nếu `status` không
+  phải `pending`/`failed` (đã `paid`/`cancelled` thì không thanh toán lại được).
+- Sinh viên **thanh toán ngay khi Bill xuất hiện trong `GET /bills/me`**, không cần chờ đến lúc trả
+  phòng — đúng nghiệp vụ mục 4 của bản mô tả gốc.
+- Các khoản đã `paid` **không bị tính lại** vào công nợ lúc quyết toán trả phòng (mục 7.3).
+
+### 9.4 Luồng end-to-end (tham khảo khi dựng UI)
+
+1. Sinh viên báo sự cố: `POST /support-maintenance-requests` → `status: "pending"`.
+2. Nhân viên tiếp nhận: `PUT .../{id}/receive` → `status: "received"`.
+3. Nhân viên sửa xong, có phát sinh chi phí sinh viên chịu: `PUT .../{id}/repair` với
+   `{ costAmount, costResponsibility: "student" }` → `status: "repaired"`, response có `billId`.
+4. Sinh viên thấy hoá đơn mới trong `GET /bills/me` (`status: "pending"`), thanh toán bất kỳ lúc
+   nào qua `POST /bills/{billId}/pay` → `status: "paid"`.
+5. Sinh viên xác nhận kết quả sửa chữa qua `PUT /support-maintenance-requests/{id}/confirm`:
+   - `{ result: "done" }` → `status: "completed"`.
+   - `{ result: "not_done", note }` → `status: "reopened"`, quay lại bước 3 (nhân viên `repair`
+     lại, không cần `receive` lại).
+   - Không phản hồi sau 7 ngày → BE tự `completed` ở lần load tiếp theo.
+6. Lúc trả phòng, nhân viên duyệt `PUT /room-checkout-requests/{id}/approve` (kèm `extraCharges`
+   nếu phát hiện hư hỏng mới) → response trả kèm `depositAmount`, `outstandingDebt` (đã gồm mọi
+   `Bill` `pending`/`failed` của sinh viên, kể cả bill từ bước 3 nếu **chưa thanh toán**),
+   `depositRefundAmount`, `remainingDebtAfterDeposit`.
+
+---
+
+## 10. Hồ sơ lưu trú (Residency Records) — resource mới
 
 Trước đây backend **chưa có** resource này; được thêm mới để đồng bộ dữ liệu giữa 5 luồng tự phục
 vụ và trang quản trị "Hồ sơ lưu trú" (nếu FE có trang tương ứng).
 
 ```ts
-type ResidencyRecordType = 'new' | 'room_transfer' | 'checkout'
+type ResidencyRecordType = 'new' | 'room_transfer' | 'checkout';
 
 type ResidencyRecord = {
-  id: string
-  studentId: string
-  recordType: ResidencyRecordType
-  buildingId: string | null
-  buildingName: string | null
-  floorId: string | null
-  floorName: string | null
-  roomId: string | null
-  roomCode: string | null
-  bedId: string | null
-  bedCode: string | null
-  oldBuildingName: string | null // chỉ có ở recordType = 'room_transfer'
-  oldRoomCode: string | null
-  oldBedCode: string | null
-  registrationId: string | null // có giá trị khi recordType = 'new'
-  roomTransferRequestId: string | null // có giá trị khi recordType = 'room_transfer'
-  roomCheckoutRequestId: string | null // có giá trị khi recordType = 'checkout'
-  effectiveDate: string
-  endedReason: string | null // lý do trả phòng, chỉ có ở recordType = 'checkout'
-}
+  id: string; // UUID nội bộ
+  code: string; // mã hồ sơ lưu trú hiển thị, dạng RSDyyyyMMdd + số thứ tự 3 chữ số (vd RSD20260910001)
+  studentId: string;
+  studentCode: string | null; // mã sinh viên (Student.studentCode), snapshot tại thời điểm ghi nhận
+  recordType: ResidencyRecordType;
+  buildingId: string | null;
+  buildingName: string | null;
+  floorId: string | null;
+  floorName: string | null;
+  roomId: string | null;
+  roomCode: string | null;
+  bedId: string | null;
+  bedCode: string | null;
+  oldBuildingName: string | null; // chỉ có ở recordType = 'room_transfer'
+  oldRoomCode: string | null;
+  oldBedCode: string | null;
+  registrationId: string | null; // có giá trị khi recordType = 'new'
+  roomTransferRequestId: string | null; // có giá trị khi recordType = 'room_transfer'
+  roomCheckoutRequestId: string | null; // có giá trị khi recordType = 'checkout'
+  effectiveDate: string;
+  endedReason: string | null; // lý do trả phòng, chỉ có ở recordType = 'checkout'
+};
 ```
 
-| Method | Path                                                    | Vai trò   | Mô tả                                                            |
-| ------ | ------------------------------------------------------- | --------- | ---------------------------------------------------------------- |
-| GET    | `/residency-records/me`                                 | Sinh viên | Nơi ở hiện tại (404 nếu chưa từng nhận phòng, hoặc đã trả phòng) |
-| GET    | `/residency-records?page=&size=&studentId=&recordType=` | Nhân viên | Toàn bộ lịch sử lưu trú                                          |
+| Method | Path | Vai trò | Mô tả |
+|---|---|---|---|
+| GET | `/residency-records/me` | Sinh viên | Nơi ở hiện tại (404 nếu chưa từng nhận phòng, hoặc đã trả phòng) |
+| GET | `/residency-records?page=&size=&studentId=&recordType=` | Nhân viên | Toàn bộ lịch sử lưu trú |
 
 "Nơi ở hiện tại" = bản ghi mới nhất theo `effectiveDate` mà `recordType != 'checkout'`.
 
 ---
 
-## 10. Trang tổng hợp "Yêu cầu của tôi"
+## 11. Trang tổng hợp "Yêu cầu của tôi"
 
 Đã chọn **phương án A** — endpoint tổng hợp:
 
@@ -676,12 +886,12 @@ GET /me/requests?page=&size=&kind=&keyword=&fromDate=&toDate=
 
 ```ts
 type StudentRequestSummary = {
-  id: string
-  kind: 'roomTransfer' | 'roomCheckout' | 'supportMaintenance'
-  summary: string // = reason (chuyển/trả phòng) hoặc title (hỗ trợ & bảo trì)
-  submittedAt: string
-  status: 'pending' | 'approved' | 'rejected'
-}
+  id: string;
+  kind: 'roomTransfer' | 'roomCheckout' | 'supportMaintenance';
+  summary: string; // = reason (chuyển/trả phòng) hoặc title (hỗ trợ & bảo trì)
+  submittedAt: string;
+  status: 'pending' | 'approved' | 'rejected';
+};
 ```
 
 Khi sinh viên bấm "Xem", gọi tiếp `GET /{kind-endpoint}/{id}` tương ứng (mục 6.2/7.2/8.2) để lấy
@@ -690,54 +900,51 @@ SQL), phân trang chính xác trên tập đã gộp.
 
 ---
 
-## 11. Ví dụ dùng fetch/axios
+## 12. Ví dụ dùng fetch/axios
 
 ```ts
-const BASE_URL = 'http://localhost:8080/api/sdms/v1'
+const BASE_URL = 'http://localhost:8080/api/sdms/v1';
 
 async function uploadAttachment(file: File, token: string) {
-  const form = new FormData()
-  form.append('file', file)
+  const form = new FormData();
+  form.append('file', file);
   const res = await fetch(`${BASE_URL}/attachments`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${token}` },
     body: form,
-  })
-  return res.json() // { id, name, size, kind, url, contentType }
+  });
+  return res.json(); // { id, name, size, kind, url, contentType }
 }
 
-async function createRoomTransferRequest(
-  token: string,
-  body: {
-    desiredBuildingId: string
-    desiredFloorId?: string
-    desiredRoomId: string
-    desiredBedId: string
-    reason: string
-    attachmentIds?: string[]
-  },
-) {
+async function createRoomTransferRequest(token: string, body: {
+  desiredBuildingId: string;
+  desiredFloorId?: string;
+  desiredRoomId: string;
+  desiredBedId: string;
+  reason: string;
+  attachmentIds?: string[];
+}) {
   const res = await fetch(`${BASE_URL}/room-transfer-requests`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
     body: JSON.stringify(body),
-  })
-  if (!res.ok) throw await res.json()
-  return res.json()
+  });
+  if (!res.ok) throw await res.json();
+  return res.json();
 }
 ```
 
 ---
 
-## 12. Lưu ý quan trọng cho FE
+## 13. Lưu ý quan trọng cho FE
 
 1. `id` trả về từ mọi endpoint tạo/duyệt yêu cầu **là mã hiển thị** — hiển thị thẳng, không cần
    format thêm.
 2. Ảnh minh chứng/đính kèm phải upload qua `POST /attachments` **trước**, rồi mới gửi `id` vào
    `attachmentIds`/`evidenceAttachmentIds` — không gửi kèm file trực tiếp trong body JSON tạo yêu
    cầu.
-3. `attachment.url` **đã là URL Cloudinary đầy đủ** (`https://res.cloudinary.com/...`) — dùng
-   thẳng, **không** nối thêm `BASE_URL`. Đây là điểm khác so với thiết kế local-disk ban đầu.
+3. `${BASE_URL}${attachment.url}` mới ra URL xem/tải file đầy đủ; endpoint file public, không cần
+   Bearer token.
 4. Vị trí hiện tại (chuyển phòng, trả phòng, hỗ trợ & bảo trì) luôn do BE tự tra — nếu sinh viên
    chưa từng nhận phòng, các API tạo yêu cầu tương ứng trả `400`.
 5. Chuyển phòng và trả phòng đều giới hạn **tối đa 1 yêu cầu `pending`**/sinh viên; hỗ trợ & bảo trì
@@ -750,59 +957,66 @@ async function createRoomTransferRequest(
 
 ---
 
-## 13. Bảng tổng hợp toàn bộ endpoint
+## 14. Bảng tổng hợp toàn bộ endpoint
 
-| #   | Method | Path                                         | Vai trò   | Mô tả                                                   |
-| --- | ------ | -------------------------------------------- | --------- | ------------------------------------------------------- |
-| 1   | POST   | `/registrations`                             | Sinh viên | Tạo đăng ký KTX                                         |
-| 2   | GET    | `/registrations/me`                          | Sinh viên | Đăng ký gần nhất của tôi                                |
-| 3   | POST   | `/registrations/{id}/pay`                    | Sinh viên | Xác nhận thanh toán ngay → tự hoàn tất, không qua duyệt |
-| 4   | POST   | `/registrations/{id}/cancel`                 | Sinh viên | Tự huỷ đăng ký (trước khi thanh toán)                   |
-| 5   | GET    | `/registrations/{id}`                        | Cả 2      | Chi tiết đăng ký                                        |
-| 6   | GET    | `/registrations`                             | Nhân viên | Danh sách + lọc                                         |
-| 7   | PUT    | `/registrations/{id}/approve`                | Nhân viên | Duyệt (chỉ dùng cho bản ghi ngoại lệ còn kẹt ở `paid`)  |
-| 8   | PUT    | `/registrations/{id}/reject`                 | Nhân viên | Từ chối                                                 |
-| 9   | GET    | `/check-in/me`                               | Sinh viên | Biên bản nhận phòng đang chờ xử lý                      |
-| 10  | PUT    | `/check-in/{id}/assets/{assetId}`            | Sinh viên | Đánh giá 1 tài sản bàn giao                             |
-| 11  | POST   | `/check-in/{id}/submit`                      | Sinh viên | Xác nhận nhận phòng, khoá biên bản                      |
-| 12  | POST   | `/check-in/{id}/room-transfer-request`       | Sinh viên | Gửi yêu cầu chuyển phòng từ nhận phòng có sự cố         |
-| 13  | POST   | `/room-transfer-requests`                    | Sinh viên | Tạo yêu cầu chuyển phòng                                |
-| 14  | GET    | `/room-transfer-requests/me`                 | Sinh viên | Danh sách của tôi                                       |
-| 15  | GET    | `/room-transfer-requests/{id}`               | Cả 2      | Chi tiết                                                |
-| 16  | GET    | `/room-transfer-requests`                    | Nhân viên | Danh sách + lọc toàn hệ thống                           |
-| 17  | PUT    | `/room-transfer-requests/{id}/approve`       | Nhân viên | Duyệt                                                   |
-| 18  | PUT    | `/room-transfer-requests/{id}/reject`        | Nhân viên | Từ chối                                                 |
-| 19  | POST   | `/room-checkout-requests`                    | Sinh viên | Tạo yêu cầu trả phòng                                   |
-| 20  | GET    | `/room-checkout-requests/me`                 | Sinh viên | Danh sách của tôi                                       |
-| 21  | GET    | `/room-checkout-requests/{id}`               | Cả 2      | Chi tiết                                                |
-| 22  | GET    | `/room-checkout-requests`                    | Nhân viên | Danh sách + lọc toàn hệ thống                           |
-| 23  | PUT    | `/room-checkout-requests/{id}/approve`       | Nhân viên | Duyệt (tự hoàn tất trả phòng)                           |
-| 24  | PUT    | `/room-checkout-requests/{id}/reject`        | Nhân viên | Từ chối                                                 |
-| 25  | POST   | `/support-maintenance-requests`              | Sinh viên | Tạo yêu cầu hỗ trợ & bảo trì                            |
-| 26  | GET    | `/support-maintenance-requests/me`           | Sinh viên | Danh sách của tôi                                       |
-| 27  | GET    | `/support-maintenance-requests/{id}`         | Cả 2      | Chi tiết                                                |
-| 28  | GET    | `/support-maintenance-requests`              | Nhân viên | Danh sách + lọc toàn hệ thống                           |
-| 29  | PUT    | `/support-maintenance-requests/{id}/approve` | Nhân viên | Duyệt (tự ghi lịch sử bảo trì tài sản)                  |
-| 30  | PUT    | `/support-maintenance-requests/{id}/reject`  | Nhân viên | Từ chối                                                 |
-| 31  | GET    | `/residency-records/me`                      | Sinh viên | Nơi ở hiện tại                                          |
-| 32  | GET    | `/residency-records`                         | Nhân viên | Lịch sử lưu trú toàn hệ thống                           |
-| 33  | GET    | `/me/requests`                               | Sinh viên | Danh sách tổng hợp 3 loại yêu cầu                       |
-| 34  | POST   | `/attachments`                               | Cả 2      | Upload file đính kèm dùng chung (lưu trên Cloudinary)   |
+| # | Method | Path | Vai trò | Mô tả |
+|---|---|---|---|---|
+| 1 | POST | `/registrations` | Sinh viên | Tạo đăng ký KTX |
+| 2 | GET | `/registrations/me` | Sinh viên | Đăng ký gần nhất của tôi |
+| 3 | POST | `/registrations/{id}/pay` | Sinh viên | Xác nhận thanh toán ngay → tự hoàn tất, không qua duyệt |
+| 4 | POST | `/registrations/{id}/cancel` | Sinh viên | Tự huỷ đăng ký (trước khi thanh toán) |
+| 5 | GET | `/registrations/{id}` | Cả 2 | Chi tiết đăng ký |
+| 6 | GET | `/registrations` | Nhân viên | Danh sách + lọc |
+| 7 | PUT | `/registrations/{id}/approve` | Nhân viên | Duyệt (chỉ dùng cho bản ghi ngoại lệ còn kẹt ở `paid`) |
+| 8 | PUT | `/registrations/{id}/reject` | Nhân viên | Từ chối |
+| 9 | GET | `/check-in/me` | Sinh viên | Biên bản nhận phòng đang chờ xử lý |
+| 10 | PUT | `/check-in/{id}/assets/{assetId}` | Sinh viên | Đánh giá 1 tài sản bàn giao |
+| 11 | POST | `/check-in/{id}/submit` | Sinh viên | Xác nhận nhận phòng, khoá biên bản |
+| 12 | POST | `/check-in/{id}/room-transfer-request` | Sinh viên | Gửi yêu cầu chuyển phòng từ nhận phòng có sự cố |
+| 13 | POST | `/room-transfer-requests` | Sinh viên | Tạo yêu cầu chuyển phòng |
+| 14 | GET | `/room-transfer-requests/me` | Sinh viên | Danh sách của tôi |
+| 15 | GET | `/room-transfer-requests/{id}` | Cả 2 | Chi tiết |
+| 16 | GET | `/room-transfer-requests` | Nhân viên | Danh sách + lọc toàn hệ thống |
+| 17 | PUT | `/room-transfer-requests/{id}/approve` | Nhân viên | Duyệt |
+| 18 | PUT | `/room-transfer-requests/{id}/reject` | Nhân viên | Từ chối |
+| 19 | POST | `/room-checkout-requests` | Sinh viên | Tạo yêu cầu trả phòng |
+| 20 | GET | `/room-checkout-requests/me` | Sinh viên | Danh sách của tôi |
+| 21 | GET | `/room-checkout-requests/{id}` | Cả 2 | Chi tiết |
+| 22 | GET | `/room-checkout-requests` | Nhân viên | Danh sách + lọc toàn hệ thống |
+| 23 | PUT | `/room-checkout-requests/{id}/approve` | Nhân viên | Duyệt (tự hoàn tất trả phòng **+ tự quyết toán chi phí/cọc**) |
+| 24 | PUT | `/room-checkout-requests/{id}/reject` | Nhân viên | Từ chối |
+| 25 | POST | `/support-maintenance-requests` | Sinh viên | Tạo yêu cầu hỗ trợ & bảo trì |
+| 26 | GET | `/support-maintenance-requests/me` | Sinh viên | Danh sách của tôi (tự auto-confirm nếu quá hạn) |
+| 27 | GET | `/support-maintenance-requests/{id}` | Cả 2 | Chi tiết (tự auto-confirm nếu quá hạn) |
+| 28 | GET | `/support-maintenance-requests` | Nhân viên | Danh sách + lọc toàn hệ thống |
+| 29 | PUT | `/support-maintenance-requests/{id}/receive` | Nhân viên | Tiếp nhận (thay cho `approve` cũ — **đã xoá**) |
+| 30 | PUT | `/support-maintenance-requests/{id}/reject` | Nhân viên | Từ chối |
+| 31 | PUT | `/support-maintenance-requests/{id}/repair` | Nhân viên | Đánh dấu đã sửa chữa, kèm chi phí → tự sinh `Bill` |
+| 32 | PUT | `/support-maintenance-requests/{id}/confirm` | Sinh viên | Xác nhận kết quả sửa chữa (`done`/`not_done`) |
+| 33 | GET | `/bills/me` | Sinh viên | Lịch sử tài chính — hoá đơn của tôi |
+| 34 | GET | `/bills/{id}` | Cả 2 | Chi tiết 1 hoá đơn |
+| 35 | POST | `/bills/{id}/pay` | Sinh viên | Thanh toán (mô phỏng, giống `/registrations/{id}/pay`) |
+| 36 | GET | `/bills` | Nhân viên | Danh sách + lọc toàn hệ thống |
+| 37 | GET | `/residency-records/me` | Sinh viên | Nơi ở hiện tại |
+| 38 | GET | `/residency-records` | Nhân viên | Lịch sử lưu trú toàn hệ thống |
+| 39 | GET | `/me/requests` | Sinh viên | Danh sách tổng hợp 3 loại yêu cầu |
+| 40 | POST | `/attachments` | Cả 2 | Upload file đính kèm dùng chung |
 
 ---
 
-## 14. Current project status
+## 15. Current project status
 
-Backend hiện đã hỗ trợ đầy đủ 34 endpoint ở mục 13, cùng với:
+Backend hiện đã hỗ trợ đầy đủ các endpoint ở mục 14, cùng với:
 
 - `BedStatus` có thêm giá trị `reserved` (giữ chỗ khi đăng ký chưa được duyệt).
 - Entity mới: `Registration`, `CheckInRecord` + `CheckInAssetEvaluation`, `RoomTransferRequest`,
-  `RoomCheckoutRequest`, `SupportMaintenanceRequest`, `ResidencyRecord`, `Attachment`.
-- Đính kèm lưu trên **Cloudinary** qua `CloudinaryStorageService` dùng chung với module Quy định,
-  folder cấu hình bởi `app.cloudinary.attachments-folder` (mặc định `sdms/attachments`, override
-  bằng biến môi trường `CLOUDINARY_ATTACHMENTS_FOLDER`). Cần khai báo `CLOUDINARY_CLOUD_NAME`,
-  `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` — nếu thiếu, `POST /attachments` trả `503`.
+  `RoomCheckoutRequest`, `SupportMaintenanceRequest`, `ResidencyRecord`, `Attachment`, `Bill`
+  (mục 9).
+- File tĩnh phục vụ qua `GET /files/**` (public), lưu tại thư mục cấu hình bởi
+  `app.upload.dir` (mặc định `uploads/`, có thể trỏ bằng biến môi trường `UPLOAD_DIR`).
 - Hạn thanh toán đăng ký cấu hình qua `app.registration.payment-deadline-hours` (mặc định `72`).
+- Số ngày tự động xác nhận sửa chữa cấu hình qua `app.support-maintenance.auto-confirm-days` (mặc
+  định `7`, biến môi trường `SUPPORT_MAINTENANCE_AUTO_CONFIRM_DAYS`).
 
 Các API Buildings/Floors/Rooms/Beds/Assets (`FACILITIES_FE_INTEGRATION.md`) và Students
 (`FE_STUDENT_INTEGRATION.md`) không đổi, vẫn dùng như tài liệu tương ứng.

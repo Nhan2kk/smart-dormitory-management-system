@@ -1,4 +1,4 @@
-import { BedSingle, DoorOpen, UserRound, Wrench } from 'lucide-react'
+import { BedSingle, Clock3, DoorOpen, UserRound, Wrench } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { BedStatus, DormBed, DormRoom } from '../../../common/types'
 
@@ -13,12 +13,14 @@ const BED_STYLES = {
   available: 'border-success bg-surface text-success hover:bg-surface-muted',
   occupied: 'border-danger bg-surface-muted text-danger',
   maintenance: 'border-app-border bg-surface-muted text-app-muted',
+  reserved: 'border-warning bg-surface-muted text-warning',
 } as const
 
 const BED_ICONS = {
   available: BedSingle,
   occupied: UserRound,
   maintenance: Wrench,
+  reserved: Clock3,
 } as const
 
 function groupBeds(room: DormRoom): DormBed[][] {
@@ -155,7 +157,7 @@ export function BedLayoutPanel({
       </div>
 
       <div className="mt-3 flex shrink-0 flex-wrap items-center justify-center gap-x-5 gap-y-2">
-        {(['available', 'occupied', 'maintenance'] as const).map((status) => (
+        {(['available', 'occupied', 'reserved', 'maintenance'] as const).map((status) => (
           <div key={status} className="text-app-muted flex items-center gap-2 text-[13px]">
             <span className={`h-3.5 w-3.5 rounded border ${BED_STYLES[status]}`} />
             <span>{t(`dormRegistration.bedLegend.${status}`)}</span>
