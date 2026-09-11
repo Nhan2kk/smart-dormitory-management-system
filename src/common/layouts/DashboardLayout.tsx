@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Outlet, useLocation, useNavigate } from 'react-router'
 import { ROUTE_PATHS } from '../../app/router/route.constants'
-import { ADMIN_NAVIGATION } from '../../app/router/navigation.config'
+import { ADMIN_NAVIGATION, EMPLOYEE_NAVIGATION } from '../../app/router/navigation.config'
 import { useAppStore } from '../../app/store'
 import { useAuthStore } from '../../app/store/auth.store'
 import { useTheme } from '../../app/store/theme.store'
@@ -20,15 +20,25 @@ export function DashboardLayout() {
   const { t, i18n } = useTranslation()
   const { pathname } = useLocation()
   const navigate = useNavigate()
-  const { notifications, unreadCount, markAsRead, markAllAsRead } = useNotificationStore()
-  const { logout } = useAuthStore()
+  const {
+    notifications,
+    unreadCount,
+    loading: notificationsLoading,
+    socketConnected,
+    error: notificationsError,
+    markAsRead,
+    markAllAsRead,
+    acknowledge,
+  } = useNotificationStore()
+  const { logout, user } = useAuthStore()
   const [mobileOpen, setMobileOpen] = useState(false)
   const [logoutDialogOpen, setLogoutDialogOpen] = useState(false)
   const [loggingOut, setLoggingOut] = useState(false)
   const [sidebarCollapsed, setSidebarCollapsed] = useState(
     () => localStorage.getItem(SIDEBAR_STORAGE_KEY) === 'true',
   )
-  const currentPage = ADMIN_NAVIGATION.find((item) => pathname === item.path)
+  const navigation = user?.role === 'EMPLOYEE' ? EMPLOYEE_NAVIGATION : ADMIN_NAVIGATION
+  const currentPage = navigation.find((item) => pathname === item.path)
 
   useEffect(() => {
     localStorage.setItem(SIDEBAR_STORAGE_KEY, String(sidebarCollapsed))
@@ -39,7 +49,7 @@ export function DashboardLayout() {
   return (
     <div className="bg-canvas h-screen overflow-hidden">
       <Sidebar
-        items={ADMIN_NAVIGATION}
+        items={navigation}
         mobileOpen={mobileOpen}
         collapsed={sidebarCollapsed}
         onMobileClose={() => setMobileOpen(false)}
@@ -87,9 +97,13 @@ export function DashboardLayout() {
               <NotificationCenter
                 notifications={notifications}
                 unreadCount={unreadCount}
-                onMarkAllAsRead={markAllAsRead}
+                loading={notificationsLoading}
+                socketConnected={socketConnected}
+                error={notificationsError}
+                onMarkAllAsRead={() => void markAllAsRead()}
+                onAcknowledge={(id) => void acknowledge(id)}
                 onSelect={(notification) => {
-                  markAsRead(notification.id)
+                  void markAsRead(notification.id)
                   if (notification.targetPath) void navigate(notification.targetPath)
                 }}
               />

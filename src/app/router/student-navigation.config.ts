@@ -6,6 +6,7 @@ import {
   Send,
   UserRound,
   WalletCards,
+  BellRing,
 } from 'lucide-react'
 import type { AppRoutePath, SidebarNavigationItem } from '../../common/types'
 import { ROUTE_PATHS } from './route.constants'
@@ -17,6 +18,12 @@ export const STUDENT_NAVIGATION: (SidebarNavigationItem & { path: AppRoutePath }
     path: ROUTE_PATHS.studentHome,
     icon: LayoutDashboard,
     end: true,
+  },
+  {
+    id: 'student-notifications',
+    labelKey: 'common.notificationInbox',
+    path: ROUTE_PATHS.studentNotifications,
+    icon: BellRing,
   },
   {
     id: 'register-dorm',

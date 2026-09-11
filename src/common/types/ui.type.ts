@@ -41,6 +41,10 @@ export type NotificationCenterProps = {
   unreadCount: number
   onSelect: (notification: SystemNotification) => void
   onMarkAllAsRead: () => void
+  onAcknowledge: (id: string) => void
+  loading?: boolean
+  socketConnected?: boolean
+  error?: string | null
 }
 export type StatCardProps = {
   label: string

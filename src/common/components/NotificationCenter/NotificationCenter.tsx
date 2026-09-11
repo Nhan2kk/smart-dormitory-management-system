@@ -33,6 +33,10 @@ export function NotificationCenter({
   unreadCount,
   onSelect,
   onMarkAllAsRead,
+  onAcknowledge,
+  loading = false,
+  socketConnected = false,
+  error = null,
 }: NotificationCenterProps) {
   const { t, i18n } = useTranslation()
   const [open, setOpen] = useState(false)
@@ -70,7 +74,17 @@ export function NotificationCenter({
         >
           <header className="border-app-border flex items-center justify-between border-b px-4 py-3">
             <div>
-              <h2 className="text-app text-sm font-semibold">{t('notifications.title')}</h2>
+              <div className="flex items-center gap-2">
+                <h2 className="text-app text-sm font-semibold">{t('notifications.title')}</h2>
+                <span
+                  className={`h-2 w-2 rounded-full ${socketConnected ? 'bg-success' : 'bg-app-muted'}`}
+                  title={t(
+                    socketConnected
+                      ? 'notifications.realtimeConnected'
+                      : 'notifications.realtimeDisconnected',
+                  )}
+                />
+              </div>
               <p className="text-app-muted mt-0.5 text-[13px]">
                 {t('notifications.unread', { count: unreadCount })}
               </p>
@@ -87,7 +101,16 @@ export function NotificationCenter({
             )}
           </header>
           <div className="app-scrollbar max-h-[480px] overflow-y-auto">
-            {notifications.length === 0 ? (
+            {error && (
+              <div className="soft-danger border-app-border border-b px-4 py-2 text-[13px]">
+                {error}
+              </div>
+            )}
+            {loading && notifications.length === 0 ? (
+              <div className="text-app-muted p-5 text-center text-sm">
+                {t('notifications.loading')}
+              </div>
+            ) : notifications.length === 0 ? (
               <div className="text-app-muted p-5 text-center text-sm">
                 {t('notifications.empty')}
               </div>
@@ -114,25 +137,53 @@ export function NotificationCenter({
                         <h3
                           className={`text-app flex-1 text-sm ${notification.isRead ? 'font-medium' : 'font-bold'}`}
                         >
-                          {t(notification.titleKey)}
+                          {notification.title}
                         </h3>
                         {!notification.isRead && (
                           <span className="bg-primary mt-1.5 h-2 w-2 shrink-0 rounded-full" />
                         )}
                       </div>
                       <p className="text-app-muted mt-1 line-clamp-2 text-[13px] leading-5">
-                        {t(notification.contentKey)}
+                        {notification.content}
                       </p>
                       <div className="mt-2 flex items-center justify-between gap-2">
                         <time className="text-app-muted text-[13px]" dateTime={notification.sentAt}>
                           {formatNotificationTime(notification.sentAt, i18n.resolvedLanguage)}
                         </time>
-                        {notification.targetPath && (
-                          <span className="text-primary flex items-center gap-1 text-[13px] font-semibold">
-                            {t('notifications.open')}
-                            <ArrowUpRight size={12} />
-                          </span>
-                        )}
+                        <span className="flex items-center gap-2">
+                          {notification.requiresAcknowledgement &&
+                            !notification.acknowledgedAt && (
+                              <span
+                                role="button"
+                                tabIndex={0}
+                                onClick={(event) => {
+                                  event.stopPropagation()
+                                  onAcknowledge(notification.id)
+                                }}
+                                onKeyDown={(event) => {
+                                  if (event.key === 'Enter' || event.key === ' ') {
+                                    event.preventDefault()
+                                    event.stopPropagation()
+                                    onAcknowledge(notification.id)
+                                  }
+                                }}
+                                className="soft-success rounded-md px-2 py-1 text-[13px] font-semibold"
+                              >
+                                {t('notifications.acknowledge')}
+                              </span>
+                            )}
+                          {notification.acknowledgedAt && (
+                            <span className="text-success text-[13px] font-semibold">
+                              {t('notifications.acknowledged')}
+                            </span>
+                          )}
+                          {notification.targetPath && (
+                            <span className="text-primary flex items-center gap-1 text-[13px] font-semibold">
+                              {t('notifications.open')}
+                              <ArrowUpRight size={12} />
+                            </span>
+                          )}
+                        </span>
                       </div>
                     </div>
                   </button>

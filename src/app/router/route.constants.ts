@@ -30,6 +30,7 @@ export const ROUTE_PATHS = {
   regulations: '/settings/regulations',
   chatAiConfig: '/settings/chat-ai',
   notifications: '/notifications',
+  notificationManagement: '/notifications/manage',
   notificationCreate: '/notifications/new',
   studentHome: '/student',
   studentRegisterDorm: '/student/register-dorm',
@@ -37,6 +38,7 @@ export const ROUTE_PATHS = {
   studentDebts: '/student/debts',
   studentProfile: '/student/profile',
   studentRequests: '/student/requests',
+  studentNotifications: '/student/notifications',
   studentResidencyRecord: '/student/residency-record',
 } as const satisfies Record<string, AppRoutePath>
 
@@ -71,6 +73,7 @@ export const ROUTE_SEGMENTS = {
   regulations: 'regulations',
   chatAiConfig: 'chat-ai',
   notifications: 'notifications',
+  notificationManagement: 'manage',
   notificationCreate: 'new',
   student: 'student',
   studentRegisterDorm: 'register-dorm',
@@ -78,5 +81,6 @@ export const ROUTE_SEGMENTS = {
   studentDebts: 'debts',
   studentProfile: 'profile',
   studentRequests: 'requests',
+  studentNotifications: 'notifications',
   studentResidencyRecord: 'residency-record',
 } as const

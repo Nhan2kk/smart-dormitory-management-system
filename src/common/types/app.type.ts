@@ -42,6 +42,7 @@ export type AppRoutePath =
   | '/settings/regulations'
   | '/settings/chat-ai'
   | '/notifications'
+  | '/notifications/manage'
   | '/notifications/new'
   | '/student'
   | '/student/register-dorm'
@@ -49,4 +50,5 @@ export type AppRoutePath =
   | '/student/debts'
   | '/student/profile'
   | '/student/requests'
+  | '/student/notifications'
   | '/student/residency-record'
