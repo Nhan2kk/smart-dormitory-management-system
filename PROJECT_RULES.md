@@ -145,3 +145,12 @@ Tài liệu này là nguồn quy ước chung cho toàn bộ đồ án. Mọi m�
 - Bảng phải dùng `w-max min-w-full` và vùng chứa `overflow-auto`: không ép cột co nhỏ, tự cuộn ngang khi tổng chiều rộng vượt vùng hiển thị.
 - Phân trang phía server truyền `currentPage`, `pageSize`, `totalItems` và các callback vào prop `pagination`; dữ liệu phía client có thể chỉ truyền `pagination={{}}`.
 - Dòng đang chọn phải truyền qua `isRowSelected` để dùng màu selected chung; không tự gán màu gần giống màu nền hoặc màu hover.
+
+## 14. Responsive cho phân hệ sinh viên
+
+- Mọi màn hình thuộc phân hệ sinh viên (các trang sinh viên tự thao tác: nhận phòng, yêu cầu, hồ sơ cá nhân...) phải responsive đầy đủ trên di động, không chỉ tối ưu cho desktop.
+- Với màn hình có bảng dữ liệu, ở breakpoint mobile mỗi dòng bảng phải chuyển thành một card riêng thay vì giữ dạng bảng cuộn ngang. Mỗi trường dữ liệu trong card hiển thị theo cặp nhãn - giá trị, xếp dọc, dễ đọc trên màn hình hẹp.
+- Card mobile phải giữ nguyên đầy đủ dữ liệu và hành động (xem, sửa, hủy...) như dòng bảng desktop tương ứng; hành động đặt ở cuối hoặc góc phải card, dùng chung logic, nhãn và bản dịch với chế độ bảng.
+- Badge trạng thái, mức độ trong card mobile vẫn dùng đúng pattern `status-badge` như trong bảng desktop.
+- Việc chuyển đổi bảng và card theo breakpoint phải xử lý ở component dùng chung, không viết CSS ẩn/hiện riêng lẻ trong từng page của phân hệ sinh viên.
+- Trước khi bàn giao, kiểm tra danh sách của phân hệ sinh viên tối thiểu ở mobile (~375-420px), tablet và desktop để đảm bảo dữ liệu không bị cắt hoặc tràn ngang.

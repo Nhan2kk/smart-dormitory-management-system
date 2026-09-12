@@ -56,7 +56,7 @@ function BedPosition({
       onClick={() => onSelect(bed)}
       className={`relative flex min-h-14 w-full items-center gap-2.5 px-3 py-2 text-left transition ${
         selected ? 'bg-primary text-on-primary' : BED_STYLES[bed.status]
-      }`}
+      } ${bed.status !== 'available' ? 'cursor-not-allowed' : ''}`}
     >
       <Icon size={18} className="shrink-0" />
       <span className="min-w-0 flex-1">
@@ -86,7 +86,7 @@ export function BedLayoutPanel({
 
   if (!room) {
     return (
-      <div className="border-app-border bg-surface-muted text-app-muted flex flex-1 flex-col items-center justify-center rounded-lg border border-dashed p-8 text-center">
+      <div className="border-app-border bg-surface-muted text-app-muted flex flex-col items-center justify-center rounded-lg border border-dashed p-8 text-center xl:flex-1">
         <DoorOpen className="mb-3 opacity-50" size={34} />
         <p className="text-[13px]">{t('dormRegistration.selectRoomFirst')}</p>
       </div>
@@ -100,7 +100,7 @@ export function BedLayoutPanel({
   }
 
   return (
-    <div className="border-app-border bg-surface flex min-h-0 flex-1 flex-col rounded-lg border p-4 shadow-sm">
+    <div className="border-app-border bg-surface flex flex-col rounded-lg border p-4 shadow-sm xl:min-h-0 xl:flex-1">
       <div className="flex shrink-0 items-center justify-between gap-3">
         <h3 className="text-app text-sm font-semibold">
           {t('dormRegistration.selectBed')} - {t('dormRegistration.room')} {room.code}
@@ -110,8 +110,8 @@ export function BedLayoutPanel({
         </span>
       </div>
 
-      <div className="border-app-border bg-surface-muted mt-4 flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border-2">
-        <div className="app-scrollbar min-h-0 flex-1 overflow-y-auto p-4">
+      <div className="border-app-border bg-surface-muted mt-4 flex flex-col rounded-xl border-2 xl:min-h-0 xl:flex-1 xl:overflow-hidden">
+        <div className="app-scrollbar overflow-y-auto p-4 xl:min-h-0 xl:flex-1">
           <div role="radiogroup" className="grid grid-cols-2 gap-3">
             {bedGroups.map((beds, index) => {
               const sortedBeds = [...beds].sort(

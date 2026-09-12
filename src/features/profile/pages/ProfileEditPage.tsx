@@ -121,7 +121,7 @@ export function ProfileEditPage() {
           </section>
         </aside>
 
-        <main className="border-app-border bg-surface flex min-h-0 flex-col overflow-hidden rounded-xl border px-4 pb-4">
+        <main className="border-app-border bg-surface flex flex-col rounded-xl border px-4 pb-4 xl:min-h-0 xl:overflow-hidden">
           <ProfileSection title={t('profile.educationInfo')} icon={GraduationCap} embedded>
             <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
               {educationDetails.map(([label, value]) => (
@@ -179,7 +179,7 @@ export function ProfileEditPage() {
             </div>
           </ProfileSection>
 
-          <div className="grid min-h-0 flex-1 xl:grid-rows-[auto_auto_minmax(0,1fr)]">
+          <div className="grid xl:min-h-0 xl:flex-1 xl:grid-rows-[auto_auto_minmax(0,1fr)]">
             <ProfileSection
               title={t('profile.identityInfo')}
               icon={IdCard}

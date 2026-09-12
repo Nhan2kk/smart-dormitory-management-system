@@ -1442,6 +1442,10 @@ export const en = {
       cancelled: 'Cancelled',
       expired: 'Payment expired',
     },
+    paymentStatusValue: {
+      pending: 'Awaiting payment',
+      paid: 'Paid',
+    },
     existing: {
       title: 'You already have a dorm registration',
       goToCheckIn: 'Go to check-in',
@@ -2049,6 +2053,8 @@ export const en = {
     handoverLocked: 'Handover record locked',
     lockedDescription:
       'Confirmed at {{date}}. Original handover data is retained for checkout comparison.',
+    lockedByTransferDescription:
+      'The record was locked at {{date}} after a room transfer request was sent. You can no longer edit assets or confirm check-in on this record.',
     generatedRequests: '{{count}} check-in maintenance requests created:',
     submitBtn: 'Confirm Check-in',
     submitting: 'Processing...',
@@ -2057,7 +2063,7 @@ export const en = {
     successTitle: 'Information submitted successfully!',
     successDescription:
       'The record is locked. The system created {{count}} maintenance requests for reported assets.',
-    viewRequests: 'View requests',
+    viewResidencyRecord: 'View residency record',
     backHome: 'Back home',
     submitError: 'Unable to complete check-in. Please try again.',
     transferTitle: 'Room transfer due to issues',

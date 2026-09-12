@@ -44,10 +44,13 @@ export function RegistrationStepper({ currentStep }: RegistrationStepperProps) {
   const progress = ((currentStep - 1) / (STEPS.length - 1)) * 100
 
   return (
-    <div className="border-app-border bg-surface rounded-xl border px-5 py-4 shadow-sm">
+    <div className="border-app-border bg-surface rounded-xl border px-3 py-3 shadow-sm sm:px-5 sm:py-4">
       <div className="flex">
         {STEPS.map(({ step, labelKey }) => (
-          <p key={step} className="text-primary flex-1 text-center text-sm font-semibold">
+          <p
+            key={step}
+            className="text-primary flex-1 px-0.5 text-center text-[11px] leading-tight font-semibold sm:text-sm"
+          >
             {t(labelKey)}
           </p>
         ))}
@@ -65,7 +68,7 @@ export function RegistrationStepper({ currentStep }: RegistrationStepperProps) {
           return (
             <div key={step} className="relative z-10 flex flex-1 justify-center">
               <span
-                className={`ring-surface grid h-9 w-9 place-items-center rounded-full text-sm font-semibold ring-2 transition-colors ${
+                className={`ring-surface grid h-7 w-7 place-items-center rounded-full text-[13px] font-semibold ring-2 transition-colors sm:h-9 sm:w-9 sm:text-sm ${
                   active ? 'bg-primary text-on-primary' : 'bg-app-border text-primary'
                 }`}
               >
@@ -76,7 +79,7 @@ export function RegistrationStepper({ currentStep }: RegistrationStepperProps) {
         })}
       </div>
 
-      <div className="mt-2 flex">
+      <div className="mt-2 hidden sm:flex">
         {STEPS.map(({ step, descriptionKey }) => (
           <p
             key={step}

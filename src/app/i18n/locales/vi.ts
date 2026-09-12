@@ -1451,6 +1451,10 @@ export const vi = {
       cancelled: 'Đã huỷ',
       expired: 'Đã hết hạn thanh toán',
     },
+    paymentStatusValue: {
+      pending: 'Chờ thanh toán',
+      paid: 'Đã thanh toán',
+    },
     existing: {
       title: 'Bạn đã có đăng ký KTX',
       goToCheckIn: 'Đến trang nhận phòng',
@@ -2051,6 +2055,8 @@ export const vi = {
     handoverLocked: 'Biên bản bàn giao đã khóa',
     lockedDescription:
       'Đã xác nhận lúc {{date}}. Dữ liệu ban đầu được giữ nguyên để đối chiếu khi trả phòng.',
+    lockedByTransferDescription:
+      'Biên bản bị khóa lúc {{date}} do đã gửi yêu cầu chuyển phòng. Bạn không thể tiếp tục chỉnh sửa tài sản hoặc xác nhận nhận phòng trên biên bản này.',
     generatedRequests: 'Đã tạo {{count}} yêu cầu bảo trì từ nhận phòng:',
     submitBtn: 'Xác nhận nhận phòng',
     submitting: 'Đang xử lý...',
@@ -2059,7 +2065,7 @@ export const vi = {
     successTitle: 'Gửi thông tin thành công!',
     successDescription:
       'Biên bản đã được khóa. Hệ thống đã tạo {{count}} yêu cầu bảo trì từ các tài sản được báo có vấn đề.',
-    viewRequests: 'Xem yêu cầu',
+    viewResidencyRecord: 'Xem hồ sơ lưu trú',
     backHome: 'Về trang chủ',
     submitError: 'Không thể hoàn tất nhận phòng. Vui lòng thử lại.',
     transferTitle: 'Chuyển phòng do sự cố',

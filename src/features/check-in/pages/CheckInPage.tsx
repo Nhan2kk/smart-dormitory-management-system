@@ -5,12 +5,11 @@ import {
   CheckCircle2,
   ClipboardCheck,
   Droplets,
+  FileBadge,
   FileLock2,
   Home,
   ImagePlus,
   Info,
-  Upload,
-  Wrench,
   X,
   Zap,
 } from 'lucide-react'
@@ -101,6 +100,9 @@ export function CheckInPage() {
       setIsUploadingEvidence(false)
     }
   }
+  const handleRemoveEvidence = (id: string) => {
+    setReportEvidence((current) => current.filter((item) => item.id !== id))
+  }
   const saveReport = async (event: FormEvent) => {
     event.preventDefault()
     if (!selectedAsset || !reportNote.trim()) {
@@ -149,7 +151,8 @@ export function CheckInPage() {
     }
   }
   // Phòng có sự cố khi nhận phòng thì sinh viên được gửi yêu cầu chuyển phòng
-  // theo đúng luồng chuyển phòng đang dùng trong hệ thống.
+  // theo đúng luồng chuyển phòng đang dùng trong hệ thống. Ngay khi yêu cầu được
+  // tạo, biên bản bị khoá luôn nên phải cập nhật lockedAt để ẩn thao tác chỉnh sửa/submit.
   const handleTransferSubmit = async (draft: RoomTransferFormDraft) => {
     if (!draft.description.trim() || !draft.desiredRoomId || !draft.desiredBedId) {
       notify(t('studentRequests.messages.required'), 'warning')
@@ -159,7 +162,13 @@ export function CheckInPage() {
     try {
       const result = await submitCheckInRoomTransfer(record.id, draft)
       setRecord((current) =>
-        current ? { ...current, roomTransferRequest: result.request } : current,
+        current
+          ? {
+              ...current,
+              roomTransferRequest: result.request,
+              lockedAt: current.lockedAt ?? new Date().toISOString(),
+            }
+          : current,
       )
       setTransferOpen(false)
       notify(t('checkIn.transferCreated', { id: result.request.id }), 'success')
@@ -202,12 +211,17 @@ export function CheckInPage() {
                 <div className="soft-success flex items-start gap-2 rounded-lg p-3">
                   <FileLock2 size={17} className="mt-0.5 shrink-0" />
                   <p>
-                    {t('checkIn.lockedDescription', {
-                      date: new Intl.DateTimeFormat(locale, {
-                        dateStyle: 'short',
-                        timeStyle: 'short',
-                      }).format(new Date(record.lockedAt!)),
-                    })}
+                    {t(
+                      record.status === 'completed'
+                        ? 'checkIn.lockedDescription'
+                        : 'checkIn.lockedByTransferDescription',
+                      {
+                        date: new Intl.DateTimeFormat(locale, {
+                          dateStyle: 'short',
+                          timeStyle: 'short',
+                        }).format(new Date(record.lockedAt!)),
+                      },
+                    )}
                   </p>
                 </div>
                 {record.maintenanceRequests?.length ? (
@@ -282,6 +296,7 @@ export function CheckInPage() {
           onTypeChange={setReportType}
           onNoteChange={setReportNote}
           onFilesSelected={(files) => void handleEvidenceFiles(files)}
+          onRemoveEvidence={handleRemoveEvidence}
           onClose={() => setReportAssetId(null)}
           onSubmit={(event) => void saveReport(event)}
         />
@@ -292,7 +307,7 @@ export function CheckInPage() {
           canTransfer={issueCount > 0 && !record.roomTransferRequest}
           onClose={() => setCompleted(false)}
           onTransfer={openTransfer}
-          onViewRequests={() => void navigate(ROUTE_PATHS.studentRequests)}
+          onViewResidencyRecord={() => void navigate(ROUTE_PATHS.studentResidencyRecord)}
           onHome={() => void navigate(ROUTE_PATHS.studentHome)}
         />
       )}
@@ -421,6 +436,7 @@ function IssueModal({
   onTypeChange,
   onNoteChange,
   onFilesSelected,
+  onRemoveEvidence,
   onClose,
   onSubmit,
 }: {
@@ -433,10 +449,12 @@ function IssueModal({
   onTypeChange: (value: string) => void
   onNoteChange: (value: string) => void
   onFilesSelected: (files: File[]) => void
+  onRemoveEvidence: (id: string) => void
   onClose: () => void
   onSubmit: (event: FormEvent) => void
 }) {
   const { t } = useTranslation()
+  const [previewImage, setPreviewImage] = useState<{ url: string; name: string } | null>(null)
   return (
     <div
       className="mobile-overlay fixed inset-0 z-50 flex items-center justify-center p-4"
@@ -499,12 +517,49 @@ function IssueModal({
             />
           </label>
           {evidence.length > 0 && (
-            <div className="soft-primary flex items-center gap-2 rounded-lg p-3">
-              <Upload size={16} />
-              {t('checkIn.imageCount', { count: evidence.length })}
+            <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+              {evidence.map((item) => (
+                <div key={item.id} className="group relative aspect-square">
+                  <button
+                    type="button"
+                    onClick={() => setPreviewImage({ url: item.url, name: item.name })}
+                    className="border-app-border interactive-muted h-full w-full overflow-hidden rounded-lg border"
+                  >
+                    <img src={item.url} alt={item.name} className="h-full w-full object-cover" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onRemoveEvidence(item.id)}
+                    aria-label={t('common.delete')}
+                    className="absolute top-1 right-1 rounded-full bg-black/60 p-1 text-white opacity-0 transition-opacity group-hover:opacity-100"
+                  >
+                    <X size={13} />
+                  </button>
+                </div>
+              ))}
             </div>
           )}
         </div>
+        {previewImage && (
+          <div
+            className="mobile-overlay fixed inset-0 z-[60] flex items-center justify-center p-6"
+            onMouseDown={() => setPreviewImage(null)}
+          >
+            <img
+              src={previewImage.url}
+              alt={previewImage.name}
+              className="max-h-full max-w-full rounded-lg object-contain"
+            />
+            <button
+              type="button"
+              onClick={() => setPreviewImage(null)}
+              aria-label={t('common.close')}
+              className="absolute top-4 right-4 rounded-full bg-black/50 p-2 text-white"
+            >
+              <X size={20} />
+            </button>
+          </div>
+        )}
         <div className="border-app-border flex justify-end gap-2 border-t p-4">
           <Button type="button" variant="secondary" onClick={onClose}>
             {t('common.cancel')}
@@ -588,14 +643,14 @@ function SuccessModal({
   canTransfer,
   onClose,
   onTransfer,
-  onViewRequests,
+  onViewResidencyRecord,
   onHome,
 }: {
   issueCount: number
   canTransfer: boolean
   onClose: () => void
   onTransfer: () => void
-  onViewRequests: () => void
+  onViewResidencyRecord: () => void
   onHome: () => void
 }) {
   const { t } = useTranslation()
@@ -628,10 +683,10 @@ function SuccessModal({
           </button>
         )}
         <div className="mt-3 grid grid-cols-2 gap-2">
-          <Button variant="secondary" onClick={onViewRequests}>
+          <Button variant="secondary" onClick={onViewResidencyRecord}>
             <span className="flex items-center justify-center gap-1">
-              <Wrench size={15} />
-              {t('checkIn.viewRequests')}
+              <FileBadge size={15} />
+              {t('checkIn.viewResidencyRecord')}
             </span>
           </Button>
           <Button onClick={onHome}>

@@ -99,7 +99,7 @@ export function LoginPage() {
                     <UserRound className="shrink-0 text-on-primary/80" size={19} />
                     <input
                       id="username"
-                      className="h-full w-full bg-transparent px-3 text-on-primary outline-none placeholder:text-on-primary/55"
+                      className="login-input h-full w-full bg-transparent px-3 text-on-primary outline-none placeholder:text-on-primary/55"
                       autoComplete="username"
                       autoFocus
                       name="username"
@@ -119,7 +119,7 @@ export function LoginPage() {
                     <LockKeyhole className="shrink-0 text-on-primary/80" size={19} />
                     <input
                       id="password"
-                      className="h-full min-w-0 flex-1 bg-transparent px-3 text-on-primary outline-none placeholder:text-on-primary/55"
+                      className="login-input h-full min-w-0 flex-1 bg-transparent px-3 text-on-primary outline-none placeholder:text-on-primary/55"
                       autoComplete="current-password"
                       name="password"
                       placeholder={t('auth.passwordPlaceholder')}

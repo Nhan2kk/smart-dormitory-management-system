@@ -32,6 +32,7 @@ import {
   DescriptionField,
   Pagination,
   PaymentModal,
+  ResponsiveTable,
   RoomTransferFields,
   SelectField,
 } from '../../../common/components'
@@ -44,10 +45,12 @@ import type {
   AttachmentRecord,
   Bill,
   BillStatus,
+  DataTableColumn,
   RoomCheckoutRequest,
   RoomTransferAttachment,
   RoomTransferPlace,
   RoomTransferRequest,
+  StudentRequest,
   StudentRequestDraft,
   StudentRequestKind,
   StudentRequestStatus,
@@ -310,6 +313,77 @@ export function StudentRequestsPage() {
       hour: '2-digit',
       minute: '2-digit',
     }).format(new Date(value))
+  const columns: DataTableColumn<StudentRequest>[] = [
+    {
+      key: 'index',
+      header: t('studentRequests.table.index'),
+      dataColumn: 'index',
+      align: 'center',
+      cellClassName: 'text-app-muted',
+      render: (_request, index) => (safePage - 1) * pageSize + index + 1,
+    },
+    {
+      key: 'id',
+      header: t('studentRequests.table.id'),
+      cellClassName: 'text-app font-semibold',
+      render: (request) => request.id,
+    },
+    {
+      key: 'kind',
+      header: t('studentRequests.table.kind'),
+      render: (request) => {
+        const kind = KIND_STYLE[request.kind]
+        const KindIcon = kind.icon
+        return (
+          <span className="flex items-center gap-2">
+            <span className={`${kind.tone} grid h-8 w-8 place-items-center rounded-full`}>
+              <KindIcon size={15} />
+            </span>
+            <span className="text-app font-medium">
+              {t(`studentRequests.kind.${request.kind}`)}
+            </span>
+          </span>
+        )
+      },
+    },
+    {
+      key: 'summary',
+      header: t('studentRequests.table.summary'),
+      cellClassName: 'text-app max-w-80',
+      render: (request) => request.summary,
+    },
+    {
+      key: 'submittedAt',
+      header: t('studentRequests.table.submittedAt'),
+      cellClassName: 'text-app',
+      render: (request) => formatDate(request.submittedAt),
+    },
+    {
+      key: 'status',
+      header: t('studentRequests.table.status'),
+      dataColumn: 'status',
+      align: 'center',
+      render: (request) => (
+        <span className={`${STATUS_CLASS[request.status]} status-badge`}>
+          {t(`studentRequests.status.${request.status}`)}
+        </span>
+      ),
+    },
+    {
+      key: 'paymentStatus',
+      header: t('studentRequests.table.paymentStatus'),
+      dataColumn: 'status',
+      align: 'center',
+      render: (request) =>
+        request.billStatus ? (
+          <span className={`${BILL_STATUS_CLASS[request.billStatus]} status-badge`}>
+            {t(`bills.status.${request.billStatus}`)}
+          </span>
+        ) : (
+          <span className="text-app-muted">—</span>
+        ),
+    },
+  ]
   const statCards = [
     { key: 'total', icon: Inbox, value: totals.total, tone: 'soft-primary' },
     { key: 'pending', icon: Clock3, value: totals.pending, tone: 'soft-warning' },
@@ -404,73 +478,15 @@ export function StudentRequestsPage() {
           </div>
         </div>
 
-        <div className="app-scrollbar min-h-0 flex-1 overflow-auto">
-          <table className="w-full min-w-[880px] border-collapse text-left">
-            <thead className="table-head text-app-muted sticky top-0 z-10">
-              <tr>
-                {['index', 'id', 'kind', 'summary', 'submittedAt', 'status', 'paymentStatus'].map(
-                  (key) => (
-                    <th key={key} className="px-3 py-2.5 font-semibold">
-                      {t(`studentRequests.table.${key}`)}
-                    </th>
-                  ),
-                )}
-              </tr>
-            </thead>
-            <tbody>
-              {pageItems.map((request, index) => {
-                const kind = KIND_STYLE[request.kind]
-                const KindIcon = kind.icon
-                return (
-                  <tr
-                    key={request.id}
-                    onClick={() => openDetail(request.kind, request.id)}
-                    className="border-app-border hover:bg-surface-muted cursor-pointer border-t transition"
-                  >
-                    <td data-column="index" className="text-app-muted px-3 py-3">
-                      {(safePage - 1) * pageSize + index + 1}
-                    </td>
-                    <td className="text-app px-3 py-3 font-semibold">{request.id}</td>
-                    <td className="px-3 py-3">
-                      <span className="flex items-center gap-2">
-                        <span
-                          className={`${kind.tone} grid h-8 w-8 place-items-center rounded-full`}
-                        >
-                          <KindIcon size={15} />
-                        </span>
-                        <span className="text-app font-medium">
-                          {t(`studentRequests.kind.${request.kind}`)}
-                        </span>
-                      </span>
-                    </td>
-                    <td className="text-app max-w-80 px-3 py-3">{request.summary}</td>
-                    <td className="text-app px-3 py-3">{formatDate(request.submittedAt)}</td>
-                    <td data-column="status" className="px-3 py-3">
-                      <span className={`${STATUS_CLASS[request.status]} status-badge`}>
-                        {t(`studentRequests.status.${request.status}`)}
-                      </span>
-                    </td>
-                    <td data-column="paymentStatus" className="px-3 py-3">
-                      {request.billStatus ? (
-                        <span className={`${BILL_STATUS_CLASS[request.billStatus]} status-badge`}>
-                          {t(`bills.status.${request.billStatus}`)}
-                        </span>
-                      ) : (
-                        <span className="text-app-muted">—</span>
-                      )}
-                    </td>
-                  </tr>
-                )
-              })}
-              {!pageItems.length && (
-                <tr>
-                  <td colSpan={7} className="text-app-muted py-12 text-center">
-                    {t('studentRequests.noResults')}
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
+        <div className="app-scrollbar min-h-0 flex-1 overflow-auto p-3 md:p-0">
+          <ResponsiveTable
+            columns={columns}
+            rows={pageItems}
+            getRowKey={(request) => request.id}
+            onRowClick={(request) => openDetail(request.kind, request.id)}
+            minWidth={880}
+            emptyContent={t('studentRequests.noResults')}
+          />
         </div>
         <div className="border-app-border shrink-0 border-t p-3">
           <Pagination

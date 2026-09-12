@@ -11,6 +11,8 @@ import {
 } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { ResponsiveTable } from '../../../common/components'
+import type { DataTableColumn } from '../../../common/types'
 import type { HandoverAsset } from '../../../common/types/check-in.type'
 
 interface AssetChecklistProps {
@@ -45,6 +47,107 @@ export function AssetChecklist({
         : [...current, category],
     )
 
+  const columns: DataTableColumn<HandoverAsset>[] = [
+    {
+      key: 'index',
+      header: t('common.sequenceNumber'),
+      dataColumn: 'index',
+      align: 'center',
+      cellClassName: 'text-app-muted',
+      render: (asset) => assets.findIndex((item) => item.id === asset.id) + 1,
+    },
+    {
+      key: 'asset',
+      header: t('checkIn.assetTable.asset'),
+      cellClassName: 'text-app truncate font-medium',
+      render: (asset) => (
+        <>
+          {asset.name}
+          {asset.quantity > 1 && <span className="text-app-muted ml-1">×{asset.quantity}</span>}
+        </>
+      ),
+    },
+    {
+      key: 'status',
+      header: t('checkIn.assetTable.status'),
+      dataColumn: 'status',
+      align: 'center',
+      cellClassName: 'overflow-hidden',
+      render: (asset) => (
+        <>
+          {asset.status === 'ok' && (
+            <Status
+              className="soft-success"
+              icon={<CheckCircle2 size={13} />}
+              label={t('checkIn.assetOk')}
+            />
+          )}
+          {asset.status === 'issue' && (
+            <Status
+              className="soft-warning"
+              icon={<AlertCircle size={13} />}
+              label={t('checkIn.hasIssue')}
+            />
+          )}
+          {asset.status === 'unchecked' && (
+            <span className="status-badge bg-surface-muted text-app-muted min-w-[126px]">
+              {t('checkIn.unchecked')}
+            </span>
+          )}
+        </>
+      ),
+    },
+    {
+      key: 'note',
+      header: t('checkIn.assetTable.note'),
+      cellClassName: 'text-app-muted',
+      render: (asset) => (
+        <span className="block truncate" title={asset.note}>
+          {asset.note || '—'}
+        </span>
+      ),
+    },
+    {
+      key: 'evidence',
+      header: t('checkIn.assetTable.evidence'),
+      cellClassName: 'text-app-muted',
+      render: (asset) =>
+        asset.evidence?.length ? t('checkIn.imageCount', { count: asset.evidence.length }) : '—',
+    },
+    {
+      key: 'actions',
+      header: t('checkIn.assetTable.actions'),
+      render: (asset) => (
+        <div className="grid grid-cols-[128px_104px] items-center gap-2">
+          {!locked && (
+            <button
+              type="button"
+              onClick={() => onMarkOk(asset.id)}
+              disabled={savingAssetId === asset.id}
+              tabIndex={asset.status === 'ok' ? -1 : 0}
+              aria-hidden={asset.status === 'ok'}
+              className={`border-app-border text-success interactive-muted h-9 w-32 whitespace-nowrap rounded-lg border px-2 py-1.5 font-semibold disabled:opacity-50 ${asset.status === 'ok' ? 'invisible' : ''}`}
+            >
+              {t('checkIn.assetOk')}
+            </button>
+          )}
+          {!locked && (
+            <button
+              type="button"
+              onClick={() => onReport(asset)}
+              disabled={savingAssetId === asset.id}
+              className={`${asset.status === 'issue' ? 'bg-primary text-on-primary' : 'border-primary text-primary border'} flex h-9 w-[104px] items-center justify-center gap-1 whitespace-nowrap rounded-lg px-2 py-1.5 font-semibold disabled:opacity-50`}
+            >
+              {asset.status === 'issue' && <Pencil size={13} />}
+              {asset.status === 'issue' ? t('checkIn.editReport') : t('checkIn.assetIssue')}
+            </button>
+          )}
+          {locked && <span className="text-app-muted col-span-2">{t('checkIn.locked')}</span>}
+        </div>
+      ),
+    },
+  ]
+
   return (
     <section className="border-app-border bg-surface rounded-xl border">
       <div className="border-app-border bg-surface sticky top-0 z-20 flex items-start justify-between gap-3 rounded-t-xl border-b p-4">
@@ -77,110 +180,13 @@ export function AssetChecklist({
                 <span className="text-app-muted font-normal">({items.length})</span>
               </button>
               {isOpen && (
-                <div className="app-scrollbar overflow-x-auto">
-                  <table className="w-full min-w-[990px] table-fixed border-collapse text-left">
-                    <colgroup>
-                      <col className="w-[60px]" />
-                      <col className="w-[180px]" />
-                      <col className="w-[160px]" />
-                      <col className="w-[190px]" />
-                      <col className="w-[120px]" />
-                      <col className="w-[280px]" />
-                    </colgroup>
-                    <thead className="text-app-muted border-app-border border-t">
-                      <tr>
-                        <th className="px-3 py-2 font-semibold">{t('common.sequenceNumber')}</th>
-                        {['asset', 'status', 'note', 'evidence', 'actions'].map((key) => (
-                          <th key={key} className="px-3 py-2 font-semibold">
-                            {t(`checkIn.assetTable.${key}`)}
-                          </th>
-                        ))}
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {items.map((asset) => (
-                        <tr key={asset.id} className="border-app-border h-14 border-t">
-                          <td
-                            data-column="index"
-                            className="text-app-muted px-3 py-2.5 text-center"
-                          >
-                            {assets.findIndex((item) => item.id === asset.id) + 1}
-                          </td>
-                          <td className="text-app truncate px-3 py-2.5 font-medium">
-                            {asset.name}
-                            {asset.quantity > 1 && (
-                              <span className="text-app-muted ml-1">×{asset.quantity}</span>
-                            )}
-                          </td>
-                          <td data-column="status" className="overflow-hidden px-3 py-2.5">
-                            {asset.status === 'ok' && (
-                              <Status
-                                className="soft-success"
-                                icon={<CheckCircle2 size={13} />}
-                                label={t('checkIn.assetOk')}
-                              />
-                            )}
-                            {asset.status === 'issue' && (
-                              <Status
-                                className="soft-warning"
-                                icon={<AlertCircle size={13} />}
-                                label={t('checkIn.hasIssue')}
-                              />
-                            )}
-                            {asset.status === 'unchecked' && (
-                              <span className="status-badge bg-surface-muted text-app-muted min-w-[126px]">
-                                {t('checkIn.unchecked')}
-                              </span>
-                            )}
-                          </td>
-                          <td className="text-app-muted px-3 py-2.5">
-                            <span className="block truncate" title={asset.note}>
-                              {asset.note || '—'}
-                            </span>
-                          </td>
-                          <td className="text-app-muted px-3 py-2.5">
-                            {asset.evidence?.length
-                              ? t('checkIn.imageCount', { count: asset.evidence.length })
-                              : '—'}
-                          </td>
-                          <td className="px-3 py-2.5">
-                            <div className="grid grid-cols-[128px_104px] items-center gap-2">
-                              {!locked && (
-                                <button
-                                  type="button"
-                                  onClick={() => onMarkOk(asset.id)}
-                                  disabled={savingAssetId === asset.id}
-                                  tabIndex={asset.status === 'ok' ? -1 : 0}
-                                  aria-hidden={asset.status === 'ok'}
-                                  className={`border-app-border text-success interactive-muted h-9 w-32 whitespace-nowrap rounded-lg border px-2 py-1.5 font-semibold disabled:opacity-50 ${asset.status === 'ok' ? 'invisible' : ''}`}
-                                >
-                                  {t('checkIn.assetOk')}
-                                </button>
-                              )}
-                              {!locked && (
-                                <button
-                                  type="button"
-                                  onClick={() => onReport(asset)}
-                                  disabled={savingAssetId === asset.id}
-                                  className={`${asset.status === 'issue' ? 'bg-primary text-on-primary' : 'border-primary text-primary border'} flex h-9 w-[104px] items-center justify-center gap-1 whitespace-nowrap rounded-lg px-2 py-1.5 font-semibold disabled:opacity-50`}
-                                >
-                                  {asset.status === 'issue' && <Pencil size={13} />}
-                                  {asset.status === 'issue'
-                                    ? t('checkIn.editReport')
-                                    : t('checkIn.assetIssue')}
-                                </button>
-                              )}
-                              {locked && (
-                                <span className="text-app-muted col-span-2">
-                                  {t('checkIn.locked')}
-                                </span>
-                              )}
-                            </div>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                <div className="app-scrollbar overflow-x-auto p-2 md:p-0">
+                  <ResponsiveTable
+                    columns={columns}
+                    rows={items}
+                    getRowKey={(asset) => asset.id}
+                    minWidth={990}
+                  />
                 </div>
               )}
             </div>

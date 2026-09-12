@@ -1,12 +1,9 @@
-import type { RegistrationRecord } from '../../../common/types'
+import type { RegistrationStatus } from '../../../common/types'
 
-export const REGISTRATION_STATUS_BADGE_STYLES: Record<RegistrationRecord['status'], string> = {
-  pending_payment: 'soft-warning',
-  paid: 'soft-success',
-  approved: 'soft-success',
-  rejected: 'soft-danger',
-  cancelled: 'bg-surface-muted text-app-muted',
-  expired: 'soft-danger',
+/** Trạng thái thanh toán chỉ có 2 giá trị: chờ thanh toán hoặc đã thanh toán.
+ * `paid`, `approved` và `rejected` đều xảy ra sau khi sinh viên đã thanh toán. */
+export function isRegistrationPaid(status: RegistrationStatus): boolean {
+  return status === 'paid' || status === 'approved' || status === 'rejected'
 }
 
 export function formatRegistrationCountdown(ms: number): string {

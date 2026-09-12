@@ -256,7 +256,7 @@ export function StudentDashboardPage() {
         </section>
 
         <section className="border-app-border bg-surface flex min-h-0 flex-col rounded-xl border p-4 xl:col-span-8 xl:overflow-hidden">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 className="text-app text-sm font-semibold">{t('studentDashboard.usageChart')}</h2>
               <p className="text-app-muted mt-0.5 text-[13px]">

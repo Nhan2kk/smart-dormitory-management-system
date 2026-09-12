@@ -3,7 +3,6 @@ import {
   Ban,
   BedSingle,
   Building2,
-  CheckCircle2,
   Clock3,
   CreditCard,
   Layers,
@@ -19,10 +18,7 @@ import type {
 } from '../../../common/types'
 import { PRICING_CONFIG } from '../../../common/constants'
 import { Button } from '../../../common/components'
-import {
-  REGISTRATION_STATUS_BADGE_STYLES,
-  formatRegistrationCountdown,
-} from '../utils/registrationStatus'
+import { formatRegistrationCountdown, isRegistrationPaid } from '../utils/registrationStatus'
 
 interface SelectionSummaryProps {
   selection: DormRegistrationSelection
@@ -99,7 +95,7 @@ export function SelectionSummary({
   ]
 
   return (
-    <div className="app-scrollbar flex min-h-0 w-full flex-col gap-3 overflow-y-auto pb-1">
+    <div className="app-scrollbar flex w-full flex-col gap-3 pb-1 xl:min-h-0 xl:overflow-y-auto">
       {/* Summary card */}
       <div className="border-app-border bg-surface shrink-0 overflow-hidden rounded-lg border shadow-sm">
         {/* Header */}
@@ -161,9 +157,11 @@ export function SelectionSummary({
                 {t('dormRegistration.summary.paymentStatus')}
               </span>
               <span
-                className={`status-badge text-[13px] ${REGISTRATION_STATUS_BADGE_STYLES[activeRegistration.status]}`}
+                className={`status-badge text-[13px] ${isRegistrationPaid(activeRegistration.status) ? 'soft-success' : 'soft-warning'}`}
               >
-                {t(`dormRegistration.registrationStatus.${activeRegistration.status}`)}
+                {t(
+                  `dormRegistration.paymentStatusValue.${isRegistrationPaid(activeRegistration.status) ? 'paid' : 'pending'}`,
+                )}
               </span>
             </div>
           ) : (
@@ -271,13 +269,6 @@ function ActiveRegistrationPanel({
               {remainingMs !== null ? formatRegistrationCountdown(remainingMs) : '--:--:--'}
             </span>
           </div>
-        </div>
-      )}
-
-      {isReadyForCheckIn && (
-        <div className="soft-success flex items-start gap-3 rounded-lg p-3 text-left text-[13px]">
-          <CheckCircle2 size={16} className="mt-0.5 shrink-0" />
-          <p>{t('dormRegistration.registrationStatus.approved')}</p>
         </div>
       )}
 

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { DormFloor, DormRoom } from '../../../common/types'
-import { Pagination } from '../../../common/components'
+import type { DataTableColumn, DormFloor, DormRoom } from '../../../common/types'
+import { Pagination, ResponsiveTable } from '../../../common/components'
 
 interface RoomTableProps {
   floor: DormFloor | null
@@ -53,8 +53,69 @@ export function RoomTable({
   const safePage = Math.min(page, pageCount)
   const visibleRooms = rooms.slice((safePage - 1) * pageSize, safePage * pageSize)
 
+  const columns: DataTableColumn<DormRoom>[] = [
+    {
+      key: 'select',
+      header: <span className="sr-only">{t('dormRegistration.table.select')}</span>,
+      align: 'center',
+      hideOnCard: true,
+      render: (room) => (
+        <input
+          type="radio"
+          name="dorm-room-selection"
+          checked={selectedRoom?.id === room.id}
+          readOnly
+          aria-label={`${t('dormRegistration.selectRoom')} ${room.code}`}
+          className="border-app-border h-4 w-4 accent-primary"
+        />
+      ),
+    },
+    {
+      key: 'stt',
+      header: t('dormRegistration.table.stt'),
+      dataColumn: 'index',
+      align: 'center',
+      cellClassName: 'text-app-muted',
+      render: (_room, index) => (safePage - 1) * pageSize + index + 1,
+    },
+    {
+      key: 'roomCode',
+      header: t('dormRegistration.table.roomCode'),
+      align: 'center',
+      cellClassName: 'text-app-muted',
+      render: (room) => room.code,
+    },
+    {
+      key: 'capacity',
+      header: t('dormRegistration.table.capacity'),
+      align: 'center',
+      cellClassName: 'text-app-muted',
+      render: (room) => room.capacity,
+    },
+    {
+      key: 'pricePerMonth',
+      header: t('dormRegistration.table.pricePerMonth'),
+      align: 'center',
+      cellClassName: 'text-app-muted',
+      render: (room) => formatPrice(room.pricePerMonth),
+    },
+    {
+      key: 'status',
+      header: t('dormRegistration.table.status'),
+      dataColumn: 'status',
+      align: 'center',
+      render: (room) => <StatusBadge status={room.status} />,
+    },
+  ]
+
+  const handleRoomClick = (room: DormRoom) => {
+    const isDisabled = room.status === 'full' || room.status === 'maintenance'
+    if (isDisabled) onUnavailableRoom(room.status as 'full' | 'maintenance')
+    else onSelectRoom(room)
+  }
+
   return (
-    <div className="border-app-border bg-surface flex min-h-0 flex-1 flex-col rounded-lg border p-4 shadow-sm">
+    <div className="border-app-border bg-surface flex flex-col rounded-lg border p-4 shadow-sm xl:min-h-0 xl:flex-1">
       <h3 className="text-app mb-3 text-sm font-semibold">
         {floor
           ? `${t('dormRegistration.roomList')} - ${floor.name}`
@@ -62,84 +123,20 @@ export function RoomTable({
       </h3>
 
       {/* Table */}
-      <div className="border-app-border/50 flex min-h-0 flex-1 flex-col overflow-hidden rounded-md border">
-        {/* Header */}
-        <div className="bg-secondary/10 border-app-border/50 flex shrink-0 items-center border-b">
-          <div className="border-app-border/50 w-10 border-r px-2.5 py-1.5 text-center text-[13px] font-semibold text-app-muted">
-            <span className="sr-only">{t('dormRegistration.table.select')}</span>
-          </div>
-          <div className="border-app-border/50 w-12 border-r px-2.5 py-1.5 text-center text-[13px] font-semibold text-app-muted">
-            {t('dormRegistration.table.stt')}
-          </div>
-          <div className="border-app-border/50 w-20 border-r px-2.5 py-1.5 text-center text-[13px] font-semibold text-app-muted">
-            {t('dormRegistration.table.roomCode')}
-          </div>
-          <div className="border-app-border/50 w-12 border-r px-2.5 py-1.5 text-center text-[13px] font-semibold text-app-muted">
-            {t('dormRegistration.table.capacity')}
-          </div>
-          <div className="border-app-border/50 w-32 border-r px-2.5 py-1.5 text-center text-[13px] font-semibold text-app-muted">
-            {t('dormRegistration.table.pricePerMonth')}
-          </div>
-          <div className="flex-1 px-2.5 py-1.5 text-center text-[13px] font-semibold text-app-muted">
-            {t('dormRegistration.table.status')}
-          </div>
-        </div>
-
-        {/* Body */}
-        <div className="app-scrollbar min-h-0 flex-1 overflow-y-auto">
-          {rooms.length === 0 ? (
-            <div className="py-12 text-center text-sm text-app-muted">
-              {t('dormRegistration.noRooms')}
-            </div>
-          ) : (
-            visibleRooms.map((room, idx) => {
-              const isSelected = selectedRoom?.id === room.id
-              const isDisabled = room.status === 'full' || room.status === 'maintenance'
-
-              return (
-                <div
-                  key={room.id}
-                  onClick={() => {
-                    if (isDisabled) onUnavailableRoom(room.status as 'full' | 'maintenance')
-                    else onSelectRoom(room)
-                  }}
-                  className={`border-app-border/50 flex items-center border-b transition-colors ${
-                    isSelected
-                      ? 'bg-secondary/20'
-                      : isDisabled
-                        ? 'bg-surface-muted/50 cursor-not-allowed'
-                        : 'cursor-pointer hover:bg-secondary/10'
-                  }`}
-                >
-                  <div className="border-app-border/50 flex w-10 items-center justify-center border-r px-2.5 py-2">
-                    <input
-                      type="radio"
-                      name="dorm-room-selection"
-                      checked={isSelected}
-                      readOnly
-                      aria-label={`${t('dormRegistration.selectRoom')} ${room.code}`}
-                      className="border-app-border h-4 w-4 accent-primary"
-                    />
-                  </div>
-                  <div className="border-app-border/50 text-app-muted w-12 border-r px-2.5 py-2 text-center text-[13px]">
-                    {(safePage - 1) * pageSize + idx + 1}
-                  </div>
-                  <div className="border-app-border/50 text-app-muted w-20 border-r px-2.5 py-2 text-center text-[13px]">
-                    {room.code}
-                  </div>
-                  <div className="border-app-border/50 text-app-muted w-12 border-r px-2.5 py-2 text-center text-[13px]">
-                    {room.capacity}
-                  </div>
-                  <div className="border-app-border/50 text-app-muted w-32 border-r px-2.5 py-2 text-center text-[13px]">
-                    {formatPrice(room.pricePerMonth)}
-                  </div>
-                  <div className="flex flex-1 items-center justify-center px-2.5 py-2">
-                    <StatusBadge status={room.status} />
-                  </div>
-                </div>
-              )
-            })
-          )}
+      <div className="border-app-border/50 flex flex-col rounded-md border xl:min-h-0 xl:flex-1 xl:overflow-hidden">
+        <div className="app-scrollbar overflow-auto p-2 md:p-0 xl:min-h-0 xl:flex-1">
+          <ResponsiveTable
+            columns={columns}
+            rows={visibleRooms}
+            getRowKey={(room) => room.id}
+            onRowClick={handleRoomClick}
+            isRowSelected={(room) => selectedRoom?.id === room.id}
+            rowClassName={(room) =>
+              room.status === 'full' || room.status === 'maintenance' ? 'bg-surface-muted/50' : ''
+            }
+            minWidth={412}
+            emptyContent={t('dormRegistration.noRooms')}
+          />
         </div>
       </div>
 

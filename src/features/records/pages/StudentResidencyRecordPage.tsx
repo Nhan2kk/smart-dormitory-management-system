@@ -19,9 +19,12 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
 import { useAuthStore } from '../../../app/store/auth.store'
-import { Pagination } from '../../../common/components'
-import { LoadingOverlay } from '../../../common/components/LoadingOverlay'
-import type { ResidencyRecordResponse, ResidencyRecordType } from '../../../common/types'
+import { Pagination, ResponsiveTable } from '../../../common/components'
+import type {
+  DataTableColumn,
+  ResidencyRecordResponse,
+  ResidencyRecordType,
+} from '../../../common/types'
 import { useStudentResidencyRecord } from '../hooks/useStudentResidencyRecord'
 
 const TYPE_CLASS: Record<ResidencyRecordType, string> = {
@@ -81,12 +84,89 @@ export function StudentResidencyRecordPage() {
     setTimeout(() => setCopied(false), 2500)
   }
 
+  const columns: DataTableColumn<ResidencyRecordResponse>[] = [
+    {
+      key: 'index',
+      header: t('common.sequenceNumber'),
+      dataColumn: 'index',
+      align: 'center',
+      cellClassName: 'text-app-muted',
+      render: (_record, index) => (page - 1) * pageSize + index + 1,
+    },
+    {
+      key: 'id',
+      header: t('records.table.id'),
+      cellClassName: 'text-app font-semibold',
+      render: (record) => record.code ?? record.id,
+    },
+    {
+      key: 'type',
+      header: t('records.table.type'),
+      dataColumn: 'status',
+      align: 'center',
+      render: (record) => (
+        <span className={`${TYPE_CLASS[record.recordType]} status-badge`}>
+          {t(`records.type.${record.recordType}`)}
+        </span>
+      ),
+    },
+    {
+      key: 'location',
+      header: t('records.table.location'),
+      render: (record) => (
+        <>
+          <p className="text-app font-medium">
+            {record.roomCode ?? '—'} · {record.buildingName ?? '—'}
+          </p>
+          <p className="text-app-muted mt-0.5 text-xs">{record.bedCode ?? '—'}</p>
+        </>
+      ),
+    },
+    {
+      key: 'effectiveDate',
+      header: t('records.table.effectiveDate'),
+      cellClassName: 'text-app',
+      render: (record) => formatDate(record.effectiveDate),
+    },
+    {
+      key: 'activeStatus',
+      header: t('records.student.activeStatus'),
+      dataColumn: 'status',
+      align: 'center',
+      render: (record) =>
+        activeRecord?.id === record.id ? (
+          <span className="soft-success status-badge">{t('records.student.activeBadge')}</span>
+        ) : (
+          <span className="soft-neutral status-badge">{t('records.student.endedBadge')}</span>
+        ),
+    },
+    {
+      key: 'actions',
+      header: t('records.table.actions'),
+      align: 'center',
+      render: (record) => (
+        <button
+          type="button"
+          title={t('records.student.viewDetails')}
+          aria-label={t('records.student.viewDetails')}
+          onClick={(event) => {
+            event.stopPropagation()
+            setSelectedRecord(record)
+          }}
+          className="text-app-muted interactive-muted inline-grid h-8 w-8 place-items-center rounded-lg"
+        >
+          <Eye size={15} />
+        </button>
+      ),
+    },
+  ]
+
   return (
     <div className="flex h-full min-h-0 w-full flex-col gap-3 overflow-hidden text-[13px]">
       {/* Header */}
-      <header className="flex shrink-0 items-center justify-between gap-3">
+      <header className="flex shrink-0 flex-wrap items-center justify-between gap-2">
         <h1 className="text-app text-[22px] font-semibold">{t('records.student.title')}</h1>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {activeRecord && (
             <button
               type="button"
@@ -94,7 +174,9 @@ export function StudentResidencyRecordPage() {
               className="border-app-border bg-surface text-app interactive-muted flex items-center gap-1.5 rounded-lg border px-3 py-1.5 font-medium transition"
             >
               {copied ? <Check size={14} className="text-success" /> : <Copy size={14} />}
-              <span>{copied ? t('records.student.copied') : t('records.student.copyInfo')}</span>
+              <span className="hidden sm:inline">
+                {copied ? t('records.student.copied') : t('records.student.copyInfo')}
+              </span>
             </button>
           )}
           {/* <button
@@ -256,105 +338,22 @@ export function StudentResidencyRecordPage() {
         </section>
 
         {/* Residency History Table Section */}
-        <section className="border-app-border bg-surface flex flex-1 flex-col min-h-[300px] overflow-hidden rounded-xl border">
+        <section className="border-app-border bg-surface flex flex-col rounded-xl border md:min-h-[300px] md:flex-1 md:overflow-hidden">
           <div className="border-app-border shrink-0 border-b p-3">
             <h2 className="text-app text-sm font-semibold">{t('records.student.historyTitle')}</h2>
           </div>
 
-          <div className="app-scrollbar min-h-0 flex-1 overflow-auto">
-            <table className="w-full min-w-[700px] border-collapse whitespace-nowrap text-left">
-              <thead className="table-head text-app-muted sticky top-0 z-10">
-                <tr>
-                  <th className="px-3 py-2.5 font-semibold text-center">
-                    {t('common.sequenceNumber')}
-                  </th>
-                  <th className="px-3 py-2.5 font-semibold">{t('records.table.id')}</th>
-                  <th className="px-3 py-2.5 font-semibold text-center">
-                    {t('records.table.type')}
-                  </th>
-                  <th className="px-3 py-2.5 font-semibold">{t('records.table.location')}</th>
-                  <th className="px-3 py-2.5 font-semibold">{t('records.table.effectiveDate')}</th>
-                  <th className="px-3 py-2.5 font-semibold text-center">
-                    {t('records.student.activeStatus')}
-                  </th>
-                  <th className="px-3 py-2.5 font-semibold text-center">
-                    {t('records.table.actions')}
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {isLoading && (
-                  <tr>
-                    <td colSpan={7} className="p-0">
-                      <LoadingOverlay />
-                    </td>
-                  </tr>
-                )}
-                {!isLoading &&
-                  historyRecords.map((record, index) => {
-                    const isActive = activeRecord?.id === record.id
-                    return (
-                      <tr
-                        key={record.id}
-                        onClick={() => setSelectedRecord(record)}
-                        data-selected={selectedRecord?.id === record.id || undefined}
-                        className="border-app-border cursor-pointer border-b transition"
-                      >
-                        <td data-column="index" className="text-app-muted px-3 py-2.5 text-center">
-                          {(page - 1) * pageSize + index + 1}
-                        </td>
-                        <td className="text-app px-3 py-2.5 font-semibold">
-                          {record.code ?? record.id}
-                        </td>
-                        <td data-column="status" className="px-3 py-2.5 text-center">
-                          <span className={`${TYPE_CLASS[record.recordType]} status-badge`}>
-                            {t(`records.type.${record.recordType}`)}
-                          </span>
-                        </td>
-                        <td className="px-3 py-2.5">
-                          <p className="text-app font-medium">
-                            {record.roomCode ?? '—'} · {record.buildingName ?? '—'}
-                          </p>
-                          <p className="text-app-muted text-xs mt-0.5">{record.bedCode ?? '—'}</p>
-                        </td>
-                        <td className="text-app px-3 py-2.5">{formatDate(record.effectiveDate)}</td>
-                        <td data-column="status" className="px-3 py-2.5 text-center">
-                          {isActive ? (
-                            <span className="soft-success status-badge">
-                              {t('records.student.activeBadge')}
-                            </span>
-                          ) : (
-                            <span className="soft-neutral status-badge">
-                              {t('records.student.endedBadge')}
-                            </span>
-                          )}
-                        </td>
-                        <td className="px-3 py-2.5 text-center">
-                          <button
-                            type="button"
-                            title={t('records.student.viewDetails')}
-                            aria-label={t('records.student.viewDetails')}
-                            onClick={(event) => {
-                              event.stopPropagation()
-                              setSelectedRecord(record)
-                            }}
-                            className="text-app-muted interactive-muted inline-grid h-8 w-8 place-items-center rounded-lg"
-                          >
-                            <Eye size={15} />
-                          </button>
-                        </td>
-                      </tr>
-                    )
-                  })}
-                {!isLoading && historyRecords.length === 0 && (
-                  <tr>
-                    <td colSpan={7} className="text-app-muted py-12 text-center">
-                      {t('records.table.empty')}
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
+          <div className="app-scrollbar overflow-auto p-3 md:min-h-0 md:flex-1 md:p-0">
+            <ResponsiveTable
+              columns={columns}
+              rows={historyRecords}
+              getRowKey={(record) => record.id}
+              isLoading={isLoading}
+              onRowClick={(record) => setSelectedRecord(record)}
+              isRowSelected={(record) => selectedRecord?.id === record.id}
+              minWidth={700}
+              emptyContent={t('records.table.empty')}
+            />
           </div>
 
           <div className="border-app-border shrink-0 border-t p-3">

@@ -381,7 +381,7 @@ export function DormRegistrationPage() {
       {/* ── Main content ── */}
       <div className="grid min-h-0 flex-1 grid-cols-1 gap-3 overflow-y-auto xl:grid-cols-[minmax(420px,1.08fr)_minmax(360px,0.92fr)_340px] xl:overflow-hidden">
         {/* Left: Building/Floor selector + Room table */}
-        <div className="flex min-w-0 flex-1 flex-col gap-2.5 overflow-hidden">
+        <div className="flex min-w-0 flex-col gap-2.5 xl:flex-1 xl:overflow-hidden">
           <div className="shrink-0">
             <BuildingFloorSelector
               buildings={buildings}
@@ -412,7 +412,7 @@ export function DormRegistrationPage() {
         </div>
 
         {/* Center: Bed layout */}
-        <div className="flex min-w-0 flex-col overflow-hidden">
+        <div className="flex min-w-0 flex-col xl:overflow-hidden">
           <BedLayoutPanel
             room={displayRoom}
             selectedBed={displayBed}

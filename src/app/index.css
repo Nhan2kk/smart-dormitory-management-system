@@ -46,6 +46,26 @@ textarea:disabled {
   background-color: var(--color-surface-muted) !important;
 }
 
+/* Login page inputs sit on a translucent glass panel over a photo background
+   with light text; the system-wide solid input background above would make
+   them opaque white and hide the (light-colored) typed text, so this class
+   opts them out of it. Uses an id selector (not just the class) because the
+   rule above chains four `:not([attr])` clauses, which outweighs a single
+   class in specificity even though both use `!important`. */
+input.login-input#username,
+input.login-input#password {
+  background-color: transparent !important;
+}
+
+input.login-input:-webkit-autofill,
+input.login-input:-webkit-autofill:hover,
+input.login-input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--color-on-primary);
+  transition:
+    background-color 600000s ease-in-out 0s,
+    color 600000s ease-in-out 0s;
+}
+
 button,
 a {
   -webkit-tap-highlight-color: transparent;

@@ -2,8 +2,8 @@ import { CircleDollarSign, Clock3, ReceiptText, WalletCards } from 'lucide-react
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
-import { Pagination, PaymentModal } from '../../../common/components'
-import type { Bill, BillStatus } from '../../../common/types'
+import { Pagination, PaymentModal, ResponsiveTable } from '../../../common/components'
+import type { Bill, BillStatus, DataTableColumn } from '../../../common/types'
 import { getErrorMessage } from '../../../common/services/interceptor'
 import { MOCK_STUDENT_PAYMENT_ACCOUNT } from '../../../mocks/student-debts.mock'
 import { billApi } from '../api/bill.api'
@@ -78,6 +78,80 @@ export function StudentBillsPage() {
     }
   }
 
+  const columns: DataTableColumn<Bill>[] = [
+    {
+      key: 'index',
+      header: t('bills.table.index'),
+      dataColumn: 'index',
+      align: 'center',
+      cellClassName: 'text-app-muted',
+      render: (_bill, index) => (safePage - 1) * pageSize + index + 1,
+    },
+    {
+      key: 'id',
+      header: t('bills.table.id'),
+      cellClassName: 'text-app font-semibold',
+      render: (bill) => bill.id,
+    },
+    {
+      key: 'billType',
+      header: t('bills.table.billType'),
+      cellClassName: 'text-app',
+      render: (bill) => t(BILL_TYPE_LABEL_KEY[bill.billType]),
+    },
+    {
+      key: 'title',
+      header: t('bills.table.title'),
+      cellClassName: 'text-app max-w-64',
+      render: (bill) => (
+        <>
+          <p className="font-medium">{bill.title}</p>
+          {bill.relatedAsset && <p className="text-app-muted mt-0.5">{bill.relatedAsset}</p>}
+        </>
+      ),
+    },
+    {
+      key: 'amount',
+      header: t('bills.table.amount'),
+      cellClassName: 'text-app font-semibold',
+      render: (bill) => formatCurrency(bill.amount),
+    },
+    {
+      key: 'status',
+      header: t('bills.table.status'),
+      dataColumn: 'status',
+      align: 'center',
+      render: (bill) => (
+        <span className={`status-badge text-[13px] ${STATUS_STYLES[bill.status]}`}>
+          {t(`bills.status.${bill.status}`)}
+        </span>
+      ),
+    },
+    {
+      key: 'date',
+      header: t('bills.table.date'),
+      cellClassName: 'text-app',
+      render: (bill) => formatDate(bill.paidAt ?? bill.createdAt),
+    },
+    {
+      key: 'actions',
+      header: t('bills.table.actions'),
+      render: (bill) =>
+        bill.status === 'pending' || bill.status === 'failed' ? (
+          <button
+            type="button"
+            onClick={() => setPayingBill(bill)}
+            className="border-primary text-primary hover:bg-surface-muted inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 font-semibold"
+          >
+            <WalletCards size={15} />
+            {t('bills.pay')}
+          </button>
+        ) : (
+          <span className="text-app-muted">{t(`bills.status.${bill.status}`)}</span>
+        ),
+    },
+  ]
+
   const cards = [
     {
       key: 'outstanding',
@@ -147,78 +221,14 @@ export function StudentBillsPage() {
           ))}
         </div>
 
-        <div className="app-scrollbar min-h-0 flex-1 overflow-auto">
-          <table className="w-full min-w-[850px] border-collapse">
-            <thead className="bg-surface-muted text-app-muted sticky top-0 z-10 text-left">
-              <tr>
-                {(
-                  [
-                    'index',
-                    'id',
-                    'billType',
-                    'title',
-                    'amount',
-                    'status',
-                    'date',
-                    'actions',
-                  ] as const
-                ).map((key) => (
-                  <th key={key} className="px-4 py-3 text-[13px] font-semibold">
-                    {t(`bills.table.${key}`)}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((bill, index) => (
-                <tr key={bill.id} className="border-app-border border-t">
-                  <td data-column="index" className="text-app-muted px-4 py-3">
-                    {(safePage - 1) * pageSize + index + 1}
-                  </td>
-                  <td className="text-app px-4 py-3 font-semibold">{bill.id}</td>
-                  <td className="text-app px-4 py-3">{t(BILL_TYPE_LABEL_KEY[bill.billType])}</td>
-                  <td className="text-app max-w-64 px-4 py-3">
-                    <p className="font-medium">{bill.title}</p>
-                    {bill.relatedAsset && (
-                      <p className="text-app-muted mt-0.5">{bill.relatedAsset}</p>
-                    )}
-                  </td>
-                  <td className="text-app px-4 py-3 font-semibold">
-                    {formatCurrency(bill.amount)}
-                  </td>
-                  <td data-column="status" className="px-4 py-3">
-                    <span className={`status-badge text-[13px] ${STATUS_STYLES[bill.status]}`}>
-                      {t(`bills.status.${bill.status}`)}
-                    </span>
-                  </td>
-                  <td className="text-app px-4 py-3">
-                    {formatDate(bill.paidAt ?? bill.createdAt)}
-                  </td>
-                  <td className="px-4 py-3">
-                    {bill.status === 'pending' || bill.status === 'failed' ? (
-                      <button
-                        type="button"
-                        onClick={() => setPayingBill(bill)}
-                        className="border-primary text-primary hover:bg-surface-muted inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 font-semibold"
-                      >
-                        <WalletCards size={15} />
-                        {t('bills.pay')}
-                      </button>
-                    ) : (
-                      <span className="text-app-muted">{t(`bills.status.${bill.status}`)}</span>
-                    )}
-                  </td>
-                </tr>
-              ))}
-              {rows.length === 0 && (
-                <tr>
-                  <td colSpan={8} className="text-app-muted px-4 py-12 text-center">
-                    {t('bills.empty')}
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
+        <div className="app-scrollbar min-h-0 flex-1 overflow-auto p-3 md:p-0">
+          <ResponsiveTable
+            columns={columns}
+            rows={rows}
+            getRowKey={(bill) => bill.id}
+            minWidth={850}
+            emptyContent={t('bills.empty')}
+          />
         </div>
         <footer className="border-app-border border-t px-4 py-3">
           <Pagination

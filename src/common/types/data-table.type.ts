@@ -12,6 +12,8 @@ export type DataTableColumn<T> = {
   dataColumn?: string
   headerClassName?: string
   cellClassName?: string
+  /** Ẩn cột này khỏi card mobile của `ResponsiveTable` (vẫn hiển thị ở bảng desktop). */
+  hideOnCard?: boolean
 }
 
 export type DataTablePagination = {
@@ -32,6 +34,20 @@ export type DataTableProps<T> = {
   emptyContent?: ReactNode
   minWidth?: CSSProperties['minWidth']
   pagination?: DataTablePagination | false
+  onRowClick?: (row: T) => void
+  isRowSelected?: (row: T) => boolean
+  rowClassName?: string | ((row: T) => string)
+  className?: string
+}
+
+export type ResponsiveTableProps<T> = {
+  rows: T[]
+  columns: DataTableColumn<T>[]
+  getRowKey: (row: T) => string | number
+  isLoading?: boolean
+  loadingContent?: ReactNode
+  emptyContent?: ReactNode
+  minWidth?: CSSProperties['minWidth']
   onRowClick?: (row: T) => void
   isRowSelected?: (row: T) => boolean
   rowClassName?: string | ((row: T) => string)
