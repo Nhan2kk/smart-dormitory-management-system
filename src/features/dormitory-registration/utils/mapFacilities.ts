@@ -11,13 +11,18 @@ export function mapBuilding(building: BuildingRecord): DormBuilding {
   }
 }
 
+function extractFloorNumber(value: string): number | null {
+  const match = value.match(/\d+/)
+  return match ? Number.parseInt(match[0], 10) : null
+}
+
 export function mapFloor(floor: FloorRecord): DormFloor {
-  const parsedNumber = Number.parseInt(floor.symbol || floor.name, 10)
+  const floorNumber = extractFloorNumber(floor.symbol) ?? extractFloorNumber(floor.name) ?? 0
   return {
     id: floor.id,
     buildingId: floor.buildingId,
     name: floor.name,
-    floorNumber: Number.isNaN(parsedNumber) ? 0 : parsedNumber,
+    floorNumber,
     totalRooms: floor.rooms,
     availableRooms: floor.rooms,
   }

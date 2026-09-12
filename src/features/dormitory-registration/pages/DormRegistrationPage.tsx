@@ -1,11 +1,10 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
-import { ChevronRight, Clock3 } from 'lucide-react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { ChevronRight } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import { useAppStore } from '../../../app/store'
 import { ROUTE_PATHS } from '../../../app/router/route.constants'
 import { getErrorMessage } from '../../../common/services/interceptor'
-import { PRICING_CONFIG } from '../../../common/constants'
 import type {
   DormBed,
   DormBuilding,
@@ -27,11 +26,9 @@ import { BuildingFloorSelector } from '../components/BuildingFloorSelector'
 import { RoomTable } from '../components/RoomTable'
 import { BedLayoutPanel } from '../components/BedLayoutPanel'
 import { SelectionSummary } from '../components/SelectionSummary'
-import { Button, ConfirmDialog, PaymentModal } from '../../../common/components'
+import { ConfirmDialog, PaymentModal } from '../../../common/components'
 
 type PendingPayment = { amount: number; description: string }
-
-const ACTIVE_STATUSES: RegistrationRecord['status'][] = ['pending_payment', 'paid', 'approved']
 
 function computeStep(selection: DormRegistrationSelection): DormRegistrationStep {
   if (!selection.building) return 1
@@ -50,6 +47,8 @@ export function DormRegistrationPage() {
   const [isLoading, setIsLoading] = useState(true)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [existingRegistration, setExistingRegistration] = useState<RegistrationRecord | null>(null)
+  const [now, setNow] = useState(() => Date.now())
+  const expiryHandledRef = useRef(false)
 
   const [buildings, setBuildings] = useState<DormBuilding[]>([])
   const [floorsForBuilding, setFloorsForBuilding] = useState<DormFloor[]>([])
@@ -63,7 +62,41 @@ export function DormRegistrationPage() {
     pricingPeriod: '6months',
   })
 
-  const currentStep = computeStep(selection)
+  // The student's own reserved room/bed, fetched independently of whatever the
+  // picker below is currently browsing — this is what the sidebar always shows.
+  const [registrationFloor, setRegistrationFloor] = useState<DormFloor | null>(null)
+  const [registrationRoom, setRegistrationRoom] = useState<DormRoom | null>(null)
+
+  const registrationBuilding = useMemo(() => {
+    if (!existingRegistration) return null
+    return buildings.find((b) => b.id === existingRegistration.buildingId) ?? null
+  }, [existingRegistration, buildings])
+
+  const registrationBed = useMemo(() => {
+    if (!existingRegistration || !registrationRoom) return null
+    return registrationRoom.beds.find((b) => b.id === existingRegistration.bedId) ?? null
+  }, [existingRegistration, registrationRoom])
+
+  // The building/floor/room/bed the picker UI is currently showing. Once a
+  // registration exists it still defaults to the student's own room, but the
+  // student can keep browsing other buildings/floors just to look around —
+  // there is no "register" action left to accidentally trigger while doing so.
+  const displayBuilding = selection.building ?? registrationBuilding
+  const displayFloor = selection.floor ?? registrationFloor
+  const displayRoom = selection.room ?? registrationRoom
+  const displayBed = selection.bed ?? registrationBed
+
+  const registrationSelection: DormRegistrationSelection | null = existingRegistration
+    ? {
+        building: registrationBuilding,
+        floor: registrationFloor,
+        room: registrationRoom,
+        bed: registrationBed,
+        pricingPeriod: existingRegistration.pricingPeriod,
+      }
+    : null
+
+  const currentStep = existingRegistration ? 5 : computeStep(selection)
 
   useEffect(() => {
     let cancelled = false
@@ -74,9 +107,7 @@ export function DormRegistrationPage() {
       .then(([buildingsRes, registration]) => {
         if (cancelled) return
         setBuildings(buildingsRes.content.map(mapBuilding))
-        setExistingRegistration(
-          registration && ACTIVE_STATUSES.includes(registration.status) ? registration : null,
-        )
+        setExistingRegistration(registration ?? null)
       })
       .catch((e: unknown) => notify(getErrorMessage(e), 'error'))
       .finally(() => {
@@ -87,14 +118,42 @@ export function DormRegistrationPage() {
     }
   }, [notify])
 
+  // Fetches the student's own floor/room once per registration, independent of browsing.
   useEffect(() => {
-    if (!selection.building) {
+    if (!existingRegistration) {
+      setRegistrationFloor(null)
+      setRegistrationRoom(null)
+      return
+    }
+    let cancelled = false
+    Promise.all([
+      floorApi.getAvailableForStudent({ buildingId: existingRegistration.buildingId, size: 100 }),
+      roomApi.getAvailableForStudent({ floorId: existingRegistration.floorId, size: 100 }),
+    ])
+      .then(([floorsRes, roomsRes]) => {
+        if (cancelled) return
+        setRegistrationFloor(
+          floorsRes.content.map(mapFloor).find((f) => f.id === existingRegistration.floorId) ??
+            null,
+        )
+        setRegistrationRoom(
+          roomsRes.content.map(mapRoom).find((r) => r.id === existingRegistration.roomId) ?? null,
+        )
+      })
+      .catch((e: unknown) => notify(getErrorMessage(e), 'error'))
+    return () => {
+      cancelled = true
+    }
+  }, [existingRegistration, notify])
+
+  useEffect(() => {
+    if (!displayBuilding) {
       setFloorsForBuilding([])
       return
     }
     let cancelled = false
     floorApi
-      .getAvailableForStudent({ buildingId: selection.building.id, size: 100 })
+      .getAvailableForStudent({ buildingId: displayBuilding.id, size: 100 })
       .then((res) => {
         if (!cancelled) setFloorsForBuilding(res.content.map(mapFloor))
       })
@@ -102,16 +161,16 @@ export function DormRegistrationPage() {
     return () => {
       cancelled = true
     }
-  }, [selection.building, notify])
+  }, [displayBuilding, notify])
 
   useEffect(() => {
-    if (!selection.floor) {
+    if (!displayFloor) {
       setRoomsForFloor([])
       return
     }
     let cancelled = false
     roomApi
-      .getAvailableForStudent({ floorId: selection.floor.id, size: 100 })
+      .getAvailableForStudent({ floorId: displayFloor.id, size: 100 })
       .then((res) => {
         if (!cancelled) setRoomsForFloor(res.content.map(mapRoom))
       })
@@ -119,9 +178,43 @@ export function DormRegistrationPage() {
     return () => {
       cancelled = true
     }
-  }, [selection.floor, notify])
+  }, [displayFloor, notify])
+
+  const paymentDeadlineMs = useMemo(() => {
+    if (
+      existingRegistration?.status !== 'pending_payment' ||
+      !existingRegistration.paymentDeadline
+    ) {
+      return null
+    }
+    return new Date(existingRegistration.paymentDeadline).getTime()
+  }, [existingRegistration])
+
+  useEffect(() => {
+    if (paymentDeadlineMs === null) return
+    const interval = window.setInterval(() => setNow(Date.now()), 1000)
+    return () => window.clearInterval(interval)
+  }, [paymentDeadlineMs])
+
+  const remainingMs = paymentDeadlineMs === null ? null : paymentDeadlineMs - now
+
+  useEffect(() => {
+    if (remainingMs === null) {
+      expiryHandledRef.current = false
+      return
+    }
+    if (remainingMs > 0 || expiryHandledRef.current) return
+    expiryHandledRef.current = true
+    registrationApi
+      .getMine()
+      .then((registration) => setExistingRegistration(registration ?? null))
+      .catch((e: unknown) => notify(getErrorMessage(e), 'error'))
+  }, [remainingMs, notify])
 
   // ── Handlers ──────────────────────────────────────────────────────────────
+  // These stay live even after a registration exists: the student can keep
+  // browsing other buildings/floors/rooms just to look around, since there is
+  // no "register" action left to accidentally trigger while doing so.
 
   const handleSelectBuilding = useCallback((building: DormBuilding) => {
     setSelection((prev) => ({ ...prev, building, floor: null, room: null, bed: null }))
@@ -209,6 +302,20 @@ export function DormRegistrationPage() {
   const [pendingCancelId, setPendingCancelId] = useState<string | null>(null)
   const [isCancelling, setIsCancelling] = useState(false)
 
+  const handlePayExisting = useCallback(() => {
+    if (!existingRegistration) return
+    setPendingRegistrationId(existingRegistration.id)
+    setPendingPayment({
+      amount: existingRegistration.totalAmount,
+      description: `${existingRegistration.roomCode} · ${existingRegistration.floorName} · ${existingRegistration.buildingName}`,
+    })
+  }, [existingRegistration])
+
+  const handleStartNew = useCallback(() => {
+    setExistingRegistration(null)
+    setSelection({ building: null, floor: null, room: null, bed: null, pricingPeriod: '6months' })
+  }, [])
+
   const handleCancelRegistration = useCallback(async () => {
     if (!pendingCancelId) return
     setIsCancelling(true)
@@ -232,29 +339,6 @@ export function DormRegistrationPage() {
     )
   }
 
-  if (existingRegistration) {
-    return (
-      <>
-        <ExistingRegistrationPanel
-          registration={existingRegistration}
-          onGoToCheckIn={() => navigate(ROUTE_PATHS.studentCheckIn)}
-          onCancel={() => setPendingCancelId(existingRegistration.id)}
-        />
-        <ConfirmDialog
-          open={Boolean(pendingCancelId)}
-          tone="danger"
-          title={t('dormRegistration.existing.cancelTitle')}
-          message={t('dormRegistration.existing.cancelMessage')}
-          confirmLabel={t('dormRegistration.existing.cancelConfirm')}
-          cancelLabel={t('common.cancel')}
-          loading={isCancelling}
-          onConfirm={() => void handleCancelRegistration()}
-          onCancel={() => setPendingCancelId(null)}
-        />
-      </>
-    )
-  }
-
   return (
     <div className="flex h-full flex-col gap-3 overflow-hidden">
       {pendingPayment && (
@@ -263,13 +347,24 @@ export function DormRegistrationPage() {
           description={pendingPayment.description}
           account={MOCK_STUDENT_PAYMENT_ACCOUNT}
           title={t('dormRegistration.paymentModalTitle', {
-            room: roomCode,
-            bed: selection.bed?.code,
+            room: existingRegistration?.roomCode ?? roomCode,
+            bed: existingRegistration?.bedCode ?? selection.bed?.code,
           })}
           onClose={() => setPendingPayment(null)}
           onConfirm={() => void handlePaymentConfirm()}
         />
       )}
+      <ConfirmDialog
+        open={Boolean(pendingCancelId)}
+        tone="danger"
+        title={t('dormRegistration.existing.cancelTitle')}
+        message={t('dormRegistration.existing.cancelMessage')}
+        confirmLabel={t('dormRegistration.existing.cancelConfirm')}
+        cancelLabel={t('common.cancel')}
+        loading={isCancelling}
+        onConfirm={() => void handleCancelRegistration()}
+        onCancel={() => setPendingCancelId(null)}
+      />
       {/* ── Page header ── */}
       <div className="shrink-0">
         <h1 className="text-app text-[22px] font-semibold">{t('dormRegistration.title')}</h1>
@@ -293,17 +388,17 @@ export function DormRegistrationPage() {
             <BuildingFloorSelector
               buildings={buildings}
               floors={floorsForBuilding}
-              selectedBuilding={selection.building}
-              selectedFloor={selection.floor}
+              selectedBuilding={displayBuilding}
+              selectedFloor={displayFloor}
               onSelectBuilding={handleSelectBuilding}
               onSelectFloor={handleSelectFloor}
             />
           </div>
           <RoomTable
-            key={selection.floor?.id ?? 'no-floor'}
-            floor={selection.floor}
+            key={displayFloor?.id ?? 'no-floor'}
+            floor={displayFloor}
             rooms={roomsForFloor}
-            selectedRoom={selection.room}
+            selectedRoom={displayRoom}
             onSelectRoom={handleSelectRoom}
             onUnavailableRoom={(status) =>
               notify(
@@ -321,8 +416,8 @@ export function DormRegistrationPage() {
         {/* Center: Bed layout */}
         <div className="flex min-w-0 flex-col overflow-hidden">
           <BedLayoutPanel
-            room={selection.room}
-            selectedBed={selection.bed}
+            room={displayRoom}
+            selectedBed={displayBed}
             onSelectBed={handleSelectBed}
             onUnavailableBed={(status) =>
               notify(
@@ -341,61 +436,20 @@ export function DormRegistrationPage() {
 
         {/* Right: Selection summary */}
         <SelectionSummary
-          selection={selection}
+          selection={registrationSelection ?? selection}
           onChangePeriod={handleChangePeriod}
           onPayNow={() => void handlePayNow()}
           onPayLater={() => void handlePayLater()}
           isSubmitting={isSubmitting}
+          activeRegistration={existingRegistration}
+          remainingMs={remainingMs}
+          onPayExisting={handlePayExisting}
+          onCancelExisting={() =>
+            existingRegistration && setPendingCancelId(existingRegistration.id)
+          }
+          onGoToCheckIn={() => navigate(ROUTE_PATHS.studentCheckIn)}
+          onStartNew={handleStartNew}
         />
-      </div>
-    </div>
-  )
-}
-
-function ExistingRegistrationPanel({
-  registration,
-  onGoToCheckIn,
-  onCancel,
-}: {
-  registration: RegistrationRecord
-  onGoToCheckIn: () => void
-  onCancel: () => void
-}) {
-  const { t } = useTranslation()
-  const period = PRICING_CONFIG[registration.pricingPeriod]
-  const isApproved = registration.status === 'approved'
-  const canCancel = registration.status === 'pending_payment'
-  return (
-    <div className="flex h-full flex-col items-center justify-center gap-4 text-center">
-      <span className="soft-primary grid h-16 w-16 place-items-center rounded-full">
-        <Clock3 size={30} />
-      </span>
-      <div>
-        <h2 className="text-app text-[18px] font-semibold">
-          {t('dormRegistration.existing.title', { defaultValue: 'Bạn đã có đăng ký KTX' })}
-        </h2>
-        <p className="text-app-muted mt-2">
-          {registration.buildingName} · {registration.roomCode} ·{' '}
-          {t('dormRegistration.summary.bed')} {registration.bedCode}
-        </p>
-        <p className="text-app-muted mt-1">
-          {t(`dormRegistration.registrationStatus.${registration.status}`, {
-            defaultValue: registration.status,
-          })}{' '}
-          · {period ? t(period.labelKey) : registration.pricingPeriod}
-        </p>
-      </div>
-      <div className="flex items-center gap-2">
-        {isApproved && (
-          <Button onClick={onGoToCheckIn}>
-            {t('dormRegistration.existing.goToCheckIn', { defaultValue: 'Đến trang nhận phòng' })}
-          </Button>
-        )}
-        {canCancel && (
-          <Button variant="danger" onClick={onCancel}>
-            {t('dormRegistration.existing.cancel')}
-          </Button>
-        )}
       </div>
     </div>
   )

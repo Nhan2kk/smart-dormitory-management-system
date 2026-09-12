@@ -28,11 +28,15 @@ export const registrationApi = {
   },
 
   async pay(id: string): Promise<RegistrationRecord> {
-    return httpClient<RegistrationRecord>(`/student/registrations/${id}/payment`, { method: 'POST' })
+    return httpClient<RegistrationRecord>(`/student/registrations/${id}/payment`, {
+      method: 'POST',
+    })
   },
 
   async cancel(id: string): Promise<RegistrationRecord> {
-    return httpClient<RegistrationRecord>(`/student/registrations/${id}/cancellation`, { method: 'POST' })
+    return httpClient<RegistrationRecord>(`/student/registrations/${id}/cancellation`, {
+      method: 'POST',
+    })
   },
 
   async getById(id: string): Promise<RegistrationRecord> {
