@@ -1096,7 +1096,7 @@ function AttachmentGallery({
       </div>
       {preview && (
         <div
-          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/80 p-6"
+          className="mobile-overlay fixed inset-0 z-[60] flex items-center justify-center p-6"
           role="presentation"
           onMouseDown={() => setPreview(null)}
         >

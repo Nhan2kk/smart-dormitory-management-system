@@ -46,6 +46,7 @@ export function StudentTable({
       key: 'studentCode',
       header: t('students.fields.studentCode'),
       minWidth: 150,
+      align: 'center',
       cellClassName: 'font-medium text-app',
       render: (student) => student.studentCode,
     },
@@ -60,6 +61,7 @@ export function StudentTable({
       key: 'gender',
       header: t('students.fields.gender'),
       minWidth: 100,
+      align: 'center',
       render: (student) => t(GENDER_LABELS[student.gender]),
     },
     {
@@ -72,12 +74,14 @@ export function StudentTable({
       key: 'course',
       header: t('students.fields.course'),
       minWidth: 110,
+      align: 'center',
       render: (student) => student.course ?? '—',
     },
     {
       key: 'room',
       header: t('students.fields.room'),
       minWidth: 110,
+      align: 'center',
       cellClassName: 'font-medium text-app',
       render: (student) => student.roomNumber ?? '—',
     },
@@ -85,6 +89,7 @@ export function StudentTable({
       key: 'dateOfBirth',
       header: t('students.fields.dateOfBirth'),
       minWidth: 140,
+      align: 'center',
       render: (student) => formatDate(student.dateOfBirth, i18n.resolvedLanguage),
     },
     {

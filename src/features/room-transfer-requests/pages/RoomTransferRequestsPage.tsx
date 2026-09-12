@@ -6,35 +6,24 @@ import {
   Check,
   Clock3,
   Download,
-  Eye,
   FileText,
   Image,
-  MoreVertical,
   RotateCcw,
   Search,
 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
-import { Button, Dropdown, Pagination, PermissionGate } from '../../../common/components'
-import { LoadingOverlay } from '../../../common/components/LoadingOverlay'
+import { Button, Dropdown, PermissionGate } from '../../../common/components'
 import { PERMISSIONS } from '../../../common/constants/permissions'
 import { useDebounce } from '../../../common/hooks/useDebounce'
 import { getErrorMessage } from '../../../common/services/interceptor'
-import type {
-  BuildingRecord,
-  RoomTransferRequest,
-  RoomTransferRequestStatus,
-} from '../../../common/types'
+import type { BuildingRecord, RoomTransferRequest } from '../../../common/types'
 import { buildingApi } from '../../buildings/api/building.api'
 import { roomTransferRequestApi } from '../api/room-transfer-request.api'
+import { RoomTransferRequestsTable } from '../components/RoomTransferRequestsTable'
+import { STATUS_CLASS } from '../constants'
 import { useRoomTransferRequestsAdmin } from '../hooks/useRoomTransferRequestsAdmin'
-
-const STATUS_CLASS: Record<RoomTransferRequestStatus, string> = {
-  pending: 'soft-warning',
-  approved: 'soft-success',
-  rejected: 'soft-danger',
-}
 
 export function RoomTransferRequestsPage() {
   const { t, i18n } = useTranslation()
@@ -114,15 +103,6 @@ export function RoomTransferRequestsPage() {
       setIsProcessing(false)
     }
   }
-
-  const formatDateTime = (value: string) =>
-    new Intl.DateTimeFormat(locale, {
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-    }).format(new Date(value))
 
   const buildingOptions = [
     { value: 'all', label: t('roomTransfer.filters.all') },
@@ -222,115 +202,21 @@ export function RoomTransferRequestsPage() {
             </div>
           </div>
 
-          <div className="app-scrollbar min-h-0 flex-1 overflow-auto">
-            <table className="w-full min-w-[800px] border-collapse text-left">
-              <thead className="table-head text-app-muted sticky top-0 z-10">
-                <tr>
-                  {[
-                    'index',
-                    'requestId',
-                    'student',
-                    'currentRoom',
-                    'desiredRoom',
-                    'submittedAt',
-                    'status',
-                    'actions',
-                  ].map((key) => (
-                    <th key={key} className="px-3 py-2.5 font-semibold">
-                      {t(`roomTransfer.table.${key}`)}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {isLoading && (
-                  <tr>
-                    <td colSpan={8} className="p-0">
-                      <LoadingOverlay />
-                    </td>
-                  </tr>
-                )}
-                {!isLoading &&
-                  items.map((request, index) => (
-                    <tr
-                      key={request.id}
-                      onClick={() => setSelectedId(request.id)}
-                      data-selected={selectedId === request.id || undefined}
-                      className="border-app-border cursor-pointer border-t transition"
-                    >
-                      <td data-column="index" className="text-app-muted px-3 py-2.5">
-                        {(page - 1) * pageSize + index + 1}
-                      </td>
-                      <td className="text-app px-3 py-2.5 font-semibold">{request.id}</td>
-                      <td className="px-3 py-2.5">
-                        <p className="text-app font-semibold">{request.studentName}</p>
-                        <p className="text-app-muted mt-0.5">{request.studentCode}</p>
-                      </td>
-                      <td className="px-3 py-2.5">
-                        <p className="text-app font-medium">
-                          {request.currentLocation.room} · {request.currentLocation.floor}
-                        </p>
-                        <p className="text-app-muted mt-0.5">{request.currentLocation.bed}</p>
-                      </td>
-                      <td className="px-3 py-2.5">
-                        <p className="text-app font-medium">
-                          {request.desiredLocation.room} · {request.desiredLocation.floor}
-                        </p>
-                        <p className="text-app-muted mt-0.5">{request.desiredLocation.bed}</p>
-                      </td>
-                      <td className="text-app px-3 py-2.5">
-                        {formatDateTime(request.submittedAt)}
-                      </td>
-                      <td data-column="status" className="px-3 py-2.5">
-                        <span className={`${STATUS_CLASS[request.status]} status-badge`}>
-                          {t(`roomTransfer.status.${request.status}`)}
-                        </span>
-                      </td>
-                      <td className="px-3 py-2.5">
-                        <div className="flex items-center gap-1">
-                          <button
-                            type="button"
-                            title={t('common.view')}
-                            aria-label={t('common.view')}
-                            onClick={(event) => {
-                              event.stopPropagation()
-                              setSelectedId(request.id)
-                            }}
-                            className="text-app-muted interactive-muted grid h-8 w-8 place-items-center rounded-lg"
-                          >
-                            <Eye size={15} />
-                          </button>
-                          <button
-                            type="button"
-                            title={t('roomTransfer.moreActions')}
-                            aria-label={t('roomTransfer.moreActions')}
-                            className="text-app-muted interactive-muted grid h-8 w-8 place-items-center rounded-lg"
-                          >
-                            <MoreVertical size={15} />
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                {!isLoading && items.length === 0 && (
-                  <tr>
-                    <td colSpan={8} className="text-app-muted py-12 text-center">
-                      {t('roomTransfer.table.noResults')}
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-          <div className="border-app-border shrink-0 border-t p-3">
-            <Pagination
-              currentPage={page}
-              totalItems={totalElements}
-              pageSize={pageSize}
-              onPageSizeChange={setPageSize}
-              onPageChange={setPage}
-            />
-          </div>
+          <RoomTransferRequestsTable
+            requests={items}
+            totalItems={totalElements}
+            isLoading={isLoading}
+            selectedId={selectedId}
+            page={page}
+            pageSize={pageSize}
+            locale={locale}
+            onSelect={setSelectedId}
+            onPageChange={setPage}
+            onPageSizeChange={(size) => {
+              setPageSize(size)
+              setPage(1)
+            }}
+          />
         </section>
 
         <RequestDetails

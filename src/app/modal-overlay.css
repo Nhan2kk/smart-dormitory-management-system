@@ -1,0 +1,4 @@
+.mobile-overlay {
+  background: color-mix(in srgb, var(--palette-black) 48%, transparent);
+  backdrop-filter: blur(3px);
+}

@@ -54,7 +54,7 @@ export function DataTable<T>({
     <div className={`flex min-h-0 flex-1 flex-col overflow-hidden ${className}`}>
       <div className="app-scrollbar min-h-0 flex-1 overflow-auto">
         <table
-          className="w-max min-w-full border-collapse whitespace-nowrap text-[13px]"
+          className="w-full min-w-full border-collapse whitespace-nowrap text-[13px]"
           style={{ minWidth }}
         >
           <colgroup>
@@ -105,7 +105,12 @@ export function DataTable<T>({
                         data-column={column.dataColumn}
                         className={`px-3 py-2.5 ${ALIGN_CLASS[column.align ?? 'left']} ${column.cellClassName ?? ''}`}
                       >
-                        {column.render(row, index)}
+                        {column.render(
+                          row,
+                          paginationConfig && !isServerPaginated
+                            ? (currentPage - 1) * pageSize + index
+                            : index,
+                        )}
                       </td>
                     ))}
                   </tr>

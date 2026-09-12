@@ -14,32 +14,23 @@ import {
 import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
-import { Button, Dropdown, Pagination, PermissionGate } from '../../../common/components'
-import { LoadingOverlay } from '../../../common/components/LoadingOverlay'
+import { Button, Dropdown, PermissionGate } from '../../../common/components'
 import { PERMISSIONS } from '../../../common/constants/permissions'
 import { useDebounce } from '../../../common/hooks/useDebounce'
 import { getErrorMessage } from '../../../common/services/interceptor'
 import type {
-  BillStatus,
   BuildingRecord,
   CostResponsibility,
   RoomTransferAttachment,
-  SupportMaintenancePriority,
   SupportMaintenanceRequest,
   SupportMaintenanceStatus,
 } from '../../../common/types'
 import { buildingApi } from '../../buildings/api/building.api'
 import { supportMaintenanceRequestApi } from '../api/support-maintenance-request.api'
+import { SupportMaintenanceTable } from '../components/SupportMaintenanceTable'
+import { BILL_STATUS_CLASS, STATUS_CLASS } from '../constants'
 import { useSupportMaintenanceRequestsAdmin } from '../hooks/useSupportMaintenanceRequestsAdmin'
 
-const STATUS_CLASS: Record<SupportMaintenanceStatus, string> = {
-  pending: 'soft-warning',
-  received: 'soft-primary',
-  repaired: 'soft-accent',
-  completed: 'soft-success',
-  reopened: 'soft-secondary',
-  rejected: 'soft-danger',
-}
 const STATUS_VALUES: SupportMaintenanceStatus[] = [
   'pending',
   'received',
@@ -48,17 +39,6 @@ const STATUS_VALUES: SupportMaintenanceStatus[] = [
   'reopened',
   'rejected',
 ]
-const PRIORITY_CLASS: Record<SupportMaintenancePriority, string> = {
-  high: 'soft-danger',
-  medium: 'soft-warning',
-  low: 'soft-primary',
-}
-const BILL_STATUS_CLASS: Record<BillStatus, string> = {
-  pending: 'soft-warning',
-  paid: 'soft-success',
-  failed: 'soft-danger',
-  cancelled: 'bg-surface-muted text-app-muted',
-}
 
 export function SupportMaintenanceRequestsPage() {
   const { t, i18n } = useTranslation()
@@ -102,14 +82,6 @@ export function SupportMaintenanceRequestsPage() {
 
   const selected = items.find((item) => item.id === selectedId) ?? null
 
-  const formatDate = (value: string) =>
-    new Intl.DateTimeFormat(locale, {
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-    }).format(new Date(value))
   const resetFilters = () => {
     setKeyword('')
     setStatus('all')
@@ -186,7 +158,7 @@ export function SupportMaintenanceRequestsPage() {
       </header>
 
       <div className="flex min-h-0 flex-1 flex-col">
-        <section className="border-app-border bg-surface flex min-h-[560px] flex-col overflow-hidden rounded-xl border xl:min-h-0">
+        <section className="border-app-border bg-surface flex min-h-[560px] flex-1 flex-col overflow-hidden rounded-xl border xl:min-h-0">
           <div className="border-app-border shrink-0 space-y-2 border-b p-3">
             <div className="flex gap-2">
               <label className="focus-group border-app-border bg-surface flex min-w-0 flex-1 items-center rounded-lg border px-3">
@@ -264,102 +236,21 @@ export function SupportMaintenanceRequestsPage() {
             )}
           </div>
 
-          <div className="app-scrollbar min-h-0 flex-1 overflow-auto">
-            <table className="w-full min-w-[1280px] border-collapse text-left whitespace-nowrap">
-              <thead className="table-head text-app-muted sticky top-0 z-10">
-                <tr>
-                  {[
-                    'index',
-                    'requestId',
-                    'title',
-                    'issueType',
-                    'location',
-                    'sender',
-                    'submittedAt',
-                    'priority',
-                    'status',
-                    'paymentStatus',
-                  ].map((key) => (
-                    <th key={key} className="px-3 py-2.5 font-semibold">
-                      {t(`supportMaintenance.table.${key}`)}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {isLoading && (
-                  <tr>
-                    <td colSpan={10} className="p-0">
-                      <LoadingOverlay />
-                    </td>
-                  </tr>
-                )}
-                {!isLoading &&
-                  items.map((request, index) => (
-                    <tr
-                      key={request.id}
-                      onClick={() => setSelectedId(request.id)}
-                      data-selected={selectedId === request.id || undefined}
-                      className="border-app-border cursor-pointer border-t transition"
-                    >
-                      <td data-column="index" className="text-app-muted px-3 py-2.5">
-                        {(page - 1) * pageSize + index + 1}
-                      </td>
-                      <td className="text-app px-3 py-2.5 font-semibold">{request.id}</td>
-                      <td className="text-app max-w-36 px-3 py-2.5 font-medium">{request.title}</td>
-                      <td className="text-app-muted px-3 py-2.5">
-                        {t(`supportMaintenance.issueType.${request.issueType}`)}
-                      </td>
-                      <td className="text-app px-3 py-2.5">
-                        {request.building} · {request.room}
-                      </td>
-                      <td className="px-3 py-2.5">
-                        <p className="text-app font-medium">{request.studentName}</p>
-                        <p className="text-app-muted">{request.studentCode}</p>
-                      </td>
-                      <td className="text-app px-3 py-2.5">{formatDate(request.submittedAt)}</td>
-                      <td data-column="priority" className="px-3 py-2.5">
-                        <span className={`${PRIORITY_CLASS[request.priority]} status-badge`}>
-                          {t(`supportMaintenance.priority.${request.priority}`)}
-                        </span>
-                      </td>
-                      <td data-column="status" className="px-3 py-2.5">
-                        <span className={`${STATUS_CLASS[request.status]} status-badge`}>
-                          {t(`supportMaintenance.status.${request.status}`)}
-                        </span>
-                      </td>
-                      <td data-column="paymentStatus" className="px-3 py-2.5">
-                        {request.bill ? (
-                          <span
-                            className={`${BILL_STATUS_CLASS[request.bill.status]} status-badge`}
-                          >
-                            {t(`bills.status.${request.bill.status}`)}
-                          </span>
-                        ) : (
-                          <span className="text-app-muted">—</span>
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-                {!isLoading && items.length === 0 && (
-                  <tr>
-                    <td colSpan={10} className="text-app-muted py-12 text-center">
-                      {t('supportMaintenance.table.noResults')}
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-          <div className="border-app-border shrink-0 border-t p-3">
-            <Pagination
-              currentPage={page}
-              totalItems={totalElements}
-              pageSize={pageSize}
-              onPageSizeChange={setPageSize}
-              onPageChange={setPage}
-            />
-          </div>
+          <SupportMaintenanceTable
+            requests={items}
+            totalItems={totalElements}
+            isLoading={isLoading}
+            selectedId={selectedId}
+            page={page}
+            pageSize={pageSize}
+            locale={locale}
+            onSelect={setSelectedId}
+            onPageChange={setPage}
+            onPageSizeChange={(size) => {
+              setPageSize(size)
+              setPage(1)
+            }}
+          />
         </section>
       </div>
 
@@ -923,7 +814,7 @@ function AttachmentGallery({
       </div>
       {preview && (
         <div
-          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/80 p-6"
+          className="mobile-overlay fixed inset-0 z-[60] flex items-center justify-center p-6"
           role="presentation"
           onMouseDown={() => setPreview(null)}
         >

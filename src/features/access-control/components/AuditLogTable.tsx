@@ -1,3 +1,5 @@
+import { DataTable } from '../../../common/components'
+import type { DataTableColumn } from '../../../common/types'
 import type { UserAccessDto } from '../api/access-control.api'
 import type { AuditLogDto } from '../../audit-logs/api/audit-log.api'
 
@@ -35,62 +37,77 @@ function displayValue(value: unknown) {
 
 export function AuditLogTable({ auditLogs, users }: AuditLogTableProps) {
   const userNames = new Map(users.map((user) => [user.id, user.fullName]))
+  const columns: DataTableColumn<AuditLogDto>[] = [
+    {
+      key: 'index',
+      header: 'STT',
+      width: 64,
+      align: 'center',
+      dataColumn: 'index',
+      render: (_audit, index) => index + 1,
+    },
+    {
+      key: 'occurredAt',
+      header: 'Thời gian',
+      minWidth: 160,
+      render: (audit) =>
+        new Intl.DateTimeFormat('vi-VN', {
+          dateStyle: 'short',
+          timeStyle: 'medium',
+        }).format(new Date(audit.occurredAt)),
+    },
+    {
+      key: 'actor',
+      header: 'Người thao tác',
+      minWidth: 170,
+      render: (audit) => audit.actorName || userNames.get(audit.actorId) || audit.actorUsername,
+    },
+    {
+      key: 'action',
+      header: 'Hành động',
+      minWidth: 200,
+      cellClassName: 'whitespace-normal break-words',
+      render: (audit) => ACTION_NAMES[audit.action] ?? audit.action,
+    },
+    {
+      key: 'target',
+      header: 'Đối tượng',
+      minWidth: 190,
+      cellClassName: 'whitespace-normal break-words',
+      render: (audit) => (
+        <>
+          <span className="block font-medium">{audit.targetType}</span>
+          <code className="text-app-muted break-all text-xs">{audit.targetId}</code>
+        </>
+      ),
+    },
+    {
+      key: 'beforeData',
+      header: 'Trước thay đổi',
+      minWidth: 220,
+      cellClassName: 'max-w-64 whitespace-normal break-words',
+      render: (audit) => displayValue(audit.beforeData),
+    },
+    {
+      key: 'afterData',
+      header: 'Sau thay đổi',
+      minWidth: 220,
+      cellClassName: 'max-w-64 whitespace-normal break-words',
+      render: (audit) => displayValue(audit.afterData),
+    },
+  ]
 
   return (
-    <section className="border-app-border bg-surface min-h-0 flex-1 overflow-auto rounded-xl border">
-      <table className="w-full min-w-[980px] border-collapse">
-        <thead className="bg-surface-muted text-app sticky top-0">
-          <tr>
-            {[
-              'Thời gian',
-              'Người thao tác',
-              'Hành động',
-              'Đối tượng',
-              'Trước thay đổi',
-              'Sau thay đổi',
-            ].map((label) => (
-              <th key={label} className="border-app-border border p-3 text-left">
-                {label}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {auditLogs.map((audit) => (
-            <tr key={audit.id} className="hover:bg-secondary/10 align-top">
-              <td className="border-app-border whitespace-nowrap border p-3">
-                {new Intl.DateTimeFormat('vi-VN', {
-                  dateStyle: 'short',
-                  timeStyle: 'medium',
-                }).format(new Date(audit.occurredAt))}
-              </td>
-              <td className="border-app-border border p-3">
-                {audit.actorName || userNames.get(audit.actorId) || audit.actorUsername}
-              </td>
-              <td className="border-app-border border p-3">
-                {ACTION_NAMES[audit.action] ?? audit.action}
-              </td>
-              <td className="border-app-border border p-3">
-                <span className="block font-medium">{audit.targetType}</span>
-                <code className="text-app-muted text-xs">{audit.targetId}</code>
-              </td>
-              <td className="border-app-border max-w-64 break-words border p-3">
-                {displayValue(audit.beforeData)}
-              </td>
-              <td className="border-app-border max-w-64 break-words border p-3">
-                {displayValue(audit.afterData)}
-              </td>
-            </tr>
-          ))}
-          {auditLogs.length === 0 && (
-            <tr>
-              <td colSpan={6} className="text-app-muted p-8 text-center">
-                Chưa có thay đổi phân quyền nào được ghi nhận.
-              </td>
-            </tr>
-          )}
-        </tbody>
-      </table>
+    <section className="border-app-border bg-surface flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border">
+      <DataTable
+        rows={auditLogs}
+        columns={columns}
+        getRowKey={(audit) => audit.id}
+        emptyContent="Chưa có thay đổi phân quyền nào được ghi nhận."
+        minWidth={980}
+        rowClassName="align-top"
+        pagination={{}}
+      />
     </section>
   )
 }

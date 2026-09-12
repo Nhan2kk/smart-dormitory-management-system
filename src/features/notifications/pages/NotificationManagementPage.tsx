@@ -1,23 +1,14 @@
-import { CheckCheck, Eye, Radio, RotateCcw, Search, Send, X, XCircle } from 'lucide-react'
+import { CheckCheck, RotateCcw, Search, Send, X } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import { ROUTE_PATHS } from '../../../app/router/route.constants'
 import { useAppStore } from '../../../app/store'
-import { Button, Dropdown, Pagination, PermissionGate } from '../../../common/components'
-import { LoadingOverlay } from '../../../common/components/LoadingOverlay'
+import { Button, Dropdown, PermissionGate } from '../../../common/components'
 import { PERMISSIONS } from '../../../common/constants/permissions'
 import type { Announcement, AnnouncementStatus } from '../../../common/types'
 import { announcementApi } from '../api/notification.api'
-
-const STATUS_CLASS: Record<AnnouncementStatus, string> = {
-  DRAFT: 'bg-surface-muted text-app-muted',
-  SCHEDULED: 'soft-warning',
-  PUBLISHING: 'soft-primary',
-  PUBLISHED: 'soft-success',
-  EXPIRED: 'bg-surface-muted text-app-muted',
-  CANCELLED: 'soft-danger',
-}
+import { NotificationManagementTable } from '../components/NotificationManagementTable'
 
 type DeliveryStats = {
   recipientCount: number
@@ -167,114 +158,23 @@ export function NotificationManagementPage() {
           </button>
         </div>
 
-        <div className="app-scrollbar min-h-0 flex-1 overflow-auto">
-          <table className="w-full min-w-[920px] border-collapse text-left">
-            <thead className="bg-surface-muted text-app-muted sticky top-0 z-10">
-              <tr>
-                {['code', 'title', 'audience', 'sendAt', 'sender', 'status', 'actions'].map(
-                  (key) => (
-                    <th key={key} className="px-3 py-2.5 font-semibold">
-                      {t(`adminNotifications.table.${key}`)}
-                    </th>
-                  ),
-                )}
-              </tr>
-            </thead>
-            <tbody>
-              {visibleItems.map((item) => (
-                <tr key={item.id} className="border-app-border border-t">
-                  <td className="text-app-muted px-3 py-3 font-mono">{item.code}</td>
-                  <td className="max-w-sm px-3 py-3">
-                    <p className="text-app truncate font-semibold">{item.title}</p>
-                    <p className="text-app-muted mt-0.5 line-clamp-1">{item.content}</p>
-                  </td>
-                  <td className="px-3 py-3">
-                    <p className="text-app font-medium">
-                      {t(`adminNotifications.audienceType.${item.audience.type}`)}
-                    </p>
-                    <p className="text-app-muted">
-                      {t('adminNotifications.recipientCount', { count: item.recipientCount })}
-                    </p>
-                  </td>
-                  <td className="text-app px-3 py-3">
-                    {formatDate(item.publishedAt ?? item.scheduledAt)}
-                  </td>
-                  <td className="px-3 py-3">
-                    <p className="text-app font-medium">{item.createdByName}</p>
-                    <p className="text-app-muted">{item.createdByRole}</p>
-                  </td>
-                  <td className="px-3 py-3">
-                    <span className={`${STATUS_CLASS[item.status]} status-badge`}>
-                      {t(`adminNotifications.announcementStatus.${item.status}`)}
-                    </span>
-                  </td>
-                  <td className="px-3 py-3">
-                    <div className="flex items-center gap-1">
-                      <button
-                        type="button"
-                        onClick={() => void openDetails(item)}
-                        title={t('adminNotifications.actions.view')}
-                        className="text-app-muted interactive-muted grid h-8 w-8 place-items-center rounded-lg"
-                      >
-                        <Eye size={15} />
-                      </button>
-                      {(item.status === 'DRAFT' || item.status === 'SCHEDULED') && (
-                        <>
-                          <PermissionGate permission={PERMISSIONS.NOTIFICATION_SEND}>
-                            <button
-                              type="button"
-                              disabled={workingId === item.id}
-                              onClick={() => void perform(item.id, 'publish')}
-                              title={t('adminNotifications.managementActions.publish')}
-                              className="soft-success grid h-8 w-8 place-items-center rounded-lg disabled:opacity-50"
-                            >
-                              <Radio size={15} />
-                            </button>
-                          </PermissionGate>
-                          <button
-                            type="button"
-                            disabled={workingId === item.id}
-                            onClick={() => void perform(item.id, 'cancel')}
-                            title={t('adminNotifications.managementActions.cancel')}
-                            className="soft-danger grid h-8 w-8 place-items-center rounded-lg disabled:opacity-50"
-                          >
-                            <XCircle size={15} />
-                          </button>
-                        </>
-                      )}
-                    </div>
-                  </td>
-                </tr>
-              ))}
-              {!loading && visibleItems.length === 0 && (
-                <tr>
-                  <td colSpan={7} className="text-app-muted py-12 text-center">
-                    {t('adminNotifications.table.noResults')}
-                  </td>
-                </tr>
-              )}
-              {loading && (
-                <tr>
-                  <td colSpan={7} className="p-0">
-                    <LoadingOverlay title={t('adminNotifications.loading')} />
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-        <div className="border-app-border shrink-0 border-t p-3">
-          <Pagination
-            currentPage={page}
-            totalItems={totalItems}
-            pageSize={pageSize}
-            onPageSizeChange={(value) => {
-              setPageSize(value)
-              setPage(1)
-            }}
-            onPageChange={setPage}
-          />
-        </div>
+        <NotificationManagementTable
+          items={visibleItems}
+          isLoading={loading}
+          page={page}
+          pageSize={pageSize}
+          totalItems={totalItems}
+          workingId={workingId}
+          formatDate={formatDate}
+          onView={(item) => void openDetails(item)}
+          onPublish={(id) => void perform(id, 'publish')}
+          onCancel={(id) => void perform(id, 'cancel')}
+          onPageChange={setPage}
+          onPageSizeChange={(value) => {
+            setPageSize(value)
+            setPage(1)
+          }}
+        />
       </section>
 
       {selected && (
@@ -282,7 +182,7 @@ export function NotificationManagementPage() {
           role="dialog"
           aria-modal="true"
           aria-label={selected.title}
-          className="fixed inset-0 z-[70] grid place-items-center bg-black/45 p-4"
+          className="mobile-overlay fixed inset-0 z-[70] grid place-items-center p-4"
           onMouseDown={(event) => {
             if (event.target === event.currentTarget) setSelected(null)
           }}

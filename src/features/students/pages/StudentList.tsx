@@ -212,7 +212,7 @@ export function StudentList() {
         {error ? (
           <div className="text-danger p-5 text-center">{t(error)}</div>
         ) : (
-          <div className="min-h-0 flex-1 overflow-hidden">
+          <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
             <StudentTable
               students={students}
               isLoading={isLoading}

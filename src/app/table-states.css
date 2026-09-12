@@ -1,0 +1,12 @@
+/* Loading and empty rows span the table; only actual data rows get hover feedback. */
+table tbody tr:has(> td[colspan]) {
+  cursor: default;
+}
+
+table tbody tr:has(> td[colspan]):hover {
+  background: transparent !important;
+}
+
+table:has(> tbody > tr:only-child > td[colspan]) {
+  height: 100%;
+}

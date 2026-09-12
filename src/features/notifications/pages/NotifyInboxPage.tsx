@@ -266,7 +266,7 @@ export function NotifyInboxPage() {
           role="dialog"
           aria-modal="true"
           aria-label={t('notifyInbox.details.title')}
-          className="fixed inset-0 z-[80] grid place-items-center bg-slate-950/50 p-4 backdrop-blur-[1px]"
+          className="mobile-overlay fixed inset-0 z-[80] grid place-items-center p-4"
           onMouseDown={(event) => {
             if (event.target === event.currentTarget) setSelectedId(null)
           }}
