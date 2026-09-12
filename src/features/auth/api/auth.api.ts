@@ -48,7 +48,21 @@ export async function login(input: Omit<AuthLoginInput, 'rememberMe'>) {
         gender: 'Nam',
         birthDate: '2000-01-01',
         role: 'STUDENT',
-        permissions: [],
+        permissions: [
+          'bang_dieu_khien.xem',
+          'sinh_vien.xem',
+          'sinh_vien.cap_nhat',
+          'co_so_vat_chat.xem',
+          'ho_so_cu_tru.xem',
+          'dang_ky.xem',
+          'nhan_phong.xem',
+          'chuyen_phong.xem',
+          'tra_phong.xem',
+          'bao_tri.xem',
+          'thong_bao.xem',
+          'hoa_don.xem',
+          'noi_quy.xem',
+        ],
         active: true,
         createdAt: new Date().toISOString(),
       },
@@ -63,6 +77,17 @@ export function refresh(refreshToken: string) {
 
 export async function refreshAuthSession(refreshToken: string) {
   return refresh(refreshToken)
+}
+
+export async function getCurrentUser(accessToken: string) {
+  const response = await fetch(`${appConfig.apiUrl}/auth/session`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      'Content-Type': 'application/json',
+    },
+  })
+  return parseJsonResponse<AuthApiResponse['user']>(response)
 }
 
 export async function logout(refreshToken: string, accessToken: string) {

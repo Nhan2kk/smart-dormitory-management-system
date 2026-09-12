@@ -5,7 +5,9 @@ Tài liệu này là nguồn quy ước chung cho toàn bộ đồ án. Mọi m�
 ## 1. Công nghệ và tổ chức mã nguồn
 
 - Giao diện được xây dựng bằng React và TypeScript.
-- Mỗi nghiệp vụ nằm trong `src/features/<feature>` và có thể tách thành `api`, `components`, `hooks`, `pages`, `validation` và file export `index.ts`.
+- Mỗi nghiệp vụ nằm trong `src/features/<feature>` và được tách theo trách nhiệm thành `api`, `components`, `hooks`, `pages`, `validation` và file export `index.ts` khi có thành phần tương ứng.
+- `pages` chỉ chứa màn hình chính và logic điều phối của feature. Popup, modal, form, bảng hoặc khối giao diện con của riêng feature phải đặt trong `src/features/<feature>/components` rồi import vào page; không khai báo trực tiếp các component này trong file page.
+- `components` bên trong feature chỉ dành cho thành phần được dùng trong feature đó. Thành phần được tái sử dụng ở nhiều feature phải chuyển lên `src/common/components`.
 - Component dùng lại trong toàn hệ thống phải đặt tại `src/common/components`. Ví dụ: sidebar, bảng, phân trang, modal, nút và trung tâm thông báo.
 - Toàn bộ type dùng chung hoặc type nghiệp vụ phải được khai báo trong `src/common/types`, sau đó export qua `src/common/types/index.ts`. Không khai báo type dùng chung rải rác trong component.
 - Dữ liệu mẫu đặt tại `src/mocks`. Khi chưa có API, màn hình phải có mock data đủ để kiểm tra luồng chuẩn của sinh viên.

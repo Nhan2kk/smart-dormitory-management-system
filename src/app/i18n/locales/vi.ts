@@ -1154,7 +1154,9 @@ export const vi = {
       details: 'Xem chi tiết',
       permissions: 'Phân quyền',
       disable: 'Vô hiệu hóa',
+      enable: 'Mở khóa',
       save: 'Lưu phân quyền',
+      saving: 'Đang lưu...',
     },
     details: {
       userTitle: 'Chi tiết quyền người dùng',

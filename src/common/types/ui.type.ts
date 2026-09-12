@@ -15,6 +15,7 @@ export type SidebarNavigationItem = {
   icon: LucideIcon
   end?: boolean
   permission?: string
+  anyPermissions?: string[]
   children?: SidebarNavigationItem[]
 }
 export type SidebarProps = {

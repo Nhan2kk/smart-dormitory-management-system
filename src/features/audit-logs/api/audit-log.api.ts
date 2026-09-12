@@ -1,6 +1,4 @@
 import { httpClient } from '../../../common/services/axios'
-import type { UserRole } from '../../../common/types'
-
 export type AuditLogDto = {
   id: string
   requestId: string
@@ -11,15 +9,15 @@ export type AuditLogDto = {
   actorId: string
   actorUsername: string
   actorName: string
-  actorRole: UserRole
+  actorRole: 'ADMIN' | 'EMPLOYEE' | 'STUDENT' | 'SYSTEM'
   targetType: string
   targetId: string
   targetName: string | null
   beforeData: unknown
   afterData: unknown
   httpMethod: string
-  requestPath: string
-  ipAddress: string
+  requestPath: string | null
+  ipAddress: string | null
   userAgent: string | null
   metadata: Record<string, unknown>
   occurredAt: string
@@ -27,5 +25,6 @@ export type AuditLogDto = {
 }
 
 export const auditLogApi = {
-  getLatest: () => httpClient<AuditLogDto[]>('/management/audit-logs'),
+  getLatest: () =>
+    httpClient<AuditLogDto[]>('/management/audit-logs/search', { method: 'POST' }),
 }

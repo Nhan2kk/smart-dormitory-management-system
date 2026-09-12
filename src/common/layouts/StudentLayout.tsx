@@ -11,6 +11,7 @@ import { useNotificationStore } from '../../app/store/notification.store'
 import { NotificationCenter } from '../components/NotificationCenter'
 import { Sidebar } from '../components/Sidebar'
 import { ConfirmDialog } from '../components/ConfirmDialog'
+import { filterNavigationByPermission } from '../utils/permission'
 
 const SIDEBAR_STORAGE_KEY = 'smart-dorm.sidebar-collapsed'
 
@@ -37,7 +38,8 @@ export function StudentLayout() {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(
     () => localStorage.getItem(SIDEBAR_STORAGE_KEY) === 'true',
   )
-  const currentPage = STUDENT_NAVIGATION.find((item) => pathname === item.path)
+  const navigation = filterNavigationByPermission(STUDENT_NAVIGATION, user)
+  const currentPage = navigation.find((item) => pathname === item.path)
 
   useEffect(() => {
     localStorage.setItem(SIDEBAR_STORAGE_KEY, String(sidebarCollapsed))
@@ -48,7 +50,7 @@ export function StudentLayout() {
   return (
     <div className="bg-canvas h-screen overflow-hidden">
       <Sidebar
-        items={STUDENT_NAVIGATION}
+        items={navigation}
         mobileOpen={mobileOpen}
         collapsed={sidebarCollapsed}
         onMobileClose={() => setMobileOpen(false)}

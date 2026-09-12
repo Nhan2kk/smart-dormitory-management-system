@@ -8,7 +8,13 @@ import { IndexRedirect } from './index-redirect'
 import { NotFoundPage } from './not-found.page'
 import { ComingSoonPage } from './coming-soon.page'
 import { ROUTE_PATHS, ROUTE_SEGMENTS } from './route.constants'
-import { RedirectIfAuth, RequireAuth, RequirePermission, RequireRole } from './auth-guards'
+import {
+  RedirectIfAuth,
+  RequireAnyPermission,
+  RequireAuth,
+  RequirePermission,
+  RequireRole,
+} from './auth-guards'
 import { PERMISSIONS } from '../../common/constants'
 import { ForbiddenPage } from './forbidden.page'
 import { BuildingsPage } from '../../features/buildings'
@@ -272,17 +278,54 @@ export const appRoutes: RouteObject[] = [
                 children: [
                   { index: true, Component: StudentDashboardPage },
                   {
-                    path: ROUTE_SEGMENTS.studentRegisterDorm,
-                    Component: DormRegistrationPage,
+                    element: <RequirePermission permission={PERMISSIONS.REGISTRATION_READ} />,
+                    children: [
+                      {
+                        path: ROUTE_SEGMENTS.studentRegisterDorm,
+                        Component: DormRegistrationPage,
+                      },
+                    ],
                   },
-                  { path: ROUTE_SEGMENTS.studentCheckIn, Component: CheckInPage },
-                  { path: ROUTE_SEGMENTS.studentDebts, Component: StudentBillsPage },
-                  { path: ROUTE_SEGMENTS.studentProfile, Component: ProfileEditPage },
-                  { path: ROUTE_SEGMENTS.studentRequests, Component: StudentRequestsPage },
-                  { path: ROUTE_SEGMENTS.studentNotifications, Component: NotifyInboxPage },
                   {
-                    path: ROUTE_SEGMENTS.studentResidencyRecord,
-                    Component: StudentResidencyRecordPage,
+                    element: <RequirePermission permission={PERMISSIONS.CHECK_IN_READ} />,
+                    children: [{ path: ROUTE_SEGMENTS.studentCheckIn, Component: CheckInPage }],
+                  },
+                  {
+                    element: <RequirePermission permission={PERMISSIONS.BILL_READ} />,
+                    children: [{ path: ROUTE_SEGMENTS.studentDebts, Component: StudentBillsPage }],
+                  },
+                  {
+                    element: <RequirePermission permission={PERMISSIONS.STUDENT_READ} />,
+                    children: [{ path: ROUTE_SEGMENTS.studentProfile, Component: ProfileEditPage }],
+                  },
+                  {
+                    element: (
+                      <RequireAnyPermission
+                        permissions={[
+                          PERMISSIONS.ROOM_TRANSFER_READ,
+                          PERMISSIONS.ROOM_CHECKOUT_READ,
+                          PERMISSIONS.MAINTENANCE_READ,
+                        ]}
+                      />
+                    ),
+                    children: [
+                      { path: ROUTE_SEGMENTS.studentRequests, Component: StudentRequestsPage },
+                    ],
+                  },
+                  {
+                    element: <RequirePermission permission={PERMISSIONS.NOTIFICATION_READ} />,
+                    children: [
+                      { path: ROUTE_SEGMENTS.studentNotifications, Component: NotifyInboxPage },
+                    ],
+                  },
+                  {
+                    element: <RequirePermission permission={PERMISSIONS.RESIDENCY_READ} />,
+                    children: [
+                      {
+                        path: ROUTE_SEGMENTS.studentResidencyRecord,
+                        Component: StudentResidencyRecordPage,
+                      },
+                    ],
                   },
                 ],
               },

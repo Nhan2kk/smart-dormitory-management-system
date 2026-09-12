@@ -13,7 +13,11 @@ export function filterNavigationByPermission(
 ): SidebarNavigationItem[] {
   return items.flatMap((item) => {
     const children = item.children ? filterNavigationByPermission(item.children, user) : undefined
-    const visible = item.children ? Boolean(children?.length) : hasPermission(user, item.permission)
+    const visible = item.children
+      ? Boolean(children?.length)
+      : item.anyPermissions
+        ? item.anyPermissions.some((permission) => hasPermission(user, permission))
+        : hasPermission(user, item.permission)
     return visible ? [{ ...item, children }] : []
   })
 }

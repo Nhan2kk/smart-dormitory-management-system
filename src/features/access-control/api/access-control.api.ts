@@ -12,6 +12,7 @@ export type RoleAccessDto = {
   role: UserRole
   name: string
   permissionCodes: string[]
+  availablePermissionCodes: string[]
   editable: boolean
 }
 
@@ -29,9 +30,13 @@ export type UserAccessDto = {
 const BASE_PATH = '/management/access-control'
 
 export const accessControlApi = {
-  getPermissions: () => httpClient<PermissionDto[]>(`${BASE_PATH}/permissions`),
-  getRoles: () => httpClient<RoleAccessDto[]>(`${BASE_PATH}/roles`),
-  getUsers: () => httpClient<UserAccessDto[]>(`${BASE_PATH}/users`),
+  getPermissions: () =>
+    httpClient<PermissionDto[]>(`${BASE_PATH}/permissions/search`, { method: 'POST' }),
+  getRoles: () => httpClient<RoleAccessDto[]>(`${BASE_PATH}/roles/search`, { method: 'POST' }),
+  getStudentUsers: () =>
+    httpClient<UserAccessDto[]>(`${BASE_PATH}/users/students/search`, { method: 'POST' }),
+  getEmployeeUsers: () =>
+    httpClient<UserAccessDto[]>(`${BASE_PATH}/users/employees/search`, { method: 'POST' }),
   updateRolePermissions(role: UserRole, permissionCodes: string[]) {
     return httpClient<RoleAccessDto>(`${BASE_PATH}/roles/${role}/permissions`, {
       method: 'PUT',
@@ -50,6 +55,13 @@ export const accessControlApi = {
     return httpClient<UserAccessDto>(`${BASE_PATH}/users/${id}/status`, {
       method: 'PATCH',
       body: JSON.stringify({ active }),
+    })
+  },
+
+  updateEmployeePermissions(id: string, permissionCodes: string[]) {
+    return httpClient<UserAccessDto>(`${BASE_PATH}/users/${id}/permissions`, {
+      method: 'PUT',
+      body: JSON.stringify({ permissionCodes }),
     })
   },
 }

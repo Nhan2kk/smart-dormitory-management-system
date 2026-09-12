@@ -9,6 +9,7 @@ import {
   BellRing,
 } from 'lucide-react'
 import type { AppRoutePath, SidebarNavigationItem } from '../../common/types'
+import { PERMISSIONS } from '../../common/constants'
 import { ROUTE_PATHS } from './route.constants'
 
 export const STUDENT_NAVIGATION: (SidebarNavigationItem & { path: AppRoutePath })[] = [
@@ -24,41 +25,52 @@ export const STUDENT_NAVIGATION: (SidebarNavigationItem & { path: AppRoutePath }
     labelKey: 'common.notificationInbox',
     path: ROUTE_PATHS.studentNotifications,
     icon: BellRing,
+    permission: PERMISSIONS.NOTIFICATION_READ,
   },
   {
     id: 'register-dorm',
     labelKey: 'common.registerDorm',
     path: ROUTE_PATHS.studentRegisterDorm,
     icon: ClipboardList,
+    permission: PERMISSIONS.REGISTRATION_READ,
   },
   {
     id: 'check-in',
     labelKey: 'common.checkIn',
     path: ROUTE_PATHS.studentCheckIn,
     icon: DoorOpen,
+    permission: PERMISSIONS.CHECK_IN_READ,
   },
   {
     id: 'student-residency-record',
     labelKey: 'common.residencyRecord',
     path: ROUTE_PATHS.studentResidencyRecord,
     icon: FileBadge,
+    permission: PERMISSIONS.RESIDENCY_READ,
   },
   {
     id: 'debts',
     labelKey: 'common.debts',
     path: ROUTE_PATHS.studentDebts,
     icon: WalletCards,
+    permission: PERMISSIONS.BILL_READ,
   },
   {
     id: 'student-requests',
     labelKey: 'common.myRequests',
     path: ROUTE_PATHS.studentRequests,
     icon: Send,
+    anyPermissions: [
+      PERMISSIONS.ROOM_TRANSFER_READ,
+      PERMISSIONS.ROOM_CHECKOUT_READ,
+      PERMISSIONS.MAINTENANCE_READ,
+    ],
   },
   {
     id: 'student-profile',
     labelKey: 'common.personalProfile',
     path: ROUTE_PATHS.studentProfile,
     icon: UserRound,
+    permission: PERMISSIONS.STUDENT_READ,
   },
 ]

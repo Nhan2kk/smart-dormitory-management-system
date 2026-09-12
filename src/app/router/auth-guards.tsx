@@ -55,3 +55,13 @@ export function RequirePermission({ permission }: { permission: string }) {
 
   return <Outlet />
 }
+
+export function RequireAnyPermission({ permissions }: { permissions: string[] }) {
+  const { user } = useAuthStore()
+
+  if (!permissions.some((permission) => hasPermission(user, permission))) {
+    return <Navigate replace to={ROUTE_PATHS.forbidden} />
+  }
+
+  return <Outlet />
+}

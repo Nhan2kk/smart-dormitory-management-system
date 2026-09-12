@@ -1144,7 +1144,9 @@ export const en = {
       details: 'View details',
       permissions: 'Manage permissions',
       disable: 'Disable',
+      enable: 'Enable',
       save: 'Save permissions',
+      saving: 'Saving...',
     },
     details: {
       userTitle: 'User permission details',

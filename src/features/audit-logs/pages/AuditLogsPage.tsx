@@ -8,6 +8,21 @@ const ACTION_NAMES: Record<string, string> = {
   CAP_NHAT_QUYEN_VAI_TRO: 'Cập nhật quyền vai trò',
   DOI_VAI_TRO: 'Đổi vai trò người dùng',
   DOI_TRANG_THAI: 'Đổi trạng thái tài khoản',
+  TAO_DANG_KY_KTX: 'Tạo đăng ký KTX',
+  THANH_TOAN_DANG_KY_KTX: 'Thanh toán đăng ký KTX',
+  HUY_DANG_KY_KTX: 'Hủy đăng ký KTX',
+  DUYET_DANG_KY_KTX: 'Duyệt đăng ký KTX',
+  TU_CHOI_DANG_KY_KTX: 'Từ chối đăng ký KTX',
+  HET_HAN_DANG_KY_KTX: 'Đăng ký KTX hết hạn',
+  THANH_TOAN_HOA_DON: 'Thanh toán hóa đơn',
+  GUI_THONG_BAO_TRUC_TIEP: 'Gửi thông báo trực tiếp',
+  TAO_THONG_BAO: 'Tạo thông báo',
+  CAP_NHAT_THONG_BAO: 'Cập nhật thông báo',
+  LEN_LICH_THONG_BAO: 'Lên lịch thông báo',
+  PHAT_HANH_THONG_BAO: 'Phát hành thông báo',
+  HUY_THONG_BAO: 'Hủy thông báo',
+  PHAT_HANH_THONG_BAO_TU_DONG: 'Tự động phát hành thông báo',
+  KHOI_PHUC_PHAT_HANH_THONG_BAO: 'Khôi phục phát hành thông báo',
 }
 
 function displayValue(value: unknown) {
@@ -76,7 +91,7 @@ export function AuditLogsPage() {
         <div>
           <h1 className="text-app text-[22px] font-semibold">Nhật ký hệ thống</h1>
           <p className="text-app-muted mt-1">
-            Theo dõi thay đổi quyền, vai trò và trạng thái tài khoản. Hiển thị 100 sự kiện mới nhất.
+            Theo dõi phân quyền, đăng ký KTX, thông báo và thanh toán. Hiển thị 100 sự kiện mới nhất.
           </p>
         </div>
         <Button variant="secondary" onClick={() => void loadLogs()} disabled={loading}>
@@ -126,7 +141,6 @@ export function AuditLogsPage() {
                 <td className="border-app-border border p-3">
                   <span className="text-app block font-medium">{log.actorName}</span>
                   <span className="text-app-muted block">{log.actorUsername}</span>
-                  <code className="text-app-muted text-xs">{log.actorRole}</code>
                 </td>
                 <td className="border-app-border border p-3">
                   <span className="block font-medium">

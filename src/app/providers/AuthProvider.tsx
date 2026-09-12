@@ -8,6 +8,7 @@ import {
 import { AuthStoreContext } from '../store/auth.store'
 import type { AuthApiResponse, AuthSession, AuthLoginInput } from '../../common/types'
 import {
+  getCurrentUser,
   login as loginRequest,
   logout as logoutRequest,
   refresh as refreshRequest,
@@ -26,6 +27,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSessionState] = useState<AuthSession | null>(() => getAuthSession())
 
   useEffect(() => subscribeAuthSession(() => setSessionState(getAuthSession())), [])
+
+  useEffect(() => {
+    const currentSession = getAuthSession()
+    if (!currentSession?.accessToken) return
+
+    let cancelled = false
+    void getCurrentUser(currentSession.accessToken)
+      .then((user) => {
+        if (!cancelled) {
+          setAuthSession({ ...currentSession, user })
+        }
+      })
+      .catch(() => undefined)
+    return () => {
+      cancelled = true
+    }
+  }, [])
 
   const login = useCallback(async (input: AuthLoginInput) => {
     const response = await loginRequest({ username: input.username, password: input.password })
