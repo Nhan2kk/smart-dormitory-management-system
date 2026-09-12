@@ -11,6 +11,7 @@ const AUTH_ROLE_LABEL_KEYS: Record<string, string> = {
   ADMIN: 'common.roles.admin',
   ADMINISTRATOR: 'common.roles.admin',
   STUDENT: 'common.roles.student',
+  EMPLOYEE: 'common.roles.staff',
   STAFF: 'common.roles.staff',
   ACCOUNTANT: 'common.roles.accountant',
   SECURITY: 'common.roles.security',

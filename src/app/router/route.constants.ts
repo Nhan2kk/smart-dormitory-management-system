@@ -4,6 +4,7 @@ export const ROUTE_PATHS = {
   root: '/',
   login: '/login',
   forbidden: '/forbidden',
+  preferences: '/preferences',
   dashboard: '/dashboard',
   students: '/students',
   rooms: '/facilities/rooms',
@@ -35,6 +36,7 @@ export const ROUTE_PATHS = {
   notificationManagement: '/notifications/manage',
   notificationCreate: '/notifications/new',
   studentHome: '/student',
+  studentPreferences: '/student/preferences',
   studentRegisterDorm: '/student/register-dorm',
   studentCheckIn: '/student/check-in',
   studentDebts: '/student/debts',
@@ -47,6 +49,7 @@ export const ROUTE_PATHS = {
 export const ROUTE_SEGMENTS = {
   login: 'login',
   forbidden: 'forbidden',
+  preferences: 'preferences',
   dashboard: 'dashboard',
   students: 'students',
   rooms: 'rooms',

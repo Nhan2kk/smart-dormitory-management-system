@@ -1,27 +1,31 @@
-import { ShieldX } from 'lucide-react'
-import { Link } from 'react-router'
+import { useTranslation } from 'react-i18next'
+import { ErrorPageLayout } from '../../common/components/ErrorPageLayout'
+import forbiddenLight from '../../assets/images/error-pages/403-light.png'
+import forbiddenDark from '../../assets/images/error-pages/403-dark.png'
 import { useAuthStore } from '../store/auth.store'
 import { ROUTE_PATHS } from './route.constants'
 
 export function ForbiddenPage() {
+  const { t } = useTranslation()
   const { user } = useAuthStore()
-  const home = user?.role === 'STUDENT' ? ROUTE_PATHS.studentHome : ROUTE_PATHS.dashboard
+  const home =
+    user?.role === 'STUDENT'
+      ? ROUTE_PATHS.studentHome
+      : user?.role === 'EMPLOYEE'
+        ? ROUTE_PATHS.notifications
+        : ROUTE_PATHS.dashboard
 
   return (
-    <div className="bg-canvas grid min-h-screen place-items-center p-5 text-center">
-      <div className="border-app-border bg-surface max-w-md rounded-xl border p-6">
-        <ShieldX className="text-danger mx-auto" size={48} />
-        <h1 className="text-app mt-4 text-[22px] font-semibold">Không có quyền truy cập</h1>
-        <p className="text-app-muted mt-2">
-          Tài khoản của bạn chưa được cấp quyền sử dụng chức năng này.
-        </p>
-        <Link
-          to={home}
-          className="bg-primary text-on-primary mt-5 inline-flex rounded-lg px-4 py-2 font-semibold"
-        >
-          Quay về trang chính
-        </Link>
-      </div>
-    </div>
+    <ErrorPageLayout
+      code={403}
+      title={t('common.forbiddenTitle')}
+      description={t('common.forbiddenDescription')}
+      lightImage={forbiddenLight}
+      darkImage={forbiddenDark}
+      imageAlt={t('common.forbiddenTitle')}
+      homePath={home}
+      homeLabel={t('common.backHome')}
+      backLabel={t('common.backPrevious')}
+    />
   )
 }

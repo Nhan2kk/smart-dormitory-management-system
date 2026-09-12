@@ -3,18 +3,21 @@ import type { PaginatedResponse, Student, StudentQuery } from '../../../common/t
 
 export const studentApi = {
   async getAll(query: StudentQuery) {
-    const response = await httpClient<PaginatedResponse<Student>>('/management/students/searchRequest', {
-      method: 'POST',
-      body: JSON.stringify({
-        page: query.page,
-        size: query.size,
-        keyword: query.keyword.trim() || null,
-        faculty: query.faculty || null,
-        course: query.course || null,
-        roomNumber: query.room || null,
-        residencyStatus: query.residencyStatus === 'all' ? null : query.residencyStatus,
-      }),
-    })
+    const response = await httpClient<PaginatedResponse<Student>>(
+      '/management/students/searchRequest',
+      {
+        method: 'POST',
+        body: JSON.stringify({
+          page: query.page,
+          size: query.size,
+          keyword: query.keyword.trim() || null,
+          faculty: query.faculty || null,
+          course: query.course || null,
+          roomNumber: query.room || null,
+          residencyStatus: query.residencyStatus === 'all' ? null : query.residencyStatus,
+        }),
+      },
+    )
 
     // Inject residencyStatus based on status for mock presentation
     response.content = response.content.map((student) => {

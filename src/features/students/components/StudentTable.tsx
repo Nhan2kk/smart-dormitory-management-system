@@ -1,7 +1,8 @@
 import { useTranslation } from 'react-i18next'
+import { DataTable } from '../../../common/components'
+import type { DataTableColumn, Student } from '../../../common/types'
 import { formatDate } from '../../../common/utils/date'
 import { GENDER_LABELS } from '../constants'
-import type { Student } from '../../../common/types'
 
 const residencyClasses: Record<string, string> = {
   resident: 'bg-success/10 text-success ring-1 ring-success/30',
@@ -9,72 +10,114 @@ const residencyClasses: Record<string, string> = {
   pending: 'bg-warning/10 text-warning ring-1 ring-warning/30',
 }
 
+type StudentTableProps = {
+  students: Student[]
+  isLoading: boolean
+  onView: (student: Student) => void
+  currentPage: number
+  pageSize: number
+  totalItems: number
+  onPageChange: (page: number) => void
+  onPageSizeChange: (pageSize: number) => void
+}
+
 export function StudentTable({
   students,
   isLoading,
   onView,
-  startIndex = 0,
-}: {
-  students: Student[]
-  isLoading: boolean
-  onView: (student: Student) => void
-  startIndex?: number
-}) {
+  currentPage,
+  pageSize,
+  totalItems,
+  onPageChange,
+  onPageSizeChange,
+}: StudentTableProps) {
   const { t, i18n } = useTranslation()
-
-  if (isLoading)
-    return <div className="text-app-muted p-5 text-center">{t('students.loading')}</div>
-  if (!students.length)
-    return <div className="text-app-muted p-5 text-center">{t('students.empty')}</div>
+  const startIndex = (currentPage - 1) * pageSize
+  const columns: DataTableColumn<Student>[] = [
+    {
+      key: 'index',
+      header: t('common.sequenceNumber'),
+      width: 72,
+      align: 'center',
+      dataColumn: 'index',
+      render: (_student, index) => startIndex + index + 1,
+    },
+    {
+      key: 'studentCode',
+      header: t('students.fields.studentCode'),
+      minWidth: 150,
+      cellClassName: 'font-medium text-app',
+      render: (student) => student.studentCode,
+    },
+    {
+      key: 'student',
+      header: t('students.fields.student'),
+      minWidth: 190,
+      cellClassName: 'font-semibold text-app',
+      render: (student) => student.fullName,
+    },
+    {
+      key: 'gender',
+      header: t('students.fields.gender'),
+      minWidth: 100,
+      render: (student) => t(GENDER_LABELS[student.gender]),
+    },
+    {
+      key: 'faculty',
+      header: t('students.fields.faculty'),
+      minWidth: 210,
+      render: (student) => student.faculty ?? '—',
+    },
+    {
+      key: 'course',
+      header: t('students.fields.course'),
+      minWidth: 110,
+      render: (student) => student.course ?? '—',
+    },
+    {
+      key: 'room',
+      header: t('students.fields.room'),
+      minWidth: 110,
+      cellClassName: 'font-medium text-app',
+      render: (student) => student.roomNumber ?? '—',
+    },
+    {
+      key: 'dateOfBirth',
+      header: t('students.fields.dateOfBirth'),
+      minWidth: 140,
+      render: (student) => formatDate(student.dateOfBirth, i18n.resolvedLanguage),
+    },
+    {
+      key: 'residencyStatus',
+      header: t('students.fields.residencyStatus'),
+      minWidth: 160,
+      align: 'center',
+      dataColumn: 'status',
+      render: (student) => (
+        <span className={`status-badge ${residencyClasses[student.residencyStatus]}`}>
+          {t(`students.residencyStatus.${student.residencyStatus}`)}
+        </span>
+      ),
+    },
+  ]
 
   return (
-    <div className="app-scrollbar h-full overflow-auto">
-      <table className="w-full min-w-[1320px] text-left text-[13px] whitespace-nowrap">
-        <thead className="sticky top-0 bg-surface-muted backdrop-blur z-10 border-b border-app-border uppercase tracking-wide text-[13px] text-app-muted font-semibold">
-          <tr>
-            <th className="px-5 py-3">{t('common.sequenceNumber')}</th>
-            <th className="px-5 py-3">{t('students.fields.studentCode')}</th>
-            <th className="px-5 py-3">{t('students.fields.student')}</th>
-            <th className="px-5 py-3">{t('students.fields.gender')}</th>
-            <th className="px-5 py-3">{t('students.fields.faculty')}</th>
-            <th className="px-5 py-3">{t('students.fields.course')}</th>
-            <th className="px-5 py-3">{t('students.fields.room')}</th>
-            <th className="px-5 py-3">{t('students.fields.dateOfBirth')}</th>
-            <th className="px-5 py-3">{t('students.fields.residencyStatus')}</th>
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-app-border">
-          {students.map((student, index) => (
-            <tr
-              key={student.id}
-              className="hover:bg-surface-muted cursor-pointer transition"
-              onClick={() => onView(student)}
-            >
-              <td data-column="index" className="px-5 py-4 text-center text-app-muted">
-                {startIndex + index + 1}
-              </td>
-              <td className="px-5 py-4 font-medium text-app">{student.studentCode}</td>
-              <td className="px-5 py-4">
-                <div className="font-semibold text-app">{student.fullName}</div>
-              </td>
-              <td className="px-5 py-4 text-app">{t(GENDER_LABELS[student.gender])}</td>
-              <td className="px-5 py-4 text-app">{student.faculty ?? '—'}</td>
-              <td className="px-5 py-4 text-app">{student.course ?? '—'}</td>
-              <td className="px-5 py-4 font-medium text-app">{student.roomNumber ?? '—'}</td>
-              <td className="px-5 py-4 text-app">
-                {formatDate(student.dateOfBirth, i18n.resolvedLanguage)}
-              </td>
-              <td data-column="status" className="px-5 py-4">
-                <span
-                  className={`status-badge text-[13px] ${residencyClasses[student.residencyStatus]}`}
-                >
-                  {t(`students.residencyStatus.${student.residencyStatus}`)}
-                </span>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <DataTable
+      rows={students}
+      columns={columns}
+      getRowKey={(student) => student.id}
+      isLoading={isLoading}
+      loadingContent={t('students.loading')}
+      emptyContent={t('students.empty')}
+      minWidth={1320}
+      onRowClick={onView}
+      pagination={{
+        currentPage,
+        pageSize,
+        totalItems,
+        onPageChange,
+        onPageSizeChange,
+      }}
+    />
   )
 }

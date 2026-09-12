@@ -1,4 +1,10 @@
 export const en = {
+  preferences: {
+    light: 'Light',
+    dark: 'Dark',
+    vietnamese: 'Vietnamese',
+    english: 'English',
+  },
   common: {
     dashboard: 'Dashboard',
     login: 'Login',
@@ -28,7 +34,7 @@ export const en = {
     registrationManagement: 'Registration management',
     registrationCampaigns: 'Registration campaigns',
     registrationApplications: 'Registration applications',
-    systemSettings: 'System settings',
+    systemSettings: 'System configuration',
     accessControl: 'Access control',
     auditLogs: 'System audit logs',
     developerTools: 'Dev',
@@ -80,6 +86,8 @@ export const en = {
     view: 'View',
     sequenceNumber: 'No.',
     pagination: 'Pagination',
+    loading: 'Loading data...',
+    noData: 'No data available.',
     previousPage: 'Previous page',
     nextPage: 'Next page',
     itemsPerPage: 'Rows per page',
@@ -91,7 +99,12 @@ export const en = {
       'The route and navigation structure is ready. This module will be delivered in the next phase.',
     backDashboard: 'Back to Dashboard',
     notFound: 'Page not found',
-    notFoundDescription: 'The requested route does not exist.',
+    notFoundDescription: 'The page may have been removed, moved, or the address is incorrect.',
+    backHome: 'Go home',
+    backPrevious: 'Go back',
+    forbiddenTitle: 'You do not have access',
+    forbiddenDescription:
+      'Your account has not been granted access to this feature. Please contact an administrator if this is a mistake.',
     registerDorm: 'Dorm Registration',
     checkIn: 'Check-in',
     debts: 'Debts',

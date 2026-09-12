@@ -25,7 +25,8 @@ import {
   YAxis,
 } from 'recharts'
 import { useAppStore } from '../../../app/store'
-import { Button, Dropdown, Pagination } from '../../../common/components'
+import { Button, Dropdown, Pagination, PermissionGate } from '../../../common/components'
+import { PERMISSIONS } from '../../../common/constants'
 import type { UtilityRoomReading } from '../../../common/types'
 import {
   MOCK_UTILITY_REPORT,
@@ -78,7 +79,7 @@ export function UtilityReportPage() {
   const [keyword, setKeyword] = useState('')
   const [onlyAnomalies, setOnlyAnomalies] = useState(false)
   const [page, setPage] = useState(1)
-  const [pageSize, setPageSize] = useState(10)
+  const [pageSize, setPageSize] = useState(20)
   const locale = i18n.resolvedLanguage === 'en' ? 'en-US' : 'vi-VN'
   const formatNumber = useMemo(() => new Intl.NumberFormat(locale), [locale])
   const displayBuilding = (value: string) =>
@@ -223,11 +224,13 @@ export function UtilityReportPage() {
     <section className="app-scrollbar flex h-full min-h-0 flex-col gap-3 overflow-y-auto text-[13px] xl:overflow-hidden">
       <header className="flex shrink-0 flex-wrap items-center justify-between gap-3">
         <h1 className="text-app text-[22px] font-semibold">{t('utilityReport.title')}</h1>
-        <Button variant="secondary" onClick={exportReport}>
-          <span className="flex items-center gap-2">
-            <Download size={16} /> {t('utilityReport.export')}
-          </span>
-        </Button>
+        <PermissionGate permission={PERMISSIONS.REPORT_EXPORT}>
+          <Button variant="secondary" onClick={exportReport}>
+            <span className="flex items-center gap-2">
+              <Download size={16} /> {t('utilityReport.export')}
+            </span>
+          </Button>
+        </PermissionGate>
       </header>
 
       <div className="border-app-border bg-surface grid shrink-0 gap-2 rounded-xl border p-3 sm:grid-cols-2 xl:grid-cols-[repeat(5,minmax(135px,1fr))_auto]">
@@ -493,7 +496,7 @@ export function UtilityReportPage() {
             <h2 className="text-app shrink-0 text-sm font-semibold">
               {t('utilityReport.table.title')}
             </h2>
-            <label className="focus-group border-app-border bg-surface-muted flex max-w-xs min-w-[180px] flex-1 items-center rounded-lg border px-3">
+            <label className="focus-group border-app-border bg-surface flex max-w-xs min-w-[180px] flex-1 items-center rounded-lg border px-3">
               <Search className="text-app-muted shrink-0" size={15} />
               <input
                 value={keyword}

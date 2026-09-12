@@ -1,4 +1,4 @@
-import { HelpCircle, Languages, Menu, Moon, Search, Settings, Sun } from 'lucide-react'
+import { HelpCircle, Languages, Menu, Moon, Search, Sun } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Outlet, useLocation, useNavigate } from 'react-router'
@@ -10,12 +10,17 @@ import { useTheme } from '../../app/store/theme.store'
 import { useNotificationStore } from '../../app/store/notification.store'
 import { NotificationCenter } from '../components/NotificationCenter'
 import { Sidebar } from '../components/Sidebar'
+import type { SidebarNavigationItem } from '../components/Sidebar'
 import { ConfirmDialog } from '../components/ConfirmDialog'
 import { filterNavigationByPermission } from '../utils/permission'
 
 const SIDEBAR_STORAGE_KEY = 'smart-dorm.sidebar-collapsed'
 
-export function DashboardLayout() {
+export function DashboardLayout({
+  navigationItems,
+}: {
+  navigationItems?: SidebarNavigationItem[]
+}) {
   const { notify } = useAppStore()
   const { theme, toggleTheme } = useTheme()
   const { t, i18n } = useTranslation()
@@ -38,7 +43,7 @@ export function DashboardLayout() {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(
     () => localStorage.getItem(SIDEBAR_STORAGE_KEY) === 'true',
   )
-  const navigation = filterNavigationByPermission(ADMIN_NAVIGATION, user)
+  const navigation = navigationItems ?? filterNavigationByPermission(ADMIN_NAVIGATION, user)
   const currentPage = navigation.find((item) => pathname === item.path)
 
   useEffect(() => {
@@ -70,7 +75,7 @@ export function DashboardLayout() {
             >
               <Menu size={21} />
             </button>
-            <div className="focus-group bg-surface-muted hidden max-w-md flex-1 items-center rounded-full px-3 sm:flex">
+            <div className="focus-group bg-surface hidden max-w-md flex-1 items-center rounded-full px-3 sm:flex">
               <Search className="text-app-muted shrink-0" size={18} />
               <input
                 className="text-app w-full border-0 bg-transparent px-2 py-2 text-sm outline-none"
@@ -108,13 +113,6 @@ export function DashboardLayout() {
                   if (notification.targetPath) void navigate(notification.targetPath)
                 }}
               />
-              <button
-                type="button"
-                title={t('common.settings')}
-                className="text-app-muted interactive-muted hidden rounded-lg p-2 sm:block"
-              >
-                <Settings size={19} />
-              </button>
               <button
                 type="button"
                 title={t('common.help')}

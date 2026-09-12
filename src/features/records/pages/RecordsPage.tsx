@@ -1,11 +1,12 @@
-import { ArrowRight, Building2, CalendarDays, Eye, RotateCcw, Search } from 'lucide-react'
+import { ArrowRight, Building2, CalendarDays, RotateCcw, Search } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
-import { Dropdown, Pagination } from '../../../common/components'
+import { Dropdown } from '../../../common/components'
 import { useDebounce } from '../../../common/hooks/useDebounce'
 import { getErrorMessage } from '../../../common/services/interceptor'
 import type { ResidencyRecordResponse, ResidencyRecordType } from '../../../common/types'
+import { RecordsTable } from '../components'
 import { useResidencyRecordsAdmin } from '../hooks/useResidencyRecordsAdmin'
 
 const TYPE_CLASS: Record<ResidencyRecordType, string> = {
@@ -20,7 +21,7 @@ export function RecordsPage() {
   const [studentId, setStudentId] = useState('')
   const [recordType, setRecordType] = useState('all')
   const [page, setPage] = useState(1)
-  const [pageSize, setPageSize] = useState(10)
+  const [pageSize, setPageSize] = useState(20)
   const [selectedId, setSelectedId] = useState('')
   const locale = i18n.resolvedLanguage === 'en' ? 'en-US' : 'vi-VN'
   const debouncedStudentId = useDebounce(studentId, 350)
@@ -36,28 +37,13 @@ export function RecordsPage() {
     if (error) notify(getErrorMessage(error), 'error')
   }, [error, notify])
 
-  useEffect(() => {
-    if (!selectedId && items.length > 0) setSelectedId(items[0].id)
-  }, [items, selectedId])
-
-  const selected = items.find((record) => record.id === selectedId) ?? null
+  const selected = items.find((record) => record.id === selectedId) ?? items[0] ?? null
 
   const resetFilters = () => {
     setStudentId('')
     setRecordType('all')
     setPage(1)
   }
-
-  const formatDate = (value: string | null) =>
-    value
-      ? new Intl.DateTimeFormat(locale, {
-          day: '2-digit',
-          month: '2-digit',
-          year: 'numeric',
-          hour: '2-digit',
-          minute: '2-digit',
-        }).format(new Date(value))
-      : '—'
 
   return (
     <div className="flex h-full min-h-0 w-full flex-col gap-3 overflow-hidden text-[13px]">
@@ -69,7 +55,7 @@ export function RecordsPage() {
         <section className="border-app-border bg-surface flex min-h-0 flex-col overflow-hidden rounded-xl border">
           <div className="border-app-border shrink-0 space-y-2 border-b p-3">
             <div className="flex gap-2">
-              <label className="focus-group border-app-border bg-surface-muted flex min-w-0 flex-1 items-center rounded-lg border px-3">
+              <label className="focus-group border-app-border bg-surface flex min-w-0 flex-1 items-center rounded-lg border px-3">
                 <Search size={16} className="text-app-muted shrink-0" />
                 <input
                   type="text"
@@ -107,88 +93,18 @@ export function RecordsPage() {
             />
           </div>
 
-          <div className="app-scrollbar min-h-0 flex-1 overflow-auto">
-            <table className="w-full min-w-[900px] border-collapse whitespace-nowrap text-left">
-              <thead className="table-head text-app-muted sticky top-0 z-10">
-                <tr>
-                  <th className="px-3 py-2.5 font-semibold">{t('common.sequenceNumber')}</th>
-                  <th className="px-3 py-2.5 font-semibold">{t('records.table.id')}</th>
-                  <th className="px-3 py-2.5 font-semibold">{t('records.table.student')}</th>
-                  <th className="px-3 py-2.5 font-semibold">{t('records.table.type')}</th>
-                  <th className="px-3 py-2.5 font-semibold">{t('records.table.location')}</th>
-                  <th className="px-3 py-2.5 font-semibold">{t('records.table.effectiveDate')}</th>
-                  <th className="px-3 py-2.5 font-semibold">{t('records.table.actions')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {isLoading && (
-                  <tr>
-                    <td colSpan={7} className="text-app-muted py-12 text-center">
-                      {t('common.loading', { defaultValue: 'Đang tải...' })}
-                    </td>
-                  </tr>
-                )}
-                {!isLoading &&
-                  items.map((record, index) => (
-                    <tr
-                      key={record.id}
-                      onClick={() => setSelectedId(record.id)}
-                      className={`border-app-border cursor-pointer border-t transition ${selectedId === record.id ? 'bg-surface-muted' : 'hover:bg-surface-muted'}`}
-                    >
-                      <td data-column="index" className="text-app-muted px-3 py-2.5">
-                        {(page - 1) * pageSize + index + 1}
-                      </td>
-                      <td className="text-app px-3 py-2.5 font-semibold">{record.code}</td>
-                      <td className="text-app px-3 py-2.5">
-                        {record.studentCode ?? record.studentId}
-                      </td>
-                      <td data-column="status" className="px-3 py-2.5">
-                        <span className={`${TYPE_CLASS[record.recordType]} status-badge`}>
-                          {t(`records.type.${record.recordType}`)}
-                        </span>
-                      </td>
-                      <td className="px-3 py-2.5">
-                        <p className="text-app font-medium">
-                          {record.roomCode ?? '—'} · {record.buildingName ?? '—'}
-                        </p>
-                        <p className="text-app-muted mt-0.5">{record.bedCode ?? '—'}</p>
-                      </td>
-                      <td className="text-app px-3 py-2.5">{formatDate(record.effectiveDate)}</td>
-                      <td className="px-3 py-2.5">
-                        <button
-                          type="button"
-                          title={t('common.view')}
-                          aria-label={t('common.view')}
-                          onClick={(event) => {
-                            event.stopPropagation()
-                            setSelectedId(record.id)
-                          }}
-                          className="text-app-muted interactive-muted grid h-8 w-8 place-items-center rounded-lg"
-                        >
-                          <Eye size={15} />
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                {!isLoading && items.length === 0 && (
-                  <tr>
-                    <td colSpan={7} className="text-app-muted py-12 text-center">
-                      {t('records.table.empty')}
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-          <div className="border-app-border shrink-0 border-t p-3">
-            <Pagination
-              currentPage={page}
-              totalItems={totalElements}
-              pageSize={pageSize}
-              onPageSizeChange={setPageSize}
-              onPageChange={setPage}
-            />
-          </div>
+          <RecordsTable
+            records={items}
+            isLoading={isLoading}
+            selectedId={selected?.id}
+            locale={locale}
+            currentPage={page}
+            pageSize={pageSize}
+            totalItems={totalElements}
+            onSelect={(record) => setSelectedId(record.id)}
+            onPageChange={setPage}
+            onPageSizeChange={setPageSize}
+          />
         </section>
 
         <RecordDetails record={selected} locale={locale} />

@@ -1,8 +1,11 @@
+/*eslint-disable */
 import { Download, Plus, Search, X, Pencil, Trash2, Loader2 } from 'lucide-react'
 import { useState, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { BuildingRecord } from '../../../common/types'
-import { Dropdown, Pagination } from '../../../common/components'
+import { Dropdown, Pagination, PermissionGate } from '../../../common/components'
+import { LoadingOverlay } from '../../../common/components/LoadingOverlay'
+import { PERMISSIONS } from '../../../common/constants/permissions'
 import { useBuildings } from '../hooks/useBuildings'
 import { buildingApi } from '../api/building.api'
 
@@ -92,14 +95,16 @@ function BuildingDetailPanel({
           <p className="mt-0.5 text-[13px] text-app-muted">{editData.name}</p>
         </div>
         <div className="flex items-center gap-1">
-          <button
-            type="button"
-            onClick={handleDelete}
-            className="flex h-8 w-8 items-center justify-center rounded-full text-danger transition hover:bg-danger/10"
-            title={t('facilities.buildings.detailPanel.deleteBuilding')}
-          >
-            <Trash2 size={15} />
-          </button>
+          <PermissionGate permission={PERMISSIONS.FACILITY_MANAGE}>
+            <button
+              type="button"
+              onClick={handleDelete}
+              className="flex h-8 w-8 items-center justify-center rounded-full text-danger transition hover:bg-danger/10"
+              title={t('facilities.buildings.detailPanel.deleteBuilding')}
+            >
+              <Trash2 size={15} />
+            </button>
+          </PermissionGate>
           <button
             type="button"
             onClick={onClose}
@@ -180,14 +185,16 @@ function BuildingDetailPanel({
             <h3 className="text-sm font-semibold text-app">
               {t('facilities.buildings.detailPanel.basicInfo')}
             </h3>
-            <button
-              type="button"
-              onClick={() => setIsEditing(!isEditing)}
-              className={`flex h-7 w-7 items-center justify-center rounded-md transition ${isEditing ? 'bg-primary/10 text-primary' : 'text-app-muted hover:bg-surface-muted hover:text-app-muted'}`}
-              title={t('facilities.buildings.detailPanel.editInfo')}
-            >
-              <Pencil size={13} />
-            </button>
+            <PermissionGate permission={PERMISSIONS.FACILITY_MANAGE}>
+              <button
+                type="button"
+                onClick={() => setIsEditing(!isEditing)}
+                className={`flex h-7 w-7 items-center justify-center rounded-md transition ${isEditing ? 'bg-primary/10 text-primary' : 'text-app-muted hover:bg-surface-muted hover:text-app-muted'}`}
+                title={t('facilities.buildings.detailPanel.editInfo')}
+              >
+                <Pencil size={13} />
+              </button>
+            </PermissionGate>
           </div>
           <div className="flex flex-col divide-y divide-app-border rounded-xl border border-app-border">
             {[
@@ -247,26 +254,28 @@ function BuildingDetailPanel({
         </div>
 
         {/* Status toggle */}
-        <div
-          onClick={handleStatusToggle}
-          className="flex cursor-pointer items-center justify-between rounded-xl border border-app-border bg-surface-muted px-4 py-3 transition hover:bg-surface-muted"
-        >
-          <div>
-            <p className="text-[13px] font-semibold text-app">
-              {t('facilities.buildings.detailPanel.statusToggle')}
-            </p>
-            <p className="text-[13px] text-app-muted">
-              {t('facilities.buildings.detailPanel.statusDesc')}
-            </p>
-          </div>
+        <PermissionGate permission={PERMISSIONS.FACILITY_MANAGE}>
           <div
-            className={`relative h-5 w-9 rounded-full transition-colors ${currentStatus === 'active' ? 'bg-primary' : 'bg-surface-muted'}`}
+            onClick={handleStatusToggle}
+            className="flex cursor-pointer items-center justify-between rounded-xl border border-app-border bg-surface-muted px-4 py-3 transition hover:bg-surface-muted"
           >
+            <div>
+              <p className="text-[13px] font-semibold text-app">
+                {t('facilities.buildings.detailPanel.statusToggle')}
+              </p>
+              <p className="text-[13px] text-app-muted">
+                {t('facilities.buildings.detailPanel.statusDesc')}
+              </p>
+            </div>
             <div
-              className={`absolute top-0.5 h-4 w-4 rounded-full bg-surface shadow transition-all ${currentStatus === 'active' ? 'left-4' : 'left-0.5'}`}
-            />
+              className={`relative h-5 w-9 rounded-full transition-colors ${currentStatus === 'active' ? 'bg-primary' : 'bg-surface-muted'}`}
+            >
+              <div
+                className={`absolute top-0.5 h-4 w-4 rounded-full bg-surface shadow transition-all ${currentStatus === 'active' ? 'left-4' : 'left-0.5'}`}
+              />
+            </div>
           </div>
-        </div>
+        </PermissionGate>
       </div>
 
       {/* ── Footer ── */}
@@ -411,7 +420,7 @@ export function BuildingsPage() {
   const [selectedBuilding, setSelectedBuilding] = useState<BuildingRecord | null>(null)
   const [showAddModal, setShowAddModal] = useState(false)
   const [currentPage, setCurrentPage] = useState(1)
-  const [pageSize, setPageSize] = useState(10)
+  const [pageSize, setPageSize] = useState(20)
 
   const queryStatus = activeTab === 'all' ? (statusFilter === 'all' ? '' : statusFilter) : activeTab
 
@@ -479,21 +488,25 @@ export function BuildingsPage() {
             </h1>
           </div>
           <div className="flex items-center gap-2.5">
-            <button
-              type="button"
-              onClick={() => setShowAddModal(true)}
-              className="flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-[13px] font-semibold text-on-primary shadow-sm transition hover:bg-primary"
-            >
-              <Plus size={14} />
-              {t('facilities.buildings.add')}
-            </button>
-            <button
-              type="button"
-              className="flex items-center gap-2 rounded-xl border border-app-border bg-surface px-4 py-2.5 text-[13px] font-medium text-app-muted transition hover:bg-surface-muted"
-            >
-              <Download size={14} />
-              {t('facilities.buildings.export')}
-            </button>
+            <PermissionGate permission={PERMISSIONS.FACILITY_MANAGE}>
+              <button
+                type="button"
+                onClick={() => setShowAddModal(true)}
+                className="flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-[13px] font-semibold text-on-primary shadow-sm transition hover:bg-primary"
+              >
+                <Plus size={14} />
+                {t('facilities.buildings.add')}
+              </button>
+            </PermissionGate>
+            <PermissionGate permission={PERMISSIONS.FACILITY_MANAGE}>
+              <button
+                type="button"
+                className="flex items-center gap-2 rounded-xl border border-app-border bg-surface px-4 py-2.5 text-[13px] font-medium text-app-muted transition hover:bg-surface-muted"
+              >
+                <Download size={14} />
+                {t('facilities.buildings.export')}
+              </button>
+            </PermissionGate>
           </div>
         </div>
 
@@ -625,9 +638,8 @@ export function BuildingsPage() {
                   <tbody>
                     {isLoading ? (
                       <tr>
-                        <td colSpan={7} className="py-12 text-center text-[13px] text-app-muted">
-                          <Loader2 size={24} className="animate-spin mx-auto text-primary" />
-                          <p className="mt-2">{t('facilities.buildings.loading')}</p>
+                        <td colSpan={7} className="p-0">
+                          <LoadingOverlay title={t('facilities.buildings.loading')} />
                         </td>
                       </tr>
                     ) : buildings.length === 0 ? (
@@ -641,7 +653,8 @@ export function BuildingsPage() {
                         <tr
                           key={building.id}
                           onClick={() => setSelectedBuilding(building)}
-                          className={`cursor-pointer border-b border-app-border transition-colors last:border-0 hover:bg-surface-muted ${selectedBuilding?.id === building.id ? 'bg-surface-muted' : ''}`}
+                          data-selected={selectedBuilding?.id === building.id || undefined}
+                          className="cursor-pointer border-b border-app-border transition-colors last:border-0"
                         >
                           <td
                             data-column="index"

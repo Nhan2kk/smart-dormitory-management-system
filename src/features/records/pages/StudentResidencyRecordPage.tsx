@@ -20,6 +20,7 @@ import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
 import { useAuthStore } from '../../../app/store/auth.store'
 import { Pagination } from '../../../common/components'
+import { LoadingOverlay } from '../../../common/components/LoadingOverlay'
 import type { ResidencyRecordResponse, ResidencyRecordType } from '../../../common/types'
 import { useStudentResidencyRecord } from '../hooks/useStudentResidencyRecord'
 
@@ -284,8 +285,8 @@ export function StudentResidencyRecordPage() {
               <tbody>
                 {isLoading && (
                   <tr>
-                    <td colSpan={7} className="text-app-muted py-12 text-center">
-                      {t('common.loading', { defaultValue: 'Đang tải...' })}
+                    <td colSpan={7} className="p-0">
+                      <LoadingOverlay />
                     </td>
                   </tr>
                 )}
@@ -296,9 +297,8 @@ export function StudentResidencyRecordPage() {
                       <tr
                         key={record.id}
                         onClick={() => setSelectedRecord(record)}
-                        className={`border-app-border cursor-pointer border-b transition hover:bg-surface-muted ${
-                          selectedRecord?.id === record.id ? 'bg-surface-muted' : ''
-                        }`}
+                        data-selected={selectedRecord?.id === record.id || undefined}
+                        className="border-app-border cursor-pointer border-b transition"
                       >
                         <td data-column="index" className="text-app-muted px-3 py-2.5 text-center">
                           {(page - 1) * pageSize + index + 1}

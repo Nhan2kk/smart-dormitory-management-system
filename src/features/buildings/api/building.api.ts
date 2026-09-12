@@ -28,7 +28,9 @@ export const buildingApi = {
     if (query.size !== undefined) params.set('size', String(query.size))
     if (query.keyword) params.set('keyword', query.keyword)
     if (query.status) params.set('status', query.status)
-    return httpClient<PaginatedResponse<BuildingRecord>>(`/management/buildings?${params.toString()}`)
+    return httpClient<PaginatedResponse<BuildingRecord>>(
+      `/management/buildings?${params.toString()}`,
+    )
   },
 
   async getById(id: string): Promise<BuildingRecord> {
@@ -53,7 +55,9 @@ export const buildingApi = {
     return httpClient<void>(`/management/buildings/${id}`, { method: 'DELETE' })
   },
 
-  async getAvailableForStudent(query: BuildingQuery = {}): Promise<PaginatedResponse<BuildingRecord>> {
+  async getAvailableForStudent(
+    query: BuildingQuery = {},
+  ): Promise<PaginatedResponse<BuildingRecord>> {
     const params = new URLSearchParams()
     if (query.page !== undefined) params.set('page', String(query.page))
     if (query.size !== undefined) params.set('size', String(query.size))

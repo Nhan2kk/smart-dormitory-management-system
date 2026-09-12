@@ -25,6 +25,5 @@ export type AuditLogDto = {
 }
 
 export const auditLogApi = {
-  getLatest: () =>
-    httpClient<AuditLogDto[]>('/management/audit-logs/search', { method: 'POST' }),
+  getLatest: () => httpClient<AuditLogDto[]>('/management/audit-logs/search', { method: 'POST' }),
 }

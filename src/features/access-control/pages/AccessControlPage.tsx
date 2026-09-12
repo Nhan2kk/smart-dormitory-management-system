@@ -2,6 +2,7 @@ import { History, ShieldCheck, UsersRound } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { useAppStore } from '../../../app/store'
 import { Button } from '../../../common/components'
+import { LoadingOverlay } from '../../../common/components/LoadingOverlay'
 import type { UserRole } from '../../../common/types'
 import {
   accessControlApi,
@@ -29,7 +30,7 @@ export function AccessControlPage() {
   const [selectedCodes, setSelectedCodes] = useState<string[]>([])
   const [keyword, setKeyword] = useState('')
   const [page, setPage] = useState(1)
-  const [pageSize, setPageSize] = useState(10)
+  const [pageSize, setPageSize] = useState(20)
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [employeePermissionTarget, setEmployeePermissionTarget] = useState<UserAccessDto | null>(
@@ -198,8 +199,8 @@ export function AccessControlPage() {
       </div>
 
       {loading ? (
-        <div className="border-app-border bg-surface grid min-h-64 place-items-center rounded-xl border">
-          Đang tải dữ liệu phân quyền...
+        <div className="border-app-border bg-surface min-h-64 rounded-xl border">
+          <LoadingOverlay className="min-h-64" />
         </div>
       ) : tab === 'roles' ? (
         <div className="grid min-h-0 flex-1 gap-3 lg:grid-cols-[260px_1fr]">

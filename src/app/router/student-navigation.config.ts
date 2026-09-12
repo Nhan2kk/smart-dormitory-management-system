@@ -7,6 +7,7 @@ import {
   UserRound,
   WalletCards,
   BellRing,
+  Settings2,
 } from 'lucide-react'
 import type { AppRoutePath, SidebarNavigationItem } from '../../common/types'
 import { PERMISSIONS } from '../../common/constants'
@@ -72,5 +73,11 @@ export const STUDENT_NAVIGATION: (SidebarNavigationItem & { path: AppRoutePath }
     path: ROUTE_PATHS.studentProfile,
     icon: UserRound,
     permission: PERMISSIONS.STUDENT_READ,
+  },
+  {
+    id: 'student-preferences',
+    labelKey: 'common.settings',
+    path: ROUTE_PATHS.studentPreferences,
+    icon: Settings2,
   },
 ]

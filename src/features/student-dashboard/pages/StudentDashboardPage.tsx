@@ -20,6 +20,8 @@ import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxi
 import { ROUTE_PATHS } from '../../../app/router/route.constants'
 import { useAppStore } from '../../../app/store'
 import { useAuthStore } from '../../../app/store/auth.store'
+import { PERMISSIONS } from '../../../common/constants/permissions'
+import { hasPermission } from '../../../common/utils/permission'
 import {
   MOCK_STUDENT_DASHBOARD_PAYMENTS,
   MOCK_STUDENT_DASHBOARD_PROFILE,
@@ -53,21 +55,34 @@ export function StudentDashboardPage() {
     {
       key: 'registerDorm',
       icon: ClipboardList,
+      permission: PERMISSIONS.REGISTRATION_READ,
       action: () => navigate(ROUTE_PATHS.studentRegisterDorm),
     },
-    { key: 'checkIn', icon: BedDouble, action: () => navigate(ROUTE_PATHS.studentCheckIn) },
-    { key: 'debts', icon: WalletCards, action: () => navigate(ROUTE_PATHS.studentDebts) },
+    {
+      key: 'checkIn',
+      icon: BedDouble,
+      permission: PERMISSIONS.CHECK_IN_READ,
+      action: () => navigate(ROUTE_PATHS.studentCheckIn),
+    },
+    {
+      key: 'debts',
+      icon: WalletCards,
+      permission: PERMISSIONS.BILL_READ,
+      action: () => navigate(ROUTE_PATHS.studentDebts),
+    },
     {
       key: 'residenceRecord',
       icon: FileText,
+      permission: PERMISSIONS.RESIDENCY_READ,
       action: () => navigate(ROUTE_PATHS.studentResidencyRecord),
     },
     {
       key: 'support',
       icon: Wrench,
+      permission: PERMISSIONS.MAINTENANCE_READ,
       action: () => notify(t('studentDashboard.supportComingSoon')),
     },
-  ]
+  ].filter((item) => hasPermission(user, item.permission))
 
   return (
     <div className="flex min-h-full flex-col gap-3 text-[13px] xl:h-full xl:min-h-0 xl:overflow-hidden">

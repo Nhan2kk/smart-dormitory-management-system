@@ -112,18 +112,24 @@ export const roomTransferRequestApi = {
   },
 
   async approve(id: string, note?: string): Promise<RoomTransferRequest> {
-    const dto = await httpClient<RoomTransferRequestDto>(`/management/room-transfer-requests/${id}/approve`, {
-      method: 'PUT',
-      body: JSON.stringify({ note: note ?? null }),
-    })
+    const dto = await httpClient<RoomTransferRequestDto>(
+      `/management/room-transfer-requests/${id}/approve`,
+      {
+        method: 'PUT',
+        body: JSON.stringify({ note: note ?? null }),
+      },
+    )
     return mapResponse(dto)
   },
 
   async reject(id: string, note?: string): Promise<RoomTransferRequest> {
-    const dto = await httpClient<RoomTransferRequestDto>(`/management/room-transfer-requests/${id}/reject`, {
-      method: 'PUT',
-      body: JSON.stringify({ note: note ?? null }),
-    })
+    const dto = await httpClient<RoomTransferRequestDto>(
+      `/management/room-transfer-requests/${id}/reject`,
+      {
+        method: 'PUT',
+        body: JSON.stringify({ note: note ?? null }),
+      },
+    )
     return mapResponse(dto)
   },
 }

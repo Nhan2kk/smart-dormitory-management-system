@@ -15,7 +15,9 @@ export type NotifyDispatchResponse = {
 
 export const notifyApi = {
   getMine(page = 0, size = 100) {
-    return httpClient<PaginatedResponse<NotifyApiResponse>>(`/notifications?page=${page}&size=${size}`)
+    return httpClient<PaginatedResponse<NotifyApiResponse>>(
+      `/notifications?page=${page}&size=${size}`,
+    )
   },
 
   getUnreadCount() {
@@ -31,7 +33,9 @@ export const notifyApi = {
   },
 
   acknowledge(id: string) {
-    return httpClient<NotifyApiResponse>(`/notifications/${id}/acknowledgement`, { method: 'PATCH' })
+    return httpClient<NotifyApiResponse>(`/notifications/${id}/acknowledgement`, {
+      method: 'PATCH',
+    })
   },
 
   create(input: DirectNotifyInput) {
@@ -46,7 +50,9 @@ export const announcementApi = {
   getAll(page = 0, size = 20, status?: AnnouncementStatus) {
     const params = new URLSearchParams({ page: String(page), size: String(size) })
     if (status) params.set('status', status)
-    return httpClient<PaginatedResponse<Announcement>>(`/management/announcements?${params.toString()}`)
+    return httpClient<PaginatedResponse<Announcement>>(
+      `/management/announcements?${params.toString()}`,
+    )
   },
 
   getById(id: string) {

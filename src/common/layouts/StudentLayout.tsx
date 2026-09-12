@@ -10,12 +10,13 @@ import { useTheme } from '../../app/store/theme.store'
 import { useNotificationStore } from '../../app/store/notification.store'
 import { NotificationCenter } from '../components/NotificationCenter'
 import { Sidebar } from '../components/Sidebar'
+import type { SidebarNavigationItem } from '../components/Sidebar'
 import { ConfirmDialog } from '../components/ConfirmDialog'
 import { filterNavigationByPermission } from '../utils/permission'
 
 const SIDEBAR_STORAGE_KEY = 'smart-dorm.sidebar-collapsed'
 
-export function StudentLayout() {
+export function StudentLayout({ navigationItems }: { navigationItems?: SidebarNavigationItem[] }) {
   const { notify } = useAppStore()
   const { theme, toggleTheme } = useTheme()
   const { t, i18n } = useTranslation()
@@ -38,7 +39,7 @@ export function StudentLayout() {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(
     () => localStorage.getItem(SIDEBAR_STORAGE_KEY) === 'true',
   )
-  const navigation = filterNavigationByPermission(STUDENT_NAVIGATION, user)
+  const navigation = navigationItems ?? filterNavigationByPermission(STUDENT_NAVIGATION, user)
   const currentPage = navigation.find((item) => pathname === item.path)
 
   useEffect(() => {

@@ -19,6 +19,7 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import { useNotificationStore } from '../../../app/store/notification.store'
 import { Button, Dropdown, Pagination } from '../../../common/components'
+import { LoadingOverlay } from '../../../common/components/LoadingOverlay'
 import type { NotificationKind, SystemNotification } from '../../../common/types'
 
 type InboxFilter = 'all' | 'unread' | 'important' | 'system' | 'announcement' | 'manual'
@@ -63,7 +64,7 @@ export function NotifyInboxPage() {
   const [sortOrder, setSortOrder] = useState<SortOrder>('newest')
   const [search, setSearch] = useState('')
   const [page, setPage] = useState(1)
-  const [pageSize, setPageSize] = useState(10)
+  const [pageSize, setPageSize] = useState(20)
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const locale = i18n.resolvedLanguage === 'en' ? 'en-US' : 'vi-VN'
 
@@ -102,7 +103,7 @@ export function NotifyInboxPage() {
   const safePage = Math.min(page, totalPages)
   const visibleItems = filtered.slice((safePage - 1) * pageSize, safePage * pageSize)
   const selected = selectedId
-    ? notifications.find((notification) => notification.id === selectedId) ?? null
+    ? (notifications.find((notification) => notification.id === selectedId) ?? null)
     : null
 
   const openNotification = (notification: SystemNotification) => {
@@ -191,7 +192,7 @@ export function NotifyInboxPage() {
       <section className="border-app-border bg-surface overflow-hidden rounded-xl border shadow-sm">
         {error && <div className="soft-danger px-4 py-3">{error}</div>}
         {loading && notifications.length === 0 ? (
-          <div className="text-app-muted py-16 text-center">{t('notifications.loading')}</div>
+          <LoadingOverlay title={t('notifications.loading')} />
         ) : visibleItems.length === 0 ? (
           <div className="py-16 text-center">
             <BellRing className="text-app-muted mx-auto" size={34} />
@@ -210,7 +211,9 @@ export function NotifyInboxPage() {
                 className={`border-app-border interactive-muted flex w-full items-center gap-3 border-b px-4 py-3 text-left last:border-0 ${notification.isRead ? '' : 'bg-primary/[0.045]'}`}
               >
                 <span className="w-2 shrink-0">
-                  {!notification.isRead && <span className="bg-primary block h-2 w-2 rounded-full" />}
+                  {!notification.isRead && (
+                    <span className="bg-primary block h-2 w-2 rounded-full" />
+                  )}
                 </span>
                 <span
                   className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl ${presentation.iconClass}`}
@@ -220,7 +223,9 @@ export function NotifyInboxPage() {
                 <span className="min-w-0 flex-1">
                   <span className="flex flex-wrap items-center gap-2">
                     <strong className="text-app truncate text-sm">{notification.title}</strong>
-                    <span className={`${presentation.labelClass} rounded-full px-2 py-0.5 text-[12px] font-semibold`}>
+                    <span
+                      className={`${presentation.labelClass} rounded-full px-2 py-0.5 text-[12px] font-semibold`}
+                    >
                       {t(`notifyInbox.kinds.${notification.kind}`)}
                     </span>
                     {notification.priority !== 'NORMAL' && (
@@ -231,7 +236,10 @@ export function NotifyInboxPage() {
                   </span>
                   <span className="text-app-muted mt-1 block truncate">{notification.content}</span>
                 </span>
-                <time className="text-app-muted hidden shrink-0 sm:block" dateTime={notification.sentAt}>
+                <time
+                  className="text-app-muted hidden shrink-0 sm:block"
+                  dateTime={notification.sentAt}
+                >
                   {formatDate(notification.sentAt)}
                 </time>
               </button>
@@ -281,14 +289,18 @@ export function NotifyInboxPage() {
                   const presentation = kindPresentation[selected.kind]
                   const Icon = presentation.icon
                   return (
-                    <span className={`grid h-16 w-16 shrink-0 place-items-center rounded-2xl ${presentation.iconClass}`}>
+                    <span
+                      className={`grid h-16 w-16 shrink-0 place-items-center rounded-2xl ${presentation.iconClass}`}
+                    >
                       <Icon size={29} />
                     </span>
                   )
                 })()}
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap gap-2">
-                    <span className={`${kindPresentation[selected.kind].labelClass} rounded-full px-2.5 py-1 text-[12px] font-semibold`}>
+                    <span
+                      className={`${kindPresentation[selected.kind].labelClass} rounded-full px-2.5 py-1 text-[12px] font-semibold`}
+                    >
                       {t(`notifyInbox.kinds.${selected.kind}`)}
                     </span>
                     <span className="bg-surface-muted text-app-muted rounded-full px-2.5 py-1 text-[12px] font-semibold">
@@ -300,7 +312,13 @@ export function NotifyInboxPage() {
                     <Clock3 size={15} /> {formatDate(selected.sentAt, true)}
                   </p>
                 </div>
-                <div className={selected.isRead ? 'soft-success rounded-xl px-4 py-3' : 'soft-primary rounded-xl px-4 py-3'}>
+                <div
+                  className={
+                    selected.isRead
+                      ? 'soft-success rounded-xl px-4 py-3'
+                      : 'soft-primary rounded-xl px-4 py-3'
+                  }
+                >
                   <p className="flex items-center gap-2 font-semibold">
                     {selected.isRead ? <Check size={16} /> : <Info size={16} />}
                     {t(selected.isRead ? 'notifyInbox.details.read' : 'notifyInbox.details.unread')}
@@ -310,7 +328,9 @@ export function NotifyInboxPage() {
 
               <div className="border-app-border mt-5 border-t pt-5">
                 <h4 className="text-app font-semibold">{t('notifyInbox.details.content')}</h4>
-                <p className="text-app mt-3 whitespace-pre-wrap text-sm leading-7">{selected.content}</p>
+                <p className="text-app mt-3 whitespace-pre-wrap text-sm leading-7">
+                  {selected.content}
+                </p>
               </div>
 
               <div className="border-app-border mt-5 border-t pt-5">
@@ -337,7 +357,9 @@ export function NotifyInboxPage() {
                   </div>
                   <div>
                     <dt className="text-app-muted">{t('notifyInbox.details.sentAt')}</dt>
-                    <dd className="text-app mt-1 font-medium">{formatDate(selected.sentAt, true)}</dd>
+                    <dd className="text-app mt-1 font-medium">
+                      {formatDate(selected.sentAt, true)}
+                    </dd>
                   </div>
                 </dl>
               </div>

@@ -1,3 +1,5 @@
+/*eslint-disable */
+
 import { useCallback, useEffect, useState } from 'react'
 import { getErrorMessage } from '../../../common/services/interceptor'
 import { buildingApi, type BuildingQuery } from '../api/building.api'

@@ -1,4 +1,10 @@
 export const vi = {
+  preferences: {
+    light: 'Sáng',
+    dark: 'Tối',
+    vietnamese: 'Tiếng Việt',
+    english: 'Tiếng Anh',
+  },
   common: {
     dashboard: 'Tổng quan',
     login: 'Đăng nhập',
@@ -28,7 +34,7 @@ export const vi = {
     registrationManagement: 'Quản lý đăng ký',
     registrationCampaigns: 'Cấu hình đợt đăng ký',
     registrationApplications: 'Danh sách đăng ký',
-    systemSettings: 'Cài đặt hệ thống',
+    systemSettings: 'Cấu hình hệ thống',
     accessControl: 'Phân quyền',
     auditLogs: 'Nhật ký hệ thống',
     developerTools: 'Dev',
@@ -80,6 +86,8 @@ export const vi = {
     view: 'Xem',
     sequenceNumber: 'STT',
     pagination: 'Phân trang',
+    loading: 'Đang tải dữ liệu...',
+    noData: 'Không có dữ liệu.',
     previousPage: 'Trang trước',
     nextPage: 'Trang sau',
     itemsPerPage: 'Số dòng mỗi trang',
@@ -91,7 +99,12 @@ export const vi = {
       'Cấu trúc route và menu đã sẵn sàng. Module này sẽ được triển khai trong giai đoạn tiếp theo.',
     backDashboard: 'Về trang tổng quan',
     notFound: 'Không tìm thấy trang',
-    notFoundDescription: 'Đường dẫn bạn truy cập không tồn tại.',
+    notFoundDescription: 'Trang có thể đã bị xóa, được di chuyển hoặc đường dẫn không chính xác.',
+    backHome: 'Về trang chủ',
+    backPrevious: 'Quay lại trang trước',
+    forbiddenTitle: 'Bạn không có quyền truy cập',
+    forbiddenDescription:
+      'Tài khoản của bạn chưa được cấp quyền sử dụng chức năng này. Vui lòng liên hệ quản trị viên nếu đây là nhầm lẫn.',
     registerDorm: 'Đăng ký KTX',
     checkIn: 'Nhận phòng',
     debts: 'Công nợ',

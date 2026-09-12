@@ -20,6 +20,7 @@ import { useNavigate } from 'react-router'
 import { ROUTE_PATHS } from '../../../app/router/route.constants'
 import { useAppStore } from '../../../app/store'
 import { Button, Dropdown, RoomTransferRequestModal } from '../../../common/components'
+import { LoadingOverlay } from '../../../common/components/LoadingOverlay'
 import { getErrorMessage } from '../../../common/services/interceptor'
 import type { AttachmentRecord, RoomTransferFormDraft } from '../../../common/types'
 import type {
@@ -62,12 +63,7 @@ export function CheckInPage() {
       .finally(() => setIsLoading(false))
   }, [notify])
 
-  if (isLoading)
-    return (
-      <div className="grid h-full place-items-center">
-        <div className="border-app-border h-8 w-8 animate-spin rounded-full border-4 border-t-primary" />
-      </div>
-    )
+  if (isLoading) return <LoadingOverlay className="h-full" />
   if (!record) return <EmptyState />
 
   const locked = Boolean(record.lockedAt)

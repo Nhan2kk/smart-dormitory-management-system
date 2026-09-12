@@ -2,8 +2,8 @@ import { Download, Plus, Upload, X, Users, User, UserCheck } from 'lucide-react'
 import { useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
-import { Button } from '../../../common/components'
-import { Pagination } from '../../../common/components/Pagination'
+import { Button, PermissionGate } from '../../../common/components'
+import { PERMISSIONS } from '../../../common/constants'
 import { useDebounce } from '../../../common/hooks/useDebounce'
 import { StudentDetails } from '../components/StudentDetails'
 import { StudentFilters } from '../components/StudentFilters'
@@ -26,7 +26,7 @@ export function StudentList() {
   })
   const [panel, setPanel] = useState<StudentPanel>(null)
   const [currentPage, setCurrentPage] = useState(1)
-  const [pageSize, setPageSize] = useState(10)
+  const [pageSize, setPageSize] = useState(20)
 
   const debouncedKeyword = useDebounce(filters.keyword)
 
@@ -113,36 +113,44 @@ export function StudentList() {
             {t('students.title')}
           </h1>
           <div className="flex flex-wrap items-center justify-end gap-2">
-            <input
-              ref={importInputRef}
-              type="file"
-              accept=".csv,.xlsx,.xls"
-              className="hidden"
-              onChange={(event) => {
-                const file = event.target.files?.[0]
-                if (file) notify(t('students.importSuccess', { file: file.name }), 'success')
-                event.target.value = ''
-              }}
-            />
-            <Button
-              type="button"
-              variant="secondary"
-              onClick={() => importInputRef.current?.click()}
-            >
-              <span className="flex items-center gap-2">
-                <Upload size={16} /> {t('students.import')}
-              </span>
-            </Button>
-            <Button type="button" variant="secondary" onClick={handleExport}>
-              <span className="flex items-center gap-2">
-                <Download size={16} /> {t('students.export')}
-              </span>
-            </Button>
-            <Button type="button" onClick={() => notify(t('students.addMockNotice'))}>
-              <span className="flex items-center gap-2">
-                <Plus size={16} /> {t('students.add')}
-              </span>
-            </Button>
+            <PermissionGate permission={PERMISSIONS.STUDENT_UPDATE}>
+              <>
+                <input
+                  ref={importInputRef}
+                  type="file"
+                  accept=".csv,.xlsx,.xls"
+                  className="hidden"
+                  onChange={(event) => {
+                    const file = event.target.files?.[0]
+                    if (file) notify(t('students.importSuccess', { file: file.name }), 'success')
+                    event.target.value = ''
+                  }}
+                />
+                <Button
+                  type="button"
+                  variant="secondary"
+                  onClick={() => importInputRef.current?.click()}
+                >
+                  <span className="flex items-center gap-2">
+                    <Upload size={16} /> {t('students.import')}
+                  </span>
+                </Button>
+              </>
+            </PermissionGate>
+            <PermissionGate permission={PERMISSIONS.STUDENT_EXPORT}>
+              <Button type="button" variant="secondary" onClick={handleExport}>
+                <span className="flex items-center gap-2">
+                  <Download size={16} /> {t('students.export')}
+                </span>
+              </Button>
+            </PermissionGate>
+            <PermissionGate permission={PERMISSIONS.STUDENT_UPDATE}>
+              <Button type="button" onClick={() => notify(t('students.addMockNotice'))}>
+                <span className="flex items-center gap-2">
+                  <Plus size={16} /> {t('students.add')}
+                </span>
+              </Button>
+            </PermissionGate>
           </div>
         </div>
 
@@ -208,21 +216,15 @@ export function StudentList() {
             <StudentTable
               students={students}
               isLoading={isLoading}
-              startIndex={(safePage - 1) * pageSize}
+              currentPage={safePage}
+              pageSize={pageSize}
+              totalItems={totalElements}
+              onPageChange={setCurrentPage}
+              onPageSizeChange={setPageSize}
               onView={(student) => setPanel({ mode: 'view', student })}
             />
           </div>
         )}
-
-        <div className="border-t border-app-border px-5 py-3">
-          <Pagination
-            currentPage={safePage}
-            totalItems={totalElements}
-            pageSize={pageSize}
-            onPageSizeChange={setPageSize}
-            onPageChange={setCurrentPage}
-          />
-        </div>
       </div>
 
       {panel && (

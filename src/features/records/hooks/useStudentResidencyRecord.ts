@@ -60,7 +60,7 @@ export function useStudentResidencyRecord() {
   const [activeRecord, setActiveRecord] = useState<ResidencyRecordResponse | null>(null)
   const [historyRecords, setHistoryRecords] = useState<ResidencyRecordResponse[]>([])
   const [page, setPage] = useState(1)
-  const [pageSize, setPageSize] = useState(10)
+  const [pageSize, setPageSize] = useState(20)
   const [totalElements, setTotalElements] = useState(0)
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)

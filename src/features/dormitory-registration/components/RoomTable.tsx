@@ -11,7 +11,7 @@ interface RoomTableProps {
   onUnavailableRoom: (status: Exclude<DormRoom['status'], 'available'>) => void
 }
 
-const PAGE_SIZE = 10
+const PAGE_SIZE = 20
 
 function StatusBadge({ status }: { status: DormRoom['status'] }) {
   const { t } = useTranslation()

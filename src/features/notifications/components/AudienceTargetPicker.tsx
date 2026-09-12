@@ -104,7 +104,7 @@ export function AudienceTargetPicker({
 
   return (
     <div>
-      <label className="focus-group border-app-border bg-surface-muted flex items-center rounded-lg border px-3">
+      <label className="focus-group border-app-border bg-surface flex items-center rounded-lg border px-3">
         <Search className="text-app-muted shrink-0" size={15} />
         <input
           value={keyword}

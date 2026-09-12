@@ -14,7 +14,8 @@ import {
   YAxis,
 } from 'recharts'
 import { useAppStore } from '../../../app/store'
-import { Button, Dropdown, Pagination } from '../../../common/components'
+import { Button, Dropdown, Pagination, PermissionGate } from '../../../common/components'
+import { PERMISSIONS } from '../../../common/constants'
 import type { DebtReportStatus } from '../../../common/types'
 import {
   DEBT_REPORT_ACADEMIC_YEARS,
@@ -82,7 +83,7 @@ export function DebtReportPage() {
   const [keyword, setKeyword] = useState('')
   const [sortBy, setSortBy] = useState('overdue')
   const [page, setPage] = useState(1)
-  const [pageSize, setPageSize] = useState(10)
+  const [pageSize, setPageSize] = useState(20)
   const locale = i18n.resolvedLanguage === 'en' ? 'en-US' : 'vi-VN'
   const formatter = useMemo(() => new Intl.NumberFormat(locale), [locale])
   const currency = (value: number) => `${formatter.format(value)} ${t('debtReport.currency')}`
@@ -207,11 +208,13 @@ export function DebtReportPage() {
     <section className="app-scrollbar flex h-full min-h-0 flex-col gap-3 overflow-y-auto text-[13px] xl:overflow-hidden">
       <header className="flex shrink-0 flex-wrap items-center justify-between gap-3">
         <h1 className="text-app text-[22px] font-semibold">{t('debtReport.title')}</h1>
-        <Button variant="secondary" onClick={exportReport}>
-          <span className="flex items-center gap-2">
-            <Download size={16} /> {t('debtReport.export')}
-          </span>
-        </Button>
+        <PermissionGate permission={PERMISSIONS.REPORT_EXPORT}>
+          <Button variant="secondary" onClick={exportReport}>
+            <span className="flex items-center gap-2">
+              <Download size={16} /> {t('debtReport.export')}
+            </span>
+          </Button>
+        </PermissionGate>
       </header>
 
       <div className="border-app-border bg-surface grid shrink-0 gap-2 rounded-xl border p-3 sm:grid-cols-2 lg:grid-cols-4 2xl:grid-cols-[150px_140px_150px_165px_165px_140px_140px_auto]">
@@ -472,7 +475,7 @@ export function DebtReportPage() {
       <article className="border-app-border bg-surface flex min-h-[360px] shrink-0 flex-[1.1_1_0%] flex-col overflow-hidden rounded-xl border xl:min-h-0 xl:shrink">
         <div className="border-app-border flex shrink-0 flex-wrap items-center gap-2 border-b p-3">
           <h2 className="text-app mr-auto text-sm font-semibold">{t('debtReport.table.title')}</h2>
-          <label className="focus-group border-app-border bg-surface-muted flex min-w-[250px] items-center rounded-lg border px-3">
+          <label className="focus-group border-app-border bg-surface flex min-w-[250px] items-center rounded-lg border px-3">
             <Search size={15} className="text-app-muted shrink-0" />
             <input
               value={keyword}

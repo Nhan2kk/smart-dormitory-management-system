@@ -100,10 +100,13 @@ export async function updateAssetEvaluation(
     evidenceAttachmentIds?: string[]
   },
 ): Promise<CheckInRecord> {
-  const dto = await httpClient<CheckInRecordDto>(`/student/check-in/${checkInId}/assets/${assetId}`, {
-    method: 'PUT',
-    body: JSON.stringify(body),
-  })
+  const dto = await httpClient<CheckInRecordDto>(
+    `/student/check-in/${checkInId}/assets/${assetId}`,
+    {
+      method: 'PUT',
+      body: JSON.stringify(body),
+    },
+  )
   return mapRecord(dto)
 }
 

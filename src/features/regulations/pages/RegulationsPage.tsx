@@ -17,7 +17,9 @@ import {
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
-import { Button, ConfirmDialog, Pagination } from '../../../common/components'
+import { Button, ConfirmDialog, Pagination, PermissionGate } from '../../../common/components'
+import { LoadingOverlay } from '../../../common/components/LoadingOverlay'
+import { PERMISSIONS } from '../../../common/constants'
 import type {
   PaginatedResponse,
   RegulationCategory,
@@ -29,7 +31,7 @@ import { regulationApi } from '../api/regulation.api'
 const EMPTY_PAGE: PaginatedResponse<RegulationDocument> = {
   content: [],
   page: 0,
-  size: 10,
+  size: 20,
   totalElements: 0,
   totalPages: 0,
   first: true,
@@ -42,7 +44,7 @@ export function RegulationsPage() {
   const [data, setData] = useState(EMPTY_PAGE)
   const [categories, setCategories] = useState<RegulationCategory[]>([])
   const [page, setPage] = useState(1)
-  const [pageSize, setPageSize] = useState(10)
+  const [pageSize, setPageSize] = useState(20)
   const [keyword, setKeyword] = useState('')
   const [categoryId, setCategoryId] = useState('')
   const [status, setStatus] = useState<RegulationStatus | ''>('')
@@ -97,9 +99,11 @@ export function RegulationsPage() {
     <section className="flex min-h-full flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-app text-[22px] font-semibold">{t('regulations.title')}</h1>
-        <Button onClick={() => setUploadOpen(true)} className="flex items-center gap-2">
-          <Plus size={16} /> {t('regulations.actions.add')}
-        </Button>
+        <PermissionGate permission={PERMISSIONS.REGULATION_MANAGE}>
+          <Button onClick={() => setUploadOpen(true)} className="flex items-center gap-2">
+            <Plus size={16} /> {t('regulations.actions.add')}
+          </Button>
+        </PermissionGate>
       </div>
 
       <div className="grid min-h-0 flex-1 gap-4 xl:grid-cols-[260px_minmax(0,1fr)]">
@@ -108,14 +112,16 @@ export function RegulationsPage() {
             <h2 className="text-app text-[14px] font-semibold">
               {t('regulations.categories.title')}
             </h2>
-            <button
-              type="button"
-              onClick={() => setCategoryOpen(true)}
-              title={t('regulations.categories.add')}
-              className="text-primary interactive-muted rounded-lg p-1.5"
-            >
-              <FolderPlus size={17} />
-            </button>
+            <PermissionGate permission={PERMISSIONS.REGULATION_MANAGE}>
+              <button
+                type="button"
+                onClick={() => setCategoryOpen(true)}
+                title={t('regulations.categories.add')}
+                className="text-primary interactive-muted rounded-lg p-1.5"
+              >
+                <FolderPlus size={17} />
+              </button>
+            </PermissionGate>
           </div>
           <CategoryButton
             active={!categoryId}
@@ -144,7 +150,7 @@ export function RegulationsPage() {
 
         <div className="border-app-border bg-surface flex min-h-[520px] min-w-0 flex-col overflow-hidden rounded-xl border">
           <div className="border-app-border flex flex-wrap gap-2 border-b p-3">
-            <label className="focus-group bg-surface-muted flex min-w-[220px] flex-1 items-center rounded-lg px-3">
+            <label className="focus-group bg-surface flex min-w-[220px] flex-1 items-center rounded-lg px-3">
               <Search size={16} className="text-app-muted" />
               <input
                 value={keyword}
@@ -212,9 +218,8 @@ export function RegulationsPage() {
               <tbody>
                 {loading ? (
                   <tr>
-                    <td colSpan={6} className="text-app-muted h-56 text-center">
-                      <LoaderCircle className="mx-auto mb-2 animate-spin" size={24} />
-                      {t('regulations.loading')}
+                    <td colSpan={6} className="p-0">
+                      <LoadingOverlay title={t('regulations.loading')} />
                     </td>
                   </tr>
                 ) : data.content.length === 0 ? (
@@ -281,19 +286,23 @@ export function RegulationsPage() {
                           >
                             <Download size={16} />
                           </IconButton>
-                          <IconButton
-                            label={t('regulations.actions.edit')}
-                            onClick={() => setEditing(document)}
-                          >
-                            <Pencil size={16} />
-                          </IconButton>
-                          <IconButton
-                            danger
-                            label={t('regulations.actions.delete')}
-                            onClick={() => setDeleting(document)}
-                          >
-                            <Trash2 size={16} />
-                          </IconButton>
+                          <PermissionGate permission={PERMISSIONS.REGULATION_MANAGE}>
+                            <IconButton
+                              label={t('regulations.actions.edit')}
+                              onClick={() => setEditing(document)}
+                            >
+                              <Pencil size={16} />
+                            </IconButton>
+                          </PermissionGate>
+                          <PermissionGate permission={PERMISSIONS.REGULATION_MANAGE}>
+                            <IconButton
+                              danger
+                              label={t('regulations.actions.delete')}
+                              onClick={() => setDeleting(document)}
+                            >
+                              <Trash2 size={16} />
+                            </IconButton>
+                          </PermissionGate>
                         </div>
                       </td>
                     </tr>

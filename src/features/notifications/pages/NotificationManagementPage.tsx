@@ -4,7 +4,9 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import { ROUTE_PATHS } from '../../../app/router/route.constants'
 import { useAppStore } from '../../../app/store'
-import { Button, Dropdown, Pagination } from '../../../common/components'
+import { Button, Dropdown, Pagination, PermissionGate } from '../../../common/components'
+import { LoadingOverlay } from '../../../common/components/LoadingOverlay'
+import { PERMISSIONS } from '../../../common/constants/permissions'
 import type { Announcement, AnnouncementStatus } from '../../../common/types'
 import { announcementApi } from '../api/notification.api'
 
@@ -32,7 +34,7 @@ export function NotificationManagementPage() {
   const [search, setSearch] = useState('')
   const [status, setStatus] = useState<'all' | AnnouncementStatus>('all')
   const [page, setPage] = useState(1)
-  const [pageSize, setPageSize] = useState(10)
+  const [pageSize, setPageSize] = useState(20)
   const [totalItems, setTotalItems] = useState(0)
   const [loading, setLoading] = useState(true)
   const [workingId, setWorkingId] = useState<string | null>(null)
@@ -116,16 +118,18 @@ export function NotificationManagementPage() {
           <h1 className="text-app text-[22px] font-semibold">{t('adminNotifications.title')}</h1>
           <p className="text-app-muted mt-1">{t('adminNotifications.description')}</p>
         </div>
-        <Button onClick={() => void navigate(ROUTE_PATHS.notificationCreate)}>
-          <span className="flex items-center gap-2">
-            <Send size={16} /> {t('adminNotifications.create')}
-          </span>
-        </Button>
+        <PermissionGate permission={PERMISSIONS.NOTIFICATION_SEND}>
+          <Button onClick={() => void navigate(ROUTE_PATHS.notificationCreate)}>
+            <span className="flex items-center gap-2">
+              <Send size={16} /> {t('adminNotifications.create')}
+            </span>
+          </Button>
+        </PermissionGate>
       </header>
 
       <section className="border-app-border bg-surface flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border">
         <div className="border-app-border grid shrink-0 gap-2 border-b p-3 md:grid-cols-[minmax(240px,1fr)_220px_auto]">
-          <label className="focus-group border-app-border bg-surface-muted flex items-center rounded-lg border px-3">
+          <label className="focus-group border-app-border bg-surface flex items-center rounded-lg border px-3">
             <Search className="text-app-muted shrink-0" size={16} />
             <input
               value={search}
@@ -216,15 +220,17 @@ export function NotificationManagementPage() {
                       </button>
                       {(item.status === 'DRAFT' || item.status === 'SCHEDULED') && (
                         <>
-                          <button
-                            type="button"
-                            disabled={workingId === item.id}
-                            onClick={() => void perform(item.id, 'publish')}
-                            title={t('adminNotifications.managementActions.publish')}
-                            className="soft-success grid h-8 w-8 place-items-center rounded-lg disabled:opacity-50"
-                          >
-                            <Radio size={15} />
-                          </button>
+                          <PermissionGate permission={PERMISSIONS.NOTIFICATION_SEND}>
+                            <button
+                              type="button"
+                              disabled={workingId === item.id}
+                              onClick={() => void perform(item.id, 'publish')}
+                              title={t('adminNotifications.managementActions.publish')}
+                              className="soft-success grid h-8 w-8 place-items-center rounded-lg disabled:opacity-50"
+                            >
+                              <Radio size={15} />
+                            </button>
+                          </PermissionGate>
                           <button
                             type="button"
                             disabled={workingId === item.id}
@@ -249,8 +255,8 @@ export function NotificationManagementPage() {
               )}
               {loading && (
                 <tr>
-                  <td colSpan={7} className="text-app-muted py-12 text-center">
-                    {t('adminNotifications.loading')}
+                  <td colSpan={7} className="p-0">
+                    <LoadingOverlay title={t('adminNotifications.loading')} />
                   </td>
                 </tr>
               )}
@@ -342,7 +348,8 @@ export function NotificationManagementPage() {
                 <p className="text-app whitespace-pre-wrap leading-6">{selected.content}</p>
                 {selected.requiresAcknowledgement && (
                   <p className="text-success mt-3 flex items-center gap-2 font-semibold">
-                    <CheckCheck size={16} /> {t('adminNotifications.details.requiresAcknowledgement')}
+                    <CheckCheck size={16} />{' '}
+                    {t('adminNotifications.details.requiresAcknowledgement')}
                   </p>
                 )}
               </div>

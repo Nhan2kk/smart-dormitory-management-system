@@ -13,7 +13,9 @@ import {
 } from 'lucide-react'
 import { useState, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Dropdown, Pagination } from '../../../common/components'
+import { Dropdown, Pagination, PermissionGate } from '../../../common/components'
+import { LoadingOverlay } from '../../../common/components/LoadingOverlay'
+import { PERMISSIONS } from '../../../common/constants/permissions'
 import type { FloorRecord } from '../../../common/types'
 import { useFloors } from '../hooks/useFloors'
 import { floorApi } from '../api/floor.api'
@@ -201,14 +203,16 @@ function FloorDetailPanel({
           </p>
         </div>
         <div className="flex items-center gap-1">
-          <button
-            type="button"
-            onClick={handleDelete}
-            className="flex h-8 w-8 items-center justify-center rounded-full text-danger transition hover:bg-danger/10"
-            title={t('facilities.floors.detailPanel.delete')}
-          >
-            <Trash2 size={15} />
-          </button>
+          <PermissionGate permission={PERMISSIONS.FACILITY_MANAGE}>
+            <button
+              type="button"
+              onClick={handleDelete}
+              className="flex h-8 w-8 items-center justify-center rounded-full text-danger transition hover:bg-danger/10"
+              title={t('facilities.floors.detailPanel.delete')}
+            >
+              <Trash2 size={15} />
+            </button>
+          </PermissionGate>
           <button
             type="button"
             onClick={onClose}
@@ -226,7 +230,12 @@ function FloorDetailPanel({
           <span className="text-[13px] text-app-muted">
             {t('facilities.floors.detailPanel.status')}
           </span>
-          <StatusDropdown status={currentStatus} onChange={handleStatusChange} />
+          <PermissionGate
+            permission={PERMISSIONS.FACILITY_MANAGE}
+            fallback={<StatusBadge status={currentStatus} />}
+          >
+            <StatusDropdown status={currentStatus} onChange={handleStatusChange} />
+          </PermissionGate>
         </div>
 
         {/* Stat chips */}
@@ -272,14 +281,16 @@ function FloorDetailPanel({
             <h3 className="text-sm font-semibold text-app">
               {t('facilities.floors.detailPanel.basicInfo')}
             </h3>
-            <button
-              type="button"
-              onClick={() => setIsEditing(!isEditing)}
-              className={`flex h-7 w-7 items-center justify-center rounded-md transition ${isEditing ? 'bg-primary/10 text-primary' : 'text-app-muted hover:bg-surface-muted hover:text-app-muted'}`}
-              title={t('facilities.floors.detailPanel.editInfo')}
-            >
-              <Pencil size={13} />
-            </button>
+            <PermissionGate permission={PERMISSIONS.FACILITY_MANAGE}>
+              <button
+                type="button"
+                onClick={() => setIsEditing(!isEditing)}
+                className={`flex h-7 w-7 items-center justify-center rounded-md transition ${isEditing ? 'bg-primary/10 text-primary' : 'text-app-muted hover:bg-surface-muted hover:text-app-muted'}`}
+                title={t('facilities.floors.detailPanel.editInfo')}
+              >
+                <Pencil size={13} />
+              </button>
+            </PermissionGate>
           </div>
           <div className="flex flex-col divide-y divide-app-border rounded-xl border border-app-border">
             {[
@@ -909,7 +920,7 @@ export function FloorsPage() {
   const [selectedFloor, setSelectedFloor] = useState<FloorRecord | null>(null)
   const [showAddModal, setShowAddModal] = useState(false)
   const [currentPage, setCurrentPage] = useState(1)
-  const [pageSize, setPageSize] = useState(10)
+  const [pageSize, setPageSize] = useState(20)
 
   const queryStatus = activeTab === 'all' ? (statusFilter === 'all' ? '' : statusFilter) : activeTab
 
@@ -998,21 +1009,25 @@ export function FloorsPage() {
             </h1>
           </div>
           <div className="flex items-center gap-2.5">
-            <button
-              type="button"
-              onClick={() => setShowAddModal(true)}
-              className="flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-[13px] font-semibold text-on-primary shadow-sm transition hover:bg-primary"
-            >
-              <Plus size={14} />
-              {t('facilities.floors.add')}
-            </button>
-            <button
-              type="button"
-              className="flex items-center gap-2 rounded-xl border border-app-border bg-surface px-4 py-2.5 text-[13px] font-medium text-app-muted transition hover:bg-surface-muted"
-            >
-              <Download size={14} />
-              {t('facilities.floors.export')}
-            </button>
+            <PermissionGate permission={PERMISSIONS.FACILITY_MANAGE}>
+              <button
+                type="button"
+                onClick={() => setShowAddModal(true)}
+                className="flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-[13px] font-semibold text-on-primary shadow-sm transition hover:bg-primary"
+              >
+                <Plus size={14} />
+                {t('facilities.floors.add')}
+              </button>
+            </PermissionGate>
+            <PermissionGate permission={PERMISSIONS.FACILITY_MANAGE}>
+              <button
+                type="button"
+                className="flex items-center gap-2 rounded-xl border border-app-border bg-surface px-4 py-2.5 text-[13px] font-medium text-app-muted transition hover:bg-surface-muted"
+              >
+                <Download size={14} />
+                {t('facilities.floors.export')}
+              </button>
+            </PermissionGate>
           </div>
         </div>
 
@@ -1164,9 +1179,8 @@ export function FloorsPage() {
                   <tbody>
                     {isLoading ? (
                       <tr>
-                        <td colSpan={9} className="py-12 text-center text-[13px] text-app-muted">
-                          <Loader2 size={24} className="animate-spin mx-auto text-primary" />
-                          <p className="mt-2">{t('facilities.floors.loading')}</p>
+                        <td colSpan={9} className="p-0">
+                          <LoadingOverlay title={t('facilities.floors.loading')} />
                         </td>
                       </tr>
                     ) : floors.length === 0 ? (
@@ -1180,7 +1194,8 @@ export function FloorsPage() {
                         <tr
                           key={floor.id}
                           onClick={() => setSelectedFloor(floor)}
-                          className={`cursor-pointer border-b border-app-border transition-colors last:border-0 hover:bg-surface-muted ${selectedFloor?.id === floor.id ? 'bg-surface-muted' : ''}`}
+                          data-selected={selectedFloor?.id === floor.id || undefined}
+                          className="cursor-pointer border-b border-app-border transition-colors last:border-0"
                         >
                           <td data-column="index" className="px-4 py-3 text-[13px] text-app-muted">
                             {(currentPage - 1) * pageSize + idx + 1}

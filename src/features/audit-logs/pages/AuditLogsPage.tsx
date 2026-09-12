@@ -2,6 +2,7 @@ import { RefreshCcw, Search } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { useAppStore } from '../../../app/store'
 import { Button } from '../../../common/components'
+import { LoadingOverlay } from '../../../common/components/LoadingOverlay'
 import { auditLogApi, type AuditLogDto } from '../api/audit-log.api'
 
 const ACTION_NAMES: Record<string, string> = {
@@ -91,7 +92,8 @@ export function AuditLogsPage() {
         <div>
           <h1 className="text-app text-[22px] font-semibold">Nhật ký hệ thống</h1>
           <p className="text-app-muted mt-1">
-            Theo dõi phân quyền, đăng ký KTX, thông báo và thanh toán. Hiển thị 100 sự kiện mới nhất.
+            Theo dõi phân quyền, đăng ký KTX, thông báo và thanh toán. Hiển thị 100 sự kiện mới
+            nhất.
           </p>
         </div>
         <Button variant="secondary" onClick={() => void loadLogs()} disabled={loading}>
@@ -188,7 +190,7 @@ export function AuditLogsPage() {
             )}
           </tbody>
         </table>
-        {loading && <div className="text-app-muted p-10 text-center">Đang tải nhật ký...</div>}
+        {loading && <LoadingOverlay />}
       </section>
     </div>
   )

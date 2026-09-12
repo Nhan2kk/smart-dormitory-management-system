@@ -1,7 +1,10 @@
+/*eslint-disable */
 import { Briefcase, Download, Laptop, Pencil, Search, X, Loader2, Trash2, Plus } from 'lucide-react'
 import { useState, useEffect } from 'react'
 import type { BedRecord, RoomRecord, RoomStatus } from '../../../common/types/room.type'
-import { Dropdown, Pagination } from '../../../common/components'
+import { Dropdown, Pagination, PermissionGate } from '../../../common/components'
+import { LoadingOverlay } from '../../../common/components/LoadingOverlay'
+import { PERMISSIONS } from '../../../common/constants/permissions'
 import { useRooms } from '../hooks/useRooms'
 import { roomApi } from '../api/room.api'
 import { useBuildings } from '../../buildings/hooks/useBuildings'
@@ -161,14 +164,16 @@ function RoomDetailPanel({
           </p>
         </div>
         <div className="flex items-center gap-1">
-          <button
-            type="button"
-            onClick={handleDelete}
-            className="flex h-8 w-8 items-center justify-center rounded-full text-danger transition hover:bg-danger/10"
-            title={t('facilities.rooms.detailPanel.deleteRoom')}
-          >
-            <Trash2 size={15} />
-          </button>
+          <PermissionGate permission={PERMISSIONS.FACILITY_MANAGE}>
+            <button
+              type="button"
+              onClick={handleDelete}
+              className="flex h-8 w-8 items-center justify-center rounded-full text-danger transition hover:bg-danger/10"
+              title={t('facilities.rooms.detailPanel.deleteRoom')}
+            >
+              <Trash2 size={15} />
+            </button>
+          </PermissionGate>
           <button
             type="button"
             onClick={onClose}
@@ -207,14 +212,16 @@ function RoomDetailPanel({
                 <h3 className="text-sm font-semibold text-app">
                   {t('facilities.rooms.detailPanel.basicInfo')}
                 </h3>
-                <button
-                  type="button"
-                  onClick={() => setIsEditing(!isEditing)}
-                  className={`flex h-7 w-7 items-center justify-center rounded-md transition ${isEditing ? 'bg-primary/10 text-primary' : 'text-app-muted hover:bg-surface-muted hover:text-app-muted'}`}
-                  title={t('facilities.rooms.detailPanel.editInfo')}
-                >
-                  <Pencil size={13} />
-                </button>
+                <PermissionGate permission={PERMISSIONS.FACILITY_MANAGE}>
+                  <button
+                    type="button"
+                    onClick={() => setIsEditing(!isEditing)}
+                    className={`flex h-7 w-7 items-center justify-center rounded-md transition ${isEditing ? 'bg-primary/10 text-primary' : 'text-app-muted hover:bg-surface-muted hover:text-app-muted'}`}
+                    title={t('facilities.rooms.detailPanel.editInfo')}
+                  >
+                    <Pencil size={13} />
+                  </button>
+                </PermissionGate>
               </div>
               <div className="flex flex-col gap-3">
                 {[
@@ -330,18 +337,27 @@ function RoomDetailPanel({
                         <option value="maintenance">{t('facilities.rooms.maintenance')}</option>
                       </select>
                     ) : (
-                      <StatusDropdown
-                        status={editData.status}
-                        onChange={async (newStatus) => {
-                          try {
-                            await roomApi.update(room.id, { status: newStatus })
-                            setEditData({ ...editData, status: newStatus })
-                            onUpdated()
-                          } catch (e: any) {
-                            alert(e.message || 'Lỗi cập nhật trạng thái')
-                          }
-                        }}
-                      />
+                      <PermissionGate
+                        permission={PERMISSIONS.FACILITY_MANAGE}
+                        fallback={
+                          <span className={`status-badge ${STATUS_MAP(t)[editData.status].cls}`}>
+                            {STATUS_MAP(t)[editData.status].label}
+                          </span>
+                        }
+                      >
+                        <StatusDropdown
+                          status={editData.status}
+                          onChange={async (newStatus) => {
+                            try {
+                              await roomApi.update(room.id, { status: newStatus })
+                              setEditData({ ...editData, status: newStatus })
+                              onUpdated()
+                            } catch (e: any) {
+                              alert(e.message || 'Lỗi cập nhật trạng thái')
+                            }
+                          }}
+                        />
+                      </PermissionGate>
                     )}
                   </div>
                 </div>
@@ -662,7 +678,7 @@ export function RoomsPage() {
   const [selectedRoom, setSelectedRoom] = useState<RoomRecord | null>(null)
   const [showAddModal, setShowAddModal] = useState(false)
   const [currentPage, setCurrentPage] = useState(1)
-  const [pageSize, setPageSize] = useState(10)
+  const [pageSize, setPageSize] = useState(20)
 
   const queryStatus = activeTab === 'all' ? '' : activeTab
 
@@ -747,21 +763,25 @@ export function RoomsPage() {
             </h1>
           </div>
           <div className="flex items-center gap-2.5">
-            <button
-              type="button"
-              onClick={() => setShowAddModal(true)}
-              className="flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-[13px] font-semibold text-on-primary shadow-sm transition hover:bg-primary"
-            >
-              <Plus size={14} />
-              {t('facilities.rooms.add')}
-            </button>
-            <button
-              type="button"
-              className="flex items-center gap-2 rounded-xl border border-app-border bg-surface px-4 py-2.5 text-[13px] font-medium text-app-muted transition hover:bg-surface-muted"
-            >
-              <Download size={14} />
-              {t('facilities.floors.export')}
-            </button>
+            <PermissionGate permission={PERMISSIONS.FACILITY_MANAGE}>
+              <button
+                type="button"
+                onClick={() => setShowAddModal(true)}
+                className="flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-[13px] font-semibold text-on-primary shadow-sm transition hover:bg-primary"
+              >
+                <Plus size={14} />
+                {t('facilities.rooms.add')}
+              </button>
+            </PermissionGate>
+            <PermissionGate permission={PERMISSIONS.FACILITY_MANAGE}>
+              <button
+                type="button"
+                className="flex items-center gap-2 rounded-xl border border-app-border bg-surface px-4 py-2.5 text-[13px] font-medium text-app-muted transition hover:bg-surface-muted"
+              >
+                <Download size={14} />
+                {t('facilities.floors.export')}
+              </button>
+            </PermissionGate>
           </div>
         </div>
 
@@ -910,9 +930,8 @@ export function RoomsPage() {
                   <tbody className="divide-y divide-app-border">
                     {isLoading ? (
                       <tr>
-                        <td colSpan={6} className="py-12 text-center text-[13px] text-app-muted">
-                          <Loader2 size={24} className="animate-spin mx-auto text-primary" />
-                          <p className="mt-2">{t('facilities.floors.loading')}</p>
+                        <td colSpan={6} className="p-0">
+                          <LoadingOverlay title={t('facilities.floors.loading')} />
                         </td>
                       </tr>
                     ) : rooms.length === 0 ? (

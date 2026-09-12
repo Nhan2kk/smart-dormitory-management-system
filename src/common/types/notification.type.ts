@@ -2,19 +2,9 @@ export type NotificationKind = 'info' | 'success' | 'warning' | 'danger' | 'syst
 export type NotificationPriority = 'NORMAL' | 'IMPORTANT' | 'URGENT'
 export type NotifySourceType = 'ANNOUNCEMENT' | 'MANUAL' | 'SYSTEM'
 export type NotificationAudienceType =
-  | 'ALL_STUDENTS'
-  | 'ALL_STAFF'
-  | 'USERS'
-  | 'BUILDINGS'
-  | 'FLOORS'
-  | 'ROOMS'
+  'ALL_STUDENTS' | 'ALL_STAFF' | 'USERS' | 'BUILDINGS' | 'FLOORS' | 'ROOMS'
 export type AnnouncementStatus =
-  | 'DRAFT'
-  | 'SCHEDULED'
-  | 'PUBLISHING'
-  | 'PUBLISHED'
-  | 'EXPIRED'
-  | 'CANCELLED'
+  'DRAFT' | 'SCHEDULED' | 'PUBLISHING' | 'PUBLISHED' | 'EXPIRED' | 'CANCELLED'
 
 export type SystemNotification = {
   id: string
@@ -109,7 +99,10 @@ export type AnnouncementInput = {
   expiresAt: string | null
 }
 
-export type DirectNotifyInput = Omit<AnnouncementInput, 'type' | 'attachments' | 'scheduledAt' | 'expiresAt'>
+export type DirectNotifyInput = Omit<
+  AnnouncementInput,
+  'type' | 'attachments' | 'scheduledAt' | 'expiresAt'
+>
 
 export type AdminNotificationTemplate = {
   id: string

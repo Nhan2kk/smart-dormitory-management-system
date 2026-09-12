@@ -17,7 +17,8 @@ import {
   YAxis,
 } from 'recharts'
 import { useAppStore } from '../../../app/store'
-import { Button, Dropdown } from '../../../common/components'
+import { Button, Dropdown, PermissionGate } from '../../../common/components'
+import { PERMISSIONS } from '../../../common/constants'
 import type { RevenueCategory, RevenueSnapshot } from '../../../common/types'
 import {
   MOCK_REVENUE_REPORT,
@@ -210,18 +211,20 @@ export function RevenueReportPage() {
     <section className="app-scrollbar flex h-full min-h-0 flex-col gap-3 overflow-y-auto text-[13px] xl:overflow-hidden">
       <header className="flex shrink-0 flex-wrap items-center justify-between gap-3">
         <h1 className="text-app text-[22px] font-semibold">{t('revenueReport.title')}</h1>
-        <div className="flex gap-2">
-          <Button variant="secondary" onClick={printReport}>
-            <span className="flex items-center gap-2">
-              <Printer size={16} /> {t('revenueReport.exportPdf')}
-            </span>
-          </Button>
-          <Button variant="secondary" onClick={exportCsv}>
-            <span className="flex items-center gap-2">
-              <Download size={16} /> {t('revenueReport.exportExcel')}
-            </span>
-          </Button>
-        </div>
+        <PermissionGate permission={PERMISSIONS.REPORT_EXPORT}>
+          <div className="flex gap-2">
+            <Button variant="secondary" onClick={printReport}>
+              <span className="flex items-center gap-2">
+                <Printer size={16} /> {t('revenueReport.exportPdf')}
+              </span>
+            </Button>
+            <Button variant="secondary" onClick={exportCsv}>
+              <span className="flex items-center gap-2">
+                <Download size={16} /> {t('revenueReport.exportExcel')}
+              </span>
+            </Button>
+          </div>
+        </PermissionGate>
       </header>
 
       <div className="border-app-border bg-surface grid shrink-0 gap-2 rounded-xl border p-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-[180px_130px_140px_140px_160px_minmax(170px,1fr)_auto]">

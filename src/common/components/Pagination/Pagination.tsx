@@ -78,7 +78,7 @@ export function Pagination({
               onPageChange(1)
             }}
             aria-label={t('common.itemsPerPage')}
-            className="focus-token border-app-border bg-surface-muted text-app h-full w-full appearance-none rounded-lg border py-0 pr-7 pl-2 text-[13px] outline-none"
+            className="focus-token border-app-border bg-surface text-app h-full w-full appearance-none rounded-lg border py-0 pr-7 pl-2 text-[13px] outline-none"
           >
             {pageSizeOptions.map((option) => (
               <option key={option} value={option}>

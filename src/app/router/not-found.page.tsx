@@ -1,24 +1,32 @@
-import { ArrowLeft } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router'
+import { useAuthStore } from '../store/auth.store'
+import { ErrorPageLayout } from '../../common/components/ErrorPageLayout'
+import notFoundLight from '../../assets/images/error-pages/404-light.png'
+import notFoundDark from '../../assets/images/error-pages/404-dark.png'
 import { ROUTE_PATHS } from './route.constants'
 
 export function NotFoundPage() {
   const { t } = useTranslation()
+  const { user, isAuthenticated } = useAuthStore()
+  const home = !isAuthenticated
+    ? ROUTE_PATHS.login
+    : user?.role === 'STUDENT'
+      ? ROUTE_PATHS.studentHome
+      : user?.role === 'EMPLOYEE'
+        ? ROUTE_PATHS.notifications
+        : ROUTE_PATHS.dashboard
+
   return (
-    <div className="grid min-h-[65vh] place-items-center text-center">
-      <div>
-        <p className="text-primary text-7xl font-black opacity-20">404</p>
-        <h1 className="text-app mt-2 text-[22px] font-bold">{t('common.notFound')}</h1>
-        <p className="text-app-muted mt-2">{t('common.notFoundDescription')}</p>
-        <Link
-          className="bg-primary text-on-primary mt-6 inline-flex items-center gap-2 rounded-xl px-4 py-2.5 font-semibold"
-          to={ROUTE_PATHS.dashboard}
-        >
-          <ArrowLeft size={17} />
-          {t('common.backDashboard')}
-        </Link>
-      </div>
-    </div>
+    <ErrorPageLayout
+      code={404}
+      title={t('common.notFound')}
+      description={t('common.notFoundDescription')}
+      lightImage={notFoundLight}
+      darkImage={notFoundDark}
+      imageAlt={t('common.notFound')}
+      homePath={home}
+      homeLabel={t('common.backHome')}
+      backLabel={t('common.backPrevious')}
+    />
   )
 }

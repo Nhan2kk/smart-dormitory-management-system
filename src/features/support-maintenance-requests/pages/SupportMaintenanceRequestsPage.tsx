@@ -14,7 +14,9 @@ import {
 import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
-import { Button, Dropdown, Pagination } from '../../../common/components'
+import { Button, Dropdown, Pagination, PermissionGate } from '../../../common/components'
+import { LoadingOverlay } from '../../../common/components/LoadingOverlay'
+import { PERMISSIONS } from '../../../common/constants/permissions'
 import { useDebounce } from '../../../common/hooks/useDebounce'
 import { getErrorMessage } from '../../../common/services/interceptor'
 import type {
@@ -70,7 +72,7 @@ export function SupportMaintenanceRequestsPage() {
   const [building, setBuilding] = useState('all')
   const [showAdvanced, setShowAdvanced] = useState(true)
   const [page, setPage] = useState(1)
-  const [pageSize, setPageSize] = useState(10)
+  const [pageSize, setPageSize] = useState(20)
   const [note, setNote] = useState('')
   const [isProcessing, setIsProcessing] = useState(false)
   const locale = i18n.resolvedLanguage === 'en' ? 'en-US' : 'vi-VN'
@@ -187,7 +189,7 @@ export function SupportMaintenanceRequestsPage() {
         <section className="border-app-border bg-surface flex min-h-[560px] flex-col overflow-hidden rounded-xl border xl:min-h-0">
           <div className="border-app-border shrink-0 space-y-2 border-b p-3">
             <div className="flex gap-2">
-              <label className="focus-group border-app-border bg-surface-muted flex min-w-0 flex-1 items-center rounded-lg border px-3">
+              <label className="focus-group border-app-border bg-surface flex min-w-0 flex-1 items-center rounded-lg border px-3">
                 <Search className="text-app-muted shrink-0" size={16} />
                 <input
                   value={keyword}
@@ -287,8 +289,8 @@ export function SupportMaintenanceRequestsPage() {
               <tbody>
                 {isLoading && (
                   <tr>
-                    <td colSpan={10} className="text-app-muted py-12 text-center">
-                      {t('common.loading', { defaultValue: 'Đang tải...' })}
+                    <td colSpan={10} className="p-0">
+                      <LoadingOverlay />
                     </td>
                   </tr>
                 )}
@@ -297,7 +299,8 @@ export function SupportMaintenanceRequestsPage() {
                     <tr
                       key={request.id}
                       onClick={() => setSelectedId(request.id)}
-                      className={`border-app-border cursor-pointer border-t transition ${selectedId === request.id ? 'bg-surface-muted' : 'hover:bg-surface-muted'}`}
+                      data-selected={selectedId === request.id || undefined}
+                      className="border-app-border cursor-pointer border-t transition"
                     >
                       <td data-column="index" className="text-app-muted px-3 py-2.5">
                         {(page - 1) * pageSize + index + 1}
@@ -824,19 +827,21 @@ function RequestDetails({
             {t('common.close')}
           </Button>
           {canReceiveOrReject && (
-            <>
+            <PermissionGate permission={PERMISSIONS.MAINTENANCE_PROCESS}>
               <Button variant="danger" onClick={onReject} disabled={isProcessing}>
                 {t('supportMaintenance.actions.reject')}
               </Button>
               <Button onClick={onReceive} disabled={isProcessing}>
                 {t('supportMaintenance.actions.receive')}
               </Button>
-            </>
+            </PermissionGate>
           )}
           {canRepair && (
-            <Button onClick={onRepair} disabled={isProcessing}>
-              {t('supportMaintenance.actions.repair')}
-            </Button>
+            <PermissionGate permission={PERMISSIONS.MAINTENANCE_PROCESS}>
+              <Button onClick={onRepair} disabled={isProcessing}>
+                {t('supportMaintenance.actions.repair')}
+              </Button>
+            </PermissionGate>
           )}
         </div>
       </section>

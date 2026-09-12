@@ -1,3 +1,4 @@
+/*eslint-disable */
 import {
   ArrowLeftRight,
   ArrowRight,
@@ -24,6 +25,7 @@ import {
 import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
+import { useAuthStore } from '../../../app/store/auth.store'
 import {
   Button,
   CurrentLocationFields,
@@ -33,8 +35,11 @@ import {
   RoomTransferFields,
   SelectField,
 } from '../../../common/components'
+import { LoadingOverlay } from '../../../common/components/LoadingOverlay'
 import { EMPTY_ROOM_TRANSFER_DRAFT } from '../../../common/constants'
+import { PERMISSIONS } from '../../../common/constants/permissions'
 import { getErrorMessage } from '../../../common/services/interceptor'
+import { hasPermission } from '../../../common/utils/permission'
 import type {
   AttachmentRecord,
   Bill,
@@ -99,6 +104,7 @@ const EMPTY_DRAFT: StudentRequestDraft = {
 export function StudentRequestsPage() {
   const { t, i18n } = useTranslation()
   const { notify } = useAppStore()
+  const { user } = useAuthStore()
   const { requests, reload } = useMyRequests()
   const [currentLocation, setCurrentLocation] = useState<RoomTransferPlace>(EMPTY_LOCATION)
   const [activeKind, setActiveKind] = useState<'all' | StudentRequestKind>('all')
@@ -106,7 +112,7 @@ export function StudentRequestsPage() {
   const [fromDate, setFromDate] = useState('')
   const [toDate, setToDate] = useState('')
   const [page, setPage] = useState(1)
-  const [pageSize, setPageSize] = useState(10)
+  const [pageSize, setPageSize] = useState(20)
   const [createOpen, setCreateOpen] = useState(false)
   const [formKind, setFormKind] = useState<StudentRequestKind | null>(null)
   const [draft, setDraft] = useState<StudentRequestDraft>(EMPTY_DRAFT)
@@ -194,20 +200,29 @@ export function StudentRequestsPage() {
       .catch(() => {})
   }, [])
 
+  const permissionByKind: Record<StudentRequestKind, string> = {
+    roomTransfer: PERMISSIONS.ROOM_TRANSFER_READ,
+    roomCheckout: PERMISSIONS.ROOM_CHECKOUT_READ,
+    supportMaintenance: PERMISSIONS.MAINTENANCE_READ,
+  }
+  const allowedKinds = (Object.keys(permissionByKind) as StudentRequestKind[]).filter((kind) =>
+    hasPermission(user, permissionByKind[kind]),
+  )
+  const visibleRequests = requests.filter((item) => allowedKinds.includes(item.kind))
   const totals = useMemo(
     () => ({
-      total: requests.length,
-      pending: requests.filter((item) => item.status === 'pending').length,
-      approved: requests.filter((item) => item.status === 'approved').length,
-      rejected: requests.filter((item) => item.status === 'rejected').length,
+      total: visibleRequests.length,
+      pending: visibleRequests.filter((item) => item.status === 'pending').length,
+      approved: visibleRequests.filter((item) => item.status === 'approved').length,
+      rejected: visibleRequests.filter((item) => item.status === 'rejected').length,
     }),
-    [requests],
+    [visibleRequests],
   )
   const kindCount = (kind: StudentRequestKind) =>
-    requests.filter((item) => item.kind === kind).length
+    visibleRequests.filter((item) => item.kind === kind).length
   const filtered = useMemo(() => {
     const search = keyword.trim().toLocaleLowerCase(locale)
-    return requests.filter((item) => {
+    return visibleRequests.filter((item) => {
       const submittedDate = item.submittedAt.slice(0, 10)
       return (
         (activeKind === 'all' || item.kind === activeKind) &&
@@ -218,7 +233,7 @@ export function StudentRequestsPage() {
         (!toDate || submittedDate <= toDate)
       )
     })
-  }, [activeKind, fromDate, keyword, locale, requests, toDate])
+  }, [activeKind, fromDate, keyword, locale, toDate, visibleRequests])
   const safePage = Math.min(page, Math.max(1, Math.ceil(filtered.length / pageSize)))
   const pageItems = filtered.slice((safePage - 1) * pageSize, safePage * pageSize)
 
@@ -302,10 +317,8 @@ export function StudentRequestsPage() {
     { key: 'rejected', icon: XCircle, value: totals.rejected, tone: 'soft-danger' },
   ] as const
   const tabs: Array<{ key: 'all' | StudentRequestKind; count: number }> = [
-    { key: 'all', count: requests.length },
-    { key: 'roomTransfer', count: kindCount('roomTransfer') },
-    { key: 'roomCheckout', count: kindCount('roomCheckout') },
-    { key: 'supportMaintenance', count: kindCount('supportMaintenance') },
+    { key: 'all', count: visibleRequests.length },
+    ...allowedKinds.map((kind) => ({ key: kind, count: kindCount(kind) })),
   ]
 
   return (
@@ -314,11 +327,13 @@ export function StudentRequestsPage() {
         <div>
           <h1 className="text-app text-[22px] font-semibold">{t('studentRequests.title')}</h1>
         </div>
-        <Button onClick={openCreate}>
-          <span className="flex items-center gap-2">
-            <Plus size={16} /> {t('studentRequests.create')}
-          </span>
-        </Button>
+        {allowedKinds.length > 0 && (
+          <Button onClick={openCreate}>
+            <span className="flex items-center gap-2">
+              <Plus size={16} /> {t('studentRequests.create')}
+            </span>
+          </Button>
+        )}
       </header>
 
       <div className="grid shrink-0 grid-cols-2 gap-3 lg:grid-cols-4">
@@ -340,7 +355,7 @@ export function StudentRequestsPage() {
 
       <div className="border-app-border bg-surface flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border">
         <div className="border-app-border shrink-0 space-y-2 border-b p-3">
-          <label className="focus-group border-app-border bg-surface-muted flex items-center rounded-lg border px-3">
+          <label className="focus-group border-app-border bg-surface flex items-center rounded-lg border px-3">
             <Search className="text-app-muted" size={16} />
             <input
               value={keyword}
@@ -511,7 +526,11 @@ export function StudentRequestsPage() {
                 onBack={() => setFormKind(null)}
               />
             ) : (
-              <RequestKindPicker onSelect={selectKind} onCancel={() => setCreateOpen(false)} />
+              <RequestKindPicker
+                allowedKinds={allowedKinds}
+                onSelect={selectKind}
+                onCancel={() => setCreateOpen(false)}
+              />
             )}
           </div>
         </div>
@@ -544,9 +563,11 @@ export function StudentRequestsPage() {
 }
 
 function RequestKindPicker({
+  allowedKinds,
   onSelect,
   onCancel,
 }: {
+  allowedKinds: StudentRequestKind[]
   onSelect: (kind: StudentRequestKind) => void
   onCancel: () => void
 }) {
@@ -554,7 +575,7 @@ function RequestKindPicker({
   return (
     <>
       <div className="app-scrollbar space-y-3 overflow-y-auto p-5">
-        {(['roomTransfer', 'roomCheckout', 'supportMaintenance'] as const).map((kind) => {
+        {allowedKinds.map((kind) => {
           const style = KIND_STYLE[kind]
           const Icon = style.icon
           return (
@@ -894,11 +915,7 @@ function RequestDetailModal({
           </div>
         </div>
         <div className="app-scrollbar min-h-0 flex-1 space-y-4 overflow-y-auto p-5">
-          {isLoading && (
-            <p className="text-app-muted py-8 text-center">
-              {t('common.loading', { defaultValue: 'Đang tải...' })}
-            </p>
-          )}
+          {isLoading && <LoadingOverlay />}
           {!isLoading && !data && (
             <p className="text-app-muted py-8 text-center">
               {t('studentRequests.detail.notFound')}

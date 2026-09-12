@@ -3,7 +3,9 @@ import type { TFunction } from 'i18next'
 import { useState, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { Button, Dropdown, Pagination } from '../../../common/components'
+import { Button, Dropdown, Pagination, PermissionGate } from '../../../common/components'
+import { LoadingOverlay } from '../../../common/components/LoadingOverlay'
+import { PERMISSIONS } from '../../../common/constants/permissions'
 import { getErrorMessage } from '../../../common/services/interceptor'
 import { useAssets } from '../hooks/useAssets'
 import { assetApi, type MaintenanceHistoryItem } from '../api/asset.api'
@@ -77,7 +79,7 @@ const STATUS_MAP = (t: TFunction): Record<AssetStatus, { label: string; cls: str
   },
 })
 
-const PAGE_SIZE = 10
+const PAGE_SIZE = 20
 
 // ─── Modal Chi Tiết Tài Sản ──────────────────────────────────────────────────
 function AssetModal({
@@ -139,13 +141,15 @@ function AssetModal({
             {t('facilities.assets.detailModal.title')}
           </h2>
           <div className="flex items-center gap-1">
-            <button
-              onClick={handleDelete}
-              className="flex h-8 w-8 items-center justify-center rounded-full text-danger hover:bg-danger/10 transition"
-              title={t('facilities.assets.detailModal.deleteTitle')}
-            >
-              <Trash2 size={15} />
-            </button>
+            <PermissionGate permission={PERMISSIONS.ASSET_MANAGE}>
+              <button
+                onClick={handleDelete}
+                className="flex h-8 w-8 items-center justify-center rounded-full text-danger hover:bg-danger/10 transition"
+                title={t('facilities.assets.detailModal.deleteTitle')}
+              >
+                <Trash2 size={15} />
+              </button>
+            </PermissionGate>
             <button
               onClick={onClose}
               className="flex h-8 w-8 items-center justify-center rounded-full text-app-muted hover:bg-surface-muted hover:text-app-muted transition"
@@ -275,14 +279,16 @@ function AssetModal({
           >
             {t('facilities.assets.detailModal.cancel')}
           </button>
-          <button
-            disabled={isSaving}
-            onClick={handleSave}
-            className="flex items-center gap-2 rounded-xl bg-primary px-5 py-2 text-[13px] font-semibold text-on-primary shadow-sm hover:bg-primary transition disabled:opacity-50"
-          >
-            {isSaving && <Loader2 size={14} className="animate-spin" />}
-            {t('facilities.assets.detailModal.save')}
-          </button>
+          <PermissionGate permission={PERMISSIONS.ASSET_MANAGE}>
+            <button
+              disabled={isSaving}
+              onClick={handleSave}
+              className="flex items-center gap-2 rounded-xl bg-primary px-5 py-2 text-[13px] font-semibold text-on-primary shadow-sm hover:bg-primary transition disabled:opacity-50"
+            >
+              {isSaving && <Loader2 size={14} className="animate-spin" />}
+              {t('facilities.assets.detailModal.save')}
+            </button>
+          </PermissionGate>
         </div>
       </div>
     </div>
@@ -447,14 +453,16 @@ function BedModal({
             >
               {t('facilities.assets.detailModal.cancel')}
             </button>
-            <button
-              disabled={isSaving}
-              onClick={handleSave}
-              className="flex items-center gap-2 rounded-xl bg-primary px-5 py-2 text-[13px] font-semibold text-on-primary shadow-sm hover:bg-primary transition disabled:opacity-50"
-            >
-              {isSaving && <Loader2 size={14} className="animate-spin" />}
-              {t('facilities.assets.detailModal.save')}
-            </button>
+            <PermissionGate permission={PERMISSIONS.ASSET_MANAGE}>
+              <button
+                disabled={isSaving}
+                onClick={handleSave}
+                className="flex items-center gap-2 rounded-xl bg-primary px-5 py-2 text-[13px] font-semibold text-on-primary shadow-sm hover:bg-primary transition disabled:opacity-50"
+              >
+                {isSaving && <Loader2 size={14} className="animate-spin" />}
+                {t('facilities.assets.detailModal.save')}
+              </button>
+            </PermissionGate>
           </div>
         </div>
       </div>
@@ -730,16 +738,20 @@ export function AssetsPage() {
       <header className="flex shrink-0 flex-wrap items-center justify-between gap-3">
         <h1 className="text-app text-[22px] font-semibold">{t('facilities.assets.title')}</h1>
         <div className="flex flex-wrap justify-end gap-2">
-          <Button variant="secondary">
-            <span className="flex items-center gap-2">
-              <Download size={16} /> {t('facilities.floors.export')}
-            </span>
-          </Button>
-          <Button onClick={() => setIsAddModalOpen(true)}>
-            <span className="flex items-center gap-2">
-              <Plus size={16} /> {t('facilities.assets.declare')}
-            </span>
-          </Button>
+          <PermissionGate permission={PERMISSIONS.ASSET_MANAGE}>
+            <Button variant="secondary">
+              <span className="flex items-center gap-2">
+                <Download size={16} /> {t('facilities.floors.export')}
+              </span>
+            </Button>
+          </PermissionGate>
+          <PermissionGate permission={PERMISSIONS.ASSET_MANAGE}>
+            <Button onClick={() => setIsAddModalOpen(true)}>
+              <span className="flex items-center gap-2">
+                <Plus size={16} /> {t('facilities.assets.declare')}
+              </span>
+            </Button>
+          </PermissionGate>
         </div>
       </header>
 
@@ -772,7 +784,7 @@ export function AssetsPage() {
         <div
           className={`border-app-border grid shrink-0 gap-2 border-b p-3 ${activeTab === 'all' ? 'md:grid-cols-[minmax(240px,1fr)_180px_180px_180px_auto]' : 'md:grid-cols-[minmax(240px,1fr)_200px_auto]'}`}
         >
-          <label className="focus-group border-app-border bg-surface-muted flex min-w-0 items-center rounded-lg border px-3">
+          <label className="focus-group border-app-border bg-surface flex min-w-0 items-center rounded-lg border px-3">
             <Search className="text-app-muted shrink-0" size={16} />
             <input
               type="text"
@@ -873,9 +885,8 @@ export function AssetsPage() {
               <tbody>
                 {isLoading ? (
                   <tr>
-                    <td colSpan={7} className="py-12 text-center text-[13px] text-app-muted">
-                      <Loader2 size={24} className="animate-spin mx-auto text-primary" />
-                      <p className="mt-2">{t('facilities.floors.loading')}</p>
+                    <td colSpan={7} className="p-0">
+                      <LoadingOverlay title={t('facilities.floors.loading')} />
                     </td>
                   </tr>
                 ) : assets.length === 0 ? (

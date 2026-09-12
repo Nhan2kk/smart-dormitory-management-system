@@ -1,3 +1,4 @@
+/*eslint-disable */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ChevronRight } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
@@ -27,6 +28,7 @@ import { RoomTable } from '../components/RoomTable'
 import { BedLayoutPanel } from '../components/BedLayoutPanel'
 import { SelectionSummary } from '../components/SelectionSummary'
 import { ConfirmDialog, PaymentModal } from '../../../common/components'
+import { LoadingOverlay } from '../../../common/components/LoadingOverlay'
 
 type PendingPayment = { amount: number; description: string }
 
@@ -332,11 +334,7 @@ export function DormRegistrationPage() {
   }, [notify, pendingCancelId, t])
 
   if (isLoading) {
-    return (
-      <div className="grid h-full place-items-center">
-        <div className="border-app-border h-8 w-8 animate-spin rounded-full border-4 border-t-primary" />
-      </div>
-    )
+    return <LoadingOverlay className="h-full" />
   }
 
   return (

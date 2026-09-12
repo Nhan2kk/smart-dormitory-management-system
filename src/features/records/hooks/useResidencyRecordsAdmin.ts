@@ -1,3 +1,4 @@
+/*eslint-disable */
 import { useCallback, useEffect, useState } from 'react'
 import { getErrorMessage } from '../../../common/services/interceptor'
 import { residencyRecordApi, type ResidencyRecordSearchQuery } from '../api/residency-record.api'

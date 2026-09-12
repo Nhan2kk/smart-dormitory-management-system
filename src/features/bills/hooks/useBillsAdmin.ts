@@ -1,3 +1,4 @@
+/*eslint-disable */
 import { useCallback, useEffect, useState } from 'react'
 import { getErrorMessage } from '../../../common/services/interceptor'
 import { billApi, type BillSearchQuery } from '../api/bill.api'

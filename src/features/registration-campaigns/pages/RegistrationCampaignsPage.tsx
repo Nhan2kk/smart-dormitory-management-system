@@ -40,7 +40,7 @@ export function RegistrationCampaignsPage() {
   const [fromDate, setFromDate] = useState('')
   const [toDate, setToDate] = useState('')
   const [page, setPage] = useState(1)
-  const [pageSize, setPageSize] = useState(10)
+  const [pageSize, setPageSize] = useState(20)
   const [selected, setSelected] = useState<RegistrationCampaign | null>(null)
   const [showCreate, setShowCreate] = useState(false)
   const locale = i18n.resolvedLanguage === 'en' ? 'en-US' : 'vi-VN'
@@ -112,7 +112,7 @@ export function RegistrationCampaignsPage() {
 
       <section className="border-app-border bg-surface flex min-h-[560px] flex-1 flex-col overflow-hidden rounded-xl border xl:min-h-0">
         <div className="border-app-border grid shrink-0 gap-2 border-b p-3 lg:grid-cols-[minmax(230px,1.4fr)_repeat(3,minmax(130px,0.65fr))_minmax(260px,1.2fr)_auto]">
-          <label className="focus-group border-app-border bg-surface-muted flex min-w-0 items-center rounded-lg border px-3">
+          <label className="focus-group border-app-border bg-surface flex min-w-0 items-center rounded-lg border px-3">
             <Search className="text-app-muted shrink-0" size={16} />
             <input
               value={keyword}

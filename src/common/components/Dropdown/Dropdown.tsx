@@ -45,7 +45,7 @@ export function Dropdown({
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="flex h-full w-full items-center justify-between gap-3 rounded-xl border border-app-border bg-surface-muted py-2 pr-4 pl-3 text-sm text-app-muted focus:bg-surface focus:outline-none focus:ring-2 focus:ring-app-border"
+        className="flex h-full w-full items-center justify-between gap-3 rounded-xl border border-app-border bg-surface py-2 pr-4 pl-3 text-sm text-app-muted focus:outline-none focus:ring-2 focus:ring-app-border"
       >
         <div className="flex items-center gap-3 truncate">
           {Icon && (
@@ -81,8 +81,8 @@ export function Dropdown({
                 }}
                 className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm transition-colors ${
                   isSelected
-                    ? 'bg-surface-muted font-semibold text-app'
-                    : 'text-app-muted hover:bg-surface-muted'
+                    ? 'bg-accent/20 font-semibold text-app'
+                    : 'text-app-muted hover:bg-secondary/25 hover:text-app'
                 }`}
               >
                 <span className="truncate">{opt.label}</span>

@@ -136,3 +136,12 @@ Tài liệu này là nguồn quy ước chung cho toàn bộ đồ án. Mọi m�
 9. Tái sử dụng component trong `src/common/components` trước khi tạo component mới.
 10. Kiểm tra giao diện ở sidebar mở, sidebar thu gọn, mobile, light theme và dark theme.
 11. Chạy format, lint và build trước khi hoàn tất.
+
+## 13. Component bảng dữ liệu dùng chung
+
+- Bảng dữ liệu mới phải ưu tiên dùng `DataTable` trong `src/common/components/DataTable`; không khai báo lại phần cuộn ngang và phân trang trong từng page.
+- `DataTable` mặc định hiển thị 20 dòng mỗi trang và hỗ trợ các mức `10`, `20`, `50`, `100`, `200`, `500`.
+- Chiều rộng cột mặc định phụ thuộc nội dung. Khi nghiệp vụ cần ổn định bố cục, khai báo `width` hoặc `minWidth` trong cấu hình cột.
+- Bảng phải dùng `w-max min-w-full` và vùng chứa `overflow-auto`: không ép cột co nhỏ, tự cuộn ngang khi tổng chiều rộng vượt vùng hiển thị.
+- Phân trang phía server truyền `currentPage`, `pageSize`, `totalItems` và các callback vào prop `pagination`; dữ liệu phía client có thể chỉ truyền `pagination={{}}`.
+- Dòng đang chọn phải truyền qua `isRowSelected` để dùng màu selected chung; không tự gán màu gần giống màu nền hoặc màu hover.

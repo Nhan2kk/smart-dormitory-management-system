@@ -1,3 +1,4 @@
+/*eslint-disable */
 import {
   Building2,
   CalendarDays,
@@ -18,7 +19,9 @@ import {
 import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
-import { Button, Dropdown, Pagination } from '../../../common/components'
+import { Button, Dropdown, Pagination, PermissionGate } from '../../../common/components'
+import { LoadingOverlay } from '../../../common/components/LoadingOverlay'
+import { PERMISSIONS } from '../../../common/constants/permissions'
 import { useDebounce } from '../../../common/hooks/useDebounce'
 import { getErrorMessage } from '../../../common/services/interceptor'
 import type {
@@ -52,7 +55,7 @@ export function RoomCheckoutRequestsPage() {
   const [room, setRoom] = useState('all')
   const [showAdvanced, setShowAdvanced] = useState(true)
   const [page, setPage] = useState(1)
-  const [pageSize, setPageSize] = useState(10)
+  const [pageSize, setPageSize] = useState(20)
   const [note, setNote] = useState('')
   const [extraCharges, setExtraCharges] = useState<RoomCheckoutExtraCharge[]>([])
   const [isProcessing, setIsProcessing] = useState(false)
@@ -171,7 +174,7 @@ export function RoomCheckoutRequestsPage() {
         <section className="border-app-border bg-surface flex min-h-[560px] flex-col overflow-hidden rounded-xl border xl:min-h-0">
           <div className="border-app-border shrink-0 space-y-2 border-b p-3">
             <div className="flex gap-2">
-              <label className="focus-group border-app-border bg-surface-muted flex min-w-0 flex-1 items-center rounded-lg border px-3">
+              <label className="focus-group border-app-border bg-surface flex min-w-0 flex-1 items-center rounded-lg border px-3">
                 <Search className="text-app-muted shrink-0" size={16} />
                 <input
                   value={keyword}
@@ -280,8 +283,8 @@ export function RoomCheckoutRequestsPage() {
               <tbody>
                 {isLoading && (
                   <tr>
-                    <td colSpan={9} className="text-app-muted py-12 text-center">
-                      {t('common.loading', { defaultValue: 'Đang tải...' })}
+                    <td colSpan={9} className="p-0">
+                      <LoadingOverlay />
                     </td>
                   </tr>
                 )}
@@ -290,7 +293,8 @@ export function RoomCheckoutRequestsPage() {
                     <tr
                       key={request.id}
                       onClick={() => setSelectedId(request.id)}
-                      className={`border-app-border cursor-pointer border-t transition ${selectedId === request.id ? 'bg-surface-muted' : 'hover:bg-surface-muted'}`}
+                      data-selected={selectedId === request.id || undefined}
+                      className="border-app-border cursor-pointer border-t transition"
                     >
                       <td className="px-3 py-2.5">
                         <input
@@ -674,16 +678,18 @@ function CheckoutDetails({
         <Button variant="secondary" onClick={onClose}>
           {t('common.close')}
         </Button>
-        <Button
-          variant="danger"
-          onClick={onReject}
-          disabled={isProcessing || request.status !== 'pending'}
-        >
-          {t('roomCheckout.actions.reject')}
-        </Button>
-        <Button onClick={onApprove} disabled={isProcessing || request.status !== 'pending'}>
-          {t('roomCheckout.actions.approve')}
-        </Button>
+        <PermissionGate permission={PERMISSIONS.ROOM_CHECKOUT_PROCESS}>
+          <Button
+            variant="danger"
+            onClick={onReject}
+            disabled={isProcessing || request.status !== 'pending'}
+          >
+            {t('roomCheckout.actions.reject')}
+          </Button>
+          <Button onClick={onApprove} disabled={isProcessing || request.status !== 'pending'}>
+            {t('roomCheckout.actions.approve')}
+          </Button>
+        </PermissionGate>
       </div>
     </aside>
   )

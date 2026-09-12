@@ -151,27 +151,26 @@ export function NotificationCenter({
                           {formatNotificationTime(notification.sentAt, i18n.resolvedLanguage)}
                         </time>
                         <span className="flex items-center gap-2">
-                          {notification.requiresAcknowledgement &&
-                            !notification.acknowledgedAt && (
-                              <span
-                                role="button"
-                                tabIndex={0}
-                                onClick={(event) => {
+                          {notification.requiresAcknowledgement && !notification.acknowledgedAt && (
+                            <span
+                              role="button"
+                              tabIndex={0}
+                              onClick={(event) => {
+                                event.stopPropagation()
+                                onAcknowledge(notification.id)
+                              }}
+                              onKeyDown={(event) => {
+                                if (event.key === 'Enter' || event.key === ' ') {
+                                  event.preventDefault()
                                   event.stopPropagation()
                                   onAcknowledge(notification.id)
-                                }}
-                                onKeyDown={(event) => {
-                                  if (event.key === 'Enter' || event.key === ' ') {
-                                    event.preventDefault()
-                                    event.stopPropagation()
-                                    onAcknowledge(notification.id)
-                                  }
-                                }}
-                                className="soft-success rounded-md px-2 py-1 text-[13px] font-semibold"
-                              >
-                                {t('notifications.acknowledge')}
-                              </span>
-                            )}
+                                }
+                              }}
+                              className="soft-success rounded-md px-2 py-1 text-[13px] font-semibold"
+                            >
+                              {t('notifications.acknowledge')}
+                            </span>
+                          )}
                           {notification.acknowledgedAt && (
                             <span className="text-success text-[13px] font-semibold">
                               {t('notifications.acknowledged')}

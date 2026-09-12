@@ -29,7 +29,7 @@ export function StudentBillsPage() {
   const { bills, reload } = useMyBills()
   const [tab, setTab] = useState<BillTab>('all')
   const [page, setPage] = useState(1)
-  const [pageSize, setPageSize] = useState(10)
+  const [pageSize, setPageSize] = useState(20)
   const [payingBill, setPayingBill] = useState<Bill | null>(null)
 
   const locale = i18n.resolvedLanguage === 'en' ? 'en-US' : 'vi-VN'
@@ -152,7 +152,16 @@ export function StudentBillsPage() {
             <thead className="bg-surface-muted text-app-muted sticky top-0 z-10 text-left">
               <tr>
                 {(
-                  ['index', 'id', 'billType', 'title', 'amount', 'status', 'date', 'actions'] as const
+                  [
+                    'index',
+                    'id',
+                    'billType',
+                    'title',
+                    'amount',
+                    'status',
+                    'date',
+                    'actions',
+                  ] as const
                 ).map((key) => (
                   <th key={key} className="px-4 py-3 text-[13px] font-semibold">
                     {t(`bills.table.${key}`)}
@@ -196,9 +205,7 @@ export function StudentBillsPage() {
                         {t('bills.pay')}
                       </button>
                     ) : (
-                      <span className="text-app-muted">
-                        {t(`bills.status.${bill.status}`)}
-                      </span>
+                      <span className="text-app-muted">{t(`bills.status.${bill.status}`)}</span>
                     )}
                   </td>
                 </tr>

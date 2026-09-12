@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import type { StudentAccountProfile } from '../../../common/types'
 import { getStudentProfile } from '../api/profile.api'
 import { ProfileAvatar, ProfileField, ProfileSection } from '../components/ProfileUi'
+import { LoadingOverlay } from '../../../common/components/LoadingOverlay'
 
 function ProfileValue({ children }: { children: string }) {
   return <p className="text-app break-words font-medium leading-5">{children || '—'}</p>
@@ -37,11 +38,7 @@ export function ProfileEditPage() {
   }
 
   if (!profile) {
-    return (
-      <div className="grid h-full place-items-center">
-        <div className="border-app-border h-8 w-8 animate-spin rounded-full border-4 border-t-primary" />
-      </div>
-    )
+    return <LoadingOverlay className="h-full" />
   }
 
   const maskedAccountNumber = `•••• •••• ${profile.payment.accountNumber.slice(-4)}`

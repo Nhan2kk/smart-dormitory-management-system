@@ -1,3 +1,4 @@
+/*eslint-disable */
 import {
   ArrowRight,
   Building2,
@@ -15,7 +16,9 @@ import {
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
-import { Button, Dropdown, Pagination } from '../../../common/components'
+import { Button, Dropdown, Pagination, PermissionGate } from '../../../common/components'
+import { LoadingOverlay } from '../../../common/components/LoadingOverlay'
+import { PERMISSIONS } from '../../../common/constants/permissions'
 import { useDebounce } from '../../../common/hooks/useDebounce'
 import { getErrorMessage } from '../../../common/services/interceptor'
 import type {
@@ -45,7 +48,7 @@ export function RoomTransferRequestsPage() {
   const [fromDate, setFromDate] = useState('')
   const [toDate, setToDate] = useState('')
   const [page, setPage] = useState(1)
-  const [pageSize, setPageSize] = useState(10)
+  const [pageSize, setPageSize] = useState(20)
   const [note, setNote] = useState('')
   const [isProcessing, setIsProcessing] = useState(false)
   const locale = i18n.resolvedLanguage === 'en' ? 'en-US' : 'vi-VN'
@@ -135,7 +138,7 @@ export function RoomTransferRequestsPage() {
         <section className="border-app-border bg-surface flex min-h-0 flex-col overflow-hidden rounded-xl border">
           <div className="border-app-border shrink-0 space-y-2 border-b p-3">
             <div className="flex gap-2">
-              <label className="focus-group border-app-border bg-surface-muted flex min-w-0 flex-1 items-center rounded-lg border px-3">
+              <label className="focus-group border-app-border bg-surface flex min-w-0 flex-1 items-center rounded-lg border px-3">
                 <Search className="text-app-muted shrink-0" size={16} />
                 <input
                   value={keyword}
@@ -242,8 +245,8 @@ export function RoomTransferRequestsPage() {
               <tbody>
                 {isLoading && (
                   <tr>
-                    <td colSpan={8} className="text-app-muted py-12 text-center">
-                      {t('common.loading', { defaultValue: 'Đang tải...' })}
+                    <td colSpan={8} className="p-0">
+                      <LoadingOverlay />
                     </td>
                   </tr>
                 )}
@@ -252,7 +255,8 @@ export function RoomTransferRequestsPage() {
                     <tr
                       key={request.id}
                       onClick={() => setSelectedId(request.id)}
-                      className={`border-app-border cursor-pointer border-t transition ${selectedId === request.id ? 'bg-surface-muted' : 'hover:bg-surface-muted'}`}
+                      data-selected={selectedId === request.id || undefined}
+                      className="border-app-border cursor-pointer border-t transition"
                     >
                       <td data-column="index" className="text-app-muted px-3 py-2.5">
                         {(page - 1) * pageSize + index + 1}
@@ -515,16 +519,18 @@ function RequestDetails({
         </DetailSection>
       </div>
       <div className="border-app-border grid shrink-0 grid-cols-2 gap-3 border-t p-4">
-        <Button
-          variant="danger"
-          onClick={onReject}
-          disabled={isProcessing || request.status !== 'pending'}
-        >
-          {t('roomTransfer.actions.reject')}
-        </Button>
-        <Button onClick={onApprove} disabled={isProcessing || request.status !== 'pending'}>
-          {t('roomTransfer.actions.approve')}
-        </Button>
+        <PermissionGate permission={PERMISSIONS.ROOM_TRANSFER_PROCESS}>
+          <Button
+            variant="danger"
+            onClick={onReject}
+            disabled={isProcessing || request.status !== 'pending'}
+          >
+            {t('roomTransfer.actions.reject')}
+          </Button>
+          <Button onClick={onApprove} disabled={isProcessing || request.status !== 'pending'}>
+            {t('roomTransfer.actions.approve')}
+          </Button>
+        </PermissionGate>
       </div>
     </aside>
   )

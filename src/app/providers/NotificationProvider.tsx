@@ -92,25 +92,28 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
     })
   }, [reload, session?.accessToken])
 
-  const markAsRead = useCallback(async (id: string) => {
-    const current = notifications.find((item) => item.id === id)
-    if (!current || current.isRead) return
-    setNotifications((items) =>
-      items.map((item) => (item.id === id ? { ...item, isRead: true } : item)),
-    )
-    setUnreadCount((count) => Math.max(0, count - 1))
-    try {
-      const updated = toNotification(await notifyApi.markAsRead(id))
-      setNotifications((items) => upsert(items, updated))
-      setError(null)
-    } catch (caught) {
+  const markAsRead = useCallback(
+    async (id: string) => {
+      const current = notifications.find((item) => item.id === id)
+      if (!current || current.isRead) return
       setNotifications((items) =>
-        items.map((item) => (item.id === id ? { ...item, isRead: false } : item)),
+        items.map((item) => (item.id === id ? { ...item, isRead: true } : item)),
       )
-      setUnreadCount((count) => count + 1)
-      setError(caught instanceof Error ? caught.message : 'Không thể đánh dấu đã đọc')
-    }
-  }, [notifications])
+      setUnreadCount((count) => Math.max(0, count - 1))
+      try {
+        const updated = toNotification(await notifyApi.markAsRead(id))
+        setNotifications((items) => upsert(items, updated))
+        setError(null)
+      } catch (caught) {
+        setNotifications((items) =>
+          items.map((item) => (item.id === id ? { ...item, isRead: false } : item)),
+        )
+        setUnreadCount((count) => count + 1)
+        setError(caught instanceof Error ? caught.message : 'Không thể đánh dấu đã đọc')
+      }
+    },
+    [notifications],
+  )
 
   const markAllAsRead = useCallback(async () => {
     const previous = notifications

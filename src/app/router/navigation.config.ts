@@ -20,6 +20,7 @@ import {
   CalendarDays,
   ListChecks,
   Settings,
+  Settings2,
   ShieldCheck,
   BedDouble,
   Droplets,
@@ -220,6 +221,12 @@ export const MAIN_NAVIGATION: (SidebarNavigationItem & { path: AppRoutePath })[]
         permission: PERMISSIONS.AI_CONFIGURE,
       },
     ],
+  },
+  {
+    id: 'preferences',
+    labelKey: 'common.settings',
+    path: ROUTE_PATHS.preferences,
+    icon: Settings2,
   },
   {
     id: 'developer-tools',

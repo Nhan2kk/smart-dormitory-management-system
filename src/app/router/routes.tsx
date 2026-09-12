@@ -4,6 +4,7 @@ import { StudentList } from '../../features/students'
 import { LoginPage } from '../../features/auth'
 import { DashboardLayout } from '../../common/layouts/DashboardLayout'
 import { StudentLayout } from '../../common/layouts/StudentLayout'
+import { ErrorShell } from '../../common/layouts/ErrorShell'
 import { IndexRedirect } from './index-redirect'
 import { NotFoundPage } from './not-found.page'
 import { ComingSoonPage } from './coming-soon.page'
@@ -41,6 +42,7 @@ import { AccessControlPage } from '../../features/access-control'
 import { AuditLogsPage } from '../../features/audit-logs'
 import { RegulationsPage } from '../../features/regulations'
 import { ChatAiConfigPage } from '../../features/chat-ai-config'
+import { PreferencesPage } from '../../features/preferences'
 import { PaymentManagementPage } from '../../features/payments'
 import {
   DebtReportPage,
@@ -104,6 +106,7 @@ export const appRoutes: RouteObject[] = [
               {
                 Component: DashboardLayout,
                 children: [
+                  { path: ROUTE_SEGMENTS.preferences, Component: PreferencesPage },
                   {
                     element: <RequirePermission permission={PERMISSIONS.DASHBOARD_READ} />,
                     children: [{ path: ROUTE_SEGMENTS.dashboard, Component: DashboardPage }],
@@ -267,7 +270,6 @@ export const appRoutes: RouteObject[] = [
               },
             ],
           },
-          { path: ROUTE_SEGMENTS.forbidden, Component: ForbiddenPage },
           // ── Student portal ────────────────────────────────────────
           {
             element: <RequireRole allowed={['STUDENT']} />,
@@ -277,6 +279,7 @@ export const appRoutes: RouteObject[] = [
                 Component: StudentLayout,
                 children: [
                   { index: true, Component: StudentDashboardPage },
+                  { path: ROUTE_SEGMENTS.preferences, Component: PreferencesPage },
                   {
                     element: <RequirePermission permission={PERMISSIONS.REGISTRATION_READ} />,
                     children: [
@@ -329,6 +332,13 @@ export const appRoutes: RouteObject[] = [
                   },
                 ],
               },
+            ],
+          },
+          {
+            Component: ErrorShell,
+            children: [
+              { path: ROUTE_SEGMENTS.forbidden, Component: ForbiddenPage },
+              { path: '*', Component: NotFoundPage },
             ],
           },
         ],

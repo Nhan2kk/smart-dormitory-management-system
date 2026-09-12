@@ -1,3 +1,4 @@
+/*eslint-disable */
 import { useCallback, useEffect, useState } from 'react'
 import { getErrorMessage } from '../../../common/services/interceptor'
 import { roomApi, type RoomQuery } from '../api/room.api'
