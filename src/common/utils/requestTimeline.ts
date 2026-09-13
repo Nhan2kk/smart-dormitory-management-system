@@ -8,9 +8,10 @@ export type RawTimelineItem = {
 
 const CAMEL_CASE_STATUS: Record<string, string> = {
   awaiting_approval: 'awaitingApproval',
+  awaiting_settlement: 'awaitingSettlement',
 }
 
-const TERMINAL_STATUSES = new Set(['approved', 'rejected', 'completed', 'cancelled'])
+const TERMINAL_STATUSES = new Set(['approved', 'rejected', 'completed', 'cancelled', 'expired'])
 
 /**
  * BE trả history dạng thô ({status,occurredAt,actor}) tính từ submittedAt/processedAt — FE tự

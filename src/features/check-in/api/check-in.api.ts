@@ -9,6 +9,7 @@ import type {
   CheckInRoomTransferResult,
   HandoverAsset,
 } from '../../../common/types/check-in.type'
+import type { RoomTransferRequestStatus } from '../../../common/types/room-transfer-request.type'
 
 interface CheckInRecordDto {
   id: string
@@ -130,7 +131,7 @@ export async function submitCheckInRoomTransfer(
 ): Promise<CheckInRoomTransferResult> {
   const dto = await httpClient<{
     id: string
-    status: 'pending' | 'approved' | 'rejected'
+    status: RoomTransferRequestStatus
     submittedAt: string
     desiredLocation: { building: string; room: string; bed: string }
     reason: string

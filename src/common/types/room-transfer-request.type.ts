@@ -1,4 +1,12 @@
-export type RoomTransferRequestStatus = 'pending' | 'approved' | 'rejected'
+import type { Bill } from './bill.type'
+import type { CostResponsibility } from './support-maintenance-request.type'
+
+export type RoomTransferRequestStatus =
+  | 'pending'
+  | 'awaiting_settlement'
+  | 'approved'
+  | 'rejected'
+  | 'expired'
 
 export type RoomTransferLocation = {
   buildingId?: string | null
@@ -26,6 +34,18 @@ export type RoomTransferHistoryItem = {
   state: 'completed' | 'current'
 }
 
+export type RoomTransferAssetEvaluation = {
+  assetId: string
+  assetCode: string
+  assetName: string
+  status: 'ok' | 'issue'
+  issueType: string | null
+  note: string | null
+  evidence: RoomTransferAttachment[]
+  costAmount: number | null
+  costResponsibility: CostResponsibility | null
+}
+
 export type RoomTransferRequest = {
   id: string
   studentCode: string
@@ -40,8 +60,29 @@ export type RoomTransferRequest = {
   desiredLocation: RoomTransferLocation
   reason: string
   attachments: RoomTransferAttachment[]
+  processedNote?: string | null
+  processedBy?: string | null
+  processedAt?: string | null
   history: RoomTransferHistoryItem[]
   originCheckInId?: string | null
+  // Kiểm tra tài sản + tất toán — chỉ có giá trị sau khi BQL duyệt
+  assetInspectionCompletedAt: string | null
+  assetEvaluations: RoomTransferAssetEvaluation[]
+  priceDifferenceAmount: number | null
+  compensationAmount: number | null
+  settlementRequired: boolean
+  settlementDueAt: string | null
+  settlementBills: Bill[]
+  // Hoàn trả — có giá trị khi phòng mới rẻ hơn phòng cũ. Không có hạn xử lý.
+  refundAmount: number | null
+  refundConfirmed: boolean
+  refundConfirmedBy: string | null
+  refundConfirmedAt: string | null
+  settledAt: string | null
+  expiredAt: string | null
+  forcedCompletionNote: string | null
+  forcedCompletionBy: string | null
+  forcedCompletionAt: string | null
 }
 
 export type RoomTransferPlace = {

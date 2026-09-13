@@ -21,6 +21,7 @@ const STATUS_STYLES: Record<BillStatus, string> = {
 const BILL_TYPE_LABEL_KEY: Record<Bill['billType'], string> = {
   maintenanceCost: 'bills.type.maintenanceCost',
   checkoutSettlement: 'bills.type.checkoutSettlement',
+  roomTransferSettlement: 'bills.type.roomTransferSettlement',
 }
 
 export function StudentBillsPage() {

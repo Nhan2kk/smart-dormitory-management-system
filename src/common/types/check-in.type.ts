@@ -1,4 +1,5 @@
 import type { AttachmentRecord } from './attachment.type'
+import type { RoomTransferRequestStatus } from './room-transfer-request.type'
 
 export type CheckInStatus = 'pending' | 'completed'
 
@@ -24,7 +25,7 @@ export interface CheckInMaintenanceRequest {
 
 export interface CheckInRoomTransferRequest {
   id: string
-  status: 'pending' | 'approved' | 'rejected'
+  status: RoomTransferRequestStatus
   submittedAt: string
   desiredBuilding: string
   desiredRoom: string

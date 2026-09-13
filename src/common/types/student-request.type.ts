@@ -2,7 +2,15 @@ import type { BillStatus } from './bill.type'
 
 export type StudentRequestKind = 'roomTransfer' | 'roomCheckout' | 'supportMaintenance'
 export type StudentRequestStatus =
-  'pending' | 'approved' | 'rejected' | 'received' | 'repaired' | 'completed' | 'reopened'
+  | 'pending'
+  | 'awaiting_settlement'
+  | 'approved'
+  | 'rejected'
+  | 'expired'
+  | 'received'
+  | 'repaired'
+  | 'completed'
+  | 'reopened'
 
 export type StudentRequest = {
   id: string

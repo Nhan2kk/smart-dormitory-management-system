@@ -12,10 +12,13 @@ import {
   FileText,
   Image,
   Inbox,
+  Minus,
   Plus,
   Search,
   ThumbsDown,
   ThumbsUp,
+  TrendingDown,
+  TrendingUp,
   Upload,
   Wallet,
   Wrench,
@@ -62,7 +65,10 @@ import { billApi } from '../../bills/api/bill.api'
 import { MOCK_STUDENT_PAYMENT_ACCOUNT } from '../../../mocks/student-debts.mock'
 import { residencyRecordApi } from '../../records/api/residency-record.api'
 import { roomCheckoutRequestApi } from '../../room-checkout-requests/api/room-checkout-request.api'
-import { roomTransferRequestApi } from '../../room-transfer-requests/api/room-transfer-request.api'
+import {
+  roomTransferRequestApi,
+  type RoomTransferPricePreview,
+} from '../../room-transfer-requests/api/room-transfer-request.api'
 import { supportMaintenanceRequestApi } from '../../support-maintenance-requests/api/support-maintenance-request.api'
 import { useMyRequests } from '../hooks/useMyRequests'
 
@@ -74,8 +80,10 @@ type ConfirmRepairHandler = (
 const EMPTY_LOCATION: RoomTransferPlace = { building: '—', room: '—', bed: '—' }
 const STATUS_CLASS: Record<StudentRequestStatus, string> = {
   pending: 'soft-warning',
+  awaiting_settlement: 'soft-accent',
   approved: 'soft-success',
   rejected: 'soft-danger',
+  expired: 'bg-surface-muted text-app-muted',
   received: 'soft-primary',
   repaired: 'soft-accent',
   completed: 'soft-success',
@@ -128,6 +136,8 @@ export function StudentRequestsPage() {
     RoomTransferRequest | RoomCheckoutRequest | SupportMaintenanceRequest | null
   >(null)
   const [isDetailLoading, setIsDetailLoading] = useState(false)
+  const [pricePreview, setPricePreview] = useState<RoomTransferPricePreview | null>(null)
+  const [isLoadingPreview, setIsLoadingPreview] = useState(false)
   const [payingBill, setPayingBill] = useState<Bill | null>(null)
   const locale = i18n.resolvedLanguage === 'en' ? 'en-US' : 'vi-VN'
 
@@ -157,6 +167,29 @@ export function StudentRequestsPage() {
     void loadDetail(detailRequest.kind, detailRequest.id)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [detailRequest])
+
+  useEffect(() => {
+    if (detailRequest?.kind !== 'roomTransfer' || detailData?.status !== 'pending') {
+      setPricePreview(null)
+      return
+    }
+    let cancelled = false
+    setIsLoadingPreview(true)
+    roomTransferRequestApi
+      .previewPrice(detailData.id)
+      .then((preview) => {
+        if (!cancelled) setPricePreview(preview)
+      })
+      .catch(() => {
+        if (!cancelled) setPricePreview(null)
+      })
+      .finally(() => {
+        if (!cancelled) setIsLoadingPreview(false)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [detailRequest?.kind, detailData?.status, detailData?.id])
 
   const handleConfirmRepair = async (
     result: 'done' | 'not_done',
@@ -558,6 +591,8 @@ export function StudentRequestsPage() {
           data={detailData}
           isLoading={isDetailLoading}
           locale={locale}
+          pricePreview={pricePreview}
+          isLoadingPreview={isLoadingPreview}
           onClose={() => setDetailRequest(null)}
           onPayBill={setPayingBill}
           onConfirmRepair={(result, feedback) => void handleConfirmRepair(result, feedback)}
@@ -849,8 +884,10 @@ function DateField({
 
 const TRANSFER_CHECKOUT_STATUS_CLASS: Record<string, string> = {
   pending: 'soft-warning',
+  awaiting_settlement: 'soft-accent',
   approved: 'soft-success',
   rejected: 'soft-danger',
+  expired: 'bg-surface-muted text-app-muted',
 }
 const SUPPORT_STATUS_CLASS: Record<string, string> = {
   pending: 'soft-warning',
@@ -866,6 +903,8 @@ function RequestDetailModal({
   data,
   isLoading,
   locale,
+  pricePreview,
+  isLoadingPreview,
   onClose,
   onPayBill,
   onConfirmRepair,
@@ -874,6 +913,8 @@ function RequestDetailModal({
   data: RoomTransferRequest | RoomCheckoutRequest | SupportMaintenanceRequest | null
   isLoading: boolean
   locale: string
+  pricePreview: RoomTransferPricePreview | null
+  isLoadingPreview: boolean
   onClose: () => void
   onPayBill: (bill: Bill) => void
   onConfirmRepair: ConfirmRepairHandler
@@ -938,7 +979,14 @@ function RequestDetailModal({
             </p>
           )}
           {!isLoading && data && kind === 'roomTransfer' && (
-            <RoomTransferDetail request={data as RoomTransferRequest} dateTime={dateTime} />
+            <RoomTransferDetail
+              request={data as RoomTransferRequest}
+              dateTime={dateTime}
+              money={money}
+              pricePreview={pricePreview}
+              isLoadingPreview={isLoadingPreview}
+              onPayBill={onPayBill}
+            />
           )}
           {!isLoading && data && kind === 'roomCheckout' && (
             <RoomCheckoutDetail
@@ -980,6 +1028,35 @@ function InfoRow({ label, value, icon }: { label: string; value: string; icon?: 
         {icon && <span className="text-primary shrink-0">{icon}</span>}
         {value}
       </span>
+    </div>
+  )
+}
+
+function PricePreviewNotice({
+  preview,
+  money,
+}: {
+  preview: RoomTransferPricePreview
+  money: (value: number) => string
+}) {
+  const { t } = useTranslation()
+  const hasExtra = preview.priceDifferenceAmount !== null && preview.priceDifferenceAmount > 0
+  const hasRefund = preview.refundAmount !== null && preview.refundAmount > 0
+  const tone = hasExtra ? 'soft-warning' : hasRefund ? 'soft-accent' : 'bg-surface-muted text-app-muted'
+  const Icon = hasExtra ? TrendingUp : hasRefund ? TrendingDown : Minus
+
+  return (
+    <div className={`${tone} rounded-lg p-3`}>
+      <div className="flex items-start gap-2.5">
+        <Icon size={18} className="mt-0.5 shrink-0" />
+        <p className="font-semibold">
+          {hasExtra
+            ? `${t('roomTransfer.details.pricePreviewExtra')} ${money(preview.priceDifferenceAmount!)}`
+            : hasRefund
+              ? `${t('roomTransfer.details.pricePreviewRefund')} ${money(preview.refundAmount!)}`
+              : t('roomTransfer.details.pricePreviewNone')}
+        </p>
+      </div>
     </div>
   )
 }
@@ -1172,13 +1249,50 @@ function BillRow({
 function RoomTransferDetail({
   request,
   dateTime,
+  money,
+  pricePreview,
+  isLoadingPreview,
+  onPayBill,
 }: {
   request: RoomTransferRequest
   dateTime: (value: string) => string
+  money: (value: number) => string
+  pricePreview: RoomTransferPricePreview | null
+  isLoadingPreview: boolean
+  onPayBill: (bill: Bill) => void
 }) {
   const { t } = useTranslation()
   return (
     <>
+      {request.status === 'awaiting_settlement' && (
+        <div className="soft-accent rounded-lg p-3 leading-5">
+          {t('roomTransfer.details.awaitingSettlementNotice', {
+            date: request.settlementDueAt ? dateTime(request.settlementDueAt) : '—',
+          })}
+        </div>
+      )}
+      {request.status === 'expired' && (
+        <div className="soft-danger rounded-lg p-3 leading-5">
+          {t('roomTransfer.details.expiredNotice')}
+        </div>
+      )}
+      {request.forcedCompletionNote && (
+        <div className="soft-accent rounded-lg p-3 leading-5">
+          <p className="font-semibold">{t('roomTransfer.details.forcedCompletion')}</p>
+          <p className="mt-0.5">{request.forcedCompletionNote}</p>
+        </div>
+      )}
+      {request.status === 'pending' && (isLoadingPreview || pricePreview) && (
+        <DetailSection title={t('roomTransfer.details.pricePreviewTitle')}>
+          {isLoadingPreview && !pricePreview ? (
+            <div className="flex justify-center py-4">
+              <span className="border-primary h-5 w-5 animate-spin rounded-full border-2 border-t-transparent" />
+            </div>
+          ) : (
+            pricePreview && <PricePreviewNotice preview={pricePreview} money={money} />
+          )}
+        </DetailSection>
+      )}
       <DetailSection title={t('roomTransfer.details.transferInfo')}>
         <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
           <LocationCard
@@ -1202,6 +1316,67 @@ function RoomTransferDetail({
       >
         <AttachmentList attachments={request.attachments} />
       </DetailSection>
+      {request.settlementRequired && (
+        <DetailSection title={t('roomTransfer.details.settlement')}>
+          {request.settlementDueAt && (
+            <p className="text-app-muted mb-2">
+              {t('roomTransfer.details.settlementDueAt')}:{' '}
+              <span className="text-app font-medium">{dateTime(request.settlementDueAt)}</span>
+            </p>
+          )}
+          {request.settlementBills.length > 0 ? (
+            <div className="space-y-2">
+              {request.settlementBills.map((bill) => (
+                <BillRow key={bill.id} bill={bill} money={money} onPayBill={onPayBill} />
+              ))}
+            </div>
+          ) : (
+            <div className="border-app-border divide-app-border divide-y overflow-hidden rounded-lg border">
+              {request.priceDifferenceAmount !== null && request.priceDifferenceAmount > 0 && (
+                <InfoRow
+                  label={t('roomTransfer.details.priceDifferenceAmount')}
+                  value={money(request.priceDifferenceAmount)}
+                />
+              )}
+              {request.compensationAmount !== null && request.compensationAmount > 0 && (
+                <InfoRow
+                  label={t('roomTransfer.details.compensationAmount')}
+                  value={money(request.compensationAmount)}
+                />
+              )}
+            </div>
+          )}
+        </DetailSection>
+      )}
+      {request.refundAmount !== null && (
+        <DetailSection title={t('roomTransfer.details.refund')}>
+          <div className="border-app-border rounded-lg border p-3">
+            <div className="flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <p className="text-app-muted">{t('roomTransfer.details.refundAmount')}</p>
+                <p className="text-app truncate text-lg font-semibold">
+                  {money(request.refundAmount)}
+                </p>
+              </div>
+              <span
+                className={`${request.refundConfirmed ? 'soft-success' : 'soft-warning'} status-badge shrink-0`}
+              >
+                {t(
+                  request.refundConfirmed
+                    ? 'roomTransfer.details.refundStatusConfirmed'
+                    : 'roomTransfer.details.refundStatusPending',
+                )}
+              </span>
+            </div>
+            {request.refundConfirmedAt && (
+              <p className="border-app-border text-app-muted mt-2.5 border-t pt-2.5">
+                {t('roomTransfer.details.refundConfirmedAtLabel')}{' '}
+                {dateTime(request.refundConfirmedAt)}
+              </p>
+            )}
+          </div>
+        </DetailSection>
+      )}
       <DetailSection title={t('roomTransfer.details.history')}>
         <HistoryTimeline history={request.history} dateTime={dateTime} />
       </DetailSection>

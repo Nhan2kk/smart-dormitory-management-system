@@ -38,7 +38,7 @@ export function Dropdown({
     return () => document.removeEventListener('mousedown', handleClickOutside)
   }, [])
 
-  const selectedOption = options.find((opt) => opt.value === value)
+  const selectedOption = options.find((opt) => String(opt.value) === String(value))
 
   return (
     <div className={`relative ${className}`} ref={containerRef}>
@@ -70,13 +70,13 @@ export function Dropdown({
           }`}
         >
           {options.map((opt) => {
-            const isSelected = opt.value === value
+            const isSelected = String(opt.value) === String(value)
             return (
               <button
                 key={opt.value}
                 type="button"
                 onClick={() => {
-                  onChange(opt.value)
+                  onChange(String(opt.value))
                   setIsOpen(false)
                 }}
                 className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm transition-colors ${

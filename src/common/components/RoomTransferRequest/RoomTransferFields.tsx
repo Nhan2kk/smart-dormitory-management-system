@@ -1,8 +1,15 @@
 /*eslint-disable */
+import { ArrowDownCircle, ArrowUpCircle, MinusCircle } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useAppStore } from '../../../app/store'
 import { buildingApi } from '../../../features/buildings/api/building.api'
+import {
+  roomTransferRequestApi,
+  type RoomTransferPricePreview,
+} from '../../../features/room-transfer-requests/api/room-transfer-request.api'
 import { roomApi } from '../../../features/rooms/api/room.api'
+import { getErrorMessage } from '../../services/interceptor'
 import type { BuildingRecord, RoomRecord } from '../../types'
 import type { RoomTransferFormDraft, RoomTransferPlace, UpdateRoomTransferDraft } from '../../types'
 import { Dropdown } from '../Dropdown'
@@ -12,6 +19,11 @@ import { CurrentLocationFields, DescriptionField } from '../FormFields'
  * Khối thông tin dùng chung của luồng chuyển phòng: vị trí hiện tại, vị trí mong
  * muốn và lý do chuyển. Dùng cho cả trang yêu cầu của sinh viên và luồng nhận phòng.
  * Vị trí mong muốn chọn theo Tòa → Phòng → Giường thật (BE cần ID, không phải tên).
+ *
+ * Ngay khi sinh viên chọn phòng mới, gọi BE tính trước chênh lệch giá chính xác
+ * (cùng công thức prorate dùng lúc duyệt) qua `GET .../price-preview?desiredRoomId=` —
+ * BE tự lấy phòng hiện tại từ hồ sơ lưu trú của sinh viên đăng nhập, không cần FE
+ * truyền thêm thông tin phòng hiện tại.
  */
 export function RoomTransferFields({
   currentLocation,
@@ -22,16 +34,21 @@ export function RoomTransferFields({
   draft: RoomTransferFormDraft
   update: UpdateRoomTransferDraft
 }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const { notify } = useAppStore()
   const [buildings, setBuildings] = useState<BuildingRecord[]>([])
   const [rooms, setRooms] = useState<RoomRecord[]>([])
   const [loadingRooms, setLoadingRooms] = useState(false)
+  const [pricePreview, setPricePreview] = useState<RoomTransferPricePreview | null>(null)
+  const [isLoadingPreview, setIsLoadingPreview] = useState(false)
+  const locale = i18n.resolvedLanguage === 'en' ? 'en-US' : 'vi-VN'
+  const money = (value: number) => `${new Intl.NumberFormat(locale).format(value)} đ`
 
   useEffect(() => {
     buildingApi
       .getAvailableForStudent({ size: 100, status: 'active' })
       .then((res) => setBuildings(res.content ?? []))
-      .catch(() => {})
+      .catch((e: unknown) => notify(getErrorMessage(e), 'error'))
   }, [])
 
   useEffect(() => {
@@ -46,7 +63,9 @@ export function RoomTransferFields({
       .then((res) => {
         if (!cancelled) setRooms(res.content)
       })
-      .catch(() => {})
+      .catch((e: unknown) => {
+        if (!cancelled) notify(getErrorMessage(e), 'error')
+      })
       .finally(() => {
         if (!cancelled) setLoadingRooms(false)
       })
@@ -55,7 +74,30 @@ export function RoomTransferFields({
     }
   }, [draft.desiredBuildingId])
 
-  const selectedRoom = rooms.find((room) => room.id === draft.desiredRoomId) ?? null
+  useEffect(() => {
+    if (!draft.desiredRoomId) {
+      setPricePreview(null)
+      return
+    }
+    let cancelled = false
+    setIsLoadingPreview(true)
+    roomTransferRequestApi
+      .previewPriceForRoom(draft.desiredRoomId)
+      .then((preview) => {
+        if (!cancelled) setPricePreview(preview)
+      })
+      .catch(() => {
+        if (!cancelled) setPricePreview(null)
+      })
+      .finally(() => {
+        if (!cancelled) setIsLoadingPreview(false)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [draft.desiredRoomId])
+
+  const selectedRoom = rooms.find((room) => String(room.id) === String(draft.desiredRoomId)) ?? null
   const availableBeds = selectedRoom?.beds.filter((bed) => bed.status === 'available') ?? []
 
   const handleBuildingChange = (buildingId: string) => {
@@ -65,7 +107,7 @@ export function RoomTransferFields({
     update('desiredBedId', '')
   }
   const handleRoomChange = (roomId: string) => {
-    const room = rooms.find((item) => item.id === roomId)
+    const room = rooms.find((item) => String(item.id) === String(roomId))
     update('desiredRoomId', roomId)
     update('desiredFloorId', room?.floorId ?? '')
     update('desiredBedId', '')
@@ -112,11 +154,54 @@ export function RoomTransferFields({
           </label>
         </div>
       </div>
+      {selectedRoom && (isLoadingPreview || pricePreview) && (
+        <div>
+          <h3 className="text-app mb-2 text-sm font-semibold">
+            {t('studentRequests.form.priceEstimate.title')}
+          </h3>
+          {isLoadingPreview && !pricePreview ? (
+            <div className="flex justify-center py-3">
+              <span className="border-primary h-5 w-5 animate-spin rounded-full border-2 border-t-transparent" />
+            </div>
+          ) : (
+            pricePreview && <PriceDifferencePreview preview={pricePreview} money={money} />
+          )}
+        </div>
+      )}
       <DescriptionField
         label={t('studentRequests.form.transferReason')}
         value={draft.description}
         onChange={(value) => update('description', value)}
       />
+    </div>
+  )
+}
+
+function PriceDifferencePreview({
+  preview,
+  money,
+}: {
+  preview: RoomTransferPricePreview
+  money: (value: number) => string
+}) {
+  const { t } = useTranslation()
+  const hasExtra = preview.priceDifferenceAmount !== null && preview.priceDifferenceAmount > 0
+  const hasRefund = preview.refundAmount !== null && preview.refundAmount > 0
+  const tone = hasExtra ? 'soft-warning' : hasRefund ? 'soft-accent' : 'bg-surface-muted text-app-muted'
+  const Icon = hasExtra ? ArrowUpCircle : hasRefund ? ArrowDownCircle : MinusCircle
+
+  return (
+    <div className={`${tone} rounded-lg p-3`}>
+      <div className="flex items-start gap-2.5">
+        <Icon size={18} className="mt-0.5 shrink-0" />
+        <p className="font-semibold">
+          {hasExtra
+            ? `${t('studentRequests.form.priceEstimate.extraToPay')} ${money(preview.priceDifferenceAmount!)}`
+            : hasRefund
+              ? `${t('studentRequests.form.priceEstimate.refundToStudent')} ${money(preview.refundAmount!)}`
+              : t('studentRequests.form.priceEstimate.noDifference')}
+        </p>
+      </div>
     </div>
   )
 }
