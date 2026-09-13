@@ -94,9 +94,10 @@ export const en = {
     paginationStatus: 'Showing {{start}} - {{end}} / {{total}}',
     paginationSummary: '{{start}}–{{end}} of {{total}} results',
     unknownError: 'An unknown error occurred',
-    comingSoon: 'Feature under development',
+    newFeature: 'New feature',
+    comingSoon: 'Coming soon',
     comingSoonDescription:
-      'The route and navigation structure is ready. This module will be delivered in the next phase.',
+      'This feature is currently in development and will be available soon. We are working hard to bring you an even better experience.',
     backDashboard: 'Back to Dashboard',
     notFound: 'Page not found',
     notFoundDescription: 'The page may have been removed, moved, or the address is incorrect.',
@@ -503,7 +504,8 @@ export const en = {
       settlementDueAt: 'Payment due',
       awaitingSettlementNotice:
         'The request has been approved. Pay the settlement bills before {{date}} to complete the room transfer.',
-      expiredNotice: 'The payment deadline has passed; this room transfer request is no longer valid.',
+      expiredNotice:
+        'The payment deadline has passed; this room transfer request is no longer valid.',
       forcedCompletion: 'Confirmed complete outside the normal process',
       refund: 'Refund',
       refundAmount: 'Amount the dormitory owes back',

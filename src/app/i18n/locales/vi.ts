@@ -94,9 +94,10 @@ export const vi = {
     paginationStatus: 'Đang hiển thị {{start}} - {{end}} / {{total}}',
     paginationSummary: '{{start}}–{{end}} trên {{total}} kết quả',
     unknownError: 'Đã xảy ra lỗi không xác định',
-    comingSoon: 'Tính năng đang được phát triển',
+    newFeature: 'Tính năng mới',
+    comingSoon: 'Sắp ra mắt',
     comingSoonDescription:
-      'Cấu trúc route và menu đã sẵn sàng. Module này sẽ được triển khai trong giai đoạn tiếp theo.',
+      'Tính năng này đang được phát triển và sẽ sớm có mặt trong hệ thống KTX DN. Chúng tôi đang nỗ lực để mang đến cho bạn trải nghiệm tốt hơn.',
     backDashboard: 'Về trang tổng quan',
     notFound: 'Không tìm thấy trang',
     notFoundDescription: 'Trang có thể đã bị xóa, được di chuyển hoặc đường dẫn không chính xác.',
