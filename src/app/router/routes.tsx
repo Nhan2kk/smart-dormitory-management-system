@@ -42,6 +42,7 @@ import { AccessControlPage } from '../../features/access-control'
 import { AuditLogsPage } from '../../features/audit-logs'
 import { RegulationsPage } from '../../features/regulations'
 import { ChatAiConfigPage } from '../../features/chat-ai-config'
+import { ChatAiPage } from '../../features/chat-ai'
 import { PreferencesPage } from '../../features/preferences'
 import { PaymentManagementPage } from '../../features/payments'
 import {
@@ -107,6 +108,7 @@ export const appRoutes: RouteObject[] = [
                 Component: DashboardLayout,
                 children: [
                   { path: ROUTE_SEGMENTS.preferences, Component: PreferencesPage },
+                  { path: ROUTE_SEGMENTS.chatAssistant, Component: ChatAiPage },
                   {
                     element: <RequirePermission permission={PERMISSIONS.DASHBOARD_READ} />,
                     children: [{ path: ROUTE_SEGMENTS.dashboard, Component: DashboardPage }],
@@ -280,6 +282,7 @@ export const appRoutes: RouteObject[] = [
                 children: [
                   { index: true, Component: StudentDashboardPage },
                   { path: ROUTE_SEGMENTS.preferences, Component: PreferencesPage },
+                  { path: ROUTE_SEGMENTS.studentChatAssistant, Component: ChatAiPage },
                   {
                     element: <RequirePermission permission={PERMISSIONS.REGISTRATION_READ} />,
                     children: [

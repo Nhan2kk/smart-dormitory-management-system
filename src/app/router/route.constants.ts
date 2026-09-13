@@ -14,6 +14,7 @@ export const ROUTE_PATHS = {
   assets: '/facilities/assets',
   iot: '/iot-devices',
   aiAlerts: '/ai-alerts',
+  chatAssistant: '/assistant',
   payments: '/payments',
   reports: '/reports',
   occupancyReport: '/reports/occupancy',
@@ -44,6 +45,7 @@ export const ROUTE_PATHS = {
   studentRequests: '/student/requests',
   studentNotifications: '/student/notifications',
   studentResidencyRecord: '/student/residency-record',
+  studentChatAssistant: '/student/assistant',
 } as const satisfies Record<string, AppRoutePath>
 
 export const ROUTE_SEGMENTS = {
@@ -59,6 +61,7 @@ export const ROUTE_SEGMENTS = {
   assets: 'assets',
   iot: 'iot-devices',
   aiAlerts: 'ai-alerts',
+  chatAssistant: 'assistant',
   payments: 'payments',
   reports: 'reports',
   occupancyReport: 'occupancy',
@@ -90,4 +93,5 @@ export const ROUTE_SEGMENTS = {
   studentRequests: 'requests',
   studentNotifications: 'notifications',
   studentResidencyRecord: 'residency-record',
+  studentChatAssistant: 'assistant',
 } as const

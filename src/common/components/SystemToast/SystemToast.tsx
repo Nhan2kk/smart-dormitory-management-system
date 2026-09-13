@@ -41,7 +41,9 @@ export function SystemToast({ toast, onDismiss }: SystemToastProps) {
         </span>
         <div className="min-w-0 flex-1">
           <p className="text-app text-sm font-bold">{t('common.notificationTitle')}</p>
-          <p className="text-app-muted mt-1 text-sm leading-5">{toast.message}</p>
+          <p className="text-app-muted mt-1 text-sm leading-5">
+            {t(toast.message, { defaultValue: toast.message })}
+          </p>
         </div>
         <button
           type="button"

@@ -3,6 +3,7 @@ import {
   Check,
   GripVertical,
   Info,
+  Loader2,
   Pencil,
   Plus,
   RefreshCw,
@@ -13,16 +14,19 @@ import {
   ThumbsUp,
   Trash2,
 } from 'lucide-react'
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
 import { Button } from '../../../common/components'
+import { LoadingOverlay } from '../../../common/components/LoadingOverlay'
+import { getErrorMessage } from '../../../common/services/interceptor'
 import type { ChatAiConfiguration } from '../../../common/types'
 import { MOCK_CHAT_AI_CONFIGURATION } from '../../../mocks/chat-ai-config.mock'
+import { useChatAiConfiguration } from '../hooks/useChatAiConfiguration'
 
 type ChatMessage = { id: number; role: 'user' | 'assistant'; content: string }
 
-const createConfiguration = (welcomeMessage: string, fallbackMessage: string) => ({
+const createLocalizedDefaultConfiguration = (welcomeMessage: string, fallbackMessage: string) => ({
   ...MOCK_CHAT_AI_CONFIGURATION,
   welcomeMessage,
   fallbackMessage,
@@ -33,8 +37,20 @@ const createConfiguration = (welcomeMessage: string, fallbackMessage: string) =>
 export function ChatAiConfigPage() {
   const { t } = useTranslation()
   const { notify } = useAppStore()
-  const [configuration, setConfiguration] = useState<ChatAiConfiguration>(() =>
-    createConfiguration(t('chatAi.defaults.welcome'), t('chatAi.defaults.fallback')),
+  const {
+    configuration,
+    setConfiguration,
+    updateConfigurationField,
+    persistCurrentConfiguration,
+    restoreConfigurationDefaults,
+    isLoadingConfiguration,
+    isSavingConfiguration,
+    configurationLoadError,
+  } = useChatAiConfiguration(
+    createLocalizedDefaultConfiguration(
+      t('chatAi.defaults.welcome'),
+      t('chatAi.defaults.fallback'),
+    ),
   )
   const [draftQuestion, setDraftQuestion] = useState('')
   const [editingId, setEditingId] = useState<string | null>(null)
@@ -42,13 +58,14 @@ export function ChatAiConfigPage() {
   const [messages, setMessages] = useState<ChatMessage[]>([])
   const nextId = useRef(1)
 
+  useEffect(() => {
+    if (configurationLoadError) notify(getErrorMessage(configurationLoadError), 'error')
+  }, [configurationLoadError, notify])
+
   const questionTexts = useMemo(
     () => configuration.quickQuestions.map((question) => t(question.textKey)),
     [configuration.quickQuestions, t],
   )
-
-  const update = <K extends keyof ChatAiConfiguration>(key: K, value: ChatAiConfiguration[K]) =>
-    setConfiguration((current) => ({ ...current, [key]: value }))
 
   const sendPreview = (question = previewInput) => {
     const value = question.trim()
@@ -63,14 +80,25 @@ export function ChatAiConfigPage() {
     setPreviewInput('')
   }
 
-  const resetConfiguration = () => {
-    setConfiguration(
-      createConfiguration(t('chatAi.defaults.welcome'), t('chatAi.defaults.fallback')),
-    )
-    setDraftQuestion('')
-    setEditingId(null)
-    setMessages([])
-    notify(t('chatAi.messages.restored'), 'success')
+  const handleRestoreDefaultConfiguration = async () => {
+    try {
+      await restoreConfigurationDefaults()
+      setDraftQuestion('')
+      setEditingId(null)
+      setMessages([])
+      notify(t('chatAi.messages.restored'), 'success')
+    } catch (error) {
+      notify(getErrorMessage(error), 'error')
+    }
+  }
+
+  const handleSaveConfiguration = async () => {
+    try {
+      await persistCurrentConfiguration()
+      notify(t('chatAi.messages.saved'), 'success')
+    } catch (error) {
+      notify(getErrorMessage(error), 'error')
+    }
   }
 
   const addQuestion = () => {
@@ -86,6 +114,10 @@ export function ChatAiConfigPage() {
     setDraftQuestion('')
   }
 
+  if (isLoadingConfiguration) {
+    return <LoadingOverlay className="h-full" title={t('chatAi.messages.loading')} />
+  }
+
   return (
     <div className="app-scrollbar flex h-full min-h-0 flex-col gap-3 overflow-y-auto text-[13px] xl:overflow-hidden">
       <header className="shrink-0">
@@ -99,19 +131,19 @@ export function ChatAiConfigPage() {
               label={t('chatAi.status.enabled')}
               description={t('chatAi.status.enabledHint')}
               checked={configuration.enabled}
-              onChange={(checked) => update('enabled', checked)}
+              onChange={(checked) => updateConfigurationField('enabled', checked)}
             />
             <ToggleRow
               label={t('chatAi.status.regulationsOnly')}
               description={t('chatAi.status.regulationsOnlyHint')}
               checked={configuration.regulationsOnly}
-              onChange={(checked) => update('regulationsOnly', checked)}
+              onChange={(checked) => updateConfigurationField('regulationsOnly', checked)}
             />
             <ToggleRow
               label={t('chatAi.status.outOfScope')}
               description={t('chatAi.status.outOfScopeHint')}
               checked={configuration.allowOutOfScope}
-              onChange={(checked) => update('allowOutOfScope', checked)}
+              onChange={(checked) => updateConfigurationField('allowOutOfScope', checked)}
               last
             />
           </ConfigCard>
@@ -131,7 +163,7 @@ export function ChatAiConfigPage() {
                     className="peer sr-only"
                     checked={source.enabled}
                     onChange={(event) =>
-                      update(
+                      updateConfigurationField(
                         'dataSources',
                         configuration.dataSources.map((item) =>
                           item.id === source.id ? { ...item, enabled: event.target.checked } : item,
@@ -157,26 +189,30 @@ export function ChatAiConfigPage() {
                 label={t('chatAi.response.welcome')}
                 value={configuration.welcomeMessage}
                 maxLength={300}
-                onChange={(value) => update('welcomeMessage', value)}
+                onChange={(value) => updateConfigurationField('welcomeMessage', value)}
               />
               <TextAreaField
                 label={t('chatAi.response.fallback')}
                 value={configuration.fallbackMessage}
                 maxLength={300}
-                onChange={(value) => update('fallbackMessage', value)}
+                onChange={(value) => updateConfigurationField('fallbackMessage', value)}
               />
               <div className="grid gap-3 sm:grid-cols-2">
                 <SelectField
                   label={t('chatAi.response.tone')}
                   value={configuration.tone}
-                  onChange={(value) => update('tone', value as ChatAiConfiguration['tone'])}
+                  onChange={(value) =>
+                    updateConfigurationField('tone', value as ChatAiConfiguration['tone'])
+                  }
                   options={['friendly', 'concise', 'formal']}
                   optionKey="chatAi.tones"
                 />
                 <SelectField
                   label={t('chatAi.response.language')}
                   value={configuration.language}
-                  onChange={(value) => update('language', value as ChatAiConfiguration['language'])}
+                  onChange={(value) =>
+                    updateConfigurationField('language', value as ChatAiConfiguration['language'])
+                  }
                   options={['vi', 'en']}
                   optionKey="chatAi.languages"
                 />
@@ -210,7 +246,7 @@ export function ChatAiConfigPage() {
                       autoFocus
                       value={question.textKey}
                       onChange={(event) =>
-                        update(
+                        updateConfigurationField(
                           'quickQuestions',
                           configuration.quickQuestions.map((item) =>
                             item.id === question.id
@@ -232,7 +268,7 @@ export function ChatAiConfigPage() {
                         setEditingId(null)
                         return
                       }
-                      update(
+                      updateConfigurationField(
                         'quickQuestions',
                         configuration.quickQuestions.map((item) =>
                           item.id === question.id ? { ...item, textKey: t(item.textKey) } : item,
@@ -248,7 +284,7 @@ export function ChatAiConfigPage() {
                   <button
                     type="button"
                     onClick={() =>
-                      update(
+                      updateConfigurationField(
                         'quickQuestions',
                         configuration.quickQuestions.filter((item) => item.id !== question.id),
                       )
@@ -349,15 +385,23 @@ export function ChatAiConfigPage() {
       </div>
 
       <footer className="border-app-border flex shrink-0 justify-end gap-2 border-t pt-3">
-        <Button variant="secondary" onClick={resetConfiguration}>
+        <Button
+          variant="secondary"
+          onClick={() => void handleRestoreDefaultConfiguration()}
+          disabled={isSavingConfiguration}
+        >
           <span className="flex items-center gap-2">
             <RotateCcw size={15} />
             {t('chatAi.actions.restore')}
           </span>
         </Button>
-        <Button onClick={() => notify(t('chatAi.messages.saved'), 'success')}>
+        <Button onClick={() => void handleSaveConfiguration()} disabled={isSavingConfiguration}>
           <span className="flex items-center gap-2">
-            <Save size={15} />
+            {isSavingConfiguration ? (
+              <Loader2 size={15} className="animate-spin" />
+            ) : (
+              <Save size={15} />
+            )}
             {t('chatAi.actions.save')}
           </span>
         </Button>

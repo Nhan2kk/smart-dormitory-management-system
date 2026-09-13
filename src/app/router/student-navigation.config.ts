@@ -8,6 +8,7 @@ import {
   WalletCards,
   BellRing,
   Settings2,
+  MessageCircle,
 } from 'lucide-react'
 import type { AppRoutePath, SidebarNavigationItem } from '../../common/types'
 import { PERMISSIONS } from '../../common/constants'
@@ -73,6 +74,12 @@ export const STUDENT_NAVIGATION: (SidebarNavigationItem & { path: AppRoutePath }
     path: ROUTE_PATHS.studentProfile,
     icon: UserRound,
     permission: PERMISSIONS.STUDENT_READ,
+  },
+  {
+    id: 'student-chat-assistant',
+    labelKey: 'common.chatAssistant',
+    path: ROUTE_PATHS.studentChatAssistant,
+    icon: MessageCircle,
   },
   {
     id: 'student-preferences',

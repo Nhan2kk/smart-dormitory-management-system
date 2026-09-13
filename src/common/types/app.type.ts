@@ -26,6 +26,7 @@ export type AppRoutePath =
   | '/facilities/assets'
   | '/iot-devices'
   | '/ai-alerts'
+  | '/assistant'
   | '/payments'
   | '/reports'
   | '/reports/occupancy'
@@ -56,3 +57,4 @@ export type AppRoutePath =
   | '/student/requests'
   | '/student/notifications'
   | '/student/residency-record'
+  | '/student/assistant'

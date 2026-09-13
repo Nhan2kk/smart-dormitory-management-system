@@ -22,9 +22,16 @@ async function parseResponse<T>(response: Response): Promise<T> {
 
   if (!response.ok) {
     const message =
-      body && typeof body === 'object' && 'message' in body && typeof body.message === 'string'
-        ? body.message
-        : `Yêu cầu thất bại (${response.status})`
+      response.status === 403
+        ? 'common.requestForbidden'
+        : response.status === 401
+          ? 'common.sessionExpired'
+          : body &&
+              typeof body === 'object' &&
+              'message' in body &&
+              typeof body.message === 'string'
+            ? body.message
+            : `Yêu cầu thất bại (${response.status})`
     const error = new Error(message) as Error & { status?: number }
     error.status = response.status
     throw error
@@ -52,7 +59,7 @@ async function fetchWithRefresh<T>(
 
   if (response.status === 401 && !retry) {
     clearAuthSession()
-    throw new Error('Đăng nhập đã hết hạn')
+    throw new Error('common.sessionExpired')
   }
 
   if (response.status !== 401 || options.skipAuthRefresh || !retry || !session?.refreshToken) {
@@ -65,7 +72,7 @@ async function fetchWithRefresh<T>(
     return fetchWithRefresh<T>(path, { ...options, token: refreshed.accessToken }, false)
   } catch (error) {
     clearAuthSession()
-    throw error instanceof Error ? error : new Error('Đăng nhập đã hết hạn')
+    throw error instanceof Error ? error : new Error('common.sessionExpired')
   }
 }
 

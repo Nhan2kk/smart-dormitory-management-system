@@ -28,6 +28,7 @@ import {
   ReceiptText,
   ScrollText,
   Code2,
+  MessageCircle,
 } from 'lucide-react'
 import type { AppRoutePath, SidebarNavigationItem } from '../../common/types'
 import { PERMISSIONS } from '../../common/constants'
@@ -185,6 +186,12 @@ export const MAIN_NAVIGATION: (SidebarNavigationItem & { path: AppRoutePath })[]
     path: ROUTE_PATHS.aiAlerts,
     icon: Bot,
     permission: PERMISSIONS.AI_READ,
+  },
+  {
+    id: 'chat-assistant',
+    labelKey: 'common.chatAssistant',
+    path: ROUTE_PATHS.chatAssistant,
+    icon: MessageCircle,
   },
   {
     id: 'payments',
