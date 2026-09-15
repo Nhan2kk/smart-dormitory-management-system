@@ -25,6 +25,7 @@ export interface ChatAiAnswer {
   answer: string
   citations: ChatAiCitation[]
   grounded: boolean
+  outOfScopeAnswer: boolean
 }
 
 export interface ChatAiMessage {
