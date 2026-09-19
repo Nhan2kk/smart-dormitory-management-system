@@ -1,7 +1,7 @@
 import { Navigate, type RouteObject } from 'react-router'
 import { DashboardPage } from '../../features/dashboard'
 import { StudentList } from '../../features/students'
-import { LoginPage } from '../../features/auth'
+import { ForgotPasswordPage, LoginPage } from '../../features/auth'
 import { DashboardLayout } from '../../common/layouts/DashboardLayout'
 import { StudentLayout } from '../../common/layouts/StudentLayout'
 import { ErrorShell } from '../../common/layouts/ErrorShell'
@@ -62,6 +62,11 @@ export const appRoutes: RouteObject[] = [
         path: ROUTE_SEGMENTS.login,
         Component: RedirectIfAuth,
         children: [{ index: true, Component: LoginPage }],
+      },
+      {
+        path: ROUTE_SEGMENTS.forgotPassword,
+        Component: RedirectIfAuth,
+        children: [{ index: true, Component: ForgotPasswordPage }],
       },
       {
         Component: RequireAuth,

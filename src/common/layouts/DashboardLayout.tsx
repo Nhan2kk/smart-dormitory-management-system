@@ -13,6 +13,7 @@ import { Sidebar } from '../components/Sidebar'
 import type { SidebarNavigationItem } from '../components/Sidebar'
 import { ConfirmDialog } from '../components/ConfirmDialog'
 import { filterNavigationByPermission } from '../utils/permission'
+import { ChangePasswordDialog } from '../../features/auth/components/ChangePasswordDialog'
 
 const SIDEBAR_STORAGE_KEY = 'smart-dorm.sidebar-collapsed'
 
@@ -36,8 +37,9 @@ export function DashboardLayout({
     markAllAsRead,
     acknowledge,
   } = useNotificationStore()
-  const { logout, user } = useAuthStore()
+  const { logout, user, session, setSession } = useAuthStore()
   const [mobileOpen, setMobileOpen] = useState(false)
+  const [changePasswordOpen, setChangePasswordOpen] = useState(false)
   const [logoutDialogOpen, setLogoutDialogOpen] = useState(false)
   const [loggingOut, setLoggingOut] = useState(false)
   const [sidebarCollapsed, setSidebarCollapsed] = useState(
@@ -60,6 +62,7 @@ export function DashboardLayout({
         collapsed={sidebarCollapsed}
         onMobileClose={() => setMobileOpen(false)}
         onToggleCollapse={() => setSidebarCollapsed((current) => !current)}
+        onChangePasswordRequest={() => setChangePasswordOpen(true)}
         onLogoutRequest={() => setLogoutDialogOpen(true)}
       />
       <div
@@ -153,6 +156,16 @@ export function DashboardLayout({
           } finally {
             setLoggingOut(false)
           }
+        }}
+      />
+      <ChangePasswordDialog
+        open={changePasswordOpen}
+        accessToken={session?.accessToken ?? ''}
+        onClose={() => setChangePasswordOpen(false)}
+        onSuccess={() => {
+          setChangePasswordOpen(false)
+          setSession(null)
+          void navigate(ROUTE_PATHS.login, { replace: true })
         }}
       />
     </div>

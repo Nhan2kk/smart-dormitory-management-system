@@ -1,4 +1,4 @@
-import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, LogOut, X } from 'lucide-react'
+import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, KeyRound, LogOut, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
@@ -23,6 +23,7 @@ export function Sidebar({
   collapsed,
   onMobileClose,
   onToggleCollapse,
+  onChangePasswordRequest,
   onLogoutRequest,
 }: SidebarProps) {
   const { t } = useTranslation()
@@ -253,6 +254,20 @@ export function Sidebar({
             <div
               className={`border-app-border bg-surface absolute bottom-11 z-20 rounded-xl border p-1.5 shadow-lg ${collapsed ? 'left-0 lg:w-52' : 'right-0 left-0'}`}
             >
+              <button
+                type="button"
+                onClick={() => {
+                  setAccountMenuOpen(false)
+                  onMobileClose()
+                  onChangePasswordRequest()
+                }}
+                className="text-app interactive-muted flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left text-sm font-semibold"
+              >
+                <span className="soft-primary grid h-7 w-7 shrink-0 place-items-center rounded-lg">
+                  <KeyRound size={15} />
+                </span>
+                <span>{t('common.changePassword')}</span>
+              </button>
               <button
                 type="button"
                 onClick={() => {

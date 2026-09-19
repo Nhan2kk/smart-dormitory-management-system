@@ -15,6 +15,7 @@ export type RequestStatus = 'idle' | 'loading' | 'success' | 'error'
 export type AppRoutePath =
   | '/'
   | '/login'
+  | '/forgot-password'
   | '/forbidden'
   | '/preferences'
   | '/dashboard'

@@ -3,6 +3,7 @@ import type { AppRoutePath } from '../../common/types'
 export const ROUTE_PATHS = {
   root: '/',
   login: '/login',
+  forgotPassword: '/forgot-password',
   forbidden: '/forbidden',
   preferences: '/preferences',
   dashboard: '/dashboard',
@@ -50,6 +51,7 @@ export const ROUTE_PATHS = {
 
 export const ROUTE_SEGMENTS = {
   login: 'login',
+  forgotPassword: 'forgot-password',
   forbidden: 'forbidden',
   preferences: 'preferences',
   dashboard: 'dashboard',

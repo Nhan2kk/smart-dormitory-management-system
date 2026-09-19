@@ -24,6 +24,7 @@ export type SidebarProps = {
   collapsed: boolean
   onMobileClose: () => void
   onToggleCollapse: () => void
+  onChangePasswordRequest: () => void
   onLogoutRequest: () => void
 }
 export type ConfirmDialogTone = 'info' | 'warning' | 'danger'

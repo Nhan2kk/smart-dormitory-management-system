@@ -1,7 +1,7 @@
 import { Eye, EyeOff, LockKeyhole, UserRound } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import logo from '../../../assets/images/logo.png'
 import dormitoryHero from '../../../assets/images/dormitory-login-hero-wide.png'
 import { ROUTE_PATHS } from '../../../app/router/route.constants'
@@ -140,15 +140,23 @@ export function LoginPage() {
                 </label>
               </div>
 
-              <label className="mt-5 flex w-fit cursor-pointer items-center gap-2.5 text-sm font-medium text-on-primary/90">
-                <input
-                  checked={rememberMe}
-                  className="h-4 w-4 rounded border-on-primary/70 text-secondary focus:ring-secondary"
-                  type="checkbox"
-                  onChange={(event) => setRememberMe(event.target.checked)}
-                />
-                {t('auth.rememberMe')}
-              </label>
+              <div className="mt-5 flex items-center justify-between gap-3 text-sm font-medium">
+                <label className="flex cursor-pointer items-center gap-2.5 text-on-primary/90">
+                  <input
+                    checked={rememberMe}
+                    className="h-4 w-4 rounded border-on-primary/70 text-secondary focus:ring-secondary"
+                    type="checkbox"
+                    onChange={(event) => setRememberMe(event.target.checked)}
+                  />
+                  {t('auth.rememberMe')}
+                </label>
+                <Link
+                  to={ROUTE_PATHS.forgotPassword}
+                  className="font-semibold text-secondary transition hover:underline"
+                >
+                  {t('auth.forgotPassword')}
+                </Link>
+              </div>
 
               {errorMessage && (
                 <div

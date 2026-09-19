@@ -38,3 +38,15 @@ export type AuthApiResponse = AuthTokens & {
   refreshTokenExpiresInSeconds: number
   user: AuthUser
 }
+
+export type PasswordResetStartResponse = {
+  requestId: string
+  maskedDestination: string
+  expiresInSeconds: number
+}
+
+export type ChangePasswordInput = {
+  currentPassword: string
+  newPassword: string
+  confirmPassword: string
+}

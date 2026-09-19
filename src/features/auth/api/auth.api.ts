@@ -1,5 +1,10 @@
 import { appConfig } from '../../../config'
-import type { AuthApiResponse, AuthLoginInput } from '../../../common/types'
+import type {
+  AuthApiResponse,
+  AuthLoginInput,
+  ChangePasswordInput,
+  PasswordResetStartResponse,
+} from '../../../common/types'
 
 async function parseJsonResponse<T>(response: Response): Promise<T> {
   const contentType = response.headers.get('content-type') ?? ''
@@ -98,6 +103,31 @@ export async function logout(refreshToken: string, accessToken: string) {
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({ refreshToken }),
+  })
+  await parseJsonResponse<void>(response)
+}
+
+export function requestPasswordReset(email: string) {
+  return postJson<PasswordResetStartResponse>('/auth/password-reset/request', { email })
+}
+
+export function confirmPasswordReset(input: {
+  requestId: string
+  otp: string
+  newPassword: string
+  confirmPassword: string
+}) {
+  return postJson<void>('/auth/password-reset/confirm', input)
+}
+
+export async function changePassword(input: ChangePasswordInput, accessToken: string) {
+  const response = await fetch(`${appConfig.apiUrl}/auth/change-password`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(input),
   })
   await parseJsonResponse<void>(response)
 }
