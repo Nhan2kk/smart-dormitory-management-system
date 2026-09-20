@@ -9,6 +9,7 @@ import {
   BellRing,
   Settings2,
   MessageCircle,
+  Zap,
 } from 'lucide-react'
 import type { AppRoutePath, SidebarNavigationItem } from '../../common/types'
 import { PERMISSIONS } from '../../common/constants'
@@ -49,6 +50,13 @@ export const STUDENT_NAVIGATION: (SidebarNavigationItem & { path: AppRoutePath }
     path: ROUTE_PATHS.studentResidencyRecord,
     icon: FileBadge,
     permission: PERMISSIONS.RESIDENCY_READ,
+  },
+  {
+    id: 'student-utilities',
+    labelKey: 'common.utilities',
+    path: ROUTE_PATHS.studentUtilities,
+    icon: Zap,
+    permission: PERMISSIONS.BILL_READ,
   },
   {
     id: 'debts',

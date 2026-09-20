@@ -45,6 +45,8 @@ import { ChatAiConfigPage } from '../../features/chat-ai-config'
 import { ChatAiPage } from '../../features/chat-ai'
 import { PreferencesPage } from '../../features/preferences'
 import { PaymentManagementPage } from '../../features/payments'
+import { StudentUtilitiesPage } from '../../features/student-utilities'
+import { UtilityManagementPage } from '../../features/utility-management'
 import {
   DebtReportPage,
   OccupancyReportPage,
@@ -141,7 +143,13 @@ export const appRoutes: RouteObject[] = [
                   },
                   {
                     element: <RequirePermission permission={PERMISSIONS.IOT_READ} />,
-                    children: [{ path: ROUTE_SEGMENTS.iot, Component: ComingSoonPage }],
+                    children: [
+                      {
+                        path: ROUTE_SEGMENTS.utilityManagement,
+                        Component: UtilityManagementPage,
+                      },
+                      { path: ROUTE_SEGMENTS.iot, Component: ComingSoonPage },
+                    ],
                   },
                   {
                     element: <RequirePermission permission={PERMISSIONS.AI_READ} />,
@@ -303,7 +311,13 @@ export const appRoutes: RouteObject[] = [
                   },
                   {
                     element: <RequirePermission permission={PERMISSIONS.BILL_READ} />,
-                    children: [{ path: ROUTE_SEGMENTS.studentDebts, Component: StudentBillsPage }],
+                    children: [
+                      { path: ROUTE_SEGMENTS.studentDebts, Component: StudentBillsPage },
+                      {
+                        path: ROUTE_SEGMENTS.studentUtilities,
+                        Component: StudentUtilitiesPage,
+                      },
+                    ],
                   },
                   {
                     element: <RequirePermission permission={PERMISSIONS.STUDENT_READ} />,
