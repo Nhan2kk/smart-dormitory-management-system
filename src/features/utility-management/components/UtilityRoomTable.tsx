@@ -1,9 +1,10 @@
-import { Download, Search } from 'lucide-react'
+import { Activity, AlertTriangle, Download, Search } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
 import { Button, DataTable, Dropdown } from '../../../common/components'
 import type { DataTableColumn, UtilityManagementRoom } from '../../../common/types'
+import { RoomTelemetryDetailModal } from './RoomTelemetryDetailModal'
 
 type UtilityRoomTableProps = {
   rooms: UtilityManagementRoom[]
@@ -17,6 +18,8 @@ export function UtilityRoomTable({ rooms, locale }: UtilityRoomTableProps) {
   const [status, setStatus] = useState('all')
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(10)
+  const [selectedRoomForDetail, setSelectedRoomForDetail] = useState<string | null>(null)
+  const [showDetailModal, setShowDetailModal] = useState(false)
   const normalizedKeyword = keyword.trim().toLocaleLowerCase(locale)
   const filteredRooms = rooms.filter(
     (room) =>
@@ -98,15 +101,40 @@ export function UtilityRoomTable({ rooms, locale }: UtilityRoomTableProps) {
     {
       key: 'status',
       header: t('utilityManagement.table.status'),
-      render: (room) => (
-        <span
-          className={`${room.status === 'normal' ? 'soft-success' : 'soft-danger'} status-badge`}
-        >
-          {t(`utilityManagement.status.${room.status}`)}
-        </span>
-      ),
+      render: (room) => {
+        const isAnomaly = room.status === 'anomaly' || room.hasAnomaly
+        return (
+          <span
+            className={`${isAnomaly ? 'soft-danger' : 'soft-success'} status-badge inline-flex items-center gap-1`}
+            title={room.anomalyDescription || undefined}
+          >
+            {isAnomaly && <AlertTriangle size={12} />}
+            {isAnomaly ? t('utilityManagement.status.anomaly') : t('utilityManagement.status.normal')}
+          </span>
+        )
+      },
       dataColumn: 'status',
       minWidth: 125,
+      align: 'center',
+    },
+    {
+      key: 'actions',
+      header: t('common.actions'),
+      render: (room) => (
+        <button
+          type="button"
+          onClick={() => {
+            setSelectedRoomForDetail(room.room)
+            setShowDetailModal(true)
+          }}
+          className="soft-primary interactive-muted inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold"
+          title="Xem chi tiết vi mạch cảm biến IoT"
+        >
+          <Activity size={14} />
+          <span>{t('utilityManagement.viewIotTelemetry')}</span>
+        </button>
+      ),
+      minWidth: 135,
       align: 'center',
     },
   ]
@@ -192,6 +220,15 @@ export function UtilityRoomTable({ rooms, locale }: UtilityRoomTableProps) {
             setPage(1)
           },
         }}
+      />
+      <RoomTelemetryDetailModal
+        open={showDetailModal}
+        roomCode={selectedRoomForDetail}
+        onClose={() => {
+          setShowDetailModal(false)
+          setSelectedRoomForDetail(null)
+        }}
+        locale={locale}
       />
     </article>
   )

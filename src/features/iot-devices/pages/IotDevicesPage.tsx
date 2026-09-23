@@ -1,0 +1,214 @@
+import { Cpu } from 'lucide-react'
+import { useCallback, useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { useAppStore } from '../../../app/store'
+import { ConfirmDialog } from '../../../common/components'
+import type {
+  IotDevice,
+  IotDeviceFormInput,
+  IotDeviceSummary as IotDeviceSummaryType,
+} from '../../../common/types/iot-device.type'
+import { iotDeviceApi } from '../api/iot-device.api'
+import { IotDeviceModal } from '../components/IotDeviceModal'
+import { IotDeviceSummary } from '../components/IotDeviceSummary'
+import { IotDeviceTable } from '../components/IotDeviceTable'
+
+export function IotDevicesPage() {
+  const { t, i18n } = useTranslation()
+  const { notify } = useAppStore()
+  const locale = i18n.resolvedLanguage === 'en' ? 'en-US' : 'vi-VN'
+
+  const [devices, setDevices] = useState<IotDevice[]>([])
+  const [totalItems, setTotalItems] = useState(0)
+  const [currentPage, setCurrentPage] = useState(0)
+  const [pageSize, setPageSize] = useState(10)
+  const [keyword, setKeyword] = useState('')
+  const [building, setBuilding] = useState('all')
+  const [status, setStatus] = useState('all')
+  const [loading, setLoading] = useState(false)
+
+  const [summary, setSummary] = useState<IotDeviceSummaryType>({
+    totalDevices: 0,
+    onlineDevices: 0,
+    offlineDevices: 0,
+    warningDevices: 0,
+  })
+
+  // Modal create / edit state
+  const [modalOpen, setModalOpen] = useState(false)
+  const [selectedDevice, setSelectedDevice] = useState<IotDevice | null>(null)
+  const [saving, setSaving] = useState(false)
+
+  // Confirm delete dialog state
+  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false)
+  const [deviceToDelete, setDeviceToDelete] = useState<IotDevice | null>(null)
+  const [deleting, setDeleting] = useState(false)
+
+  const loadData = useCallback(async () => {
+    setLoading(true)
+    try {
+      const [devRes, sumRes] = await Promise.all([
+        iotDeviceApi.getDevices({
+          page: currentPage,
+          size: pageSize,
+          keyword: keyword.trim() || undefined,
+          buildingCode: building === 'all' ? undefined : building,
+          status: status === 'all' ? undefined : status,
+        }),
+        iotDeviceApi.getSummary(),
+      ])
+
+      setDevices(devRes.content)
+      setTotalItems(devRes.totalElements)
+      setSummary(sumRes)
+    } catch {
+      notify(t('common.unknownError'), 'error')
+    } finally {
+      setLoading(false)
+    }
+  }, [currentPage, pageSize, keyword, building, status, notify, t])
+
+  useEffect(() => {
+    void loadData()
+  }, [loadData])
+
+  const handleAdd = () => {
+    setSelectedDevice(null)
+    setModalOpen(true)
+  }
+
+  const handleEdit = (dev: IotDevice) => {
+    setSelectedDevice(dev)
+    setModalOpen(true)
+  }
+
+  const handleSave = async (data: IotDeviceFormInput) => {
+    setSaving(true)
+    try {
+      if (selectedDevice) {
+        await iotDeviceApi.updateDevice(selectedDevice.id, data)
+        notify(t('iotDevices.messages.updateSuccess'), 'success')
+      } else {
+        await iotDeviceApi.createDevice(data)
+        notify(t('iotDevices.messages.createSuccess'), 'success')
+      }
+      setModalOpen(false)
+      void loadData()
+    } catch (err: any) {
+      notify(err?.message || t('common.unknownError'), 'error')
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  const handleDeletePrompt = (dev: IotDevice) => {
+    setDeviceToDelete(dev)
+    setDeleteConfirmOpen(true)
+  }
+
+  const handleConfirmDelete = async () => {
+    if (!deviceToDelete) return
+    setDeleting(true)
+    try {
+      await iotDeviceApi.deleteDevice(deviceToDelete.id)
+      notify(t('iotDevices.messages.deleteSuccess'), 'success')
+      setDeleteConfirmOpen(false)
+      setDeviceToDelete(null)
+      void loadData()
+    } catch (err: any) {
+      notify(err?.message || t('common.unknownError'), 'error')
+    } finally {
+      setDeleting(false)
+    }
+  }
+
+  const handlePing = async (dev: IotDevice) => {
+    try {
+      const updated = await iotDeviceApi.pingDevice(dev.deviceId)
+      notify(t('iotDevices.messages.pingSuccess', { id: dev.deviceId }), 'success')
+      setDevices((prev) =>
+        prev.map((d) => (d.deviceId === updated.deviceId ? updated : d)),
+      )
+    } catch {
+      notify(t('iotDevices.messages.pingFailed', { id: dev.deviceId }), 'error')
+    }
+  }
+
+  return (
+    <section className="flex min-h-full flex-col gap-3 text-[13px] xl:h-full xl:min-h-0 xl:overflow-hidden">
+      <header className="flex shrink-0 items-center justify-between gap-3">
+        <h1 className="text-app flex items-center gap-2 text-[22px] font-semibold">
+          <Cpu className="text-primary" size={24} />
+          {t('iotDevices.title')}
+        </h1>
+      </header>
+
+      {/* Summary Cards */}
+      <IotDeviceSummary summary={summary} locale={locale} />
+
+      {/* Device Table */}
+      <IotDeviceTable
+        devices={devices}
+        totalItems={totalItems}
+        currentPage={currentPage}
+        pageSize={pageSize}
+        onPageChange={setCurrentPage}
+        onPageSizeChange={(size) => {
+          setPageSize(size)
+          setCurrentPage(0)
+        }}
+        keyword={keyword}
+        onKeywordChange={(kw) => {
+          setKeyword(kw)
+          setCurrentPage(0)
+        }}
+        building={building}
+        onBuildingChange={(b) => {
+          setBuilding(b)
+          setCurrentPage(0)
+        }}
+        status={status}
+        onStatusChange={(s) => {
+          setStatus(s)
+          setCurrentPage(0)
+        }}
+        onRefresh={() => void loadData()}
+        onAdd={handleAdd}
+        onEdit={handleEdit}
+        onDelete={handleDeletePrompt}
+        onPing={handlePing}
+        loading={loading}
+        locale={locale}
+      />
+
+      {/* Modal Add/Edit */}
+      <IotDeviceModal
+        open={modalOpen}
+        device={selectedDevice}
+        onClose={() => setModalOpen(false)}
+        onSave={handleSave}
+        saving={saving}
+      />
+
+      {/* Confirm Delete */}
+      <ConfirmDialog
+        open={deleteConfirmOpen}
+        tone="danger"
+        title={t('iotDevices.confirmDelete.title')}
+        message={t('iotDevices.confirmDelete.message', {
+          id: deviceToDelete?.deviceId || '',
+          name: deviceToDelete?.name || '',
+        })}
+        confirmLabel={t('common.delete')}
+        cancelLabel={t('common.cancel')}
+        onConfirm={handleConfirmDelete}
+        onCancel={() => {
+          setDeleteConfirmOpen(false)
+          setDeviceToDelete(null)
+        }}
+        loading={deleting}
+      />
+    </section>
+  )
+}
+export default IotDevicesPage

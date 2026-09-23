@@ -47,6 +47,7 @@ import { PreferencesPage } from '../../features/preferences'
 import { PaymentManagementPage } from '../../features/payments'
 import { StudentUtilitiesPage } from '../../features/student-utilities'
 import { UtilityManagementPage } from '../../features/utility-management'
+import { IotDevicesPage } from '../../features/iot-devices'
 import {
   DebtReportPage,
   OccupancyReportPage,
@@ -148,7 +149,7 @@ export const appRoutes: RouteObject[] = [
                         path: ROUTE_SEGMENTS.utilityManagement,
                         Component: UtilityManagementPage,
                       },
-                      { path: ROUTE_SEGMENTS.iot, Component: ComingSoonPage },
+                      { path: ROUTE_SEGMENTS.iot, Component: IotDevicesPage },
                     ],
                   },
                   {
