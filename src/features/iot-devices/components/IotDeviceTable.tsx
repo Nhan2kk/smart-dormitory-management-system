@@ -100,7 +100,7 @@ export function IotDeviceTable({
         <div>
           <span className="font-semibold text-app block">{dev.name}</span>
           <span className="text-xs text-app-muted">
-            {dev.type === 'ENERGY_WATER_METER'
+            {dev.type === 'ENERGY_WATER_METER' || dev.type === 'METER_HUB'
               ? 'Điện & Nước'
               : dev.type === 'ELECTRICITY_METER'
                 ? 'Đo Điện PZEM'
