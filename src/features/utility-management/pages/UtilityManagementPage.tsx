@@ -14,18 +14,14 @@ import type {
   UtilityManagementRoom,
   UtilityManagementSummaryData,
 } from '../../../common/types/utility-management.type'
-import {
-  MOCK_UTILITY_MANAGEMENT_ROOMS,
-  MOCK_UTILITY_MANAGEMENT_TRENDS,
-  MOCK_UTILITY_OCCUPANCY,
-  UTILITY_MANAGEMENT_BUILDINGS,
-} from '../../../mocks/utility-management.mock'
 import { utilityApi } from '../api/utility.api'
 import {
   UtilityManagementAnalytics,
   UtilityManagementSummary,
   UtilityRoomTable,
 } from '../components'
+
+const BUILDINGS = ['A', 'B', 'C'] as const
 
 export function UtilityManagementPage() {
   const { t, i18n } = useTranslation()
@@ -35,7 +31,7 @@ export function UtilityManagementPage() {
   const [loading, setLoading] = useState(false)
   const [generatingBills, setGeneratingBills] = useState(false)
 
-  const [rooms, setRooms] = useState<UtilityManagementRoom[]>(MOCK_UTILITY_MANAGEMENT_ROOMS)
+  const [rooms, setRooms] = useState<UtilityManagementRoom[]>([])
   const [summary, setSummary] = useState<UtilityManagementSummaryData | null>(null)
   const [analytics, setAnalytics] = useState<UtilityManagementAnalyticsData | null>(null)
 
@@ -56,21 +52,15 @@ export function UtilityManagementPage() {
         utilityApi.getAnalytics(payload),
       ])
 
-      if (roomsRes && roomsRes.length > 0) {
-        setRooms(roomsRes)
-      }
-      if (summaryRes) {
-        setSummary(summaryRes)
-      }
-      if (analyticsRes) {
-        setAnalytics(analyticsRes)
-      }
+      setRooms(roomsRes || [])
+      setSummary(summaryRes || null)
+      setAnalytics(analyticsRes || null)
     } catch {
-      // Fallback already handled inside utilityApi
+      notify(t('common.unknownError'), 'error')
     } finally {
       setLoading(false)
     }
-  }, [building, month])
+  }, [building, month, notify, t])
 
   useEffect(() => {
     void loadData()
@@ -101,19 +91,11 @@ export function UtilityManagementPage() {
 
   const trends = analytics?.trends
     ? analytics.trends.filter((trend) => trend.month <= Number(month))
-    : MOCK_UTILITY_MANAGEMENT_TRENDS.filter((trend) => trend.month <= Number(month))
+    : []
 
-  const occupiedRoomsCount = summary?.occupiedRooms ?? (
-    building === 'all'
-      ? MOCK_UTILITY_OCCUPANCY.occupiedRooms
-      : Math.round(MOCK_UTILITY_OCCUPANCY.occupiedRooms / UTILITY_MANAGEMENT_BUILDINGS.length)
-  )
+  const occupiedRoomsCount = summary?.occupiedRooms ?? filteredRooms.filter((r) => r.occupants > 0).length
 
-  const totalRoomsCount = summary?.totalRooms ?? (
-    building === 'all'
-      ? MOCK_UTILITY_OCCUPANCY.totalRooms
-      : MOCK_UTILITY_OCCUPANCY.totalRooms / UTILITY_MANAGEMENT_BUILDINGS.length
-  )
+  const totalRoomsCount = summary?.totalRooms ?? (building === 'all' ? 30 : 10)
 
   return (
     <section className="flex min-h-full flex-col gap-3 text-[13px] xl:h-full xl:min-h-0 xl:overflow-hidden">
@@ -129,7 +111,7 @@ export function UtilityManagementPage() {
               onChange={setBuilding}
               options={[
                 { value: 'all', label: t('utilityManagement.filters.allBuildings') },
-                ...UTILITY_MANAGEMENT_BUILDINGS.map((value) => ({
+                ...BUILDINGS.map((value) => ({
                   value,
                   label: t('utilityManagement.building', { name: value }),
                 })),

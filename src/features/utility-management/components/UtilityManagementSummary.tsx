@@ -19,7 +19,7 @@ export function UtilityManagementSummary({
   const electricity = rooms.reduce((sum, room) => sum + room.electricityKwh, 0)
   const water = rooms.reduce((sum, room) => sum + room.waterM3, 0)
   const revenue = rooms.reduce((sum, room) => sum + room.electricityCost + room.waterCost, 0)
-  const occupancyRate = Math.round((occupiedRooms / totalRooms) * 100)
+  const occupancyRate = totalRooms > 0 ? Math.round((occupiedRooms / totalRooms) * 100) : 0
   const cards = [
     {
       key: 'electricity',
