@@ -407,6 +407,14 @@ function RequestDetails({
             <span className={`${STATUS_CLASS[request.status]} status-badge whitespace-nowrap`}>
               {t(`supportMaintenance.status.${request.status}`)}
             </span>
+            {request.source === 'check_in' && (
+              <span
+                className="status-badge soft-warning whitespace-nowrap"
+                title={t('supportMaintenance.details.checkInBadgeTooltip')}
+              >
+                {t('supportMaintenance.details.checkInBadge')}
+              </span>
+            )}
           </div>
           <button
             type="button"
@@ -663,19 +671,36 @@ function RequestDetails({
                             {t('supportMaintenance.details.costResponsibility')}
                           </legend>
                           <div className="flex flex-wrap gap-4">
-                            {(['none', 'student', 'dormitory'] as const).map((value) => (
-                              <label key={value} className="text-app flex items-center gap-2">
-                                <input
-                                  type="radio"
-                                  checked={costResponsibility === value}
-                                  onChange={() => onCostResponsibilityChange(value)}
-                                  className="accent-primary"
-                                />
-                                {t(`supportMaintenance.costResponsibility.${value}`)}
-                              </label>
-                            ))}
+                            {(['none', 'student', 'dormitory'] as const).map((value) => {
+                              const disabled = value === 'student' && request.source === 'check_in'
+                              return (
+                                <label
+                                  key={value}
+                                  className={`text-app flex items-center gap-2 ${disabled ? 'opacity-40' : ''}`}
+                                  title={
+                                    disabled
+                                      ? t('supportMaintenance.details.checkInBadgeTooltip')
+                                      : undefined
+                                  }
+                                >
+                                  <input
+                                    type="radio"
+                                    checked={costResponsibility === value}
+                                    disabled={disabled}
+                                    onChange={() => onCostResponsibilityChange(value)}
+                                    className="accent-primary"
+                                  />
+                                  {t(`supportMaintenance.costResponsibility.${value}`)}
+                                </label>
+                              )
+                            })}
                           </div>
                         </fieldset>
+                        {request.source === 'check_in' && (
+                          <p className="text-app-muted text-[12px]">
+                            {t('supportMaintenance.details.checkInCostNote')}
+                          </p>
+                        )}
                       </>
                     )}
                   </div>

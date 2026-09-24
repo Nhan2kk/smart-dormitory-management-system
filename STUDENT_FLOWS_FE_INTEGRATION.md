@@ -110,6 +110,22 @@ sau — FE cần theo đúng các điểm này:
     nên FE cần tự hiển thị nhắc nhở trên UI quản trị thay vì trông chờ hệ thống tự cảnh báo. Đây
     cũng là **breaking change** thêm cho body `approve` (thêm field `refunded`, không bắt buộc nên
     không phá code cũ nếu chỉ đơn giản bỏ qua field mới).
+19. **(Cập nhật 2026-09-13 — tiếp)** Thêm `GET /room-transfer-requests/{id}/price-preview` (mục
+    6.5b) — cho phép xem trước `priceDifferenceAmount`/`refundAmount` **trước khi BQL duyệt** (lúc
+    `status` còn `pending`), vì 2 field này trên `GET /room-transfer-requests/{id}` bình thường chỉ
+    có giá trị **sau khi duyệt**. Tính tạm bằng đúng công thức ở điểm 17/18, không lưu, không tạo
+    `Bill`. Trả `409` nếu yêu cầu không còn `pending`.
+20. **(Cập nhật 2026-09-13 — tiếp)** Thêm `GET /room-transfer-requests/price-preview?desiredRoomId=`
+    (mục 6.5c, chỉ phía sinh viên) — xem trước chênh lệch giá **trước cả khi tạo yêu cầu**
+    (`POST`), chỉ cần `desiredRoomId` (không cần `desiredBedId`, không cần request `id`). BE tự lấy
+    phòng hiện tại từ hồ sơ lưu trú của sinh viên đăng nhập. Dùng chung công thức với điểm 19,
+    không lưu, không tạo `Bill`. `400` nếu sinh viên chưa có hồ sơ lưu trú hoặc phòng không tồn tại.
+21. **(Cập nhật 2026-09-13 — tiếp)** Đổi công thức tính chênh lệch tiền phòng (mục 6.5, điểm 17) từ
+    prorate theo **ngày** sang prorate theo **tháng** (`usedPeriod`/`remainingPeriod` tính bằng
+    `ChronoUnit.MONTHS`, không phải `DAYS`) — xem công thức đầy đủ ở `quy-trinh-chuyen-phong.md`
+    mục 5. Không đổi field response (`priceDifferenceAmount`/`refundAmount` vẫn cùng kiểu, cùng ý
+    nghĩa) — chỉ đổi cách tính bên trong, số tiền ra kết quả sẽ khác bản cũ (dùng tháng nguyên thay
+    vì ngày lẻ) và **ổn định trong suốt 1 tháng** thay vì đổi mỗi ngày như trước.
 
 ---
 
@@ -533,6 +549,8 @@ type RoomTransferRequest = {
 | POST | `/room-transfer-requests` | Tạo yêu cầu mới |
 | GET | `/room-transfer-requests/me?page=&size=` | Danh sách của tôi |
 | GET | `/room-transfer-requests/{id}` | Chi tiết |
+| GET | `/room-transfer-requests/{id}/price-preview` | Xem trước chênh lệch giá khi còn `pending` (mục 6.5b) |
+| GET | `/room-transfer-requests/price-preview?desiredRoomId=` | Xem trước chênh lệch giá **trước khi tạo yêu cầu** (mục 6.5c) |
 | POST | `/bills/{id}/payment` | Thanh toán hoá đơn tất toán (dùng chung API hoá đơn, mục 9.1) |
 
 Request body tạo yêu cầu:
@@ -561,6 +579,7 @@ sau khi thanh toán hoá đơn cuối cùng để lấy `status: "approved"` m�
 | Method | Path | Mô tả |
 |---|---|---|
 | GET | `/room-transfer-requests?page=&size=&keyword=&status=&currentBuilding=&desiredBuilding=&fromDate=&toDate=` | Danh sách + lọc (`fromDate`/`toDate` dạng `yyyy-MM-dd`) |
+| GET | `/room-transfer-requests/{id}/price-preview` | Xem trước chênh lệch giá khi còn `pending` (mục 6.5b) |
 | GET | `/room-transfer-requests/{id}/asset-checklist` | Danh sách tài sản phòng cũ cần kiểm tra trước khi duyệt (mục 6.4) |
 | PUT | `/room-transfer-requests/{id}/approve` | Duyệt — kèm luôn kết quả kiểm tra tài sản (mục 6.4) |
 | PUT | `/room-transfer-requests/{id}/reject` | Từ chối — body `{ "note": "..." }` |
@@ -605,8 +624,8 @@ PUT /room-transfer-requests/{id}/approve
 
 ### 6.5 Kết quả sau khi duyệt — chênh lệch giá 2 chiều
 
-Hệ thống luôn tự tính chênh lệch giá phòng cũ/mới (đã prorate theo số ngày còn lại của kỳ ở đã đóng
-— xem `quy-trinh-chuyen-phong.md` mục 5) ngay khi BQL bấm duyệt, phân theo 3 trường hợp:
+Hệ thống luôn tự tính chênh lệch giá phòng cũ/mới (đã prorate theo số **tháng** còn lại của kỳ ở đã
+đóng — xem `quy-trinh-chuyen-phong.md` mục 5) ngay khi BQL bấm duyệt, phân theo 3 trường hợp:
 
 - **Phòng mới đắt hơn** → `priceDifferenceAmount` có giá trị, sinh 1 hoá đơn trong `settlementBills`
   (`billType: "roomTransferSettlement"`) — sinh viên phải nộp thêm (mục 6.6).
@@ -629,6 +648,56 @@ lúc duyệt) → hoàn tất ngay trong response của `approve`: `status: "app
 giữ chỗ (không hiển thị `available` cho sinh viên khác) nhưng phòng cũ của sinh viên chưa được giải
 phóng. `settlementDueAt` (hạn 3 ngày) chỉ được set khi có hoá đơn cần thanh toán — khoản hoàn trả
 **không có hạn xử lý** (mục 6.6b).
+
+### 6.5b Xem trước chênh lệch giá (khi còn `pending`) — (mới, 2026-09-13)
+
+Toàn bộ mục 6.5 chỉ tính ra `priceDifferenceAmount`/`refundAmount` **lúc BQL duyệt** — trước đó,
+khi yêu cầu còn `pending`, 2 field này luôn `null` trong `GET /room-transfer-requests/{id}` (chưa
+có gì để tính/lưu). Nếu FE cần hiển thị số tiền ước tính ngay khi sinh viên vừa tạo yêu cầu (hoặc
+BQL xem trước khi duyệt), gọi thêm:
+
+```http
+GET /room-transfer-requests/{id}/price-preview
+```
+```json
+{ "priceDifferenceAmount": 150000, "refundAmount": null }
+```
+
+- Dùng chung đúng công thức tính ở mục 5 (`quy-trinh-chuyen-phong.md`), nhưng **chỉ tính tạm, không
+  lưu vào DB, không tạo Bill** — gọi lại nhiều lần vẫn an toàn.
+- Chỉ 1 trong 2 field khác `null` tại một thời điểm (giống response `approve`): có giá trị ở
+  `priceDifferenceAmount` nếu phòng mới đắt hơn, ở `refundAmount` nếu phòng mới rẻ hơn, cả 2 `null`
+  nếu bằng giá hoặc thiếu dữ liệu để tính (chưa có `CheckInRecord` hoàn tất).
+- **`409`** nếu yêu cầu không còn `pending` (đã duyệt/từ chối/hết hạn) — lúc đó số liệu **chính
+  thức** đã có sẵn trong `GET /room-transfer-requests/{id}` (`priceDifferenceAmount`/`refundAmount`
+  đã lưu), không cần gọi preview nữa.
+- **Lưu ý cho FE**: số tiền preview là **ước tính tại thời điểm gọi**, có thể khác con số cuối cùng
+  lúc duyệt nếu số tháng đã ở (`usedPeriod`) tăng thêm giữa lúc xem trước và lúc duyệt — vì tính
+  theo **tháng** (mục 5), số này ổn định suốt 1 tháng, chỉ đổi khi qua mốc tháng mới, không đổi mỗi
+  ngày như trước — không dùng số này để hiển thị như số tiền cuối cùng, chỉ nên ghi rõ là "ước tính,
+  có thể thay đổi tới lúc BQL duyệt".
+
+### 6.5c Xem trước chênh lệch giá — TRƯỚC KHI tạo yêu cầu — (mới, 2026-09-13)
+
+Mục 6.5b vẫn cần đã tạo yêu cầu (`POST`) rồi mới xem trước được. Nếu FE muốn hiển thị ước tính ngay
+lúc sinh viên **đang chọn phòng đích** (chưa bấm "Gửi yêu cầu"), gọi:
+
+```http
+GET /room-transfer-requests/price-preview?desiredRoomId=r2e2c3d4-...
+```
+```json
+{ "priceDifferenceAmount": null, "refundAmount": 80000 }
+```
+
+- Chỉ cần `desiredRoomId` — **không cần** `desiredBedId` (giá tính theo `Room.price`, không phụ
+  thuộc giường cụ thể) và không cần tạo request trước.
+- BE tự lấy phòng hiện tại từ hồ sơ lưu trú đang hiệu lực của sinh viên đăng nhập — FE không truyền
+  `currentRoomId`.
+- Cùng công thức, cùng quy tắc `null`/giá trị, và cùng lưu ý "chỉ là ước tính" như mục 6.5b.
+- **`400`** nếu sinh viên chưa có hồ sơ lưu trú hiện tại, hoặc `desiredRoomId` không tồn tại.
+- Endpoint này và mục 6.5b **độc lập, không thay thế nhau**: 6.5c dùng lúc chọn phòng (chưa có
+  request), 6.5b dùng sau khi đã tạo request nhưng còn `pending` (ví dụ trang chi tiết yêu cầu vừa
+  gửi).
 
 ### 6.6 Sinh viên nộp thêm — hết hạn tất toán
 
@@ -795,6 +864,22 @@ nên số tiền này được cộng ngay vào `outstandingDebt` của response
 > **Cập nhật 2026-09-10:** luồng trạng thái đổi hẳn để khớp nghiệp vụ "sự cố → sửa chữa → chi phí
 > phát sinh → thanh toán → xác nhận" — xem điểm 13, mục 0 và mục 9 (Bill).
 
+> **Cập nhật 2026-09-19 — Badge "Báo cáo khi nhận phòng" & miễn phí cho sinh viên:**
+> - Yêu cầu có `source: "check_in"` (tự sinh khi sinh viên đánh dấu tài sản `issue` lúc `submit`
+>   nhận phòng — xem mục 5.3) **luôn có sẵn 2 field `source`/`originCheckInAssetId`** trong response
+>   chi tiết (`GET /support-maintenance-requests/{id}`) — **không cần thêm field mới**. FE chỉ cần
+>   check `source === 'check_in'` để hiển thị badge kiểu "Sự cố khi nhận phòng" trong modal chi tiết
+>   cho admin (gợi ý: đặt cạnh `title`/`status`, có thể thêm tooltip "Sinh viên không chịu phí sửa
+>   chữa cho báo cáo này").
+> - **BE đã chặn việc tính phí sinh viên cho loại báo cáo này**: nếu nhân viên gọi
+>   `PUT /support-maintenance-requests/{id}/repair` với `costResponsibility: "student"` trên 1 yêu
+>   cầu có `source: "check_in"`, API trả **`400`** kèm message
+>   `"Đây là báo cáo sự cố khi nhận phòng, sinh viên không có trách nhiệm trả chi phí sửa chữa"` —
+>   **không tạo `Bill`**, không đổi trạng thái yêu cầu. FE nên chặn sớm ở UI (ẩn/disable lựa chọn
+>   `"student"` trong dropdown `costResponsibility` khi `request.source === 'check_in'`) để tránh
+>   nhân viên bấm phải rồi nhận lỗi 400, nhưng **vẫn phải xử lý lỗi 400 này** vì đây là validate ở
+>   BE (nguồn lỗi khác với bảng lỗi chung ở mục 0/đầu tài liệu).
+
 ### 8.1 Data model
 
 ```ts
@@ -936,7 +1021,9 @@ Phát sinh chi phí **sinh viên chịu** — tự sinh 1 `Bill` (mục 9), `bil
 ```
 
 `costResponsibility` nhận `"student"` (sinh viên chịu → tạo `Bill`), `"dormitory"` (KTX chịu →
-không tạo `Bill`, chỉ lưu để thống kê) hoặc `"none"`/bỏ trống (không có chi phí).
+không tạo `Bill`, chỉ lưu để thống kê) hoặc `"none"`/bỏ trống (không có chi phí). **Riêng yêu cầu
+`source: "check_in"` không được chọn `"student"`** — BE trả `400` (xem khung cập nhật 2026-09-19
+đầu mục 8).
 
 ### 8.3 Ràng buộc đã hiện thực
 
@@ -948,6 +1035,9 @@ không tạo `Bill`, chỉ lưu để thống kê) hoặc `"none"`/bỏ trống 
 - `confirm` **409** nếu `status != 'repaired'`; `400` nếu `result` khác `"done"`/`"not_done"`.
 - `repair` **409** nếu `status` không phải `received`/`reopened`; `receive`/`reject` **409** nếu
   `status != 'pending'`.
+- `repair` **400** nếu `costResponsibility: "student"` mà `source: "check_in"` — báo cáo sự cố phát
+  hiện lúc nhận phòng thì sinh viên không chịu phí, chỉ được chọn `"dormitory"` hoặc `"none"` (xem
+  khung "Cập nhật 2026-09-19" đầu mục 8).
 - `priority` hiện chỉ mang tính hiển thị/sắp xếp, chưa có SLA/deadline tự động.
 - Endpoint `PUT .../approve` **không còn tồn tại** — FE cần đổi mọi lời gọi cũ sang `.../receive`.
 - **Trang danh sách/chi tiết của nhân viên nên hiển thị `bill?.status`** ("Chờ thanh toán"/"Đã
@@ -1224,34 +1314,36 @@ async function createRoomTransferRequest(token: string, body: {
 | 13 | POST | `/room-transfer-requests` | Sinh viên | Tạo yêu cầu chuyển phòng |
 | 14 | GET | `/room-transfer-requests/me` | Sinh viên | Danh sách của tôi |
 | 15 | GET | `/room-transfer-requests/{id}` | Cả 2 | Chi tiết |
-| 16 | GET | `/room-transfer-requests` | Nhân viên | Danh sách + lọc toàn hệ thống |
-| 17 | GET | `/room-transfer-requests/{id}/asset-checklist` | Nhân viên | Danh sách tài sản phòng cũ cần kiểm tra trước khi duyệt |
-| 18 | PUT | `/room-transfer-requests/{id}/approve` | Nhân viên | Duyệt kèm kiểm tra tài sản — có thể chuyển `awaiting_settlement` nếu phát sinh tất toán |
-| 19 | PUT | `/room-transfer-requests/{id}/reject` | Nhân viên | Từ chối |
-| 20 | PUT | `/room-transfer-requests/{id}/force-complete` | Nhân viên | Xác nhận hoàn tất chuyển phòng ngoài quy trình dù chưa tất toán |
-| 21 | PUT | `/room-transfer-requests/{id}/mark-refunded` | Nhân viên | Xác nhận đã hoàn trả tiền thừa cho sinh viên (phòng mới rẻ hơn) |
-| 22 | POST | `/room-checkout-requests` | Sinh viên | Tạo yêu cầu trả phòng |
-| 23 | GET | `/room-checkout-requests/me` | Sinh viên | Danh sách của tôi |
-| 24 | GET | `/room-checkout-requests/{id}` | Cả 2 | Chi tiết |
-| 25 | GET | `/room-checkout-requests` | Nhân viên | Danh sách + lọc toàn hệ thống |
-| 26 | PUT | `/room-checkout-requests/{id}/approve` | Nhân viên | Duyệt (tự hoàn tất trả phòng **+ tự quyết toán chi phí/cọc**) |
-| 27 | PUT | `/room-checkout-requests/{id}/reject` | Nhân viên | Từ chối |
-| 28 | POST | `/support-maintenance-requests` | Sinh viên | Tạo yêu cầu hỗ trợ & bảo trì |
-| 29 | GET | `/support-maintenance-requests/me` | Sinh viên | Danh sách của tôi (tự auto-confirm nếu quá hạn) |
-| 30 | GET | `/support-maintenance-requests/{id}` | Cả 2 | Chi tiết (tự auto-confirm nếu quá hạn) |
-| 31 | GET | `/support-maintenance-requests` | Nhân viên | Danh sách + lọc toàn hệ thống |
-| 32 | PUT | `/support-maintenance-requests/{id}/receive` | Nhân viên | Tiếp nhận (thay cho `approve` cũ — **đã xoá**) |
-| 33 | PUT | `/support-maintenance-requests/{id}/reject` | Nhân viên | Từ chối |
-| 34 | PUT | `/support-maintenance-requests/{id}/repair` | Nhân viên | Đánh dấu đã sửa chữa, kèm chi phí → tự sinh `Bill` |
-| 35 | PUT | `/support-maintenance-requests/{id}/confirm` | Sinh viên | Xác nhận kết quả sửa chữa (`done`/`not_done`) |
-| 36 | GET | `/bills/me` | Sinh viên | Lịch sử tài chính — hoá đơn của tôi |
-| 37 | GET | `/bills/{id}` | Cả 2 | Chi tiết 1 hoá đơn |
-| 38 | POST | `/bills/{id}/payment` | Sinh viên | Thanh toán (mô phỏng, giống `/registrations/{id}/pay`) — nếu hoá đơn thuộc 1 yêu cầu chuyển phòng đang chờ tất toán, tự đồng bộ hoàn tất chuyển phòng khi đủ điều kiện |
-| 39 | GET | `/bills` | Nhân viên | Danh sách + lọc toàn hệ thống |
-| 40 | GET | `/residency-records/me` | Sinh viên | Nơi ở hiện tại |
-| 41 | GET | `/residency-records` | Nhân viên | Lịch sử lưu trú toàn hệ thống |
-| 42 | GET | `/me/requests` | Sinh viên | Danh sách tổng hợp 3 loại yêu cầu |
-| 43 | POST | `/attachments` | Cả 2 | Upload file đính kèm dùng chung |
+| 16 | GET | `/room-transfer-requests/{id}/price-preview` | Cả 2 | Xem trước chênh lệch giá khi còn `pending` |
+| 17 | GET | `/room-transfer-requests/price-preview?desiredRoomId=` | Sinh viên | Xem trước chênh lệch giá trước khi tạo yêu cầu |
+| 18 | GET | `/room-transfer-requests` | Nhân viên | Danh sách + lọc toàn hệ thống |
+| 19 | GET | `/room-transfer-requests/{id}/asset-checklist` | Nhân viên | Danh sách tài sản phòng cũ cần kiểm tra trước khi duyệt |
+| 20 | PUT | `/room-transfer-requests/{id}/approve` | Nhân viên | Duyệt kèm kiểm tra tài sản — có thể chuyển `awaiting_settlement` nếu phát sinh tất toán |
+| 21 | PUT | `/room-transfer-requests/{id}/reject` | Nhân viên | Từ chối |
+| 22 | PUT | `/room-transfer-requests/{id}/force-complete` | Nhân viên | Xác nhận hoàn tất chuyển phòng ngoài quy trình dù chưa tất toán |
+| 23 | PUT | `/room-transfer-requests/{id}/mark-refunded` | Nhân viên | Xác nhận đã hoàn trả tiền thừa cho sinh viên (phòng mới rẻ hơn) |
+| 24 | POST | `/room-checkout-requests` | Sinh viên | Tạo yêu cầu trả phòng |
+| 25 | GET | `/room-checkout-requests/me` | Sinh viên | Danh sách của tôi |
+| 26 | GET | `/room-checkout-requests/{id}` | Cả 2 | Chi tiết |
+| 27 | GET | `/room-checkout-requests` | Nhân viên | Danh sách + lọc toàn hệ thống |
+| 28 | PUT | `/room-checkout-requests/{id}/approve` | Nhân viên | Duyệt (tự hoàn tất trả phòng **+ tự quyết toán chi phí/cọc**) |
+| 29 | PUT | `/room-checkout-requests/{id}/reject` | Nhân viên | Từ chối |
+| 30 | POST | `/support-maintenance-requests` | Sinh viên | Tạo yêu cầu hỗ trợ & bảo trì |
+| 31 | GET | `/support-maintenance-requests/me` | Sinh viên | Danh sách của tôi (tự auto-confirm nếu quá hạn) |
+| 32 | GET | `/support-maintenance-requests/{id}` | Cả 2 | Chi tiết (tự auto-confirm nếu quá hạn) |
+| 33 | GET | `/support-maintenance-requests` | Nhân viên | Danh sách + lọc toàn hệ thống |
+| 34 | PUT | `/support-maintenance-requests/{id}/receive` | Nhân viên | Tiếp nhận (thay cho `approve` cũ — **đã xoá**) |
+| 35 | PUT | `/support-maintenance-requests/{id}/reject` | Nhân viên | Từ chối |
+| 36 | PUT | `/support-maintenance-requests/{id}/repair` | Nhân viên | Đánh dấu đã sửa chữa, kèm chi phí → tự sinh `Bill` |
+| 37 | PUT | `/support-maintenance-requests/{id}/confirm` | Sinh viên | Xác nhận kết quả sửa chữa (`done`/`not_done`) |
+| 38 | GET | `/bills/me` | Sinh viên | Lịch sử tài chính — hoá đơn của tôi |
+| 39 | GET | `/bills/{id}` | Cả 2 | Chi tiết 1 hoá đơn |
+| 40 | POST | `/bills/{id}/payment` | Sinh viên | Thanh toán (mô phỏng, giống `/registrations/{id}/pay`) — nếu hoá đơn thuộc 1 yêu cầu chuyển phòng đang chờ tất toán, tự đồng bộ hoàn tất chuyển phòng khi đủ điều kiện |
+| 41 | GET | `/bills` | Nhân viên | Danh sách + lọc toàn hệ thống |
+| 42 | GET | `/residency-records/me` | Sinh viên | Nơi ở hiện tại |
+| 43 | GET | `/residency-records` | Nhân viên | Lịch sử lưu trú toàn hệ thống |
+| 44 | GET | `/me/requests` | Sinh viên | Danh sách tổng hợp 3 loại yêu cầu |
+| 45 | POST | `/attachments` | Cả 2 | Upload file đính kèm dùng chung |
 
 ---
 

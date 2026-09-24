@@ -715,6 +715,10 @@ export const en = {
       noFeedbackDetail: 'No feedback content.',
       feedbackGeneric: 'Feedback',
       repairForm: 'Confirm repair',
+      checkInBadge: 'Reported at check-in',
+      checkInBadgeTooltip: 'The student is not responsible for the repair cost of this report',
+      checkInCostNote:
+        'This report was raised at check-in — the student is not responsible for the repair cost, only "Dormitory pays" or "No cost" can be selected.',
     },
     history: {
       submitted: 'Student submitted the request',
