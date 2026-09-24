@@ -728,6 +728,10 @@ export const vi = {
       noFeedbackDetail: 'Không có nội dung phản hồi.',
       feedbackGeneric: 'Phản hồi',
       repairForm: 'Xác nhận đã sửa chữa',
+      checkInBadge: 'Sự cố khi nhận phòng',
+      checkInBadgeTooltip: 'Sinh viên không chịu phí sửa chữa cho báo cáo này',
+      checkInCostNote:
+        'Báo cáo phát sinh khi nhận phòng — sinh viên không có trách nhiệm trả chi phí sửa chữa, chỉ được chọn "KTX chịu" hoặc "Không phát sinh".',
     },
     history: {
       submitted: 'Sinh viên gửi yêu cầu',
