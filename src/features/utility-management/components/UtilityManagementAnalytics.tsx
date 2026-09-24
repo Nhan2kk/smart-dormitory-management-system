@@ -35,30 +35,31 @@ const pieColors = [
 ]
 
 export function UtilityManagementAnalytics({
-  rooms,
-  trends,
+  rooms = [],
+  trends = [],
   locale,
 }: UtilityManagementAnalyticsProps) {
   const { t } = useTranslation()
   const [metric, setMetric] = useState<UtilityMetric>('electricity')
   const isElectricity = metric === 'electricity'
-  const valueOf = (room: UtilityManagementRoom) =>
-    isElectricity ? room.electricityKwh : room.waterM3
+  const valueOf = (room?: UtilityManagementRoom | null) =>
+    room ? (isElectricity ? (room.electricityKwh ?? 0) : (room.waterM3 ?? 0)) : 0
   const unit = isElectricity ? 'kWh' : 'm³'
-  const trendData = trends.map((item) => ({
-    label: t('utilityManagement.analytics.shortMonth', { month: item.month }),
-    value: isElectricity ? item.electricityKwh : item.waterM3,
+  const trendData = (trends || []).map((item) => ({
+    label: t('utilityManagement.analytics.shortMonth', { month: item?.month ?? 1 }),
+    value: item ? (isElectricity ? (item.electricityKwh ?? 0) : (item.waterM3 ?? 0)) : 0,
   }))
-  const buildings = Array.from(new Set(rooms.map((room) => room.building)))
+  const safeRooms = rooms || []
+  const buildings = Array.from(new Set(safeRooms.map((room) => room?.building).filter(Boolean)))
   const buildingData = buildings.map((building) => ({
     building,
-    value: rooms
-      .filter((room) => room.building === building)
+    value: safeRooms
+      .filter((room) => room?.building === building)
       .reduce((sum, room) => sum + valueOf(room), 0),
   }))
   const total = buildingData.reduce((sum, item) => sum + item.value, 0)
-  const topRooms = [...rooms].sort((left, right) => valueOf(right) - valueOf(left)).slice(0, 5)
-  const maximum = valueOf(topRooms[0] ?? rooms[0]) || 1
+  const topRooms = [...safeRooms].sort((left, right) => valueOf(right) - valueOf(left)).slice(0, 5)
+  const maximum = topRooms.length > 0 && topRooms[0] ? valueOf(topRooms[0]) || 1 : 1
 
   const metricToggle = (
     <div className="bg-surface-muted flex rounded-lg p-1">

@@ -16,9 +16,10 @@ export function UtilityManagementSummary({
   locale,
 }: UtilityManagementSummaryProps) {
   const { t } = useTranslation()
-  const electricity = rooms.reduce((sum, room) => sum + room.electricityKwh, 0)
-  const water = rooms.reduce((sum, room) => sum + room.waterM3, 0)
-  const revenue = rooms.reduce((sum, room) => sum + room.electricityCost + room.waterCost, 0)
+  const safeRooms = rooms || []
+  const electricity = safeRooms.reduce((sum, room) => sum + (room?.electricityKwh ?? 0), 0)
+  const water = safeRooms.reduce((sum, room) => sum + (room?.waterM3 ?? 0), 0)
+  const revenue = safeRooms.reduce((sum, room) => sum + ((room?.electricityCost ?? 0) + (room?.waterCost ?? 0)), 0)
   const occupancyRate = totalRooms > 0 ? Math.round((occupiedRooms / totalRooms) * 100) : 0
   const cards = [
     {
