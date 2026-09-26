@@ -11,11 +11,11 @@ export type UtilityChartPoint = {
 export type UtilitySummary = {
   month: string
   electricityKwh: number
-  electricityCost: number
-  electricityChangePercent: number
+  electricityCost: number | null
+  electricityChangePercent: number | null
   waterM3: number
-  waterCost: number
-  waterChangePercent: number
+  waterCost: number | null
+  waterChangePercent: number | null
   usageStatus: 'normal' | 'warning'
 }
 
@@ -25,13 +25,13 @@ export type UtilityConsumptionRecord = {
   electricityStartKwh: number
   electricityEndKwh: number
   electricityConsumptionKwh: number
-  electricityAmount: number
+  electricityAmount: number | null
   electricityAverageKw: number
   electricityPeakKw: number
   waterStartM3: number
   waterEndM3: number
   waterConsumptionM3: number
-  waterAmount: number
+  waterAmount: number | null
   waterAverageLiterPerHour: number
   waterPeakLiterPerHour: number
 }

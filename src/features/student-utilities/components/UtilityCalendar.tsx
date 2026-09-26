@@ -122,6 +122,8 @@ export function UtilityCalendar({
       </div>
 
       <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1 px-3 py-2 text-app-muted">
+        {records.length === 0 ? t('common.noData') : (
+        <>
         {(['low', 'normal', 'high'] as const).map((tone) => (
           <span key={tone} className="flex items-center gap-1.5">
             <span
@@ -130,6 +132,8 @@ export function UtilityCalendar({
             {t(`studentUtilities.calendar.${tone}`)}
           </span>
         ))}
+        </>
+        )}
       </div>
     </section>
   )

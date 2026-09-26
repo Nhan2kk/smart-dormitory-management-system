@@ -43,10 +43,10 @@ export const utilityApi = {
       return []
     }
 
-    return response.map((item) => ({
+    return response.filter((item) => item && (item.roomCode || item.room)).map((item) => ({
       id: item.id || `util-${item.roomCode || item.room}`,
-      room: item.roomCode || item.room || 'P.---',
-      building: item.buildingCode || item.building || 'A',
+      room: item.roomCode || item.room,
+      building: item.buildingCode || item.building || String(item.roomCode || item.room).charAt(0),
       occupants: item.occupantsCount ?? item.occupants ?? 0,
       electricityKwh: item.electricityKwh ?? 0,
       waterM3: item.waterM3 ?? 0,
@@ -57,7 +57,7 @@ export const utilityApi = {
       endElectricityKwh: item.endElectricityKwh,
       startWaterM3: item.startWaterM3,
       endWaterM3: item.endWaterM3,
-      floor: item.floor ?? 1,
+      floor: item.floor,
       hasAnomaly: Boolean(item.hasAnomaly),
       anomalyDescription: item.anomalyDescription,
       lastReportedAt: item.lastReportedAt,

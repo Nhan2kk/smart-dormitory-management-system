@@ -32,9 +32,11 @@ export function ConsumptionHistoryCard({
   const number = (value: number, digits = 2) =>
     new Intl.NumberFormat(locale, { maximumFractionDigits: digits }).format(value)
   const date = (value: string) =>
-    new Intl.DateTimeFormat(locale).format(new Date(`${value}T00:00:00`))
-  const currency = (value: number) =>
-    `${new Intl.NumberFormat(locale).format(value)} ${t('studentUtilities.currency')}`
+    new Intl.DateTimeFormat(locale, {
+      timeZone: 'Asia/Ho_Chi_Minh', year: 'numeric', month: '2-digit', day: '2-digit',
+    }).format(new Date(`${value}T12:00:00+07:00`))
+  const currency = (value: number | null) =>
+    value == null ? t('common.noData') : `${new Intl.NumberFormat(locale).format(value)} ${t('studentUtilities.currency')}`
   const rateUnit = isElectricity ? 'kW' : t('studentUtilities.daily.literPerHour')
 
   // Card mobile: ngày + tiền ở hàng đầu, 3 chỉ số (tiêu thụ / trung bình / cao nhất) xếp 3 cột

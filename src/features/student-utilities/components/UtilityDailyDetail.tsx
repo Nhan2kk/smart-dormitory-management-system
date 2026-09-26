@@ -1,5 +1,5 @@
 import { BarChart3, Clock3, Droplets, Gauge, WalletCards, Zap } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import type {
@@ -7,8 +7,6 @@ import type {
   UtilityConsumptionRecord,
   UtilityMetric,
 } from '../../../common/types'
-
-type DetailInterval = 'hour' | 'halfHour'
 
 type UtilityDailyDetailProps = {
   metric: UtilityMetric
@@ -19,14 +17,13 @@ type UtilityDailyDetailProps = {
 
 export function UtilityDailyDetail({ metric, record, series, locale }: UtilityDailyDetailProps) {
   const { t } = useTranslation()
-  const [interval, setInterval] = useState<DetailInterval>('hour')
   const isElectricity = metric === 'electricity'
   const consumption = record
     ? isElectricity
       ? record.electricityConsumptionKwh
       : record.waterConsumptionM3
     : 0
-  const amount = record ? (isElectricity ? record.electricityAmount : record.waterAmount) : 0
+  const amount = record ? (isElectricity ? record.electricityAmount : record.waterAmount) : null
   const average = record
     ? isElectricity
       ? record.electricityAverageKw
@@ -39,39 +36,33 @@ export function UtilityDailyDetail({ metric, record, series, locale }: UtilityDa
     : 0
   const unit = isElectricity ? 'kWh' : 'L'
   const rateUnit = isElectricity ? 'kW' : t('studentUtilities.daily.literPerHour')
-  const chartConsumption = isElectricity ? consumption : consumption * 1000
-
+  const formatDateTime = (value: string) => new Intl.DateTimeFormat(locale, {
+    timeZone: 'Asia/Ho_Chi_Minh',
+    year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+  }).format(new Date(value))
+  const formatHour = (value: string) => new Intl.DateTimeFormat(locale, {
+    timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+  }).format(new Date(value))
   const data = useMemo(() => {
-    const rawValues = series.map((point) =>
-      isElectricity ? point.electricityKwh : point.waterLiter / 1000,
-    )
-    const rawTotal = rawValues.reduce((sum, value) => sum + value, 0) || 1
-    const scaled = series.map((point, index) => ({
+    return series.map((point) => ({
       timestamp: point.timestamp,
-      value: (rawValues[index] / rawTotal) * chartConsumption,
+      value: isElectricity ? point.electricityKwh : point.waterLiter,
     }))
-    const points =
-      interval === 'halfHour'
-        ? scaled
-        : scaled.reduce<{ timestamp: string; value: number }[]>((result, point, index) => {
-            if (index % 2 === 0) {
-              result.push({ ...point })
-            } else {
-              result[result.length - 1].value += point.value
-            }
-            return result
-          }, [])
-    return points.map((point) => ({
-      ...point,
-      label: new Intl.DateTimeFormat(locale, {
-        hour: '2-digit',
-        minute: interval === 'halfHour' ? '2-digit' : undefined,
-      }).format(new Date(point.timestamp)),
-    }))
-  }, [chartConsumption, interval, isElectricity, locale, series])
+  }, [isElectricity, series])
+
+  const measuredPoints = data.filter((point) => point.value > 0)
+  const peakPoint = measuredPoints.reduce<(typeof data)[number] | undefined>(
+    (best, point) => !best || point.value > best.value ? point : best, undefined,
+  )
+  const lowPoint = measuredPoints.reduce<(typeof data)[number] | undefined>(
+    (best, point) => !best || point.value < best.value ? point : best, undefined,
+  )
 
   const dateLabel = record
-    ? new Intl.DateTimeFormat(locale).format(new Date(`${record.date}T00:00:00`))
+    ? new Intl.DateTimeFormat(locale, {
+        timeZone: 'Asia/Ho_Chi_Minh', year: 'numeric', month: '2-digit', day: '2-digit',
+      }).format(new Date(`${record.date}T12:00:00+07:00`))
     : t('common.noData')
   const number = (value: number, digits = 2) =>
     new Intl.NumberFormat(locale, { maximumFractionDigits: digits }).format(value)
@@ -88,9 +79,10 @@ export function UtilityDailyDetail({ metric, record, series, locale }: UtilityDa
             <button
               key={item}
               type="button"
-              onClick={() => setInterval(item)}
-              aria-pressed={interval === item}
-              className={`rounded-md px-3 py-1 font-medium ${interval === item ? 'bg-primary text-on-primary' : 'text-app-muted interactive-muted'}`}
+              disabled={item === 'halfHour'}
+              aria-pressed={item === 'hour'}
+              title={item === 'halfHour' ? 'Thiết bị chỉ gửi dữ liệu theo giờ' : undefined}
+              className={`rounded-md px-3 py-1 font-medium ${item === 'hour' ? 'bg-primary text-on-primary' : 'text-app-muted opacity-50'}`}
             >
               {t(`studentUtilities.daily.${item}`)}
             </button>
@@ -110,7 +102,7 @@ export function UtilityDailyDetail({ metric, record, series, locale }: UtilityDa
           <div>
             <p className="text-app-muted">{t(`studentUtilities.${metric}`)}</p>
             <strong className="text-app text-sm font-semibold">
-              {number(consumption, isElectricity ? 2 : 3)} {isElectricity ? 'kWh' : 'm³'}
+              {record ? `${number(consumption, isElectricity ? 2 : 3)} ${isElectricity ? 'kWh' : 'm³'}` : t('common.noData')}
             </strong>
           </div>
         </div>
@@ -121,18 +113,22 @@ export function UtilityDailyDetail({ metric, record, series, locale }: UtilityDa
           <div>
             <p className="text-app-muted">{t('studentUtilities.estimatedCost')}</p>
             <strong className="text-app text-sm font-semibold">
-              {new Intl.NumberFormat(locale).format(amount)} {t('studentUtilities.currency')}
+              {amount != null ? `${new Intl.NumberFormat(locale).format(amount)} ${t('studentUtilities.currency')}` : t('common.noData')}
             </strong>
           </div>
         </div>
       </div>
 
       <div className="min-h-24 flex-1 px-2 pt-1">
+        {data.length === 0 ? (
+          <div className="text-app-muted flex h-full items-center justify-center">{t('common.noData')}</div>
+        ) : (
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={data} margin={{ top: 8, right: 6, bottom: 8, left: -18 }}>
             <CartesianGrid vertical={false} className="stroke-app-border" />
             <XAxis
-              dataKey="label"
+              dataKey="timestamp"
+              tickFormatter={(value) => formatHour(String(value))}
               axisLine={false}
               tickLine={false}
               minTickGap={24}
@@ -141,6 +137,7 @@ export function UtilityDailyDetail({ metric, record, series, locale }: UtilityDa
             />
             <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 11 }} width={44} />
             <Tooltip
+              labelFormatter={(value) => formatDateTime(String(value))}
               formatter={(value) => [
                 `${number(Number(value), 3)} ${unit}`,
                 t(`studentUtilities.${metric}`),
@@ -155,31 +152,32 @@ export function UtilityDailyDetail({ metric, record, series, locale }: UtilityDa
             />
           </BarChart>
         </ResponsiveContainer>
+        )}
       </div>
 
       <div className="grid shrink-0 grid-cols-2 gap-2 px-3 pb-3 sm:grid-cols-4">
         <div className="border-app-border rounded-lg border p-2">
           <Clock3 className="text-danger" size={18} />
           <p className="text-app-muted mt-1">{t('studentUtilities.daily.peakTime')}</p>
-          <strong className="text-app font-semibold">18:00 – 22:00</strong>
+          <strong className="text-app font-semibold">{peakPoint ? formatDateTime(peakPoint.timestamp) : t('common.noData')}</strong>
         </div>
         <div className="border-app-border rounded-lg border p-2">
           <Clock3 className="text-success" size={18} />
           <p className="text-app-muted mt-1">{t('studentUtilities.daily.lowTime')}</p>
-          <strong className="text-app font-semibold">01:00 – 05:00</strong>
+          <strong className="text-app font-semibold">{lowPoint ? formatDateTime(lowPoint.timestamp) : t('common.noData')}</strong>
         </div>
         <div className="border-app-border rounded-lg border p-2">
           <Gauge className="text-warning" size={18} />
           <p className="text-app-muted mt-1">{t('studentUtilities.daily.peakRate')}</p>
           <strong className="text-app font-semibold">
-            {number(peak)} {rateUnit}
+            {record ? `${number(peak)} ${rateUnit}` : t('common.noData')}
           </strong>
         </div>
         <div className="border-app-border rounded-lg border p-2">
           <BarChart3 className="text-primary" size={18} />
           <p className="text-app-muted mt-1">{t('studentUtilities.daily.averageRate')}</p>
           <strong className="text-app font-semibold">
-            {number(average)} {rateUnit}
+            {record ? `${number(average)} ${rateUnit}` : t('common.noData')}
           </strong>
         </div>
       </div>

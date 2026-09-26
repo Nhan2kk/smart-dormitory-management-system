@@ -61,3 +61,4 @@ export type AppRoutePath =
   | '/student/residency-record'
   | '/student/utilities'
   | '/student/assistant'
+  | '/management/iot-incidents'

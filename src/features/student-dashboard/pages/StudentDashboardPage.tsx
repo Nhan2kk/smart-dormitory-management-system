@@ -27,7 +27,6 @@ import {
   MOCK_STUDENT_DASHBOARD_PROFILE,
   MOCK_STUDENT_DASHBOARD_RESIDENCE,
   MOCK_STUDENT_DASHBOARD_SUMMARY,
-  MOCK_STUDENT_DASHBOARD_USAGE,
 } from '../../../mocks/student-dashboard.mock'
 
 export function StudentDashboardPage() {
@@ -47,10 +46,7 @@ export function StudentDashboardPage() {
     `${new Intl.NumberFormat(locale).format(amount)} ${t('studentDashboard.currency')}`
   const formatDate = (date: string) =>
     new Intl.DateTimeFormat(locale).format(new Date(`${date}T00:00:00`))
-  const chartData = MOCK_STUDENT_DASHBOARD_USAGE.map((item) => ({
-    ...item,
-    label: t(`studentDashboard.days.${item.day}`),
-  }))
+  const chartData: Array<{ label: string; electricity: number; water: number }> = []
   const quickActions = [
     {
       key: 'registerDorm',
@@ -237,22 +233,7 @@ export function StudentDashboardPage() {
             <h2 className="text-app text-sm font-semibold">{t('studentDashboard.currentUsage')}</h2>
             <Info className="text-app-muted" size={18} />
           </div>
-          <div className="mt-2 grid min-h-0 flex-1 grid-cols-2 divide-x divide-app-border">
-            <div className="flex flex-col items-center justify-center text-center">
-              <Zap className="text-warning" size={29} />
-              <strong className="text-app mt-1 text-[30px] leading-none font-semibold">
-                {summary.electricity}
-              </strong>
-              <span className="text-app-muted mt-1.5 text-sm">kWh</span>
-            </div>
-            <div className="flex flex-col items-center justify-center text-center">
-              <Droplets className="text-secondary" size={29} />
-              <strong className="text-app mt-1 text-[30px] leading-none font-semibold">
-                {new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(summary.water)}
-              </strong>
-              <span className="text-app-muted mt-1.5 text-sm">m³</span>
-            </div>
-          </div>
+          <div className="text-app-muted flex flex-1 items-center justify-center">{t('common.noData')}</div>
         </section>
 
         <section className="border-app-border bg-surface flex min-h-0 flex-col rounded-xl border p-4 xl:col-span-8 xl:overflow-hidden">
@@ -275,6 +256,9 @@ export function StudentDashboardPage() {
             </div>
           </div>
           <div className="mt-2 min-h-0 flex-1">
+            {chartData.length === 0 ? (
+              <div className="text-app-muted flex h-full items-center justify-center">{t('common.noData')}</div>
+            ) : (
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={chartData} margin={{ top: 4, right: 8, bottom: 0, left: -22 }}>
                 <CartesianGrid
@@ -314,6 +298,7 @@ export function StudentDashboardPage() {
                 />
               </BarChart>
             </ResponsiveContainer>
+            )}
           </div>
         </section>
 

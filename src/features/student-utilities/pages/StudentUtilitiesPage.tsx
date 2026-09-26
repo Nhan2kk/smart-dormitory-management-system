@@ -1,12 +1,10 @@
 import { CalendarDays, ChevronDown, Droplets, Zap } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import {
-  MOCK_STUDENT_UTILITY_CHARTS,
-  MOCK_STUDENT_UTILITY_HISTORY,
-  MOCK_STUDENT_UTILITY_SUMMARIES,
-} from '../../../mocks/student-utilities.mock'
-import type { UtilityMetric } from '../../../common/types'
+import type { UtilityConsumptionRecord, UtilityMetric } from '../../../common/types'
+import type { StudentMonthlyUsage } from '../api/student-utilities.api'
+import { studentUtilitiesApi } from '../api/student-utilities.api'
+import { aggregateUsage } from '../utils/usage'
 import {
   ConsumptionHistoryCard,
   UtilityCalendar,
@@ -14,20 +12,49 @@ import {
   UtilityMonthlyOverview,
 } from '../components'
 
-const availableMonths = Object.keys(MOCK_STUDENT_UTILITY_SUMMARIES)
+const todayInVietnam = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Ho_Chi_Minh' }))
+const availableMonths = Array.from({ length: 12 }, (_, index) => {
+  const date = new Date(todayInVietnam.getFullYear(), todayInVietnam.getMonth() - index, 1)
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`
+})
 
 export function StudentUtilitiesPage() {
   const { t, i18n } = useTranslation()
   const [metric, setMetric] = useState<UtilityMetric>('electricity')
   const [selectedMonth, setSelectedMonth] = useState(availableMonths[0])
-  const [selectedDate, setSelectedDate] = useState(`${availableMonths[0]}-20`)
+  const [selectedDate, setSelectedDate] = useState('')
+  const [usage, setUsage] = useState<StudentMonthlyUsage | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [loading, setLoading] = useState(true)
   const locale = i18n.resolvedLanguage === 'en' ? 'en-US' : 'vi-VN'
-  const summary = MOCK_STUDENT_UTILITY_SUMMARIES[selectedMonth]
-  const monthRecords = MOCK_STUDENT_UTILITY_HISTORY.filter((record) =>
-    record.date.startsWith(selectedMonth),
+  const { records, summary, seriesByDate } = useMemo(
+    () => usage ? aggregateUsage(usage, selectedMonth) : {
+      records: [] as UtilityConsumptionRecord[], summary: null,
+      seriesByDate: new Map(),
+    },
+    [usage, selectedMonth],
   )
-  const selectedRecord = monthRecords.find((record) => record.date === selectedDate)
+  const selectedRecord = records.find((record) => record.date === selectedDate)
   const selectedMonthIndex = availableMonths.indexOf(selectedMonth)
+
+  useEffect(() => {
+    let cancelled = false
+    setLoading(true)
+    setError(null)
+    setUsage(null)
+    studentUtilitiesApi.getMonth(selectedMonth)
+      .then((result) => {
+        if (cancelled) return
+        setUsage(result)
+        const days = aggregateUsage(result, selectedMonth).records
+        setSelectedDate(days.at(-1)?.date ?? '')
+      })
+      .catch((cause: unknown) => {
+        if (!cancelled) setError(cause instanceof Error ? cause.message : 'Không thể tải dữ liệu điện nước')
+      })
+      .finally(() => { if (!cancelled) setLoading(false) })
+    return () => { cancelled = true }
+  }, [selectedMonth])
 
   const formatMonth = (value: string) => {
     const [year, month] = value.split('-').map(Number)
@@ -37,9 +64,8 @@ export function StudentUtilitiesPage() {
   }
 
   const selectMonth = (month: string) => {
-    const records = MOCK_STUDENT_UTILITY_HISTORY.filter((record) => record.date.startsWith(month))
     setSelectedMonth(month)
-    setSelectedDate(records[Math.min(19, records.length - 1)]?.date ?? `${month}-01`)
+    setSelectedDate('')
   }
 
   return (
@@ -58,20 +84,18 @@ export function StudentUtilitiesPage() {
             className="text-app min-w-0 flex-1 appearance-none border-0 bg-transparent pr-6 font-medium outline-none"
           >
             {availableMonths.map((month) => (
-              <option key={month} value={month}>
-                {formatMonth(month)}
-              </option>
+              <option key={month} value={month}>{formatMonth(month)}</option>
             ))}
           </select>
           <ChevronDown className="text-app-muted pointer-events-none absolute right-3" size={15} />
         </label>
       </header>
 
-      <div
-        className="bg-surface-muted flex w-full shrink-0 rounded-xl p-1 sm:w-fit"
-        role="group"
-        aria-label={t('studentUtilities.resourceType')}
-      >
+      {usage?.roomCode && <p className="text-app-muted">{usage.roomCode}</p>}
+      {loading && <p className="text-app-muted">Đang tải dữ liệu điện nước...</p>}
+      {error && <p role="alert" className="text-danger">{error}</p>}
+
+      <div className="bg-surface-muted flex w-full shrink-0 rounded-xl p-1 sm:w-fit" role="group" aria-label={t('studentUtilities.resourceType')}>
         {(['electricity', 'water'] as const).map((item) => {
           const Icon = item === 'electricity' ? Zap : Droplets
           return (
@@ -89,18 +113,13 @@ export function StudentUtilitiesPage() {
         })}
       </div>
 
-      <UtilityMonthlyOverview
-        metric={metric}
-        summary={summary}
-        records={monthRecords}
-        locale={locale}
-      />
+      <UtilityMonthlyOverview metric={metric} summary={summary} records={records} locale={locale} />
 
       <div className="grid shrink-0 gap-3 xl:min-h-0 xl:flex-[1.35] xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <UtilityCalendar
           metric={metric}
           month={selectedMonth}
-          records={monthRecords}
+          records={records}
           selectedDate={selectedDate}
           locale={locale}
           onSelectDate={setSelectedDate}
@@ -109,18 +128,13 @@ export function StudentUtilitiesPage() {
           canGoPrevious={selectedMonthIndex < availableMonths.length - 1}
           canGoNext={selectedMonthIndex > 0}
         />
-        <UtilityDailyDetail
-          metric={metric}
-          record={selectedRecord}
-          series={MOCK_STUDENT_UTILITY_CHARTS.day}
-          locale={locale}
-        />
+        <UtilityDailyDetail metric={metric} record={selectedRecord} series={seriesByDate.get(selectedDate) ?? []} locale={locale} />
       </div>
 
       <div className="shrink-0 xl:min-h-0 xl:flex-[0.85] xl:overflow-hidden">
         <ConsumptionHistoryCard
           metric={metric}
-          records={monthRecords}
+          records={records}
           locale={locale}
           onSelectRecord={(record) => setSelectedDate(record.date)}
         />

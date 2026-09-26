@@ -28,11 +28,11 @@ import { useAppStore } from '../../../app/store'
 import { Button, Dropdown, Pagination, PermissionGate } from '../../../common/components'
 import { PERMISSIONS } from '../../../common/constants'
 import type { UtilityRoomReading } from '../../../common/types'
-import {
-  MOCK_UTILITY_REPORT,
-  UTILITY_BUILDINGS,
-  UTILITY_FLOORS,
-} from '../../../mocks/utility-report.mock'
+
+// No utility report API is connected yet; never display generated client-side readings.
+const reportRows: UtilityRoomReading[] = []
+const UTILITY_BUILDINGS: string[] = []
+const UTILITY_FLOORS: number[] = []
 
 const electricityUsage = (row: UtilityRoomReading) =>
   row.currentElectricity - row.previousElectricity
@@ -89,7 +89,7 @@ export function UtilityReportPage() {
     () =>
       Array.from(
         new Set(
-          MOCK_UTILITY_REPORT.filter(
+          reportRows.filter(
             (row) =>
               (building === 'all' || row.building === building) &&
               (floor === 'all' || row.floor === Number(floor)),
@@ -100,7 +100,7 @@ export function UtilityReportPage() {
   )
 
   const getPreviousUsage = (row: UtilityRoomReading) => {
-    const previous = MOCK_UTILITY_REPORT.find(
+    const previous = reportRows.find(
       (item) =>
         item.room === row.room &&
         item.month === Math.max(1, row.month - 1) &&
@@ -118,7 +118,7 @@ export function UtilityReportPage() {
 
   const scopeRows = useMemo(
     () =>
-      MOCK_UTILITY_REPORT.filter(
+      reportRows.filter(
         (row) =>
           row.month === Number(month) &&
           (building === 'all' || row.building === building) &&
@@ -153,7 +153,7 @@ export function UtilityReportPage() {
     (_, index) => Number(month) - Math.min(6, Number(month)) + index + 1,
   )
   const trendData = trendMonths.map((itemMonth) => {
-    const rows = MOCK_UTILITY_REPORT.filter(
+    const rows = reportRows.filter(
       (row) =>
         row.month === itemMonth &&
         (building === 'all' || row.building === building) &&
@@ -218,6 +218,17 @@ export function UtilityReportPage() {
     anchor.click()
     URL.revokeObjectURL(url)
     notify(t('utilityReport.messages.exported'), 'success')
+  }
+
+  if (reportRows.length === 0) {
+    return (
+      <section className="flex h-full flex-col gap-3">
+        <h1 className="text-app text-[22px] font-semibold">{t('utilityReport.title')}</h1>
+        <div className="border-app-border bg-surface text-app-muted rounded-xl border p-8 text-center">
+          {t('common.noData')}
+        </div>
+      </section>
+    )
   }
 
   return (

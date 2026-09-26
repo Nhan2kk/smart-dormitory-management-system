@@ -35,9 +35,12 @@ export function RoomTelemetryDetailModal({
 
   const loadData = async (code: string) => {
     setLoading(true)
+    setData(null)
     try {
       const res = await utilityApi.getRoomDetail(code)
       setData(res)
+    } catch {
+      setData(null)
     } finally {
       setLoading(false)
     }
@@ -63,6 +66,25 @@ export function RoomTelemetryDetailModal({
   if (!open || !roomCode) return null
 
   const number = new Intl.NumberFormat(locale)
+  const hasElectricity = Boolean(data?.electricityHourly?.length)
+  const hasWater = Boolean(data?.waterHourly?.length)
+  const formatDateTime = (value: string) => new Intl.DateTimeFormat(locale, {
+    timeZone: 'Asia/Ho_Chi_Minh',
+    year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+  }).format(new Date(value))
+  type ElectricityReading = NonNullable<RoomTelemetryDetail['electricityHourly']>[number]
+  type WaterReading = NonNullable<RoomTelemetryDetail['waterHourly']>[number]
+  const rowsByTime = new Map<string, { electricity?: ElectricityReading; water?: WaterReading }>()
+  for (const reading of data?.electricityHourly ?? []) {
+    rowsByTime.set(reading.recordedAt, { ...rowsByTime.get(reading.recordedAt), electricity: reading })
+  }
+  for (const reading of data?.waterHourly ?? []) {
+    rowsByTime.set(reading.recordedAt, { ...rowsByTime.get(reading.recordedAt), water: reading })
+  }
+  const hourlyRows = [...rowsByTime.entries()]
+    .sort(([left], [right]) => Date.parse(right) - Date.parse(left))
+    .slice(0, 24)
 
   return (
     <div
@@ -90,11 +112,11 @@ export function RoomTelemetryDetailModal({
                   <span className="soft-danger status-badge text-xs flex items-center gap-1 font-semibold">
                     <AlertTriangle size={13} /> {t('utilityManagement.status.anomaly')}
                   </span>
-                ) : (
+                ) : data ? (
                   <span className="soft-success status-badge text-xs flex items-center gap-1 font-semibold">
                     <CheckCircle2 size={13} /> {t('utilityManagement.status.normal')}
                   </span>
-                )}
+                ) : null}
               </div>
               <p className="text-app-muted text-xs flex items-center gap-3 mt-0.5">
                 <span>{t('utilityManagement.building', { name: data?.buildingCode || roomCode.charAt(0) })}</span>
@@ -102,13 +124,13 @@ export function RoomTelemetryDetailModal({
                 <span>{t('utilityManagement.table.floor', { floor: data?.floor || 1 })}</span>
                 <span>•</span>
                 <span className="flex items-center gap-1">
-                  <Users size={12} /> {data?.occupantsCount || 4} {t('utilityManagement.table.occupants')}
+                  <Users size={12} /> {data?.occupantsCount ?? '--'} {t('utilityManagement.table.occupants')}
                 </span>
                 <span>•</span>
                 <span className="flex items-center gap-1">
                   <Clock size={12} /> {t('utilityManagement.detail.lastUpdated')}:{' '}
                   {data?.lastReportedAt
-                    ? new Date(data.lastReportedAt).toLocaleTimeString(locale)
+                    ? formatDateTime(data.lastReportedAt)
                     : '--:--'}
                 </span>
               </p>
@@ -136,6 +158,8 @@ export function RoomTelemetryDetailModal({
 
         {/* Modal Body */}
         <div className="flex-1 overflow-y-auto p-6 space-y-5">
+          {!loading && !data && <p className="text-app-muted text-center">{t('common.noData')}</p>}
+          {data && <>
           {/* Anomaly banner if detected */}
           {data?.hasAnomaly && data.anomalyDescriptions && data.anomalyDescriptions.length > 0 && (
             <div className="rounded-xl border border-danger/30 bg-danger/10 p-4 text-danger flex items-start gap-3">
@@ -170,25 +194,25 @@ export function RoomTelemetryDetailModal({
                 <div className="p-3 bg-surface rounded-lg border border-app-border">
                   <span className="text-app-muted text-xs block">{t('utilityManagement.detail.voltage')}</span>
                   <div className="text-app text-lg font-bold mt-1">
-                    {data ? number.format(data.currentVoltageV) : '--'} <span className="text-xs font-normal text-app-muted">V</span>
+                    {hasElectricity && data ? number.format(data.currentVoltageV) : '--'} <span className="text-xs font-normal text-app-muted">V</span>
                   </div>
                 </div>
                 <div className="p-3 bg-surface rounded-lg border border-app-border">
                   <span className="text-app-muted text-xs block">{t('utilityManagement.detail.current')}</span>
                   <div className="text-app text-lg font-bold mt-1">
-                    {data ? number.format(data.currentCurrentA) : '--'} <span className="text-xs font-normal text-app-muted">A</span>
+                    {hasElectricity && data ? number.format(data.currentCurrentA) : '--'} <span className="text-xs font-normal text-app-muted">A</span>
                   </div>
                 </div>
                 <div className="p-3 bg-surface rounded-lg border border-app-border">
                   <span className="text-app-muted text-xs block">{t('utilityManagement.detail.power')}</span>
                   <div className="text-app text-lg font-bold mt-1">
-                    {data ? number.format(data.currentPowerW) : '--'} <span className="text-xs font-normal text-app-muted">W</span>
+                    {hasElectricity && data ? number.format(data.currentPowerW) : '--'} <span className="text-xs font-normal text-app-muted">W</span>
                   </div>
                 </div>
                 <div className="p-3 bg-surface rounded-lg border border-app-border">
                   <span className="text-app-muted text-xs block">{t('utilityManagement.detail.totalEnergy')}</span>
                   <div className="text-primary text-lg font-bold mt-1">
-                    {data ? number.format(data.currentEnergyKwh) : '--'} <span className="text-xs font-normal text-app-muted">kWh</span>
+                    {hasElectricity && data ? number.format(data.currentEnergyKwh) : '--'} <span className="text-xs font-normal text-app-muted">kWh</span>
                   </div>
                 </div>
               </div>
@@ -209,19 +233,19 @@ export function RoomTelemetryDetailModal({
                 <div className="p-3 bg-surface rounded-lg border border-app-border">
                   <span className="text-app-muted text-xs block">{t('utilityManagement.detail.flowRate')}</span>
                   <div className="text-app text-lg font-bold mt-1">
-                    {data ? number.format(data.currentFlowRateLpm) : '--'} <span className="text-xs font-normal text-app-muted">L/phút</span>
+                    {hasWater && data ? number.format(data.currentFlowRateLpm) : '--'} <span className="text-xs font-normal text-app-muted">L/phút</span>
                   </div>
                 </div>
                 <div className="p-3 bg-surface rounded-lg border border-app-border">
                   <span className="text-app-muted text-xs block">{t('utilityManagement.detail.totalWaterLiters')}</span>
                   <div className="text-app text-lg font-bold mt-1">
-                    {data ? number.format(data.currentTotalLiters) : '--'} <span className="text-xs font-normal text-app-muted">Lít</span>
+                    {hasWater && data ? number.format(data.currentTotalLiters) : '--'} <span className="text-xs font-normal text-app-muted">Lít</span>
                   </div>
                 </div>
                 <div className="p-3 bg-surface rounded-lg border border-app-border col-span-2">
                   <span className="text-app-muted text-xs block">{t('utilityManagement.detail.totalWaterM3')}</span>
                   <div className="text-info text-lg font-bold mt-1">
-                    {data ? (data.currentTotalLiters / 1000).toFixed(3) : '--'} <span className="text-xs font-normal text-app-muted">m³</span>
+                    {hasWater && data ? (data.currentTotalLiters / 1000).toFixed(3) : '--'} <span className="text-xs font-normal text-app-muted">m³</span>
                   </div>
                 </div>
               </div>
@@ -250,31 +274,27 @@ export function RoomTelemetryDetailModal({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-app-border">
-                  {data?.electricityHourly && data.electricityHourly.length > 0 ? (
-                    data.electricityHourly.map((reading, i) => {
-                      const waterReading = data.waterHourly?.[i]
-                      const isAnomaly = reading.aiLabel?.status === 'ANOMALY' || waterReading?.aiLabel?.status === 'ANOMALY'
+                  {hourlyRows.length > 0 ? (
+                    hourlyRows.map(([timestamp, readings]) => {
+                      const electricityReading = readings.electricity
+                      const waterReading = readings.water
+                      const isAnomaly = electricityReading?.aiLabel?.status === 'ANOMALY' || waterReading?.aiLabel?.status === 'ANOMALY'
                       return (
-                        <tr key={i} className="hover:bg-surface-subtle/50 transition-colors">
+                        <tr key={timestamp} className="hover:bg-surface-subtle/50 transition-colors">
                           <td className="py-2 px-3 font-mono text-app">
-                            {new Date(reading.recordedAt).toLocaleString(locale, {
-                              hour: '2-digit',
-                              minute: '2-digit',
-                              day: '2-digit',
-                              month: '2-digit',
-                            })}
+                            {formatDateTime(timestamp)}
                           </td>
                           <td className="py-2 px-3 text-right font-medium text-app">
-                            {number.format(reading.metrics?.consumptionKwh ?? 0)}
+                            {electricityReading?.metrics ? number.format(electricityReading.metrics.consumptionKwh) : '--'}
                           </td>
                           <td className="py-2 px-3 text-right text-app-muted">
-                            {number.format(reading.metrics?.avgPowerW ?? 0)} W
+                            {electricityReading?.metrics ? `${number.format(electricityReading.metrics.avgPowerW)} W` : '--'}
                           </td>
                           <td className="py-2 px-3 text-right font-medium text-app">
-                            {number.format(waterReading?.metrics?.consumptionLiters ?? 0)}
+                            {waterReading?.metrics ? number.format(waterReading.metrics.consumptionLiters) : '--'}
                           </td>
                           <td className="py-2 px-3 text-right text-app-muted">
-                            {number.format(waterReading?.metrics?.avgFlowRateLpm ?? 0)} L/m
+                            {waterReading?.metrics ? `${number.format(waterReading.metrics.avgFlowRateLpm)} L/m` : '--'}
                           </td>
                           <td className="py-2 px-3 text-center">
                             {isAnomaly ? (
@@ -301,6 +321,7 @@ export function RoomTelemetryDetailModal({
               </table>
             </div>
           </div>
+          </>}
         </div>
 
         {/* Footer */}

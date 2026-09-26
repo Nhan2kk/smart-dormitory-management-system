@@ -27,7 +27,7 @@ export function UtilityManagementSummary({
       Icon: Zap,
       tone: 'soft-warning',
       value: `${electricity.toLocaleString(locale)} kWh`,
-      note: t('utilityManagement.summary.decrease', { value: 8 }),
+      note: '',
       noteClass: 'text-success',
     },
     {
@@ -35,7 +35,7 @@ export function UtilityManagementSummary({
       Icon: Droplets,
       tone: 'soft-primary',
       value: `${water.toLocaleString(locale, { maximumFractionDigits: 1 })} m³`,
-      note: t('utilityManagement.summary.decrease', { value: 12 }),
+      note: '',
       noteClass: 'text-success',
     },
     {
@@ -43,7 +43,7 @@ export function UtilityManagementSummary({
       Icon: WalletCards,
       tone: 'soft-danger',
       value: `${revenue.toLocaleString(locale)} ${t('utilityManagement.currency')}`,
-      note: t('utilityManagement.summary.increase', { value: 6 }),
+      note: '',
       noteClass: 'text-success',
     },
     {

@@ -119,10 +119,7 @@ export function DashboardPage() {
     { key: 'unpaid', value: MOCK_ADMIN_DASHBOARD.payments.unpaid },
     { key: 'overdue', value: MOCK_ADMIN_DASHBOARD.payments.overdue },
   ]
-  const utilityData = MOCK_ADMIN_DASHBOARD.utilityWeek.map((point) => ({
-    ...point,
-    label: t(`dashboard.admin.days.${point.dayKey}`),
-  }))
+  const utilityData: Array<{ label: string; electricity: number; water: number }> = []
 
   return (
     <section className="app-scrollbar flex min-h-full flex-col gap-3 overflow-y-auto text-[13px] xl:h-full xl:min-h-0 xl:overflow-hidden">
@@ -138,8 +135,8 @@ export function DashboardPage() {
         </div>
       </header>
 
-      <div className="grid shrink-0 gap-3 sm:grid-cols-2 xl:grid-cols-6">
-        {MOCK_ADMIN_DASHBOARD.kpis.map((kpi) => (
+      <div className="grid shrink-0 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        {MOCK_ADMIN_DASHBOARD.kpis.filter((kpi) => kpi.id !== 'electricity' && kpi.id !== 'water').map((kpi) => (
           <DashboardKpiCard key={kpi.id} kpi={kpi} locale={locale} />
         ))}
       </div>
@@ -262,6 +259,9 @@ export function DashboardPage() {
             </div>
           </div>
           <div className="mt-2 min-h-0 flex-1">
+            {utilityData.length === 0 ? (
+              <div className="text-app-muted flex h-full items-center justify-center">{t('common.noData')}</div>
+            ) : (
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={utilityData} margin={{ top: 5, right: 3, left: -23, bottom: 0 }}>
                 <CartesianGrid
@@ -303,6 +303,7 @@ export function DashboardPage() {
                 />
               </LineChart>
             </ResponsiveContainer>
+            )}
           </div>
           <Link
             to={ROUTE_PATHS.iot}
@@ -434,7 +435,7 @@ export function DashboardPage() {
             <BellRing className="text-danger" size={18} />
           </div>
           <div className="mt-2 min-h-0 flex-1 space-y-1.5">
-            {MOCK_ADMIN_DASHBOARD.alerts.map((item) => (
+            {MOCK_ADMIN_DASHBOARD.alerts.filter((item) => item.titleKey !== 'abnormalWater' && item.titleKey !== 'iotDisconnected').map((item) => (
               <div key={item.id} className="flex items-center gap-2 rounded-lg py-1">
                 <span
                   className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${ALERT_TONES[item.tone]}`}

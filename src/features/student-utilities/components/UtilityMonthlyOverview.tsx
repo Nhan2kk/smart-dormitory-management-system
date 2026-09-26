@@ -4,7 +4,7 @@ import type { UtilityConsumptionRecord, UtilityMetric, UtilitySummary } from '..
 
 type UtilityMonthlyOverviewProps = {
   metric: UtilityMetric
-  summary: UtilitySummary
+  summary: UtilitySummary | null
   records: UtilityConsumptionRecord[]
   locale: string
 }
@@ -29,14 +29,15 @@ export function UtilityMonthlyOverview({
       !selected || getConsumption(record) < getConsumption(selected) ? record : selected,
     undefined,
   )
-  const total = isElectricity ? summary.electricityKwh : summary.waterM3
-  const cost = isElectricity ? summary.electricityCost : summary.waterCost
-  const change = isElectricity ? summary.electricityChangePercent : summary.waterChangePercent
+  const total = summary ? (isElectricity ? summary.electricityKwh : summary.waterM3) : null
+  const cost = summary ? (isElectricity ? summary.electricityCost : summary.waterCost) : null
+  const change = summary ? (isElectricity ? summary.electricityChangePercent : summary.waterChangePercent) : null
   const unit = isElectricity ? 'kWh' : 'm³'
-  const unitPrice = isElectricity ? 2370 : 10_000
   const date = (value?: string) =>
     value
-      ? new Intl.DateTimeFormat(locale).format(new Date(`${value}T00:00:00`))
+      ? new Intl.DateTimeFormat(locale, {
+          timeZone: 'Asia/Ho_Chi_Minh', year: 'numeric', month: '2-digit', day: '2-digit',
+        }).format(new Date(`${value}T12:00:00+07:00`))
       : t('common.noData')
   const number = (value: number) =>
     new Intl.NumberFormat(locale, { maximumFractionDigits: isElectricity ? 2 : 3 }).format(value)
@@ -46,19 +47,16 @@ export function UtilityMonthlyOverview({
       key: 'total',
       Icon: isElectricity ? Zap : Droplets,
       iconClass: isElectricity ? 'soft-warning' : 'soft-primary',
-      value: `${number(total)} ${unit}`,
-      detail: t('studentUtilities.changeFromPrevious', { value: Math.abs(change) }),
-      detailClass: change <= 0 ? 'text-success' : 'text-danger',
+      value: total != null ? `${number(total)} ${unit}` : t('common.noData'),
+      detail: change != null ? t('studentUtilities.changeFromPrevious', { value: Math.abs(change) }) : '',
+      detailClass: change != null && change <= 0 ? 'text-success' : 'text-danger',
     },
     {
       key: 'cost',
       Icon: WalletCards,
       iconClass: 'soft-warning',
-      value: `${new Intl.NumberFormat(locale).format(cost)} ${t('studentUtilities.currency')}`,
-      detail: t('studentUtilities.overview.unitPrice', {
-        value: new Intl.NumberFormat(locale).format(unitPrice),
-        unit,
-      }),
+      value: cost != null ? `${new Intl.NumberFormat(locale).format(cost)} ${t('studentUtilities.currency')}` : t('common.noData'),
+      detail: '',
       detailClass: 'text-app-muted',
     },
     {

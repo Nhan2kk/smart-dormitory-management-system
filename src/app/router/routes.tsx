@@ -48,6 +48,7 @@ import { PaymentManagementPage } from '../../features/payments'
 import { StudentUtilitiesPage } from '../../features/student-utilities'
 import { UtilityManagementPage } from '../../features/utility-management'
 import { IotDevicesPage } from '../../features/iot-devices'
+import { IotIncidentsPage } from '../../features/iot-incidents'
 import {
   DebtReportPage,
   OccupancyReportPage,
@@ -153,8 +154,12 @@ export const appRoutes: RouteObject[] = [
                     ],
                   },
                   {
-                    element: <RequirePermission permission={PERMISSIONS.AI_READ} />,
-                    children: [{ path: ROUTE_SEGMENTS.aiAlerts, Component: ComingSoonPage }],
+                    element: <RequireAnyPermission permissions={[PERMISSIONS.AI_READ, PERMISSIONS.IOT_READ]} />,
+                    children: [
+                      { path: ROUTE_SEGMENTS.aiAlerts, Component: IotIncidentsPage },
+                      { path: ROUTE_SEGMENTS.iotIncidents, Component: IotIncidentsPage },
+                      { path: `${ROUTE_SEGMENTS.iotIncidents}/:id`, Component: IotIncidentsPage },
+                    ],
                   },
                   {
                     element: <RequirePermission permission={PERMISSIONS.BILL_READ} />,

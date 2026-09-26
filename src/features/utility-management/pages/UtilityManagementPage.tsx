@@ -22,13 +22,19 @@ import {
 } from '../components'
 
 const BUILDINGS = ['A', 'B', 'C'] as const
+const currentPeriod = new Intl.DateTimeFormat('en-US', {
+  timeZone: 'Asia/Ho_Chi_Minh', year: 'numeric', month: 'numeric',
+}).formatToParts(new Date())
+const currentYear = Number(currentPeriod.find((part) => part.type === 'year')?.value)
+const currentMonth = Number(currentPeriod.find((part) => part.type === 'month')?.value)
 
 export function UtilityManagementPage() {
   const { t, i18n } = useTranslation()
   const { notify } = useAppStore()
   const [building, setBuilding] = useState('all')
-  const [month, setMonth] = useState('9')
+  const [month, setMonth] = useState(String(currentMonth))
   const [loading, setLoading] = useState(false)
+  const [loadError, setLoadError] = useState(false)
   const [generatingBills, setGeneratingBills] = useState(false)
 
   const [rooms, setRooms] = useState<UtilityManagementRoom[]>([])
@@ -39,11 +45,15 @@ export function UtilityManagementPage() {
 
   const loadData = useCallback(async () => {
     setLoading(true)
+    setLoadError(false)
+    setRooms([])
+    setSummary(null)
+    setAnalytics(null)
     try {
       const payload = {
         building: building === 'all' ? undefined : building,
         month: Number(month),
-        year: 2026,
+        year: currentYear,
       }
 
       const [roomsRes, summaryRes, analyticsRes] = await Promise.all([
@@ -56,6 +66,7 @@ export function UtilityManagementPage() {
       setSummary(summaryRes || null)
       setAnalytics(analyticsRes || null)
     } catch {
+      setLoadError(true)
       notify(t('common.unknownError'), 'error')
     } finally {
       setLoading(false)
@@ -95,7 +106,7 @@ export function UtilityManagementPage() {
 
   const occupiedRoomsCount = summary?.occupiedRooms ?? filteredRooms.filter((r) => r.occupants > 0).length
 
-  const totalRoomsCount = summary?.totalRooms ?? (building === 'all' ? 30 : 10)
+  const totalRoomsCount = summary?.totalRooms ?? filteredRooms.length
 
   return (
     <section className="flex min-h-full flex-col gap-3 text-[13px] xl:h-full xl:min-h-0 xl:overflow-hidden">
@@ -128,7 +139,7 @@ export function UtilityManagementPage() {
             >
               {Array.from({ length: 12 }, (_, index) => index + 1).map((value) => (
                 <option key={value} value={value}>
-                  {t('utilityManagement.month', { month: value, year: 2026 })}
+                  {t('utilityManagement.month', { month: value, year: currentYear })}
                 </option>
               ))}
             </select>
@@ -160,6 +171,11 @@ export function UtilityManagementPage() {
         </div>
       </header>
 
+      {!loading && (loadError || rooms.length === 0) ? (
+        <div className="border-app-border bg-surface text-app-muted rounded-xl border p-8 text-center">
+          {loadError ? t('common.unknownError') : t('common.noData')}
+        </div>
+      ) : <>
       <UtilityManagementSummary
         rooms={filteredRooms}
         occupiedRooms={occupiedRoomsCount}
@@ -174,6 +190,7 @@ export function UtilityManagementPage() {
       />
 
       <UtilityRoomTable rooms={filteredRooms} locale={locale} />
+      </>}
     </section>
   )
 }

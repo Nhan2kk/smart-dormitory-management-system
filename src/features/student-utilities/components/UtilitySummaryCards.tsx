@@ -10,8 +10,8 @@ export function UtilitySummaryCards({
   locale: string
 }) {
   const { t } = useTranslation()
-  const formatCurrency = (value: number) =>
-    `${new Intl.NumberFormat(locale).format(value)} ${t('studentUtilities.currency')}`
+  const formatCurrency = (value: number | null) =>
+    value == null ? t('common.noData') : `${new Intl.NumberFormat(locale).format(value)} ${t('studentUtilities.currency')}`
   const statusTone =
     summary.usageStatus === 'normal'
       ? { card: 'card-success', icon: 'soft-success', text: 'text-success' }
@@ -39,7 +39,7 @@ export function UtilitySummaryCards({
   return (
     <div className="grid shrink-0 gap-3 md:grid-cols-2 xl:grid-cols-3">
       {resources.map(({ key, Icon, iconClass, value, cost, change }) => {
-        const decreased = change < 0
+        const decreased = change != null && change < 0
         return (
           <section
             key={key}
@@ -54,12 +54,12 @@ export function UtilitySummaryCards({
               <p className="text-app font-semibold">{t(`studentUtilities.${key}`)}</p>
               <div className="mt-0.5 flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
                 <strong className="text-app text-[22px] font-semibold">{value}</strong>
-                <span
+                {change != null && <span
                   className={`flex items-center gap-1 ${decreased ? 'text-success' : 'text-danger'}`}
                 >
                   {decreased ? <ArrowDown size={14} /> : <ArrowUp size={14} />}
                   {t('studentUtilities.changeFromPrevious', { value: Math.abs(change) })}
-                </span>
+                </span>}
               </div>
             </div>
             <div className="border-app-border hidden min-w-32 border-l pl-3 sm:block">
