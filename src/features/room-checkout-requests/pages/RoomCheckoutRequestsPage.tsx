@@ -10,11 +10,9 @@ import {
   Filter,
   Image,
   MoreVertical,
-  Plus,
   RotateCcw,
   Search,
-  Trash2,
-  Wallet,
+  ShieldAlert,
 } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -26,21 +24,29 @@ import { useDebounce } from '../../../common/hooks/useDebounce'
 import { getErrorMessage } from '../../../common/services/interceptor'
 import type {
   BuildingRecord,
-  RoomCheckoutExtraCharge,
   RoomCheckoutRequest,
   RoomCheckoutRequestStatus,
   RoomRecord,
 } from '../../../common/types'
 import { buildingApi } from '../../buildings/api/building.api'
 import { roomApi } from '../../rooms/api/room.api'
-import { roomCheckoutRequestApi } from '../api/room-checkout-request.api'
+import {
+  roomCheckoutRequestApi,
+  type RoomCheckoutApproveBody,
+} from '../api/room-checkout-request.api'
+import { CheckoutApproveModal } from '../components/CheckoutApproveModal'
+import { CheckoutForceCompleteModal } from '../components/CheckoutForceCompleteModal'
+import { CheckoutRefundSummary } from '../components/CheckoutRefundSummary'
 import { useRoomCheckoutRequestsAdmin } from '../hooks/useRoomCheckoutRequestsAdmin'
 
 const STATUS_CLASS: Record<RoomCheckoutRequestStatus, string> = {
   pending: 'soft-warning',
+  awaiting_settlement: 'soft-accent',
   approved: 'soft-success',
   rejected: 'soft-danger',
 }
+
+const STATUS_VALUES = ['pending', 'awaiting_settlement', 'approved', 'rejected'] as const
 
 export function RoomCheckoutRequestsPage() {
   const { t, i18n } = useTranslation()
@@ -57,8 +63,9 @@ export function RoomCheckoutRequestsPage() {
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(20)
   const [note, setNote] = useState('')
-  const [extraCharges, setExtraCharges] = useState<RoomCheckoutExtraCharge[]>([])
   const [isProcessing, setIsProcessing] = useState(false)
+  const [approveOpen, setApproveOpen] = useState(false)
+  const [forceCompleteOpen, setForceCompleteOpen] = useState(false)
   const locale = i18n.resolvedLanguage === 'en' ? 'en-US' : 'vi-VN'
   const debouncedKeyword = useDebounce(keyword, 350)
 
@@ -125,29 +132,49 @@ export function RoomCheckoutRequestsPage() {
     setPage(1)
   }
 
-  const updateStatus = async (nextStatus: 'approved' | 'rejected') => {
+  const money = (value: number) => `${new Intl.NumberFormat(locale).format(value)} đ`
+
+  const handleApprove = async (body: RoomCheckoutApproveBody) => {
     if (!selected) return
     setIsProcessing(true)
     try {
-      if (nextStatus === 'approved') {
-        await roomCheckoutRequestApi.approve(selected.id, {
-          note: note || undefined,
-          extraCharges: extraCharges.filter((charge) => charge.title.trim() && charge.amount > 0),
-        })
-      } else {
-        await roomCheckoutRequestApi.reject(selected.id, note)
-      }
+      await roomCheckoutRequestApi.approve(selected.id, { ...body, note: note || undefined })
       setNote('')
-      setExtraCharges([])
+      setApproveOpen(false)
       await reload()
-      notify(
-        t(
-          nextStatus === 'approved'
-            ? 'roomCheckout.messages.approved'
-            : 'roomCheckout.messages.rejected',
-        ),
-        nextStatus === 'approved' ? 'success' : 'warning',
-      )
+      notify(t('roomCheckout.messages.approved'), 'success')
+    } catch (e) {
+      notify(getErrorMessage(e), 'error')
+      // Để modal biết mà tải lại preview (vd BE chặn vì thiếu chứng từ)
+      throw e
+    } finally {
+      setIsProcessing(false)
+    }
+  }
+
+  const handleReject = async () => {
+    if (!selected) return
+    setIsProcessing(true)
+    try {
+      await roomCheckoutRequestApi.reject(selected.id, note)
+      setNote('')
+      await reload()
+      notify(t('roomCheckout.messages.rejected'), 'warning')
+    } catch (e) {
+      notify(getErrorMessage(e), 'error')
+    } finally {
+      setIsProcessing(false)
+    }
+  }
+
+  const handleForceComplete = async (reason: string) => {
+    if (!selected) return
+    setIsProcessing(true)
+    try {
+      await roomCheckoutRequestApi.forceComplete(selected.id, reason)
+      setForceCompleteOpen(false)
+      await reload()
+      notify(t('roomCheckout.messages.forceCompleted'), 'success')
     } catch (e) {
       notify(getErrorMessage(e), 'error')
     } finally {
@@ -208,7 +235,7 @@ export function RoomCheckoutRequestsPage() {
                       value: 'all',
                       label: `${t('roomCheckout.filters.allStatuses')} (${totals.total})`,
                     },
-                    ...(['pending', 'approved', 'rejected'] as const).map((value) => ({
+                    ...STATUS_VALUES.map((value) => ({
                       value,
                       label: `${t(`roomCheckout.status.${value}`)} (${totals[value]})`,
                     })),
@@ -383,15 +410,34 @@ export function RoomCheckoutRequestsPage() {
         <CheckoutDetails
           request={selected}
           locale={locale}
+          note={note}
+          money={money}
           isProcessing={isProcessing}
-          extraCharges={extraCharges}
-          onExtraChargesChange={setExtraCharges}
+          onNoteChange={setNote}
           onClose={() => setSelectedId('')}
-          onApprove={() => void updateStatus('approved')}
-          onReject={() => void updateStatus('rejected')}
+          onApprove={() => setApproveOpen(true)}
+          onReject={() => void handleReject()}
+          onForceComplete={() => setForceCompleteOpen(true)}
           onDownload={() => notify(t('roomCheckout.messages.downloaded'), 'success')}
         />
       </div>
+
+      {approveOpen && selected && (
+        <CheckoutApproveModal
+          requestId={selected.id}
+          money={money}
+          isSubmitting={isProcessing}
+          onClose={() => setApproveOpen(false)}
+          onSubmit={handleApprove}
+        />
+      )}
+      {forceCompleteOpen && selected && (
+        <CheckoutForceCompleteModal
+          isSubmitting={isProcessing}
+          onClose={() => setForceCompleteOpen(false)}
+          onSubmit={(reason) => void handleForceComplete(reason)}
+        />
+      )}
     </div>
   )
 }
@@ -399,22 +445,26 @@ export function RoomCheckoutRequestsPage() {
 function CheckoutDetails({
   request,
   locale,
+  note,
+  money,
   isProcessing,
-  extraCharges,
-  onExtraChargesChange,
+  onNoteChange,
   onClose,
   onApprove,
   onReject,
+  onForceComplete,
   onDownload,
 }: {
   request: RoomCheckoutRequest | null
   locale: string
+  note: string
+  money: (value: number) => string
   isProcessing: boolean
-  extraCharges: RoomCheckoutExtraCharge[]
-  onExtraChargesChange: (value: RoomCheckoutExtraCharge[]) => void
+  onNoteChange: (value: string) => void
   onClose: () => void
   onApprove: () => void
   onReject: () => void
+  onForceComplete: () => void
   onDownload: () => void
 }) {
   const { t } = useTranslation()
@@ -436,20 +486,14 @@ function CheckoutDetails({
   const date = new Intl.DateTimeFormat(locale).format(
     new Date(`${request.expectedCheckoutDate}T00:00:00`),
   )
-  const money = (value: number) => `${new Intl.NumberFormat(locale).format(value)} đ`
-  const addCharge = () =>
-    onExtraChargesChange([
-      ...extraCharges,
-      { title: '', relatedAsset: null, amount: 0, note: null },
-    ])
-  const updateCharge = (index: number, patch: Partial<RoomCheckoutExtraCharge>) =>
-    onExtraChargesChange(
-      extraCharges.map((charge, chargeIndex) =>
-        chargeIndex === index ? { ...charge, ...patch } : charge,
-      ),
-    )
-  const removeCharge = (index: number) =>
-    onExtraChargesChange(extraCharges.filter((_, chargeIndex) => chargeIndex !== index))
+  // Còn giữ giường: đã duyệt nhưng chưa đến hết ngày trả phòng, hoặc đang chờ sinh viên tất toán
+  const canForceComplete =
+    request.status === 'awaiting_settlement' ||
+    (request.status === 'approved' && request.vacatedAt === null)
+  const hasSettlement =
+    request.rentRefundAmount !== null ||
+    (request.compensationAmount !== null && request.compensationAmount > 0) ||
+    request.bills.length > 0
 
   return (
     <aside className="border-app-border bg-surface flex min-h-[420px] flex-col overflow-hidden rounded-xl border xl:min-h-0">
@@ -466,6 +510,22 @@ function CheckoutDetails({
             <Clock3 size={14} /> {dateTime(request.submittedAt)}
           </span>
         </div>
+
+        {request.status === 'awaiting_settlement' && (
+          <div className="soft-accent rounded-lg p-3 leading-5">
+            {t('roomCheckout.details.awaitingSettlementNotice')}
+          </div>
+        )}
+        {request.status === 'approved' && request.vacatedAt === null && (
+          <div className="soft-primary rounded-lg p-3 leading-5">
+            {t('roomCheckout.details.approvedHoldingNotice', { date })}
+          </div>
+        )}
+        {request.status === 'approved' && request.vacatedAt !== null && (
+          <div className="soft-success rounded-lg p-3 leading-5">
+            {t('roomCheckout.details.vacatedNotice', { time: dateTime(request.vacatedAt) })}
+          </div>
+        )}
 
         <DetailSection title={t('roomCheckout.details.studentInfo')}>
           <div className="flex items-center gap-3">
@@ -574,103 +634,104 @@ function CheckoutDetails({
           </div>
         </DetailSection>
 
-        {request.status === 'pending' && (
-          <DetailSection title={t('roomCheckout.details.extraCharges')}>
+        {request.assetEvaluations.length > 0 && (
+          <DetailSection title={t('roomCheckout.details.assetEvaluations')}>
             <div className="space-y-2">
-              {extraCharges.map((charge, index) => (
+              {request.assetEvaluations.map((evaluation) => (
                 <div
-                  key={index}
-                  className="border-app-border grid grid-cols-[1fr_1fr_100px_auto] gap-2 rounded-lg border p-2"
+                  key={evaluation.assetId}
+                  className="border-app-border bg-surface-muted rounded-lg border p-3"
                 >
-                  <input
-                    value={charge.title}
-                    onChange={(event) => updateCharge(index, { title: event.target.value })}
-                    placeholder={t('roomCheckout.details.chargeTitle')}
-                    className="border-app-border bg-surface-muted text-app rounded-md border px-2 py-1.5"
-                  />
-                  <input
-                    value={charge.relatedAsset ?? ''}
-                    onChange={(event) =>
-                      updateCharge(index, { relatedAsset: event.target.value || null })
-                    }
-                    placeholder={t('roomCheckout.details.chargeAsset')}
-                    className="border-app-border bg-surface-muted text-app rounded-md border px-2 py-1.5"
-                  />
-                  <input
-                    type="number"
-                    min={0}
-                    value={charge.amount || ''}
-                    onChange={(event) =>
-                      updateCharge(index, { amount: Number(event.target.value) })
-                    }
-                    placeholder={t('roomCheckout.details.chargeAmount')}
-                    className="border-app-border bg-surface-muted text-app rounded-md border px-2 py-1.5"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => removeCharge(index)}
-                    aria-label={t('common.delete', { defaultValue: 'Xoá' })}
-                    className="text-danger interactive-muted grid place-items-center rounded-md"
-                  >
-                    <Trash2 size={16} />
-                  </button>
+                  <div className="flex items-center justify-between gap-2">
+                    <strong className="text-app">{evaluation.assetName}</strong>
+                    <span
+                      className={`${evaluation.status === 'issue' ? 'soft-danger' : 'soft-success'} status-badge`}
+                    >
+                      {t(`roomTransfer.assetStatus.${evaluation.status}`)}
+                    </span>
+                  </div>
+                  {evaluation.note && <p className="text-app-muted mt-1.5">{evaluation.note}</p>}
+                  {evaluation.costAmount !== null && evaluation.costAmount > 0 && (
+                    <p className="text-app mt-1.5 font-semibold">
+                      {money(evaluation.costAmount)}
+                      {evaluation.costResponsibility && (
+                        <span className="text-app-muted ml-1 font-normal">
+                          (
+                          {t(
+                            `supportMaintenance.costResponsibility.${evaluation.costResponsibility}`,
+                          )}
+                          )
+                        </span>
+                      )}
+                    </p>
+                  )}
                 </div>
               ))}
-              <button
-                type="button"
-                onClick={addCharge}
-                className="border-primary text-primary interactive-muted flex items-center gap-2 rounded-lg border border-dashed px-3 py-2 font-semibold"
-              >
-                <Plus size={15} /> {t('roomCheckout.details.addCharge')}
-              </button>
             </div>
           </DetailSection>
         )}
 
-        {request.status === 'approved' && request.depositAmount !== null && (
+        {hasSettlement && (
           <DetailSection title={t('roomCheckout.details.settlement')}>
-            <div className="border-app-border divide-app-border divide-y overflow-hidden rounded-lg border">
-              <InfoRow
-                label={t('roomCheckout.details.depositAmount')}
-                value={money(request.depositAmount)}
-                icon={<Wallet size={15} />}
+            <div className="space-y-2">
+              <CheckoutRefundSummary
+                request={request}
+                money={money}
+                dateTime={dateTime}
+                locale={locale}
               />
-              <InfoRow
-                label={t('roomCheckout.details.outstandingDebt')}
-                value={money(request.outstandingDebt ?? 0)}
-              />
-              <InfoRow
-                label={t('roomCheckout.details.depositRefundAmount')}
-                value={money(request.depositRefundAmount ?? 0)}
-              />
-              <InfoRow
-                label={t('roomCheckout.details.remainingDebtAfterDeposit')}
-                value={money(request.remainingDebtAfterDeposit ?? 0)}
-              />
-            </div>
-            {request.bills.length > 0 && (
-              <div className="mt-2 space-y-2">
-                {request.bills.map((bill) => (
-                  <div
-                    key={bill.id}
-                    className="border-app-border flex items-center justify-between gap-2 rounded-lg border p-2.5"
-                  >
-                    <div className="min-w-0">
-                      <p className="text-app truncate font-medium">{bill.title}</p>
-                      <p className="text-app-muted">{bill.id}</p>
-                    </div>
-                    <div className="flex shrink-0 items-center gap-2">
-                      <span className="text-app font-semibold">{money(bill.amount)}</span>
-                      <span
-                        className={`status-badge ${bill.status === 'paid' ? 'soft-success' : 'soft-warning'}`}
-                      >
-                        {t(`bills.status.${bill.status}`)}
-                      </span>
-                    </div>
+              {request.compensationAmount !== null && request.compensationAmount > 0 && (
+                <div className="border-app-border divide-app-border divide-y overflow-hidden rounded-lg border">
+                  <InfoRow
+                    label={t('roomCheckout.details.compensationAmount')}
+                    value={money(request.compensationAmount)}
+                  />
+                </div>
+              )}
+              {request.bills.map((bill) => (
+                <div
+                  key={bill.id}
+                  className="border-app-border flex items-center justify-between gap-2 rounded-lg border p-2.5"
+                >
+                  <div className="min-w-0">
+                    <p className="text-app truncate font-medium">{bill.title}</p>
+                    <p className="text-app-muted truncate">
+                      {bill.status === 'paid' && bill.paymentMethod ? bill.paymentMethod : bill.id}
+                    </p>
                   </div>
-                ))}
-              </div>
-            )}
+                  <div className="flex shrink-0 items-center gap-2">
+                    <span className="text-app font-semibold">{money(bill.amount)}</span>
+                    <span
+                      className={`status-badge ${bill.status === 'paid' ? 'soft-success' : 'soft-warning'}`}
+                    >
+                      {t(`bills.status.${bill.status}`)}
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </DetailSection>
+        )}
+
+        {request.forcedCompletionNote && (
+          <div className="soft-accent flex items-start gap-2 rounded-lg p-3">
+            <ShieldAlert size={16} className="mt-0.5 shrink-0" />
+            <div>
+              <p className="font-semibold">{t('roomCheckout.details.forcedCompletion')}</p>
+              <p className="mt-0.5">{request.forcedCompletionNote}</p>
+            </div>
+          </div>
+        )}
+
+        {request.status === 'pending' && (
+          <DetailSection title={t('roomCheckout.details.processingNote')}>
+            <textarea
+              value={note}
+              onChange={(event) => onNoteChange(event.target.value)}
+              placeholder={t('roomCheckout.details.notePlaceholder')}
+              rows={3}
+              className="border-app-border bg-surface-muted text-app focus-token w-full resize-none rounded-lg border p-3"
+            />
           </DetailSection>
         )}
       </div>
@@ -679,16 +740,29 @@ function CheckoutDetails({
           {t('common.close')}
         </Button>
         <PermissionGate permission={PERMISSIONS.ROOM_CHECKOUT_PROCESS}>
-          <Button
-            variant="danger"
-            onClick={onReject}
-            disabled={isProcessing || request.status !== 'pending'}
-          >
-            {t('roomCheckout.actions.reject')}
-          </Button>
-          <Button onClick={onApprove} disabled={isProcessing || request.status !== 'pending'}>
-            {t('roomCheckout.actions.approve')}
-          </Button>
+          {canForceComplete ? (
+            <Button
+              variant="secondary"
+              className="col-span-2"
+              onClick={onForceComplete}
+              disabled={isProcessing}
+            >
+              {t('roomCheckout.actions.forceComplete')}
+            </Button>
+          ) : (
+            <>
+              <Button
+                variant="danger"
+                onClick={onReject}
+                disabled={isProcessing || request.status !== 'pending'}
+              >
+                {t('roomCheckout.actions.reject')}
+              </Button>
+              <Button onClick={onApprove} disabled={isProcessing || request.status !== 'pending'}>
+                {t('roomCheckout.actions.approve')}
+              </Button>
+            </>
+          )}
         </PermissionGate>
       </div>
     </aside>

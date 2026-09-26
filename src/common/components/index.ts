@@ -10,5 +10,9 @@ export { PermissionGate } from './PermissionGate'
 export { DataTable } from './DataTable'
 export { ResponsiveTable } from './ResponsiveTable'
 export { CurrentLocationFields, DescriptionField, ReadOnlyField, SelectField } from './FormFields'
-export { RoomTransferFields, RoomTransferRequestModal } from './RoomTransferRequest'
+export {
+  PriceDifferencePreview,
+  RoomTransferFields,
+  RoomTransferRequestModal,
+} from './RoomTransferRequest'
 export type { SidebarNavigationItem, SidebarProps } from './Sidebar'

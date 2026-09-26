@@ -43,6 +43,7 @@ export function SupportMaintenanceTable({
       key: 'index',
       header: t('supportMaintenance.table.index'),
       width: 64,
+      pinned: 'left',
       align: 'center',
       dataColumn: 'index',
       render: (_request, index) => (page - 1) * pageSize + index + 1,
@@ -50,7 +51,8 @@ export function SupportMaintenanceTable({
     {
       key: 'requestId',
       header: t('supportMaintenance.table.requestId'),
-      minWidth: 145,
+      width: 170,
+      pinned: 'left',
       cellClassName: 'text-app font-semibold',
       render: (request) => request.id,
     },

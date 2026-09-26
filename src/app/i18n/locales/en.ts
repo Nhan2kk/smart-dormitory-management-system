@@ -518,6 +518,7 @@ export const en = {
       refundAmount: 'Amount the dormitory owes back',
       refundStatusConfirmed: 'Refunded',
       refundStatusPending: 'Not refunded yet',
+      refundProofs: 'Refund proof',
       refundConfirmedAtLabel: 'Refund confirmed at',
       refundNotice:
         'The new room is cheaper than the old one, so the dormitory owes this difference back to the student. This has no processing deadline — confirm it once the refund is actually paid.',
@@ -525,6 +526,17 @@ export const en = {
       pricePreviewExtra: 'If approved right now, the student would need to pay an extra',
       pricePreviewRefund: 'If approved right now, the dormitory would need to refund about',
       pricePreviewNone: 'No room price difference yet.',
+      checkInRequiredTitle: 'You need to check in to your new room',
+      checkInRequiredDescription:
+        'The room transfer is complete. Please inspect the assets in your new room and confirm check-in.',
+      goToCheckIn: 'Check in',
+      checkInCompletedNotice: 'You have completed check-in for your new room.',
+      postCheckIn: 'New room check-in',
+      postCheckInStatus: {
+        pending: 'Student has not checked in yet',
+        completed: 'Checked in',
+        cancelled: 'Cancelled',
+      },
     },
     history: {
       submitted: 'Student submitted the request',
@@ -540,18 +552,26 @@ export const en = {
       forceComplete: 'Confirm completion',
       markRefunded: 'Mark refund done',
     },
-    approveModal: {
-      title: 'Inspect assets before approving',
-      hint: 'Any asset not marked "Issue" is treated as OK by default.',
-      noAssets: 'The current room has no assets to inspect.',
-      notePlaceholder: 'Describe the damage...',
-      costAmount: 'Compensation cost',
-      refundedLabel: 'This refund has already been prepared and paid to the student now',
-    },
     forceCompleteModal: {
       title: 'Confirm completion outside the normal process',
       hint: 'Use this when the student must transfer immediately even though settlement is not finished yet (e.g. the old room is unsafe and must be vacated urgently). Any unpaid settlement bill is kept and added to the debt at checkout.',
       reasonPlaceholder: 'Enter the reason for confirming completion...',
+    },
+    refundProofModal: {
+      approveTitle: 'Confirm refund before approving',
+      markRefundedTitle: 'Confirm the refund was made',
+      subtitle:
+        'The new room costs less than the old one, so the dormitory must refund the difference to the student.',
+      amountLabel: 'Amount to refund to the student',
+      proofLabel: 'Refund proof',
+      upload: 'Upload proof',
+      uploadHint: 'Transfer screenshot, receipt or payment voucher (PNG, JPG, PDF). Up to {{max}} files.',
+      noteLabel: 'Refund note',
+      notePlaceholder: 'Transaction code, refund method... (optional)',
+      confirmLabel: 'I confirm that {{amount}} has been fully refunded to the student.',
+      requiredHint: 'Attach proof and tick the confirmation.',
+      approveSubmit: 'Approve',
+      markRefundedSubmit: 'Confirm refunded',
     },
     markRefundedModal: {
       title: 'Confirm the refund was paid',
@@ -575,7 +595,12 @@ export const en = {
       approved: 'Approved',
       rejected: 'Rejected',
     },
-    status: { pending: 'Pending', approved: 'Approved', rejected: 'Rejected' },
+    status: {
+      pending: 'Pending',
+      awaiting_settlement: 'Awaiting settlement',
+      approved: 'Approved',
+      rejected: 'Rejected',
+    },
     filters: {
       search: 'Search by request ID or student name...',
       advanced: 'Advanced filters',
@@ -615,17 +640,85 @@ export const en = {
       attachments: 'Attachments',
       noAttachments: 'No attachments.',
       history: 'Processing history',
+      extraCharges: 'Additional charges',
+      chargeTitle: 'Description',
+      chargeAsset: 'Related asset',
+      chargeAmount: 'Amount',
+      addCharge: 'Add charge',
+      settlement: 'Checkout settlement',
+      assetEvaluations: 'Asset inspection results',
+      compensationAmount: 'Asset compensation',
+      rentRefundAmount: 'Rent refunded by the dormitory',
+      refundFormula:
+        '{{monthly}}/month × {{remaining}} remaining months ({{used}} of {{total}} months used)',
+      debtOffsetAmount: 'Offset against debt',
+      refundPayoutAmount: 'Dormitory pays the student',
+      refundStatusConfirmed: 'Paid',
+      refundStatusPending: 'Not paid yet',
+      refundConfirmedAtLabel: 'Payment confirmed at',
+      refundProofs: 'Refund proof',
+      forcedCompletion: 'Completed outside the normal flow',
+      processingNote: 'Processing note',
+      notePlaceholder: 'Enter a note for the student (optional)...',
+      awaitingSettlementNotice:
+        'The request is approved but the student still has unpaid bills. Once all debt is paid the request becomes "Approved".',
+      approvedHoldingNotice:
+        'Approved. The student may stay until the end of {{date}}, after which the bed is released.',
+      vacatedNotice: 'The student left the room at {{time}}.',
+      awaitingSettlementStudentNotice:
+        'Please pay the outstanding bills below to complete your room checkout.',
+      approvedHoldingStudentNotice: 'Approved. You may stay until the end of {{date}}.',
+      vacatedStudentNotice: 'Room checked out.',
     },
     history: {
       submitted: 'Student submitted the request',
       awaitingApproval: 'Awaiting approval',
+      awaitingSettlement: 'Awaiting student settlement',
       approved: 'Request approved',
+      vacated: 'Student left the room',
       rejected: 'Request rejected',
     },
-    actions: { reject: 'Reject', approve: 'Approve' },
+    actions: {
+      reject: 'Reject',
+      approve: 'Approve',
+      forceComplete: 'Complete outside the normal flow',
+    },
+    forceCompleteModal: {
+      title: 'Complete outside the normal flow',
+      hint: 'Releases the bed immediately even if the student still owes money or the checkout date has not passed. Unpaid bills stay on the system.',
+      reasonPlaceholder: 'Enter the reason for completing...',
+    },
+    approveModal: {
+      title: 'Approve room checkout request',
+      hint: 'Inspect the assets in the current room and compare with the check-in report. Assets not marked as damaged are treated as normal.',
+      summary: 'Refund & offset',
+      outstandingDebt: 'Current debt of the student',
+      compensationEntered: 'Compensation & charges entered',
+      dormitoryPays: 'Dormitory pays the student',
+      studentStillOwes: 'Student still owes',
+      awaitingSettlementHint:
+        'The refund does not cover the debt, so the request becomes "Awaiting settlement" until the student pays the rest.',
+      assets: 'Asset inspection',
+      noAssets: 'This room has no assets to inspect.',
+      baselineTitle: 'Student reported damage at check-in',
+      notePlaceholder: 'Describe the asset condition...',
+      costAmount: 'Cost (VND)',
+      proofTitle: 'Rent refund proof',
+      proofSubtitle:
+        'After offsetting debt, the dormitory still has to pay {{amount}} to the student.',
+      proofLabel: 'Refund proof',
+      upload: 'Upload proof',
+      uploadHint:
+        'Transfer screenshot, receipt or payment voucher (PNG, JPG, PDF). Up to {{max}} files.',
+      noteLabel: 'Refund note',
+      refundNotePlaceholder: 'Transaction code, refund method... (optional)',
+      confirmLabel: 'I confirm that {{amount}} has been fully refunded to the student.',
+      requiredHint: 'Attach proof and tick the confirmation.',
+    },
     messages: {
       approved: 'Room checkout request approved.',
       rejected: 'Room checkout request rejected.',
+      forceCompleted: 'Room checkout completed.',
       downloaded: 'Sample attachment downloaded.',
     },
   },
@@ -861,6 +954,11 @@ export const en = {
         extraToPay: 'You may need to pay an extra',
         refundToStudent: 'The dormitory may refund you about',
         noDifference: 'No room price difference.',
+        breakdown: {
+          rooms: 'Current room {{current}}/month → new room {{desired}}/month',
+          formula: '{{monthly}}/month × {{months}} remaining months = {{total}}',
+          periodEnded: 'Your current stay period has ended, so no price difference is charged.',
+        },
       },
       roomTransfer: { title: 'Create room transfer request' },
       roomCheckout: { title: 'Create room checkout request' },
@@ -876,6 +974,7 @@ export const en = {
     },
     messages: {
       required: 'Please complete all required information.',
+      checkoutDatePast: 'The expected checkout date cannot be in the past.',
       created: 'Request submitted successfully.',
     },
     created: {
@@ -1488,9 +1587,8 @@ export const en = {
     table: {
       select: 'Select',
       stt: 'No.',
-      roomCode: 'Room code',
-      capacity: 'Cap.',
-      pricePerMonth: 'Price/month',
+      roomCode: 'Room name',
+      capacity: 'Beds/room',
       status: 'Status',
     },
     roomStatus: {
@@ -2341,6 +2439,11 @@ export const en = {
     viewTransferRequest: 'View transfer request',
     transferCreated: 'Room transfer request {{id}} sent successfully.',
     transferError: 'Unable to send the room transfer request. Please try again.',
+    afterTransferTitle: 'Check-in after room transfer',
+    afterTransferDescription:
+      'You moved from {{from}} to {{to}}. Please inspect the assets in your new room and confirm check-in.',
+    afterTransferDescriptionNoOrigin:
+      'You moved to {{to}}. Please inspect the assets in your new room and confirm check-in.',
   },
   facilities: {
     buildings: {

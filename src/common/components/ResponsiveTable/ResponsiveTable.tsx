@@ -30,6 +30,7 @@ export function ResponsiveTable<T>({
   isRowSelected,
   rowClassName = '',
   className = '',
+  renderCard,
 }: ResponsiveTableProps<T>) {
   const { t } = useTranslation()
   const resolvedEmpty = emptyContent ?? t('common.noData')
@@ -97,6 +98,18 @@ export function ResponsiveTable<T>({
           const selected = isRowSelected?.(row) ?? false
           const customRowClass =
             typeof rowClassName === 'function' ? rowClassName(row) : rowClassName
+          if (renderCard) {
+            return (
+              <div
+                key={getRowKey(row)}
+                onClick={() => onRowClick?.(row)}
+                data-selected={selected || undefined}
+                className={`border-app-border bg-surface rounded-xl border p-3 ${onRowClick ? 'cursor-pointer' : ''} ${selected ? 'border-primary bg-secondary/20' : ''} ${customRowClass}`}
+              >
+                {renderCard(row, index)}
+              </div>
+            )
+          }
           const indexColumn = columns.find((column) => column.dataColumn === 'index')
           const badgeColumns = columns.filter(isBadgeColumn)
           const bodyColumns = columns.filter(

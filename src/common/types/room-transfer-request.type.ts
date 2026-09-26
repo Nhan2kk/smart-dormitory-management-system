@@ -78,11 +78,16 @@ export type RoomTransferRequest = {
   refundConfirmed: boolean
   refundConfirmedBy: string | null
   refundConfirmedAt: string | null
+  // Chứng từ BQL đính kèm khi xác nhận đã hoàn trả tiền thừa
+  refundProofs: RoomTransferAttachment[]
   settledAt: string | null
   expiredAt: string | null
   forcedCompletionNote: string | null
   forcedCompletionBy: string | null
   forcedCompletionAt: string | null
+  // Biên bản nhận phòng mới, sinh ra khi chuyển phòng hoàn tất (null nếu chưa hoàn tất)
+  postTransferCheckInId: string | null
+  postTransferCheckInStatus: 'pending' | 'completed' | 'cancelled' | null
 }
 
 export type RoomTransferPlace = {

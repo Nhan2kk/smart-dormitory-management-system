@@ -1,4 +1,13 @@
-import { ContactRound, GraduationCap, IdCard, UserRound, WalletCards } from 'lucide-react'
+import {
+  ContactRound,
+  GraduationCap,
+  IdCard,
+  Mail,
+  Phone,
+  UserRound,
+  Users,
+  WalletCards,
+} from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { StudentAccountProfile } from '../../../common/types'
@@ -65,32 +74,47 @@ export function ProfileEditPage() {
 
       <div className="app-scrollbar grid min-h-0 flex-1 gap-3 overflow-y-auto xl:grid-cols-[280px_minmax(0,1fr)] xl:overflow-hidden">
         <aside className="grid min-h-0 content-start gap-3">
-          <div className="border-app-border bg-surface rounded-xl border p-4">
-            <section className="border-app-border flex flex-col items-center border-b pb-4 text-center">
-              <ProfileAvatar profile={profile} />
-              <h2 className="text-app mt-3 text-sm font-semibold">{profile.fullName}</h2>
-              <p className="text-app-muted mt-1">{profile.studentCode}</p>
-              <span className="soft-success status-badge text-success mt-2">
-                {t('profile.activeAccount')}
-              </span>
+          <div className="border-app-border bg-surface overflow-hidden rounded-xl border">
+            <div className="from-primary/25 to-secondary/30 h-16 bg-gradient-to-r xl:h-20" />
+            <section className="-mt-9 flex items-end gap-3 px-4 xl:-mt-12 xl:flex-col xl:items-center xl:text-center">
+              <ProfileAvatar profile={profile} className="h-20 w-20 shrink-0 xl:h-28 xl:w-28" />
+              <div className="min-w-0 pb-1 xl:pb-0">
+                <h2 className="text-app truncate text-base font-semibold xl:mt-1">
+                  {profile.fullName}
+                </h2>
+                <p className="text-app-muted mt-0.5">{profile.studentCode}</p>
+                <span className="soft-success status-badge text-success mt-1.5">
+                  {t('profile.activeAccount')}
+                </span>
+              </div>
             </section>
 
-            <section className="pt-4">
+            <section className="p-4 pt-3">
               <h2 className="text-app text-sm font-semibold">{t('profile.accountInfo')}</h2>
-              <dl className="mt-3 space-y-2.5">
+              <dl className="mt-2.5 grid gap-2 sm:grid-cols-3 xl:grid-cols-1">
                 {[
-                  [t('profile.fields.className'), profile.className],
-                  [t('profile.fields.email'), profile.personal.email],
-                  [t('profile.fields.phone'), profile.personal.phone],
-                ].map(([label, value]) => (
-                  <div
-                    key={label}
-                    className="border-app-border border-b pb-2 last:border-0 last:pb-0"
-                  >
-                    <dt className="text-app-muted">{label}</dt>
-                    <dd className="text-app mt-0.5 break-words font-semibold">{value}</dd>
-                  </div>
-                ))}
+                  [Users, t('profile.fields.className'), profile.className],
+                  [Mail, t('profile.fields.email'), profile.personal.email],
+                  [Phone, t('profile.fields.phone'), profile.personal.phone],
+                ].map(([Icon, label, value]) => {
+                  const RowIcon = Icon as typeof Users
+                  return (
+                    <div
+                      key={label as string}
+                      className="bg-surface-muted/60 flex min-w-0 items-center gap-2.5 rounded-lg px-2.5 py-2"
+                    >
+                      <span className="soft-primary grid h-8 w-8 shrink-0 place-items-center rounded-lg">
+                        <RowIcon size={15} />
+                      </span>
+                      <div className="min-w-0">
+                        <dt className="text-app-muted text-xs">{label as string}</dt>
+                        <dd className="text-app break-words font-semibold leading-tight">
+                          {(value as string) || '—'}
+                        </dd>
+                      </div>
+                    </div>
+                  )
+                })}
               </dl>
             </section>
           </div>
@@ -102,17 +126,17 @@ export function ProfileEditPage() {
               </span>
               {t('profile.paymentInfo')}
             </h2>
-            <dl className="mt-2 grid gap-2">
-              <div>
-                <dt className="text-app-muted">{t('profile.fields.accountHolder')}</dt>
+            <dl className="mt-2.5 grid gap-2 sm:grid-cols-3 xl:grid-cols-1">
+              <div className="bg-surface-muted/60 rounded-lg px-2.5 py-1.5">
+                <dt className="text-app-muted text-xs">{t('profile.fields.accountHolder')}</dt>
                 <dd className="text-app font-semibold">{profile.payment.accountHolder}</dd>
               </div>
-              <div>
-                <dt className="text-app-muted">{t('profile.fields.accountNumber')}</dt>
-                <dd className="text-app font-semibold">{maskedAccountNumber}</dd>
+              <div className="bg-surface-muted/60 rounded-lg px-2.5 py-1.5">
+                <dt className="text-app-muted text-xs">{t('profile.fields.accountNumber')}</dt>
+                <dd className="text-app font-semibold tracking-wide">{maskedAccountNumber}</dd>
               </div>
-              <div>
-                <dt className="text-app-muted">{t('profile.fields.bank')}</dt>
+              <div className="bg-surface-muted/60 rounded-lg px-2.5 py-1.5">
+                <dt className="text-app-muted text-xs">{t('profile.fields.bank')}</dt>
                 <dd className="text-app font-semibold">
                   {profile.payment.bank} · {profile.payment.bankBranch}
                 </dd>
@@ -121,11 +145,11 @@ export function ProfileEditPage() {
           </section>
         </aside>
 
-        <main className="border-app-border bg-surface flex flex-col rounded-xl border px-4 pb-4 xl:min-h-0 xl:overflow-hidden">
+        <main className="border-app-border bg-surface flex flex-col rounded-xl border px-3 pb-3 sm:px-4 sm:pb-4 xl:min-h-0 xl:overflow-hidden">
           <ProfileSection title={t('profile.educationInfo')} icon={GraduationCap} embedded>
-            <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
               {educationDetails.map(([label, value]) => (
-                <div key={label} className="flex min-h-0 items-center px-3 py-1">
+                <div key={label} className="flex min-h-0 items-center xl:px-3 xl:py-1">
                   <ProfileField label={label}>
                     <ProfileValue>{value}</ProfileValue>
                   </ProfileField>
@@ -135,7 +159,7 @@ export function ProfileEditPage() {
           </ProfileSection>
 
           <ProfileSection title={t('profile.personalInfo')} icon={UserRound} embedded>
-            <div className="grid gap-x-4 gap-y-2 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid grid-cols-2 gap-x-4 gap-y-2 lg:grid-cols-4">
               <ProfileField label={t('profile.fields.fullName')}>
                 <ProfileValue>{profile.fullName}</ProfileValue>
               </ProfileField>
@@ -187,7 +211,7 @@ export function ProfileEditPage() {
               className="xl:flex xl:min-h-0 xl:flex-col"
               contentClassName="xl:min-h-0 xl:flex-1"
             >
-              <div className="grid gap-x-4 gap-y-2 sm:grid-cols-3 xl:grid-cols-5">
+              <div className="grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-3 xl:grid-cols-5">
                 <ProfileField label={t('profile.fields.documentType')}>
                   <ProfileValue>
                     {t(`profile.values.${profile.identity.documentType}`)}

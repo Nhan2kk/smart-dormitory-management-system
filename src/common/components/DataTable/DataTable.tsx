@@ -6,6 +6,31 @@ import { Pagination } from '../Pagination'
 
 const DEFAULT_PAGE_SIZE = 20
 
+/** Vị trí `left` (px) của từng cột ghim = tổng độ rộng các cột ghim đứng trước nó. */
+function getPinnedOffsets<T>(columns: DataTableProps<T>['columns']) {
+  const offsets: Record<string, number> = {}
+  let left = 0
+  let lastPinnedKey: string | null = null
+  for (const column of columns) {
+    if (column.pinned !== 'left') continue
+    offsets[column.key] = left
+    left += typeof column.width === 'number' ? column.width : 0
+    lastPinnedKey = column.key
+  }
+  return { offsets, lastPinnedKey }
+}
+
+function pinnedProps<T>(
+  column: DataTableProps<T>['columns'][number],
+  pinned: ReturnType<typeof getPinnedOffsets>,
+) {
+  if (column.pinned !== 'left') return { className: '', style: undefined }
+  return {
+    className: `pinned-cell ${pinned.lastPinnedKey === column.key ? 'pinned-cell-edge' : ''}`,
+    style: { left: pinned.offsets[column.key] },
+  }
+}
+
 const ALIGN_CLASS = {
   left: 'text-left',
   center: 'text-center',
@@ -34,6 +59,7 @@ export function DataTable<T>({
   const pageSize = paginationConfig?.pageSize ?? internalPageSize
   const isServerPaginated = paginationConfig?.totalItems !== undefined
   const totalItems = paginationConfig?.totalItems ?? rows.length
+  const pinned = getPinnedOffsets(columns)
   const visibleRows =
     paginationConfig && !isServerPaginated
       ? rows.slice((currentPage - 1) * pageSize, currentPage * pageSize)
@@ -64,14 +90,18 @@ export function DataTable<T>({
           </colgroup>
           <thead className="table-head text-app-muted sticky top-0 z-10">
             <tr>
-              {columns.map((column) => (
-                <th
-                  key={column.key}
-                  className={`px-3 py-2.5 font-semibold ${ALIGN_CLASS[column.align ?? 'center']} ${column.headerClassName ?? ''}`}
-                >
-                  {column.header}
-                </th>
-              ))}
+              {columns.map((column) => {
+                const pin = pinnedProps(column, pinned)
+                return (
+                  <th
+                    key={column.key}
+                    style={pin.style}
+                    className={`px-3 py-2.5 font-semibold ${ALIGN_CLASS[column.align ?? 'center']} ${pin.className} ${column.headerClassName ?? ''}`}
+                  >
+                    {column.header}
+                  </th>
+                )
+              })}
             </tr>
           </thead>
           <tbody>
@@ -99,20 +129,24 @@ export function DataTable<T>({
                     onClick={() => onRowClick?.(row)}
                     className={`${onRowClick ? 'cursor-pointer' : ''} ${customRowClass}`}
                   >
-                    {columns.map((column) => (
-                      <td
-                        key={column.key}
-                        data-column={column.dataColumn}
-                        className={`px-3 py-2.5 ${ALIGN_CLASS[column.align ?? 'left']} ${column.cellClassName ?? ''}`}
-                      >
-                        {column.render(
-                          row,
-                          paginationConfig && !isServerPaginated
-                            ? (currentPage - 1) * pageSize + index
-                            : index,
-                        )}
-                      </td>
-                    ))}
+                    {columns.map((column) => {
+                      const pin = pinnedProps(column, pinned)
+                      return (
+                        <td
+                          key={column.key}
+                          data-column={column.dataColumn}
+                          style={pin.style}
+                          className={`px-3 py-2.5 ${ALIGN_CLASS[column.align ?? 'left']} ${pin.className} ${column.cellClassName ?? ''}`}
+                        >
+                          {column.render(
+                            row,
+                            paginationConfig && !isServerPaginated
+                              ? (currentPage - 1) * pageSize + index
+                              : index,
+                          )}
+                        </td>
+                      )
+                    })}
                   </tr>
                 )
               })

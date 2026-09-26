@@ -2,7 +2,6 @@ import { httpClient } from '../../../common/services/axios'
 import { mapRequestTimeline, type RawTimelineItem } from '../../../common/utils/requestTimeline'
 import type {
   Bill,
-  CostResponsibility,
   PaginatedResponse,
   RoomTransferAssetEvaluation,
   RoomTransferAttachment,
@@ -10,7 +9,6 @@ import type {
   RoomTransferRequest,
   RoomTransferRequestStatus,
 } from '../../../common/types'
-import type { AssetRecord } from '../../../common/types/asset.type'
 
 interface RoomTransferRequestDto {
   id: string
@@ -42,11 +40,14 @@ interface RoomTransferRequestDto {
   refundConfirmed: boolean | null
   refundConfirmedBy: string | null
   refundConfirmedAt: string | null
+  refundProofs: RoomTransferAttachment[] | null
   settledAt: string | null
   expiredAt: string | null
   forcedCompletionNote: string | null
   forcedCompletionBy: string | null
   forcedCompletionAt: string | null
+  postTransferCheckInId: string | null
+  postTransferCheckInStatus: RoomTransferRequest['postTransferCheckInStatus']
   history: RawTimelineItem[]
 }
 
@@ -83,11 +84,14 @@ function mapResponse(dto: RoomTransferRequestDto): RoomTransferRequest {
     refundConfirmed: dto.refundConfirmed ?? false,
     refundConfirmedBy: dto.refundConfirmedBy ?? null,
     refundConfirmedAt: dto.refundConfirmedAt ?? null,
+    refundProofs: dto.refundProofs ?? [],
     settledAt: dto.settledAt ?? null,
     expiredAt: dto.expiredAt ?? null,
     forcedCompletionNote: dto.forcedCompletionNote ?? null,
     forcedCompletionBy: dto.forcedCompletionBy ?? null,
     forcedCompletionAt: dto.forcedCompletionAt ?? null,
+    postTransferCheckInId: dto.postTransferCheckInId ?? null,
+    postTransferCheckInStatus: dto.postTransferCheckInStatus ?? null,
   }
 }
 
@@ -100,19 +104,21 @@ export interface RoomTransferCreateBody {
   attachmentIds?: string[]
 }
 
-export interface RoomTransferApproveAssetEvaluation {
-  assetId: string
-  status: 'ok' | 'issue'
-  issueType?: string
+/** Chứng từ BQL đính kèm khi xác nhận đã hoàn trả tiền thừa cho sinh viên. */
+export interface RoomTransferRefundProof {
+  proofAttachmentIds: string[]
   note?: string
-  evidenceAttachmentIds?: string[]
-  costAmount?: number
-  costResponsibility?: CostResponsibility
 }
 
 export interface RoomTransferPricePreview {
   priceDifferenceAmount: number | null
   refundAmount: number | null
+  // Dùng để giải thích cách tính — có thể thiếu (undefined) nếu BE cũ chưa trả
+  currentRoomPrice?: number | null
+  desiredRoomPrice?: number | null
+  monthlyDifference?: number | null
+  remainingMonths?: number | null
+  totalMonths?: number | null
 }
 
 export interface RoomTransferSearchQuery {
@@ -192,15 +198,15 @@ export const roomTransferRequestApi = {
     return { ...res, content: res.content.map(mapResponse) }
   },
 
-  async getAssetChecklist(id: string): Promise<AssetRecord[]> {
-    return httpClient<AssetRecord[]>(`/management/room-transfer-requests/${id}/asset-checklist`)
-  },
-
+  /**
+   * Duyệt yêu cầu chuyển phòng. Không còn bước BQL kiểm tra tài sản phòng cũ: tài sản phòng mới do
+   * sinh viên kiểm tra khi nhận phòng, nên không gửi `assetEvaluations` (BE mặc định mọi tài sản "ok").
+   * Khi phòng mới rẻ hơn (KTX phải hoàn trả) bắt buộc kèm `refund` = chứng từ đã hoàn trả.
+   */
   async approve(
     id: string,
     note?: string,
-    assetEvaluations?: RoomTransferApproveAssetEvaluation[],
-    refunded?: boolean,
+    refund?: RoomTransferRefundProof,
   ): Promise<RoomTransferRequest> {
     const dto = await httpClient<RoomTransferRequestDto>(
       `/management/room-transfer-requests/${id}/approve`,
@@ -208,8 +214,10 @@ export const roomTransferRequestApi = {
         method: 'PUT',
         body: JSON.stringify({
           note: note ?? null,
-          assetEvaluations: assetEvaluations ?? [],
-          refunded: refunded ?? false,
+          assetEvaluations: [],
+          refunded: Boolean(refund),
+          refundProofAttachmentIds: refund?.proofAttachmentIds ?? [],
+          refundNote: refund?.note || null,
         }),
       },
     )
@@ -238,12 +246,15 @@ export const roomTransferRequestApi = {
     return mapResponse(dto)
   },
 
-  async markRefunded(id: string, note?: string): Promise<RoomTransferRequest> {
+  async markRefunded(id: string, refund: RoomTransferRefundProof): Promise<RoomTransferRequest> {
     const dto = await httpClient<RoomTransferRequestDto>(
       `/management/room-transfer-requests/${id}/mark-refunded`,
       {
         method: 'PUT',
-        body: JSON.stringify({ note: note ?? null }),
+        body: JSON.stringify({
+          note: refund.note || null,
+          proofAttachmentIds: refund.proofAttachmentIds,
+        }),
       },
     )
     return mapResponse(dto)

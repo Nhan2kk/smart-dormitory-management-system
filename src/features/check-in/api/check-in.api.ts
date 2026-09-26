@@ -3,10 +3,12 @@ import { isNotFoundError } from '../../../common/services/interceptor'
 import { roomTransferRequestApi } from '../../room-transfer-requests/api/room-transfer-request.api'
 import type { RoomTransferFormDraft } from '../../../common/types'
 import type {
+  CheckInPreviousLocation,
   CheckInRecord,
   CheckInRoomTransferRequest,
   CheckInSubmissionResult,
   CheckInRoomTransferResult,
+  CheckInType,
   HandoverAsset,
 } from '../../../common/types/check-in.type'
 import type { RoomTransferRequestStatus } from '../../../common/types/room-transfer-request.type'
@@ -32,6 +34,9 @@ interface CheckInRecordDto {
   depositPaid: number | null
   hasSignature: boolean
   lockedAt: string | null
+  checkInType: CheckInType | null
+  roomTransferRequestId: string | null
+  previousLocation: CheckInPreviousLocation | null
 }
 
 function mapRecord(dto: CheckInRecordDto): CheckInRecord {
@@ -56,6 +61,9 @@ function mapRecord(dto: CheckInRecordDto): CheckInRecord {
     depositPaid: dto.depositPaid ?? 0,
     hasSignature: dto.hasSignature,
     lockedAt: dto.lockedAt ?? undefined,
+    checkInType: dto.checkInType ?? 'registration',
+    roomTransferRequestId: dto.roomTransferRequestId ?? undefined,
+    previousLocation: dto.previousLocation ?? undefined,
   }
 }
 

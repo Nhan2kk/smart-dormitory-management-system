@@ -1,3 +1,4 @@
+import { BedDouble } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { DataTableColumn, DormFloor, DormRoom } from '../../../common/types'
@@ -33,10 +34,6 @@ function StatusBadge({ status }: { status: DormRoom['status'] }) {
 
   const { label, cls } = config[status]
   return <span className={`status-badge border text-[13px] ${cls}`}>{label}</span>
-}
-
-function formatPrice(amount: number): string {
-  return amount.toLocaleString('vi-VN')
 }
 
 export function RoomTable({
@@ -93,13 +90,6 @@ export function RoomTable({
       render: (room) => room.capacity,
     },
     {
-      key: 'pricePerMonth',
-      header: t('dormRegistration.table.pricePerMonth'),
-      align: 'center',
-      cellClassName: 'text-app-muted',
-      render: (room) => formatPrice(room.pricePerMonth),
-    },
-    {
       key: 'status',
       header: t('dormRegistration.table.status'),
       dataColumn: 'status',
@@ -107,6 +97,28 @@ export function RoomTable({
       render: (room) => <StatusBadge status={room.status} />,
     },
   ]
+
+  // Card mobile: ô số thứ tự + tên phòng + trạng thái ở một hàng, số giường ở hàng dưới —
+  // gọn hơn layout card tự sinh (mỗi cột một dòng riêng).
+  const renderRoomCard = (room: DormRoom, index: number) => (
+    <div className="space-y-2.5">
+      <div className="flex items-center gap-3">
+        <span className="soft-primary grid h-10 w-10 shrink-0 place-items-center rounded-lg font-semibold">
+          {(safePage - 1) * pageSize + index + 1}
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="text-app-muted text-xs">{t('dormRegistration.table.roomCode')}</p>
+          <p className="text-app truncate text-base font-semibold">{room.code}</p>
+        </div>
+        <StatusBadge status={room.status} />
+      </div>
+      <div className="border-app-border text-app-muted flex items-center gap-2 border-t pt-2.5">
+        <BedDouble size={15} className="shrink-0" />
+        <span className="text-xs">{t('dormRegistration.table.capacity')}</span>
+        <strong className="text-app ml-auto">{room.capacity}</strong>
+      </div>
+    </div>
+  )
 
   const handleRoomClick = (room: DormRoom) => {
     const isDisabled = room.status === 'full' || room.status === 'maintenance'
@@ -135,6 +147,7 @@ export function RoomTable({
               room.status === 'full' || room.status === 'maintenance' ? 'bg-surface-muted/50' : ''
             }
             minWidth={412}
+            renderCard={renderRoomCard}
             emptyContent={t('dormRegistration.noRooms')}
           />
         </div>

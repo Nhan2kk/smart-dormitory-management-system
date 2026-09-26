@@ -3,9 +3,13 @@ import { mapRequestTimeline, type RawTimelineItem } from '../../../common/utils/
 import type {
   Bill,
   PaginatedResponse,
+  RoomCheckoutApproveAssetEvaluation,
+  RoomCheckoutChecklistAsset,
   RoomCheckoutExtraCharge,
+  RoomCheckoutRefundPreview,
   RoomCheckoutRequest,
   RoomCheckoutRequestStatus,
+  RoomTransferAssetEvaluation,
   RoomTransferAttachment,
 } from '../../../common/types'
 
@@ -40,6 +44,25 @@ interface RoomCheckoutRequestDto {
   remainingDebtAfterDeposit: number | null
   settledAt: string | null
   bills: Bill[] | null
+  assetEvaluations: RoomTransferAssetEvaluation[] | null
+  assetInspectionCompletedAt: string | null
+  compensationAmount: number | null
+  rentRefundAmount: number | null
+  debtOffsetAmount: number | null
+  refundPayoutAmount: number | null
+  monthlyRentPrice: number | null
+  usedMonths: number | null
+  remainingMonths: number | null
+  totalMonths: number | null
+  refundConfirmed: boolean | null
+  refundConfirmedBy: string | null
+  refundConfirmedAt: string | null
+  refundProofs: RoomTransferAttachment[] | null
+  settlementRequired: boolean | null
+  forcedCompletionNote: string | null
+  forcedCompletionBy: string | null
+  forcedCompletionAt: string | null
+  vacatedAt: string | null
 }
 
 function mapResponse(dto: RoomCheckoutRequestDto): RoomCheckoutRequest {
@@ -70,6 +93,25 @@ function mapResponse(dto: RoomCheckoutRequestDto): RoomCheckoutRequest {
     remainingDebtAfterDeposit: dto.remainingDebtAfterDeposit,
     settledAt: dto.settledAt,
     bills: dto.bills ?? [],
+    assetEvaluations: dto.assetEvaluations ?? [],
+    assetInspectionCompletedAt: dto.assetInspectionCompletedAt ?? null,
+    compensationAmount: dto.compensationAmount ?? null,
+    rentRefundAmount: dto.rentRefundAmount ?? null,
+    debtOffsetAmount: dto.debtOffsetAmount ?? null,
+    refundPayoutAmount: dto.refundPayoutAmount ?? null,
+    monthlyRentPrice: dto.monthlyRentPrice ?? null,
+    usedMonths: dto.usedMonths ?? null,
+    remainingMonths: dto.remainingMonths ?? null,
+    totalMonths: dto.totalMonths ?? null,
+    refundConfirmed: dto.refundConfirmed ?? false,
+    refundConfirmedBy: dto.refundConfirmedBy ?? null,
+    refundConfirmedAt: dto.refundConfirmedAt ?? null,
+    refundProofs: dto.refundProofs ?? [],
+    settlementRequired: dto.settlementRequired ?? false,
+    forcedCompletionNote: dto.forcedCompletionNote ?? null,
+    forcedCompletionBy: dto.forcedCompletionBy ?? null,
+    forcedCompletionAt: dto.forcedCompletionAt ?? null,
+    vacatedAt: dto.vacatedAt ?? null,
   }
 }
 
@@ -89,9 +131,17 @@ export interface RoomCheckoutSearchQuery {
   room?: string
 }
 
+/** Chứng từ BQL đính kèm khi KTX còn phải chi trả tiền hoàn cho sinh viên sau cấn trừ nợ. */
+export interface RoomCheckoutRefundProof {
+  proofAttachmentIds: string[]
+  note?: string
+}
+
 export interface RoomCheckoutApproveBody {
   note?: string
+  assetEvaluations?: RoomCheckoutApproveAssetEvaluation[]
   extraCharges?: RoomCheckoutExtraCharge[]
+  refund?: RoomCheckoutRefundProof
 }
 
 export const roomCheckoutRequestApi = {
@@ -131,12 +181,33 @@ export const roomCheckoutRequestApi = {
     return { ...res, content: res.content.map(mapResponse) }
   },
 
+  /** Tài sản phòng đang ở kèm `checkInBaseline` (hư hại sinh viên đã báo lúc nhận phòng). */
+  async getAssetChecklist(id: string): Promise<RoomCheckoutChecklistAsset[]> {
+    return httpClient<RoomCheckoutChecklistAsset[]>(
+      `/management/room-checkout-requests/${id}/asset-checklist`,
+    )
+  },
+
+  /** Chỉ dùng khi `pending` (409 nếu đã xử lý). Số trả về là mức tối đa — BE tính lại lúc duyệt. */
+  async previewRefund(id: string): Promise<RoomCheckoutRefundPreview> {
+    return httpClient<RoomCheckoutRefundPreview>(
+      `/management/room-checkout-requests/${id}/refund-preview`,
+    )
+  },
+
   async approve(id: string, body: RoomCheckoutApproveBody = {}): Promise<RoomCheckoutRequest> {
     const dto = await httpClient<RoomCheckoutRequestDto>(
       `/management/room-checkout-requests/${id}/approve`,
       {
         method: 'PUT',
-        body: JSON.stringify({ note: body.note ?? null, extraCharges: body.extraCharges ?? [] }),
+        body: JSON.stringify({
+          note: body.note || null,
+          assetEvaluations: body.assetEvaluations ?? [],
+          extraCharges: body.extraCharges ?? [],
+          refunded: Boolean(body.refund),
+          refundProofAttachmentIds: body.refund?.proofAttachmentIds ?? [],
+          refundNote: body.refund?.note || null,
+        }),
       },
     )
     return mapResponse(dto)
@@ -148,6 +219,17 @@ export const roomCheckoutRequestApi = {
       {
         method: 'PUT',
         body: JSON.stringify({ note: note ?? null }),
+      },
+    )
+    return mapResponse(dto)
+  },
+
+  async forceComplete(id: string, reason: string): Promise<RoomCheckoutRequest> {
+    const dto = await httpClient<RoomCheckoutRequestDto>(
+      `/management/room-checkout-requests/${id}/force-complete`,
+      {
+        method: 'PUT',
+        body: JSON.stringify({ reason }),
       },
     )
     return mapResponse(dto)

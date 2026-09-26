@@ -1,7 +1,16 @@
 import type { AttachmentRecord } from './attachment.type'
 import type { RoomTransferRequestStatus } from './room-transfer-request.type'
 
-export type CheckInStatus = 'pending' | 'completed'
+export type CheckInStatus = 'pending' | 'completed' | 'cancelled'
+
+export type CheckInType = 'registration' | 'room_transfer'
+
+export interface CheckInPreviousLocation {
+  building: string | null
+  floor: string | null
+  room: string | null
+  bed: string | null
+}
 
 export interface HandoverAsset {
   id: string
@@ -54,6 +63,10 @@ export interface CheckInRecord {
   depositPaid: number
   hasSignature: boolean
   lockedAt?: string
+  checkInType: CheckInType
+  // Chỉ có giá trị khi checkInType = 'room_transfer'
+  roomTransferRequestId?: string
+  previousLocation?: CheckInPreviousLocation
   maintenanceRequests?: CheckInMaintenanceRequest[]
   roomTransferRequest?: CheckInRoomTransferRequest
 }

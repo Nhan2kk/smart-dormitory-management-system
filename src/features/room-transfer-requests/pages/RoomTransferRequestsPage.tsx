@@ -5,55 +5,39 @@ import {
   Building2,
   CalendarDays,
   Check,
-  CheckCircle2,
   Clock3,
   Download,
   FileText,
   Image,
-  ImagePlus,
-  Minus,
   RotateCcw,
   Search,
   ShieldAlert,
-  TrendingDown,
-  TrendingUp,
-  X,
 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
-import { Button, Dropdown, PermissionGate } from '../../../common/components'
+import {
+  Button,
+  Dropdown,
+  PermissionGate,
+  PriceDifferencePreview,
+} from '../../../common/components'
 import { PERMISSIONS } from '../../../common/constants/permissions'
 import { useDebounce } from '../../../common/hooks/useDebounce'
 import { getErrorMessage } from '../../../common/services/interceptor'
-import type {
-  AttachmentRecord,
-  BuildingRecord,
-  CostResponsibility,
-  RoomTransferRequest,
-} from '../../../common/types'
-import type { AssetRecord } from '../../../common/types/asset.type'
-import { attachmentApi } from '../../attachments/api/attachment.api'
+import type { BuildingRecord, RoomTransferRequest } from '../../../common/types'
 import { buildingApi } from '../../buildings/api/building.api'
 import {
   roomTransferRequestApi,
-  type RoomTransferApproveAssetEvaluation,
+  type RoomTransferRefundProof,
   type RoomTransferPricePreview,
 } from '../api/room-transfer-request.api'
 import { RoomTransferRequestsTable } from '../components/RoomTransferRequestsTable'
+import { RefundProofModal } from '../components/RefundProofModal'
 import { STATUS_CLASS } from '../constants'
 import { useRoomTransferRequestsAdmin } from '../hooks/useRoomTransferRequestsAdmin'
 
 const STATUS_VALUES = ['pending', 'awaiting_settlement', 'approved', 'rejected', 'expired'] as const
-
-type AssetEvaluationDraft = {
-  status: 'ok' | 'issue'
-  issueType: string
-  note: string
-  costAmount: string
-  costResponsibility: CostResponsibility
-  evidence: AttachmentRecord[]
-}
 
 export function RoomTransferRequestsPage() {
   const { t, i18n } = useTranslation()
@@ -70,13 +54,7 @@ export function RoomTransferRequestsPage() {
   const [pageSize, setPageSize] = useState(20)
   const [note, setNote] = useState('')
   const [isProcessing, setIsProcessing] = useState(false)
-  const [approveModalOpen, setApproveModalOpen] = useState(false)
-  const [checklist, setChecklist] = useState<AssetRecord[]>([])
-  const [isLoadingChecklist, setIsLoadingChecklist] = useState(false)
-  const [forceCompleteOpen, setForceCompleteOpen] = useState(false)
-  const [forceReason, setForceReason] = useState('')
-  const [markRefundedOpen, setMarkRefundedOpen] = useState(false)
-  const [refundNote, setRefundNote] = useState('')
+  const [refundModal, setRefundModal] = useState<'approve' | 'markRefunded' | null>(null)
   const [pricePreview, setPricePreview] = useState<RoomTransferPricePreview | null>(null)
   const [isLoadingPreview, setIsLoadingPreview] = useState(false)
   const locale = i18n.resolvedLanguage === 'en' ? 'en-US' : 'vi-VN'
@@ -159,30 +137,13 @@ export function RoomTransferRequestsPage() {
     }
   }
 
-  const openApproveModal = async () => {
-    if (!selected) return
-    setApproveModalOpen(true)
-    setIsLoadingChecklist(true)
-    try {
-      setChecklist(await roomTransferRequestApi.getAssetChecklist(selected.id))
-    } catch (e) {
-      notify(getErrorMessage(e), 'error')
-      setApproveModalOpen(false)
-    } finally {
-      setIsLoadingChecklist(false)
-    }
-  }
-
-  const submitApprove = async (
-    evaluations: RoomTransferApproveAssetEvaluation[],
-    refunded: boolean,
-  ) => {
+  const handleApprove = async (refund?: RoomTransferRefundProof) => {
     if (!selected) return
     setIsProcessing(true)
     try {
-      await roomTransferRequestApi.approve(selected.id, note, evaluations, refunded)
+      await roomTransferRequestApi.approve(selected.id, note, refund)
       setNote('')
-      setApproveModalOpen(false)
+      setRefundModal(null)
       await reload()
       notify(t('roomTransfer.messages.approved'), 'success')
     } catch (e) {
@@ -192,29 +153,21 @@ export function RoomTransferRequestsPage() {
     }
   }
 
-  const handleForceComplete = async () => {
-    if (!selected || !forceReason.trim()) return
-    setIsProcessing(true)
-    try {
-      await roomTransferRequestApi.forceComplete(selected.id, forceReason)
-      setForceCompleteOpen(false)
-      setForceReason('')
-      await reload()
-      notify(t('roomTransfer.messages.forceCompleted'), 'success')
-    } catch (e) {
-      notify(getErrorMessage(e), 'error')
-    } finally {
-      setIsProcessing(false)
+  // Phòng mới rẻ hơn (KTX phải hoàn trả) → bắt buộc nhập chứng từ đã hoàn trả trước khi duyệt
+  const requestApprove = () => {
+    if (pricePreview?.refundAmount && pricePreview.refundAmount > 0) {
+      setRefundModal('approve')
+      return
     }
+    void handleApprove()
   }
 
-  const handleMarkRefunded = async () => {
+  const handleMarkRefunded = async (refund: RoomTransferRefundProof) => {
     if (!selected) return
     setIsProcessing(true)
     try {
-      await roomTransferRequestApi.markRefunded(selected.id, refundNote)
-      setMarkRefundedOpen(false)
-      setRefundNote('')
+      await roomTransferRequestApi.markRefunded(selected.id, refund)
+      setRefundModal(null)
       await reload()
       notify(t('roomTransfer.messages.refunded'), 'success')
     } catch (e) {
@@ -348,43 +301,26 @@ export function RoomTransferRequestsPage() {
           pricePreview={pricePreview}
           isLoadingPreview={isLoadingPreview}
           onNoteChange={setNote}
-          onApprove={() => void openApproveModal()}
+          onApprove={requestApprove}
           onReject={() => void handleReject()}
-          onForceComplete={() => setForceCompleteOpen(true)}
-          onMarkRefunded={() => setMarkRefundedOpen(true)}
+          onMarkRefunded={() => setRefundModal('markRefunded')}
           onDownload={() => notify(t('roomTransfer.messages.downloaded'), 'success')}
         />
       </div>
 
-      {approveModalOpen && selected && (
-        <ApproveAssetChecklistModal
-          checklist={checklist}
-          isLoading={isLoadingChecklist}
-          isSubmitting={isProcessing}
-          pricePreview={pricePreview}
+      {refundModal && selected && (
+        <RefundProofModal
+          mode={refundModal}
+          refundAmount={
+            (refundModal === 'approve' ? pricePreview?.refundAmount : selected.refundAmount) ?? 0
+          }
+          pricePreview={refundModal === 'approve' ? pricePreview : null}
           money={money}
-          onClose={() => setApproveModalOpen(false)}
-          onSubmit={(evaluations, refunded) => void submitApprove(evaluations, refunded)}
-        />
-      )}
-
-      {forceCompleteOpen && selected && (
-        <ForceCompleteModal
-          reason={forceReason}
           isSubmitting={isProcessing}
-          onReasonChange={setForceReason}
-          onClose={() => setForceCompleteOpen(false)}
-          onSubmit={() => void handleForceComplete()}
-        />
-      )}
-
-      {markRefundedOpen && selected && (
-        <MarkRefundedModal
-          note={refundNote}
-          isSubmitting={isProcessing}
-          onNoteChange={setRefundNote}
-          onClose={() => setMarkRefundedOpen(false)}
-          onSubmit={() => void handleMarkRefunded()}
+          onClose={() => setRefundModal(null)}
+          onSubmit={(refund) =>
+            void (refundModal === 'approve' ? handleApprove(refund) : handleMarkRefunded(refund))
+          }
         />
       )}
     </div>
@@ -402,7 +338,6 @@ function RequestDetails({
   onNoteChange,
   onApprove,
   onReject,
-  onForceComplete,
   onMarkRefunded,
   onDownload,
 }: {
@@ -416,7 +351,6 @@ function RequestDetails({
   onNoteChange: (value: string) => void
   onApprove: () => void
   onReject: () => void
-  onForceComplete: () => void
   onMarkRefunded: () => void
   onDownload: () => void
 }) {
@@ -494,7 +428,9 @@ function RequestDetails({
             {isLoadingPreview && !pricePreview ? (
               <LoadingRow />
             ) : (
-              pricePreview && <PricePreviewNotice preview={pricePreview} money={money} />
+              pricePreview && (
+                <PriceDifferencePreview preview={pricePreview} money={money} audience="admin" />
+              )
             )}
           </DetailSection>
         )}
@@ -571,6 +507,16 @@ function RequestDetails({
           </div>
         </DetailSection>
 
+        {request.status === 'approved' && request.postTransferCheckInStatus && (
+          <DetailSection title={t('roomTransfer.details.postCheckIn')}>
+            <span
+              className={`${request.postTransferCheckInStatus === 'completed' ? 'soft-success' : 'soft-warning'} status-badge`}
+            >
+              {t(`roomTransfer.details.postCheckInStatus.${request.postTransferCheckInStatus}`)}
+            </span>
+          </DetailSection>
+        )}
+
         {request.assetEvaluations.length > 0 && (
           <DetailSection title={t('roomTransfer.details.assetEvaluations')}>
             <div className="space-y-2">
@@ -587,15 +533,17 @@ function RequestDetails({
                       {t(`roomTransfer.assetStatus.${evaluation.status}`)}
                     </span>
                   </div>
-                  {evaluation.note && (
-                    <p className="text-app-muted mt-1.5">{evaluation.note}</p>
-                  )}
+                  {evaluation.note && <p className="text-app-muted mt-1.5">{evaluation.note}</p>}
                   {evaluation.costAmount !== null && evaluation.costAmount > 0 && (
                     <p className="text-app mt-1.5 font-semibold">
                       {money(evaluation.costAmount)}
                       {evaluation.costResponsibility && (
                         <span className="text-app-muted ml-1 font-normal">
-                          ({t(`supportMaintenance.costResponsibility.${evaluation.costResponsibility}`)})
+                          (
+                          {t(
+                            `supportMaintenance.costResponsibility.${evaluation.costResponsibility}`,
+                          )}
+                          )
                         </span>
                       )}
                     </p>
@@ -680,6 +628,28 @@ function RequestDetails({
                 </p>
               )}
             </div>
+            {request.refundProofs.length > 0 && (
+              <div className="border-app-border mt-2.5 space-y-2 border-t pt-2.5">
+                <p className="text-app-muted">{t('roomTransfer.details.refundProofs')}</p>
+                {request.refundProofs.map((proof) => (
+                  <a
+                    key={proof.id}
+                    href={proof.url ?? '#'}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="border-app-border interactive-muted flex min-w-0 items-center gap-2 rounded-lg border p-2"
+                  >
+                    <span className={proof.kind === 'document' ? 'soft-danger' : 'soft-primary'}>
+                      <span className="grid h-8 w-8 place-items-center rounded-lg">
+                        {proof.kind === 'document' ? <FileText size={16} /> : <Image size={16} />}
+                      </span>
+                    </span>
+                    <span className="text-app min-w-0 flex-1 truncate font-medium">{proof.name}</span>
+                    <Download className="text-primary shrink-0" size={15} />
+                  </a>
+                ))}
+              </div>
+            )}
             {!request.refundConfirmed && (
               <p className="soft-danger mt-2 rounded-lg p-2.5 leading-5">
                 {t('roomTransfer.details.refundNotice')}
@@ -726,17 +696,10 @@ function RequestDetails({
               return (
                 <>
                   {canMarkRefunded && (
-                    <Button variant="secondary" onClick={onMarkRefunded}>
+                    <Button variant="secondary" className="col-span-2" onClick={onMarkRefunded}>
                       {t('roomTransfer.actions.markRefunded')}
                     </Button>
                   )}
-                  <Button
-                    variant="secondary"
-                    className={canMarkRefunded ? '' : 'col-span-2'}
-                    onClick={onForceComplete}
-                  >
-                    {t('roomTransfer.actions.forceComplete')}
-                  </Button>
                 </>
               )
             })()
@@ -749,7 +712,10 @@ function RequestDetails({
               >
                 {t('roomTransfer.actions.reject')}
               </Button>
-              <Button onClick={onApprove} disabled={isProcessing || request.status !== 'pending'}>
+              <Button
+                onClick={onApprove}
+                disabled={isProcessing || isLoadingPreview || request.status !== 'pending'}
+              >
                 {t('roomTransfer.actions.approve')}
               </Button>
             </>
@@ -757,365 +723,6 @@ function RequestDetails({
         </PermissionGate>
       </div>
     </aside>
-  )
-}
-
-function ApproveAssetChecklistModal({
-  checklist,
-  isLoading,
-  isSubmitting,
-  pricePreview,
-  money,
-  onClose,
-  onSubmit,
-}: {
-  checklist: AssetRecord[]
-  isLoading: boolean
-  isSubmitting: boolean
-  pricePreview: RoomTransferPricePreview | null
-  money: (value: number) => string
-  onClose: () => void
-  onSubmit: (evaluations: RoomTransferApproveAssetEvaluation[], refunded: boolean) => void
-}) {
-  const { t } = useTranslation()
-  const { notify } = useAppStore()
-  const [drafts, setDrafts] = useState<Record<string, AssetEvaluationDraft>>({})
-  const [uploadingId, setUploadingId] = useState<string | null>(null)
-  const [refunded, setRefunded] = useState(false)
-
-  const getDraft = (assetId: string): AssetEvaluationDraft =>
-    drafts[assetId] ?? {
-      status: 'ok',
-      issueType: 'damaged',
-      note: '',
-      costAmount: '',
-      costResponsibility: 'none',
-      evidence: [],
-    }
-
-  const updateDraft = (assetId: string, patch: Partial<AssetEvaluationDraft>) => {
-    setDrafts((current) => ({ ...current, [assetId]: { ...getDraft(assetId), ...patch } }))
-  }
-
-  const handleEvidenceFiles = async (assetId: string, files: File[]) => {
-    if (!files.length) return
-    setUploadingId(assetId)
-    try {
-      const uploaded = await attachmentApi.uploadAll(files)
-      const current = getDraft(assetId)
-      updateDraft(assetId, { evidence: [...current.evidence, ...uploaded] })
-    } catch (e) {
-      notify(getErrorMessage(e), 'error')
-    } finally {
-      setUploadingId(null)
-    }
-  }
-
-  const handleSubmit = () => {
-    const evaluations: RoomTransferApproveAssetEvaluation[] = Object.entries(drafts)
-      .filter(([, draft]) => draft.status === 'issue')
-      .map(([assetId, draft]) => ({
-        assetId,
-        status: 'issue',
-        issueType: draft.issueType,
-        note: draft.note || undefined,
-        evidenceAttachmentIds: draft.evidence.map((item) => item.id),
-        costAmount: draft.costAmount ? Number(draft.costAmount) : undefined,
-        costResponsibility: draft.costAmount ? draft.costResponsibility : 'none',
-      }))
-    onSubmit(evaluations, refunded)
-  }
-
-  return (
-    <div
-      className="mobile-overlay fixed inset-0 z-50 flex items-center justify-center p-4"
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget) onClose()
-      }}
-    >
-      <div
-        className="border-app-border bg-surface flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-xl border shadow-2xl"
-        onMouseDown={(event) => event.stopPropagation()}
-      >
-        <div className="border-app-border flex shrink-0 items-center justify-between border-b px-5 py-4">
-          <h2 className="text-app text-[18px] font-semibold">
-            {t('roomTransfer.approveModal.title')}
-          </h2>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label={t('common.close')}
-            className="text-app-muted interactive-muted rounded-lg p-1"
-          >
-            <X size={18} />
-          </button>
-        </div>
-        <div className="app-scrollbar min-h-0 flex-1 space-y-3 overflow-y-auto p-5">
-          <p className="text-app-muted">{t('roomTransfer.approveModal.hint')}</p>
-          {pricePreview && <PricePreviewNotice preview={pricePreview} money={money} />}
-          {pricePreview && pricePreview.refundAmount !== null && pricePreview.refundAmount > 0 && (
-            <label className="border-app-border bg-surface-muted text-app flex items-start gap-2 rounded-lg border p-3">
-              <input
-                type="checkbox"
-                checked={refunded}
-                onChange={(event) => setRefunded(event.target.checked)}
-                className="accent-primary mt-0.5"
-              />
-              <span>{t('roomTransfer.approveModal.refundedLabel')}</span>
-            </label>
-          )}
-          {isLoading && <LoadingRow />}
-          {!isLoading && checklist.length === 0 && (
-            <p className="text-app-muted py-6 text-center">
-              {t('roomTransfer.approveModal.noAssets')}
-            </p>
-          )}
-          {!isLoading &&
-            checklist.map((asset) => {
-              const draft = getDraft(asset.id)
-              return (
-                <div key={asset.id} className="border-app-border rounded-lg border p-3">
-                  <div className="flex items-center justify-between gap-3">
-                    <div>
-                      <strong className="text-app">{asset.name}</strong>
-                      <p className="text-app-muted">{asset.code}</p>
-                    </div>
-                    <div className="flex shrink-0 gap-3">
-                      {(['ok', 'issue'] as const).map((value) => (
-                        <label key={value} className="text-app flex items-center gap-1.5">
-                          <input
-                            type="radio"
-                            checked={draft.status === value}
-                            onChange={() => updateDraft(asset.id, { status: value })}
-                            className="accent-primary"
-                          />
-                          {t(`roomTransfer.assetStatus.${value}`)}
-                        </label>
-                      ))}
-                    </div>
-                  </div>
-                  {draft.status === 'issue' && (
-                    <div className="mt-3 space-y-2.5">
-                      <Dropdown
-                        value={draft.issueType}
-                        onChange={(value) => updateDraft(asset.id, { issueType: value })}
-                        options={['damaged', 'missing', 'notWorking', 'abnormal'].map((value) => ({
-                          value,
-                          label: t(`checkIn.issueTypes.${value}`),
-                        }))}
-                      />
-                      <textarea
-                        value={draft.note}
-                        onChange={(event) => updateDraft(asset.id, { note: event.target.value })}
-                        placeholder={t('roomTransfer.approveModal.notePlaceholder')}
-                        rows={2}
-                        className="border-app-border bg-surface-muted text-app focus-token w-full resize-none rounded-lg border p-2.5"
-                      />
-                      <div className="flex flex-wrap items-center gap-3">
-                        <input
-                          type="number"
-                          min={0}
-                          value={draft.costAmount}
-                          onChange={(event) =>
-                            updateDraft(asset.id, { costAmount: event.target.value })
-                          }
-                          placeholder={t('roomTransfer.approveModal.costAmount')}
-                          className="border-app-border bg-surface-muted text-app focus-token w-40 rounded-lg border p-2"
-                        />
-                        {(['none', 'student', 'dormitory'] as const).map((value) => (
-                          <label key={value} className="text-app flex items-center gap-1.5">
-                            <input
-                              type="radio"
-                              checked={draft.costResponsibility === value}
-                              onChange={() => updateDraft(asset.id, { costResponsibility: value })}
-                              className="accent-primary"
-                            />
-                            {t(`supportMaintenance.costResponsibility.${value}`)}
-                          </label>
-                        ))}
-                      </div>
-                      <label className="border-primary text-primary flex w-fit cursor-pointer items-center gap-2 rounded-lg border border-dashed px-3 py-2 font-semibold">
-                        <ImagePlus size={15} />
-                        {uploadingId === asset.id
-                          ? t('common.loading', { defaultValue: 'Đang tải...' })
-                          : t('checkIn.uploadEvidence')}
-                        <input
-                          type="file"
-                          accept="image/png,image/jpeg"
-                          multiple
-                          disabled={uploadingId === asset.id}
-                          className="hidden"
-                          onChange={(event) => {
-                            void handleEvidenceFiles(asset.id, Array.from(event.target.files ?? []))
-                            event.target.value = ''
-                          }}
-                        />
-                      </label>
-                      {draft.evidence.length > 0 && (
-                        <div className="grid grid-cols-4 gap-2 sm:grid-cols-6">
-                          {draft.evidence.map((item) => (
-                            <img
-                              key={item.id}
-                              src={item.url}
-                              alt={item.name}
-                              className="aspect-square rounded-lg object-cover"
-                            />
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  )}
-                </div>
-              )
-            })}
-        </div>
-        <div className="border-app-border flex justify-end gap-2 border-t p-4">
-          <Button variant="secondary" onClick={onClose}>
-            {t('common.cancel')}
-          </Button>
-          <Button onClick={handleSubmit} disabled={isSubmitting || isLoading}>
-            {t('roomTransfer.actions.approve')}
-          </Button>
-        </div>
-      </div>
-    </div>
-  )
-}
-
-function ForceCompleteModal({
-  reason,
-  isSubmitting,
-  onReasonChange,
-  onClose,
-  onSubmit,
-}: {
-  reason: string
-  isSubmitting: boolean
-  onReasonChange: (value: string) => void
-  onClose: () => void
-  onSubmit: () => void
-}) {
-  const { t } = useTranslation()
-  return (
-    <div
-      className="mobile-overlay fixed inset-0 z-50 flex items-center justify-center p-4"
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget) onClose()
-      }}
-    >
-      <div
-        className="border-app-border bg-surface w-full max-w-md rounded-xl border p-5 shadow-2xl"
-        onMouseDown={(event) => event.stopPropagation()}
-      >
-        <div className="flex items-center gap-2">
-          <span className="soft-accent grid h-9 w-9 shrink-0 place-items-center rounded-full">
-            <CheckCircle2 size={18} />
-          </span>
-          <h2 className="text-app text-[16px] font-semibold">
-            {t('roomTransfer.forceCompleteModal.title')}
-          </h2>
-        </div>
-        <p className="text-app-muted mt-2">{t('roomTransfer.forceCompleteModal.hint')}</p>
-        <textarea
-          value={reason}
-          onChange={(event) => onReasonChange(event.target.value)}
-          placeholder={t('roomTransfer.forceCompleteModal.reasonPlaceholder')}
-          rows={3}
-          className="border-app-border bg-surface-muted text-app focus-token mt-3 w-full resize-none rounded-lg border p-3"
-        />
-        <div className="mt-4 flex justify-end gap-2">
-          <Button variant="secondary" onClick={onClose}>
-            {t('common.cancel')}
-          </Button>
-          <Button onClick={onSubmit} disabled={isSubmitting || !reason.trim()}>
-            {t('roomTransfer.actions.forceComplete')}
-          </Button>
-        </div>
-      </div>
-    </div>
-  )
-}
-
-function MarkRefundedModal({
-  note,
-  isSubmitting,
-  onNoteChange,
-  onClose,
-  onSubmit,
-}: {
-  note: string
-  isSubmitting: boolean
-  onNoteChange: (value: string) => void
-  onClose: () => void
-  onSubmit: () => void
-}) {
-  const { t } = useTranslation()
-  return (
-    <div
-      className="mobile-overlay fixed inset-0 z-50 flex items-center justify-center p-4"
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget) onClose()
-      }}
-    >
-      <div
-        className="border-app-border bg-surface w-full max-w-md rounded-xl border p-5 shadow-2xl"
-        onMouseDown={(event) => event.stopPropagation()}
-      >
-        <div className="flex items-center gap-2">
-          <span className="soft-accent grid h-9 w-9 shrink-0 place-items-center rounded-full">
-            <CheckCircle2 size={18} />
-          </span>
-          <h2 className="text-app text-[16px] font-semibold">
-            {t('roomTransfer.markRefundedModal.title')}
-          </h2>
-        </div>
-        <p className="text-app-muted mt-2">{t('roomTransfer.markRefundedModal.hint')}</p>
-        <textarea
-          value={note}
-          onChange={(event) => onNoteChange(event.target.value)}
-          placeholder={t('roomTransfer.markRefundedModal.notePlaceholder')}
-          rows={3}
-          className="border-app-border bg-surface-muted text-app focus-token mt-3 w-full resize-none rounded-lg border p-3"
-        />
-        <div className="mt-4 flex justify-end gap-2">
-          <Button variant="secondary" onClick={onClose}>
-            {t('common.cancel')}
-          </Button>
-          <Button onClick={onSubmit} disabled={isSubmitting}>
-            {t('roomTransfer.actions.markRefunded')}
-          </Button>
-        </div>
-      </div>
-    </div>
-  )
-}
-
-function PricePreviewNotice({
-  preview,
-  money,
-}: {
-  preview: RoomTransferPricePreview
-  money: (value: number) => string
-}) {
-  const { t } = useTranslation()
-  const hasExtra = preview.priceDifferenceAmount !== null && preview.priceDifferenceAmount > 0
-  const hasRefund = preview.refundAmount !== null && preview.refundAmount > 0
-  const tone = hasExtra ? 'soft-warning' : hasRefund ? 'soft-accent' : 'bg-surface-muted text-app-muted'
-  const Icon = hasExtra ? TrendingUp : hasRefund ? TrendingDown : Minus
-
-  return (
-    <div className={`${tone} rounded-lg p-3`}>
-      <div className="flex items-start gap-2.5">
-        <Icon size={18} className="mt-0.5 shrink-0" />
-        <p className="font-semibold">
-          {hasExtra
-            ? `${t('roomTransfer.details.pricePreviewExtra')} ${money(preview.priceDifferenceAmount!)}`
-            : hasRefund
-              ? `${t('roomTransfer.details.pricePreviewRefund')} ${money(preview.refundAmount!)}`
-              : t('roomTransfer.details.pricePreviewNone')}
-        </p>
-      </div>
-    </div>
   )
 }
 

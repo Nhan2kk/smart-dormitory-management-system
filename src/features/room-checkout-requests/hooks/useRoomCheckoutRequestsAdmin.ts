@@ -12,7 +12,13 @@ export function useRoomCheckoutRequestsAdmin(query: RoomCheckoutSearchQuery) {
   const [items, setItems] = useState<RoomCheckoutRequest[]>([])
   const [totalElements, setTotalElements] = useState(0)
   const [totalPages, setTotalPages] = useState(0)
-  const [totals, setTotals] = useState({ total: 0, pending: 0, approved: 0, rejected: 0 })
+  const [totals, setTotals] = useState({
+    total: 0,
+    pending: 0,
+    awaiting_settlement: 0,
+    approved: 0,
+    rejected: 0,
+  })
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
@@ -20,19 +26,22 @@ export function useRoomCheckoutRequestsAdmin(query: RoomCheckoutSearchQuery) {
     setIsLoading(true)
     setError(null)
     try {
-      const [pageResult, total, pending, approved, rejected] = await Promise.all([
-        roomCheckoutRequestApi.search({ page, size, keyword, status, building, room }),
-        roomCheckoutRequestApi.search({ page: 0, size: 1 }),
-        roomCheckoutRequestApi.search({ page: 0, size: 1, status: 'pending' }),
-        roomCheckoutRequestApi.search({ page: 0, size: 1, status: 'approved' }),
-        roomCheckoutRequestApi.search({ page: 0, size: 1, status: 'rejected' }),
-      ])
+      const [pageResult, total, pending, awaitingSettlement, approved, rejected] =
+        await Promise.all([
+          roomCheckoutRequestApi.search({ page, size, keyword, status, building, room }),
+          roomCheckoutRequestApi.search({ page: 0, size: 1 }),
+          roomCheckoutRequestApi.search({ page: 0, size: 1, status: 'pending' }),
+          roomCheckoutRequestApi.search({ page: 0, size: 1, status: 'awaiting_settlement' }),
+          roomCheckoutRequestApi.search({ page: 0, size: 1, status: 'approved' }),
+          roomCheckoutRequestApi.search({ page: 0, size: 1, status: 'rejected' }),
+        ])
       setItems(pageResult.content)
       setTotalElements(pageResult.totalElements)
       setTotalPages(pageResult.totalPages)
       setTotals({
         total: total.totalElements,
         pending: pending.totalElements,
+        awaiting_settlement: awaitingSettlement.totalElements,
         approved: approved.totalElements,
         rejected: rejected.totalElements,
       })

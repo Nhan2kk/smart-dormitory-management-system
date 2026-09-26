@@ -84,6 +84,45 @@ export function StudentResidencyRecordPage() {
     setTimeout(() => setCopied(false), 2500)
   }
 
+  const renderHistoryCard = (record: ResidencyRecordResponse, index: number) => (
+    <div className="space-y-2">
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-app min-w-0 truncate font-semibold">
+          <span className="text-app-muted mr-1.5 font-normal">
+            #{(page - 1) * pageSize + index + 1}
+          </span>
+          {record.code ?? record.id}
+        </p>
+        {activeRecord?.id === record.id ? (
+          <span className="soft-success status-badge shrink-0">
+            {t('records.student.activeBadge')}
+          </span>
+        ) : (
+          <span className="soft-neutral status-badge shrink-0">
+            {t('records.student.endedBadge')}
+          </span>
+        )}
+      </div>
+      <div className="flex items-center justify-between gap-2">
+        <span className={`${TYPE_CLASS[record.recordType]} status-badge shrink-0`}>
+          {t(`records.type.${record.recordType}`)}
+        </span>
+        <span className="text-app-muted flex min-w-0 items-center gap-1 text-xs">
+          <CalendarDays size={12} className="shrink-0" />
+          <span className="truncate">{formatDate(record.effectiveDate)}</span>
+        </span>
+      </div>
+      <div className="border-app-border flex items-center gap-2 border-t pt-2">
+        <DoorOpen size={15} className="text-primary shrink-0" />
+        <p className="text-app min-w-0 flex-1 truncate font-medium">
+          {record.roomCode ?? '—'} · {record.buildingName ?? '—'}
+          <span className="text-app-muted ml-1.5 text-xs font-normal">{record.bedCode ?? '—'}</span>
+        </p>
+        <Eye size={15} className="text-app-muted shrink-0" />
+      </div>
+    </div>
+  )
+
   const columns: DataTableColumn<ResidencyRecordResponse>[] = [
     {
       key: 'index',
@@ -202,8 +241,8 @@ export function StudentResidencyRecordPage() {
       {/* Content Container */}
       <div className="app-scrollbar flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto pr-1">
         {/* Active Residency Card */}
-        <section className="border-app-border bg-surface flex shrink-0 flex-col rounded-xl border p-4">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-app-border pb-3">
+        <section className="border-app-border bg-surface flex shrink-0 flex-col rounded-xl border p-3 sm:p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-app-border pb-2.5 sm:pb-3">
             <div className="flex items-center gap-2">
               <FileBadge className="text-primary" size={18} />
               <h2 className="text-app text-sm font-semibold">
@@ -224,44 +263,44 @@ export function StudentResidencyRecordPage() {
           </div>
 
           {activeRecord ? (
-            <div className="mt-3 flex flex-col gap-4">
+            <div className="mt-3 flex flex-col gap-2.5 sm:gap-4">
               {/* Location Grid Cards */}
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                <div className="border-app-border bg-surface-muted flex flex-col rounded-lg border p-3">
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
+                <div className="border-app-border bg-surface-muted flex min-w-0 flex-col rounded-lg border px-3 py-2 sm:py-3">
                   <span className="text-app-muted text-xs">{t('records.student.building')}</span>
-                  <div className="mt-1 flex items-center gap-2">
+                  <div className="mt-0.5 flex min-w-0 items-center gap-2 sm:mt-1">
                     <Building2 size={16} className="text-primary" />
-                    <strong className="text-app text-sm font-semibold">
+                    <strong className="text-app truncate text-sm font-semibold">
                       {activeRecord.buildingName ?? '—'}
                     </strong>
                   </div>
                 </div>
 
-                <div className="border-app-border bg-surface-muted flex flex-col rounded-lg border p-3">
+                <div className="border-app-border bg-surface-muted flex min-w-0 flex-col rounded-lg border px-3 py-2 sm:py-3">
                   <span className="text-app-muted text-xs">{t('records.student.floor')}</span>
-                  <div className="mt-1 flex items-center gap-2">
+                  <div className="mt-0.5 flex min-w-0 items-center gap-2 sm:mt-1">
                     <Home size={16} className="text-primary" />
-                    <strong className="text-app text-sm font-semibold">
+                    <strong className="text-app truncate text-sm font-semibold">
                       {activeRecord.floorName ?? '—'}
                     </strong>
                   </div>
                 </div>
 
-                <div className="border-app-border bg-surface-muted flex flex-col rounded-lg border p-3">
+                <div className="border-app-border bg-surface-muted flex min-w-0 flex-col rounded-lg border px-3 py-2 sm:py-3">
                   <span className="text-app-muted text-xs">{t('records.student.room')}</span>
-                  <div className="mt-1 flex items-center gap-2">
+                  <div className="mt-0.5 flex min-w-0 items-center gap-2 sm:mt-1">
                     <DoorOpen size={16} className="text-primary" />
-                    <strong className="text-app text-sm font-semibold">
+                    <strong className="text-app truncate text-sm font-semibold">
                       {activeRecord.roomCode ?? '—'}
                     </strong>
                   </div>
                 </div>
 
-                <div className="border-app-border bg-surface-muted flex flex-col rounded-lg border p-3">
+                <div className="border-app-border bg-surface-muted flex min-w-0 flex-col rounded-lg border px-3 py-2 sm:py-3">
                   <span className="text-app-muted text-xs">{t('records.student.bed')}</span>
-                  <div className="mt-1 flex items-center gap-2">
+                  <div className="mt-0.5 flex min-w-0 items-center gap-2 sm:mt-1">
                     <BedDouble size={16} className="text-primary" />
-                    <strong className="text-app text-sm font-semibold">
+                    <strong className="text-app truncate text-sm font-semibold">
                       {activeRecord.bedCode ?? '—'}
                     </strong>
                   </div>
@@ -269,8 +308,8 @@ export function StudentResidencyRecordPage() {
               </div>
 
               {/* Extra Metadata Row */}
-              <div className="grid grid-cols-1 gap-3 rounded-lg border border-app-border bg-surface-muted/50 p-3 sm:grid-cols-3">
-                <div className="min-w-0">
+              <div className="grid grid-cols-2 gap-x-3 gap-y-2 rounded-lg border border-app-border bg-surface-muted/50 p-3 sm:grid-cols-3">
+                <div className="col-span-2 min-w-0 sm:col-span-1">
                   <span className="text-app-muted block">{t('records.student.recordCode')}</span>
                   <strong className="text-app font-medium">
                     {activeRecord.code ?? activeRecord.id}
@@ -279,15 +318,15 @@ export function StudentResidencyRecordPage() {
 
                 <div className="min-w-0">
                   <span className="text-app-muted block">{t('records.student.effectiveDate')}</span>
-                  <span className="text-app font-medium flex items-center gap-1 mt-0.5">
-                    <CalendarDays size={13} className="text-app-muted" />
+                  <span className="text-app mt-0.5 flex items-start gap-1 font-medium">
+                    <CalendarDays size={13} className="text-app-muted mt-0.5 shrink-0" />
                     {formatDate(activeRecord.effectiveDate)}
                   </span>
                 </div>
 
                 <div className="min-w-0">
                   <span className="text-app-muted block">{t('records.student.linkedRequest')}</span>
-                  <span className="text-app font-medium">
+                  <span className="text-app break-all font-medium">
                     {activeRecord.registrationId ??
                       activeRecord.roomTransferRequestId ??
                       activeRecord.roomCheckoutRequestId ??
@@ -300,16 +339,16 @@ export function StudentResidencyRecordPage() {
               {(activeRecord.oldBuildingName ||
                 activeRecord.oldRoomCode ||
                 activeRecord.oldBedCode) && (
-                <div className="border-app-border bg-surface-muted/30 rounded-lg border p-3">
-                  <span className="text-app-muted mb-2 block font-medium">
+                <div className="border-app-border bg-surface-muted/30 rounded-lg border p-2.5 sm:p-3">
+                  <span className="text-app-muted mb-1.5 block font-medium sm:mb-2">
                     {t('records.student.previousLocation')}
                   </span>
-                  <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 sm:gap-4">
-                    <div className="border-app-border bg-surface rounded-lg border p-2.5">
+                  <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-1.5 sm:gap-4">
+                    <div className="border-app-border bg-surface min-w-0 rounded-lg border p-2">
                       <p className="text-app-muted text-xs">
                         {t('records.detail.previousLocation')}
                       </p>
-                      <p className="text-app font-semibold mt-0.5">
+                      <p className="text-app mt-0.5 break-words font-semibold">
                         {activeRecord.oldRoomCode ?? '—'} · {activeRecord.oldBuildingName ?? '—'}
                       </p>
                       <p className="text-app-muted text-xs">{activeRecord.oldBedCode ?? '—'}</p>
@@ -317,11 +356,11 @@ export function StudentResidencyRecordPage() {
 
                     <ArrowRight className="text-primary shrink-0" size={18} />
 
-                    <div className="border-app-border bg-surface rounded-lg border p-2.5">
+                    <div className="border-app-border bg-surface min-w-0 rounded-lg border p-2">
                       <p className="text-app-muted text-xs">
                         {t('records.detail.currentLocation')}
                       </p>
-                      <p className="text-app font-semibold mt-0.5">
+                      <p className="text-app mt-0.5 break-words font-semibold">
                         {activeRecord.roomCode ?? '—'} · {activeRecord.buildingName ?? '—'}
                       </p>
                       <p className="text-app-muted text-xs">{activeRecord.bedCode ?? '—'}</p>
@@ -339,11 +378,11 @@ export function StudentResidencyRecordPage() {
 
         {/* Residency History Table Section */}
         <section className="border-app-border bg-surface flex flex-col rounded-xl border md:min-h-[300px] md:flex-1 md:overflow-hidden">
-          <div className="border-app-border shrink-0 border-b p-3">
+          <div className="border-app-border shrink-0 border-b px-3 py-2.5">
             <h2 className="text-app text-sm font-semibold">{t('records.student.historyTitle')}</h2>
           </div>
 
-          <div className="app-scrollbar overflow-auto p-3 md:min-h-0 md:flex-1 md:p-0">
+          <div className="app-scrollbar overflow-auto p-2.5 md:min-h-0 md:flex-1 md:p-0">
             <ResponsiveTable
               columns={columns}
               rows={historyRecords}
@@ -352,6 +391,7 @@ export function StudentResidencyRecordPage() {
               onRowClick={(record) => setSelectedRecord(record)}
               isRowSelected={(record) => selectedRecord?.id === record.id}
               minWidth={700}
+              renderCard={renderHistoryCard}
               emptyContent={t('records.table.empty')}
             />
           </div>
@@ -401,7 +441,7 @@ export function StudentResidencyRecordPage() {
                   <span className="text-app-muted text-xs block">
                     {t('records.student.recordCode')}
                   </span>
-                  <strong className="text-app text-sm font-semibold">
+                  <strong className="text-app truncate text-sm font-semibold">
                     {selectedRecord.code ?? selectedRecord.id}
                   </strong>
                 </div>

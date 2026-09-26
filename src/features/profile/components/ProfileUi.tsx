@@ -40,12 +40,17 @@ export function ProfileSection({
 export function ProfileAvatar({
   profile,
   previewUrl,
+  className = 'h-28 w-28',
 }: {
   profile: StudentAccountProfile
   previewUrl?: string
+  /** Kích thước avatar (class Tailwind h-/w-), mặc định 112px. */
+  className?: string
 }) {
   return (
-    <div className="soft-secondary grid h-28 w-28 place-items-center overflow-hidden rounded-full">
+    <div
+      className={`soft-secondary ring-surface grid place-items-center overflow-hidden rounded-full ring-4 ${className}`}
+    >
       {previewUrl || profile.avatarUrl ? (
         <img
           src={previewUrl ?? profile.avatarUrl}
@@ -53,7 +58,7 @@ export function ProfileAvatar({
           className="h-full w-full object-cover"
         />
       ) : (
-        <CircleUserRound size={62} strokeWidth={1.3} />
+        <CircleUserRound className="h-[56%] w-[56%]" strokeWidth={1.3} />
       )}
     </div>
   )
@@ -61,8 +66,8 @@ export function ProfileAvatar({
 
 export function ProfileField({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="min-w-0">
-      <span className="text-app-muted block text-[13px]">{label}</span>
+    <div className="bg-surface-muted/60 min-w-0 rounded-lg px-2.5 py-1.5 xl:bg-transparent xl:p-0">
+      <span className="text-app-muted block text-xs xl:text-[13px]">{label}</span>
       {children}
     </div>
   )

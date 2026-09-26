@@ -37,6 +37,44 @@ export function ConsumptionHistoryCard({
     `${new Intl.NumberFormat(locale).format(value)} ${t('studentUtilities.currency')}`
   const rateUnit = isElectricity ? 'kW' : t('studentUtilities.daily.literPerHour')
 
+  // Card mobile: ngày + tiền ở hàng đầu, 3 chỉ số (tiêu thụ / trung bình / cao nhất) xếp 3 cột
+  // ở hàng dưới thay cho 6 dòng riêng lẻ của layout tự sinh.
+  const renderCard = (row: UtilityConsumptionRecord, index: number) => (
+    <div className="space-y-2">
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-app font-semibold">
+          <span className="text-app-muted mr-1.5 font-normal">
+            #{(currentPage - 1) * pageSize + index + 1}
+          </span>
+          {date(row.date)}
+        </span>
+        <strong className="text-primary">
+          {currency(isElectricity ? row.electricityAmount : row.waterAmount)}
+        </strong>
+      </div>
+      <div className="border-app-border grid grid-cols-3 gap-2 border-t pt-2">
+        <CardMetric
+          label={t('studentUtilities.history.resourceConsumption', {
+            resource: t(`studentUtilities.${metric}`),
+          })}
+          value={
+            isElectricity
+              ? `${number(row.electricityConsumptionKwh)} kWh`
+              : `${number(row.waterConsumptionM3, 3)} m³`
+          }
+        />
+        <CardMetric
+          label={t('studentUtilities.history.averageRate')}
+          value={`${number(isElectricity ? row.electricityAverageKw : row.waterAverageLiterPerHour)} ${rateUnit}`}
+        />
+        <CardMetric
+          label={t('studentUtilities.history.peakRate')}
+          value={`${number(isElectricity ? row.electricityPeakKw : row.waterPeakLiterPerHour)} ${rateUnit}`}
+        />
+      </div>
+    </div>
+  )
+
   const columns: DataTableColumn<UtilityConsumptionRecord>[] = [
     {
       key: 'index',
@@ -102,13 +140,14 @@ export function ConsumptionHistoryCard({
           })}
         </h2>
       </div>
-      <div className="app-scrollbar min-h-0 flex-1 overflow-auto px-3">
+      <div className="app-scrollbar min-h-0 flex-1 overflow-auto px-2.5 md:px-3">
         <ResponsiveTable
           rows={visibleRows}
           columns={columns}
           getRowKey={(row) => row.id}
           minWidth={820}
           onRowClick={onSelectRecord}
+          renderCard={renderCard}
         />
       </div>
       <div className="border-app-border shrink-0 border-t p-2.5">
@@ -125,5 +164,14 @@ export function ConsumptionHistoryCard({
         />
       </div>
     </section>
+  )
+}
+
+function CardMetric({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="min-w-0">
+      <p className="text-app-muted text-[11px] leading-tight">{label}</p>
+      <p className="text-app mt-0.5 break-words font-medium leading-tight">{value}</p>
+    </div>
   )
 }

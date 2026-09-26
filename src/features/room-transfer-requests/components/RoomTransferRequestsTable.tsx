@@ -1,4 +1,3 @@
-import { Eye, MoreVertical } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { DataTable } from '../../../common/components'
 import type { DataTableColumn, RoomTransferRequest } from '../../../common/types'
@@ -44,6 +43,7 @@ export function RoomTransferRequestsTable({
       key: 'index',
       header: t('roomTransfer.table.index'),
       width: 64,
+      pinned: 'left',
       align: 'center',
       dataColumn: 'index',
       render: (_request, index) => (page - 1) * pageSize + index + 1,
@@ -51,7 +51,8 @@ export function RoomTransferRequestsTable({
     {
       key: 'requestId',
       header: t('roomTransfer.table.requestId'),
-      minWidth: 140,
+      width: 170,
+      pinned: 'left',
       cellClassName: 'text-app font-semibold',
       render: (request) => request.id,
     },
@@ -108,37 +109,6 @@ export function RoomTransferRequestsTable({
         <span className={`${STATUS_CLASS[request.status]} status-badge`}>
           {t(`roomTransfer.status.${request.status}`)}
         </span>
-      ),
-    },
-    {
-      key: 'actions',
-      header: t('roomTransfer.table.actions'),
-      width: 110,
-      align: 'center',
-      render: (request) => (
-        <div className="flex items-center justify-center gap-1">
-          <button
-            type="button"
-            title={t('common.view')}
-            aria-label={t('common.view')}
-            onClick={(event) => {
-              event.stopPropagation()
-              onSelect(request.id)
-            }}
-            className="text-app-muted interactive-muted grid h-8 w-8 place-items-center rounded-lg"
-          >
-            <Eye size={15} />
-          </button>
-          <button
-            type="button"
-            title={t('roomTransfer.moreActions')}
-            aria-label={t('roomTransfer.moreActions')}
-            onClick={(event) => event.stopPropagation()}
-            className="text-app-muted interactive-muted grid h-8 w-8 place-items-center rounded-lg"
-          >
-            <MoreVertical size={15} />
-          </button>
-        </div>
       ),
     },
   ]

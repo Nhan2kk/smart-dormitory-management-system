@@ -79,6 +79,44 @@ export function StudentBillsPage() {
     }
   }
 
+  // Card mobile: mã + trạng thái, nội dung, rồi số tiền cùng nút thanh toán ở hàng cuối.
+  const renderCard = (bill: Bill, index: number) => (
+    <div className="space-y-2">
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-app min-w-0 truncate font-semibold">
+          <span className="text-app-muted mr-1.5 font-normal">
+            #{(safePage - 1) * pageSize + index + 1}
+          </span>
+          {bill.id}
+        </p>
+        <span className={`status-badge shrink-0 text-[13px] ${STATUS_STYLES[bill.status]}`}>
+          {t(`bills.status.${bill.status}`)}
+        </span>
+      </div>
+      <div className="min-w-0">
+        <p className="text-app line-clamp-2 font-medium leading-5">{bill.title}</p>
+        <p className="text-app-muted mt-0.5 text-xs">
+          {t(BILL_TYPE_LABEL_KEY[bill.billType])}
+          {bill.relatedAsset ? ` · ${bill.relatedAsset}` : ''} ·{' '}
+          {formatDate(bill.paidAt ?? bill.createdAt)}
+        </p>
+      </div>
+      <div className="border-app-border flex items-center justify-between gap-2 border-t pt-2">
+        <strong className="text-app text-base">{formatCurrency(bill.amount)}</strong>
+        {(bill.status === 'pending' || bill.status === 'failed') && (
+          <button
+            type="button"
+            onClick={() => setPayingBill(bill)}
+            className="border-primary text-primary hover:bg-surface-muted inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 font-semibold"
+          >
+            <WalletCards size={15} />
+            {t('bills.pay')}
+          </button>
+        )}
+      </div>
+    </div>
+  )
+
   const columns: DataTableColumn<Bill>[] = [
     {
       key: 'index',
@@ -222,12 +260,13 @@ export function StudentBillsPage() {
           ))}
         </div>
 
-        <div className="app-scrollbar min-h-0 flex-1 overflow-auto p-3 md:p-0">
+        <div className="app-scrollbar min-h-0 flex-1 overflow-auto p-2.5 md:p-0">
           <ResponsiveTable
             columns={columns}
             rows={rows}
             getRowKey={(bill) => bill.id}
             minWidth={850}
+            renderCard={renderCard}
             emptyContent={t('bills.empty')}
           />
         </div>

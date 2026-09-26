@@ -1,5 +1,4 @@
 /*eslint-disable */
-import { ArrowDownCircle, ArrowUpCircle, MinusCircle } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
@@ -14,6 +13,7 @@ import type { BuildingRecord, RoomRecord } from '../../types'
 import type { RoomTransferFormDraft, RoomTransferPlace, UpdateRoomTransferDraft } from '../../types'
 import { Dropdown } from '../Dropdown'
 import { CurrentLocationFields, DescriptionField } from '../FormFields'
+import { PriceDifferencePreview } from './PriceDifferencePreview'
 
 /**
  * Khối thông tin dùng chung của luồng chuyển phòng: vị trí hiện tại, vị trí mong
@@ -173,35 +173,6 @@ export function RoomTransferFields({
         value={draft.description}
         onChange={(value) => update('description', value)}
       />
-    </div>
-  )
-}
-
-function PriceDifferencePreview({
-  preview,
-  money,
-}: {
-  preview: RoomTransferPricePreview
-  money: (value: number) => string
-}) {
-  const { t } = useTranslation()
-  const hasExtra = preview.priceDifferenceAmount !== null && preview.priceDifferenceAmount > 0
-  const hasRefund = preview.refundAmount !== null && preview.refundAmount > 0
-  const tone = hasExtra ? 'soft-warning' : hasRefund ? 'soft-accent' : 'bg-surface-muted text-app-muted'
-  const Icon = hasExtra ? ArrowUpCircle : hasRefund ? ArrowDownCircle : MinusCircle
-
-  return (
-    <div className={`${tone} rounded-lg p-3`}>
-      <div className="flex items-start gap-2.5">
-        <Icon size={18} className="mt-0.5 shrink-0" />
-        <p className="font-semibold">
-          {hasExtra
-            ? `${t('studentRequests.form.priceEstimate.extraToPay')} ${money(preview.priceDifferenceAmount!)}`
-            : hasRefund
-              ? `${t('studentRequests.form.priceEstimate.refundToStudent')} ${money(preview.refundAmount!)}`
-              : t('studentRequests.form.priceEstimate.noDifference')}
-        </p>
-      </div>
     </div>
   )
 }

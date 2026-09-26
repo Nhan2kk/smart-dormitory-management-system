@@ -103,6 +103,28 @@ table tbody tr[data-selected='true']:hover {
   background: color-mix(in srgb, var(--color-accent) 25%, var(--color-surface)) !important;
 }
 
+/* Cột ghim trái (DataTableColumn.pinned): nền đặc để nội dung cuộn ngang không lộ xuyên qua;
+   hàng hover/được chọn kế thừa nền của <tr> để đổi màu đồng bộ. */
+table th.pinned-cell,
+table td.pinned-cell {
+  position: sticky;
+}
+
+table tbody td.pinned-cell {
+  z-index: 1;
+  background-color: var(--color-surface);
+}
+
+table tbody tr:hover > td.pinned-cell,
+table tbody tr[data-selected='true'] > td.pinned-cell {
+  background-color: inherit;
+}
+
+table th.pinned-cell-edge,
+table td.pinned-cell-edge {
+  box-shadow: 1px 0 0 var(--color-app-border);
+}
+
 table tbody td[data-column='index'],
 table tbody td[data-column='priority'],
 table tbody td[data-column='status'] {

@@ -23,6 +23,7 @@ import { LoadingOverlay } from '../../../common/components/LoadingOverlay'
 import { getErrorMessage } from '../../../common/services/interceptor'
 import type { AttachmentRecord, RoomTransferFormDraft } from '../../../common/types'
 import type {
+  CheckInPreviousLocation,
   CheckInRecord,
   CheckInRoomTransferRequest,
   HandoverAsset,
@@ -188,6 +189,12 @@ export function CheckInPage() {
       <header className="shrink-0">
         <h1 className="text-app text-[22px] font-semibold">{t('checkIn.title')}</h1>
       </header>
+      {record.checkInType === 'room_transfer' && (
+        <TransferOriginBanner
+          previous={record.previousLocation}
+          current={`${record.building} · ${record.roomCode} · ${record.bedCode}`}
+        />
+      )}
       <Stepper completed={locked} />
       <div className="grid min-h-0 flex-1 gap-3 xl:grid-cols-[minmax(650px,1fr)_370px]">
         <div className="app-scrollbar min-h-[540px] overflow-y-auto xl:min-h-0">
@@ -323,6 +330,33 @@ export function CheckInPage() {
           onSubmit={(draft) => void handleTransferSubmit(draft)}
         />
       )}
+    </div>
+  )
+}
+
+/** Biên bản sinh ra sau khi chuyển phòng hoàn tất — nhắc sinh viên đây là bước nhận phòng mới. */
+function TransferOriginBanner({
+  previous,
+  current,
+}: {
+  previous?: CheckInPreviousLocation
+  current: string
+}) {
+  const { t } = useTranslation()
+  const previousText = previous
+    ? [previous.building, previous.room, previous.bed].filter(Boolean).join(' · ')
+    : ''
+  return (
+    <div className="soft-primary flex shrink-0 items-start gap-2 rounded-xl p-3">
+      <ArrowLeftRight size={17} className="mt-0.5 shrink-0" />
+      <div className="leading-5">
+        <p className="font-semibold">{t('checkIn.afterTransferTitle')}</p>
+        <p>
+          {previousText
+            ? t('checkIn.afterTransferDescription', { from: previousText, to: current })
+            : t('checkIn.afterTransferDescriptionNoOrigin', { to: current })}
+        </p>
+      </div>
     </div>
   )
 }
