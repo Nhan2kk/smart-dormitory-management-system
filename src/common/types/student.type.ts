@@ -33,6 +33,11 @@ export type StudentFilters = {
   residencyStatus: ResidencyStatus | 'all'
 }
 
-export type StudentQuery = StudentFilters & { page: number; size: number }
+export type StudentQuery = StudentFilters & {
+  page: number
+  size: number
+  sortBy?: string | null
+  sortDirection?: 'asc' | 'desc' | null
+}
 
 export type StudentPanel = { mode: 'view'; student: Student } | null

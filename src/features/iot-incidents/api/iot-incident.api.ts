@@ -8,24 +8,15 @@ import type {
 
 export const iotIncidentApi = {
   async getIncidents(params: IotIncidentFilterParams = {}): Promise<PaginatedResponse<IotIncident>> {
-    const query = new URLSearchParams()
-    if (params.page !== undefined) query.set('page', String(params.page))
-    if (params.size !== undefined) query.set('size', String(params.size))
-    if (params.roomCode && params.roomCode.trim() !== '') {
-      query.set('roomCode', params.roomCode.trim().toUpperCase())
-    }
-    if (params.status && params.status !== 'all') {
-      query.set('status', params.status)
-    }
-    if (params.severity && params.severity !== 'all') {
-      query.set('severity', params.severity)
-    }
-
-    const queryString = query.toString()
-    const url = `/management/iot-incidents${queryString ? `?${queryString}` : ''}`
-
-    const response = await httpClient<PaginatedResponse<IotIncident>>(url, {
-      method: 'GET',
+    const response = await httpClient<PaginatedResponse<IotIncident>>('/management/iot-incidents/search', {
+      method: 'POST',
+      body: JSON.stringify({
+        page: params.page ?? 0,
+        size: params.size ?? 10,
+        roomCode: params.roomCode?.trim().toUpperCase() || null,
+        status: params.status === 'all' ? null : params.status ?? null,
+        severity: params.severity === 'all' ? null : params.severity ?? null,
+      }),
     })
 
     return {
@@ -40,8 +31,9 @@ export const iotIncidentApi = {
   },
 
   async getIncidentById(id: string): Promise<IotIncident> {
-    return httpClient<IotIncident>(`/management/iot-incidents/${id}`, {
-      method: 'GET',
+    return httpClient<IotIncident>('/management/iot-incidents/details', {
+      method: 'POST',
+      body: JSON.stringify({ id }),
     })
   },
 

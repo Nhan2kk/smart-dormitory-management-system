@@ -18,6 +18,7 @@ interface IotIncidentDetailModalProps {
   onClose: () => void
   onAcknowledge: (id: string) => Promise<void>
   onResolve: (id: string, note: string) => Promise<void>
+  canManage: boolean
   loading?: boolean
 }
 
@@ -27,6 +28,7 @@ export function IotIncidentDetailModal({
   onClose,
   onAcknowledge,
   onResolve,
+  canManage,
   loading = false,
 }: IotIncidentDetailModalProps) {
   const [resolutionNote, setResolutionNote] = useState('')
@@ -281,7 +283,7 @@ export function IotIncidentDetailModal({
           )}
 
           {/* Resolve prompt form */}
-          {isResolving && (
+          {canManage && isResolving && (
             <form onSubmit={handleResolveSubmit} className="space-y-3 rounded-xl border border-primary/20 bg-primary/5 p-4">
               <label className="block text-xs font-semibold text-app">
                 Ghi chú khắc phục sự cố: <span className="text-rose-500">*</span>
@@ -328,7 +330,7 @@ export function IotIncidentDetailModal({
           </button>
 
           <div className="flex items-center gap-2">
-            {incident.status === 'OPEN' && (
+            {canManage && incident.status === 'OPEN' && (
               <Button
                 type="button"
                 variant="secondary"
@@ -340,7 +342,7 @@ export function IotIncidentDetailModal({
               </Button>
             )}
 
-            {incident.status !== 'RESOLVED' && !isResolving && (
+            {canManage && incident.status !== 'RESOLVED' && !isResolving && (
               <Button
                 type="button"
                 variant="primary"

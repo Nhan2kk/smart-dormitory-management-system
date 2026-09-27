@@ -5,7 +5,8 @@ import { studentApi } from '../api/student.api'
 import type { Student, StudentQuery } from '../../../common/types'
 
 export function useStudents(query: StudentQuery) {
-  const { page, size, keyword, faculty, course, room, residencyStatus } = query
+  const { page, size, keyword, faculty, course, room, residencyStatus, sortBy, sortDirection } =
+    query
   const [students, setStudents] = useState<Student[]>([])
   const [totalElements, setTotalElements] = useState(0)
   const [totalPages, setTotalPages] = useState(0)
@@ -24,6 +25,8 @@ export function useStudents(query: StudentQuery) {
         course,
         room,
         residencyStatus,
+        sortBy,
+        sortDirection,
       })
       setStudents(response.content)
       setTotalElements(response.totalElements)
@@ -33,12 +36,23 @@ export function useStudents(query: StudentQuery) {
     } finally {
       setIsLoading(false)
     }
-  }, [keyword, page, faculty, course, room, size, residencyStatus])
+  }, [keyword, page, faculty, course, room, size, residencyStatus, sortBy, sortDirection])
 
   useEffect(() => {
     let cancelled = false
+    setIsLoading(true)
     studentApi
-      .getAll({ page, size, keyword, faculty, course, room, residencyStatus })
+      .getAll({
+        page,
+        size,
+        keyword,
+        faculty,
+        course,
+        room,
+        residencyStatus,
+        sortBy,
+        sortDirection,
+      })
       .then((response) => {
         if (!cancelled) {
           setStudents(response.content)
@@ -56,7 +70,7 @@ export function useStudents(query: StudentQuery) {
     return () => {
       cancelled = true
     }
-  }, [keyword, page, faculty, course, room, size, residencyStatus])
+  }, [keyword, page, faculty, course, room, size, residencyStatus, sortBy, sortDirection])
 
   return {
     students,

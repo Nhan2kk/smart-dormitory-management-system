@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { DataTable } from '../../../common/components'
-import type { DataTableColumn, Student } from '../../../common/types'
+import type { DataTableColumn, DataTableSort, Student } from '../../../common/types'
 import { formatDate } from '../../../common/utils/date'
 import { GENDER_LABELS } from '../constants'
 
@@ -19,6 +19,9 @@ type StudentTableProps = {
   totalItems: number
   onPageChange: (page: number) => void
   onPageSizeChange: (pageSize: number) => void
+  sort: DataTableSort
+  onSortChange: (sort: DataTableSort) => void
+  layoutScope: string
 }
 
 export function StudentTable({
@@ -30,6 +33,9 @@ export function StudentTable({
   totalItems,
   onPageChange,
   onPageSizeChange,
+  sort,
+  onSortChange,
+  layoutScope,
 }: StudentTableProps) {
   const { t, i18n } = useTranslation()
   const startIndex = (currentPage - 1) * pageSize
@@ -37,9 +43,13 @@ export function StudentTable({
     {
       key: 'index',
       header: t('common.sequenceNumber'),
-      width: 72,
       align: 'center',
       dataColumn: 'index',
+      pinned: 'left',
+      pinnable: false,
+      resizable: false,
+      sortable: false,
+      showColumnMenu: false,
       render: (_student, index) => startIndex + index + 1,
     },
     {
@@ -47,14 +57,20 @@ export function StudentTable({
       header: t('students.fields.studentCode'),
       minWidth: 150,
       align: 'center',
+      pinned: 'left',
       cellClassName: 'font-medium text-app',
+      sortKey: 'studentCode',
+      mobileRole: 'subtitle',
       render: (student) => student.studentCode,
     },
     {
       key: 'student',
       header: t('students.fields.student'),
       minWidth: 190,
+      pinned: 'left',
       cellClassName: 'font-semibold text-app',
+      sortKey: 'fullName',
+      mobileRole: 'title',
       render: (student) => student.fullName,
     },
     {
@@ -62,12 +78,16 @@ export function StudentTable({
       header: t('students.fields.gender'),
       minWidth: 100,
       align: 'center',
+      sortKey: 'gender',
+      mobileOrder: 1,
       render: (student) => t(GENDER_LABELS[student.gender]),
     },
     {
       key: 'faculty',
       header: t('students.fields.faculty'),
       minWidth: 210,
+      sortKey: 'faculty',
+      mobileOrder: 4,
       render: (student) => student.faculty ?? '—',
     },
     {
@@ -75,6 +95,8 @@ export function StudentTable({
       header: t('students.fields.course'),
       minWidth: 110,
       align: 'center',
+      sortKey: 'course',
+      mobileOrder: 2,
       render: (student) => student.course ?? '—',
     },
     {
@@ -83,6 +105,8 @@ export function StudentTable({
       minWidth: 110,
       align: 'center',
       cellClassName: 'font-medium text-app',
+      sortKey: 'roomNumber',
+      mobileOrder: 3,
       render: (student) => student.roomNumber ?? '—',
     },
     {
@@ -90,6 +114,8 @@ export function StudentTable({
       header: t('students.fields.dateOfBirth'),
       minWidth: 140,
       align: 'center',
+      sortKey: 'dateOfBirth',
+      mobileOrder: 5,
       render: (student) => formatDate(student.dateOfBirth, i18n.resolvedLanguage),
     },
     {
@@ -98,8 +124,12 @@ export function StudentTable({
       minWidth: 160,
       align: 'center',
       dataColumn: 'status',
+      sortKey: 'status',
+      mobileOrder: 6,
       render: (student) => (
-        <span className={`status-badge ${residencyClasses[student.residencyStatus]}`}>
+        <span
+          className={`status-badge student-card-status ${residencyClasses[student.residencyStatus]}`}
+        >
           {t(`students.residencyStatus.${student.residencyStatus}`)}
         </span>
       ),
@@ -115,7 +145,15 @@ export function StudentTable({
       loadingContent={t('students.loading')}
       emptyContent={t('students.empty')}
       minWidth={1320}
+      tableId="management-students"
+      layoutPersistence={{ mode: 'local', scopeKey: layoutScope }}
+      features={{
+        pinning: { enabled: true },
+        resizing: { enabled: true },
+        sorting: { enabled: true, mode: 'server', value: sort, onChange: onSortChange },
+      }}
       onRowClick={onView}
+      mobileGridColumns={3}
       pagination={{
         currentPage,
         pageSize,

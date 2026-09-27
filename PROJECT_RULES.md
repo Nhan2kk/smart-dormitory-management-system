@@ -142,9 +142,11 @@ Tài liệu này là nguồn quy ước chung cho toàn bộ đồ án. Mọi m�
 - Bảng dữ liệu mới phải ưu tiên dùng `DataTable` trong `src/common/components/DataTable`; không khai báo lại phần cuộn ngang và phân trang trong từng page.
 - `DataTable` mặc định hiển thị 20 dòng mỗi trang và hỗ trợ các mức `10`, `20`, `50`, `100`, `200`, `500`.
 - Chiều rộng cột mặc định phụ thuộc nội dung. Khi nghiệp vụ cần ổn định bố cục, khai báo `width` hoặc `minWidth` trong cấu hình cột.
+- Cột STT nhận diện bằng `dataColumn: 'index'` có chiều rộng mặc định 50px và không nhận phần chiều rộng chia thêm khi bảng giãn đầy vùng chứa. Bảng có thể khai báo `width` hoặc `minWidth` riêng khi nghiệp vụ cần.
 - Bảng phải dùng `w-max min-w-full` và vùng chứa `overflow-auto`: không ép cột co nhỏ, tự cuộn ngang khi tổng chiều rộng vượt vùng hiển thị.
 - Phân trang phía server truyền `currentPage`, `pageSize`, `totalItems` và các callback vào prop `pagination`; dữ liệu phía client có thể chỉ truyền `pagination={{}}`.
 - Dòng đang chọn phải truyền qua `isRowSelected` để dùng màu selected chung; không tự gán màu gần giống màu nền hoặc màu hover.
+- Menu ba chấm của cột `DataTable` dùng icon trong ô vuông nền semantic nhạt, nhãn màu chữ chính; mục được ghim hoặc đang hover/focus có nền `bg-secondary/20` và chữ/icon `text-primary`. Ngăn nhóm ghim và đặt lại độ rộng bằng viền `border-app-border`; giữ cùng quy tắc trong light/dark theme.
 
 ## 14. Responsive cho phân hệ sinh viên
 

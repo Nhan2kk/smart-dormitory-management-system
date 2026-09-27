@@ -131,7 +131,7 @@ export function DashboardLayout({
             {currentPage ? t(currentPage.labelKey) : t('common.systemName')}
           </p>
         </div>
-        <main className="app-scrollbar min-h-0 w-full flex-1 overflow-y-auto p-5">
+        <main className="app-scrollbar min-h-0 w-full flex-1 overflow-y-auto p-3 sm:p-5">
           <Outlet />
         </main>
       </div>

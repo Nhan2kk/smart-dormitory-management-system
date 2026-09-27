@@ -8,17 +8,27 @@ export type DataTableColumn<T> = {
   render: (row: T, index: number) => ReactNode
   width?: CSSProperties['width']
   minWidth?: CSSProperties['minWidth']
+  maxWidth?: number
   align?: DataTableColumnAlign
   dataColumn?: string
   headerClassName?: string
   cellClassName?: string
-  /**
-   * Ghim cột vào mép trái khi cuộn ngang. Cột ghim phải có `width` dạng số (px) và phải nằm liền
-   * nhau ở đầu bảng — vị trí `left` được cộng dồn từ độ rộng các cột ghim đứng trước.
-   */
-  pinned?: 'left'
-  /** Ẩn cột này khỏi card mobile của `ResponsiveTable` (vẫn hiển thị ở bảng desktop). */
+  pinned?: 'left' | 'right' | false
+  pinnable?: boolean
+  resizable?: boolean
+  sortable?: boolean
+  /** Ẩn menu ba chấm của riêng cột này. */
+  showColumnMenu?: boolean
+  sortValue?: (row: T) => string | number | Date | null | undefined
+  sortKey?: string
+  /** Ẩn cột này khỏi card mobile (vẫn hiển thị ở bảng desktop). */
   hideOnCard?: boolean
+  /** Vai trò của cột trong phần đầu card mobile. */
+  mobileRole?: 'title' | 'subtitle'
+  /** Thứ tự hiển thị trong phần chi tiết card mobile. */
+  mobileOrder?: number
+  /** Số cột chiếm trong lưới chi tiết card mobile. */
+  mobileSpan?: 1 | 2 | 3
 }
 
 export type DataTablePagination = {
@@ -28,6 +38,36 @@ export type DataTablePagination = {
   onPageChange?: (page: number) => void
   onPageSizeChange?: (pageSize: number) => void
   pageSizeOptions?: readonly number[]
+}
+
+export type DataTableSort = { key: string; order: 'asc' | 'desc' } | null
+
+export type DataTableSelectionAction = {
+  key: string
+  label: ReactNode
+  onClick: (selectedKeys: (string | number)[]) => void
+}
+
+export type DataTableFeatures<T> = {
+  pinning?: { enabled: boolean }
+  resizing?: { enabled: boolean }
+  sorting?: {
+    enabled: boolean
+    mode: 'client' | 'server'
+    value?: DataTableSort
+    onChange?: (sort: DataTableSort) => void
+  }
+  selection?: {
+    enabled: boolean
+    type: 'radio' | 'checkbox'
+    selectedKeys?: (string | number)[]
+    onChange?: (keys: (string | number)[]) => void
+    actions?: DataTableSelectionAction[]
+    showToolbar?: boolean
+    isRowSelectable?: (row: T) => boolean
+    preserveOnPageChange?: boolean
+    selectOnRowClick?: boolean
+  }
 }
 
 export type DataTableProps<T> = {
@@ -43,6 +83,11 @@ export type DataTableProps<T> = {
   isRowSelected?: (row: T) => boolean
   rowClassName?: string | ((row: T) => string)
   className?: string
+  tableId?: string
+  layoutPersistence?: { mode: 'local'; scopeKey: string }
+  features?: DataTableFeatures<T>
+  mobileRowActionLabel?: ReactNode
+  mobileGridColumns?: 2 | 3
 }
 
 export type ResponsiveTableProps<T> = {

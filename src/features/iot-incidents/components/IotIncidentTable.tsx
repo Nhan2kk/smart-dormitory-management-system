@@ -33,6 +33,7 @@ interface IotIncidentTableProps {
   onViewDetail: (incident: IotIncident) => void
   onAcknowledge: (incident: IotIncident) => void
   onResolve: (incident: IotIncident) => void
+  canManage: boolean
   loading?: boolean
   liveConnected?: boolean
 }
@@ -56,6 +57,7 @@ export function IotIncidentTable({
   onViewDetail,
   onAcknowledge,
   onResolve,
+  canManage,
   loading = false,
   liveConnected = false,
 }: IotIncidentTableProps) {
@@ -230,7 +232,7 @@ export function IotIncidentTable({
             <Eye size={15} />
           </button>
 
-          {row.status === 'OPEN' && (
+          {canManage && row.status === 'OPEN' && (
             <Button
               type="button"
               variant="secondary"
@@ -242,7 +244,7 @@ export function IotIncidentTable({
             </Button>
           )}
 
-          {row.status !== 'RESOLVED' && (
+          {canManage && row.status !== 'RESOLVED' && (
             <Button
               type="button"
               variant="primary"

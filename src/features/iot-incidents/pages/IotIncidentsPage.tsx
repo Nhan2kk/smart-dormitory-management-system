@@ -1,7 +1,10 @@
 import { ShieldAlert } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { useParams } from 'react-router'
+import { useAuthStore } from '../../../app/store/auth.store'
 import { useAppStore } from '../../../app/store'
+import { PERMISSIONS } from '../../../common/constants/permissions'
+import { hasPermission } from '../../../common/utils/permission'
 import type {
   IotIncident,
   IotIncidentSeverity,
@@ -17,6 +20,8 @@ import { IotIncidentTable } from '../components/IotIncidentTable'
 export function IotIncidentsPage() {
   const { id: routeIncidentId } = useParams<{ id?: string }>()
   const { notify } = useAppStore()
+  const { user } = useAuthStore()
+  const canManage = hasPermission(user, PERMISSIONS.IOT_MANAGE)
 
   const [incidents, setIncidents] = useState<IotIncident[]>([])
   const [totalItems, setTotalItems] = useState(0)
@@ -81,7 +86,8 @@ export function IotIncidentsPage() {
   }, [currentPage, pageSize, roomCode, status, severity, notify])
 
   useEffect(() => {
-    void loadIncidents()
+    const timer = window.setTimeout(() => { void loadIncidents() }, 0)
+    return () => window.clearTimeout(timer)
   }, [loadIncidents])
 
   // Handle direct navigation via route `/management/iot-incidents/:id`
@@ -150,8 +156,8 @@ export function IotIncidentsPage() {
         openIncidents: Math.max(0, prev.openIncidents - 1),
         acknowledgedIncidents: prev.acknowledgedIncidents + 1,
       }))
-    } catch (err: any) {
-      notify(err?.message || 'Lỗi khi tiếp nhận sự cố', 'error')
+    } catch (err: unknown) {
+      notify(err instanceof Error ? err.message : 'Lỗi khi tiếp nhận sự cố', 'error')
     }
   }
 
@@ -169,8 +175,8 @@ export function IotIncidentsPage() {
         acknowledgedIncidents: prev.acknowledgedIncidents > 0 ? prev.acknowledgedIncidents - 1 : 0,
         resolvedIncidents: prev.resolvedIncidents + 1,
       }))
-    } catch (err: any) {
-      notify(err?.message || 'Lỗi khi đóng sự cố', 'error')
+    } catch (err: unknown) {
+      notify(err instanceof Error ? err.message : 'Lỗi khi đóng sự cố', 'error')
     }
   }
 
@@ -217,6 +223,7 @@ export function IotIncidentsPage() {
         onViewDetail={handleOpenDetail}
         onAcknowledge={(inc) => void handleAcknowledge(inc.id)}
         onResolve={handleOpenDetail}
+        canManage={canManage}
         loading={loading}
         liveConnected={liveConnected}
       />
@@ -231,6 +238,7 @@ export function IotIncidentsPage() {
         }}
         onAcknowledge={handleAcknowledge}
         onResolve={handleResolve}
+        canManage={canManage}
       />
     </div>
   )

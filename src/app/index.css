@@ -125,6 +125,11 @@ table td.pinned-cell-edge {
   box-shadow: 1px 0 0 var(--color-app-border);
 }
 
+table th.pinned-cell-right.pinned-cell-edge,
+table td.pinned-cell-right.pinned-cell-edge {
+  box-shadow: -1px 0 0 var(--color-app-border);
+}
+
 table tbody td[data-column='index'],
 table tbody td[data-column='priority'],
 table tbody td[data-column='status'] {
@@ -288,6 +293,18 @@ table tbody td[data-column='status'] * {
   border-radius: 9999px;
   padding: 4px 12px;
   font-weight: 400;
+}
+
+@media (max-width: 767px) {
+  .status-badge.student-card-status {
+    max-width: 100%;
+    padding: 2px 4px;
+    border-radius: 8px;
+    line-height: 1.2;
+    text-align: center;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
 }
 
 .form-input {

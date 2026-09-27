@@ -15,6 +15,8 @@ export const studentApi = {
           course: query.course || null,
           roomNumber: query.room || null,
           residencyStatus: query.residencyStatus === 'all' ? null : query.residencyStatus,
+          sortBy: query.sortBy ?? null,
+          sortDirection: query.sortDirection ?? null,
         }),
       },
     )
@@ -30,12 +32,6 @@ export const studentApi = {
         residencyStatus,
       }
     })
-
-    // Client-side filter for residencyStatus if needed (since backend doesn't support it yet)
-    if (query.residencyStatus !== 'all') {
-      response.content = response.content.filter((s) => s.residencyStatus === query.residencyStatus)
-      response.totalElements = response.content.length // Update total roughly
-    }
 
     return response
   },

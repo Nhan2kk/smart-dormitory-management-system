@@ -2,20 +2,26 @@ import { Download, Plus, Upload, X, Users, User, UserCheck } from 'lucide-react'
 import { useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
+import { useAuthStore } from '../../../app/store/auth.store'
 import { Button, PermissionGate } from '../../../common/components'
 import { PERMISSIONS } from '../../../common/constants'
-import { useDebounce } from '../../../common/hooks/useDebounce'
 import { StudentDetails } from '../components/StudentDetails'
 import { StudentFilters } from '../components/StudentFilters'
 import { StudentTable } from '../components/StudentTable'
 import { GENDER_LABELS } from '../constants'
 import { useStudents, useStudentStats } from '../hooks/useStudents'
 
-import type { StudentFilters as Filters, StudentPanel } from '../../../common/types'
+import type {
+  DataTableSort,
+  Student,
+  StudentFilters as Filters,
+  StudentPanel,
+} from '../../../common/types'
 
 export function StudentList() {
   const { t } = useTranslation()
   const { notify } = useAppStore()
+  const { user } = useAuthStore()
   const importInputRef = useRef<HTMLInputElement>(null)
   const [filters, setFilters] = useState<Filters>({
     keyword: '',
@@ -27,27 +33,29 @@ export function StudentList() {
   const [panel, setPanel] = useState<StudentPanel>(null)
   const [currentPage, setCurrentPage] = useState(1)
   const [pageSize, setPageSize] = useState(20)
-
-  const debouncedKeyword = useDebounce(filters.keyword)
+  const [sort, setSort] = useState<DataTableSort>(null)
 
   const query = useMemo(
     () => ({
       page: currentPage - 1,
       size: pageSize,
-      keyword: debouncedKeyword,
+      keyword: filters.keyword,
       faculty: filters.faculty,
       course: filters.course,
       room: filters.room,
       residencyStatus: filters.residencyStatus,
+      sortBy: sort?.key ?? null,
+      sortDirection: sort?.order ?? null,
     }),
     [
       currentPage,
       pageSize,
-      debouncedKeyword,
+      filters.keyword,
       filters.faculty,
       filters.course,
       filters.room,
       filters.residencyStatus,
+      sort,
     ],
   )
 
@@ -64,10 +72,10 @@ export function StudentList() {
   const malePercentage = totalStats ? Math.round((maleCount / totalStats) * 100) : 0
   const femalePercentage = totalStats ? Math.round((femaleCount / totalStats) * 100) : 0
 
-  const handleExport = () => {
+  const handleExport = (items: Student[]) => {
     const escapeCsv = (value: string | null | undefined) =>
       `"${String(value ?? '').replaceAll('"', '""')}"`
-    const rows = students.map((student) =>
+    const rows = items.map((student) =>
       [
         student.studentCode,
         student.fullName,
@@ -106,8 +114,8 @@ export function StudentList() {
   }
 
   return (
-    <section className="flex h-full w-full min-h-0 flex-col overflow-hidden">
-      <div className="mb-2 flex shrink-0 flex-col gap-4">
+    <section className="flex min-h-full w-full flex-col md:h-full md:min-h-0 md:overflow-hidden">
+      <div className="mb-3 flex shrink-0 flex-col gap-3 md:mb-2 md:gap-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h1 className="text-app text-[22px] font-semibold tracking-tight">
             {t('students.title')}
@@ -138,7 +146,7 @@ export function StudentList() {
               </>
             </PermissionGate>
             <PermissionGate permission={PERMISSIONS.STUDENT_EXPORT}>
-              <Button type="button" variant="secondary" onClick={handleExport}>
+              <Button type="button" variant="secondary" onClick={() => handleExport(students)}>
                 <span className="flex items-center gap-2">
                   <Download size={16} /> {t('students.export')}
                 </span>
@@ -155,26 +163,26 @@ export function StudentList() {
         </div>
 
         {/* Statistics Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="bg-surface rounded-xl border border-app-border p-5 shadow-sm flex items-center gap-4">
-            <div className="w-12 h-12 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
-              <Users size={24} />
+        <div className="grid grid-cols-2 gap-2 md:grid-cols-3 md:gap-4">
+          <div className="bg-surface border-app-border col-span-2 flex items-center gap-3 rounded-xl border p-2 shadow-sm md:col-span-1 md:gap-4 md:p-5">
+            <div className="bg-primary/10 text-primary flex h-9 w-9 shrink-0 items-center justify-center rounded-xl md:h-12 md:w-12">
+              <Users size={20} />
             </div>
             <div>
               <div className="text-[13px] font-semibold text-app-muted uppercase tracking-wide">
-                Tổng sinh viên
+                {t('students.totalStudents')}
               </div>
               <div className="text-[22px] font-semibold text-app mt-1">{totalStats}</div>
             </div>
           </div>
 
-          <div className="bg-surface rounded-xl border border-app-border p-5 shadow-sm flex items-center gap-4">
-            <div className="w-12 h-12 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
-              <User size={24} />
+          <div className="bg-surface border-app-border flex min-w-0 items-center gap-2 rounded-xl border p-2 shadow-sm md:gap-4 md:p-5">
+            <div className="bg-primary/10 text-primary flex h-9 w-9 shrink-0 items-center justify-center rounded-xl md:h-12 md:w-12">
+              <User size={20} />
             </div>
             <div className="flex-1">
               <div className="text-[13px] font-semibold text-app-muted uppercase tracking-wide">
-                Nam
+                {t('students.gender.male')}
               </div>
               <div className="flex items-end gap-2 mt-1">
                 <div className="text-[22px] font-semibold text-app">{maleCount}</div>
@@ -183,13 +191,13 @@ export function StudentList() {
             </div>
           </div>
 
-          <div className="bg-surface rounded-xl border border-app-border p-5 shadow-sm flex items-center gap-4">
-            <div className="w-12 h-12 rounded-xl bg-danger/10 text-danger flex items-center justify-center shrink-0">
-              <UserCheck size={24} />
+          <div className="bg-surface border-app-border flex min-w-0 items-center gap-2 rounded-xl border p-2 shadow-sm md:gap-4 md:p-5">
+            <div className="bg-danger/10 text-danger flex h-9 w-9 shrink-0 items-center justify-center rounded-xl md:h-12 md:w-12">
+              <UserCheck size={20} />
             </div>
             <div className="flex-1">
               <div className="text-[13px] font-semibold text-app-muted uppercase tracking-wide">
-                Nữ
+                {t('students.gender.female')}
               </div>
               <div className="flex items-end gap-2 mt-1">
                 <div className="text-[22px] font-semibold text-app">{femaleCount}</div>
@@ -200,7 +208,7 @@ export function StudentList() {
         </div>
       </div>
 
-      <div className="bg-surface flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-app-border shadow-sm">
+      <div className="bg-surface border-app-border flex flex-none flex-col overflow-visible rounded-xl border shadow-sm md:min-h-0 md:flex-1 md:overflow-hidden">
         <StudentFilters
           filters={filters}
           onChange={(nextFilters) => {
@@ -212,7 +220,7 @@ export function StudentList() {
         {error ? (
           <div className="text-danger p-5 text-center">{t(error)}</div>
         ) : (
-          <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+          <div className="flex flex-none flex-col overflow-visible md:min-h-0 md:flex-1 md:overflow-hidden">
             <StudentTable
               students={students}
               isLoading={isLoading}
@@ -220,7 +228,16 @@ export function StudentList() {
               pageSize={pageSize}
               totalItems={totalElements}
               onPageChange={setCurrentPage}
-              onPageSizeChange={setPageSize}
+              onPageSizeChange={(size) => {
+                setPageSize(size)
+                setCurrentPage(1)
+              }}
+              sort={sort}
+              onSortChange={(nextSort) => {
+                setSort(nextSort)
+                setCurrentPage(1)
+              }}
+              layoutScope={user?.id ?? ''}
               onView={(student) => setPanel({ mode: 'view', student })}
             />
           </div>
