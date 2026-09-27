@@ -31,6 +31,9 @@ export function UtilityCalendar({
   const [year, monthIndex] = month.split('-').map(Number)
   const firstDay = new Date(year, monthIndex - 1, 1).getDay()
   const daysInMonth = new Date(year, monthIndex, 0).getDate()
+  const calendarCells = Math.ceil((firstDay + daysInMonth) / 7) * 7
+  const trailingDays = calendarCells - firstDay - daysInMonth
+  const weekRows = calendarCells / 7
   const recordByDay = new Map(records.map((record) => [Number(record.date.slice(-2)), record]))
   const weekDays = Array.from({ length: 7 }, (_, index) =>
     new Intl.DateTimeFormat(locale, { weekday: 'short' }).format(
@@ -41,10 +44,13 @@ export function UtilityCalendar({
   const valueOf = (record: UtilityConsumptionRecord) =>
     metric === 'electricity' ? record.electricityConsumptionKwh : record.waterConsumptionM3
   const toneOf = (value: number) => {
-    const low = metric === 'electricity' ? 1.4 : 0.22
-    const high = metric === 'electricity' ? 2.1 : 0.36
-    if (value < low) return 'soft-success'
-    if (value >= high) return 'soft-danger'
+    if (metric === 'electricity') {
+      if (value <= 5) return 'soft-success'
+      if (value > 8) return 'soft-danger'
+      return 'soft-warning'
+    }
+    if (value < 0.22) return 'soft-success'
+    if (value >= 0.36) return 'soft-danger'
     return 'soft-warning'
   }
   const monthLabel = new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' }).format(
@@ -83,15 +89,20 @@ export function UtilityCalendar({
         </div>
       </div>
 
-      <div className="grid shrink-0 grid-cols-7 border-b border-app-border bg-surface-muted">
+      <div className="border-app-border grid shrink-0 grid-cols-7 border-l border-t bg-surface-muted">
         {weekDays.map((day, index) => (
-          <div key={`${day}-${index}`} className="text-app-muted py-1.5 text-center font-medium">
+          <div
+            key={`${day}-${index}`}
+            className="border-app-border text-app-muted border-r border-b py-1.5 text-center font-medium"
+          >
             {day}
           </div>
         ))}
       </div>
 
-      <div className="grid min-h-0 flex-1 grid-cols-7 grid-rows-6">
+      <div
+        className={`border-app-border grid min-h-0 flex-1 grid-cols-7 border-l ${weekRows === 6 ? 'grid-rows-6' : weekRows === 5 ? 'grid-rows-5' : 'grid-rows-4'}`}
+      >
         {Array.from({ length: firstDay }, (_, index) => (
           <span key={`empty-${index}`} className="border-app-border border-r border-b" />
         ))}
@@ -108,7 +119,7 @@ export function UtilityCalendar({
               onClick={() => record && onSelectDate(date)}
               disabled={!record}
               aria-pressed={selected}
-              className={`border-app-border flex min-h-11 flex-col items-center justify-center border-r border-b p-1 transition-colors ${selected ? 'bg-primary text-on-primary' : record ? `${toneOf(value)} hover:brightness-95` : 'text-app-muted bg-surface'}`}
+              className={`border-app-border relative flex min-h-12 min-w-0 flex-col items-center justify-center border-r border-b p-1 text-center transition-colors ${record ? `${toneOf(value)} hover:brightness-95` : 'text-app-muted bg-surface'} ${selected ? 'ring-primary z-10 ring-2 ring-inset' : ''}`}
             >
               <strong className="font-semibold">{day}</strong>
               {record && (
@@ -119,20 +130,27 @@ export function UtilityCalendar({
             </button>
           )
         })}
+        {Array.from({ length: trailingDays }, (_, index) => (
+          <span key={`trailing-${index}`} className="border-app-border border-r border-b" />
+        ))}
       </div>
 
       <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1 px-3 py-2 text-app-muted">
-        {records.length === 0 ? t('common.noData') : (
-        <>
-        {(['low', 'normal', 'high'] as const).map((tone) => (
-          <span key={tone} className="flex items-center gap-1.5">
-            <span
-              className={`h-2.5 w-2.5 rounded-full ${tone === 'low' ? 'bg-success' : tone === 'normal' ? 'bg-warning' : 'bg-danger'}`}
-            />
-            {t(`studentUtilities.calendar.${tone}`)}
-          </span>
-        ))}
-        </>
+        {records.length === 0 ? (
+          t('common.noData')
+        ) : (
+          <>
+            {(['low', 'normal', 'high'] as const).map((tone) => (
+              <span key={tone} className="flex items-center gap-1.5">
+                <span
+                  className={`h-2.5 w-2.5 rounded-full ${tone === 'low' ? 'bg-success' : tone === 'normal' ? 'bg-warning' : 'bg-danger'}`}
+                />
+                {metric === 'electricity'
+                  ? t(`studentUtilities.calendar.electricity.${tone}`)
+                  : t(`studentUtilities.calendar.${tone}`)}
+              </span>
+            ))}
+          </>
         )}
       </div>
     </section>

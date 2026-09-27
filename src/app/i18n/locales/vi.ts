@@ -1527,15 +1527,18 @@ export const vi = {
       paymentHours: 'Số giờ thanh toán',
       addAudience: 'Thêm đối tượng',
       allocated: 'Đã phân bổ',
-      allocationNote: 'Đợt hiện chỉ áp dụng cho một nhóm "Tất cả sinh viên", dùng chung thời gian đăng ký và chỉ tiêu của đợt. Chỉ cần chọn thêm thời gian nhận phòng.',
+      allocationNote:
+        'Đợt hiện chỉ áp dụng cho một nhóm "Tất cả sinh viên", dùng chung thời gian đăng ký và chỉ tiêu của đợt. Chỉ cần chọn thêm thời gian nhận phòng.',
     },
     messages: {
       created: 'Đã tạo đợt đăng ký.',
       updated: 'Đã cập nhật đợt đăng ký.',
       loadError: 'Không tải được đợt đăng ký.',
       buildingsError: 'Không tải được danh sách tòa nhà.',
-      invalidForm: 'Vui lòng nhập đủ thông tin, tổng chỉ tiêu các nhóm phải bằng tổng chỉ tiêu đợt và chọn phạm vi tòa nhà.',
-      invalidTime: 'Thời gian không hợp lệ: đăng ký của nhóm phải nằm trong đợt, và nhận phòng phải kết thúc sau khi đóng đăng ký của nhóm đó.',
+      invalidForm:
+        'Vui lòng nhập đủ thông tin, tổng chỉ tiêu các nhóm phải bằng tổng chỉ tiêu đợt và chọn phạm vi tòa nhà.',
+      invalidTime:
+        'Thời gian không hợp lệ: đăng ký của nhóm phải nằm trong đợt, và nhận phòng phải kết thúc sau khi đóng đăng ký của nhóm đó.',
       saveError: 'Không lưu được đợt đăng ký.',
     },
   },
@@ -1623,7 +1626,8 @@ export const vi = {
       checkIn: 'Thời gian nhận phòng',
       instructions: 'Hướng dẫn nhận phòng',
       unavailableTitle: 'Chưa thể đăng ký ký túc xá',
-      upcoming: 'Chưa tới đợt đăng ký, đợt đăng ký gần nhất bắt đầu từ ngày {{start}} đến ngày {{end}}',
+      upcoming:
+        'Chưa tới đợt đăng ký, đợt đăng ký gần nhất bắt đầu từ ngày {{start}} đến ngày {{end}}',
       none: 'Hiện chưa có đợt đăng ký KTX nào',
       staleError: 'Đợt đăng ký đã đóng hoặc thay đổi, vui lòng tải lại trang.',
       buildingOutOfScope: 'Tòa nhà đã chọn không thuộc phạm vi đợt đăng ký hiện tại.',
@@ -1850,6 +1854,11 @@ export const vi = {
       low: 'Thấp',
       normal: 'Bình thường',
       high: 'Cao',
+      electricity: {
+        low: '≤ 5 kWh',
+        normal: '> 5 đến 8 kWh',
+        high: '> 8 kWh',
+      },
     },
     daily: {
       title: 'Chi tiết ngày {{date}}',
@@ -2897,14 +2906,13 @@ export const vi = {
     },
     preview: {
       title: 'Xem trước Chat',
-      description: 'Kiểm tra cách trợ lý ảo trả lời với cấu hình hiện tại.',
+      description: 'Kiểm tra cách trợ lý ảo trả lời với cấu hình đã lưu.',
       refresh: 'Làm mới',
       suggestions: 'Dưới đây là một số câu hỏi gợi ý:',
       placeholder: 'Nhập câu hỏi để kiểm tra...',
       send: 'Gửi câu hỏi',
-      note: 'Đây là chế độ xem trước. Nội dung hiển thị dựa trên cấu hình hiện tại.',
-      sampleAnswer:
-        'Theo quy định của KTX:\n• Giờ mở cổng: 05:00\n• Giờ đóng cổng: 23:00\nSinh viên ra vào ngoài khung giờ trên cần có lý do chính đáng và được sự đồng ý của ban quản lý.\n\nNguồn: Quy định “Giờ giấc ra vào KTX” (cập nhật 10/06/2025)',
+      note: 'Câu trả lời thật từ AI theo cấu hình đã lưu. Hãy lưu thay đổi trước khi thử.',
+      waiting: 'AI đang trả lời...',
       helpful: 'Câu trả lời hữu ích',
       notHelpful: 'Câu trả lời chưa hữu ích',
     },

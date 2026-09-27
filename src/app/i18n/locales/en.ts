@@ -1529,15 +1529,18 @@ export const en = {
       paymentHours: 'Payment window (hours)',
       addAudience: 'Add audience',
       allocated: 'Allocated',
-      allocationNote: 'The campaign now applies to a single "All students" group, sharing the campaign\'s registration schedule and quota. Only the check-in schedule needs to be set.',
+      allocationNote:
+        'The campaign now applies to a single "All students" group, sharing the campaign\'s registration schedule and quota. Only the check-in schedule needs to be set.',
     },
     messages: {
       created: 'Registration campaign created.',
       updated: 'Registration campaign updated.',
       loadError: 'Could not load registration campaigns.',
       buildingsError: 'Could not load buildings.',
-      invalidForm: 'Fill in all fields, group quotas must add up to the total quota, and choose a building scope.',
-      invalidTime: 'Invalid schedule: group registration must fall within the campaign, and check-in must end after that group closes registration.',
+      invalidForm:
+        'Fill in all fields, group quotas must add up to the total quota, and choose a building scope.',
+      invalidTime:
+        'Invalid schedule: group registration must fall within the campaign, and check-in must end after that group closes registration.',
       saveError: 'Could not save the campaign.',
     },
   },
@@ -1850,6 +1853,11 @@ export const en = {
       low: 'Low',
       normal: 'Normal',
       high: 'High',
+      electricity: {
+        low: '≤ 5 kWh',
+        normal: '> 5 to 8 kWh',
+        high: '> 8 kWh',
+      },
     },
     daily: {
       title: 'Details for {{date}}',
@@ -2903,14 +2911,13 @@ export const en = {
     },
     preview: {
       title: 'Chat preview',
-      description: 'Test how the assistant responds with the current configuration.',
+      description: 'Test how the assistant responds with the saved configuration.',
       refresh: 'Refresh',
       suggestions: 'Here are some suggested questions:',
       placeholder: 'Enter a question to test...',
       send: 'Send question',
-      note: 'This is preview mode. Content is generated from the current configuration.',
-      sampleAnswer:
-        'According to dormitory regulations:\n• Gate opens: 05:00\n• Gate closes: 23:00\nStudents entering or leaving outside these hours must have a valid reason and management approval.\n\nSource: “Dormitory entry and exit hours” (updated 10/06/2025)',
+      note: 'Live AI answer using the saved configuration. Save changes before testing.',
+      waiting: 'AI is responding...',
       helpful: 'Helpful answer',
       notHelpful: 'Not helpful',
     },

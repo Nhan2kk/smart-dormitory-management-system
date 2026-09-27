@@ -10,8 +10,6 @@ import {
   RotateCcw,
   Save,
   Send,
-  ThumbsDown,
-  ThumbsUp,
   Trash2,
 } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -22,6 +20,7 @@ import { LoadingOverlay } from '../../../common/components/LoadingOverlay'
 import { getErrorMessage } from '../../../common/services/interceptor'
 import type { ChatAiConfiguration } from '../../../common/types'
 import { MOCK_CHAT_AI_CONFIGURATION } from '../../../mocks/chat-ai-config.mock'
+import { sendQuestionToChatAi } from '../../chat-ai/api/chat-ai.api'
 import { useChatAiConfiguration } from '../hooks/useChatAiConfiguration'
 
 type ChatMessage = { id: number; role: 'user' | 'assistant'; content: string }
@@ -56,6 +55,8 @@ export function ChatAiConfigPage() {
   const [editingId, setEditingId] = useState<string | null>(null)
   const [previewInput, setPreviewInput] = useState('')
   const [messages, setMessages] = useState<ChatMessage[]>([])
+  const [previewConversationId, setPreviewConversationId] = useState<string | null>(null)
+  const [isSendingPreview, setIsSendingPreview] = useState(false)
   const nextId = useRef(1)
 
   useEffect(() => {
@@ -67,17 +68,25 @@ export function ChatAiConfigPage() {
     [configuration.quickQuestions, t],
   )
 
-  const sendPreview = (question = previewInput) => {
+  const sendPreview = async (question = previewInput) => {
     const value = question.trim()
-    if (!value) return
+    if (!value || isSendingPreview) return
     const userMessageId = nextId.current++
-    const assistantMessageId = nextId.current++
-    setMessages((current) => [
-      ...current,
-      { id: userMessageId, role: 'user', content: value },
-      { id: assistantMessageId, role: 'assistant', content: t('chatAi.preview.sampleAnswer') },
-    ])
+    setMessages((current) => [...current, { id: userMessageId, role: 'user', content: value }])
     setPreviewInput('')
+    setIsSendingPreview(true)
+    try {
+      const response = await sendQuestionToChatAi(value, previewConversationId)
+      setPreviewConversationId(response.conversationId)
+      setMessages((current) => [
+        ...current,
+        { id: nextId.current++, role: 'assistant', content: response.answer },
+      ])
+    } catch (error) {
+      notify(getErrorMessage(error), 'error')
+    } finally {
+      setIsSendingPreview(false)
+    }
   }
 
   const handleRestoreDefaultConfiguration = async () => {
@@ -306,7 +315,15 @@ export function ChatAiConfigPage() {
               <h2 className="text-app text-sm font-semibold">{t('chatAi.preview.title')}</h2>
               <p className="text-app-muted mt-0.5">{t('chatAi.preview.description')}</p>
             </div>
-            <Button variant="secondary" className="shrink-0 px-3" onClick={() => setMessages([])}>
+            <Button
+              variant="secondary"
+              className="shrink-0 px-3"
+              disabled={isSendingPreview}
+              onClick={() => {
+                setMessages([])
+                setPreviewConversationId(null)
+              }}
+            >
               <span className="flex items-center gap-2">
                 <RefreshCw size={15} />
                 {t('chatAi.preview.refresh')}
@@ -323,7 +340,8 @@ export function ChatAiConfigPage() {
                   <button
                     key={question}
                     type="button"
-                    onClick={() => sendPreview(question)}
+                    onClick={() => void sendPreview(question)}
+                    disabled={isSendingPreview}
                     className="border-primary text-primary hover:bg-surface-muted rounded-lg border px-3 py-1.5 text-left transition"
                   >
                     {question}
@@ -338,26 +356,13 @@ export function ChatAiConfigPage() {
                   <div className="soft-primary rounded-xl rounded-br-sm px-3 py-2">
                     {message.content}
                   </div>
-                  <p className="text-app-muted mt-1 text-right">10:25</p>
                 </div>
               ) : (
-                <AssistantMessage key={message.id} feedback>
-                  {message.content}
-                </AssistantMessage>
+                <AssistantMessage key={message.id}>{message.content}</AssistantMessage>
               ),
             )}
 
-            {messages.length === 0 && (
-              <>
-                <div className="ml-auto max-w-[85%]">
-                  <div className="soft-primary rounded-xl rounded-br-sm px-3 py-2">
-                    {t('chatAi.questions.curfew')}
-                  </div>
-                  <p className="text-app-muted mt-1 text-right">10:25</p>
-                </div>
-                <AssistantMessage feedback>{t('chatAi.preview.sampleAnswer')}</AssistantMessage>
-              </>
-            )}
+            {isSendingPreview && <p className="text-app-muted">{t('chatAi.preview.waiting')}</p>}
           </div>
 
           <div className="border-app-border shrink-0 border-t p-3">
@@ -365,12 +370,15 @@ export function ChatAiConfigPage() {
               <input
                 value={previewInput}
                 onChange={(event) => setPreviewInput(event.target.value)}
-                onKeyDown={(event) => event.key === 'Enter' && sendPreview()}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter') void sendPreview()
+                }}
                 placeholder={t('chatAi.preview.placeholder')}
                 className="form-input min-w-0 flex-1"
               />
               <Button
-                onClick={() => sendPreview()}
+                onClick={() => void sendPreview()}
+                disabled={isSendingPreview || !previewInput.trim()}
                 className="px-3"
                 aria-label={t('chatAi.preview.send')}
               >
@@ -526,14 +534,7 @@ function SelectField({
   )
 }
 
-function AssistantMessage({
-  children,
-  feedback = false,
-}: {
-  children: React.ReactNode
-  feedback?: boolean
-}) {
-  const { t } = useTranslation()
+function AssistantMessage({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex max-w-[94%] items-start gap-2">
       <span className="bg-primary text-on-primary flex size-8 shrink-0 items-center justify-center rounded-lg">
@@ -543,25 +544,6 @@ function AssistantMessage({
         <div className="bg-surface-muted text-app whitespace-pre-line rounded-xl rounded-tl-sm px-3 py-2 leading-5">
           {children}
         </div>
-        <p className="text-app-muted mt-1">10:25</p>
-        {feedback && (
-          <div className="mt-1 flex gap-1">
-            <button
-              type="button"
-              aria-label={t('chatAi.preview.helpful')}
-              className="border-app-border text-app-muted interactive-muted rounded-md border p-1.5"
-            >
-              <ThumbsUp size={14} />
-            </button>
-            <button
-              type="button"
-              aria-label={t('chatAi.preview.notHelpful')}
-              className="border-app-border text-app-muted interactive-muted rounded-md border p-1.5"
-            >
-              <ThumbsDown size={14} />
-            </button>
-          </div>
-        )}
       </div>
     </div>
   )
