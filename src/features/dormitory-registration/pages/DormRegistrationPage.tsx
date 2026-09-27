@@ -15,6 +15,7 @@ import type {
   DormRoom,
   PricingPeriod,
   RegistrationRecord,
+  StudentCampaignState,
 } from '../../../common/types'
 import { buildingApi } from '../../buildings/api/building.api'
 import { floorApi } from '../../floors/api/floor.api'
@@ -27,6 +28,7 @@ import { BuildingFloorSelector } from '../components/BuildingFloorSelector'
 import { RoomTable } from '../components/RoomTable'
 import { BedLayoutPanel } from '../components/BedLayoutPanel'
 import { SelectionSummary } from '../components/SelectionSummary'
+import { CampaignBanner, CampaignUnavailable } from '../components/CampaignInfo'
 import { ConfirmDialog, PaymentModal } from '../../../common/components'
 import { LoadingOverlay } from '../../../common/components/LoadingOverlay'
 
@@ -49,6 +51,7 @@ export function DormRegistrationPage() {
   const [isLoading, setIsLoading] = useState(true)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [existingRegistration, setExistingRegistration] = useState<RegistrationRecord | null>(null)
+  const [campaignState, setCampaignState] = useState<StudentCampaignState | null>(null)
   const [now, setNow] = useState(() => Date.now())
   const expiryHandledRef = useRef(false)
 
@@ -100,16 +103,40 @@ export function DormRegistrationPage() {
 
   const currentStep = existingRegistration ? 5 : computeStep(selection)
 
+  // Only buildings within the open campaign's scope can be picked for a new booking —
+  // the student's existing registration (if any) is looked up from the unfiltered list above.
+  const bookableBuildings = useMemo(() => {
+    const campaign = campaignState?.campaign
+    if (!campaign || campaignState.state !== 'OPEN' || campaign.scopeType !== 'SELECTED_BUILDINGS') {
+      return buildings
+    }
+    return buildings.filter((building) => campaign.selectedBuildingIds.includes(building.id))
+  }, [buildings, campaignState])
+
+  // If the campaign's scope narrows (or the campaign closes) while a building is selected but
+  // no registration exists yet, drop the now out-of-scope selection instead of leaving it stuck.
+  useEffect(() => {
+    if (!selection.building || existingRegistration) return
+    if (!bookableBuildings.some((building) => building.id === selection.building?.id)) {
+      setSelection((prev) => ({ ...prev, building: null, floor: null, room: null, bed: null }))
+    }
+  }, [bookableBuildings, existingRegistration, selection.building])
+
   useEffect(() => {
     let cancelled = false
     Promise.all([
       buildingApi.getAvailableForStudent({ size: 100, status: 'active' }),
       registrationApi.getMine(),
+      registrationApi.getCurrentCampaign().catch((e: unknown) => {
+        notify(getErrorMessage(e), 'error')
+        return null
+      }),
     ])
-      .then(([buildingsRes, registration]) => {
+      .then(([buildingsRes, registration, campaign]) => {
         if (cancelled) return
         setBuildings(buildingsRes.content.map(mapBuilding))
         setExistingRegistration(registration ?? null)
+        setCampaignState(campaign)
       })
       .catch((e: unknown) => notify(getErrorMessage(e), 'error'))
       .finally(() => {
@@ -119,6 +146,27 @@ export function DormRegistrationPage() {
       cancelled = true
     }
   }, [notify])
+
+  // Campaign state is computed by the server clock, so re-ask it when the current
+  // window ends (open -> closed, or upcoming -> open) instead of trusting local time.
+  const campaignBoundary = campaignState?.campaign
+    ? campaignState.state === 'OPEN'
+      ? campaignState.campaign.registrationEnd
+      : campaignState.state === 'UPCOMING'
+        ? campaignState.campaign.registrationStart
+        : null
+    : null
+  useEffect(() => {
+    if (!campaignBoundary) return
+    const delay = Math.min(Math.max(new Date(campaignBoundary).getTime() - Date.now(), 0) + 1000, 2 ** 31 - 1)
+    const timer = window.setTimeout(() => {
+      registrationApi
+        .getCurrentCampaign()
+        .then(setCampaignState)
+        .catch((e: unknown) => notify(getErrorMessage(e), 'error'))
+    }, delay)
+    return () => window.clearTimeout(timer)
+  }, [campaignBoundary, notify])
 
   // Fetches the student's own floor/room once per registration, independent of browsing.
   useEffect(() => {
@@ -243,7 +291,30 @@ export function DormRegistrationPage() {
       notify(t('dormRegistration.completeSelectionWarning'), 'warning')
       return null
     }
+    // Re-ask the current campaign right before booking so a stale campaignId (e.g. from a
+    // tab left open past close/cancel) never reaches the create call — the id is BE-verified
+    // again anyway, but this avoids a guaranteed-to-fail request and gives a clearer message.
+    let campaign: StudentCampaignState
+    try {
+      campaign = await registrationApi.getCurrentCampaign()
+    } catch (e) {
+      notify(getErrorMessage(e), 'error')
+      return null
+    }
+    setCampaignState(campaign)
+    if (campaign.state !== 'OPEN' || !campaign.campaign) {
+      notify(t('dormRegistration.campaign.staleError'), 'error')
+      return null
+    }
+    if (
+      campaign.campaign.scopeType === 'SELECTED_BUILDINGS' &&
+      !campaign.campaign.selectedBuildingIds.includes(selection.building.id)
+    ) {
+      notify(t('dormRegistration.campaign.buildingOutOfScope'), 'error')
+      return null
+    }
     return registrationApi.create({
+      campaignId: campaign.campaign.id,
       buildingId: selection.building.id,
       floorId: selection.floor.id,
       roomId: selection.room.id,
@@ -337,6 +408,11 @@ export function DormRegistrationPage() {
     return <LoadingOverlay className="h-full" />
   }
 
+  // Booking is only allowed while a campaign is open; a student who already holds a
+  // registration still gets the normal view to pay, cancel or check in.
+  const registrationClosed =
+    !existingRegistration && campaignState !== null && campaignState.state !== 'OPEN'
+
   return (
     <div className="flex h-full flex-col gap-3 overflow-hidden">
       {pendingPayment && (
@@ -373,18 +449,27 @@ export function DormRegistrationPage() {
         </nav>
       </div>
 
+      {registrationClosed && campaignState && <CampaignUnavailable state={campaignState} />}
+
+      {/* ── Campaign info ── */}
+      {!registrationClosed && campaignState?.state === 'OPEN' && campaignState.campaign && (
+        <CampaignBanner campaign={campaignState.campaign} />
+      )}
+
       {/* ── Stepper ── */}
-      <div className="shrink-0">
-        <RegistrationStepper currentStep={currentStep} />
-      </div>
+      {!registrationClosed && (
+        <div className="shrink-0">
+          <RegistrationStepper currentStep={currentStep} />
+        </div>
+      )}
 
       {/* ── Main content ── */}
-      <div className="grid min-h-0 flex-1 grid-cols-1 gap-3 overflow-y-auto xl:grid-cols-[minmax(420px,1.08fr)_minmax(360px,0.92fr)_340px] xl:overflow-hidden">
+      {!registrationClosed && <div className="grid min-h-0 flex-1 grid-cols-1 gap-3 overflow-y-auto xl:grid-cols-[minmax(420px,1.08fr)_minmax(360px,0.92fr)_340px] xl:overflow-hidden">
         {/* Left: Building/Floor selector + Room table */}
         <div className="flex min-w-0 flex-col gap-2.5 xl:flex-1 xl:overflow-hidden">
           <div className="shrink-0">
             <BuildingFloorSelector
-              buildings={buildings}
+              buildings={bookableBuildings}
               floors={floorsForBuilding}
               selectedBuilding={displayBuilding}
               selectedFloor={displayFloor}
@@ -448,7 +533,7 @@ export function DormRegistrationPage() {
           onGoToCheckIn={() => navigate(ROUTE_PATHS.studentCheckIn)}
           onStartNew={handleStartNew}
         />
-      </div>
+      </div>}
     </div>
   )
 }

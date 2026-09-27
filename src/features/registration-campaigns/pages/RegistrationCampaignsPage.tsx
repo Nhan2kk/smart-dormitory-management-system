@@ -5,12 +5,11 @@ import { useAppStore } from '../../../app/store'
 import { Button, Dropdown, Pagination } from '../../../common/components'
 import type {
   BuildingRecord,
-  RegistrationAudience,
   RegistrationCampaign,
   RegistrationCampaignStatus,
 } from '../../../common/types'
 import { buildingApi } from '../../buildings/api/building.api'
-import { registrationCampaignApi, semesterToApi, type CampaignSaveBody } from '../api/registration-campaign.api'
+import { registrationCampaignApi, type CampaignSaveBody } from '../api/registration-campaign.api'
 
 const STATUS_CLASS: Record<RegistrationCampaignStatus, string> = {
   open: 'soft-success',
@@ -18,22 +17,16 @@ const STATUS_CLASS: Record<RegistrationCampaignStatus, string> = {
   closed: 'bg-surface-muted text-app-muted',
   cancelled: 'bg-surface-muted text-app-muted',
 }
-const currentYear = new Date().getFullYear()
-const ACADEMIC_YEARS = Array.from({ length: 5 }, (_, index) => {
-  const year = currentYear + 1 - index
-  return `${year} - ${year + 1}`
-})
-const SEMESTERS = ['semester1', 'semester2', 'summer'] as const
 
-const emptyAudiences = (): RegistrationAudience[] =>
-  ['firstYear', 'secondYear', 'thirdYear', 'fourthYear'].map((name, index) => ({
-    id: `new-${index + 1}`,
-    code: ['FIRST_YEAR', 'SECOND_YEAR', 'THIRD_YEAR', 'FOURTH_YEAR'][index],
-    name: `registrationCampaign.audiences.${name}`,
-    registrationStart: '',
-    registrationEnd: '',
-    quota: 0,
-  }))
+// Mỗi đợt hiện chỉ được cấu hình đúng một nhóm đối tượng, mã cố định "ALL" — BE chưa
+// xác định được nhóm sinh viên từ hồ sơ học tập (xem FE_REGISTRATION_CAMPAIGN_INTEGRATION.md mục 6).
+const ALL_AUDIENCE_CODE = 'ALL'
+
+const checkInRange = (campaign: RegistrationCampaign) => {
+  const starts = campaign.audiences.map((item) => item.checkInStart).filter(Boolean).sort()
+  const ends = campaign.audiences.map((item) => item.checkInEnd).filter(Boolean).sort()
+  return starts.length && ends.length ? { start: starts[0], end: ends[ends.length - 1] } : null
+}
 
 export function RegistrationCampaignsPage() {
   const { t, i18n } = useTranslation()
@@ -45,8 +38,6 @@ export function RegistrationCampaignsPage() {
   const [refreshKey, setRefreshKey] = useState(0)
   const [tab, setTab] = useState<'list' | 'timeline'>('list')
   const [keyword, setKeyword] = useState('')
-  const [academicYear, setAcademicYear] = useState('all')
-  const [semester, setSemester] = useState('all')
   const [status, setStatus] = useState('all')
   const [fromDate, setFromDate] = useState('')
   const [toDate, setToDate] = useState('')
@@ -63,8 +54,6 @@ export function RegistrationCampaignsPage() {
       setLoading(true)
       registrationCampaignApi.search({
         page: page - 1, size: pageSize, keyword: keyword.trim() || undefined,
-        academicYear: academicYear === 'all' ? undefined : academicYear,
-        semester: semester === 'all' ? undefined : semesterToApi[semester as keyof typeof semesterToApi],
         status: status === 'all' ? undefined : status.toUpperCase(),
         fromDate: fromDate || undefined, toDate: toDate || undefined,
       }).then((result) => {
@@ -80,7 +69,7 @@ export function RegistrationCampaignsPage() {
       })
     }, keyword ? 300 : 0)
     return () => { active = false; window.clearTimeout(timer) }
-  }, [academicYear, fromDate, keyword, page, pageSize, refreshKey, semester, status, toDate, t])
+  }, [fromDate, keyword, page, pageSize, refreshKey, status, toDate, t])
   useEffect(() => {
     const timer = window.setInterval(() => setRefreshKey((value) => value + 1), 60_000)
     return () => window.clearInterval(timer)
@@ -107,8 +96,6 @@ export function RegistrationCampaignsPage() {
 
   const resetFilters = () => {
     setKeyword('')
-    setAcademicYear('all')
-    setSemester('all')
     setStatus('all')
     setFromDate('')
     setToDate('')
@@ -123,8 +110,6 @@ export function RegistrationCampaignsPage() {
       hour: '2-digit',
       minute: '2-digit',
     }).format(new Date(value))
-  const formatDate = (value: string) =>
-    new Intl.DateTimeFormat(locale).format(new Date(`${value}T00:00:00`))
 
   return (
     <div className="app-scrollbar flex h-full min-h-0 flex-col gap-3 overflow-y-auto text-[13px] xl:overflow-hidden">
@@ -153,7 +138,7 @@ export function RegistrationCampaignsPage() {
       </div>
 
       <section className="border-app-border bg-surface flex min-h-[560px] flex-1 flex-col overflow-hidden rounded-xl border xl:min-h-0">
-        <div className="border-app-border grid shrink-0 gap-2 border-b p-3 lg:grid-cols-[minmax(230px,1.4fr)_repeat(3,minmax(130px,0.65fr))_minmax(260px,1.2fr)_auto]">
+        <div className="border-app-border grid shrink-0 gap-2 border-b p-3 lg:grid-cols-[minmax(230px,1.4fr)_minmax(150px,0.65fr)_minmax(260px,1.2fr)_auto]">
           <label className="focus-group border-app-border bg-surface flex min-w-0 items-center rounded-lg border px-3">
             <Search className="text-app-muted shrink-0" size={16} />
             <input
@@ -166,21 +151,6 @@ export function RegistrationCampaignsPage() {
               className="text-app min-w-0 flex-1 bg-transparent px-2 py-2 outline-none"
             />
           </label>
-          <FilterDropdown
-            value={academicYear}
-            onChange={setAcademicYear}
-            allLabel={t('registrationCampaign.filters.allYears')}
-            options={[...new Set([...ACADEMIC_YEARS, ...campaigns.map((item) => item.academicYear)])].map((value) => ({ value, label: value }))}
-          />
-          <FilterDropdown
-            value={semester}
-            onChange={setSemester}
-            allLabel={t('registrationCampaign.filters.allSemesters')}
-            options={SEMESTERS.map((value) => ({
-              value,
-              label: t(`registrationCampaign.semesters.${value}`),
-            }))}
-          />
           <FilterDropdown
             value={status}
             onChange={setStatus}
@@ -218,15 +188,13 @@ export function RegistrationCampaignsPage() {
         {loading && <div className="text-app-muted p-3">{t('registrationCampaign.loading')}</div>}
         {tab === 'list' ? (
           <div className="app-scrollbar min-h-0 flex-1 overflow-auto">
-            <table className="w-full min-w-[1180px] border-collapse whitespace-nowrap">
+            <table className="w-full min-w-[980px] border-collapse whitespace-nowrap">
               <thead className="table-head text-app-muted sticky top-0 z-10">
                 <tr>
                   {[
                     'index',
                     'code',
                     'name',
-                    'academicYear',
-                    'semester',
                     'registrationTime',
                     'quota',
                     'registered',
@@ -247,10 +215,6 @@ export function RegistrationCampaignsPage() {
                     </td>
                     <td className="text-app px-3 py-3 font-semibold">{item.code}</td>
                     <td className="text-app px-3 py-3">{item.name}</td>
-                    <td className="text-app px-3 py-3">{item.academicYear}</td>
-                    <td className="text-app px-3 py-3">
-                      {t(`registrationCampaign.semesters.${item.semester}`)}
-                    </td>
                     <td className="text-app px-3 py-3">
                       {formatDateTime(item.registrationStart)} –{' '}
                       {formatDateTime(item.registrationEnd)}
@@ -278,7 +242,7 @@ export function RegistrationCampaignsPage() {
                 ))}
                 {!pageItems.length && (
                   <tr>
-                    <td colSpan={10} className="text-app-muted py-12 text-center">
+                    <td colSpan={8}className="text-app-muted py-12 text-center">
                       {t('registrationCampaign.empty')}
                     </td>
                   </tr>
@@ -291,7 +255,6 @@ export function RegistrationCampaignsPage() {
             campaigns={campaigns}
             locale={locale}
             formatDateTime={formatDateTime}
-            formatDate={formatDate}
             onView={(item) => void openDetails(item)}
           />
         )}
@@ -359,17 +322,16 @@ function TimelineView({
   campaigns,
   locale,
   formatDateTime,
-  formatDate,
   onView,
 }: {
   campaigns: RegistrationCampaign[]
   locale: string
   formatDateTime: (value: string) => string
-  formatDate: (value: string) => string
   onView: (campaign: RegistrationCampaign) => void
 }) {
   const { t } = useTranslation()
-  const groups = Array.from(new Set(campaigns.map((item) => item.academicYear)))
+  const yearOf = (item: RegistrationCampaign) => new Date(item.registrationStart).getFullYear()
+  const groups = Array.from(new Set(campaigns.map(yearOf)))
   return (
     <div className="app-scrollbar min-h-0 flex-1 overflow-auto p-3">
       <div className="border-primary/40 relative ml-2 space-y-4 border-l-2 pl-5">
@@ -386,11 +348,10 @@ function TimelineView({
                     {[
                       'index',
                       'name',
-                      'semester',
                       'registrationTime',
                       'quota',
                       'registered',
-                      'stayTime',
+                      'checkInTime',
                       'status',
                       'actions',
                     ].map((key) => (
@@ -402,42 +363,42 @@ function TimelineView({
                 </thead>
                 <tbody>
                   {campaigns
-                    .filter((item) => item.academicYear === year)
-                    .map((item, index) => (
-                      <tr key={item.id} className="cursor-pointer" onClick={() => onView(item)}>
-                        <td data-column="index" className="text-app-muted px-3 py-2.5">
-                          {index + 1}
-                        </td>
-                        <td className="text-app px-3 py-2.5">
-                          {item.name}
-                          <p className="text-app-muted">{item.code}</p>
-                        </td>
-                        <td className="text-app px-3 py-2.5">
-                          {t(`registrationCampaign.semesters.${item.semester}`)}
-                        </td>
-                        <td className="text-app px-3 py-2.5">
-                          {formatDateTime(item.registrationStart)} –{' '}
-                          {formatDateTime(item.registrationEnd)}
-                        </td>
-                        <td className="text-app px-3 py-2.5 text-center">
-                          {item.quota.toLocaleString(locale)}
-                        </td>
-                        <td className="text-app px-3 py-2.5 text-center">
-                          {item.registered.toLocaleString(locale)}
-                        </td>
-                        <td className="text-app px-3 py-2.5">
-                          {formatDate(item.stayStart)} – {formatDate(item.stayEnd)}
-                        </td>
-                        <td data-column="status" className="px-3 py-2.5">
-                          <span className={`${STATUS_CLASS[item.status]} status-badge`}>
-                            {t(`registrationCampaign.status.${item.status}`)}
-                          </span>
-                        </td>
-                        <td className="px-3 py-2.5">
-                          <IconButton icon={<Eye size={15} />} label={t('common.view')} />
-                        </td>
-                      </tr>
-                    ))}
+                    .filter((item) => yearOf(item) === year)
+                    .map((item, index) => {
+                      const checkIn = checkInRange(item)
+                      return (
+                        <tr key={item.id} className="cursor-pointer" onClick={() => onView(item)}>
+                          <td data-column="index" className="text-app-muted px-3 py-2.5">
+                            {index + 1}
+                          </td>
+                          <td className="text-app px-3 py-2.5">
+                            {item.name}
+                            <p className="text-app-muted">{item.code}</p>
+                          </td>
+                          <td className="text-app px-3 py-2.5">
+                            {formatDateTime(item.registrationStart)} –{' '}
+                            {formatDateTime(item.registrationEnd)}
+                          </td>
+                          <td className="text-app px-3 py-2.5 text-center">
+                            {item.quota.toLocaleString(locale)}
+                          </td>
+                          <td className="text-app px-3 py-2.5 text-center">
+                            {item.registered.toLocaleString(locale)}
+                          </td>
+                          <td className="text-app px-3 py-2.5">
+                            {checkIn ? `${formatDateTime(checkIn.start)} – ${formatDateTime(checkIn.end)}` : '—'}
+                          </td>
+                          <td data-column="status" className="px-3 py-2.5">
+                            <span className={`${STATUS_CLASS[item.status]} status-badge`}>
+                              {t(`registrationCampaign.status.${item.status}`)}
+                            </span>
+                          </td>
+                          <td className="px-3 py-2.5">
+                            <IconButton icon={<Eye size={15} />} label={t('common.view')} />
+                          </td>
+                        </tr>
+                      )
+                    })}
                 </tbody>
               </table>
             </div>
@@ -464,18 +425,22 @@ function DetailsModal({
   onCancel: () => void
 }) {
   const { t } = useTranslation()
-  const percentage = Math.min(100, Math.round((campaign.registered / campaign.quota) * 100))
-  const dateTime = (value: string) => new Intl.DateTimeFormat(locale, {
+  const percentage = campaign.quota ? Math.min(100, Math.round((campaign.registered / campaign.quota) * 100)) : 0
+  const dateTime = (value: string) => value ? new Intl.DateTimeFormat(locale, {
     timeZone: 'Asia/Ho_Chi_Minh', day: '2-digit', month: '2-digit', year: 'numeric',
     hour: '2-digit', minute: '2-digit',
-  }).format(new Date(value))
+  }).format(new Date(value)) : '—'
+  const range = (start: string, end: string) => `${dateTime(start)} – ${dateTime(end)}`
+  const scope = campaign.scopeType === 'SELECTED_BUILDINGS'
+    ? `${t('registrationCampaign.scopes.SELECTED_BUILDINGS')} (${campaign.selectedBuildingIds?.length ?? 0})`
+    : t('registrationCampaign.scopes.ALL_BUILDINGS')
   return (
     <div
       className="mobile-overlay fixed inset-0 z-50 grid place-items-center p-4"
       onMouseDown={onClose}
     >
       <section
-        className="border-app-border bg-surface w-full max-w-2xl overflow-hidden rounded-xl border shadow-2xl"
+        className="border-app-border bg-surface w-full max-w-4xl overflow-hidden rounded-xl border shadow-2xl"
         onMouseDown={(event) => event.stopPropagation()}
       >
         <ModalHeader title={t('registrationCampaign.details.title')} onClose={onClose} />
@@ -489,9 +454,6 @@ function DetailsModal({
                 </span>
               </div>
               <p className="text-app mt-1 font-semibold">{campaign.name}</p>
-              <p className="text-app-muted mt-1">
-                {campaign.academicYear} · {t(`registrationCampaign.semesters.${campaign.semester}`)}
-              </p>
             </div>
             {campaign.status === 'upcoming' && !campaign.hasRegistrations && <Button variant="secondary" onClick={onEdit}>
               <span className="flex items-center gap-2">
@@ -503,20 +465,19 @@ function DetailsModal({
             <dl className="space-y-3">
               <Detail
                 label={t('registrationCampaign.table.registrationTime')}
-                value={`${dateTime(campaign.registrationStart)} – ${dateTime(campaign.registrationEnd)}`}
+                value={range(campaign.registrationStart, campaign.registrationEnd)}
               />
-              <Detail
-                label={t('registrationCampaign.table.stayTime')}
-                value={`${new Date(`${campaign.stayStart}T00:00`).toLocaleDateString(locale)} – ${new Date(`${campaign.stayEnd}T00:00`).toLocaleDateString(locale)}`}
-              />
+              <Detail label={t('registrationCampaign.form.scope')} value={scope} />
               <Detail
                 label={t('registrationCampaign.details.createdBy')}
                 value={`${campaign.createdBy} · ${dateTime(campaign.createdAt)}`}
               />
-              {campaign.checkInStart && campaign.checkInEnd && <Detail label={t('registrationCampaign.form.checkInTime')} value={`${dateTime(campaign.checkInStart)} – ${dateTime(campaign.checkInEnd)}`} />}
-              {campaign.paymentMode && <Detail label={t('registrationCampaign.form.paymentMode')} value={t(`registrationCampaign.paymentModes.${campaign.paymentMode}`)} />}
+              <Detail
+                label={t('registrationCampaign.form.checkInInstructions')}
+                value={campaign.checkInInstructions || '—'}
+              />
             </dl>
-            <div className="border-app-border border-l pl-4">
+            <div className="border-app-border md:border-l md:pl-4">
               <Detail
                 label={t('registrationCampaign.table.quota')}
                 value={campaign.quota.toLocaleString(locale)}
@@ -536,7 +497,7 @@ function DetailsModal({
               <div className="mt-3">
                 <Detail
                   label={t('registrationCampaign.details.description')}
-                  value={campaign.description}
+                  value={campaign.description || '—'}
                 />
               </div>
             </div>
@@ -545,10 +506,10 @@ function DetailsModal({
             {t('registrationCampaign.allocation')}
           </h3>
           <div className="app-scrollbar overflow-x-auto">
-            <table className="w-full min-w-[650px] border-collapse">
+            <table className="w-full min-w-[760px] border-collapse">
               <thead className="table-head text-app-muted">
                 <tr>
-                  {['index', 'audience', 'registrationTime', 'quota'].map((key) => (
+                  {['index', 'audience', 'registrationTime', 'checkInTime', 'quota'].map((key) => (
                     <th key={key} className="px-3 py-2 font-semibold">
                       {t(`registrationCampaign.table.${key}`)}
                     </th>
@@ -563,8 +524,10 @@ function DetailsModal({
                     </td>
                     <td className="px-3 py-2.5">{t(audience.name)}</td>
                     <td className="px-3 py-2.5">
-                      {dateTime(audience.registrationStart)} –{' '}
-                      {dateTime(audience.registrationEnd)}
+                      {range(audience.registrationStart, audience.registrationEnd)}
+                    </td>
+                    <td className="px-3 py-2.5">
+                      {range(audience.checkInStart, audience.checkInEnd)}
                     </td>
                     <td className="px-3 py-2.5 text-center">
                       {audience.quota.toLocaleString(locale)}
@@ -604,21 +567,15 @@ function CreateCampaignModal({
   }).format(new Date(value)).replace(' ', 'T') : ''
   const toOffset = (value: string) => `${value}:00+07:00`
   const [name, setName] = useState(initial?.name ?? '')
-  const [academicYear, setAcademicYear] = useState(initial?.academicYear ?? ACADEMIC_YEARS[0])
-  const [semester, setSemester] = useState<(typeof SEMESTERS)[number]>(initial?.semester ?? 'semester1')
-  const [stayStart, setStayStart] = useState(initial?.stayStart ?? '')
-  const [stayEnd, setStayEnd] = useState(initial?.stayEnd ?? '')
+  const [registrationStart, setRegistrationStart] = useState(toInput(initial?.registrationStart))
+  const [registrationEnd, setRegistrationEnd] = useState(toInput(initial?.registrationEnd))
   const [quota, setQuota] = useState(initial?.quota ?? 0)
   const [description, setDescription] = useState(initial?.description ?? '')
-  const [audiences, setAudiences] = useState<RegistrationAudience[]>(initial?.audiences.map((item) => ({
-    ...item, registrationStart: toInput(item.registrationStart), registrationEnd: toInput(item.registrationEnd),
-  })) ?? emptyAudiences)
-  const [checkInStart, setCheckInStart] = useState(toInput(initial?.checkInStart))
-  const [checkInEnd, setCheckInEnd] = useState(toInput(initial?.checkInEnd))
   const [checkInInstructions, setCheckInInstructions] = useState(initial?.checkInInstructions ?? '')
-  const [paymentMode, setPaymentMode] = useState<CampaignSaveBody['paymentMode']>(initial?.paymentMode ?? 'HOURS_AFTER_BOOKING')
-  const [paymentWindowMinutes, setPaymentWindowMinutes] = useState(initial?.paymentWindowMinutes ?? 1440)
-  const [paymentDeadline, setPaymentDeadline] = useState(toInput(initial?.paymentDeadline ?? undefined))
+  // Chỉ còn đúng một nhóm đối tượng "ALL" (xem ghi chú ở ALL_AUDIENCE_CODE) — đăng ký của
+  // nhóm này luôn trùng với đăng ký của cả đợt, chỉ giờ nhận phòng là riêng.
+  const [checkInStart, setCheckInStart] = useState(toInput(initial?.audiences[0]?.checkInStart))
+  const [checkInEnd, setCheckInEnd] = useState(toInput(initial?.audiences[0]?.checkInEnd))
   const [scopeType, setScopeType] = useState<CampaignSaveBody['scopeType']>(initial?.scopeType ?? 'ALL_BUILDINGS')
   const [selectedBuildingIds, setSelectedBuildingIds] = useState<string[]>(initial?.selectedBuildingIds ?? [])
   const [buildings, setBuildings] = useState<BuildingRecord[]>([])
@@ -631,35 +588,29 @@ function CreateCampaignModal({
     }).catch(() => { if (active) setFormError(t('registrationCampaign.messages.buildingsError')) })
     return () => { active = false }
   }, [t])
-  const allocated = audiences.reduce((total, item) => total + Number(item.quota || 0), 0)
   const submit = async () => {
-    const starts = audiences
-      .map((item) => item.registrationStart)
-      .filter(Boolean)
-      .sort()
-    const ends = audiences
-      .map((item) => item.registrationEnd)
-      .filter(Boolean)
-      .sort()
-    if (!starts.length || starts.length !== audiences.length || ends.length !== audiences.length || allocated !== quota ||
-        !checkInStart || !checkInEnd || !stayStart || !stayEnd ||
-        (scopeType === 'SELECTED_BUILDINGS' && !selectedBuildingIds.length) ||
-        (paymentMode === 'SPECIFIC_DEADLINE' && !paymentDeadline)) {
+    const complete = registrationStart && registrationEnd && checkInStart && checkInEnd
+    if (!complete || (scopeType === 'SELECTED_BUILDINGS' && !selectedBuildingIds.length)) {
       setFormError(t('registrationCampaign.messages.invalidForm'))
       return
     }
+    const validTime = registrationStart < registrationEnd &&
+      checkInStart < checkInEnd && checkInEnd > registrationEnd
+    if (!validTime) {
+      setFormError(t('registrationCampaign.messages.invalidTime'))
+      return
+    }
     const body: CampaignSaveBody = {
-      name: name.trim(), academicYear, semester: semesterToApi[semester],
-      registrationStart: toOffset(starts[0]), registrationEnd: toOffset(ends.at(-1)!),
-      paymentMode, paymentWindowMinutes: paymentMode === 'SPECIFIC_DEADLINE' ? null : paymentWindowMinutes,
-      paymentDeadline: paymentMode === 'SPECIFIC_DEADLINE' ? toOffset(paymentDeadline) : null,
-      checkInStart: toOffset(checkInStart), checkInEnd: toOffset(checkInEnd), checkInInstructions,
-      stayStart, stayEnd, totalQuota: quota, scopeType,
+      name: name.trim(),
+      registrationStart: toOffset(registrationStart), registrationEnd: toOffset(registrationEnd),
+      checkInInstructions, totalQuota: quota, scopeType,
       selectedBuildingIds: scopeType === 'SELECTED_BUILDINGS' ? selectedBuildingIds : [],
-      audiences: audiences.map((item) => ({
-        audienceCode: item.code ?? 'OTHER', registrationStart: toOffset(item.registrationStart),
-        registrationEnd: toOffset(item.registrationEnd), quota: item.quota,
-      })), description,
+      audiences: [{
+        audienceCode: ALL_AUDIENCE_CODE,
+        registrationStart: toOffset(registrationStart), registrationEnd: toOffset(registrationEnd),
+        checkInStart: toOffset(checkInStart), checkInEnd: toOffset(checkInEnd),
+        quota,
+      }], description,
     }
     setSaving(true)
     setFormError('')
@@ -670,10 +621,6 @@ function CreateCampaignModal({
       notify(message, 'error')
     } finally { setSaving(false) }
   }
-  const updateAudience = (id: string, changes: Partial<RegistrationAudience>) =>
-    setAudiences((current) =>
-      current.map((item) => (item.id === id ? { ...item, ...changes } : item)),
-    )
   return (
     <div
       className="mobile-overlay fixed inset-0 z-50 grid place-items-center p-4"
@@ -692,72 +639,62 @@ function CreateCampaignModal({
           <h3 className="text-app text-sm font-semibold">
             {t('registrationCampaign.form.general')}
           </h3>
-          <Field label={t('registrationCampaign.form.name')} required>
-            <input
-              required
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-              className="form-input"
-              placeholder={t('registrationCampaign.form.namePlaceholder')}
-            />
-          </Field>
           <div className="grid gap-3 sm:grid-cols-2">
-            <Field label={t('registrationCampaign.table.academicYear')} required>
-              <Dropdown
-                value={academicYear}
-                onChange={setAcademicYear}
-                options={ACADEMIC_YEARS.map((value) => ({ value, label: value }))}
-              />
+            <div className="sm:col-span-2">
+              <Field label={t('registrationCampaign.form.name')} required>
+                <input
+                  required
+                  value={name}
+                  onChange={(event) => setName(event.target.value)}
+                  className="form-input"
+                  maxLength={255}
+                  placeholder={t('registrationCampaign.form.namePlaceholder')}
+                />
+              </Field>
+            </div>
+            <Field label={t('registrationCampaign.table.fromDate')} required>
+              <input required type="datetime-local" value={registrationStart} onChange={(event) => setRegistrationStart(event.target.value)} className="form-input" />
             </Field>
-            <Field label={t('registrationCampaign.table.semester')} required>
-              <Dropdown
-                value={semester}
-                onChange={(value) => setSemester(value as typeof semester)}
-                options={SEMESTERS.map((value) => ({
-                  value,
-                  label: t(`registrationCampaign.semesters.${value}`),
-                }))}
-              />
+            <Field label={t('registrationCampaign.table.toDate')} required>
+              <input required type="datetime-local" value={registrationEnd} onChange={(event) => setRegistrationEnd(event.target.value)} className="form-input" />
             </Field>
-          </div>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <Field label={t('registrationCampaign.form.stayStart')} required>
+            <Field label={t('registrationCampaign.table.quota')} required>
               <input
                 required
-                type="date"
-                value={stayStart}
-                onChange={(event) => setStayStart(event.target.value)}
+                min={1}
+                type="number"
+                value={quota || ''}
+                onChange={(event) => setQuota(Number(event.target.value))}
                 className="form-input"
               />
             </Field>
-            <Field label={t('registrationCampaign.form.stayEnd')} required>
-              <input
-                required
-                type="date"
-                value={stayEnd}
-                onChange={(event) => setStayEnd(event.target.value)}
-                className="form-input"
-              />
+            <Field label={t('registrationCampaign.form.scope')} required>
+              <Dropdown value={scopeType} onChange={(value) => setScopeType(value as CampaignSaveBody['scopeType'])} options={(['ALL_BUILDINGS', 'SELECTED_BUILDINGS'] as const).map((value) => ({ value, label: t(`registrationCampaign.scopes.${value}`) }))} />
             </Field>
+            <div className="sm:col-span-2">
+              <Field label={t('registrationCampaign.details.description')}>
+                <textarea
+                  value={description}
+                  onChange={(event) => setDescription(event.target.value)}
+                  rows={2}
+                  className="form-input resize-none"
+                />
+              </Field>
+            </div>
+            {scopeType === 'SELECTED_BUILDINGS' && <div className="grid gap-2 sm:col-span-2 sm:grid-cols-2">
+              {buildings.map((building) => <label key={building.id} className="border-app-border flex items-center gap-2 rounded-lg border p-2">
+                <input type="checkbox" checked={selectedBuildingIds.includes(building.id)} onChange={(event) => setSelectedBuildingIds((current) => event.target.checked ? [...current, building.id] : current.filter((id) => id !== building.id))} />
+                <span>{building.name}</span>
+              </label>)}
+            </div>}
+            <div className="sm:col-span-2">
+              <Field label={t('registrationCampaign.form.checkInInstructions')}>
+                <textarea value={checkInInstructions} onChange={(event) => setCheckInInstructions(event.target.value)} rows={2} className="form-input resize-none" />
+              </Field>
+            </div>
           </div>
-          <Field label={t('registrationCampaign.table.quota')} required>
-            <input
-              required
-              min={1}
-              type="number"
-              value={quota || ''}
-              onChange={(event) => setQuota(Number(event.target.value))}
-              className="form-input"
-            />
-          </Field>
-          <Field label={t('registrationCampaign.details.description')}>
-            <textarea
-              value={description}
-              onChange={(event) => setDescription(event.target.value)}
-              rows={2}
-              className="form-input resize-none"
-            />
-          </Field>
+          <h3 className="text-app text-sm font-semibold">{t('registrationCampaign.allocation')}</h3>
+          <p className="text-app-muted -mt-2">{t('registrationCampaign.form.allocationNote')}</p>
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label={t('registrationCampaign.form.checkInStart')} required>
               <input required type="datetime-local" value={checkInStart} onChange={(event) => setCheckInStart(event.target.value)} className="form-input" />
@@ -766,152 +703,17 @@ function CreateCampaignModal({
               <input required type="datetime-local" value={checkInEnd} onChange={(event) => setCheckInEnd(event.target.value)} className="form-input" />
             </Field>
           </div>
-          <Field label={t('registrationCampaign.form.checkInInstructions')}>
-            <textarea value={checkInInstructions} onChange={(event) => setCheckInInstructions(event.target.value)} rows={2} className="form-input resize-none" />
-          </Field>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <Field label={t('registrationCampaign.form.paymentMode')} required>
-              <Dropdown value={paymentMode} onChange={(value) => {
-                const mode = value as CampaignSaveBody['paymentMode']
-                setPaymentMode(mode)
-                if (mode === 'IMMEDIATE') setPaymentWindowMinutes(30)
-                if (mode === 'HOURS_AFTER_BOOKING') setPaymentWindowMinutes(1440)
-              }} options={(['IMMEDIATE', 'HOURS_AFTER_BOOKING', 'SPECIFIC_DEADLINE'] as const).map((value) => ({ value, label: t(`registrationCampaign.paymentModes.${value}`) }))} />
-            </Field>
-            {paymentMode === 'SPECIFIC_DEADLINE' ? (
-              <Field label={t('registrationCampaign.form.paymentDeadline')} required>
-                <input required type="datetime-local" value={paymentDeadline} onChange={(event) => setPaymentDeadline(event.target.value)} className="form-input" />
-              </Field>
-            ) : (
-              <Field label={paymentMode === 'IMMEDIATE' ? t('registrationCampaign.form.paymentMinutes') : t('registrationCampaign.form.paymentHours')} required>
-                <input required type="number" min={1} max={paymentMode === 'IMMEDIATE' ? 60 : 72} value={paymentMode === 'IMMEDIATE' ? paymentWindowMinutes : paymentWindowMinutes / 60} onChange={(event) => setPaymentWindowMinutes(Number(event.target.value) * (paymentMode === 'IMMEDIATE' ? 1 : 60))} className="form-input" />
-              </Field>
-            )}
-          </div>
-          <Field label={t('registrationCampaign.form.scope')} required>
-            <Dropdown value={scopeType} onChange={(value) => setScopeType(value as CampaignSaveBody['scopeType'])} options={(['ALL_BUILDINGS', 'SELECTED_BUILDINGS'] as const).map((value) => ({ value, label: t(`registrationCampaign.scopes.${value}`) }))} />
-          </Field>
-          {scopeType === 'SELECTED_BUILDINGS' && <div className="grid gap-2 sm:grid-cols-2">
-            {buildings.map((building) => <label key={building.id} className="border-app-border flex items-center gap-2 rounded-lg border p-2">
-              <input type="checkbox" checked={selectedBuildingIds.includes(building.id)} onChange={(event) => setSelectedBuildingIds((current) => event.target.checked ? [...current, building.id] : current.filter((id) => id !== building.id))} />
-              <span>{building.name}</span>
-            </label>)}
-          </div>}
-          <h3 className="text-app text-sm font-semibold">{t('registrationCampaign.allocation')}</h3>
-          <div className="app-scrollbar overflow-x-auto">
-            <table className="w-full min-w-[720px] table-fixed border-collapse">
-              <colgroup>
-                <col className="w-14" />
-                <col className="w-48" />
-                <col />
-                <col />
-                <col className="w-28" />
-                <col className="w-16" />
-              </colgroup>
-              <thead className="table-head text-app-muted">
-                <tr>
-                  {['index', 'audience', 'fromDate', 'toDate', 'quota', 'actions'].map((key) => (
-                    <th key={key} className="px-2 py-2 font-semibold">
-                      {t(`registrationCampaign.table.${key}`)}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {audiences.map((item, index) => (
-                  <tr key={item.id}>
-                    <td data-column="index" className="px-2 py-2">
-                      {index + 1}
-                    </td>
-                    <td className="px-2 py-2">{t(item.name)}</td>
-                    <td className="px-2 py-2">
-                      <input
-                        required
-                        type="datetime-local"
-                        value={item.registrationStart}
-                        onChange={(event) =>
-                          updateAudience(item.id, { registrationStart: event.target.value })
-                        }
-                        className="form-input"
-                      />
-                    </td>
-                    <td className="px-2 py-2">
-                      <input
-                        required
-                        type="datetime-local"
-                        value={item.registrationEnd}
-                        onChange={(event) =>
-                          updateAudience(item.id, { registrationEnd: event.target.value })
-                        }
-                        className="form-input"
-                      />
-                    </td>
-                    <td className="px-2 py-2">
-                      <input
-                        required
-                        min={0}
-                        type="number"
-                        value={item.quota || ''}
-                        onChange={(event) =>
-                          updateAudience(item.id, { quota: Number(event.target.value) })
-                        }
-                        className="form-input"
-                      />
-                    </td>
-                    <td className="px-2 py-2 text-center">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setAudiences((current) => current.filter((row) => row.id !== item.id))
-                        }
-                        className="text-danger interactive-muted rounded-lg p-2"
-                        aria-label={t('common.delete')}
-                      >
-                        <Trash2 size={15} />
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <button
-            type="button"
-            disabled={audiences.some((item) => item.code === 'OTHER')}
-            onClick={() =>
-              setAudiences((current) => [
-                ...current,
-                {
-                  id: `new-${Date.now()}`,
-                  code: 'OTHER',
-                  name: 'registrationCampaign.audiences.other',
-                  registrationStart: '',
-                  registrationEnd: '',
-                  quota: 0,
-                },
-              ])
-            }
-            className="border-primary text-primary interactive-muted flex items-center gap-2 rounded-lg border px-3 py-2 font-semibold disabled:opacity-40"
-          >
-            <Plus size={15} /> {t('registrationCampaign.form.addAudience')}
-          </button>
-          <div
-            className={`${allocated === quota ? 'soft-success' : 'soft-warning'} flex justify-between rounded-lg p-3`}
-          >
-            <span>{t('registrationCampaign.form.allocated')}</span>
-            <strong>
-              {allocated.toLocaleString()} / {quota.toLocaleString()}
-            </strong>
-          </div>
         </div>
-        {formError && <p role="alert" className="text-danger px-4">{formError}</p>}
-        <div className="border-app-border flex shrink-0 justify-end gap-2 border-t p-4">
-          <Button type="button" variant="secondary" onClick={onClose}>
-            {t('common.cancel')}
-          </Button>
-          <Button type="submit" disabled={saving || !name || quota < 1 || allocated !== quota}>
-            {saving ? t('registrationCampaign.form.saving') : initial ? t('registrationCampaign.form.save') : t('registrationCampaign.create')}
-          </Button>
+        <div className="border-app-border flex shrink-0 items-center justify-between gap-3 border-t p-4">
+          <p role="alert" className="text-danger min-w-0 flex-1">{formError}</p>
+          <div className="flex shrink-0 gap-2">
+            <Button type="button" variant="secondary" onClick={onClose}>
+              {t('common.cancel')}
+            </Button>
+            <Button type="submit" disabled={saving || !name || quota < 1}>
+              {saving ? t('registrationCampaign.form.saving') : initial ? t('registrationCampaign.form.save') : t('registrationCampaign.create')}
+            </Button>
+          </div>
         </div>
       </form>
     </div>

@@ -1,8 +1,13 @@
 import { httpClient } from '../../../common/services/axios'
 import { isNotFoundError } from '../../../common/services/interceptor'
-import type { PricingPeriod, RegistrationRecord } from '../../../common/types'
+import type {
+  PricingPeriod,
+  RegistrationRecord,
+  StudentCampaignState,
+} from '../../../common/types'
 
 export interface RegistrationCreateBody {
+  campaignId: string
   buildingId: string
   floorId: string
   roomId: string
@@ -11,6 +16,12 @@ export interface RegistrationCreateBody {
 }
 
 export const registrationApi = {
+  async getCurrentCampaign(): Promise<StudentCampaignState> {
+    return httpClient<StudentCampaignState>('/student/registration-campaigns/current', {
+      method: 'POST',
+    })
+  },
+
   async create(body: RegistrationCreateBody): Promise<RegistrationRecord> {
     return httpClient<RegistrationRecord>('/student/registrations', {
       method: 'POST',

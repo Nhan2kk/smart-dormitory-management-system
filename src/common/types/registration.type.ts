@@ -60,6 +60,8 @@ export type RegistrationStatus =
 
 export interface RegistrationRecord {
   id: string
+  campaignId: string
+  campaignCode: string
   studentId: string
   buildingId: string
   buildingName: string

@@ -1,24 +1,13 @@
 import { httpClient } from '../../../common/services/axios'
 import type { PaginatedResponse, RegistrationCampaign } from '../../../common/types'
 
-type Semester = 'SEMESTER_1' | 'SEMESTER_2' | 'SUMMER'
-type PaymentMode = 'IMMEDIATE' | 'HOURS_AFTER_BOOKING' | 'SPECIFIC_DEADLINE'
 type ScopeType = 'ALL_BUILDINGS' | 'SELECTED_BUILDINGS'
 
 export type CampaignSaveBody = {
   name: string
-  academicYear: string
-  semester: Semester
   registrationStart: string
   registrationEnd: string
-  paymentMode: PaymentMode
-  paymentWindowMinutes: number | null
-  paymentDeadline: string | null
-  checkInStart: string
-  checkInEnd: string
   checkInInstructions: string
-  stayStart: string
-  stayEnd: string
   totalQuota: number
   scopeType: ScopeType
   selectedBuildingIds: string[]
@@ -26,15 +15,19 @@ export type CampaignSaveBody = {
     audienceCode: string
     registrationStart: string
     registrationEnd: string
+    checkInStart: string
+    checkInEnd: string
     quota: number
   }>
   description: string
   version?: number
 }
 
-type CampaignDto = Omit<CampaignSaveBody, 'audiences' | 'version'> & {
+type CampaignDto = Omit<CampaignSaveBody, 'audiences' | 'version' | 'checkInInstructions' | 'description'> & {
   id: string
   code: string
+  checkInInstructions: string | null
+  description: string | null
   status: 'UPCOMING' | 'OPEN' | 'CLOSED' | 'CANCELLED'
   registeredCount: number
   hasRegistrations: boolean
@@ -42,22 +35,21 @@ type CampaignDto = Omit<CampaignSaveBody, 'audiences' | 'version'> & {
   createdAt: string
   updatedAt: string
   version: number
-  audiences: CampaignSaveBody['audiences']
+  audiences: Array<Omit<CampaignSaveBody['audiences'][number], 'checkInStart' | 'checkInEnd'> & {
+    checkInStart: string | null
+    checkInEnd: string | null
+  }>
 }
 
 export type CampaignSearch = {
   page: number
   size: number
   keyword?: string
-  academicYear?: string
-  semester?: Semester
   status?: string
   fromDate?: string
   toDate?: string
 }
 
-const semesterFromApi = { SEMESTER_1: 'semester1', SEMESTER_2: 'semester2', SUMMER: 'summer' } as const
-export const semesterToApi = { semester1: 'SEMESTER_1', semester2: 'SEMESTER_2', summer: 'SUMMER' } as const
 const audienceNames: Record<string, string> = {
   FIRST_YEAR: 'firstYear', SECOND_YEAR: 'secondYear', THIRD_YEAR: 'thirdYear',
   FOURTH_YEAR: 'fourthYear', OTHER: 'other', ALL: 'all',
@@ -68,12 +60,8 @@ export function toCampaign(dto: CampaignDto): RegistrationCampaign {
     id: dto.id,
     code: dto.code,
     name: dto.name,
-    academicYear: dto.academicYear,
-    semester: semesterFromApi[dto.semester],
     registrationStart: dto.registrationStart,
     registrationEnd: dto.registrationEnd,
-    stayStart: dto.stayStart,
-    stayEnd: dto.stayEnd,
     quota: dto.totalQuota,
     registered: dto.registeredCount,
     hasRegistrations: dto.hasRegistrations,
@@ -87,14 +75,11 @@ export function toCampaign(dto: CampaignDto): RegistrationCampaign {
       name: `registrationCampaign.audiences.${audienceNames[audience.audienceCode] ?? 'other'}`,
       registrationStart: audience.registrationStart,
       registrationEnd: audience.registrationEnd,
+      checkInStart: audience.checkInStart ?? '',
+      checkInEnd: audience.checkInEnd ?? '',
       quota: audience.quota,
     })),
-    checkInStart: dto.checkInStart,
-    checkInEnd: dto.checkInEnd,
-    checkInInstructions: dto.checkInInstructions,
-    paymentMode: dto.paymentMode,
-    paymentWindowMinutes: dto.paymentWindowMinutes,
-    paymentDeadline: dto.paymentDeadline,
+    checkInInstructions: dto.checkInInstructions ?? '',
     scopeType: dto.scopeType,
     selectedBuildingIds: dto.selectedBuildingIds,
     version: dto.version,
