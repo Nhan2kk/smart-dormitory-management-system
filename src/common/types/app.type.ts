@@ -5,10 +5,23 @@ export type AppStore = {
   dismissToast: () => void
 }
 export type Theme = 'light' | 'dark'
+export type Appearance = {
+  sidebarColor: string
+  sidebarGradient: boolean
+  sidebarGradientStart: string | null
+  sidebarGradientEnd: string | null
+  lightCanvas: string | null
+  darkCanvas: string | null
+  lightText: string | null
+  darkText: string | null
+}
 export type ThemeContextValue = {
   theme: Theme
   toggleTheme: () => void
   setTheme: (theme: Theme) => void
+  appearance: Appearance
+  setAppearance: (appearance: Appearance) => void
+  resetAppearance: () => void
 }
 export type SupportedLanguage = 'vi' | 'en'
 export type RequestStatus = 'idle' | 'loading' | 'success' | 'error'

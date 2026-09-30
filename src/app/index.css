@@ -175,13 +175,68 @@ table tbody td[data-column='status'] * {
 }
 
 .sidebar-surface {
-  background: color-mix(in srgb, var(--palette-lavender) 10%, var(--color-surface));
+  --sidebar-deep: var(--app-sidebar-dark, var(--palette-navy));
+  background: var(--sidebar-deep);
+  border-color: rgb(255 255 255 / 13%);
+  color: #ffffff;
+}
+
+[data-sidebar-gradient='true'] .sidebar-surface {
+  background: linear-gradient(
+    160deg,
+    var(--app-sidebar-gradient-start, var(--sidebar-deep)),
+    var(--app-sidebar-gradient-end, var(--sidebar-deep))
+  );
+}
+
+.sidebar-brand .text-app,
+.sidebar-account-trigger .text-app {
+  color: #ffffff;
+}
+
+.sidebar-brand .text-app-muted,
+.sidebar-nav .text-app-muted,
+.sidebar-account-trigger .text-app-muted {
+  color: rgb(255 255 255 / 82%);
+}
+
+.sidebar-brand > button,
+.sidebar-account-trigger > svg {
+  color: #ffffff;
+}
+
+.sidebar-nav .interactive-muted:hover,
+.sidebar-brand > button:hover,
+.sidebar-surface .sidebar-account-trigger:hover {
+  background: rgb(255 255 255 / 12%);
+  color: #ffffff;
+}
+
+.sidebar-surface .sidebar-nav .sidebar-active {
+  background: #ffffff;
+  color: var(--sidebar-deep);
+  box-shadow: 0 5px 16px rgb(10 6 30 / 16%);
+}
+
+.sidebar-account-area {
+  border-color: rgb(255 255 255 / 17%);
+}
+
+.sidebar-account-trigger .soft-accent {
+  background: rgb(255 255 255 / 16%);
+  color: #ffffff;
+}
+
+.sidebar-surface .collapse-trigger {
+  background: #ffffff;
+  border-color: var(--sidebar-deep);
+  color: var(--sidebar-deep);
 }
 
 .sidebar-active {
   background: color-mix(in srgb, var(--palette-sky) 38%, var(--color-surface));
   color: var(--color-primary);
-  box-shadow: inset -3px 0 var(--color-primary);
+  box-shadow: inset -3px 0 var(--app-sidebar-color, var(--color-primary));
 }
 
 .brand-logo {
@@ -213,7 +268,6 @@ table tbody td[data-column='status'] * {
   background: color-mix(in srgb, var(--palette-sky) 12%, var(--color-surface));
 }
 
-[data-theme='dark'] .sidebar-surface,
 [data-theme='dark'] .app-topbar {
   background: color-mix(in srgb, var(--palette-white) 4%, var(--color-canvas));
 }

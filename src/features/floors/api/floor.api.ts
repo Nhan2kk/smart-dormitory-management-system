@@ -12,9 +12,9 @@ export interface FloorCreateBody {
 }
 
 export interface FloorUpdateBody {
-  name?: string
+  name: string
   symbol?: string | null
-  buildingId?: string
+  buildingId: string
   status?: 'active' | 'empty' | 'maintenance' | 'disabled'
   template?: string | null
   baseRoomPrice?: number | null
@@ -26,21 +26,21 @@ export interface FloorQuery {
   keyword?: string
   buildingId?: string
   status?: string
+  sortBy?: string
+  sortDirection?: 'asc' | 'desc'
 }
 
 export const floorApi = {
   async getAll(query: FloorQuery = {}): Promise<PaginatedResponse<FloorRecord>> {
-    const params = new URLSearchParams()
-    if (query.page !== undefined) params.set('page', String(query.page))
-    if (query.size !== undefined) params.set('size', String(query.size))
-    if (query.keyword) params.set('keyword', query.keyword)
-    if (query.buildingId) params.set('buildingId', query.buildingId)
-    if (query.status) params.set('status', query.status)
-    return httpClient<PaginatedResponse<FloorRecord>>(`/management/floors?${params.toString()}`)
+    return httpClient<PaginatedResponse<FloorRecord>>('/management/floors/searchRequest', {
+      method: 'POST', body: JSON.stringify({ page: 0, size: 10, ...query }),
+    })
   },
 
   async getById(id: string): Promise<FloorRecord> {
-    return httpClient<FloorRecord>(`/management/floors/${id}`)
+    return httpClient<FloorRecord>('/management/floors/detail', {
+      method: 'POST', body: JSON.stringify({ id }),
+    })
   },
 
   async create(body: FloorCreateBody): Promise<FloorRecord> {
@@ -51,25 +51,21 @@ export const floorApi = {
   },
 
   async update(id: string, body: FloorUpdateBody): Promise<FloorRecord> {
-    return httpClient<FloorRecord>(`/management/floors/${id}`, {
-      method: 'PUT',
-      body: JSON.stringify(body),
+    return httpClient<FloorRecord>('/management/floors/update', {
+      method: 'POST',
+      body: JSON.stringify({ id, data: body }),
     })
   },
 
   async remove(id: string): Promise<void> {
-    return httpClient<void>(`/management/floors/${id}`, { method: 'DELETE' })
+    return httpClient<void>('/management/floors/delete', {
+      method: 'POST', body: JSON.stringify({ id }),
+    })
   },
 
   async getAvailableForStudent(query: FloorQuery = {}): Promise<PaginatedResponse<FloorRecord>> {
-    const params = new URLSearchParams()
-    if (query.page !== undefined) params.set('page', String(query.page))
-    if (query.size !== undefined) params.set('size', String(query.size))
-    if (query.keyword) params.set('keyword', query.keyword)
-    if (query.buildingId) params.set('buildingId', query.buildingId)
-    if (query.status) params.set('status', query.status)
-    return httpClient<PaginatedResponse<FloorRecord>>(
-      `/student/facilities/floors?${params.toString()}`,
-    )
+    return httpClient<PaginatedResponse<FloorRecord>>('/student/facilities/floors/searchRequest', {
+      method: 'POST', body: JSON.stringify({ page: 0, size: 100, ...query }),
+    })
   },
 }

@@ -1,4 +1,12 @@
-import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, KeyRound, LogOut, X } from 'lucide-react'
+import {
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  ChevronUp,
+  KeyRound,
+  LogOut,
+  X,
+} from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
@@ -208,7 +216,7 @@ export function Sidebar({
         />
       )}
       <aside
-        className={`sidebar-surface border-app-border fixed inset-y-0 left-0 z-50 flex w-[272px] flex-col border-r px-3 py-5 shadow-sm transition-[width,transform] duration-300 lg:translate-x-0 ${collapsed ? 'lg:w-[88px]' : 'lg:w-[272px]'} ${mobileOpen ? 'translate-x-0' : '-translate-x-full'}`}
+        className={`sidebar-surface fixed inset-y-0 left-0 z-50 flex w-[272px] flex-col border-r px-3 py-5 shadow-sm transition-[width,transform] duration-300 lg:translate-x-0 ${collapsed ? 'lg:w-[88px]' : 'lg:w-[272px]'} ${mobileOpen ? 'translate-x-0' : '-translate-x-full'}`}
       >
         <button
           type="button"
@@ -223,7 +231,7 @@ export function Sidebar({
           {collapsed ? <ChevronRight size={18} /> : <ChevronLeft size={18} />}
         </button>
         <div
-          className={`mb-5 flex min-h-12 items-center gap-3 px-1 ${collapsed ? 'lg:justify-center' : ''}`}
+          className={`sidebar-brand mb-5 flex min-h-12 items-center gap-3 px-1 ${collapsed ? 'lg:justify-center' : ''}`}
         >
           <div className="brand-logo grid h-11 w-11 shrink-0 place-items-center rounded-xl">
             <img src={logo} alt={t('common.systemName')} className="h-8 w-8 object-contain" />
@@ -244,12 +252,12 @@ export function Sidebar({
           </button>
         </div>
         <nav
-          className="sidebar-scroll min-h-0 flex-1 space-y-1 overflow-y-auto"
+          className="sidebar-nav sidebar-scroll min-h-0 flex-1 space-y-1 overflow-y-auto"
           aria-label={t('common.managementSystem')}
         >
           {items.map(renderItem)}
         </nav>
-        <div ref={accountAreaRef} className="border-app-border relative mt-1 border-t pt-1">
+        <div ref={accountAreaRef} className="sidebar-account-area relative mt-1 border-t pt-1">
           {accountMenuOpen && (
             <div
               className={`border-app-border bg-surface absolute bottom-11 z-20 rounded-xl border p-1.5 shadow-lg ${collapsed ? 'left-0 lg:w-52' : 'right-0 left-0'}`}
@@ -292,7 +300,7 @@ export function Sidebar({
               setCollapsedMenu(null)
               setAccountMenuOpen((current) => !current)
             }}
-            className={`interactive-muted mt-1 flex w-full items-center gap-2 rounded-xl px-1.5 py-1 text-left ${collapsed ? 'lg:justify-center lg:px-0' : ''}`}
+            className={`sidebar-account-trigger interactive-muted mt-1 flex w-full items-center gap-2 rounded-xl px-1.5 py-1 text-left ${collapsed ? 'lg:justify-center lg:px-0' : ''}`}
           >
             <div className="soft-accent grid h-8 w-8 shrink-0 place-items-center rounded-full text-[13px] font-bold">
               {user?.fullName

@@ -185,6 +185,7 @@ export function DataTable<T>({
     paginationConfig && !serverPaginated
       ? sortedRows.slice((currentPage - 1) * pageSize, currentPage * pageSize)
       : sortedRows
+  const showLoadingPlaceholder = isLoading && visibleRows.length === 0
   const selectableRows = selectionEnabled
     ? visibleRows.filter((row) => features?.selection?.isRowSelectable?.(row) !== false)
     : []
@@ -364,7 +365,7 @@ export function DataTable<T>({
 
   return (
     <div
-      className={`flex flex-none flex-col overflow-visible md:min-h-0 md:flex-1 md:overflow-hidden ${className}`}
+      className={`relative flex flex-none flex-col overflow-visible md:min-h-0 md:flex-1 md:overflow-hidden ${className}`}
     >
       {selectionEnabled &&
         features?.selection?.showToolbar !== false &&
@@ -379,7 +380,7 @@ export function DataTable<T>({
         )}
       <div
         ref={viewportRef}
-        className="app-scrollbar overflow-visible md:min-h-0 md:flex-1 md:overflow-auto"
+        className="app-scrollbar overflow-visible md:min-h-0 md:flex-1 md:overflow-auto md:[scrollbar-gutter:stable]"
       >
         <table
           className={`hidden border-collapse whitespace-nowrap text-[13px] md:table ${enabledLayout ? '' : 'w-max min-w-full'}`}
@@ -591,7 +592,7 @@ export function DataTable<T>({
             </tr>
           </thead>
           <tbody>
-            {isLoading ? (
+            {showLoadingPlaceholder ? (
               <tr>
                 <td colSpan={ordered.length + Number(selectionEnabled)} className="p-0">
                   <LoadingOverlay title={loadingContent} />
@@ -728,7 +729,7 @@ export function DataTable<T>({
               )}
             </div>
           )}
-          {isLoading ? (
+          {showLoadingPlaceholder ? (
             <LoadingOverlay title={loadingContent} />
           ) : visibleRows.length === 0 ? (
             <div className="text-app-muted py-10 text-center">
@@ -824,6 +825,9 @@ export function DataTable<T>({
           )}
         </div>
       </div>
+      {isLoading && !showLoadingPlaceholder && (
+        <LoadingOverlay mode="overlay" title={loadingContent} />
+      )}
       {paginationConfig && (
         <div className="border-app-border shrink-0 border-t px-2 py-2 md:px-3 md:py-3">
           <Pagination

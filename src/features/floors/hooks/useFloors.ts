@@ -5,7 +5,7 @@ import { floorApi, type FloorQuery } from '../api/floor.api'
 import type { FloorRecord } from '../../../common/types'
 
 export function useFloors(query: FloorQuery = {}) {
-  const { page, size, keyword, buildingId, status } = query
+  const { page, size, keyword, buildingId, status, sortBy, sortDirection } = query
   const [floors, setFloors] = useState<FloorRecord[]>([])
   const [totalElements, setTotalElements] = useState(0)
   const [totalPages, setTotalPages] = useState(0)
@@ -16,7 +16,15 @@ export function useFloors(query: FloorQuery = {}) {
     setIsLoading(true)
     setError(null)
     try {
-      const res = await floorApi.getAll({ page, size, keyword, buildingId, status })
+      const res = await floorApi.getAll({
+        page,
+        size,
+        keyword,
+        buildingId,
+        status,
+        sortBy,
+        sortDirection,
+      })
       setFloors(res.content)
       setTotalElements(res.totalElements)
       setTotalPages(res.totalPages)
@@ -25,13 +33,13 @@ export function useFloors(query: FloorQuery = {}) {
     } finally {
       setIsLoading(false)
     }
-  }, [page, size, keyword, buildingId, status])
+  }, [page, size, keyword, buildingId, status, sortBy, sortDirection])
 
   useEffect(() => {
     let cancelled = false
     setIsLoading(true)
     floorApi
-      .getAll({ page, size, keyword, buildingId, status })
+      .getAll({ page, size, keyword, buildingId, status, sortBy, sortDirection })
       .then((res) => {
         if (cancelled) return
         setFloors(res.content)
@@ -48,7 +56,7 @@ export function useFloors(query: FloorQuery = {}) {
     return () => {
       cancelled = true
     }
-  }, [page, size, keyword, buildingId, status])
+  }, [page, size, keyword, buildingId, status, sortBy, sortDirection])
 
   return { floors, totalElements, totalPages, isLoading, error, reload: load }
 }

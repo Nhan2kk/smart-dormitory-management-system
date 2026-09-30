@@ -130,7 +130,7 @@ export function ChatWorkspace({
                               <FileText size={15} />
                               {citation.filename}
                             </p>
-                            <p className="text-app-muted mt-1 line-clamp-2">{citation.excerpt}</p>
+                            <p className="text-app-muted mt-1 whitespace-pre-wrap">{citation.excerpt}</p>
                             {(citation.pageNumber || citation.section) && (
                               <p className="text-app-muted mt-1">
                                 {citation.pageNumber

@@ -26,8 +26,9 @@ export interface AssetCreateBody {
 }
 
 export interface AssetUpdateBody {
-  name?: string
-  type?: string
+  code: string
+  name: string
+  type: string
   buildingId?: string | null
   floorId?: string | null
   roomId?: string | null
@@ -54,25 +55,21 @@ export interface AssetQuery {
   type?: string
   condition?: AssetCondition | ''
   status?: AssetStatus | ''
+  sortBy?: string
+  sortDirection?: 'asc' | 'desc'
 }
 
 export const assetApi = {
   async getAll(query: AssetQuery = {}): Promise<PaginatedResponse<AssetRecord>> {
-    const params = new URLSearchParams()
-    if (query.page !== undefined) params.set('page', String(query.page))
-    if (query.size !== undefined) params.set('size', String(query.size))
-    if (query.keyword) params.set('keyword', query.keyword)
-    if (query.buildingId) params.set('buildingId', query.buildingId)
-    if (query.floorId) params.set('floorId', query.floorId)
-    if (query.roomId) params.set('roomId', query.roomId)
-    if (query.type) params.set('type', query.type)
-    if (query.condition) params.set('condition', query.condition)
-    if (query.status) params.set('status', query.status)
-    return httpClient<PaginatedResponse<AssetRecord>>(`/management/assets?${params.toString()}`)
+    return httpClient<PaginatedResponse<AssetRecord>>('/management/assets/searchRequest', {
+      method: 'POST', body: JSON.stringify({ page: 0, size: 10, ...query }),
+    })
   },
 
   async getById(id: string): Promise<AssetRecord> {
-    return httpClient<AssetRecord>(`/management/assets/${id}`)
+    return httpClient<AssetRecord>('/management/assets/detail', {
+      method: 'POST', body: JSON.stringify({ id }),
+    })
   },
 
   async create(body: AssetCreateBody): Promise<AssetRecord> {
@@ -83,27 +80,31 @@ export const assetApi = {
   },
 
   async update(id: string, body: AssetUpdateBody): Promise<AssetRecord> {
-    return httpClient<AssetRecord>(`/management/assets/${id}`, {
-      method: 'PUT',
-      body: JSON.stringify(body),
+    return httpClient<AssetRecord>('/management/assets/update', {
+      method: 'POST',
+      body: JSON.stringify({ id, data: body }),
     })
   },
 
   async remove(id: string): Promise<void> {
-    return httpClient<void>(`/management/assets/${id}`, { method: 'DELETE' })
+    return httpClient<void>('/management/assets/delete', {
+      method: 'POST', body: JSON.stringify({ id }),
+    })
   },
 
   async getMaintenanceHistory(id: string): Promise<MaintenanceHistoryItem[]> {
-    return httpClient<MaintenanceHistoryItem[]>(`/management/assets/${id}/maintenance-history`)
+    return httpClient<MaintenanceHistoryItem[]>('/management/assets/maintenance-history/searchRequest', {
+      method: 'POST', body: JSON.stringify({ id }),
+    })
   },
 
   async addMaintenanceHistory(
     id: string,
     body: MaintenanceCreateBody,
   ): Promise<MaintenanceHistoryItem> {
-    return httpClient<MaintenanceHistoryItem>(`/management/assets/${id}/maintenance-history`, {
+    return httpClient<MaintenanceHistoryItem>('/management/assets/maintenance-history/create', {
       method: 'POST',
-      body: JSON.stringify(body),
+      body: JSON.stringify({ id, data: body }),
     })
   },
 }

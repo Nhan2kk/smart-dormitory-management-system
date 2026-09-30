@@ -2,12 +2,13 @@
 import { Download, Plus, Search, X, Pencil, Trash2, Loader2 } from 'lucide-react'
 import { useState, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { BuildingRecord } from '../../../common/types'
-import { Dropdown, Pagination, PermissionGate } from '../../../common/components'
-import { LoadingOverlay } from '../../../common/components/LoadingOverlay'
+import type { BuildingRecord, DataTableSort } from '../../../common/types'
+import { Dropdown, PermissionGate } from '../../../common/components'
+import { DetailDialog } from '../../../common/components/DetailDialog'
 import { PERMISSIONS } from '../../../common/constants/permissions'
 import { useBuildings } from '../hooks/useBuildings'
 import { buildingApi } from '../api/building.api'
+import { BuildingTable } from '../components/BuildingTable'
 
 // ─── Helpers ───────────────────────────────────────────────────────────────
 function computeStats(buildings: BuildingRecord[]) {
@@ -49,6 +50,7 @@ function BuildingDetailPanel({
       await buildingApi.update(building.id, {
         name: editData.name,
         baseRoomPrice: editData.baseRoomPrice,
+        status: currentStatus,
       })
       onUpdated()
       setIsEditing(false)
@@ -62,7 +64,11 @@ function BuildingDetailPanel({
   const handleStatusToggle = async () => {
     const newStatus = currentStatus === 'active' ? 'inactive' : 'active'
     try {
-      await buildingApi.update(building.id, { status: newStatus })
+      await buildingApi.update(building.id, {
+        name: editData.name,
+        baseRoomPrice: editData.baseRoomPrice,
+        status: newStatus,
+      })
       setCurrentStatus(newStatus)
       onUpdated()
     } catch (e: any) {
@@ -85,7 +91,7 @@ function BuildingDetailPanel({
   const totalBeds = building.rooms * 4 // mock for UI
 
   return (
-    <div className="flex w-[360px] shrink-0 flex-col overflow-hidden rounded-xl border border-app-border bg-surface shadow-xl">
+    <div className="flex max-h-[90vh] w-full max-w-2xl min-h-0 flex-col overflow-hidden rounded-xl border border-app-border bg-surface shadow-xl">
       {/* ── Header ── */}
       <div className="flex items-center justify-between border-b border-app-border px-5 py-4">
         <div>
@@ -108,6 +114,7 @@ function BuildingDetailPanel({
           <button
             type="button"
             onClick={onClose}
+            aria-label={t('common.close')}
             className="flex h-8 w-8 items-center justify-center rounded-full text-app-muted transition hover:bg-surface-muted hover:text-app-muted"
           >
             <X size={15} />
@@ -421,6 +428,7 @@ export function BuildingsPage() {
   const [showAddModal, setShowAddModal] = useState(false)
   const [currentPage, setCurrentPage] = useState(1)
   const [pageSize, setPageSize] = useState(20)
+  const [sort, setSort] = useState<DataTableSort>(null)
 
   const queryStatus = activeTab === 'all' ? (statusFilter === 'all' ? '' : statusFilter) : activeTab
 
@@ -429,6 +437,8 @@ export function BuildingsPage() {
     size: pageSize,
     keyword: search,
     status: queryStatus as 'active' | 'inactive' | '',
+    sortBy: sort?.key,
+    sortDirection: sort?.order,
   })
 
   // Computing stats based on the current page for visual purposes.
@@ -612,141 +622,43 @@ export function BuildingsPage() {
                 ))}
               </div>
 
-              {/* Table */}
-              <div className="min-h-0 flex-1 overflow-auto">
-                <table className="w-full text-[13px]">
-                  <thead>
-                    <tr className="border-b border-app-border bg-surface-muted">
-                      {[
-                        t('facilities.buildings.table.index'),
-                        t('facilities.buildings.table.building'),
-                        t('facilities.buildings.table.floors'),
-                        t('facilities.buildings.table.rooms'),
-                        t('facilities.buildings.table.occupancyRate'),
-                        t('facilities.buildings.table.basePrice'),
-                        t('facilities.buildings.table.status'),
-                      ].map((col) => (
-                        <th
-                          key={col}
-                          className="px-5 py-2.5 text-left text-[13px] font-bold tracking-wide text-app-muted"
-                        >
-                          {col}
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {isLoading ? (
-                      <tr>
-                        <td colSpan={7} className="p-0">
-                          <LoadingOverlay title={t('facilities.buildings.loading')} />
-                        </td>
-                      </tr>
-                    ) : buildings.length === 0 ? (
-                      <tr>
-                        <td colSpan={7} className="py-12 text-center text-[13px] text-app-muted">
-                          {t('facilities.buildings.noResults')}
-                        </td>
-                      </tr>
-                    ) : (
-                      buildings.map((building, idx) => (
-                        <tr
-                          key={building.id}
-                          onClick={() => setSelectedBuilding(building)}
-                          data-selected={selectedBuilding?.id === building.id || undefined}
-                          className="cursor-pointer border-b border-app-border transition-colors last:border-0"
-                        >
-                          <td
-                            data-column="index"
-                            className="px-5 py-3.5 text-[13px] text-app-muted"
-                          >
-                            {(currentPage - 1) * pageSize + idx + 1}
-                          </td>
-                          <td className="px-5 py-3.5">
-                            <div className="flex items-center gap-2.5">
-                              {/* Building avatar */}
-                              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary text-[13px] font-bold text-on-primary">
-                                {building.name.charAt(0)}
-                              </div>
-                              <span className="font-semibold text-app">{building.name}</span>
-                            </div>
-                          </td>
-                          <td className="px-5 py-3.5">
-                            <span className="rounded-md bg-surface-muted px-2 py-0.5 text-[13px] font-bold text-app-muted">
-                              {building.floors}
-                            </span>
-                          </td>
-                          <td className="px-5 py-3.5 text-app-muted">{building.rooms}</td>
-                          <td className="px-5 py-3.5">
-                            <div className="flex items-center gap-2">
-                              <div className="h-1.5 w-24 overflow-hidden rounded-full bg-surface-muted">
-                                <div
-                                  className="h-1.5 rounded-full bg-primary"
-                                  style={{ width: `${building.occupancyRate}%` }}
-                                />
-                              </div>
-                              <span className="min-w-[40px] text-right text-[13px] font-semibold text-app-muted">
-                                {building.occupancyRate}%
-                              </span>
-                            </div>
-                            <p className="mt-0.5 text-[13px] text-app-muted">
-                              {building.occupiedRooms}/{building.rooms}{' '}
-                              {t('facilities.buildings.detailPanel.rooms').toLowerCase()}
-                            </p>
-                          </td>
-                          <td className="px-5 py-3.5 text-app-muted font-medium">
-                            {new Intl.NumberFormat('vi-VN').format(building.baseRoomPrice)} đ
-                          </td>
-                          <td data-column="status" className="px-5 py-3.5">
-                            <span
-                              className={`status-badge text-[13px] ${
-                                building.status === 'active'
-                                  ? 'bg-success/10 text-success ring-1 ring-success/30'
-                                  : 'bg-surface-muted text-app-muted ring-1 ring-app-border'
-                              }`}
-                            >
-                              {building.status === 'active'
-                                ? t('facilities.buildings.active')
-                                : t('facilities.buildings.inactive')}
-                            </span>
-                          </td>
-                        </tr>
-                      ))
-                    )}
-                  </tbody>
-                </table>
-              </div>
-
-              <div className="shrink-0 border-t border-app-border px-4 py-3">
-                <Pagination
-                  currentPage={currentPage}
-                  totalItems={totalElements}
-                  pageSize={pageSize}
-                  onPageSizeChange={setPageSize}
-                  onPageChange={setCurrentPage}
-                />
-              </div>
+              <BuildingTable
+                buildings={buildings}
+                totalItems={totalElements}
+                currentPage={currentPage}
+                pageSize={pageSize}
+                isLoading={isLoading}
+                onSelect={setSelectedBuilding}
+                onPageChange={setCurrentPage}
+                onPageSizeChange={setPageSize}
+                sort={sort}
+                onSortChange={(nextSort) => {
+                  setSort(nextSort)
+                  setCurrentPage(1)
+                }}
+              />
             </div>
           </div>
 
-          {/* Right: detail panel */}
-          {selectedBuilding && (
-            <BuildingDetailPanel
-              key={selectedBuilding.id}
-              building={selectedBuilding}
-              onClose={() => setSelectedBuilding(null)}
-              onUpdated={() => {
-                reload()
-                // Optionally update selected building to reflect changes immediately
-              }}
-              onDeleted={() => {
-                setSelectedBuilding(null)
-                reload()
-              }}
-            />
-          )}
         </div>
       </div>
+      {selectedBuilding && (
+        <DetailDialog
+          title={t('facilities.buildings.detailPanel.title')}
+          onClose={() => setSelectedBuilding(null)}
+        >
+          <BuildingDetailPanel
+            key={selectedBuilding.id}
+            building={selectedBuilding}
+            onClose={() => setSelectedBuilding(null)}
+            onUpdated={reload}
+            onDeleted={() => {
+              setSelectedBuilding(null)
+              reload()
+            }}
+          />
+        </DetailDialog>
+      )}
     </>
   )
 }

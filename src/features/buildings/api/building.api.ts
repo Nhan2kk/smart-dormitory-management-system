@@ -9,9 +9,9 @@ export interface BuildingCreateBody {
 }
 
 export interface BuildingUpdateBody {
-  name?: string
+  name: string
   status?: 'active' | 'inactive'
-  baseRoomPrice?: number
+  baseRoomPrice: number
 }
 
 export interface BuildingQuery {
@@ -19,22 +19,22 @@ export interface BuildingQuery {
   size?: number
   keyword?: string
   status?: 'active' | 'inactive' | ''
+  sortBy?: string
+  sortDirection?: 'asc' | 'desc'
 }
 
 export const buildingApi = {
   async getAll(query: BuildingQuery = {}): Promise<PaginatedResponse<BuildingRecord>> {
-    const params = new URLSearchParams()
-    if (query.page !== undefined) params.set('page', String(query.page))
-    if (query.size !== undefined) params.set('size', String(query.size))
-    if (query.keyword) params.set('keyword', query.keyword)
-    if (query.status) params.set('status', query.status)
-    return httpClient<PaginatedResponse<BuildingRecord>>(
-      `/management/buildings?${params.toString()}`,
-    )
+    return httpClient<PaginatedResponse<BuildingRecord>>('/management/buildings/searchRequest', {
+      method: 'POST',
+      body: JSON.stringify({ page: 0, size: 10, ...query }),
+    })
   },
 
   async getById(id: string): Promise<BuildingRecord> {
-    return httpClient<BuildingRecord>(`/management/buildings/${id}`)
+    return httpClient<BuildingRecord>('/management/buildings/detail', {
+      method: 'POST', body: JSON.stringify({ id }),
+    })
   },
 
   async create(body: BuildingCreateBody): Promise<BuildingRecord> {
@@ -45,26 +45,24 @@ export const buildingApi = {
   },
 
   async update(id: string, body: BuildingUpdateBody): Promise<BuildingRecord> {
-    return httpClient<BuildingRecord>(`/management/buildings/${id}`, {
-      method: 'PUT',
-      body: JSON.stringify(body),
+    return httpClient<BuildingRecord>('/management/buildings/update', {
+      method: 'POST',
+      body: JSON.stringify({ id, data: body }),
     })
   },
 
   async remove(id: string): Promise<void> {
-    return httpClient<void>(`/management/buildings/${id}`, { method: 'DELETE' })
+    return httpClient<void>('/management/buildings/delete', {
+      method: 'POST', body: JSON.stringify({ id }),
+    })
   },
 
   async getAvailableForStudent(
     query: BuildingQuery = {},
   ): Promise<PaginatedResponse<BuildingRecord>> {
-    const params = new URLSearchParams()
-    if (query.page !== undefined) params.set('page', String(query.page))
-    if (query.size !== undefined) params.set('size', String(query.size))
-    if (query.keyword) params.set('keyword', query.keyword)
-    if (query.status) params.set('status', query.status)
-    return httpClient<PaginatedResponse<BuildingRecord>>(
-      `/student/facilities/buildings?${params.toString()}`,
-    )
+    return httpClient<PaginatedResponse<BuildingRecord>>('/student/facilities/buildings/searchRequest', {
+      method: 'POST',
+      body: JSON.stringify({ page: 0, size: 100, ...query }),
+    })
   },
 }

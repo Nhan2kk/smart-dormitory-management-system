@@ -16,11 +16,13 @@ export interface RoomCreateBody {
 }
 
 export interface RoomUpdateBody {
-  code?: string
+  code: string
+  buildingId: string
+  floorId: string
   type?: string | null
   area?: number | null
-  capacity?: number
-  hasBunkBeds?: boolean
+  capacity: number
+  hasBunkBeds: boolean
   status?: RoomStatus
   price?: number | null
   notes?: string | null
@@ -38,22 +40,21 @@ export interface RoomQuery {
   buildingId?: string
   floorId?: string
   status?: RoomStatus | ''
+  sortBy?: string
+  sortDirection?: 'asc' | 'desc'
 }
 
 export const roomApi = {
   async getAll(query: RoomQuery = {}): Promise<PaginatedResponse<RoomRecord>> {
-    const params = new URLSearchParams()
-    if (query.page !== undefined) params.set('page', String(query.page))
-    if (query.size !== undefined) params.set('size', String(query.size))
-    if (query.keyword) params.set('keyword', query.keyword)
-    if (query.buildingId) params.set('buildingId', query.buildingId)
-    if (query.floorId) params.set('floorId', query.floorId)
-    if (query.status) params.set('status', query.status)
-    return httpClient<PaginatedResponse<RoomRecord>>(`/management/rooms?${params.toString()}`)
+    return httpClient<PaginatedResponse<RoomRecord>>('/management/rooms/searchRequest', {
+      method: 'POST', body: JSON.stringify({ page: 0, size: 10, ...query }),
+    })
   },
 
   async getById(id: string): Promise<RoomRecord> {
-    return httpClient<RoomRecord>(`/management/rooms/${id}`)
+    return httpClient<RoomRecord>('/management/rooms/detail', {
+      method: 'POST', body: JSON.stringify({ id }),
+    })
   },
 
   async create(body: RoomCreateBody): Promise<RoomRecord> {
@@ -64,33 +65,28 @@ export const roomApi = {
   },
 
   async update(id: string, body: RoomUpdateBody): Promise<RoomRecord> {
-    return httpClient<RoomRecord>(`/management/rooms/${id}`, {
-      method: 'PUT',
-      body: JSON.stringify(body),
+    return httpClient<RoomRecord>('/management/rooms/update', {
+      method: 'POST',
+      body: JSON.stringify({ id, data: body }),
     })
   },
 
   async remove(id: string): Promise<void> {
-    return httpClient<void>(`/management/rooms/${id}`, { method: 'DELETE' })
+    return httpClient<void>('/management/rooms/delete', {
+      method: 'POST', body: JSON.stringify({ id }),
+    })
   },
 
   async updateBed(roomId: string, bedId: string, body: BedUpdateBody): Promise<RoomRecord> {
-    return httpClient<RoomRecord>(`/management/rooms/${roomId}/beds/${bedId}`, {
-      method: 'PUT',
-      body: JSON.stringify(body),
+    return httpClient<RoomRecord>('/management/rooms/beds/update', {
+      method: 'POST',
+      body: JSON.stringify({ roomId, bedId, ...body }),
     })
   },
 
   async getAvailableForStudent(query: RoomQuery = {}): Promise<PaginatedResponse<RoomRecord>> {
-    const params = new URLSearchParams()
-    if (query.page !== undefined) params.set('page', String(query.page))
-    if (query.size !== undefined) params.set('size', String(query.size))
-    if (query.keyword) params.set('keyword', query.keyword)
-    if (query.buildingId) params.set('buildingId', query.buildingId)
-    if (query.floorId) params.set('floorId', query.floorId)
-    if (query.status) params.set('status', query.status)
-    return httpClient<PaginatedResponse<RoomRecord>>(
-      `/student/facilities/rooms?${params.toString()}`,
-    )
+    return httpClient<PaginatedResponse<RoomRecord>>('/student/facilities/rooms/searchRequest', {
+      method: 'POST', body: JSON.stringify({ page: 0, size: 100, ...query }),
+    })
   },
 }

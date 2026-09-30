@@ -5,7 +5,7 @@ import { roomApi, type RoomQuery } from '../api/room.api'
 import type { RoomRecord } from '../../../common/types/room.type'
 
 export function useRooms(query: RoomQuery = {}) {
-  const { page, size, keyword, buildingId, floorId, status } = query
+  const { page, size, keyword, buildingId, floorId, status, sortBy, sortDirection } = query
   const [rooms, setRooms] = useState<RoomRecord[]>([])
   const [totalElements, setTotalElements] = useState(0)
   const [totalPages, setTotalPages] = useState(0)
@@ -16,7 +16,16 @@ export function useRooms(query: RoomQuery = {}) {
     setIsLoading(true)
     setError(null)
     try {
-      const res = await roomApi.getAll({ page, size, keyword, buildingId, floorId, status })
+      const res = await roomApi.getAll({
+        page,
+        size,
+        keyword,
+        buildingId,
+        floorId,
+        status,
+        sortBy,
+        sortDirection,
+      })
       setRooms(res.content)
       setTotalElements(res.totalElements)
       setTotalPages(res.totalPages)
@@ -25,13 +34,13 @@ export function useRooms(query: RoomQuery = {}) {
     } finally {
       setIsLoading(false)
     }
-  }, [page, size, keyword, buildingId, floorId, status])
+  }, [page, size, keyword, buildingId, floorId, status, sortBy, sortDirection])
 
   useEffect(() => {
     let cancelled = false
     setIsLoading(true)
     roomApi
-      .getAll({ page, size, keyword, buildingId, floorId, status })
+      .getAll({ page, size, keyword, buildingId, floorId, status, sortBy, sortDirection })
       .then((res) => {
         if (cancelled) return
         setRooms(res.content)
@@ -48,7 +57,7 @@ export function useRooms(query: RoomQuery = {}) {
     return () => {
       cancelled = true
     }
-  }, [page, size, keyword, buildingId, floorId, status])
+  }, [page, size, keyword, buildingId, floorId, status, sortBy, sortDirection])
 
   return { rooms, totalElements, totalPages, isLoading, error, reload: load }
 }

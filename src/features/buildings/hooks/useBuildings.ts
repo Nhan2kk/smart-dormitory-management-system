@@ -6,7 +6,7 @@ import { buildingApi, type BuildingQuery } from '../api/building.api'
 import type { BuildingRecord } from '../../../common/types'
 
 export function useBuildings(query: BuildingQuery = {}) {
-  const { page, size, keyword, status } = query
+  const { page, size, keyword, status, sortBy, sortDirection } = query
   const [buildings, setBuildings] = useState<BuildingRecord[]>([])
   const [totalElements, setTotalElements] = useState(0)
   const [totalPages, setTotalPages] = useState(0)
@@ -17,7 +17,7 @@ export function useBuildings(query: BuildingQuery = {}) {
     setIsLoading(true)
     setError(null)
     try {
-      const res = await buildingApi.getAll({ page, size, keyword, status })
+      const res = await buildingApi.getAll({ page, size, keyword, status, sortBy, sortDirection })
       setBuildings(res.content)
       setTotalElements(res.totalElements)
       setTotalPages(res.totalPages)
@@ -26,13 +26,13 @@ export function useBuildings(query: BuildingQuery = {}) {
     } finally {
       setIsLoading(false)
     }
-  }, [page, size, keyword, status])
+  }, [page, size, keyword, status, sortBy, sortDirection])
 
   useEffect(() => {
     let cancelled = false
     setIsLoading(true)
     buildingApi
-      .getAll({ page, size, keyword, status })
+      .getAll({ page, size, keyword, status, sortBy, sortDirection })
       .then((res) => {
         if (cancelled) return
         setBuildings(res.content)
@@ -49,7 +49,7 @@ export function useBuildings(query: BuildingQuery = {}) {
     return () => {
       cancelled = true
     }
-  }, [page, size, keyword, status])
+  }, [page, size, keyword, status, sortBy, sortDirection])
 
   return { buildings, totalElements, totalPages, isLoading, error, reload: load }
 }

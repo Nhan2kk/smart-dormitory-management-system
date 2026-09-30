@@ -2,14 +2,16 @@
 import { Briefcase, Download, Laptop, Pencil, Search, X, Loader2, Trash2, Plus } from 'lucide-react'
 import { useState, useEffect } from 'react'
 import type { BedRecord, RoomRecord, RoomStatus } from '../../../common/types/room.type'
-import { Dropdown, Pagination, PermissionGate } from '../../../common/components'
-import { LoadingOverlay } from '../../../common/components/LoadingOverlay'
+import type { DataTableSort } from '../../../common/types'
+import { Dropdown, PermissionGate } from '../../../common/components'
+import { DetailDialog } from '../../../common/components/DetailDialog'
 import { PERMISSIONS } from '../../../common/constants/permissions'
 import { useRooms } from '../hooks/useRooms'
 import { roomApi } from '../api/room.api'
 import { useBuildings } from '../../buildings/hooks/useBuildings'
 import { useFloors } from '../../floors/hooks/useFloors'
 import { useTranslation } from 'react-i18next'
+import { RoomTable } from '../components/RoomTable'
 
 const STATUS_MAP = (
   t: any,
@@ -112,10 +114,16 @@ function RoomDetailPanel({
     setIsSaving(true)
     try {
       await roomApi.update(room.id, {
+        code: editData.code,
+        buildingId: editData.buildingId,
+        floorId: editData.floorId,
+        type: editData.type,
+        area: editData.area,
         price: editData.price,
-        hasBunkBeds: editData.hasBunkBeds,
+        hasBunkBeds: Boolean(editData.hasBunkBeds),
         capacity: editData.capacity,
         status: editData.status,
+        notes: editData.notes,
       })
       onUpdated()
       setIsEditing(false)
@@ -155,7 +163,7 @@ function RoomDetailPanel({
     : editData.beds.map((b: any) => [b])
 
   return (
-    <div className="flex w-[384px] shrink-0 flex-col overflow-hidden rounded-xl border border-app-border bg-surface shadow-xl">
+    <div className="flex max-h-[90vh] w-full max-w-2xl min-h-0 flex-col overflow-hidden rounded-xl border border-app-border bg-surface shadow-xl">
       {/* ── Header ── */}
       <div className="flex items-center justify-between border-b border-app-border px-5 py-4">
         <div>
@@ -177,6 +185,7 @@ function RoomDetailPanel({
           <button
             type="button"
             onClick={onClose}
+            aria-label={t('common.close')}
             className="flex h-8 w-8 items-center justify-center rounded-full text-app-muted transition hover:bg-surface-muted hover:text-app-muted"
           >
             <X size={15} />
@@ -349,7 +358,18 @@ function RoomDetailPanel({
                           status={editData.status}
                           onChange={async (newStatus) => {
                             try {
-                              await roomApi.update(room.id, { status: newStatus })
+                              await roomApi.update(room.id, {
+                                code: editData.code,
+                                buildingId: editData.buildingId,
+                                floorId: editData.floorId,
+                                type: editData.type,
+                                area: editData.area,
+                                capacity: editData.capacity,
+                                hasBunkBeds: Boolean(editData.hasBunkBeds),
+                                status: newStatus,
+                                price: editData.price,
+                                notes: editData.notes,
+                              })
                               setEditData({ ...editData, status: newStatus })
                               onUpdated()
                             } catch (e: any) {
@@ -679,6 +699,7 @@ export function RoomsPage() {
   const [showAddModal, setShowAddModal] = useState(false)
   const [currentPage, setCurrentPage] = useState(1)
   const [pageSize, setPageSize] = useState(20)
+  const [sort, setSort] = useState<DataTableSort>(null)
 
   const queryStatus = activeTab === 'all' ? '' : activeTab
 
@@ -689,6 +710,8 @@ export function RoomsPage() {
     buildingId: buildingFilter === 'all' ? '' : buildingFilter,
     floorId: floorFilter === 'all' ? '' : floorFilter,
     status: queryStatus as RoomStatus | '',
+    sortBy: sort?.key,
+    sortDirection: sort?.order,
   })
 
   const { buildings } = useBuildings({ size: 10 })
@@ -902,116 +925,43 @@ export function RoomsPage() {
                 ))}
               </div>
 
-              {/* Table */}
-              <div className="flex-1 overflow-x-auto overflow-y-auto">
-                <table className="w-full min-w-[700px] text-left text-[13px]">
-                  <thead className="sticky top-0 z-10 bg-surface-muted shadow-sm">
-                    <tr>
-                      <th className="px-5 py-3 font-semibold text-app-muted">
-                        {t('facilities.floors.table.index')}
-                      </th>
-                      <th className="px-5 py-3 font-semibold text-app-muted">
-                        {t('facilities.rooms.addModal.roomCode')}
-                      </th>
-                      <th className="px-5 py-3 font-semibold text-app-muted">
-                        {t('facilities.rooms.detailPanel.roomName')}
-                      </th>
-                      <th className="px-5 py-3 text-center font-semibold text-app-muted">
-                        {t('facilities.rooms.detailPanel.bedCount')}
-                      </th>
-                      <th className="px-5 py-3 font-semibold text-app-muted">
-                        {t('facilities.rooms.table.price')}
-                      </th>
-                      <th className="px-5 py-3 text-center font-semibold text-app-muted">
-                        {t('facilities.rooms.detailPanel.status')}
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-app-border">
-                    {isLoading ? (
-                      <tr>
-                        <td colSpan={6} className="p-0">
-                          <LoadingOverlay title={t('facilities.floors.loading')} />
-                        </td>
-                      </tr>
-                    ) : rooms.length === 0 ? (
-                      <tr>
-                        <td colSpan={6} className="py-12 text-center text-app-muted">
-                          {t('facilities.floors.noResults')}
-                        </td>
-                      </tr>
-                    ) : (
-                      rooms.map((room, idx) => {
-                        const { label, cls } = STATUS_MAP(t)[room.status] || {
-                          label: room.status,
-                          cls: '',
-                        }
-                        const isSelected = selectedRoom?.id === room.id
-
-                        return (
-                          <tr
-                            key={room.id}
-                            onClick={() => setSelectedRoom(room)}
-                            className={`cursor-pointer transition hover:bg-surface-muted ${isSelected ? 'bg-primary/10' : ''}`}
-                          >
-                            <td data-column="index" className="px-5 py-4 text-app-muted">
-                              {(currentPage - 1) * pageSize + idx + 1}
-                            </td>
-                            <td className="px-5 py-4 font-semibold text-primary">{room.code}</td>
-                            <td className="px-5 py-4 text-app-muted">{room.type}</td>
-                            <td className="px-5 py-4 text-center font-medium text-app-muted">
-                              {room.capacity}
-                            </td>
-                            <td className="px-5 py-4 font-medium text-app-muted">
-                              {new Intl.NumberFormat('vi-VN').format(room.price || 0)} đ
-                            </td>
-                            <td data-column="status" className="px-5 py-4 text-center">
-                              <span
-                                className={`status-badge text-[13px] ${cls.replace('ring-1', '')}`}
-                              >
-                                {label}
-                              </span>
-                            </td>
-                          </tr>
-                        )
-                      })
-                    )}
-                  </tbody>
-                </table>
-              </div>
-
-              <div className="border-app-border bg-surface shrink-0 border-t px-5 py-3">
-                <Pagination
-                  currentPage={currentPage}
-                  totalItems={totalElements}
-                  pageSize={pageSize}
-                  onPageSizeChange={setPageSize}
-                  onPageChange={setCurrentPage}
-                />
-              </div>
+              <RoomTable
+                rooms={rooms}
+                totalItems={totalElements}
+                currentPage={currentPage}
+                pageSize={pageSize}
+                isLoading={isLoading}
+                onSelect={setSelectedRoom}
+                onPageChange={setCurrentPage}
+                onPageSizeChange={setPageSize}
+                sort={sort}
+                onSortChange={(nextSort) => {
+                  setSort(nextSort)
+                  setCurrentPage(1)
+                }}
+              />
             </div>
           </div>
 
-          {/* Right sidebar */}
-          {selectedRoom ? (
-            <RoomDetailPanel
-              key={selectedRoom.id}
-              room={selectedRoom}
-              onClose={() => setSelectedRoom(null)}
-              onUpdated={() => reload()}
-              onDeleted={() => {
-                setSelectedRoom(null)
-                reload()
-              }}
-            />
-          ) : (
-            <div className="flex w-[384px] shrink-0 flex-col items-center justify-center rounded-xl border border-dashed border-app-border bg-surface-muted p-5 text-center text-app-muted">
-              <span className="mb-2 text-[22px]">🏢</span>
-              <p className="text-[13px]">{t('facilities.rooms.detailPanel.selectPrompt')}</p>
-            </div>
-          )}
         </div>
       </div>
+      {selectedRoom && (
+        <DetailDialog
+          title={`${t('facilities.rooms.detailPanel.title')} ${selectedRoom.code}`}
+          onClose={() => setSelectedRoom(null)}
+        >
+          <RoomDetailPanel
+            key={selectedRoom.id}
+            room={selectedRoom}
+            onClose={() => setSelectedRoom(null)}
+            onUpdated={reload}
+            onDeleted={() => {
+              setSelectedRoom(null)
+              reload()
+            }}
+          />
+        </DetailDialog>
+      )}
     </>
   )
 }

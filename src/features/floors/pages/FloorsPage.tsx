@@ -1,3 +1,4 @@
+/*eslint-disable */
 import {
   ChevronLeft,
   ChevronRight,
@@ -13,14 +14,16 @@ import {
 } from 'lucide-react'
 import { useState, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Dropdown, Pagination, PermissionGate } from '../../../common/components'
-import { LoadingOverlay } from '../../../common/components/LoadingOverlay'
+import { Dropdown, PermissionGate } from '../../../common/components'
+import { DetailDialog } from '../../../common/components/DetailDialog'
 import { PERMISSIONS } from '../../../common/constants/permissions'
-import type { FloorRecord } from '../../../common/types'
+import type { DataTableSort, FloorRecord } from '../../../common/types'
 import { useFloors } from '../hooks/useFloors'
 import { floorApi } from '../api/floor.api'
 import { roomApi } from '../../rooms/api/room.api'
 import { useBuildings } from '../../buildings/hooks/useBuildings'
+import { FloorTable } from '../components/FloorTable'
+import { FloorRoomDraftTable, type DraftRoom } from '../components/FloorRoomDraftTable'
 
 // Room codes displayed in the floor grid
 const ROOM_CODES = [
@@ -158,6 +161,9 @@ function FloorDetailPanel({
       await floorApi.update(floor.id, {
         name: editData.name,
         symbol: editData.symbol,
+        buildingId: editData.buildingId,
+        status: currentStatus,
+        template: editData.template,
         baseRoomPrice: editData.baseRoomPrice,
       })
       onUpdated()
@@ -171,7 +177,14 @@ function FloorDetailPanel({
 
   const handleStatusChange = async (newStatus: FloorRecord['status']) => {
     try {
-      await floorApi.update(floor.id, { status: newStatus })
+      await floorApi.update(floor.id, {
+        name: editData.name,
+        symbol: editData.symbol,
+        buildingId: editData.buildingId,
+        status: newStatus,
+        template: editData.template,
+        baseRoomPrice: editData.baseRoomPrice,
+      })
       setCurrentStatus(newStatus)
       onUpdated()
     } catch (e: any) {
@@ -190,7 +203,7 @@ function FloorDetailPanel({
   }
 
   return (
-    <div className="flex w-[360px] shrink-0 flex-col overflow-hidden rounded-xl border border-app-border bg-surface shadow-xl">
+    <div className="flex max-h-[90vh] w-full max-w-2xl min-h-0 flex-col overflow-hidden rounded-xl border border-app-border bg-surface shadow-xl">
       {/* ── Header ── */}
       <div className="flex items-center justify-between border-b border-app-border px-5 py-4">
         <div>
@@ -216,6 +229,7 @@ function FloorDetailPanel({
           <button
             type="button"
             onClick={onClose}
+            aria-label={t('common.close')}
             className="flex h-8 w-8 items-center justify-center rounded-full text-app-muted transition hover:bg-surface-muted hover:text-app-muted"
           >
             <X size={15} />
@@ -437,14 +451,6 @@ function AddFloorModal({ onClose, onSuccess }: { onClose: () => void; onSuccess:
   const [basePrice, setBasePrice] = useState(1500000)
 
   // Step 2 states
-  type DraftRoom = {
-    id: string
-    code: string
-    beds: number
-    hasBunkBeds: boolean
-    area: number
-  }
-
   const [rooms, setRooms] = useState<DraftRoom[]>([])
 
   const steps = [
@@ -710,104 +716,11 @@ function AddFloorModal({ onClose, onSuccess }: { onClose: () => void; onSuccess:
                     <PlusCircle size={14} /> {t('facilities.floors.addModal.addRoom')}
                   </button>
                 </div>
-                <div className="rounded-xl border border-app-border overflow-hidden">
-                  <table className="w-full text-left text-[13px] whitespace-nowrap">
-                    <thead className="bg-surface-muted border-b border-app-border">
-                      <tr>
-                        <th className="px-4 py-3 font-semibold text-app-muted text-[13px] w-16">
-                          {t('facilities.floors.addModal.tableIndex')}
-                        </th>
-                        <th className="px-4 py-3 font-semibold text-app-muted text-[13px]">
-                          {t('facilities.floors.addModal.tableRoomCode')}
-                        </th>
-                        <th className="px-4 py-3 font-semibold text-app-muted text-[13px] w-48">
-                          {t('facilities.floors.addModal.tableBedType')}
-                        </th>
-                        <th className="px-4 py-3 font-semibold text-app-muted text-[13px] w-24">
-                          {t('facilities.floors.addModal.tableBedCount')}
-                        </th>
-                        <th className="px-4 py-3 font-semibold text-app-muted text-[13px] w-32">
-                          {t('facilities.floors.addModal.tableArea')}
-                        </th>
-                        <th className="px-4 py-3 font-semibold text-app-muted text-[13px] text-right w-20">
-                          {t('facilities.floors.addModal.tableActions')}
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-app-border">
-                      {rooms.map((room, idx) => (
-                        <tr key={room.id} className="hover:bg-surface-muted transition">
-                          <td data-column="index" className="px-4 py-3 text-app-muted">
-                            {idx + 1}
-                          </td>
-                          <td className="px-4 py-3">
-                            <input
-                              type="text"
-                              value={room.code}
-                              onChange={(e) => updateRoom(room.id, 'code', e.target.value)}
-                              className="w-full rounded-lg border border-app-border px-3 py-1.5 text-[13px] focus:border-primary focus:outline-none"
-                            />
-                          </td>
-                          <td className="px-4 py-3">
-                            <select
-                              value={room.hasBunkBeds ? 'bunk' : 'single'}
-                              onChange={(e) =>
-                                updateRoom(room.id, 'hasBunkBeds', e.target.value === 'bunk')
-                              }
-                              className="w-full rounded-lg border border-app-border px-3 py-1.5 text-[13px] focus:border-primary focus:outline-none bg-surface"
-                            >
-                              <option value="single">
-                                {t('facilities.floors.addModal.singleBed')}
-                              </option>
-                              <option value="bunk">
-                                {t('facilities.floors.addModal.bunkBed')}
-                              </option>
-                            </select>
-                          </td>
-                          <td className="px-4 py-3">
-                            <input
-                              type="number"
-                              value={room.beds}
-                              onChange={(e) =>
-                                updateRoom(room.id, 'beds', parseInt(e.target.value) || 0)
-                              }
-                              className="w-full rounded-lg border border-app-border px-3 py-1.5 text-[13px] focus:border-primary focus:outline-none"
-                              min={1}
-                            />
-                          </td>
-                          <td className="px-4 py-3">
-                            <input
-                              type="number"
-                              value={room.area}
-                              onChange={(e) =>
-                                updateRoom(room.id, 'area', parseInt(e.target.value) || 0)
-                              }
-                              className="w-full rounded-lg border border-app-border px-3 py-1.5 text-[13px] focus:border-primary focus:outline-none"
-                              min={1}
-                            />
-                          </td>
-                          <td className="px-4 py-3 text-right">
-                            <button
-                              type="button"
-                              onClick={() => removeRoom(room.id)}
-                              className="p-1.5 text-app-muted hover:text-danger hover:bg-danger/10 rounded-lg transition"
-                            >
-                              <Trash2 size={16} />
-                            </button>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                  {rooms.length === 0 && (
-                    <div className="p-8 text-center text-[13px] text-app-muted">
-                      {t('facilities.floors.addModal.noRooms')}
-                    </div>
-                  )}
+                <div className="border-app-border overflow-hidden rounded-xl border">
+                  <FloorRoomDraftTable rooms={rooms} onUpdate={updateRoom} onRemove={removeRoom} />
                 </div>
               </div>
             )}
-
             {step === 3 && (
               <div className="w-full flex flex-col gap-5">
                 <div className="rounded-xl border border-app-border bg-surface-muted p-5 flex flex-col gap-4">
@@ -921,6 +834,7 @@ export function FloorsPage() {
   const [showAddModal, setShowAddModal] = useState(false)
   const [currentPage, setCurrentPage] = useState(1)
   const [pageSize, setPageSize] = useState(20)
+  const [sort, setSort] = useState<DataTableSort>(null)
 
   const queryStatus = activeTab === 'all' ? (statusFilter === 'all' ? '' : statusFilter) : activeTab
 
@@ -930,6 +844,8 @@ export function FloorsPage() {
     keyword: search,
     buildingId: buildingFilter === 'all' ? '' : buildingFilter,
     status: queryStatus,
+    sortBy: sort?.key,
+    sortDirection: sort?.order,
   })
   const { buildings } = useBuildings({ size: 10 })
 
@@ -1151,108 +1067,43 @@ export function FloorsPage() {
                 ))}
               </div>
 
-              {/* Table */}
-              <div className="min-h-0 flex-1 overflow-auto">
-                <table className="w-full text-[13px]">
-                  <thead>
-                    <tr className="border-b border-app-border bg-surface-muted">
-                      {[
-                        t('facilities.floors.table.index'),
-                        t('facilities.floors.table.floor'),
-                        t('facilities.floors.detailPanel.symbol'),
-                        t('facilities.floors.table.building'),
-                        t('facilities.floors.table.rooms'),
-                        t('facilities.floors.table.beds'),
-                        t('facilities.floors.detailPanel.basePrice'),
-                        t('facilities.floors.table.status'),
-                        t('facilities.floors.detailPanel.template'),
-                      ].map((col) => (
-                        <th
-                          key={col}
-                          className="px-4 py-2.5 text-left text-[13px] font-bold tracking-wide text-app-muted"
-                        >
-                          {col}
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {isLoading ? (
-                      <tr>
-                        <td colSpan={9} className="p-0">
-                          <LoadingOverlay title={t('facilities.floors.loading')} />
-                        </td>
-                      </tr>
-                    ) : floors.length === 0 ? (
-                      <tr>
-                        <td colSpan={9} className="py-12 text-center text-[13px] text-app-muted">
-                          {t('facilities.floors.noResults')}
-                        </td>
-                      </tr>
-                    ) : (
-                      floors.map((floor, idx) => (
-                        <tr
-                          key={floor.id}
-                          onClick={() => setSelectedFloor(floor)}
-                          data-selected={selectedFloor?.id === floor.id || undefined}
-                          className="cursor-pointer border-b border-app-border transition-colors last:border-0"
-                        >
-                          <td data-column="index" className="px-4 py-3 text-[13px] text-app-muted">
-                            {(currentPage - 1) * pageSize + idx + 1}
-                          </td>
-                          <td className="px-4 py-3">
-                            <span className="font-semibold text-app">{floor.name}</span>
-                          </td>
-                          <td className="px-4 py-3">
-                            <span className="rounded-md bg-surface-muted px-2 py-0.5 text-[13px] font-bold text-app-muted">
-                              {floor.symbol}
-                            </span>
-                          </td>
-                          <td className="px-4 py-3 text-app-muted">{floor.buildingName}</td>
-                          <td className="px-4 py-3 text-center text-app-muted">{floor.rooms}</td>
-                          <td className="px-4 py-3 text-center text-app-muted">{floor.beds}</td>
-
-                          <td className="px-4 py-3 text-app-muted font-medium">
-                            {new Intl.NumberFormat('vi-VN').format(floor.baseRoomPrice || 0)} đ
-                          </td>
-                          <td data-column="status" className="px-4 py-3">
-                            <StatusBadge status={floor.status} />
-                          </td>
-                          <td className="px-4 py-3 text-[13px] text-app-muted">{floor.template}</td>
-                        </tr>
-                      ))
-                    )}
-                  </tbody>
-                </table>
-              </div>
-
-              <div className="shrink-0 border-t border-app-border px-4 py-3">
-                <Pagination
-                  currentPage={currentPage}
-                  totalItems={totalElements}
-                  pageSize={pageSize}
-                  onPageSizeChange={setPageSize}
-                  onPageChange={setCurrentPage}
-                />
-              </div>
+              <FloorTable
+                floors={floors}
+                totalItems={totalElements}
+                currentPage={currentPage}
+                pageSize={pageSize}
+                isLoading={isLoading}
+                onSelect={setSelectedFloor}
+                onPageChange={setCurrentPage}
+                onPageSizeChange={setPageSize}
+                sort={sort}
+                onSortChange={(nextSort) => {
+                  setSort(nextSort)
+                  setCurrentPage(1)
+                }}
+              />
             </div>
           </div>
 
-          {/* Right: detail panel */}
-          {selectedFloor && (
-            <FloorDetailPanel
-              key={selectedFloor.id}
-              floor={selectedFloor}
-              onClose={() => setSelectedFloor(null)}
-              onUpdated={() => reload()}
-              onDeleted={() => {
-                setSelectedFloor(null)
-                reload()
-              }}
-            />
-          )}
         </div>
       </div>
+      {selectedFloor && (
+        <DetailDialog
+          title={t('facilities.floors.detailPanel.title')}
+          onClose={() => setSelectedFloor(null)}
+        >
+          <FloorDetailPanel
+            key={selectedFloor.id}
+            floor={selectedFloor}
+            onClose={() => setSelectedFloor(null)}
+            onUpdated={reload}
+            onDeleted={() => {
+              setSelectedFloor(null)
+              reload()
+            }}
+          />
+        </DetailDialog>
+      )}
     </>
   )
 }

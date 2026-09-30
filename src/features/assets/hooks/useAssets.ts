@@ -5,7 +5,19 @@ import { assetApi, type AssetQuery } from '../api/asset.api'
 import type { AssetRecord } from '../../../common/types/asset.type'
 
 export function useAssets(query: AssetQuery = {}) {
-  const { page, size, keyword, buildingId, floorId, roomId, type, condition, status } = query
+  const {
+    page,
+    size,
+    keyword,
+    buildingId,
+    floorId,
+    roomId,
+    type,
+    condition,
+    status,
+    sortBy,
+    sortDirection,
+  } = query
   const [assets, setAssets] = useState<AssetRecord[]>([])
   const [totalElements, setTotalElements] = useState(0)
   const [totalPages, setTotalPages] = useState(0)
@@ -26,6 +38,8 @@ export function useAssets(query: AssetQuery = {}) {
         type,
         condition,
         status,
+        sortBy,
+        sortDirection,
       })
       setAssets(res.content)
       setTotalElements(res.totalElements)
@@ -35,13 +49,37 @@ export function useAssets(query: AssetQuery = {}) {
     } finally {
       setIsLoading(false)
     }
-  }, [page, size, keyword, buildingId, floorId, roomId, type, condition, status])
+  }, [
+    page,
+    size,
+    keyword,
+    buildingId,
+    floorId,
+    roomId,
+    type,
+    condition,
+    status,
+    sortBy,
+    sortDirection,
+  ])
 
   useEffect(() => {
     let cancelled = false
     setIsLoading(true)
     assetApi
-      .getAll({ page, size, keyword, buildingId, floorId, roomId, type, condition, status })
+      .getAll({
+        page,
+        size,
+        keyword,
+        buildingId,
+        floorId,
+        roomId,
+        type,
+        condition,
+        status,
+        sortBy,
+        sortDirection,
+      })
       .then((res) => {
         if (cancelled) return
         setAssets(res.content)
@@ -58,7 +96,19 @@ export function useAssets(query: AssetQuery = {}) {
     return () => {
       cancelled = true
     }
-  }, [page, size, keyword, buildingId, floorId, roomId, type, condition, status])
+  }, [
+    page,
+    size,
+    keyword,
+    buildingId,
+    floorId,
+    roomId,
+    type,
+    condition,
+    status,
+    sortBy,
+    sortDirection,
+  ])
 
   return { assets, totalElements, totalPages, isLoading, error, reload: load }
 }
