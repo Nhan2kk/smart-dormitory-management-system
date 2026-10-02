@@ -32,12 +32,13 @@ function upsert(items: SystemNotification[], incoming: SystemNotification) {
 }
 
 export function NotificationProvider({ children }: { children: ReactNode }) {
-  const { session } = useAuthStore()
+  const { session, refresh } = useAuthStore()
   const [notifications, setNotifications] = useState<SystemNotification[]>([])
   const [unreadCount, setUnreadCount] = useState(0)
   const [loading, setLoading] = useState(false)
   const [socketConnected, setSocketConnected] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [nextPage, setNextPage] = useState<number | null>(null)
   const notificationsRef = useRef<SystemNotification[]>([])
 
   useEffect(() => {
@@ -49,6 +50,7 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
       notificationsRef.current = []
       setNotifications([])
       setUnreadCount(0)
+      setNextPage(null)
       return
     }
     setLoading(true)
@@ -61,6 +63,7 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
       notificationsRef.current = loaded
       setNotifications(loaded)
       setUnreadCount(unread.unreadCount)
+      setNextPage(inbox.last ? null : 1)
       setError(null)
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : 'Không thể tải notify')
@@ -68,6 +71,23 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
       setLoading(false)
     }
   }, [session])
+
+  const loadMore = useCallback(async () => {
+    if (nextPage === null || loading) return
+    setLoading(true)
+    try {
+      const inbox = await notifyApi.getMine(nextPage, 100)
+      const next = inbox.content.map(toNotification).reduce(upsert, notificationsRef.current)
+      notificationsRef.current = next
+      setNotifications(next)
+      setNextPage(inbox.last ? null : nextPage + 1)
+      setError(null)
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : 'Không thể tải thêm thông báo')
+    } finally {
+      setLoading(false)
+    }
+  }, [loading, nextPage])
 
   useEffect(() => {
     const timer = window.setTimeout(() => void reload(), 0)
@@ -81,6 +101,7 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
     return connectNotifySocket(session.accessToken, {
       onConnected: setSocketConnected,
       onReconnect: () => void reload(),
+      onAuthError: () => { void refresh().catch(() => undefined) },
       onNotify: (value) => {
         const incoming = toNotification(value)
         const existed = notificationsRef.current.some((item) => item.id === incoming.id)
@@ -90,7 +111,7 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
         if (!existed && !incoming.isRead) setUnreadCount((count) => count + 1)
       },
     })
-  }, [reload, session?.accessToken])
+  }, [refresh, reload, session?.accessToken])
 
   const markAsRead = useCallback(
     async (id: string) => {
@@ -154,6 +175,8 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
       socketConnected,
       error,
       reload,
+      hasMore: nextPage !== null,
+      loadMore,
       markAsRead,
       markAllAsRead,
       acknowledge,
@@ -166,6 +189,8 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
       markAsRead,
       notifications,
       reload,
+      nextPage,
+      loadMore,
       socketConnected,
       unreadCount,
     ],

@@ -57,7 +57,7 @@ export function UtilityManagementSummary({
   ] as const
 
   return (
-    <div className="grid shrink-0 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+    <div className="grid shrink-0 mb-2 gap-3 sm:grid-cols-2 xl:grid-cols-4">
       {cards.map(({ key, Icon, tone, value, note, noteClass }) => (
         <article
           key={key}

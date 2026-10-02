@@ -2302,6 +2302,7 @@ export const vi = {
       DRAFT: 'Bản nháp',
       SCHEDULED: 'Đã lên lịch',
       PUBLISHING: 'Đang phân phối',
+      FAILED: 'Phát hành thất bại',
       PUBLISHED: 'Đã phát hành',
       EXPIRED: 'Đã hết hạn',
       CANCELLED: 'Đã hủy',

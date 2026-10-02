@@ -16,25 +16,25 @@ export type NotifyDispatchResponse = {
 export const notifyApi = {
   getMine(page = 0, size = 100) {
     return httpClient<PaginatedResponse<NotifyApiResponse>>(
-      `/notifications?page=${page}&size=${size}`,
+      `/notifications?page=${page}&size=${size}`, { method: 'POST' },
     )
   },
 
   getUnreadCount() {
-    return httpClient<{ unreadCount: number }>('/notifications/unread-count')
+    return httpClient<{ unreadCount: number }>('/notifications/unread-count', { method: 'POST' })
   },
 
   markAsRead(id: string) {
-    return httpClient<NotifyApiResponse>(`/notifications/${id}/read`, { method: 'PATCH' })
+    return httpClient<NotifyApiResponse>(`/notifications/${id}/read`, { method: 'POST' })
   },
 
   markAllAsRead() {
-    return httpClient<{ updatedCount: number }>('/notifications/read-all', { method: 'PATCH' })
+    return httpClient<{ updatedCount: number }>('/notifications/read-all', { method: 'POST' })
   },
 
   acknowledge(id: string) {
     return httpClient<NotifyApiResponse>(`/notifications/${id}/acknowledgement`, {
-      method: 'PATCH',
+      method: 'POST',
     })
   },
 
@@ -51,24 +51,24 @@ export const announcementApi = {
     const params = new URLSearchParams({ page: String(page), size: String(size) })
     if (status) params.set('status', status)
     return httpClient<PaginatedResponse<Announcement>>(
-      `/management/announcements?${params.toString()}`,
+      `/management/announcements/search?${params.toString()}`, { method: 'POST' },
     )
   },
 
   getById(id: string) {
-    return httpClient<Announcement>(`/management/announcements/${id}`)
+    return httpClient<Announcement>(`/management/announcements/${id}/detail`, { method: 'POST' })
   },
 
   create(input: AnnouncementInput) {
-    return httpClient<Announcement>('/management/announcements', {
+    return httpClient<Announcement>('/management/announcements/create', {
       method: 'POST',
       body: JSON.stringify(input),
     })
   },
 
   update(id: string, input: AnnouncementInput) {
-    return httpClient<Announcement>(`/management/announcements/${id}`, {
-      method: 'PUT',
+    return httpClient<Announcement>(`/management/announcements/${id}/update`, {
+      method: 'POST',
       body: JSON.stringify(input),
     })
   },
@@ -78,7 +78,7 @@ export const announcementApi = {
   },
 
   cancel(id: string) {
-    return httpClient<Announcement>(`/management/announcements/${id}/cancel`, { method: 'PATCH' })
+    return httpClient<Announcement>(`/management/announcements/${id}/cancel`, { method: 'POST' })
   },
 
   getDeliveryStats(id: string) {
@@ -87,6 +87,6 @@ export const announcementApi = {
       readCount: number
       unreadCount: number
       acknowledgedCount: number
-    }>(`/management/announcements/${id}/delivery-stats`)
+    }>(`/management/announcements/${id}/delivery-stats`, { method: 'POST' })
   },
 }

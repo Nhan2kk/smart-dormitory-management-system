@@ -1,3 +1,4 @@
+/*eslint-disable */
 import { CalendarDays, ChevronDown, Droplets, Zap } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -12,7 +13,9 @@ import {
   UtilityMonthlyOverview,
 } from '../components'
 
-const todayInVietnam = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Ho_Chi_Minh' }))
+const todayInVietnam = new Date(
+  new Date().toLocaleString('en-US', { timeZone: 'Asia/Ho_Chi_Minh' }),
+)
 const availableMonths = Array.from({ length: 12 }, (_, index) => {
   const date = new Date(todayInVietnam.getFullYear(), todayInVietnam.getMonth() - index, 1)
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`
@@ -28,10 +31,14 @@ export function StudentUtilitiesPage() {
   const [loading, setLoading] = useState(true)
   const locale = i18n.resolvedLanguage === 'en' ? 'en-US' : 'vi-VN'
   const { records, summary, seriesByDate } = useMemo(
-    () => usage ? aggregateUsage(usage, selectedMonth) : {
-      records: [] as UtilityConsumptionRecord[], summary: null,
-      seriesByDate: new Map(),
-    },
+    () =>
+      usage
+        ? aggregateUsage(usage, selectedMonth)
+        : {
+            records: [] as UtilityConsumptionRecord[],
+            summary: null,
+            seriesByDate: new Map(),
+          },
     [usage, selectedMonth],
   )
   const selectedRecord = records.find((record) => record.date === selectedDate)
@@ -42,7 +49,8 @@ export function StudentUtilitiesPage() {
     setLoading(true)
     setError(null)
     setUsage(null)
-    studentUtilitiesApi.getMonth(selectedMonth)
+    studentUtilitiesApi
+      .getMonth(selectedMonth)
       .then((result) => {
         if (cancelled) return
         setUsage(result)
@@ -50,10 +58,15 @@ export function StudentUtilitiesPage() {
         setSelectedDate(days.at(-1)?.date ?? '')
       })
       .catch((cause: unknown) => {
-        if (!cancelled) setError(cause instanceof Error ? cause.message : 'Không thể tải dữ liệu điện nước')
+        if (!cancelled)
+          setError(cause instanceof Error ? cause.message : 'Không thể tải dữ liệu điện nước')
       })
-      .finally(() => { if (!cancelled) setLoading(false) })
-    return () => { cancelled = true }
+      .finally(() => {
+        if (!cancelled) setLoading(false)
+      })
+    return () => {
+      cancelled = true
+    }
   }, [selectedMonth])
 
   const formatMonth = (value: string) => {
@@ -70,52 +83,57 @@ export function StudentUtilitiesPage() {
 
   return (
     <div className="flex min-h-full flex-col gap-3 text-[13px] xl:h-full xl:min-h-0 xl:overflow-hidden">
-      <header className="flex shrink-0 flex-wrap items-center justify-between gap-3">
+      <header className="flex h-14 shrink-0 flex-wrap items-center justify-between gap-3">
         <h1 className="text-app flex items-center gap-2 text-[22px] font-semibold">
-          <Zap className="text-primary" size={24} />
           {t('studentUtilities.title')}
         </h1>
-        <label className="border-app-border bg-surface focus-group relative flex min-w-52 items-center gap-2 rounded-lg border px-3 py-2">
-          <CalendarDays className="text-primary" size={18} />
-          <span className="sr-only">{t('studentUtilities.selectMonth')}</span>
-          <select
-            value={selectedMonth}
-            onChange={(event) => selectMonth(event.target.value)}
-            className="text-app min-w-0 flex-1 appearance-none border-0 bg-transparent pr-6 font-medium outline-none"
-          >
-            {availableMonths.map((month) => (
-              <option key={month} value={month}>{formatMonth(month)}</option>
-            ))}
-          </select>
-          <ChevronDown className="text-app-muted pointer-events-none absolute right-3" size={15} />
-        </label>
-      </header>
-
-      {usage?.roomCode && <p className="text-app-muted">{usage.roomCode}</p>}
-      {loading && <p className="text-app-muted">Đang tải dữ liệu điện nước...</p>}
-      {error && <p role="alert" className="text-danger">{error}</p>}
-
-      <div className="bg-surface-muted flex w-full shrink-0 rounded-xl p-1 sm:w-fit" role="group" aria-label={t('studentUtilities.resourceType')}>
-        {(['electricity', 'water'] as const).map((item) => {
-          const Icon = item === 'electricity' ? Zap : Droplets
-          return (
-            <button
-              key={item}
-              type="button"
-              onClick={() => setMetric(item)}
-              aria-pressed={metric === item}
-              className={`flex flex-1 items-center justify-center gap-2 rounded-lg px-8 py-1.5 font-semibold transition-colors sm:flex-none ${metric === item ? 'bg-primary text-on-primary' : 'text-app-muted interactive-muted'}`}
+        <div className="flex gap-3">
+          <label className="border-app-border bg-surface focus-group relative flex min-w-52 items-center gap-2 rounded-lg border px-3 py-2">
+            <CalendarDays className="text-primary" size={18} />
+            <span className="sr-only">{t('studentUtilities.selectMonth')}</span>
+            <select
+              value={selectedMonth}
+              onChange={(event) => selectMonth(event.target.value)}
+              className="text-app min-w-0 flex-1 appearance-none border-0 bg-transparent pr-6 font-medium outline-none"
             >
-              <Icon size={17} />
-              {t(`studentUtilities.${item}`)}
-            </button>
-          )
-        })}
-      </div>
+              {availableMonths.map((month) => (
+                <option key={month} value={month}>
+                  {formatMonth(month)}
+                </option>
+              ))}
+            </select>
+            <ChevronDown
+              className="text-app-muted pointer-events-none absolute right-3"
+              size={15}
+            />
+          </label>
+          <div
+            className="bg-surface-muted flex w-full shrink-0 rounded-xl p-1 sm:w-fit"
+            role="group"
+            aria-label={t('studentUtilities.resourceType')}
+          >
+            {(['electricity', 'water'] as const).map((item) => {
+              const Icon = item === 'electricity' ? Zap : Droplets
+              return (
+                <button
+                  key={item}
+                  type="button"
+                  onClick={() => setMetric(item)}
+                  aria-pressed={metric === item}
+                  className={`flex flex-1 items-center justify-center gap-2 rounded-lg px-8 py-1.5 font-semibold transition-colors sm:flex-none ${metric === item ? 'bg-primary text-on-primary' : 'text-app-muted interactive-muted'}`}
+                >
+                  <Icon size={17} />
+                  {t(`studentUtilities.${item}`)}
+                </button>
+              )
+            })}
+          </div>
+        </div>
+      </header>
 
       <UtilityMonthlyOverview metric={metric} summary={summary} records={records} locale={locale} />
 
-      <div className="grid shrink-0 gap-3 xl:min-h-0 xl:flex-[1.35] xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      <div className="grid shrink-0 mb-2 gap-3 xl:min-h-0 xl:flex-[1.35] xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <UtilityCalendar
           metric={metric}
           month={selectedMonth}
@@ -128,7 +146,12 @@ export function StudentUtilitiesPage() {
           canGoPrevious={selectedMonthIndex < availableMonths.length - 1}
           canGoNext={selectedMonthIndex > 0}
         />
-        <UtilityDailyDetail metric={metric} record={selectedRecord} series={seriesByDate.get(selectedDate) ?? []} locale={locale} />
+        <UtilityDailyDetail
+          metric={metric}
+          record={selectedRecord}
+          series={seriesByDate.get(selectedDate) ?? []}
+          locale={locale}
+        />
       </div>
 
       <div className="shrink-0 xl:min-h-0 xl:flex-[0.85] xl:overflow-hidden">

@@ -107,7 +107,11 @@ export function DormRegistrationPage() {
   // the student's existing registration (if any) is looked up from the unfiltered list above.
   const bookableBuildings = useMemo(() => {
     const campaign = campaignState?.campaign
-    if (!campaign || campaignState.state !== 'OPEN' || campaign.scopeType !== 'SELECTED_BUILDINGS') {
+    if (
+      !campaign ||
+      campaignState.state !== 'OPEN' ||
+      campaign.scopeType !== 'SELECTED_BUILDINGS'
+    ) {
       return buildings
     }
     return buildings.filter((building) => campaign.selectedBuildingIds.includes(building.id))
@@ -158,7 +162,10 @@ export function DormRegistrationPage() {
     : null
   useEffect(() => {
     if (!campaignBoundary) return
-    const delay = Math.min(Math.max(new Date(campaignBoundary).getTime() - Date.now(), 0) + 1000, 2 ** 31 - 1)
+    const delay = Math.min(
+      Math.max(new Date(campaignBoundary).getTime() - Date.now(), 0) + 1000,
+      2 ** 31 - 1,
+    )
     const timer = window.setTimeout(() => {
       registrationApi
         .getCurrentCampaign()
@@ -408,8 +415,6 @@ export function DormRegistrationPage() {
     return <LoadingOverlay className="h-full" />
   }
 
-  // Booking is only allowed while a campaign is open; a student who already holds a
-  // registration still gets the normal view to pay, cancel or check in.
   const registrationClosed =
     !existingRegistration && campaignState !== null && campaignState.state !== 'OPEN'
 
@@ -440,14 +445,12 @@ export function DormRegistrationPage() {
         onCancel={() => setPendingCancelId(null)}
       />
       {/* ── Page header ── */}
-      <div className="shrink-0">
-        <h1 className="text-app text-[22px] font-semibold">{t('dormRegistration.title')}</h1>
-        <nav className="text-app-muted mt-1.5 flex items-center gap-1.5 text-[13px]">
-          <span>{t('dormRegistration.breadcrumb.home')}</span>
-          <ChevronRight size={15} />
-          <span className="text-app font-medium">{t('dormRegistration.breadcrumb.register')}</span>
-        </nav>
-      </div>
+
+      <header className="flex h-14 shrink-0 items-center justify-between gap-4">
+        <div>
+          <h1 className="text-app text-[22px] font-semibold">{t('dormRegistration.title')}</h1>
+        </div>
+      </header>
 
       {registrationClosed && campaignState && <CampaignUnavailable state={campaignState} />}
 
@@ -458,82 +461,84 @@ export function DormRegistrationPage() {
 
       {/* ── Stepper ── */}
       {!registrationClosed && (
-        <div className="shrink-0">
+        <div className="shrink-0 mb-2">
           <RegistrationStepper currentStep={currentStep} />
         </div>
       )}
 
       {/* ── Main content ── */}
-      {!registrationClosed && <div className="grid min-h-0 flex-1 grid-cols-1 gap-3 overflow-y-auto xl:grid-cols-[minmax(420px,1.08fr)_minmax(360px,0.92fr)_340px] xl:overflow-hidden">
-        {/* Left: Building/Floor selector + Room table */}
-        <div className="flex min-w-0 flex-col gap-2.5 xl:flex-1 xl:overflow-hidden">
-          <div className="shrink-0">
-            <BuildingFloorSelector
-              buildings={bookableBuildings}
-              floors={floorsForBuilding}
-              selectedBuilding={displayBuilding}
-              selectedFloor={displayFloor}
-              onSelectBuilding={handleSelectBuilding}
-              onSelectFloor={handleSelectFloor}
+      {!registrationClosed && (
+        <div className="grid min-h-0 flex-1 grid-cols-1 gap-3 overflow-y-auto xl:grid-cols-[minmax(420px,1.08fr)_minmax(360px,0.92fr)_340px] xl:overflow-hidden">
+          {/* Left: Building/Floor selector + Room table */}
+          <div className="flex min-w-0 flex-col gap-2.5 xl:flex-1 xl:overflow-hidden">
+            <div className="shrink-0">
+              <BuildingFloorSelector
+                buildings={bookableBuildings}
+                floors={floorsForBuilding}
+                selectedBuilding={displayBuilding}
+                selectedFloor={displayFloor}
+                onSelectBuilding={handleSelectBuilding}
+                onSelectFloor={handleSelectFloor}
+              />
+            </div>
+            <RoomTable
+              key={displayFloor?.id ?? 'no-floor'}
+              floor={displayFloor}
+              rooms={roomsForFloor}
+              selectedRoom={displayRoom}
+              onSelectRoom={handleSelectRoom}
+              onUnavailableRoom={(status) =>
+                notify(
+                  t(
+                    status === 'full'
+                      ? 'dormRegistration.roomUnavailableWarning'
+                      : 'dormRegistration.roomMaintenanceWarning',
+                  ),
+                  'warning',
+                )
+              }
             />
           </div>
-          <RoomTable
-            key={displayFloor?.id ?? 'no-floor'}
-            floor={displayFloor}
-            rooms={roomsForFloor}
-            selectedRoom={displayRoom}
-            onSelectRoom={handleSelectRoom}
-            onUnavailableRoom={(status) =>
-              notify(
-                t(
-                  status === 'full'
-                    ? 'dormRegistration.roomUnavailableWarning'
-                    : 'dormRegistration.roomMaintenanceWarning',
-                ),
-                'warning',
-              )
+
+          {/* Center: Bed layout */}
+          <div className="flex min-w-0 flex-col xl:overflow-hidden">
+            <BedLayoutPanel
+              room={displayRoom}
+              selectedBed={displayBed}
+              onSelectBed={handleSelectBed}
+              onUnavailableBed={(status) =>
+                notify(
+                  t(
+                    status === 'occupied'
+                      ? 'dormRegistration.bedOccupiedWarning'
+                      : status === 'reserved'
+                        ? 'dormRegistration.bedReservedWarning'
+                        : 'dormRegistration.bedMaintenanceWarning',
+                  ),
+                  'warning',
+                )
+              }
+            />
+          </div>
+
+          {/* Right: Selection summary */}
+          <SelectionSummary
+            selection={registrationSelection ?? selection}
+            onChangePeriod={handleChangePeriod}
+            onPayNow={() => void handlePayNow()}
+            onPayLater={() => void handlePayLater()}
+            isSubmitting={isSubmitting}
+            activeRegistration={existingRegistration}
+            remainingMs={remainingMs}
+            onPayExisting={handlePayExisting}
+            onCancelExisting={() =>
+              existingRegistration && setPendingCancelId(existingRegistration.id)
             }
+            onGoToCheckIn={() => navigate(ROUTE_PATHS.studentCheckIn)}
+            onStartNew={handleStartNew}
           />
         </div>
-
-        {/* Center: Bed layout */}
-        <div className="flex min-w-0 flex-col xl:overflow-hidden">
-          <BedLayoutPanel
-            room={displayRoom}
-            selectedBed={displayBed}
-            onSelectBed={handleSelectBed}
-            onUnavailableBed={(status) =>
-              notify(
-                t(
-                  status === 'occupied'
-                    ? 'dormRegistration.bedOccupiedWarning'
-                    : status === 'reserved'
-                      ? 'dormRegistration.bedReservedWarning'
-                      : 'dormRegistration.bedMaintenanceWarning',
-                ),
-                'warning',
-              )
-            }
-          />
-        </div>
-
-        {/* Right: Selection summary */}
-        <SelectionSummary
-          selection={registrationSelection ?? selection}
-          onChangePeriod={handleChangePeriod}
-          onPayNow={() => void handlePayNow()}
-          onPayLater={() => void handlePayLater()}
-          isSubmitting={isSubmitting}
-          activeRegistration={existingRegistration}
-          remainingMs={remainingMs}
-          onPayExisting={handlePayExisting}
-          onCancelExisting={() =>
-            existingRegistration && setPendingCancelId(existingRegistration.id)
-          }
-          onGoToCheckIn={() => navigate(ROUTE_PATHS.studentCheckIn)}
-          onStartNew={handleStartNew}
-        />
-      </div>}
+      )}
     </div>
   )
 }

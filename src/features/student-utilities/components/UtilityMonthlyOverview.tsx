@@ -31,12 +31,19 @@ export function UtilityMonthlyOverview({
   )
   const total = summary ? (isElectricity ? summary.electricityKwh : summary.waterM3) : null
   const cost = summary ? (isElectricity ? summary.electricityCost : summary.waterCost) : null
-  const change = summary ? (isElectricity ? summary.electricityChangePercent : summary.waterChangePercent) : null
+  const change = summary
+    ? isElectricity
+      ? summary.electricityChangePercent
+      : summary.waterChangePercent
+    : null
   const unit = isElectricity ? 'kWh' : 'm³'
   const date = (value?: string) =>
     value
       ? new Intl.DateTimeFormat(locale, {
-          timeZone: 'Asia/Ho_Chi_Minh', year: 'numeric', month: '2-digit', day: '2-digit',
+          timeZone: 'Asia/Ho_Chi_Minh',
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit',
         }).format(new Date(`${value}T12:00:00+07:00`))
       : t('common.noData')
   const number = (value: number) =>
@@ -48,14 +55,18 @@ export function UtilityMonthlyOverview({
       Icon: isElectricity ? Zap : Droplets,
       iconClass: isElectricity ? 'soft-warning' : 'soft-primary',
       value: total != null ? `${number(total)} ${unit}` : t('common.noData'),
-      detail: change != null ? t('studentUtilities.changeFromPrevious', { value: Math.abs(change) }) : '',
+      detail:
+        change != null ? t('studentUtilities.changeFromPrevious', { value: Math.abs(change) }) : '',
       detailClass: change != null && change <= 0 ? 'text-success' : 'text-danger',
     },
     {
       key: 'cost',
       Icon: WalletCards,
       iconClass: 'soft-warning',
-      value: cost != null ? `${new Intl.NumberFormat(locale).format(cost)} ${t('studentUtilities.currency')}` : t('common.noData'),
+      value:
+        cost != null
+          ? `${new Intl.NumberFormat(locale).format(cost)} ${t('studentUtilities.currency')}`
+          : t('common.noData'),
       detail: '',
       detailClass: 'text-app-muted',
     },
@@ -78,7 +89,7 @@ export function UtilityMonthlyOverview({
   ] as const
 
   return (
-    <div className="grid shrink-0 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+    <div className="grid shrink-0 gap-3 mb-2 sm:grid-cols-2 xl:grid-cols-4">
       {cards.map(({ key, Icon, iconClass, value, detail, detailClass }) => (
         <section
           key={key}

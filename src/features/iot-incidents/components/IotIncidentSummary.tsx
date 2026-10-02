@@ -58,7 +58,7 @@ export function IotIncidentSummary({ summary }: IotIncidentSummaryProps) {
         return (
           <div
             key={index}
-            className="border-app-border bg-surface flex flex-col justify-between rounded-xl border p-4 shadow-sm transition-all hover:border-primary/30"
+            className="border-app-border mb-2 bg-surface flex flex-col justify-between rounded-xl border p-4 shadow-sm transition-all hover:border-primary/30"
           >
             <div className="flex items-center justify-between">
               <span className="text-app-muted text-xs font-medium truncate">{card.title}</span>

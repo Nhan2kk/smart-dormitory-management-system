@@ -32,7 +32,7 @@ import {
   type SetStateAction,
 } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from 'react-router'
+import { useNavigate, useSearchParams } from 'react-router'
 import { ROUTE_PATHS } from '../../../app/router/route.constants'
 import { useAppStore } from '../../../app/store'
 import { useAuthStore } from '../../../app/store/auth.store'
@@ -129,6 +129,7 @@ const EMPTY_DRAFT: StudentRequestDraft = {
 }
 
 export function StudentRequestsPage() {
+  const [searchParams] = useSearchParams()
   const { t, i18n } = useTranslation()
   const { notify } = useAppStore()
   const { user } = useAuthStore()
@@ -161,6 +162,17 @@ export function StudentRequestsPage() {
     setDetailRequest({ kind, id })
   }
 
+  useEffect(() => {
+    const kind = searchParams.get('kind')
+    const id = searchParams.get('id')
+    if (
+      id &&
+      (kind === 'roomTransfer' || kind === 'roomCheckout' || kind === 'supportMaintenance')
+    ) {
+      setDetailRequest({ kind, id })
+    }
+  }, [searchParams])
+
   const loadDetail = async (kind: StudentRequestKind, id: string) => {
     setIsDetailLoading(true)
     try {
@@ -181,7 +193,6 @@ export function StudentRequestsPage() {
       return
     }
     void loadDetail(detailRequest.kind, detailRequest.id)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [detailRequest])
 
   useEffect(() => {
@@ -487,7 +498,7 @@ export function StudentRequestsPage() {
 
   return (
     <section className="flex h-full min-h-0 flex-col gap-3 overflow-hidden text-[13px]">
-      <header className="flex shrink-0 items-start justify-between gap-3">
+      <header className="flex h-14 shrink-0 items-center justify-between gap-3">
         <div>
           <h1 className="text-app text-[22px] font-semibold">{t('studentRequests.title')}</h1>
         </div>
@@ -500,7 +511,7 @@ export function StudentRequestsPage() {
         )}
       </header>
 
-      <div className="grid shrink-0 grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="grid shrink-0 mb-2 grid-cols-2 gap-3 lg:grid-cols-4">
         {statCards.map(({ key, icon: Icon, value, tone }) => (
           <article
             key={key}
@@ -518,7 +529,7 @@ export function StudentRequestsPage() {
       </div>
 
       <div className="border-app-border bg-surface flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border">
-        <div className="border-app-border shrink-0 space-y-2 border-b p-3">
+        <div className="border-app-border flex gap-3 shrink-0 border-b p-3">
           <label className="focus-group border-app-border bg-surface flex items-center rounded-lg border px-3">
             <Search className="text-app-muted" size={16} />
             <input
@@ -1337,7 +1348,9 @@ function RoomTransferDetail({
               <span className="border-primary h-5 w-5 animate-spin rounded-full border-2 border-t-transparent" />
             </div>
           ) : (
-            pricePreview && <PriceDifferencePreview preview={pricePreview} money={money} audience="student" />
+            pricePreview && (
+              <PriceDifferencePreview preview={pricePreview} money={money} audience="student" />
+            )
           )}
         </DetailSection>
       )}

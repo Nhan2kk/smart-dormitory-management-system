@@ -34,7 +34,7 @@ export function CampaignBanner({ campaign }: { campaign: Campaign }) {
   const [expanded, setExpanded] = useState(false)
   const dateTime = useDateTime()
   return (
-    <section className="border-app-border bg-surface shrink-0 rounded-xl border text-[13px]">
+    <section className="border-app-border mb-2 bg-surface shrink-0 rounded-xl border text-[13px]">
       <button
         type="button"
         onClick={() => setExpanded((value) => !value)}
@@ -71,7 +71,9 @@ export function CampaignBanner({ campaign }: { campaign: Campaign }) {
                   <tr key={audience.audienceCode}>
                     <td className="text-app px-3 py-2">
                       {AUDIENCE_KEYS[audience.audienceCode]
-                        ? t(`registrationCampaign.audiences.${AUDIENCE_KEYS[audience.audienceCode]}`)
+                        ? t(
+                            `registrationCampaign.audiences.${AUDIENCE_KEYS[audience.audienceCode]}`,
+                          )
                         : audience.audienceCode}
                     </td>
                     <td className="text-app px-3 py-2">

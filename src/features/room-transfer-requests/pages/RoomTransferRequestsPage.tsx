@@ -15,6 +15,7 @@ import {
 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useSearchParams } from 'react-router'
 import { useAppStore } from '../../../app/store'
 import {
   Button,
@@ -40,10 +41,12 @@ import { useRoomTransferRequestsAdmin } from '../hooks/useRoomTransferRequestsAd
 const STATUS_VALUES = ['pending', 'awaiting_settlement', 'approved', 'rejected', 'expired'] as const
 
 export function RoomTransferRequestsPage() {
+  const [searchParams] = useSearchParams()
   const { t, i18n } = useTranslation()
   const { notify } = useAppStore()
   const [buildings, setBuildings] = useState<BuildingRecord[]>([])
   const [selectedId, setSelectedId] = useState('')
+  const [linkedRequest, setLinkedRequest] = useState<RoomTransferRequest | null>(null)
   const [keyword, setKeyword] = useState('')
   const [status, setStatus] = useState('all')
   const [currentBuilding, setCurrentBuilding] = useState('all')
@@ -87,7 +90,15 @@ export function RoomTransferRequestsPage() {
     if (!selectedId && items.length > 0) setSelectedId(items[0].id)
   }, [items, selectedId])
 
-  const selected = items.find((request) => request.id === selectedId) ?? null
+  useEffect(() => {
+    const id = searchParams.get('id')
+    if (!id) return
+    setSelectedId(id)
+    void roomTransferRequestApi.getById(id).then(setLinkedRequest).catch(() => setLinkedRequest(null))
+  }, [searchParams])
+
+  const selected = items.find((request) => request.id === selectedId)
+    ?? (linkedRequest?.id === selectedId ? linkedRequest : null)
 
   useEffect(() => {
     if (!selected || selected.status !== 'pending') {

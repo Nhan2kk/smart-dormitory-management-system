@@ -16,6 +16,7 @@ import {
 } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useSearchParams } from 'react-router'
 import { useAppStore } from '../../../app/store'
 import { Button, Dropdown, Pagination, PermissionGate } from '../../../common/components'
 import { LoadingOverlay } from '../../../common/components/LoadingOverlay'
@@ -49,11 +50,13 @@ const STATUS_CLASS: Record<RoomCheckoutRequestStatus, string> = {
 const STATUS_VALUES = ['pending', 'awaiting_settlement', 'approved', 'rejected'] as const
 
 export function RoomCheckoutRequestsPage() {
+  const [searchParams] = useSearchParams()
   const { t, i18n } = useTranslation()
   const { notify } = useAppStore()
   const [buildings, setBuildings] = useState<BuildingRecord[]>([])
   const [rooms, setRooms] = useState<RoomRecord[]>([])
   const [selectedId, setSelectedId] = useState('')
+  const [linkedRequest, setLinkedRequest] = useState<RoomCheckoutRequest | null>(null)
   const [selectedRows, setSelectedRows] = useState<string[]>([])
   const [keyword, setKeyword] = useState('')
   const [status, setStatus] = useState('all')
@@ -104,7 +107,15 @@ export function RoomCheckoutRequestsPage() {
     if (!selectedId && items.length > 0) setSelectedId(items[0].id)
   }, [items, selectedId])
 
-  const selected = items.find((item) => item.id === selectedId) ?? null
+  useEffect(() => {
+    const id = searchParams.get('id')
+    if (!id) return
+    setSelectedId(id)
+    void roomCheckoutRequestApi.getById(id).then(setLinkedRequest).catch(() => setLinkedRequest(null))
+  }, [searchParams])
+
+  const selected = items.find((item) => item.id === selectedId)
+    ?? (linkedRequest?.id === selectedId ? linkedRequest : null)
   const allPageRowsSelected =
     items.length > 0 && items.every((item) => selectedRows.includes(item.id))
 

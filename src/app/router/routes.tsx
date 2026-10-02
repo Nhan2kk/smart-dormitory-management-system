@@ -49,6 +49,7 @@ import { StudentUtilitiesPage } from '../../features/student-utilities'
 import { UtilityManagementPage } from '../../features/utility-management'
 import { IotDevicesPage } from '../../features/iot-devices'
 import { IotIncidentsPage } from '../../features/iot-incidents'
+import { StudentIotIncidentPage } from '../../features/iot-incidents/pages/StudentIotIncidentPage'
 import {
   DebtReportPage,
   OccupancyReportPage,
@@ -300,6 +301,7 @@ export const appRoutes: RouteObject[] = [
                 Component: StudentLayout,
                 children: [
                   { index: true, Component: StudentDashboardPage },
+                  { path: 'iot-incidents/:id', Component: StudentIotIncidentPage },
                   { path: ROUTE_SEGMENTS.preferences, Component: PreferencesPage },
                   { path: ROUTE_SEGMENTS.studentChatAssistant, Component: ChatAiPage },
                   {

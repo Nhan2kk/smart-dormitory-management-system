@@ -1,11 +1,8 @@
-import { CheckCheck, RotateCcw, Search, Send, X } from 'lucide-react'
+import { CheckCheck, RotateCcw, Search, X } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from 'react-router'
-import { ROUTE_PATHS } from '../../../app/router/route.constants'
 import { useAppStore } from '../../../app/store'
-import { Button, Dropdown, PermissionGate } from '../../../common/components'
-import { PERMISSIONS } from '../../../common/constants/permissions'
+import { Dropdown } from '../../../common/components'
 import type { Announcement, AnnouncementStatus } from '../../../common/types'
 import { announcementApi } from '../api/notification.api'
 import { NotificationManagementTable } from '../components/NotificationManagementTable'
@@ -20,7 +17,6 @@ type DeliveryStats = {
 export function NotificationManagementPage() {
   const { t, i18n } = useTranslation()
   const { notify } = useAppStore()
-  const navigate = useNavigate()
   const [items, setItems] = useState<Announcement[]>([])
   const [search, setSearch] = useState('')
   const [status, setStatus] = useState<'all' | AnnouncementStatus>('all')
@@ -104,18 +100,10 @@ export function NotificationManagementPage() {
 
   return (
     <div className="flex h-full min-h-0 flex-col gap-3 overflow-hidden text-[13px]">
-      <header className="flex shrink-0 items-center justify-between gap-4">
+      <header className="flex h-14 shrink-0 items-center justify-between gap-4">
         <div>
           <h1 className="text-app text-[22px] font-semibold">{t('adminNotifications.title')}</h1>
-          <p className="text-app-muted mt-1">{t('adminNotifications.description')}</p>
         </div>
-        <PermissionGate permission={PERMISSIONS.NOTIFICATION_SEND}>
-          <Button onClick={() => void navigate(ROUTE_PATHS.notificationCreate)}>
-            <span className="flex items-center gap-2">
-              <Send size={16} /> {t('adminNotifications.create')}
-            </span>
-          </Button>
-        </PermissionGate>
       </header>
 
       <section className="border-app-border bg-surface flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border">
@@ -138,7 +126,15 @@ export function NotificationManagementPage() {
             options={[
               { value: 'all', label: t('adminNotifications.filters.allStatuses') },
               ...(
-                ['DRAFT', 'SCHEDULED', 'PUBLISHING', 'PUBLISHED', 'EXPIRED', 'CANCELLED'] as const
+                [
+                  'DRAFT',
+                  'SCHEDULED',
+                  'PUBLISHING',
+                  'FAILED',
+                  'PUBLISHED',
+                  'EXPIRED',
+                  'CANCELLED',
+                ] as const
               ).map((value) => ({
                 value,
                 label: t(`adminNotifications.announcementStatus.${value}`),

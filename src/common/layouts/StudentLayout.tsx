@@ -14,6 +14,7 @@ import type { SidebarNavigationItem } from '../components/Sidebar'
 import { ConfirmDialog } from '../components/ConfirmDialog'
 import { filterNavigationByPermission } from '../utils/permission'
 import { ChangePasswordDialog } from '../../features/auth/components/ChangePasswordDialog'
+import { PageLayout } from './PageLayout'
 
 const SIDEBAR_STORAGE_KEY = 'smart-dorm.sidebar-collapsed'
 
@@ -109,7 +110,11 @@ export function StudentLayout({ navigationItems }: { navigationItems?: SidebarNa
                 onAcknowledge={(id) => void acknowledge(id)}
                 onSelect={(notification) => {
                   void markAsRead(notification.id)
-                  if (notification.targetPath) void navigate(notification.targetPath)
+                  if (notification.targetPath?.startsWith('/student/')) {
+                    void navigate(notification.targetPath)
+                  } else if (notification.targetPath) {
+                    notify('Đường dẫn thông báo không dành cho sinh viên.', 'warning')
+                  }
                 }}
               />
               <button
@@ -127,9 +132,9 @@ export function StudentLayout({ navigationItems }: { navigationItems?: SidebarNa
             {currentPage ? t(currentPage.labelKey) : t('common.systemName')}
           </p>
         </div>
-        <main className="app-scrollbar min-h-0 w-full flex-1 overflow-y-auto p-5">
+        <PageLayout>
           <Outlet />
-        </main>
+        </PageLayout>
       </div>
       <ConfirmDialog
         open={logoutDialogOpen}

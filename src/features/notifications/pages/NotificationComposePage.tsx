@@ -63,8 +63,29 @@ export function NotificationComposePage() {
     if (scopedAudienceType && targetIds.length === 0) {
       return t('adminNotifications.compose.targetIdsRequired')
     }
+    const path = targetPath.trim()
+    if (path && (!path.startsWith('/') || path.startsWith('//'))) {
+      return 'Đường dẫn đích phải là đường dẫn nội bộ hợp lệ.'
+    }
+    if (
+      path &&
+      ['ALL_STUDENTS', 'BUILDINGS', 'FLOORS', 'ROOMS'].includes(audienceType) &&
+      !path.startsWith('/student/')
+    ) {
+      return 'Thông báo gửi sinh viên cần dẫn tới trang sinh viên.'
+    }
+    if (path.startsWith('/student/') && audienceType === 'ALL_STAFF') {
+      return 'Thông báo gửi nhân viên cần dẫn tới trang quản lý.'
+    }
     if (mode === 'announcement' && scheduleMode === 'scheduled' && !sendAt) {
       return t('adminNotifications.compose.scheduleRequired')
+    }
+    if (
+      mode === 'announcement' &&
+      scheduleMode === 'scheduled' &&
+      Date.parse(sendAt) <= Date.now()
+    ) {
+      return 'Thời gian phát hành phải ở tương lai.'
     }
     return null
   }
@@ -121,7 +142,7 @@ export function NotificationComposePage() {
 
   return (
     <div className="flex h-full min-h-0 flex-col gap-3 overflow-hidden text-[13px]">
-      <header className="flex shrink-0 items-center justify-between gap-4">
+      <header className="flex h-14 shrink-0 items-center justify-between gap-4">
         <h1 className="text-app text-[22px] font-semibold">
           {t('adminNotifications.compose.title')}
         </h1>

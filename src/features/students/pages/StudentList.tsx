@@ -115,8 +115,8 @@ export function StudentList() {
 
   return (
     <section className="flex min-h-full w-full flex-col md:h-full md:min-h-0 md:overflow-hidden">
-      <div className="mb-3 flex shrink-0 flex-col gap-3 md:mb-2 md:gap-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex shrink-0 flex-col gap-0 !py-0">
+        <div className="flex flex-wrap h-14 items-center justify-between gap-2">
           <h1 className="text-app text-[22px] font-semibold tracking-tight">
             {t('students.title')}
           </h1>
@@ -163,7 +163,7 @@ export function StudentList() {
         </div>
 
         {/* Statistics Cards */}
-        <div className="grid grid-cols-2 gap-2 md:grid-cols-3 md:gap-4">
+        <div className="grid grid-cols-2 gap-2 mb-2 md:grid-cols-3">
           <div className="bg-surface border-app-border col-span-2 flex items-center gap-3 rounded-xl border p-2 shadow-sm md:col-span-1 md:gap-4 md:p-5">
             <div className="bg-primary/10 text-primary flex h-9 w-9 shrink-0 items-center justify-center rounded-xl md:h-12 md:w-12">
               <Users size={20} />

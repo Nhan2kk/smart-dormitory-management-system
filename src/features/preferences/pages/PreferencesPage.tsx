@@ -81,16 +81,12 @@ export function PreferencesPage() {
     `flex min-h-12 items-center justify-center gap-2 rounded-xl border px-3 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${selected ? 'border-primary bg-primary/10 text-primary' : 'border-app-border bg-surface text-app interactive-muted'}`
 
   return (
-    <div className="mx-auto w-full max-w-[1360px] pb-8">
-      <div className="mb-6">
-        <p className="text-primary mb-1 text-[11px] font-bold tracking-[0.18em] uppercase">
-          {t('preferences.personalize')}
-        </p>
-        <h1 className="text-app text-[25px] font-bold tracking-tight">{t('preferences.title')}</h1>
-        <p className="text-app-muted mt-1 text-sm">{t('preferences.description')}</p>
-      </div>
+    <div className="mx-auto w-full ">
+      <header className="shrink-0 h-14 flex items-center">
+        <h1 className="text-app text-[22px] font-semibold"> {t('preferences.title')}</h1>
+      </header>
 
-      <div className="grid gap-4 lg:grid-cols-[210px_minmax(0,1fr)]">
+      <div className="grid gap-2 lg:grid-cols-[210px_minmax(0,1fr)]">
         <nav
           aria-label={t('preferences.title')}
           className="border-app-border bg-surface flex h-fit gap-1 rounded-2xl border p-2 shadow-sm lg:flex-col"

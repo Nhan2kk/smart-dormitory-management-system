@@ -47,7 +47,7 @@ export function RecordsPage() {
 
   return (
     <div className="flex h-full min-h-0 w-full flex-col gap-3 overflow-hidden text-[13px]">
-      <header className="flex shrink-0 items-center justify-between gap-3">
+      <header className="flex h-14 shrink-0 items-center justify-between gap-3">
         <h1 className="text-app text-[22px] font-semibold">{t('records.title')}</h1>
       </header>
 

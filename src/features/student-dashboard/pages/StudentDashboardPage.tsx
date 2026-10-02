@@ -5,7 +5,6 @@ import {
   ClipboardList,
   Droplets,
   FileText,
-  Headphones,
   Info,
   ReceiptText,
   Sun,
@@ -82,7 +81,7 @@ export function StudentDashboardPage() {
 
   return (
     <div className="flex min-h-full flex-col gap-3 text-[13px] xl:h-full xl:min-h-0 xl:overflow-hidden">
-      <header className="flex shrink-0 items-center justify-between gap-4">
+      <header className="flex h-14 shrink-0 items-center justify-between gap-4">
         <div>
           <h1 className="text-app text-[22px] font-semibold">
             {t('studentDashboard.greeting', {
@@ -90,14 +89,6 @@ export function StudentDashboardPage() {
             })}
           </h1>
         </div>
-        <button
-          type="button"
-          onClick={() => notify(t('studentDashboard.supportComingSoon'))}
-          className="border-app-border bg-surface text-app hidden items-center gap-2 rounded-lg border px-4 py-2 font-semibold shadow-sm sm:inline-flex"
-        >
-          <Headphones size={17} />
-          {t('studentDashboard.quickSupport')}
-        </button>
       </header>
 
       <div className="grid min-h-0 flex-1 gap-3 xl:grid-cols-12 xl:grid-rows-[minmax(0,1.08fr)_146px_minmax(0,0.95fr)]">
@@ -233,7 +224,9 @@ export function StudentDashboardPage() {
             <h2 className="text-app text-sm font-semibold">{t('studentDashboard.currentUsage')}</h2>
             <Info className="text-app-muted" size={18} />
           </div>
-          <div className="text-app-muted flex flex-1 items-center justify-center">{t('common.noData')}</div>
+          <div className="text-app-muted flex flex-1 items-center justify-center">
+            {t('common.noData')}
+          </div>
         </section>
 
         <section className="border-app-border bg-surface flex min-h-0 flex-col rounded-xl border p-4 xl:col-span-8 xl:overflow-hidden">
@@ -257,47 +250,49 @@ export function StudentDashboardPage() {
           </div>
           <div className="mt-2 min-h-0 flex-1">
             {chartData.length === 0 ? (
-              <div className="text-app-muted flex h-full items-center justify-center">{t('common.noData')}</div>
+              <div className="text-app-muted flex h-full items-center justify-center">
+                {t('common.noData')}
+              </div>
             ) : (
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={chartData} margin={{ top: 4, right: 8, bottom: 0, left: -22 }}>
-                <CartesianGrid
-                  strokeDasharray="3 3"
-                  vertical={false}
-                  className="stroke-app-border"
-                />
-                <XAxis
-                  dataKey="label"
-                  axisLine={false}
-                  tickLine={false}
-                  tick={{ fontSize: 11 }}
-                  className="fill-app-muted"
-                />
-                <YAxis
-                  yAxisId="electricity"
-                  axisLine={false}
-                  tickLine={false}
-                  tick={{ fontSize: 11 }}
-                  className="fill-app-muted"
-                />
-                <YAxis yAxisId="water" hide orientation="right" />
-                <Tooltip />
-                <Bar
-                  yAxisId="electricity"
-                  dataKey="electricity"
-                  className="fill-primary"
-                  barSize={16}
-                  radius={[4, 4, 0, 0]}
-                />
-                <Bar
-                  yAxisId="water"
-                  dataKey="water"
-                  className="fill-success"
-                  barSize={16}
-                  radius={[4, 4, 0, 0]}
-                />
-              </BarChart>
-            </ResponsiveContainer>
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={chartData} margin={{ top: 4, right: 8, bottom: 0, left: -22 }}>
+                  <CartesianGrid
+                    strokeDasharray="3 3"
+                    vertical={false}
+                    className="stroke-app-border"
+                  />
+                  <XAxis
+                    dataKey="label"
+                    axisLine={false}
+                    tickLine={false}
+                    tick={{ fontSize: 11 }}
+                    className="fill-app-muted"
+                  />
+                  <YAxis
+                    yAxisId="electricity"
+                    axisLine={false}
+                    tickLine={false}
+                    tick={{ fontSize: 11 }}
+                    className="fill-app-muted"
+                  />
+                  <YAxis yAxisId="water" hide orientation="right" />
+                  <Tooltip />
+                  <Bar
+                    yAxisId="electricity"
+                    dataKey="electricity"
+                    className="fill-primary"
+                    barSize={16}
+                    radius={[4, 4, 0, 0]}
+                  />
+                  <Bar
+                    yAxisId="water"
+                    dataKey="water"
+                    className="fill-success"
+                    barSize={16}
+                    radius={[4, 4, 0, 0]}
+                  />
+                </BarChart>
+              </ResponsiveContainer>
             )}
           </div>
         </section>

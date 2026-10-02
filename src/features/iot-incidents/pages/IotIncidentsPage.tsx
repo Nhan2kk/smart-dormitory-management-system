@@ -1,4 +1,3 @@
-import { ShieldAlert } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { useParams } from 'react-router'
 import { useAuthStore } from '../../../app/store/auth.store'
@@ -20,7 +19,7 @@ import { IotIncidentTable } from '../components/IotIncidentTable'
 export function IotIncidentsPage() {
   const { id: routeIncidentId } = useParams<{ id?: string }>()
   const { notify } = useAppStore()
-  const { user } = useAuthStore()
+  const { user, session } = useAuthStore()
   const canManage = hasPermission(user, PERMISSIONS.IOT_MANAGE)
 
   const [incidents, setIncidents] = useState<IotIncident[]>([])
@@ -58,7 +57,9 @@ export function IotIncidentsPage() {
       openIncidents: items.filter((i) => i.status === 'OPEN').length,
       acknowledgedIncidents: items.filter((i) => i.status === 'ACKNOWLEDGED').length,
       resolvedIncidents: items.filter((i) => i.status === 'RESOLVED').length,
-      criticalDangerIncidents: items.filter((i) => i.severity === 'DANGER' && i.status !== 'RESOLVED').length,
+      criticalDangerIncidents: items.filter(
+        (i) => i.severity === 'DANGER' && i.status !== 'RESOLVED',
+      ).length,
       realIncidents: items.filter((i) => i.dataSource === 'REAL').length,
       simulatedIncidents: items.filter((i) => i.dataSource === 'SIMULATED').length,
     }
@@ -86,7 +87,9 @@ export function IotIncidentsPage() {
   }, [currentPage, pageSize, roomCode, status, severity, notify])
 
   useEffect(() => {
-    const timer = window.setTimeout(() => { void loadIncidents() }, 0)
+    const timer = window.setTimeout(() => {
+      void loadIncidents()
+    }, 0)
     return () => window.clearTimeout(timer)
   }, [loadIncidents])
 
@@ -107,14 +110,16 @@ export function IotIncidentsPage() {
 
   // Real-time WebSocket connection to `/topic/iot/incidents`
   useEffect(() => {
-    const token = localStorage.getItem('access_token') || ''
+    const token = session?.accessToken || ''
     const disconnect = connectIotIncidentSocket(token, {
       onConnected: (connected) => {
         setLiveConnected(connected)
       },
       onIncidentUpdate: (updatedIncident) => {
         setIncidents((prev) => {
-          const index = prev.findIndex((i) => i.id === updatedIncident.id || i.eventId === updatedIncident.eventId)
+          const index = prev.findIndex(
+            (i) => i.id === updatedIncident.id || i.eventId === updatedIncident.eventId,
+          )
           let next: IotIncident[]
           if (index >= 0) {
             next = [...prev]
@@ -128,20 +133,26 @@ export function IotIncidentsPage() {
 
         // Also update selected detail modal if open
         setSelectedIncident((current) => {
-          if (current && (current.id === updatedIncident.id || current.eventId === updatedIncident.eventId)) {
+          if (
+            current &&
+            (current.id === updatedIncident.id || current.eventId === updatedIncident.eventId)
+          ) {
             return updatedIncident
           }
           return current
         })
 
-        notify(`Sự cố ${updatedIncident.type} tại phòng ${updatedIncident.roomCode} vừa được cập nhật`, 'warning')
+        notify(
+          `Sự cố ${updatedIncident.type} tại phòng ${updatedIncident.roomCode} vừa được cập nhật`,
+          'warning',
+        )
       },
     })
 
     return () => {
       disconnect()
     }
-  }, [notify])
+  }, [notify, session?.accessToken])
 
   const handleAcknowledge = async (id: string) => {
     try {
@@ -186,19 +197,11 @@ export function IotIncidentsPage() {
   }
 
   return (
-    <div className="flex flex-col gap-6 p-6">
+    <div className="flex flex-col gap-2">
       {/* Page Title */}
-      <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-app flex items-center gap-2 text-2xl font-bold">
-            <ShieldAlert className="text-primary" />
-            Giám sát Sự cố & Rủi ro IoT (AI Alerts)
-          </h1>
-          <p className="text-app-muted text-sm mt-0.5">
-            Phát hiện bất thường điện nước tự động theo thời gian thực kết hợp Rule Engine & Isolation Forest AI
-          </p>
-        </div>
-      </div>
+      <header className="shrink-0 h-14 flex items-center">
+        <h1 className="text-app text-[22px] font-semibold"> Giám sát Sự cố & Rủi ro IoT </h1>
+      </header>
 
       {/* KPI Summary Cards */}
       <IotIncidentSummary summary={summary} />

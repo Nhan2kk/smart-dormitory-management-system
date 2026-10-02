@@ -4,7 +4,7 @@ export type NotifySourceType = 'ANNOUNCEMENT' | 'MANUAL' | 'SYSTEM'
 export type NotificationAudienceType =
   'ALL_STUDENTS' | 'ALL_STAFF' | 'USERS' | 'BUILDINGS' | 'FLOORS' | 'ROOMS'
 export type AnnouncementStatus =
-  'DRAFT' | 'SCHEDULED' | 'PUBLISHING' | 'PUBLISHED' | 'EXPIRED' | 'CANCELLED'
+  'DRAFT' | 'SCHEDULED' | 'PUBLISHING' | 'FAILED' | 'PUBLISHED' | 'EXPIRED' | 'CANCELLED'
 
 export type SystemNotification = {
   id: string
@@ -47,6 +47,8 @@ export type NotificationStore = {
   socketConnected: boolean
   error: string | null
   reload: () => Promise<void>
+  hasMore: boolean
+  loadMore: () => Promise<void>
   markAsRead: (id: string) => Promise<void>
   markAllAsRead: () => Promise<void>
   acknowledge: (id: string) => Promise<void>

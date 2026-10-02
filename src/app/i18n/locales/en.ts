@@ -2299,6 +2299,7 @@ export const en = {
       DRAFT: 'Draft',
       SCHEDULED: 'Scheduled',
       PUBLISHING: 'Publishing',
+      FAILED: 'Failed',
       PUBLISHED: 'Published',
       EXPIRED: 'Expired',
       CANCELLED: 'Cancelled',

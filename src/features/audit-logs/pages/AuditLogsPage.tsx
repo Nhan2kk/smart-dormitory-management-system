@@ -68,21 +68,20 @@ export function AuditLogsPage() {
 
   return (
     <div className="app-scrollbar flex h-full min-h-0 flex-col gap-3 overflow-y-auto text-[13px]">
-      <div className="flex items-center justify-between gap-3">
-        <div>
-          <h1 className="text-app text-[22px] font-semibold">Nhật ký hệ thống</h1>
-          <p className="text-app-muted mt-1">
-            Theo dõi phân quyền, đăng ký KTX, thông báo và thanh toán. Hiển thị 100 sự kiện mới
-            nhất.
-          </p>
-        </div>
-        <Button variant="secondary" onClick={() => void loadLogs()} disabled={loading}>
+      <header className="shrink-0 justify-between h-14 flex items-center">
+        <h1 className="text-app text-[22px] font-semibold">Nhật ký hệ thống</h1>
+        <Button
+          variant="secondary"
+          onClick={() => void loadLogs()}
+          disabled={loading}
+          className="flex gap-2 justify-center items-center"
+        >
           <RefreshCcw size={15} className={loading ? 'animate-spin' : ''} />
           Làm mới
         </Button>
-      </div>
+      </header>
 
-      <label className="border-app-border bg-surface flex max-w-xl items-center rounded-lg border px-3">
+      <label className="border-app-border mb-2 bg-surface flex max-w-xl items-center rounded-lg border px-3">
         <Search className="text-app-muted" size={16} />
         <input
           value={keyword}

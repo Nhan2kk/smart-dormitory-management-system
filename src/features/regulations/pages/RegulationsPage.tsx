@@ -97,14 +97,14 @@ export function RegulationsPage() {
 
   return (
     <section className="flex min-h-full flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-app text-[22px] font-semibold">{t('regulations.title')}</h1>
+      <header className="shrink-0 justify-between h-14 flex items-center">
+        <h1 className="text-app text-[22px] font-semibold">{t('regulations.title')}</h1>{' '}
         <PermissionGate permission={PERMISSIONS.REGULATION_MANAGE}>
           <Button onClick={() => setUploadOpen(true)} className="flex items-center gap-2">
             <Plus size={16} /> {t('regulations.actions.add')}
           </Button>
         </PermissionGate>
-      </div>
+      </header>
 
       <div className="grid min-h-0 flex-1 gap-4 xl:grid-cols-[260px_minmax(0,1fr)]">
         <aside className="border-app-border bg-surface hidden min-h-0 rounded-xl border p-3 xl:block">

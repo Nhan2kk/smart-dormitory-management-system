@@ -23,6 +23,7 @@ const STATUS_CLASS: Record<AnnouncementStatus, string> = {
   DRAFT: 'bg-surface-muted text-app-muted',
   SCHEDULED: 'soft-warning',
   PUBLISHING: 'soft-primary',
+  FAILED: 'soft-danger',
   PUBLISHED: 'soft-success',
   EXPIRED: 'bg-surface-muted text-app-muted',
   CANCELLED: 'soft-danger',
@@ -130,7 +131,7 @@ export function NotificationManagementTable({
           >
             <Eye size={15} />
           </button>
-          {(item.status === 'DRAFT' || item.status === 'SCHEDULED') && (
+          {(item.status === 'DRAFT' || item.status === 'SCHEDULED' || item.status === 'FAILED') && (
             <>
               <PermissionGate permission={PERMISSIONS.NOTIFICATION_SEND}>
                 <button
@@ -143,7 +144,7 @@ export function NotificationManagementTable({
                   <Radio size={15} />
                 </button>
               </PermissionGate>
-              <button
+              {item.status !== 'FAILED' && <button
                 type="button"
                 disabled={workingId === item.id}
                 onClick={() => onCancel(item.id)}
@@ -151,7 +152,7 @@ export function NotificationManagementTable({
                 className="soft-danger grid h-8 w-8 place-items-center rounded-lg disabled:opacity-50"
               >
                 <XCircle size={15} />
-              </button>
+              </button>}
             </>
           )}
         </div>

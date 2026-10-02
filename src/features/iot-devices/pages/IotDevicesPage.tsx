@@ -137,9 +137,8 @@ export function IotDevicesPage() {
 
   return (
     <section className="flex min-h-full flex-col gap-3 text-[13px] xl:h-full xl:min-h-0 xl:overflow-hidden">
-      <header className="flex shrink-0 items-center justify-between gap-3">
+      <header className="flex shrink-0 h-14 items-center justify-between gap-3">
         <h1 className="text-app flex items-center gap-2 text-[22px] font-semibold">
-          <Cpu className="text-primary" size={24} />
           {t('iotDevices.title')}
         </h1>
       </header>

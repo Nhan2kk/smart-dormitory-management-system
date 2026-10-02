@@ -1,7 +1,6 @@
 import {
   AlertTriangle,
   Clock,
-  Cpu,
   Edit2,
   Plus,
   Radio,
@@ -85,7 +84,6 @@ export function IotDeviceTable({
       render: (dev) => (
         <div>
           <div className="flex items-center gap-1.5 font-mono font-bold text-app">
-            <Cpu size={14} className="text-primary" />
             <span>{dev.deviceId}</span>
           </div>
           <span className="text-[11px] text-app-muted font-mono">{dev.firmwareVersion || 'v1.2.0'}</span>

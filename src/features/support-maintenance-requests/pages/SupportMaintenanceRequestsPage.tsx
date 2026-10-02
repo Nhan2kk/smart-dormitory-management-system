@@ -13,6 +13,7 @@ import {
 } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useSearchParams } from 'react-router'
 import { useAppStore } from '../../../app/store'
 import { Button, Dropdown, PermissionGate } from '../../../common/components'
 import { PERMISSIONS } from '../../../common/constants/permissions'
@@ -41,10 +42,12 @@ const STATUS_VALUES: SupportMaintenanceStatus[] = [
 ]
 
 export function SupportMaintenanceRequestsPage() {
+  const [searchParams] = useSearchParams()
   const { t, i18n } = useTranslation()
   const { notify } = useAppStore()
   const [buildings, setBuildings] = useState<BuildingRecord[]>([])
-  const [selectedId, setSelectedId] = useState('')
+  const [selectedId, setSelectedId] = useState(() => searchParams.get('id') ?? '')
+  const [linkedRequest, setLinkedRequest] = useState<SupportMaintenanceRequest | null>(null)
   const [keyword, setKeyword] = useState('')
   const [status, setStatus] = useState('all')
   const [issueType, setIssueType] = useState('all')
@@ -80,7 +83,14 @@ export function SupportMaintenanceRequestsPage() {
     if (error) notify(getErrorMessage(error), 'error')
   }, [error, notify])
 
-  const selected = items.find((item) => item.id === selectedId) ?? null
+  useEffect(() => {
+    const id = searchParams.get('id')
+    if (!id) return
+    void supportMaintenanceRequestApi.getById(id).then(setLinkedRequest).catch(() => setLinkedRequest(null))
+  }, [searchParams])
+
+  const selected = items.find((item) => item.id === selectedId)
+    ?? (linkedRequest?.id === selectedId ? linkedRequest : null)
 
   const resetFilters = () => {
     setKeyword('')

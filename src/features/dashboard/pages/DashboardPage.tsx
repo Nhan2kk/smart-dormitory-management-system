@@ -136,9 +136,11 @@ export function DashboardPage() {
       </header>
 
       <div className="grid shrink-0 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        {MOCK_ADMIN_DASHBOARD.kpis.filter((kpi) => kpi.id !== 'electricity' && kpi.id !== 'water').map((kpi) => (
-          <DashboardKpiCard key={kpi.id} kpi={kpi} locale={locale} />
-        ))}
+        {MOCK_ADMIN_DASHBOARD.kpis
+          .filter((kpi) => kpi.id !== 'electricity' && kpi.id !== 'water')
+          .map((kpi) => (
+            <DashboardKpiCard key={kpi.id} kpi={kpi} locale={locale} />
+          ))}
       </div>
 
       <div className="grid min-h-0 flex-1 gap-3 xl:grid-cols-12 xl:grid-rows-[1.05fr_0.95fr]">
@@ -260,49 +262,51 @@ export function DashboardPage() {
           </div>
           <div className="mt-2 min-h-0 flex-1">
             {utilityData.length === 0 ? (
-              <div className="text-app-muted flex h-full items-center justify-center">{t('common.noData')}</div>
+              <div className="text-app-muted flex h-full items-center justify-center">
+                {t('common.noData')}
+              </div>
             ) : (
-            <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={utilityData} margin={{ top: 5, right: 3, left: -23, bottom: 0 }}>
-                <CartesianGrid
-                  vertical={false}
-                  strokeDasharray="3 3"
-                  className="stroke-app-border"
-                />
-                <XAxis
-                  dataKey="label"
-                  axisLine={false}
-                  tickLine={false}
-                  tick={{ fontSize: 10 }}
-                  className="fill-app-muted"
-                />
-                <YAxis
-                  yAxisId="electricity"
-                  axisLine={false}
-                  tickLine={false}
-                  tick={{ fontSize: 10 }}
-                  className="fill-app-muted"
-                />
-                <YAxis yAxisId="water" hide orientation="right" />
-                <Tooltip />
-                <Line
-                  yAxisId="electricity"
-                  type="monotone"
-                  dataKey="electricity"
-                  className="stroke-primary"
-                  strokeWidth={2.5}
-                  dot={{ r: 2 }}
-                />
-                <Line
-                  yAxisId="water"
-                  type="monotone"
-                  dataKey="water"
-                  className="stroke-secondary"
-                  strokeWidth={2.5}
-                  dot={{ r: 2 }}
-                />
-              </LineChart>
-            </ResponsiveContainer>
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart data={utilityData} margin={{ top: 5, right: 3, left: -23, bottom: 0 }}>
+                  <CartesianGrid
+                    vertical={false}
+                    strokeDasharray="3 3"
+                    className="stroke-app-border"
+                  />
+                  <XAxis
+                    dataKey="label"
+                    axisLine={false}
+                    tickLine={false}
+                    tick={{ fontSize: 10 }}
+                    className="fill-app-muted"
+                  />
+                  <YAxis
+                    yAxisId="electricity"
+                    axisLine={false}
+                    tickLine={false}
+                    tick={{ fontSize: 10 }}
+                    className="fill-app-muted"
+                  />
+                  <YAxis yAxisId="water" hide orientation="right" />
+                  <Tooltip />
+                  <Line
+                    yAxisId="electricity"
+                    type="monotone"
+                    dataKey="electricity"
+                    className="stroke-primary"
+                    strokeWidth={2.5}
+                    dot={{ r: 2 }}
+                  />
+                  <Line
+                    yAxisId="water"
+                    type="monotone"
+                    dataKey="water"
+                    className="stroke-secondary"
+                    strokeWidth={2.5}
+                    dot={{ r: 2 }}
+                  />
+                </LineChart>
+              </ResponsiveContainer>
             )}
           </div>
           <Link
@@ -435,26 +439,30 @@ export function DashboardPage() {
             <BellRing className="text-danger" size={18} />
           </div>
           <div className="mt-2 min-h-0 flex-1 space-y-1.5">
-            {MOCK_ADMIN_DASHBOARD.alerts.filter((item) => item.titleKey !== 'abnormalWater' && item.titleKey !== 'iotDisconnected').map((item) => (
-              <div key={item.id} className="flex items-center gap-2 rounded-lg py-1">
-                <span
-                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${ALERT_TONES[item.tone]}`}
-                >
-                  <TriangleAlert size={15} />
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className="text-app truncate font-medium">
-                    {t(`dashboard.admin.alertItems.${item.titleKey}`)}
-                  </p>
-                  <p className="text-app-muted truncate text-[13px]">
-                    {t(`dashboard.admin.alertItems.${item.detailKey}`)}
-                  </p>
+            {MOCK_ADMIN_DASHBOARD.alerts
+              .filter(
+                (item) => item.titleKey !== 'abnormalWater' && item.titleKey !== 'iotDisconnected',
+              )
+              .map((item) => (
+                <div key={item.id} className="flex items-center gap-2 rounded-lg py-1">
+                  <span
+                    className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${ALERT_TONES[item.tone]}`}
+                  >
+                    <TriangleAlert size={15} />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-app truncate font-medium">
+                      {t(`dashboard.admin.alertItems.${item.titleKey}`)}
+                    </p>
+                    <p className="text-app-muted truncate text-[13px]">
+                      {t(`dashboard.admin.alertItems.${item.detailKey}`)}
+                    </p>
+                  </div>
+                  <span className="text-app-muted shrink-0 text-[13px]">
+                    {t(`dashboard.admin.alertItems.${item.timeKey}`)}
+                  </span>
                 </div>
-                <span className="text-app-muted shrink-0 text-[13px]">
-                  {t(`dashboard.admin.alertItems.${item.timeKey}`)}
-                </span>
-              </div>
-            ))}
+              ))}
           </div>
           <Link
             to={ROUTE_PATHS.aiAlerts}

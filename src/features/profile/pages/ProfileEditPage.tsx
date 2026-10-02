@@ -68,7 +68,7 @@ export function ProfileEditPage() {
 
   return (
     <div className="flex h-full min-h-0 flex-col gap-3 overflow-hidden text-[13px]">
-      <header className="shrink-0">
+      <header className="shrink-0 h-14 flex items-center">
         <h1 className="text-app text-[22px] font-semibold">{t('profile.title')}</h1>
       </header>
 

@@ -396,6 +396,43 @@ table tbody td[data-column='status'] * {
   scrollbar-width: thin;
 }
 
+/* Shared structure for authenticated admin and student pages. */
+.app-page-layout {
+  padding-inline: 0.625rem;
+  padding-bottom: 0.625rem;
+}
+
+.app-page-layout h1 {
+  margin-top: 0;
+  font-size: 20px;
+  line-height: 1.75rem;
+}
+
+.app-page-layout > :is(div, section) {
+  gap: 0.5rem;
+}
+
+.app-page-layout > :is(div, section) > :is(header, h1),
+.app-page-layout > :is(div, section) > div:has(> h1),
+.app-page-layout > :is(div, section) > div:has(> div > h1) {
+  box-sizing: border-box;
+  min-height: 4.5rem;
+  padding-block: 0.5rem;
+}
+
+.app-page-layout > :is(div, section) > h1 {
+  display: flex;
+  align-items: center;
+}
+
+@media (min-width: 640px) {
+  .app-page-layout > :is(div, section) > :is(header, h1),
+  .app-page-layout > :is(div, section) > div:has(> h1),
+  .app-page-layout > :is(div, section) > div:has(> div > h1) {
+    height: 4.5rem;
+  }
+}
+
 .sidebar-scroll {
   -ms-overflow-style: none;
   scrollbar-width: none;

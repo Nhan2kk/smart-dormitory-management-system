@@ -129,7 +129,7 @@ export function ChatAiConfigPage() {
 
   return (
     <div className="app-scrollbar flex h-full min-h-0 flex-col gap-3 overflow-y-auto text-[13px] xl:overflow-hidden">
-      <header className="shrink-0">
+      <header className="shrink-0 h-14 flex items-center">
         <h1 className="text-app text-[22px] font-semibold">{t('chatAi.title')}</h1>
       </header>
 

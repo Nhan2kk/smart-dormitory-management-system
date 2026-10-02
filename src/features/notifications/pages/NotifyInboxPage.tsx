@@ -18,7 +18,9 @@ import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import { useNotificationStore } from '../../../app/store/notification.store'
-import { Button, Dropdown, Pagination } from '../../../common/components'
+import { useAuthStore } from '../../../app/store/auth.store'
+import { useAppStore } from '../../../app/store'
+import { Button, Pagination } from '../../../common/components'
 import { LoadingOverlay } from '../../../common/components/LoadingOverlay'
 import type { NotificationKind, SystemNotification } from '../../../common/types'
 
@@ -48,20 +50,22 @@ function matchesFilter(item: SystemNotification, filter: InboxFilter) {
 }
 
 export function NotifyInboxPage() {
+  const { user } = useAuthStore()
+  const { notify } = useAppStore()
   const { t, i18n } = useTranslation()
   const navigate = useNavigate()
   const {
     notifications,
-    unreadCount,
     loading,
     error,
     socketConnected,
     markAsRead,
-    markAllAsRead,
     acknowledge,
+    hasMore,
+    loadMore,
   } = useNotificationStore()
   const [filter, setFilter] = useState<InboxFilter>('all')
-  const [sortOrder, setSortOrder] = useState<SortOrder>('newest')
+  const [sortOrder] = useState<SortOrder>('newest')
   const [search, setSearch] = useState('')
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(20)
@@ -119,7 +123,7 @@ export function NotifyInboxPage() {
 
   return (
     <div className="flex min-h-full flex-col gap-4 text-[13px]">
-      <header className="flex flex-wrap items-start justify-between gap-3">
+      <header className="flex h-14 shrink-0 items-center gap-4">
         <div>
           <div className="flex items-center gap-2">
             <h1 className="text-app text-[24px] font-semibold">{t('notifyInbox.title')}</h1>
@@ -132,62 +136,39 @@ export function NotifyInboxPage() {
               )}
             />
           </div>
-          <p className="text-app-muted mt-1">{t('notifyInbox.description')}</p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Button
-            variant="secondary"
-            disabled={unreadCount === 0}
-            onClick={() => void markAllAsRead()}
-          >
-            <span className="flex items-center gap-2">
-              <CheckCheck size={16} /> {t('notifications.markAll')}
-            </span>
-          </Button>
-          <div className="w-36">
-            <Dropdown
-              value={sortOrder}
-              onChange={(value) => {
-                setSortOrder(value as SortOrder)
-                setPage(1)
-              }}
-              options={[
-                { value: 'newest', label: t('notifyInbox.sort.newest') },
-                { value: 'oldest', label: t('notifyInbox.sort.oldest') },
-              ]}
-            />
-          </div>
         </div>
       </header>
 
-      <label className="focus-group border-app-border bg-surface flex max-w-2xl items-center rounded-xl border px-3 shadow-sm">
-        <Search className="text-app-muted shrink-0" size={18} />
-        <input
-          value={search}
-          onChange={(event) => {
-            setSearch(event.target.value)
-            setPage(1)
-          }}
-          placeholder={t('notifyInbox.search')}
-          className="text-app min-w-0 flex-1 bg-transparent px-2 py-2.5 outline-none"
-        />
-      </label>
-
-      <nav className="app-scrollbar flex shrink-0 gap-2 overflow-x-auto pb-1">
-        {FILTERS.map((value) => (
-          <button
-            key={value}
-            type="button"
-            onClick={() => {
-              setFilter(value)
+      <div className="flex gap-3 mb-2">
+        <label className="focus-group border-app-border bg-surface flex max-w-2xl items-center rounded-xl border px-3 shadow-sm">
+          <Search className="text-app-muted shrink-0" size={17} />
+          <input
+            value={search}
+            onChange={(event) => {
+              setSearch(event.target.value)
               setPage(1)
             }}
-            className={`border-app-border shrink-0 rounded-lg border px-4 py-2 font-semibold transition ${filter === value ? 'border-primary bg-primary/10 text-primary' : 'bg-surface text-app-muted interactive-muted'}`}
-          >
-            {t(`notifyInbox.filters.${value}`)} ({counts[value]})
-          </button>
-        ))}
-      </nav>
+            placeholder={t('notifyInbox.search')}
+            className="text-app min-w-0  bg-transparent px-2 py-2 outline-none"
+          />
+        </label>
+
+        <nav className="app-scrollbar flex shrink-0 gap-2 overflow-x-auto pb-1">
+          {FILTERS.map((value) => (
+            <button
+              key={value}
+              type="button"
+              onClick={() => {
+                setFilter(value)
+                setPage(1)
+              }}
+              className={`border-app-border shrink-0 rounded-lg border px-4 py-2 font-semibold transition ${filter === value ? 'border-primary bg-primary/10 text-primary' : 'bg-surface text-app-muted interactive-muted'}`}
+            >
+              {t(`notifyInbox.filters.${value}`)} ({counts[value]})
+            </button>
+          ))}
+        </nav>
+      </div>
 
       <section className="border-app-border bg-surface overflow-hidden rounded-xl border shadow-sm">
         {error && <div className="soft-danger px-4 py-3">{error}</div>}
@@ -258,6 +239,15 @@ export function NotifyInboxPage() {
               setPage(1)
             }}
           />
+          {hasMore && (
+            <div className="mt-3 flex justify-center">
+              <Button variant="secondary" disabled={loading} onClick={() => void loadMore()}>
+                {i18n.resolvedLanguage === 'en'
+                  ? 'Load older notifications'
+                  : 'Tải thông báo cũ hơn'}
+              </Button>
+            </div>
+          )}
         </footer>
       </section>
 
@@ -376,8 +366,19 @@ export function NotifyInboxPage() {
                 <Button
                   variant="secondary"
                   onClick={() => {
-                    setSelectedId(null)
-                    void navigate(selected.targetPath!)
+                    const path = selected.targetPath!
+                    const permitted =
+                      path.startsWith('/') &&
+                      !path.startsWith('//') &&
+                      (user?.role === 'STUDENT'
+                        ? path.startsWith('/student/')
+                        : !path.startsWith('/student/'))
+                    if (permitted) {
+                      setSelectedId(null)
+                      void navigate(path)
+                    } else {
+                      notify('Đường dẫn thông báo không dành cho tài khoản này.', 'warning')
+                    }
                   }}
                 >
                   <span className="flex items-center gap-2">

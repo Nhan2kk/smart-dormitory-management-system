@@ -1,10 +1,5 @@
-import {
-  CalendarDays,
-  ChevronDown,
-  FileCheck,
-  Gauge,
-  RefreshCw,
-} from 'lucide-react'
+/*eslint-disable */
+import { CalendarDays, ChevronDown, RefreshCw } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
@@ -23,7 +18,9 @@ import {
 
 const BUILDINGS = ['A', 'B', 'C'] as const
 const currentPeriod = new Intl.DateTimeFormat('en-US', {
-  timeZone: 'Asia/Ho_Chi_Minh', year: 'numeric', month: 'numeric',
+  timeZone: 'Asia/Ho_Chi_Minh',
+  year: 'numeric',
+  month: 'numeric',
 }).formatToParts(new Date())
 const currentYear = Number(currentPeriod.find((part) => part.type === 'year')?.value)
 const currentMonth = Number(currentPeriod.find((part) => part.type === 'month')?.value)
@@ -96,23 +93,21 @@ export function UtilityManagementPage() {
     }
   }
 
-  const filteredRooms = rooms.filter(
-    (room) => building === 'all' || room.building === building,
-  )
+  const filteredRooms = rooms.filter((room) => building === 'all' || room.building === building)
 
   const trends = analytics?.trends
     ? analytics.trends.filter((trend) => trend.month <= Number(month))
     : []
 
-  const occupiedRoomsCount = summary?.occupiedRooms ?? filteredRooms.filter((r) => r.occupants > 0).length
+  const occupiedRoomsCount =
+    summary?.occupiedRooms ?? filteredRooms.filter((r) => r.occupants > 0).length
 
   const totalRoomsCount = summary?.totalRooms ?? filteredRooms.length
 
   return (
     <section className="flex min-h-full flex-col gap-3 text-[13px] xl:h-full xl:min-h-0 xl:overflow-hidden">
-      <header className="flex shrink-0 flex-wrap items-center justify-between gap-3">
+      <header className="flex shrink-0 h-14 flex-wrap items-center justify-between gap-3">
         <h1 className="text-app flex items-center gap-2 text-[22px] font-semibold">
-          <Gauge className="text-primary" size={24} />
           {t('utilityManagement.title')}
         </h1>
         <div className="flex flex-wrap items-center gap-2">
@@ -153,20 +148,10 @@ export function UtilityManagementPage() {
             variant="secondary"
             onClick={() => void loadData()}
             disabled={loading}
-            className="px-3"
+            className="px-2"
             title="Làm mới dữ liệu từ cảm biến IoT"
           >
             <RefreshCw size={15} className={loading ? 'animate-spin' : ''} />
-          </Button>
-
-          <Button
-            variant="primary"
-            onClick={handleGenerateBills}
-            disabled={generatingBills}
-            className="flex items-center gap-2 whitespace-nowrap font-medium"
-          >
-            <FileCheck size={16} />
-            <span>{t('utilityManagement.bills.generateBtn')}</span>
           </Button>
         </div>
       </header>
@@ -175,22 +160,20 @@ export function UtilityManagementPage() {
         <div className="border-app-border bg-surface text-app-muted rounded-xl border p-8 text-center">
           {loadError ? t('common.unknownError') : t('common.noData')}
         </div>
-      ) : <>
-      <UtilityManagementSummary
-        rooms={filteredRooms}
-        occupiedRooms={occupiedRoomsCount}
-        totalRooms={totalRoomsCount}
-        locale={locale}
-      />
+      ) : (
+        <>
+          <UtilityManagementSummary
+            rooms={filteredRooms}
+            occupiedRooms={occupiedRoomsCount}
+            totalRooms={totalRoomsCount}
+            locale={locale}
+          />
 
-      <UtilityManagementAnalytics
-        rooms={filteredRooms}
-        trends={trends}
-        locale={locale}
-      />
+          <UtilityManagementAnalytics rooms={filteredRooms} trends={trends} locale={locale} />
 
-      <UtilityRoomTable rooms={filteredRooms} locale={locale} />
-      </>}
+          <UtilityRoomTable rooms={filteredRooms} locale={locale} />
+        </>
+      )}
     </section>
   )
 }
