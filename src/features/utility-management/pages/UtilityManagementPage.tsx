@@ -32,7 +32,6 @@ export function UtilityManagementPage() {
   const [month, setMonth] = useState(String(currentMonth))
   const [loading, setLoading] = useState(false)
   const [loadError, setLoadError] = useState(false)
-  const [generatingBills, setGeneratingBills] = useState(false)
 
   const [rooms, setRooms] = useState<UtilityManagementRoom[]>([])
   const [summary, setSummary] = useState<UtilityManagementSummaryData | null>(null)
@@ -73,25 +72,6 @@ export function UtilityManagementPage() {
   useEffect(() => {
     void loadData()
   }, [loadData])
-
-  const handleGenerateBills = async () => {
-    if (!window.confirm(t('utilityManagement.bills.confirmGenerate', { month }))) {
-      return
-    }
-
-    setGeneratingBills(true)
-    try {
-      const res = await utilityApi.generateBills({
-        month,
-        building: building === 'all' ? undefined : building,
-      })
-      notify(res.message || t('utilityManagement.bills.generateSuccess'), 'success')
-    } catch {
-      notify(t('utilityManagement.bills.generateError'), 'error')
-    } finally {
-      setGeneratingBills(false)
-    }
-  }
 
   const filteredRooms = rooms.filter((room) => building === 'all' || room.building === building)
 

@@ -82,7 +82,7 @@ export function StudentUtilitiesPage() {
   }
 
   return (
-    <div className="flex min-h-full flex-col gap-3 text-[13px] xl:h-full xl:min-h-0 xl:overflow-hidden">
+    <div aria-busy={loading} className="flex min-h-full flex-col gap-3 text-[13px] xl:h-full xl:min-h-0 xl:overflow-hidden">
       <header className="flex h-14 shrink-0 flex-wrap items-center justify-between gap-3">
         <h1 className="text-app flex items-center gap-2 text-[22px] font-semibold">
           {t('studentUtilities.title')}
@@ -130,6 +130,8 @@ export function StudentUtilitiesPage() {
           </div>
         </div>
       </header>
+
+      {error && <p role="alert" className="soft-danger rounded-lg p-3">{error}</p>}
 
       <UtilityMonthlyOverview metric={metric} summary={summary} records={records} locale={locale} />
 
