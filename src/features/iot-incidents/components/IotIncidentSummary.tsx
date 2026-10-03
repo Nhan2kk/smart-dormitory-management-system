@@ -1,4 +1,4 @@
-import { AlertOctagon, CheckCircle2, Clock, Cpu, ShieldAlert, Sparkles } from 'lucide-react'
+import { AlertOctagon, CheckCircle2, Clock, ShieldAlert } from 'lucide-react'
 import type { IotIncidentSummaryData } from '../../../common/types/iot-incident.type'
 
 interface IotIncidentSummaryProps {
@@ -35,24 +35,10 @@ export function IotIncidentSummary({ summary }: IotIncidentSummaryProps) {
       tone: 'text-emerald-500 bg-emerald-500/10 border-emerald-500/20',
       description: 'Đã khắc phục hoàn tất',
     },
-    {
-      title: 'Thiết bị thật (A101)',
-      value: summary.realIncidents,
-      icon: Cpu,
-      tone: 'text-cyan-500 bg-cyan-500/10 border-cyan-500/20',
-      description: 'Dữ liệu từ phần cứng thật',
-    },
-    {
-      title: 'Mô phỏng (Fleet)',
-      value: summary.simulatedIncidents,
-      icon: Sparkles,
-      tone: 'text-indigo-500 bg-indigo-500/10 border-indigo-500/20',
-      description: 'Dữ liệu synthetic testbed',
-    },
   ]
 
   return (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
       {cards.map((card, index) => {
         const Icon = card.icon
         return (

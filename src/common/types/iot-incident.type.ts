@@ -45,7 +45,6 @@ export interface IotIncidentFilterParams {
   roomCode?: string
   status?: IotIncidentStatus | 'all'
   severity?: IotIncidentSeverity | 'all'
-  dataSource?: 'REAL' | 'SIMULATED' | 'all'
 }
 
 export interface ResolveIncidentPayload {
@@ -58,6 +57,4 @@ export interface IotIncidentSummaryData {
   acknowledgedIncidents: number
   resolvedIncidents: number
   criticalDangerIncidents: number
-  realIncidents: number
-  simulatedIncidents: number
 }

@@ -3,12 +3,10 @@ import {
   AlertTriangle,
   CheckCircle2,
   Clock,
-  Cpu,
   Eye,
   Info,
   RefreshCw,
   Search,
-  Sparkles,
 } from 'lucide-react'
 import { Button, DataTable, Dropdown } from '../../../common/components'
 import type { DataTableColumn } from '../../../common/types'
@@ -27,8 +25,6 @@ interface IotIncidentTableProps {
   onStatusChange: (val: string) => void
   severity: string
   onSeverityChange: (val: string) => void
-  dataSource: string
-  onDataSourceChange: (val: string) => void
   onRefresh: () => void
   onViewDetail: (incident: IotIncident) => void
   onAcknowledge: (incident: IotIncident) => void
@@ -51,8 +47,6 @@ export function IotIncidentTable({
   onStatusChange,
   severity,
   onSeverityChange,
-  dataSource,
-  onDataSourceChange,
   onRefresh,
   onViewDetail,
   onAcknowledge,
@@ -61,12 +55,6 @@ export function IotIncidentTable({
   loading = false,
   liveConnected = false,
 }: IotIncidentTableProps) {
-  // Filter incidents locally by dataSource if selected (REAL vs SIMULATED)
-  const filteredIncidents =
-    dataSource === 'all'
-      ? incidents
-      : incidents.filter((inc) => inc.dataSource === dataSource)
-
   const columns: DataTableColumn<IotIncident>[] = [
     {
       key: 'index',
@@ -85,21 +73,6 @@ export function IotIncidentTable({
         </div>
       ),
       width: 140,
-    },
-    {
-      key: 'dataSource',
-      header: 'Nguồn',
-      render: (row) =>
-        row.dataSource === 'REAL' ? (
-          <span className="inline-flex items-center gap-1 rounded-full bg-cyan-500/10 px-2 py-0.5 text-xs font-semibold text-cyan-600 border border-cyan-500/20">
-            <Cpu size={11} /> REAL (A101)
-          </span>
-        ) : (
-          <span className="inline-flex items-center gap-1 rounded-full bg-indigo-500/10 px-2 py-0.5 text-xs font-semibold text-indigo-500 border border-indigo-500/20">
-            <Sparkles size={11} /> SIMULATED
-          </span>
-        ),
-      width: 120,
     },
     {
       key: 'type',
@@ -277,7 +250,7 @@ export function IotIncidentTable({
               type="text"
               value={roomCode}
               onChange={(e) => onRoomCodeChange(e.target.value)}
-              placeholder="Tìm theo phòng (A101)..."
+              placeholder="Tìm theo phòng..."
               className="border-app-border bg-surface text-app w-full rounded-lg border py-1.5 pl-8 pr-3 text-xs placeholder:text-neutral-400 focus:outline-none focus:ring-1 focus:ring-primary"
             />
           </div>
@@ -308,17 +281,6 @@ export function IotIncidentTable({
             className="w-40 text-xs"
           />
 
-          {/* Data Source Dropdown */}
-          <Dropdown
-            value={dataSource}
-            onChange={(val) => onDataSourceChange(String(val))}
-            options={[
-              { label: 'Mọi nguồn dữ liệu', value: 'all' },
-              { label: 'Phần cứng thật (REAL)', value: 'REAL' },
-              { label: 'Mô phỏng (SIMULATED)', value: 'SIMULATED' },
-            ]}
-            className="w-44 text-xs"
-          />
         </div>
 
         {/* Live Status and Refresh */}
@@ -348,7 +310,7 @@ export function IotIncidentTable({
 
       {/* Incident DataTable */}
       <DataTable
-        rows={filteredIncidents}
+        rows={incidents}
         columns={columns}
         getRowKey={(inc) => inc.id}
         minWidth={980}

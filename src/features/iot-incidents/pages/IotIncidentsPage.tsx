@@ -12,6 +12,7 @@ import type {
 } from '../../../common/types/iot-incident.type'
 import { iotIncidentApi } from '../api/iot-incident.api'
 import { connectIotIncidentSocket } from '../api/iot-incident.socket'
+import { AnomalyModelCard } from '../components/AnomalyModelCard'
 import { IotIncidentDetailModal } from '../components/IotIncidentDetailModal'
 import { IotIncidentSummary } from '../components/IotIncidentSummary'
 import { IotIncidentTable } from '../components/IotIncidentTable'
@@ -31,7 +32,6 @@ export function IotIncidentsPage() {
   const [roomCode, setRoomCode] = useState('')
   const [status, setStatus] = useState<string>('all')
   const [severity, setSeverity] = useState<string>('all')
-  const [dataSource, setDataSource] = useState<string>('all')
 
   const [loading, setLoading] = useState(false)
   const [liveConnected, setLiveConnected] = useState(false)
@@ -47,8 +47,6 @@ export function IotIncidentsPage() {
     acknowledgedIncidents: 0,
     resolvedIncidents: 0,
     criticalDangerIncidents: 0,
-    realIncidents: 0,
-    simulatedIncidents: 0,
   })
 
   const computeSummary = (items: IotIncident[]) => {
@@ -60,8 +58,6 @@ export function IotIncidentsPage() {
       criticalDangerIncidents: items.filter(
         (i) => i.severity === 'DANGER' && i.status !== 'RESOLVED',
       ).length,
-      realIncidents: items.filter((i) => i.dataSource === 'REAL').length,
-      simulatedIncidents: items.filter((i) => i.dataSource === 'SIMULATED').length,
     }
   }
 
@@ -206,6 +202,9 @@ export function IotIncidentsPage() {
       {/* KPI Summary Cards */}
       <IotIncidentSummary summary={summary} />
 
+      {/* Model AI phát hiện bất thường + nút train lại */}
+      <AnomalyModelCard canRetrain={canManage} />
+
       {/* Incident Table */}
       <IotIncidentTable
         incidents={incidents}
@@ -220,8 +219,6 @@ export function IotIncidentsPage() {
         onStatusChange={setStatus}
         severity={severity}
         onSeverityChange={setSeverity}
-        dataSource={dataSource}
-        onDataSourceChange={setDataSource}
         onRefresh={() => void loadIncidents()}
         onViewDetail={handleOpenDetail}
         onAcknowledge={(inc) => void handleAcknowledge(inc.id)}

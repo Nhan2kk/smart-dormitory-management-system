@@ -3,9 +3,7 @@ import {
   AlertTriangle,
   CheckCircle2,
   Clock,
-  Cpu,
   Info,
-  Sparkles,
   X,
 } from 'lucide-react'
 import { useState } from 'react'
@@ -111,8 +109,6 @@ export function IotIncidentDetailModal({
     }
   }
 
-  const isReal = incident.dataSource === 'REAL'
-
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
       <div className="border-app-border bg-surface relative flex max-h-[90vh] w-full max-w-2xl flex-col rounded-2xl border shadow-2xl">
@@ -123,15 +119,6 @@ export function IotIncidentDetailModal({
               <div className="flex items-center gap-2">
                 <span className="text-app text-lg font-bold">Phòng {incident.roomCode}</span>
                 <span className="text-app-muted text-sm font-medium">({incident.deviceId})</span>
-                {isReal ? (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-cyan-500/10 px-2 py-0.5 text-[11px] font-semibold text-cyan-500 border border-cyan-500/20">
-                    <Cpu size={11} /> PHẦN CỨNG THỰC
-                  </span>
-                ) : (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-indigo-500/10 px-2 py-0.5 text-[11px] font-semibold text-indigo-500 border border-indigo-500/20">
-                    <Sparkles size={11} /> MÔ PHỎNG (TESTBED)
-                  </span>
-                )}
               </div>
               <span className="text-app-muted text-xs">Loại: {incident.type}</span>
             </div>
