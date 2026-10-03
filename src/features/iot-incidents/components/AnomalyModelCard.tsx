@@ -25,17 +25,6 @@ const STAGE_LABELS: Record<string, string> = {
   ACTIVATING: 'Đang áp dụng model mới',
 }
 
-const SCENARIO_LABELS: Record<string, string> = {
-  NIGHT_LEAK: 'Rò nước ban đêm',
-  RUNNING_TOILET: 'Bồn cầu rò',
-  PIPE_BURST: 'Vỡ ống nước',
-  UNREGISTERED_OCCUPANCY: 'Phòng trống có người ở',
-  OVER_OCCUPANCY: 'Ở quá số người',
-  OVERLOAD: 'Quá tải điện',
-  VOLTAGE_DROP: 'Sụt áp',
-  SENSOR_STUCK: 'Công tơ/cảm biến đứng',
-}
-
 const JOB_RESULT: Record<AnomalyRetrainJob['status'], { label: string; tone: string }> = {
   RUNNING: { label: 'Đang chạy', tone: 'soft-warning' },
   ACTIVATED: { label: 'Đã áp dụng model mới', tone: 'soft-success' },
@@ -49,23 +38,13 @@ function formatDateTime(value: string | null) {
 
 function SummaryMetrics({ summary }: { summary: AnomalyModelSummary }) {
   return (
-    <div className="mt-3 space-y-2">
+    <div className="mt-3">
       <p className="text-app-muted">
         Báo động khi phòng bình thường:{' '}
         <span className="text-app font-semibold">
           {summary.maxFalseAlertsPerRoomDay.toFixed(3)} lần/phòng/ngày
         </span>
       </p>
-      <div className="flex flex-wrap gap-1.5">
-        {Object.entries(summary.eventRecall).map(([kind, recall]) => (
-          <span
-            key={kind}
-            className={`${recall >= 0.99 ? 'soft-success' : recall > 0 ? 'soft-warning' : 'soft-danger'} status-badge`}
-          >
-            {SCENARIO_LABELS[kind] ?? kind}: {Math.round(recall * 100)}%
-          </span>
-        ))}
-      </div>
     </div>
   )
 }
