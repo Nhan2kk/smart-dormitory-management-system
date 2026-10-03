@@ -1,8 +1,15 @@
-import type { UtilityChartPoint, UtilityConsumptionRecord, UtilitySummary } from '../../../common/types'
+import type {
+  UtilityChartPoint,
+  UtilityConsumptionRecord,
+  UtilitySummary,
+} from '../../../common/types'
 import type { StudentMonthlyUsage } from '../api/student-utilities.api'
 
 const vietnamDate = new Intl.DateTimeFormat('en-US', {
-  timeZone: 'Asia/Ho_Chi_Minh', year: 'numeric', month: '2-digit', day: '2-digit',
+  timeZone: 'Asia/Ho_Chi_Minh',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
 })
 
 function dateOf(timestamp: string): string {
@@ -14,7 +21,10 @@ function dateOf(timestamp: string): string {
 
 type Daily = UtilityConsumptionRecord & { electricitySamples: number; waterSamples: number }
 
-export function aggregateUsage(data: StudentMonthlyUsage, month: string): {
+export function aggregateUsage(
+  data: StudentMonthlyUsage,
+  month: string,
+): {
   records: UtilityConsumptionRecord[]
   summary: UtilitySummary | null
   seriesByDate: Map<string, UtilityChartPoint[]>
@@ -25,12 +35,22 @@ export function aggregateUsage(data: StudentMonthlyUsage, month: string): {
     let day = days.get(date)
     if (!day) {
       day = {
-        id: `${data.roomCode}-${date}`, date,
-        electricityStartKwh: 0, electricityEndKwh: 0, electricityConsumptionKwh: 0,
-        electricityAmount: null, electricityAverageKw: 0, electricityPeakKw: 0,
-        waterStartM3: 0, waterEndM3: 0, waterConsumptionM3: 0,
-        waterAmount: null, waterAverageLiterPerHour: 0, waterPeakLiterPerHour: 0,
-        electricitySamples: 0, waterSamples: 0,
+        id: `${data.roomCode}-${date}`,
+        date,
+        electricityStartKwh: 0,
+        electricityEndKwh: 0,
+        electricityConsumptionKwh: 0,
+        electricityAmount: null,
+        electricityAverageKw: 0,
+        electricityPeakKw: 0,
+        waterStartM3: 0,
+        waterEndM3: 0,
+        waterConsumptionM3: 0,
+        waterAmount: null,
+        waterAverageLiterPerHour: 0,
+        waterPeakLiterPerHour: 0,
+        electricitySamples: 0,
+        waterSamples: 0,
       }
       days.set(date, day)
     }
@@ -48,7 +68,9 @@ export function aggregateUsage(data: StudentMonthlyUsage, month: string): {
     }
   }
 
-  for (const reading of [...(data.electricity ?? [])].sort((a, b) => a.recordedAt.localeCompare(b.recordedAt))) {
+  for (const reading of [...(data.electricity ?? [])].sort((a, b) =>
+    a.recordedAt.localeCompare(b.recordedAt),
+  )) {
     if (!reading.metrics) continue
     const date = dateOf(reading.recordedAt)
     if (!date.startsWith(month)) continue
@@ -59,9 +81,15 @@ export function aggregateUsage(data: StudentMonthlyUsage, month: string): {
     day.electricityAverageKw += reading.metrics.avgPowerW / 1000
     day.electricityPeakKw = Math.max(day.electricityPeakKw, reading.metrics.peakPowerW / 1000)
     day.electricitySamples++
-    addPoint(date, { timestamp: reading.recordedAt, electricityKwh: Math.max(0, reading.metrics.consumptionKwh), waterLiter: 0 })
+    addPoint(date, {
+      timestamp: reading.recordedAt,
+      electricityKwh: Math.max(0, reading.metrics.consumptionKwh),
+      waterLiter: 0,
+    })
   }
-  for (const reading of [...(data.water ?? [])].sort((a, b) => a.recordedAt.localeCompare(b.recordedAt))) {
+  for (const reading of [...(data.water ?? [])].sort((a, b) =>
+    a.recordedAt.localeCompare(b.recordedAt),
+  )) {
     if (!reading.metrics) continue
     const date = dateOf(reading.recordedAt)
     if (!date.startsWith(month)) continue
@@ -70,28 +98,44 @@ export function aggregateUsage(data: StudentMonthlyUsage, month: string): {
     day.waterEndM3 = reading.metrics.endM3
     day.waterConsumptionM3 += Math.max(0, reading.metrics.consumptionM3)
     day.waterAverageLiterPerHour += reading.metrics.avgFlowRateLpm * 60
-    day.waterPeakLiterPerHour = Math.max(day.waterPeakLiterPerHour, reading.metrics.peakFlowRateLpm * 60)
+    day.waterPeakLiterPerHour = Math.max(
+      day.waterPeakLiterPerHour,
+      reading.metrics.peakFlowRateLpm * 60,
+    )
     day.waterSamples++
-    addPoint(date, { timestamp: reading.recordedAt, electricityKwh: 0, waterLiter: Math.max(0, reading.metrics.consumptionM3) * 1000 })
+    addPoint(date, {
+      timestamp: reading.recordedAt,
+      electricityKwh: 0,
+      waterLiter: Math.max(0, reading.metrics.consumptionM3) * 1000,
+    })
   }
 
-  const records = [...days.values()].sort((a, b) => a.date.localeCompare(b.date)).map((day) => ({
-    ...day,
-    electricityAmount: Math.round(day.electricityConsumptionKwh * data.electricityUnitPrice),
-    waterAmount: Math.round(day.waterConsumptionM3 * data.waterUnitPrice),
-    electricityAverageKw: day.electricitySamples ? day.electricityAverageKw / day.electricitySamples : 0,
-    waterAverageLiterPerHour: day.waterSamples ? day.waterAverageLiterPerHour / day.waterSamples : 0,
-  }))
-  for (const series of seriesByDate.values()) series.sort((a, b) => a.timestamp.localeCompare(b.timestamp))
-  const summary = records.length ? {
-    month,
-    electricityKwh: records.reduce((sum, day) => sum + day.electricityConsumptionKwh, 0),
-    electricityCost: records.reduce((sum, day) => sum + (day.electricityAmount ?? 0), 0),
-    electricityChangePercent: null,
-    waterM3: records.reduce((sum, day) => sum + day.waterConsumptionM3, 0),
-    waterCost: records.reduce((sum, day) => sum + (day.waterAmount ?? 0), 0),
-    waterChangePercent: null,
-    usageStatus: 'normal' as const,
-  } : null
+  const records = [...days.values()]
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .map((day) => ({
+      ...day,
+      electricityAmount: null,
+      waterAmount: null,
+      electricityAverageKw: day.electricitySamples
+        ? day.electricityAverageKw / day.electricitySamples
+        : 0,
+      waterAverageLiterPerHour: day.waterSamples
+        ? day.waterAverageLiterPerHour / day.waterSamples
+        : 0,
+    }))
+  for (const series of seriesByDate.values())
+    series.sort((a, b) => a.timestamp.localeCompare(b.timestamp))
+  const summary = records.length
+    ? {
+        month,
+        electricityKwh: records.reduce((sum, day) => sum + day.electricityConsumptionKwh, 0),
+        electricityCost: data.electricityEstimatedCost,
+        electricityChangePercent: null,
+        waterM3: records.reduce((sum, day) => sum + day.waterConsumptionM3, 0),
+        waterCost: data.waterEstimatedCost,
+        waterChangePercent: null,
+        usageStatus: 'normal' as const,
+      }
+    : null
   return { records, summary, seriesByDate }
 }

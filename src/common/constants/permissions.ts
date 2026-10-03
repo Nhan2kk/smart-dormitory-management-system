@@ -30,6 +30,8 @@ export const PERMISSIONS = {
   REPORT_EXPORT: 'bao_cao.xuat_du_lieu',
   IOT_READ: 'iot.xem',
   IOT_MANAGE: 'iot.quan_ly',
+  UTILITY_TARIFF_READ: 'gia_dien_nuoc.xem',
+  UTILITY_TARIFF_MANAGE: 'gia_dien_nuoc.quan_ly',
   AI_READ: 'ai.xem',
   AI_CONFIGURE: 'ai.cau_hinh',
   ACCESS_CONTROL_MANAGE: 'phan_quyen.quan_ly',

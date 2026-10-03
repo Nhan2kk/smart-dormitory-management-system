@@ -48,9 +48,9 @@ export function RoomTelemetryDetailModal({
 
   useEffect(() => {
     if (open && roomCode) {
-      void loadData(roomCode)
+      void Promise.resolve().then(() => loadData(roomCode))
     } else {
-      setData(null)
+      void Promise.resolve().then(() => setData(null))
     }
   }, [open, roomCode])
 

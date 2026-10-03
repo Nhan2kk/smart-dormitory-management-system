@@ -31,7 +31,10 @@ export function UtilityRoomTable({ rooms, locale }: UtilityRoomTableProps) {
   const safePage = Math.min(page, Math.max(1, Math.ceil(filteredRooms.length / pageSize)))
   const visibleRooms = filteredRooms.slice((safePage - 1) * pageSize, safePage * pageSize)
   const number = useMemo(() => new Intl.NumberFormat(locale), [locale])
-  const currency = (value: number) => `${number.format(value)} ${t('utilityManagement.currency')}`
+  const currency = (value: number | null) =>
+    value == null
+      ? t('utilityTariff.unavailable')
+      : `${number.format(value)} ${t('utilityManagement.currency')}`
 
   const columns: DataTableColumn<UtilityManagementRoom>[] = [
     {
@@ -80,21 +83,26 @@ export function UtilityRoomTable({ rooms, locale }: UtilityRoomTableProps) {
     {
       key: 'electricityCost',
       header: t('utilityManagement.table.electricityCost'),
-      render: (room) => currency(room?.electricityCost ?? 0),
+      render: (room) => currency(room.electricityCost),
       minWidth: 155,
       align: 'right',
     },
     {
       key: 'waterCost',
       header: t('utilityManagement.table.waterCost'),
-      render: (room) => currency(room?.waterCost ?? 0),
+      render: (room) => currency(room.waterCost),
       minWidth: 145,
       align: 'right',
     },
     {
       key: 'total',
       header: t('utilityManagement.table.total'),
-      render: (room) => currency(room.electricityCost + room.waterCost),
+      render: (room) =>
+        currency(
+          room.electricityCost == null || room.waterCost == null
+            ? null
+            : room.electricityCost + room.waterCost,
+        ),
       minWidth: 155,
       align: 'right',
     },
@@ -109,7 +117,9 @@ export function UtilityRoomTable({ rooms, locale }: UtilityRoomTableProps) {
             title={room.anomalyDescription || undefined}
           >
             {isAnomaly && <AlertTriangle size={12} />}
-            {isAnomaly ? t('utilityManagement.status.anomaly') : t('utilityManagement.status.normal')}
+            {isAnomaly
+              ? t('utilityManagement.status.anomaly')
+              : t('utilityManagement.status.normal')}
           </span>
         )
       },
@@ -154,7 +164,9 @@ export function UtilityRoomTable({ rooms, locale }: UtilityRoomTableProps) {
           room.building,
           room.electricityKwh,
           room.waterM3,
-          room.electricityCost + room.waterCost,
+          room.electricityCost == null || room.waterCost == null
+            ? ''
+            : room.electricityCost + room.waterCost,
         ].join(','),
       ),
     ].join('\n')

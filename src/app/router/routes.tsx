@@ -47,6 +47,7 @@ import { PreferencesPage } from '../../features/preferences'
 import { PaymentManagementPage } from '../../features/payments'
 import { StudentUtilitiesPage } from '../../features/student-utilities'
 import { UtilityManagementPage } from '../../features/utility-management'
+import { UtilityTariffConfigPage } from '../../features/utility-tariff'
 import { IotDevicesPage } from '../../features/iot-devices'
 import { IotIncidentsPage } from '../../features/iot-incidents'
 import { StudentIotIncidentPage } from '../../features/iot-incidents/pages/StudentIotIncidentPage'
@@ -155,7 +156,17 @@ export const appRoutes: RouteObject[] = [
                     ],
                   },
                   {
-                    element: <RequireAnyPermission permissions={[PERMISSIONS.AI_READ, PERMISSIONS.IOT_READ]} />,
+                    element: <RequirePermission permission={PERMISSIONS.UTILITY_TARIFF_READ} />,
+                    children: [
+                      { path: ROUTE_SEGMENTS.utilityTariff, Component: UtilityTariffConfigPage },
+                    ],
+                  },
+                  {
+                    element: (
+                      <RequireAnyPermission
+                        permissions={[PERMISSIONS.AI_READ, PERMISSIONS.IOT_READ]}
+                      />
+                    ),
                     children: [
                       { path: ROUTE_SEGMENTS.aiAlerts, Component: IotIncidentsPage },
                       { path: ROUTE_SEGMENTS.iotIncidents, Component: IotIncidentsPage },

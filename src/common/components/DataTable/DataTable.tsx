@@ -380,7 +380,7 @@ export function DataTable<T>({
         )}
       <div
         ref={viewportRef}
-        className="app-scrollbar overflow-visible md:min-h-0 md:flex-1 md:overflow-auto md:[scrollbar-gutter:stable]"
+        className={`app-scrollbar overflow-visible md:min-h-0 md:flex-1 md:overflow-auto ${paginationConfig ? 'md:[scrollbar-gutter:stable]' : ''}`}
       >
         <table
           className={`hidden border-collapse whitespace-nowrap text-[13px] md:table ${enabledLayout ? '' : 'w-max min-w-full'}`}

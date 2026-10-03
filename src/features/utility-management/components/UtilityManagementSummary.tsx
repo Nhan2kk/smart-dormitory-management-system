@@ -19,7 +19,13 @@ export function UtilityManagementSummary({
   const safeRooms = rooms || []
   const electricity = safeRooms.reduce((sum, room) => sum + (room?.electricityKwh ?? 0), 0)
   const water = safeRooms.reduce((sum, room) => sum + (room?.waterM3 ?? 0), 0)
-  const revenue = safeRooms.reduce((sum, room) => sum + ((room?.electricityCost ?? 0) + (room?.waterCost ?? 0)), 0)
+  const hasPrices =
+    safeRooms.length > 0 &&
+    safeRooms.every((room) => room.electricityCost != null && room.waterCost != null)
+  const estimatedTotal = safeRooms.reduce(
+    (sum, room) => sum + (room.electricityCost ?? 0) + (room.waterCost ?? 0),
+    0,
+  )
   const occupancyRate = totalRooms > 0 ? Math.round((occupiedRooms / totalRooms) * 100) : 0
   const cards = [
     {
@@ -42,7 +48,9 @@ export function UtilityManagementSummary({
       key: 'revenue',
       Icon: WalletCards,
       tone: 'soft-danger',
-      value: `${revenue.toLocaleString(locale)} ${t('utilityManagement.currency')}`,
+      value: hasPrices
+        ? `${estimatedTotal.toLocaleString(locale)} ${t('utilityManagement.currency')}`
+        : t('utilityTariff.unavailable'),
       note: '',
       noteClass: 'text-success',
     },

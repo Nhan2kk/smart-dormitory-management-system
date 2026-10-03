@@ -18,6 +18,12 @@ export interface GenerateBillsPayload {
   building?: string
 }
 
+type RawUtilityRoom = Partial<UtilityManagementRoom> & {
+  roomCode?: string
+  buildingCode?: string
+  occupantsCount?: number
+}
+
 export const utilityApi = {
   async getSummary(payload: UtilityFilterPayload = {}): Promise<UtilityManagementSummaryData> {
     return httpClient<UtilityManagementSummaryData>('/management/utilities/summary', {
@@ -34,7 +40,7 @@ export const utilityApi = {
   },
 
   async getRooms(payload: UtilityFilterPayload = {}): Promise<UtilityManagementRoom[]> {
-    const response = await httpClient<any[]>('/management/utilities/rooms', {
+    const response = await httpClient<RawUtilityRoom[]>('/management/utilities/rooms', {
       method: 'POST',
       body: JSON.stringify(payload),
     })
@@ -43,25 +49,29 @@ export const utilityApi = {
       return []
     }
 
-    return response.filter((item) => item && (item.roomCode || item.room)).map((item) => ({
-      id: item.id || `util-${item.roomCode || item.room}`,
-      room: item.roomCode || item.room,
-      building: item.buildingCode || item.building || String(item.roomCode || item.room).charAt(0),
-      occupants: item.occupantsCount ?? item.occupants ?? 0,
-      electricityKwh: item.electricityKwh ?? 0,
-      waterM3: item.waterM3 ?? 0,
-      electricityCost: item.electricityCost ?? 0,
-      waterCost: item.waterCost ?? 0,
-      status: item.status || (item.hasAnomaly ? 'anomaly' : 'normal'),
-      startElectricityKwh: item.startElectricityKwh,
-      endElectricityKwh: item.endElectricityKwh,
-      startWaterM3: item.startWaterM3,
-      endWaterM3: item.endWaterM3,
-      floor: item.floor,
-      hasAnomaly: Boolean(item.hasAnomaly),
-      anomalyDescription: item.anomalyDescription,
-      lastReportedAt: item.lastReportedAt,
-    }))
+    return response
+      .filter((item) => item && (item.roomCode || item.room))
+      .map((item) => ({
+        id: item.id || `util-${item.roomCode || item.room}`,
+        room: String(item.roomCode || item.room),
+        building:
+          item.buildingCode || item.building || String(item.roomCode || item.room).charAt(0),
+        occupants: item.occupantsCount ?? item.occupants ?? 0,
+        electricityKwh: item.electricityKwh ?? 0,
+        waterM3: item.waterM3 ?? 0,
+        electricityCost: item.electricityCost ?? null,
+        waterCost: item.waterCost ?? null,
+        priceStatus: item.priceStatus,
+        status: item.status || (item.hasAnomaly ? 'anomaly' : 'normal'),
+        startElectricityKwh: item.startElectricityKwh,
+        endElectricityKwh: item.endElectricityKwh,
+        startWaterM3: item.startWaterM3,
+        endWaterM3: item.endWaterM3,
+        floor: item.floor,
+        hasAnomaly: Boolean(item.hasAnomaly),
+        anomalyDescription: item.anomalyDescription,
+        lastReportedAt: item.lastReportedAt,
+      }))
   },
 
   async getRoomDetail(roomCode: string): Promise<RoomTelemetryDetail> {

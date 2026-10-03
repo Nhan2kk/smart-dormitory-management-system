@@ -129,7 +129,7 @@ export function UtilityManagementPage() {
             onClick={() => void loadData()}
             disabled={loading}
             className="px-2"
-            title="Làm mới dữ liệu từ cảm biến IoT"
+            title={t('utilityManagement.refresh')}
           >
             <RefreshCw size={15} className={loading ? 'animate-spin' : ''} />
           </Button>

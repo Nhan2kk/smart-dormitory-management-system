@@ -7,8 +7,9 @@ export type UtilityManagementRoom = {
   occupants: number
   electricityKwh: number
   waterM3: number
-  electricityCost: number
-  waterCost: number
+  electricityCost: number | null
+  waterCost: number | null
+  priceStatus?: string
   status: UtilityUsageStatus
   startElectricityKwh?: number
   endElectricityKwh?: number

@@ -188,6 +188,13 @@ export const MAIN_NAVIGATION: (SidebarNavigationItem & { path: AppRoutePath })[]
         permission: PERMISSIONS.IOT_READ,
       },
       {
+        id: 'utility-tariff',
+        labelKey: 'common.utilityTariff',
+        path: ROUTE_PATHS.utilityTariff,
+        icon: Settings2,
+        permission: PERMISSIONS.UTILITY_TARIFF_READ,
+      },
+      {
         id: 'iot',
         labelKey: 'common.iot',
         path: ROUTE_PATHS.iot,

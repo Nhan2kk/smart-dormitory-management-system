@@ -24,8 +24,11 @@ export type HourlyWater = {
 
 export type StudentMonthlyUsage = {
   roomCode: string
-  electricityUnitPrice: number
-  waterUnitPrice: number
+  electricityEstimatedCost: number | null
+  waterEstimatedCost: number | null
+  electricityPriceStatus: string
+  waterPriceStatus: string
+  calculationBasis: string
   electricity: HourlyElectricity[]
   water: HourlyWater[]
 }

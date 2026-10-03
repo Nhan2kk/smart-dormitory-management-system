@@ -33,10 +33,11 @@ export function ConsumptionHistoryCard({
     new Intl.NumberFormat(locale, { maximumFractionDigits: digits }).format(value)
   const date = (value: string) =>
     new Intl.DateTimeFormat(locale, {
-      timeZone: 'Asia/Ho_Chi_Minh', year: 'numeric', month: '2-digit', day: '2-digit',
+      timeZone: 'Asia/Ho_Chi_Minh',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
     }).format(new Date(`${value}T12:00:00+07:00`))
-  const currency = (value: number | null) =>
-    value == null ? t('common.noData') : `${new Intl.NumberFormat(locale).format(value)} ${t('studentUtilities.currency')}`
   const rateUnit = isElectricity ? 'kW' : t('studentUtilities.daily.literPerHour')
 
   // Card mobile: ngày + tiền ở hàng đầu, 3 chỉ số (tiêu thụ / trung bình / cao nhất) xếp 3 cột
@@ -50,9 +51,6 @@ export function ConsumptionHistoryCard({
           </span>
           {date(row.date)}
         </span>
-        <strong className="text-primary">
-          {currency(isElectricity ? row.electricityAmount : row.waterAmount)}
-        </strong>
       </div>
       <div className="border-app-border grid grid-cols-3 gap-2 border-t pt-2">
         <CardMetric
@@ -102,15 +100,6 @@ export function ConsumptionHistoryCard({
         isElectricity
           ? `${number(row.electricityConsumptionKwh)} kWh`
           : `${number(row.waterConsumptionM3, 3)} m³`,
-      minWidth: 150,
-      align: 'right',
-    },
-    {
-      key: 'amount',
-      header: t('studentUtilities.history.resourceCost', {
-        resource: t(`studentUtilities.${metric}`),
-      }),
-      render: (row) => currency(isElectricity ? row.electricityAmount : row.waterAmount),
       minWidth: 150,
       align: 'right',
     },
