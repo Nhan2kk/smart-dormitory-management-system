@@ -46,6 +46,21 @@ export type RoomTransferAssetEvaluation = {
   costResponsibility: CostResponsibility | null
 }
 
+/** Người nhận tiền hoàn: thông tin sinh viên + tài khoản ngân hàng (các trường tài khoản có thể null). */
+export type RefundRecipient = {
+  studentId: string
+  studentCode: string
+  fullName: string
+  faculty: string | null
+  className: string | null
+  phone: string | null
+  email: string | null
+  accountHolder: string | null
+  accountNumber: string | null
+  bankName: string | null
+  bankBranch: string | null
+}
+
 export type RoomTransferRequest = {
   id: string
   studentCode: string
@@ -85,6 +100,11 @@ export type RoomTransferRequest = {
   forcedCompletionNote: string | null
   forcedCompletionBy: string | null
   forcedCompletionAt: string | null
+  refundRecipient: RefundRecipient | null
+  // Sinh viên xác nhận khoản chênh lệch lúc tạo yêu cầu (dương = nộp thêm, âm = nhận hoàn)
+  priceDifferenceAcknowledged: boolean
+  priceDifferenceAcknowledgedAt: string | null
+  acknowledgedPriceDifference: number | null
   // Biên bản nhận phòng mới, sinh ra khi chuyển phòng hoàn tất (null nếu chưa hoàn tất)
   postTransferCheckInId: string | null
   postTransferCheckInStatus: 'pending' | 'completed' | 'cancelled' | null
@@ -103,6 +123,9 @@ export type RoomTransferFormDraft = {
   desiredBedId: string
   description: string
   attachmentIds: string[]
+  // Sinh viên tick xác nhận chênh lệch; `priceDifferenceRequired` do form đặt khi có chênh lệch
+  priceDifferenceAcknowledged: boolean
+  priceDifferenceRequired: boolean
 }
 
 export type UpdateRoomTransferDraft = <K extends keyof RoomTransferFormDraft>(

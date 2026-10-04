@@ -7,7 +7,7 @@ type RoomTransferRequestsTableProps = {
   requests: RoomTransferRequest[]
   totalItems: number
   isLoading: boolean
-  selectedId: string
+  layoutScope: string
   page: number
   pageSize: number
   locale: string
@@ -20,7 +20,7 @@ export function RoomTransferRequestsTable({
   requests,
   totalItems,
   isLoading,
-  selectedId,
+  layoutScope,
   page,
   pageSize,
   locale,
@@ -121,9 +121,14 @@ export function RoomTransferRequestsTable({
       getRowKey={(request) => request.id}
       isLoading={isLoading}
       emptyContent={t('roomTransfer.table.noResults')}
-      minWidth={800}
+      minWidth={1000}
+      layoutPersistence={{ mode: 'local', scopeKey: layoutScope }}
+      features={{
+        pinning: { enabled: true },
+        resizing: { enabled: true },
+      }}
       onRowClick={(request) => onSelect(request.id)}
-      isRowSelected={(request) => selectedId === request.id}
+      mobileGridColumns={3}
       pagination={{ currentPage: page, pageSize, totalItems, onPageChange, onPageSizeChange }}
     />
   )

@@ -2,6 +2,11 @@ import { httpClient } from '../../../common/services/axios'
 import type { PaginatedResponse, Student, StudentQuery } from '../../../common/types'
 
 export const studentApi = {
+  /** Chi tiết đầy đủ (gồm số tài khoản không che, người liên hệ khẩn cấp). */
+  async getById(id: string) {
+    return httpClient<Student>(`/management/students/${id}`)
+  },
+
   async getAll(query: StudentQuery) {
     const response = await httpClient<PaginatedResponse<Student>>(
       '/management/students/searchRequest',

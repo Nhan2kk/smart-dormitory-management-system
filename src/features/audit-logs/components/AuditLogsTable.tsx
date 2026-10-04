@@ -31,6 +31,19 @@ const ACTION_NAMES: Record<string, string> = {
   HUY_THONG_BAO: 'Hủy thông báo',
   PHAT_HANH_THONG_BAO_TU_DONG: 'Tự động phát hành thông báo',
   KHOI_PHUC_PHAT_HANH_THONG_BAO: 'Khôi phục phát hành thông báo',
+  TAO_YEU_CAU_TRA_PHONG: 'Gửi yêu cầu trả phòng',
+  TIEP_NHAN_YEU_CAU_TRA_PHONG: 'Tiếp nhận yêu cầu trả phòng',
+  TU_CHOI_YEU_CAU_TRA_PHONG: 'Từ chối yêu cầu trả phòng',
+  KIEM_TRA_TAI_SAN_TRA_PHONG: 'Kiểm tra tài sản trả phòng',
+  TAO_HOA_DON_TRA_PHONG: 'Tạo hóa đơn trả phòng',
+  THANH_TOAN_HOA_DON_TRA_PHONG: 'Thanh toán hóa đơn trả phòng',
+  HOAN_TIEN_TRA_PHONG: 'Hoàn tiền trả phòng',
+  HOAN_TIEN_CHUYEN_PHONG: 'Hoàn tiền chuyển phòng',
+  DUYET_YEU_CAU_TRA_PHONG: 'Duyệt yêu cầu trả phòng',
+  THA_GIUONG_TRA_PHONG: 'Thả giường khi trả phòng',
+  DANH_DAU_CHUA_HOAN_TAT_CONG_NO: 'Đánh dấu chưa hoàn tất công nợ',
+  HOAN_TAT_NGOAI_QUY_TRINH: 'Hoàn tất ngoài quy trình',
+  HET_HAN_YEU_CAU_TRA_PHONG: 'Yêu cầu trả phòng hết hạn',
 }
 
 function displayValue(value: unknown) {

@@ -1,5 +1,5 @@
 /*eslint-disable */
-import { AlertTriangle, FileText, ImagePlus, Landmark, Plus, Trash2, X } from 'lucide-react'
+import { AlertTriangle, ImagePlus, Plus, Trash2, X } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
@@ -9,17 +9,13 @@ import type {
   AttachmentRecord,
   CostResponsibility,
   RoomCheckoutApproveAssetEvaluation,
+  RoomCheckoutInspectBody,
   RoomCheckoutChecklistAsset,
   RoomCheckoutExtraCharge,
   RoomCheckoutRefundPreview,
 } from '../../../common/types'
 import { attachmentApi } from '../../attachments/api/attachment.api'
-import {
-  roomCheckoutRequestApi,
-  type RoomCheckoutApproveBody,
-} from '../api/room-checkout-request.api'
-
-const MAX_PROOFS = 5
+import { roomCheckoutRequestApi } from '../api/room-checkout-request.api'
 
 type AssetEvaluationDraft = {
   status: 'ok' | 'issue'
@@ -40,12 +36,13 @@ const EMPTY_DRAFT: AssetEvaluationDraft = {
 }
 
 /**
- * Modal duyệt yêu cầu trả phòng: BQL kiểm tra từng tài sản (đối chiếu biên bản nhận phòng), nhập
- * khoản phát sinh và — khi sau cấn trừ nợ KTX còn phải chi trả tiền thuê cho sinh viên — bắt buộc
- * đính kèm chứng từ hoàn trả. Bảng cấn trừ tự tính lại theo đền bù đang nhập; `refund-preview` chỉ
- * là mức tối đa, BE mới là nguồn sự thật nên khi `approve` lỗi sẽ tải lại preview.
+ * Modal kiểm tra tài sản phòng khi trả phòng (bước sau khi BQL đã hẹn ngày kiểm tra): từng tài sản
+ * có tình trạng + ảnh minh chứng, kèm các khoản phí phát sinh. Bảng cấn trừ tự tính lại theo đền bù
+ * đang nhập (vẫn cấn trừ vào khoản KTX đang nợ sinh viên); `refund-preview` chỉ là mức tối đa, BE mới
+ * là nguồn sự thật. Lưu xong BE chuyển yêu cầu sang "Chờ tất toán" (sinh viên còn phải nộp) hoặc
+ * "Đã kiểm tra" (chuyển sang bước hoàn tiền & duyệt).
  */
-export function CheckoutApproveModal({
+export function CheckoutInspectionModal({
   requestId,
   money,
   isSubmitting,
@@ -56,7 +53,7 @@ export function CheckoutApproveModal({
   money: (value: number) => string
   isSubmitting: boolean
   onClose: () => void
-  onSubmit: (body: RoomCheckoutApproveBody) => Promise<void>
+  onSubmit: (body: RoomCheckoutInspectBody) => Promise<void>
 }) {
   const { t, i18n } = useTranslation()
   const { notify } = useAppStore()
@@ -67,10 +64,6 @@ export function CheckoutApproveModal({
   const [drafts, setDrafts] = useState<Record<string, AssetEvaluationDraft>>({})
   const [extraCharges, setExtraCharges] = useState<RoomCheckoutExtraCharge[]>([])
   const [uploadingId, setUploadingId] = useState<string | null>(null)
-  const [proofs, setProofs] = useState<AttachmentRecord[]>([])
-  const [isUploadingProof, setIsUploadingProof] = useState(false)
-  const [refundNote, setRefundNote] = useState('')
-  const [confirmed, setConfirmed] = useState(false)
 
   const loadPreview = useCallback(async () => {
     try {
@@ -126,20 +119,6 @@ export function CheckoutApproveModal({
     }
   }
 
-  const handleProofFiles = async (files: File[]) => {
-    const remaining = MAX_PROOFS - proofs.length
-    if (remaining <= 0 || !files.length) return
-    setIsUploadingProof(true)
-    try {
-      const uploaded = await attachmentApi.uploadAll(files.slice(0, remaining))
-      setProofs((current) => [...current, ...uploaded])
-    } catch (e) {
-      notify(getErrorMessage(e), 'error')
-    } finally {
-      setIsUploadingProof(false)
-    }
-  }
-
   const validCharges = extraCharges.filter((charge) => charge.title.trim() && charge.amount > 0)
   const compensation = Object.values(drafts).reduce(
     (sum, draft) =>
@@ -163,12 +142,7 @@ export function CheckoutApproveModal({
     }
   }, [preview, compensation, extraTotal])
 
-  const needsProof = settlement.payout > 0
-  const canSubmit =
-    !isLoading &&
-    !isSubmitting &&
-    !isUploadingProof &&
-    (!needsProof || (confirmed && proofs.length > 0))
+  const canSubmit = !isLoading && !isSubmitting
 
   const handleSubmit = async () => {
     const assetEvaluations: RoomCheckoutApproveAssetEvaluation[] = Object.entries(drafts)
@@ -186,10 +160,6 @@ export function CheckoutApproveModal({
       await onSubmit({
         assetEvaluations,
         extraCharges: validCharges,
-        // BE bỏ qua chứng từ khi không có khoản chi trả nên chỉ gửi khi thật sự cần
-        refund: needsProof
-          ? { proofAttachmentIds: proofs.map((item) => item.id), note: refundNote.trim() }
-          : undefined,
       })
     } catch {
       // Lỗi đã được thông báo ở trang; preview có thể đã cũ (vd nợ vừa đổi) nên tải lại
@@ -219,7 +189,7 @@ export function CheckoutApproveModal({
       >
         <div className="border-app-border flex shrink-0 items-center justify-between border-b px-5 py-4">
           <h2 className="text-app text-[18px] font-semibold">
-            {t('roomCheckout.approveModal.title')}
+            {t('roomCheckout.inspectModal.title')}
           </h2>
           <button
             type="button"
@@ -232,7 +202,7 @@ export function CheckoutApproveModal({
         </div>
 
         <div className="app-scrollbar min-h-0 flex-1 space-y-4 overflow-y-auto p-5">
-          <p className="text-app-muted">{t('roomCheckout.approveModal.hint')}</p>
+          <p className="text-app-muted">{t('roomCheckout.inspectModal.hint')}</p>
 
           {isLoading && (
             <div className="flex justify-center py-6">
@@ -285,9 +255,14 @@ export function CheckoutApproveModal({
                   />
                 )}
               </div>
+              {settlement.remainingDebt === 0 && (
+                <p className="text-app-muted leading-5">
+                  {t('roomCheckout.inspectModal.readyForRefundHint')}
+                </p>
+              )}
               {settlement.remainingDebt > 0 && (
                 <p className="text-app-muted leading-5">
-                  {t('roomCheckout.approveModal.awaitingSettlementHint')}
+                  {t('roomCheckout.inspectModal.awaitingSettlementHint')}
                 </p>
               )}
             </section>
@@ -492,134 +467,14 @@ export function CheckoutApproveModal({
               </button>
             </section>
           )}
-
-          {!isLoading && needsProof && (
-            <section className="border-app-border space-y-3 rounded-lg border p-3">
-              <div className="flex items-center gap-2.5">
-                <span className="soft-accent grid h-9 w-9 shrink-0 place-items-center rounded-full">
-                  <Landmark size={18} />
-                </span>
-                <div>
-                  <h3 className="text-app font-semibold">
-                    {t('roomCheckout.approveModal.proofTitle')}
-                  </h3>
-                  <p className="text-app-muted">
-                    {t('roomCheckout.approveModal.proofSubtitle', {
-                      amount: money(settlement.payout),
-                    })}
-                  </p>
-                </div>
-              </div>
-
-              <div>
-                <p className="text-app mb-1.5 font-semibold">
-                  {t('roomCheckout.approveModal.proofLabel')} *
-                </p>
-                <label
-                  className={`border-primary text-primary flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-dashed p-3 font-semibold ${proofs.length >= MAX_PROOFS ? 'pointer-events-none opacity-50' : ''}`}
-                >
-                  <ImagePlus size={17} />
-                  {isUploadingProof
-                    ? t('common.loading', { defaultValue: 'Đang tải...' })
-                    : t('roomCheckout.approveModal.upload')}
-                  <input
-                    type="file"
-                    accept="image/png,image/jpeg,application/pdf"
-                    multiple
-                    disabled={isUploadingProof || proofs.length >= MAX_PROOFS}
-                    className="hidden"
-                    onChange={(event) => {
-                      void handleProofFiles(Array.from(event.target.files ?? []))
-                      event.target.value = ''
-                    }}
-                  />
-                </label>
-                <p className="text-app-muted mt-1">
-                  {t('roomCheckout.approveModal.uploadHint', { max: MAX_PROOFS })}
-                </p>
-                {proofs.length > 0 && (
-                  <ul className="mt-2 space-y-2">
-                    {proofs.map((proof) => (
-                      <li
-                        key={proof.id}
-                        className="border-app-border flex items-center gap-2 rounded-lg border p-2"
-                      >
-                        {proof.kind === 'image' ? (
-                          <img
-                            src={proof.url}
-                            alt={proof.name}
-                            className="h-10 w-10 shrink-0 rounded-lg object-cover"
-                          />
-                        ) : (
-                          <span className="soft-danger grid h-10 w-10 shrink-0 place-items-center rounded-lg">
-                            <FileText size={16} />
-                          </span>
-                        )}
-                        <a
-                          href={proof.url}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="min-w-0 flex-1"
-                        >
-                          <span className="text-app block truncate font-medium">{proof.name}</span>
-                          <span className="text-app-muted block">{proof.size}</span>
-                        </a>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setProofs((current) => current.filter((item) => item.id !== proof.id))
-                          }
-                          aria-label={t('common.delete')}
-                          className="text-app-muted interactive-muted rounded-lg p-1"
-                        >
-                          <X size={16} />
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-
-              <label className="block">
-                <span className="text-app mb-1 block font-semibold">
-                  {t('roomCheckout.approveModal.noteLabel')}
-                </span>
-                <textarea
-                  value={refundNote}
-                  onChange={(event) => setRefundNote(event.target.value)}
-                  placeholder={t('roomCheckout.approveModal.refundNotePlaceholder')}
-                  rows={2}
-                  maxLength={300}
-                  className="border-app-border bg-surface-muted text-app focus-token w-full resize-none rounded-lg border p-3"
-                />
-              </label>
-
-              <label className="border-app-border bg-surface-muted text-app flex items-start gap-2 rounded-lg border p-3">
-                <input
-                  type="checkbox"
-                  checked={confirmed}
-                  onChange={(event) => setConfirmed(event.target.checked)}
-                  className="accent-primary mt-0.5"
-                />
-                <span>
-                  {t('roomCheckout.approveModal.confirmLabel', {
-                    amount: money(settlement.payout),
-                  })}
-                </span>
-              </label>
-            </section>
-          )}
         </div>
 
         <div className="border-app-border flex shrink-0 items-center justify-end gap-2 border-t p-4">
-          {!canSubmit && !isLoading && !isSubmitting && needsProof && (
-            <p className="text-app-muted mr-auto">{t('roomCheckout.approveModal.requiredHint')}</p>
-          )}
           <Button variant="secondary" onClick={onClose}>
             {t('common.cancel')}
           </Button>
           <Button disabled={!canSubmit} onClick={() => void handleSubmit()}>
-            {t('roomCheckout.actions.approve')}
+            {t('roomCheckout.actions.saveInspection')}
           </Button>
         </div>
       </div>

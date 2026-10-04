@@ -41,7 +41,6 @@ import {
   CurrentLocationFields,
   DataTable,
   DescriptionField,
-  Pagination,
   PaymentModal,
   PriceDifferencePreview,
   RoomTransferFields,
@@ -53,6 +52,7 @@ import { PERMISSIONS } from '../../../common/constants/permissions'
 import { getErrorMessage } from '../../../common/services/interceptor'
 import { hasPermission } from '../../../common/utils/permission'
 import type {
+  ApiError,
   AttachmentRecord,
   Bill,
   BillStatus,
@@ -94,8 +94,16 @@ function todayIso() {
   const pad = (value: number) => String(value).padStart(2, '0')
   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`
 }
+function dayBefore(iso: string) {
+  const date = new Date(`${iso}T00:00:00`)
+  date.setDate(date.getDate() - 1)
+  const pad = (value: number) => String(value).padStart(2, '0')
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
+}
 const STATUS_CLASS: Record<StudentRequestStatus, string> = {
   pending: 'soft-warning',
+  inspection_scheduled: 'soft-primary',
+  inspected: 'soft-accent',
   awaiting_settlement: 'soft-accent',
   approved: 'soft-success',
   rejected: 'soft-danger',
@@ -120,6 +128,7 @@ const EMPTY_DRAFT: StudentRequestDraft = {
   kind: 'roomTransfer',
   ...EMPTY_ROOM_TRANSFER_DRAFT,
   checkoutDate: '',
+  preferredInspectionDate: '',
   issueType: 'electrical',
   issueLocation: 'room',
   priority: 'medium',
@@ -243,6 +252,7 @@ export function StudentRequestsPage() {
       await billApi.pay(payingBill.id, 'bank_transfer')
       setPayingBill(null)
       await loadDetail(detailRequest.kind, detailRequest.id)
+      await reload()
       notify(t('bills.messages.paid'), 'success')
     } catch (e) {
       notify(getErrorMessage(e), 'error')
@@ -327,6 +337,15 @@ export function StudentRequestsPage() {
       notify(t('studentRequests.messages.checkoutDatePast'), 'warning')
       return
     }
+    if (
+      formKind === 'roomCheckout' &&
+      (!draft.preferredInspectionDate ||
+        draft.preferredInspectionDate < todayIso() ||
+        draft.preferredInspectionDate >= draft.checkoutDate)
+    ) {
+      notify(t('studentRequests.messages.inspectionDateInvalid'), 'warning')
+      return
+    }
     if (formKind === 'supportMaintenance' && (!draft.title.trim() || !draft.description.trim())) {
       notify(t('studentRequests.messages.required'), 'warning')
       return
@@ -341,10 +360,14 @@ export function StudentRequestsPage() {
           desiredBedId: draft.desiredBedId,
           reason: draft.description,
           attachmentIds: draft.attachmentIds,
+          priceDifferenceAcknowledged: draft.priceDifferenceRequired
+            ? draft.priceDifferenceAcknowledged
+            : undefined,
         })
       } else if (formKind === 'roomCheckout') {
         await roomCheckoutRequestApi.create({
           expectedCheckoutDate: draft.checkoutDate,
+          preferredInspectionDate: draft.preferredInspectionDate,
           reason: draft.description,
           attachmentIds: draft.attachmentIds,
         })
@@ -364,7 +387,8 @@ export function StudentRequestsPage() {
       setCreateOpen(false)
       notify(t('studentRequests.messages.created'), 'success')
     } catch (e) {
-      notify(getErrorMessage(e), 'error')
+      const isDateError = (e as ApiError).code === 'INSPECTION_DATE_INVALID'
+      notify(getErrorMessage(e), isDateError ? 'warning' : 'error')
     } finally {
       setIsSubmitting(false)
     }
@@ -579,26 +603,32 @@ export function StudentRequestsPage() {
           </div>
         </div>
 
-        <div className="app-scrollbar min-h-0 flex-1 overflow-auto p-2.5 md:p-0">
+        <div className="flex min-h-0 flex-1 flex-col overflow-visible md:overflow-hidden">
           <DataTable
-            pagination={false}
-            columnTools={false}
+            tableId="student-requests.list"
             columns={columns}
             rows={pageItems}
             getRowKey={(request) => request.id}
             onRowClick={(request) => openDetail(request.kind, request.id)}
             minWidth={880}
+            layoutPersistence={{ mode: 'local', scopeKey: user?.id ?? '' }}
+            features={{
+              pinning: { enabled: true },
+              resizing: { enabled: true },
+            }}
+            mobileGridColumns={3}
             renderCard={renderCard}
             emptyContent={t('studentRequests.noResults')}
-          />
-        </div>
-        <div className="border-app-border shrink-0 border-t p-3">
-          <Pagination
-            currentPage={safePage}
-            totalItems={filtered.length}
-            pageSize={pageSize}
-            onPageSizeChange={setPageSize}
-            onPageChange={setPage}
+            pagination={{
+              currentPage: safePage,
+              pageSize,
+              totalItems: filtered.length,
+              onPageChange: setPage,
+              onPageSizeChange: (size) => {
+                setPageSize(size)
+                setPage(1)
+              },
+            }}
           />
         </div>
       </div>
@@ -786,7 +816,15 @@ function RequestForm({
         <Button type="button" variant="secondary" onClick={onBack}>
           {t('common.cancel')}
         </Button>
-        <Button type="submit" disabled={isSubmitting}>
+        <Button
+          type="submit"
+          disabled={
+            isSubmitting ||
+            (draft.kind === 'roomTransfer' &&
+              draft.priceDifferenceRequired &&
+              !draft.priceDifferenceAcknowledged)
+          }
+        >
           {isSubmitting ? t('checkIn.submitting') : t('studentRequests.form.submit')}
         </Button>
       </div>
@@ -823,6 +861,28 @@ function RoomCheckoutFields({
           onChange={(event) => update('checkoutDate', event.target.value)}
           className="border-app-border bg-surface-muted text-app focus-token w-full rounded-lg border p-2.5"
         />
+      </label>
+      <label className="block">
+        <span className="text-app mb-1 block font-semibold">
+          {t('studentRequests.form.preferredInspectionDate')} *
+        </span>
+        <input
+          required
+          type="date"
+          min={todayIso()}
+          max={draft.checkoutDate ? dayBefore(draft.checkoutDate) : undefined}
+          value={draft.preferredInspectionDate}
+          onChange={(event) => update('preferredInspectionDate', event.target.value)}
+          className="border-app-border bg-surface-muted text-app focus-token w-full rounded-lg border p-2.5"
+        />
+        <span className="text-app-muted mt-1 block">
+          {t('studentRequests.form.preferredInspectionHint')}
+        </span>
+        {draft.checkoutDate && dayBefore(draft.checkoutDate) < todayIso() && (
+          <span className="soft-danger mt-1.5 block rounded-lg p-2">
+            {t('studentRequests.form.inspectionDateTooClose')}
+          </span>
+        )}
       </label>
       <DescriptionField
         label={t('studentRequests.form.checkoutReason')}
@@ -1115,7 +1175,7 @@ function HistoryTimeline({
   const { t } = useTranslation()
   return (
     <div className="space-y-3">
-      {history.map((item) => (
+      {[...history].reverse().map((item) => (
         <div key={item.id} className="flex gap-3">
           <span
             className={`${item.state === 'completed' ? 'bg-primary text-on-primary' : 'border-primary text-primary border'} mt-0.5 grid h-4 w-4 shrink-0 place-items-center rounded-full`}
@@ -1325,6 +1385,18 @@ function RoomTransferDetail({
           {t('roomTransfer.details.checkInCompletedNotice')}
         </div>
       )}
+      {request.priceDifferenceAcknowledged && request.acknowledgedPriceDifference !== null && (
+        <div className="soft-success rounded-lg p-3 leading-5">
+          {t('roomTransfer.details.priceAcknowledgedStudent', {
+            amount: money(Math.abs(request.acknowledgedPriceDifference)),
+            kind: t(
+              request.acknowledgedPriceDifference >= 0
+                ? 'roomTransfer.details.priceAckExtra'
+                : 'roomTransfer.details.priceAckRefund',
+            ),
+          })}
+        </div>
+      )}
       {request.status === 'awaiting_settlement' && (
         <div className="soft-accent rounded-lg p-3 leading-5">
           {t('roomTransfer.details.awaitingSettlementNotice', {
@@ -1467,11 +1539,41 @@ function RoomCheckoutDetail({
   onPayBill: (bill: Bill) => void
 }) {
   const { t } = useTranslation()
+  const navigate = useNavigate()
   const date = new Intl.DateTimeFormat(locale).format(
     new Date(`${request.expectedCheckoutDate}T00:00:00`),
   )
   return (
     <>
+      {request.settlementMessage && (
+        <div className="soft-warning flex flex-wrap items-center justify-between gap-3 rounded-lg p-3 leading-5">
+          <p className="min-w-0 flex-1 font-semibold">{request.settlementMessage}</p>
+          <Button
+            onClick={() => void navigate(request.settlementActionPath ?? ROUTE_PATHS.studentDebts)}
+          >
+            {t('roomCheckout.details.payDebt')}
+          </Button>
+        </div>
+      )}
+      {request.status === 'pending' && (
+        <div className="soft-warning rounded-lg p-3 leading-5">
+          {t('roomCheckout.details.pendingStudentNotice')}
+        </div>
+      )}
+      {request.status === 'inspection_scheduled' && request.inspectionDate && (
+        <div className="soft-primary rounded-lg p-3 leading-5">
+          {t('roomCheckout.details.inspectionScheduledStudentNotice', {
+            date: new Intl.DateTimeFormat(locale).format(
+              new Date(`${request.inspectionDate}T00:00:00`),
+            ),
+          })}
+        </div>
+      )}
+      {request.status === 'inspected' && (
+        <div className="soft-accent rounded-lg p-3 leading-5">
+          {t('roomCheckout.details.inspectedStudentNotice')}
+        </div>
+      )}
       {request.status === 'awaiting_settlement' && (
         <div className="soft-accent rounded-lg p-3 leading-5">
           {t('roomCheckout.details.awaitingSettlementStudentNotice')}

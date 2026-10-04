@@ -97,6 +97,20 @@ export function RoomTransferFields({
     }
   }, [draft.desiredRoomId])
 
+  const extraAmount =
+    pricePreview?.priceDifferenceAmount && pricePreview.priceDifferenceAmount > 0
+      ? pricePreview.priceDifferenceAmount
+      : null
+  const refundAmount =
+    pricePreview?.refundAmount && pricePreview.refundAmount > 0 ? pricePreview.refundAmount : null
+  const hasDifference = extraAmount !== null || refundAmount !== null
+
+  // Có chênh lệch thì bắt buộc tick xác nhận; đổi phòng/số tiền thì phải xác nhận lại
+  useEffect(() => {
+    update('priceDifferenceRequired', hasDifference)
+    update('priceDifferenceAcknowledged', false)
+  }, [hasDifference, extraAmount, refundAmount])
+
   const selectedRoom = rooms.find((room) => String(room.id) === String(draft.desiredRoomId)) ?? null
   const availableBeds = selectedRoom?.beds.filter((bed) => bed.status === 'available') ?? []
 
@@ -165,6 +179,21 @@ export function RoomTransferFields({
             </div>
           ) : (
             pricePreview && <PriceDifferencePreview preview={pricePreview} money={money} />
+          )}
+          {hasDifference && (
+            <label className="mt-2 flex cursor-pointer items-start gap-2">
+              <input
+                type="checkbox"
+                className="mt-1"
+                checked={draft.priceDifferenceAcknowledged}
+                onChange={(event) => update('priceDifferenceAcknowledged', event.target.checked)}
+              />
+              <span className="text-app">
+                {extraAmount !== null
+                  ? t('studentRequests.form.priceAck.extra', { amount: money(extraAmount) })
+                  : t('studentRequests.form.priceAck.refund', { amount: money(refundAmount!) })}
+              </span>
+            </label>
           )}
         </div>
       )}

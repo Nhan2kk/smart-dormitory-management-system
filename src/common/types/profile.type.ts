@@ -13,6 +13,7 @@ export type StudentAccountProfile = {
   status: 'active' | 'inactive'
   role: 'STUDENT'
   createdAt: string
+  dormFinancialStatus?: 'cleared' | 'unsettled' | null
   avatarUrl?: string
   personal: {
     birthDate: string

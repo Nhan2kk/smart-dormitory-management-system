@@ -1,4 +1,5 @@
 /*eslint-disable */
+import { AlertTriangle } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
@@ -6,6 +7,7 @@ import { useAppStore } from '../../../app/store'
 import { ROUTE_PATHS } from '../../../app/router/route.constants'
 import { getErrorMessage } from '../../../common/services/interceptor'
 import type {
+  ApiError,
   DormBed,
   DormBuilding,
   DormFloor,
@@ -28,7 +30,7 @@ import { RoomTable } from '../components/RoomTable'
 import { BedLayoutPanel } from '../components/BedLayoutPanel'
 import { SelectionSummary } from '../components/SelectionSummary'
 import { CampaignBanner, CampaignUnavailable } from '../components/CampaignInfo'
-import { ConfirmDialog, PaymentModal } from '../../../common/components'
+import { Button, ConfirmDialog, PaymentModal } from '../../../common/components'
 import { LoadingOverlay } from '../../../common/components/LoadingOverlay'
 
 type PendingPayment = { amount: number; description: string }
@@ -50,6 +52,7 @@ export function DormRegistrationPage() {
   const [isLoading, setIsLoading] = useState(true)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [existingRegistration, setExistingRegistration] = useState<RegistrationRecord | null>(null)
+  const [debtBlock, setDebtBlock] = useState<{ message: string; actionPath: string } | null>(null)
   const [campaignState, setCampaignState] = useState<StudentCampaignState | null>(null)
   const [now, setNow] = useState(() => Date.now())
   const expiryHandledRef = useRef(false)
@@ -138,7 +141,8 @@ export function DormRegistrationPage() {
       .then(([buildingsRes, registration, campaign]) => {
         if (cancelled) return
         setBuildings(buildingsRes.content.map(mapBuilding))
-        setExistingRegistration(registration ?? null)
+        // Đăng ký đã COMPLETED (đã trả phòng) không còn chặn đăng ký mới
+        setExistingRegistration(registration?.status === 'completed' ? null : (registration ?? null))
         setCampaignState(campaign)
       })
       .catch((e: unknown) => notify(getErrorMessage(e), 'error'))
@@ -329,6 +333,17 @@ export function DormRegistrationPage() {
     })
   }, [notify, selection, t])
 
+  /** 409 DORM_DEBT_UNSETTLED: hiện banner kèm nút tới trang công nợ thay vì chỉ toast. */
+  const handleDebtUnsettled = useCallback((error: unknown) => {
+    const apiError = error as ApiError
+    if (apiError?.code !== 'DORM_DEBT_UNSETTLED') return false
+    setDebtBlock({
+      message: apiError.message,
+      actionPath: apiError.actionPath ?? ROUTE_PATHS.studentDebts,
+    })
+    return true
+  }, [])
+
   const handlePayNow = useCallback(async () => {
     if (!selection.building || !selection.floor || !selection.room) return
     setIsSubmitting(true)
@@ -341,11 +356,11 @@ export function DormRegistrationPage() {
         description: `${selection.room.code} · ${selection.floor.name} · ${selection.building.name}`,
       })
     } catch (e) {
-      notify(getErrorMessage(e), 'error')
+      if (!handleDebtUnsettled(e)) notify(getErrorMessage(e), 'error')
     } finally {
       setIsSubmitting(false)
     }
-  }, [createRegistration, notify, selection])
+  }, [createRegistration, handleDebtUnsettled, notify, selection])
 
   const handlePayLater = useCallback(async () => {
     setIsSubmitting(true)
@@ -355,11 +370,11 @@ export function DormRegistrationPage() {
       setExistingRegistration(registration)
       notify(t('dormRegistration.payLaterConfirm'), 'success')
     } catch (e) {
-      notify(getErrorMessage(e), 'error')
+      if (!handleDebtUnsettled(e)) notify(getErrorMessage(e), 'error')
     } finally {
       setIsSubmitting(false)
     }
-  }, [createRegistration, notify, t])
+  }, [createRegistration, handleDebtUnsettled, notify, t])
 
   const handlePaymentConfirm = useCallback(async () => {
     if (!pendingRegistrationId) return
@@ -450,6 +465,18 @@ export function DormRegistrationPage() {
           <h1 className="text-app text-[22px] font-semibold">{t('dormRegistration.title')}</h1>
         </div>
       </header>
+
+      {debtBlock && (
+        <div className="soft-warning flex shrink-0 flex-wrap items-center justify-between gap-3 rounded-lg p-3">
+          <p className="flex items-start gap-2 font-medium">
+            <AlertTriangle size={16} className="mt-0.5 shrink-0" />
+            {debtBlock.message}
+          </p>
+          <Button onClick={() => navigate(debtBlock.actionPath)}>
+            {t('dormRegistration.debtUnsettled.action')}
+          </Button>
+        </div>
+      )}
 
       {registrationClosed && campaignState && <CampaignUnavailable state={campaignState} />}
 

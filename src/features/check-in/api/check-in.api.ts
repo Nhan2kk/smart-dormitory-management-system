@@ -151,6 +151,9 @@ export async function submitCheckInRoomTransfer(
       desiredRoomId: draft.desiredRoomId,
       desiredBedId: draft.desiredBedId,
       reason: draft.description,
+      priceDifferenceAcknowledged: draft.priceDifferenceRequired
+        ? draft.priceDifferenceAcknowledged
+        : undefined,
     }),
   })
   return {

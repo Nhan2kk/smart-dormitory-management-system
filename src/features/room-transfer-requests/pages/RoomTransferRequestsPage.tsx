@@ -12,16 +12,19 @@ import {
   RotateCcw,
   Search,
   ShieldAlert,
+  X,
 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router'
+import { useAuthStore } from '../../../app/store/auth.store'
 import { useAppStore } from '../../../app/store'
 import {
   Button,
   Dropdown,
   PermissionGate,
   PriceDifferencePreview,
+  RefundRecipientCard,
 } from '../../../common/components'
 import { PERMISSIONS } from '../../../common/constants/permissions'
 import { useDebounce } from '../../../common/hooks/useDebounce'
@@ -44,6 +47,7 @@ export function RoomTransferRequestsPage() {
   const [searchParams] = useSearchParams()
   const { t, i18n } = useTranslation()
   const { notify } = useAppStore()
+  const { user } = useAuthStore()
   const [buildings, setBuildings] = useState<BuildingRecord[]>([])
   const [selectedId, setSelectedId] = useState('')
   const [linkedRequest, setLinkedRequest] = useState<RoomTransferRequest | null>(null)
@@ -87,18 +91,18 @@ export function RoomTransferRequestsPage() {
   }, [error, notify])
 
   useEffect(() => {
-    if (!selectedId && items.length > 0) setSelectedId(items[0].id)
-  }, [items, selectedId])
-
-  useEffect(() => {
     const id = searchParams.get('id')
     if (!id) return
     setSelectedId(id)
-    void roomTransferRequestApi.getById(id).then(setLinkedRequest).catch(() => setLinkedRequest(null))
+    void roomTransferRequestApi
+      .getById(id)
+      .then(setLinkedRequest)
+      .catch(() => setLinkedRequest(null))
   }, [searchParams])
 
-  const selected = items.find((request) => request.id === selectedId)
-    ?? (linkedRequest?.id === selectedId ? linkedRequest : null)
+  const selected =
+    items.find((request) => request.id === selectedId) ??
+    (linkedRequest?.id === selectedId ? linkedRequest : null)
 
   useEffect(() => {
     if (!selected || selected.status !== 'pending') {
@@ -198,8 +202,8 @@ export function RoomTransferRequestsPage() {
         <h1 className="text-app text-[22px] font-semibold">{t('roomTransfer.title')}</h1>
       </header>
 
-      <div className="grid min-h-0 flex-1 gap-3 xl:grid-cols-[minmax(650px,1fr)_370px]">
-        <section className="border-app-border bg-surface flex min-h-0 flex-col overflow-hidden rounded-xl border">
+      <div className="flex min-h-0 flex-1 flex-col">
+        <section className="border-app-border bg-surface flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border">
           <div className="border-app-border shrink-0 space-y-2 border-b p-3">
             <div className="flex gap-2">
               <label className="focus-group border-app-border bg-surface flex min-w-0 flex-1 items-center rounded-lg border px-3">
@@ -290,7 +294,7 @@ export function RoomTransferRequestsPage() {
             requests={items}
             totalItems={totalElements}
             isLoading={isLoading}
-            selectedId={selectedId}
+            layoutScope={user?.id ?? ''}
             page={page}
             pageSize={pageSize}
             locale={locale}
@@ -303,21 +307,35 @@ export function RoomTransferRequestsPage() {
           />
         </section>
 
-        <RequestDetails
-          request={selected}
-          note={note}
-          locale={locale}
-          money={money}
-          isProcessing={isProcessing}
-          pricePreview={pricePreview}
-          isLoadingPreview={isLoadingPreview}
-          onNoteChange={setNote}
-          onApprove={requestApprove}
-          onReject={() => void handleReject()}
-          onMarkRefunded={() => setRefundModal('markRefunded')}
-          onDownload={() => notify(t('roomTransfer.messages.downloaded'), 'success')}
-        />
       </div>
+
+      {selected && selectedId && (
+        <div
+          className="mobile-overlay fixed inset-0 z-40 flex items-center justify-center p-4"
+          onMouseDown={() => setSelectedId('')}
+        >
+          <div
+            className="flex max-h-[90vh] w-full max-w-2xl min-h-0"
+            onMouseDown={(event) => event.stopPropagation()}
+          >
+            <RequestDetails
+              request={selected}
+              note={note}
+              locale={locale}
+              money={money}
+              isProcessing={isProcessing}
+              pricePreview={pricePreview}
+              isLoadingPreview={isLoadingPreview}
+              onNoteChange={setNote}
+              onClose={() => setSelectedId('')}
+              onApprove={requestApprove}
+              onReject={() => void handleReject()}
+              onMarkRefunded={() => setRefundModal('markRefunded')}
+              onDownload={() => notify(t('roomTransfer.messages.downloaded'), 'success')}
+            />
+          </div>
+        </div>
+      )}
 
       {refundModal && selected && (
         <RefundProofModal
@@ -326,6 +344,7 @@ export function RoomTransferRequestsPage() {
             (refundModal === 'approve' ? pricePreview?.refundAmount : selected.refundAmount) ?? 0
           }
           pricePreview={refundModal === 'approve' ? pricePreview : null}
+          recipient={selected.refundRecipient}
           money={money}
           isSubmitting={isProcessing}
           onClose={() => setRefundModal(null)}
@@ -347,6 +366,7 @@ function RequestDetails({
   pricePreview,
   isLoadingPreview,
   onNoteChange,
+  onClose,
   onApprove,
   onReject,
   onMarkRefunded,
@@ -360,6 +380,7 @@ function RequestDetails({
   pricePreview: RoomTransferPricePreview | null
   isLoadingPreview: boolean
   onNoteChange: (value: string) => void
+  onClose: () => void
   onApprove: () => void
   onReject: () => void
   onMarkRefunded: () => void
@@ -383,12 +404,22 @@ function RequestDetails({
     }).format(new Date(value))
 
   return (
-    <aside className="border-app-border bg-surface flex min-h-[420px] flex-col overflow-hidden rounded-xl border xl:min-h-0">
+    <aside className="border-app-border bg-surface flex min-h-0 w-full flex-col overflow-hidden rounded-xl border shadow-2xl">
       <div className="border-app-border flex shrink-0 items-center justify-between border-b px-4 py-3">
         <h2 className="text-app text-sm font-semibold">{t('roomTransfer.details.title')}</h2>
-        <span className={`${STATUS_CLASS[request.status]} status-badge`}>
-          {t(`roomTransfer.status.${request.status}`)}
-        </span>
+        <div className="flex items-center gap-2">
+          <span className={`${STATUS_CLASS[request.status]} status-badge`}>
+            {t(`roomTransfer.status.${request.status}`)}
+          </span>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label={t('common.close')}
+            className="text-app-muted interactive-muted rounded-lg p-1"
+          >
+            <X size={18} />
+          </button>
+        </div>
       </div>
       <div className="app-scrollbar min-h-0 flex-1 space-y-4 overflow-y-auto p-4">
         <div className="flex items-center justify-between gap-3">
@@ -446,6 +477,28 @@ function RequestDetails({
           </DetailSection>
         )}
 
+        {request.status === 'pending' && pricePreview?.recipient && pricePreview.refundAmount && (
+          <DetailSection title={t('refundRecipient.title')}>
+            <RefundRecipientCard recipient={pricePreview.recipient} />
+          </DetailSection>
+        )}
+
+        {request.priceDifferenceAcknowledged && request.acknowledgedPriceDifference !== null && (
+          <p className="soft-success rounded-lg p-3 leading-5">
+            {t('roomTransfer.details.priceAcknowledged', {
+              amount: money(Math.abs(request.acknowledgedPriceDifference)),
+              kind: t(
+                request.acknowledgedPriceDifference >= 0
+                  ? 'roomTransfer.details.priceAckExtra'
+                  : 'roomTransfer.details.priceAckRefund',
+              ),
+              at: request.priceDifferenceAcknowledgedAt
+                ? formatDateTime(request.priceDifferenceAcknowledgedAt)
+                : '',
+            })}
+          </p>
+        )}
+
         <DetailSection title={t('roomTransfer.details.reason')}>
           <p className="border-app-border bg-surface-muted text-app rounded-lg border p-3 leading-5">
             {request.reason}
@@ -500,21 +553,24 @@ function RequestDetails({
                     state: 'completed' as const,
                   },
                 ]
-            ).map((item) => (
-              <div key={item.id} className="flex gap-3">
-                <span
-                  className={`${item.state === 'completed' ? 'bg-primary text-on-primary' : 'border-primary text-primary border'} mt-0.5 grid h-4 w-4 shrink-0 place-items-center rounded-full`}
-                >
-                  {item.state === 'completed' && <Check size={10} />}
-                </span>
-                <div>
-                  <p className="text-app font-medium">{t(item.labelKey)}</p>
-                  {item.occurredAt && (
-                    <p className="text-app-muted mt-0.5">{formatDateTime(item.occurredAt)}</p>
-                  )}
+            )
+              .slice()
+              .reverse()
+              .map((item) => (
+                <div key={item.id} className="flex gap-3">
+                  <span
+                    className={`${item.state === 'completed' ? 'bg-primary text-on-primary' : 'border-primary text-primary border'} mt-0.5 grid h-4 w-4 shrink-0 place-items-center rounded-full`}
+                  >
+                    {item.state === 'completed' && <Check size={10} />}
+                  </span>
+                  <div>
+                    <p className="text-app font-medium">{t(item.labelKey)}</p>
+                    {item.occurredAt && (
+                      <p className="text-app-muted mt-0.5">{formatDateTime(item.occurredAt)}</p>
+                    )}
+                  </div>
                 </div>
-              </div>
-            ))}
+              ))}
           </div>
         </DetailSection>
 
@@ -634,10 +690,17 @@ function RequestDetails({
               </div>
               {request.refundConfirmedAt && (
                 <p className="border-app-border text-app-muted mt-2.5 border-t pt-2.5">
-                  {t('roomTransfer.details.refundConfirmedAtLabel')}{' '}
-                  {formatDateTime(request.refundConfirmedAt)}
+                  {request.refundConfirmedBy
+                    ? t('roomTransfer.details.refundConfirmedBy', {
+                        by: request.refundConfirmedBy,
+                        at: formatDateTime(request.refundConfirmedAt),
+                      })
+                    : `${t('roomTransfer.details.refundConfirmedAtLabel')} ${formatDateTime(request.refundConfirmedAt)}`}
                 </p>
               )}
+            </div>
+            <div className="mt-2.5">
+              <RefundRecipientCard recipient={request.refundRecipient} />
             </div>
             {request.refundProofs.length > 0 && (
               <div className="border-app-border mt-2.5 space-y-2 border-t pt-2.5">
@@ -655,7 +718,9 @@ function RequestDetails({
                         {proof.kind === 'document' ? <FileText size={16} /> : <Image size={16} />}
                       </span>
                     </span>
-                    <span className="text-app min-w-0 flex-1 truncate font-medium">{proof.name}</span>
+                    <span className="text-app min-w-0 flex-1 truncate font-medium">
+                      {proof.name}
+                    </span>
                     <Download className="text-primary shrink-0" size={15} />
                   </a>
                 ))}

@@ -225,7 +225,7 @@ export function StudentBillsPage() {
         <h1 className="text-app text-[22px] font-semibold">{t('bills.title')}</h1>
       </header>
 
-      <section className="grid shrink-0 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <section className="mb-1 grid shrink-0 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {cards.map((card) => (
           <article
             key={card.key}
@@ -246,8 +246,8 @@ export function StudentBillsPage() {
         ))}
       </section>
 
-      <div className="border-app-border bg-surface flex min-h-[490px] min-w-0 flex-1 flex-col overflow-hidden rounded-xl border xl:min-h-0">
-        <div className="border-app-border flex gap-1 overflow-x-auto border-b px-3">
+      <div className="border-app-border bg-surface mt-3 flex min-h-[490px] min-w-0 flex-1 flex-col overflow-hidden rounded-xl border xl:min-h-0">
+        <div className="border-app-border flex shrink-0 gap-1 overflow-x-auto border-b px-3">
           {(['all', 'pending', 'paid', 'failed', 'cancelled'] as BillTab[]).map((item) => (
             <button
               key={item}

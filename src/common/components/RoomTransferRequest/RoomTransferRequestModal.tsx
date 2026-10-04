@@ -81,7 +81,12 @@ export function RoomTransferRequestModal({
             <Button type="button" variant="secondary" onClick={onClose}>
               {t('common.cancel')}
             </Button>
-            <Button type="submit" disabled={isSubmitting}>
+            <Button
+              type="submit"
+              disabled={
+                isSubmitting || (draft.priceDifferenceRequired && !draft.priceDifferenceAcknowledged)
+              }
+            >
               {isSubmitting ? t('checkIn.submitting') : t('studentRequests.form.submit')}
             </Button>
           </div>

@@ -720,7 +720,7 @@ function RequestDetails({
             <div className="md:border-app-border min-w-0 md:border-l md:pl-4">
               <DetailSection title={t('supportMaintenance.details.history')}>
                 <div className="space-y-3">
-                  {request.history.map((item) => (
+                  {[...request.history].reverse().map((item) => (
                     <div key={item.id} className="flex gap-3">
                       <span
                         className={`${item.state === 'completed' ? 'bg-primary text-on-primary' : 'border-primary text-primary border'} mt-0.5 grid h-4 w-4 shrink-0 place-items-center rounded-full`}

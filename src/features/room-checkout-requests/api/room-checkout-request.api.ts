@@ -3,9 +3,9 @@ import { mapRequestTimeline, type RawTimelineItem } from '../../../common/utils/
 import type {
   Bill,
   PaginatedResponse,
-  RoomCheckoutApproveAssetEvaluation,
+  RefundRecipient,
   RoomCheckoutChecklistAsset,
-  RoomCheckoutExtraCharge,
+  RoomCheckoutInspectBody,
   RoomCheckoutRefundPreview,
   RoomCheckoutRequest,
   RoomCheckoutRequestStatus,
@@ -28,6 +28,10 @@ interface RoomCheckoutRequestDto {
   bed: string
   submittedAt: string
   expectedCheckoutDate: string
+  preferredInspectionDate: string | null
+  inspectionDate: string | null
+  inspectionScheduledBy: string | null
+  inspectionCompletedBy: string | null
   status: string
   reason: string
   studentNote: string | null
@@ -63,6 +67,9 @@ interface RoomCheckoutRequestDto {
   forcedCompletionBy: string | null
   forcedCompletionAt: string | null
   vacatedAt: string | null
+  settlementMessage: string | null
+  settlementActionPath: string | null
+  refundRecipient: RefundRecipient | null
 }
 
 function mapResponse(dto: RoomCheckoutRequestDto): RoomCheckoutRequest {
@@ -80,6 +87,10 @@ function mapResponse(dto: RoomCheckoutRequestDto): RoomCheckoutRequest {
     bed: dto.bed,
     submittedAt: dto.submittedAt,
     expectedCheckoutDate: dto.expectedCheckoutDate,
+    preferredInspectionDate: dto.preferredInspectionDate ?? null,
+    inspectionDate: dto.inspectionDate ?? null,
+    inspectionScheduledBy: dto.inspectionScheduledBy ?? null,
+    inspectionCompletedBy: dto.inspectionCompletedBy ?? null,
     status: dto.status as RoomCheckoutRequestStatus,
     reason: dto.reason,
     studentNote: dto.studentNote ?? '',
@@ -112,11 +123,16 @@ function mapResponse(dto: RoomCheckoutRequestDto): RoomCheckoutRequest {
     forcedCompletionBy: dto.forcedCompletionBy ?? null,
     forcedCompletionAt: dto.forcedCompletionAt ?? null,
     vacatedAt: dto.vacatedAt ?? null,
+    settlementMessage: dto.settlementMessage ?? null,
+    settlementActionPath: dto.settlementActionPath ?? null,
+    refundRecipient: dto.refundRecipient ?? null,
   }
 }
 
 export interface RoomCheckoutCreateBody {
   expectedCheckoutDate: string
+  /** Ngày sinh viên đề xuất BQL kiểm tra phòng: hôm nay ≤ ngày này < expectedCheckoutDate */
+  preferredInspectionDate: string
   reason: string
   studentNote?: string
   attachmentIds?: string[]
@@ -139,9 +155,14 @@ export interface RoomCheckoutRefundProof {
 
 export interface RoomCheckoutApproveBody {
   note?: string
-  assetEvaluations?: RoomCheckoutApproveAssetEvaluation[]
-  extraCharges?: RoomCheckoutExtraCharge[]
+  /** Bắt buộc khi KTX còn phải chi trả tiền hoàn cho sinh viên (refundPayoutAmount > 0) */
   refund?: RoomCheckoutRefundProof
+}
+
+export interface RoomCheckoutAcceptBody {
+  /** Ngày BQL kiểm tra phòng: hôm nay ≤ ngày này < expectedCheckoutDate */
+  inspectionDate: string
+  note?: string
 }
 
 export const roomCheckoutRequestApi = {
@@ -181,6 +202,31 @@ export const roomCheckoutRequestApi = {
     return { ...res, content: res.content.map(mapResponse) }
   },
 
+  /** BQL tiếp nhận yêu cầu và chốt ngày kiểm tra phòng; BE gửi ngày này về cho sinh viên. */
+  async accept(id: string, body: RoomCheckoutAcceptBody): Promise<RoomCheckoutRequest> {
+    const dto = await httpClient<RoomCheckoutRequestDto>(
+      `/management/room-checkout-requests/${id}/accept`,
+      { method: 'PUT', body: JSON.stringify({ inspectionDate: body.inspectionDate, note: body.note || null }) },
+    )
+    return mapResponse(dto)
+  },
+
+  /** Lưu kết quả kiểm tra tài sản + khoản phát sinh. BE cấn trừ nợ rồi chuyển trạng thái. */
+  async inspect(id: string, body: RoomCheckoutInspectBody): Promise<RoomCheckoutRequest> {
+    const dto = await httpClient<RoomCheckoutRequestDto>(
+      `/management/room-checkout-requests/${id}/inspection`,
+      {
+        method: 'PUT',
+        body: JSON.stringify({
+          note: body.note || null,
+          assetEvaluations: body.assetEvaluations ?? [],
+          extraCharges: body.extraCharges ?? [],
+        }),
+      },
+    )
+    return mapResponse(dto)
+  },
+
   /** Tài sản phòng đang ở kèm `checkInBaseline` (hư hại sinh viên đã báo lúc nhận phòng). */
   async getAssetChecklist(id: string): Promise<RoomCheckoutChecklistAsset[]> {
     return httpClient<RoomCheckoutChecklistAsset[]>(
@@ -188,7 +234,7 @@ export const roomCheckoutRequestApi = {
     )
   },
 
-  /** Chỉ dùng khi `pending` (409 nếu đã xử lý). Số trả về là mức tối đa — BE tính lại lúc duyệt. */
+  /** Dùng khi `inspection_scheduled` (xem trước lúc kiểm tra tài sản; 409 nếu trạng thái khác). Số trả về là mức tối đa — BE tính lại lúc duyệt. */
   async previewRefund(id: string): Promise<RoomCheckoutRefundPreview> {
     return httpClient<RoomCheckoutRefundPreview>(
       `/management/room-checkout-requests/${id}/refund-preview`,
@@ -202,8 +248,6 @@ export const roomCheckoutRequestApi = {
         method: 'PUT',
         body: JSON.stringify({
           note: body.note || null,
-          assetEvaluations: body.assetEvaluations ?? [],
-          extraCharges: body.extraCharges ?? [],
           refunded: Boolean(body.refund),
           refundProofAttachmentIds: body.refund?.proofAttachmentIds ?? [],
           refundNote: body.refund?.note || null,

@@ -3,6 +3,7 @@ import { mapRequestTimeline, type RawTimelineItem } from '../../../common/utils/
 import type {
   Bill,
   PaginatedResponse,
+  RefundRecipient,
   RoomTransferAssetEvaluation,
   RoomTransferAttachment,
   RoomTransferLocation,
@@ -48,6 +49,10 @@ interface RoomTransferRequestDto {
   forcedCompletionAt: string | null
   postTransferCheckInId: string | null
   postTransferCheckInStatus: RoomTransferRequest['postTransferCheckInStatus']
+  refundRecipient: RefundRecipient | null
+  priceDifferenceAcknowledged: boolean | null
+  priceDifferenceAcknowledgedAt: string | null
+  acknowledgedPriceDifference: number | null
   history: RawTimelineItem[]
 }
 
@@ -92,6 +97,10 @@ function mapResponse(dto: RoomTransferRequestDto): RoomTransferRequest {
     forcedCompletionAt: dto.forcedCompletionAt ?? null,
     postTransferCheckInId: dto.postTransferCheckInId ?? null,
     postTransferCheckInStatus: dto.postTransferCheckInStatus ?? null,
+    refundRecipient: dto.refundRecipient ?? null,
+    priceDifferenceAcknowledged: dto.priceDifferenceAcknowledged ?? false,
+    priceDifferenceAcknowledgedAt: dto.priceDifferenceAcknowledgedAt ?? null,
+    acknowledgedPriceDifference: dto.acknowledgedPriceDifference ?? null,
   }
 }
 
@@ -102,6 +111,8 @@ export interface RoomTransferCreateBody {
   desiredBedId: string
   reason: string
   attachmentIds?: string[]
+  /** Bắt buộc `true` khi phòng mới có chênh lệch giá so với phòng cũ */
+  priceDifferenceAcknowledged?: boolean
 }
 
 /** Chứng từ BQL đính kèm khi xác nhận đã hoàn trả tiền thừa cho sinh viên. */
@@ -119,6 +130,7 @@ export interface RoomTransferPricePreview {
   monthlyDifference?: number | null
   remainingMonths?: number | null
   totalMonths?: number | null
+  recipient?: RefundRecipient | null
 }
 
 export interface RoomTransferSearchQuery {

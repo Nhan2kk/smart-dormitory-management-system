@@ -11,40 +11,50 @@ import {
   RotateCcw,
   Search,
   ShieldAlert,
+  X,
 } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router'
+import { useAuthStore } from '../../../app/store/auth.store'
 import { useAppStore } from '../../../app/store'
 import { Button, Dropdown, PermissionGate } from '../../../common/components'
 import { PERMISSIONS } from '../../../common/constants/permissions'
 import { useDebounce } from '../../../common/hooks/useDebounce'
 import { getErrorMessage } from '../../../common/services/interceptor'
-import type { BuildingRecord, RoomCheckoutRequest, RoomRecord } from '../../../common/types'
+import type {
+  ApiError,
+  BuildingRecord,
+  RoomCheckoutInspectBody,
+  RoomCheckoutRequest,
+  RoomRecord,
+} from '../../../common/types'
 import { buildingApi } from '../../buildings/api/building.api'
 import { roomApi } from '../../rooms/api/room.api'
 import {
   roomCheckoutRequestApi,
   type RoomCheckoutApproveBody,
 } from '../api/room-checkout-request.api'
-import { CheckoutApproveModal } from '../components/CheckoutApproveModal'
+import { CheckoutInspectionModal } from '../components/CheckoutInspectionModal'
+import { CheckoutRefundModal } from '../components/CheckoutRefundModal'
+import { CheckoutScheduleModal } from '../components/CheckoutScheduleModal'
 import { CheckoutForceCompleteModal } from '../components/CheckoutForceCompleteModal'
 import { CheckoutRefundSummary } from '../components/CheckoutRefundSummary'
 import { RoomCheckoutRequestsTable } from '../components/RoomCheckoutRequestsTable'
-import { CHECKOUT_STATUS_CLASS as STATUS_CLASS } from '../constants'
+import { CHECKOUT_STATUS_CLASS as STATUS_CLASS, CHECKOUT_STATUS_VALUES } from '../constants'
 import { useRoomCheckoutRequestsAdmin } from '../hooks/useRoomCheckoutRequestsAdmin'
 
-const STATUS_VALUES = ['pending', 'awaiting_settlement', 'approved', 'rejected'] as const
+const STATUS_VALUES = CHECKOUT_STATUS_VALUES
 
 export function RoomCheckoutRequestsPage() {
   const [searchParams] = useSearchParams()
   const { t, i18n } = useTranslation()
   const { notify } = useAppStore()
+  const { user } = useAuthStore()
   const [buildings, setBuildings] = useState<BuildingRecord[]>([])
   const [rooms, setRooms] = useState<RoomRecord[]>([])
   const [selectedId, setSelectedId] = useState('')
   const [linkedRequest, setLinkedRequest] = useState<RoomCheckoutRequest | null>(null)
-  const [selectedRows, setSelectedRows] = useState<string[]>([])
   const [keyword, setKeyword] = useState('')
   const [status, setStatus] = useState('all')
   const [building, setBuilding] = useState('all')
@@ -54,7 +64,9 @@ export function RoomCheckoutRequestsPage() {
   const [pageSize, setPageSize] = useState(20)
   const [note, setNote] = useState('')
   const [isProcessing, setIsProcessing] = useState(false)
-  const [approveOpen, setApproveOpen] = useState(false)
+  const [scheduleOpen, setScheduleOpen] = useState(false)
+  const [inspectOpen, setInspectOpen] = useState(false)
+  const [refundOpen, setRefundOpen] = useState(false)
   const [forceCompleteOpen, setForceCompleteOpen] = useState(false)
   const locale = i18n.resolvedLanguage === 'en' ? 'en-US' : 'vi-VN'
   const debouncedKeyword = useDebounce(keyword, 350)
@@ -89,10 +101,6 @@ export function RoomCheckoutRequestsPage() {
   useEffect(() => {
     if (error) notify(getErrorMessage(error), 'error')
   }, [error, notify])
-
-  useEffect(() => {
-    if (!selectedId && items.length > 0) setSelectedId(items[0].id)
-  }, [items, selectedId])
 
   useEffect(() => {
     const id = searchParams.get('id')
@@ -134,19 +142,66 @@ export function RoomCheckoutRequestsPage() {
 
   const money = (value: number) => `${new Intl.NumberFormat(locale).format(value)} đ`
 
+  /** Tiếp nhận: chốt ngày kiểm tra phòng, BE gửi ngày này về cho sinh viên. */
+  const handleAccept = async (inspectionDate: string, acceptNote: string) => {
+    if (!selected) return
+    setIsProcessing(true)
+    try {
+      await roomCheckoutRequestApi.accept(selected.id, { inspectionDate, note: acceptNote })
+      setScheduleOpen(false)
+      await reload()
+      notify(t('roomCheckout.messages.accepted'), 'success')
+    } catch (e) {
+      notify(
+        getErrorMessage(e),
+        (e as ApiError).code === 'INSPECTION_DATE_INVALID' ? 'warning' : 'error',
+      )
+    } finally {
+      setIsProcessing(false)
+    }
+  }
+
+  const handleInspect = async (body: RoomCheckoutInspectBody) => {
+    if (!selected) return
+    setIsProcessing(true)
+    try {
+      const result = await roomCheckoutRequestApi.inspect(selected.id, body)
+      setInspectOpen(false)
+      await reload()
+      notify(
+        t(
+          result.status === 'awaiting_settlement'
+            ? 'roomCheckout.messages.inspectedAwaitingSettlement'
+            : 'roomCheckout.messages.inspected',
+        ),
+        'success',
+      )
+    } catch (e) {
+      notify(getErrorMessage(e), 'error')
+      // Để modal biết mà tải lại preview (vd nợ vừa thay đổi)
+      throw e
+    } finally {
+      setIsProcessing(false)
+    }
+  }
+
   const handleApprove = async (body: RoomCheckoutApproveBody) => {
     if (!selected) return
     setIsProcessing(true)
     try {
-      await roomCheckoutRequestApi.approve(selected.id, { ...body, note: note || undefined })
-      setNote('')
-      setApproveOpen(false)
+      await roomCheckoutRequestApi.approve(selected.id, body)
+      setRefundOpen(false)
       await reload()
       notify(t('roomCheckout.messages.approved'), 'success')
     } catch (e) {
-      notify(getErrorMessage(e), 'error')
-      // Để modal biết mà tải lại preview (vd BE chặn vì thiếu chứng từ)
-      throw e
+      if ((e as ApiError).code === 'SETTLEMENT_NOT_COMPLETED') {
+        // Sinh viên chưa trả xong: không phải lỗi hệ thống, đóng modal và tải lại trạng thái mới
+        setRefundOpen(false)
+        notify(getErrorMessage(e), 'warning')
+        await reload()
+      } else {
+        notify(getErrorMessage(e), 'error')
+      }
     } finally {
       setIsProcessing(false)
     }
@@ -197,8 +252,8 @@ export function RoomCheckoutRequestsPage() {
         <h1 className="text-app text-[22px] font-semibold">{t('roomCheckout.title')}</h1>
       </header>
 
-      <div className="grid min-h-0 flex-1 gap-3 xl:grid-cols-[minmax(650px,1fr)_370px]">
-        <section className="border-app-border bg-surface flex min-h-[560px] flex-col overflow-hidden rounded-xl border xl:min-h-0">
+      <div className="flex min-h-0 flex-1 flex-col">
+        <section className="border-app-border bg-surface flex min-h-[560px] flex-1 flex-col overflow-hidden rounded-xl border xl:min-h-0">
           <div className="border-app-border shrink-0 space-y-2 border-b p-3">
             <div className="flex gap-2">
               <label className="focus-group border-app-border bg-surface flex min-w-0 flex-1 items-center rounded-lg border px-3">
@@ -280,36 +335,68 @@ export function RoomCheckoutRequestsPage() {
             totalItems={totalElements}
             onPageChange={setPage}
             onPageSizeChange={setPageSize}
-            selectedRows={selectedRows}
-            onSelectedRowsChange={setSelectedRows}
-            selectedId={selectedId}
+            layoutScope={user?.id ?? ''}
             onSelect={setSelectedId}
             formatDate={formatDate}
             formatDateTime={formatDateTime}
           />
         </section>
 
-        <CheckoutDetails
-          request={selected}
-          locale={locale}
-          note={note}
-          money={money}
-          isProcessing={isProcessing}
-          onNoteChange={setNote}
-          onClose={() => setSelectedId('')}
-          onApprove={() => setApproveOpen(true)}
-          onReject={() => void handleReject()}
-          onForceComplete={() => setForceCompleteOpen(true)}
-          onDownload={() => notify(t('roomCheckout.messages.downloaded'), 'success')}
-        />
       </div>
 
-      {approveOpen && selected && (
-        <CheckoutApproveModal
+      {selected && selectedId && (
+        <div
+          className="mobile-overlay fixed inset-0 z-40 flex items-center justify-center p-4"
+          onMouseDown={() => setSelectedId('')}
+        >
+          <div
+            className="flex max-h-[90vh] w-full max-w-2xl min-h-0"
+            onMouseDown={(event) => event.stopPropagation()}
+          >
+            <CheckoutDetails
+              request={selected}
+              locale={locale}
+              note={note}
+              money={money}
+              isProcessing={isProcessing}
+              onNoteChange={setNote}
+              onClose={() => setSelectedId('')}
+              onAccept={() => setScheduleOpen(true)}
+              onInspect={() => setInspectOpen(true)}
+              onApprove={() => setRefundOpen(true)}
+              onReject={() => void handleReject()}
+              onForceComplete={() => setForceCompleteOpen(true)}
+              onDownload={() => notify(t('roomCheckout.messages.downloaded'), 'success')}
+            />
+          </div>
+        </div>
+      )}
+
+      {scheduleOpen && selected && (
+        <CheckoutScheduleModal
+          request={selected}
+          formatDate={formatDate}
+          isSubmitting={isProcessing}
+          onClose={() => setScheduleOpen(false)}
+          onSubmit={(date, acceptNote) => void handleAccept(date, acceptNote)}
+        />
+      )}
+      {inspectOpen && selected && (
+        <CheckoutInspectionModal
           requestId={selected.id}
           money={money}
           isSubmitting={isProcessing}
-          onClose={() => setApproveOpen(false)}
+          onClose={() => setInspectOpen(false)}
+          onSubmit={handleInspect}
+        />
+      )}
+      {refundOpen && selected && (
+        <CheckoutRefundModal
+          request={selected}
+          money={money}
+          formatDate={formatDate}
+          isSubmitting={isProcessing}
+          onClose={() => setRefundOpen(false)}
           onSubmit={handleApprove}
         />
       )}
@@ -332,6 +419,8 @@ function CheckoutDetails({
   isProcessing,
   onNoteChange,
   onClose,
+  onAccept,
+  onInspect,
   onApprove,
   onReject,
   onForceComplete,
@@ -344,6 +433,8 @@ function CheckoutDetails({
   isProcessing: boolean
   onNoteChange: (value: string) => void
   onClose: () => void
+  onAccept: () => void
+  onInspect: () => void
   onApprove: () => void
   onReject: () => void
   onForceComplete: () => void
@@ -368,6 +459,8 @@ function CheckoutDetails({
   const date = new Intl.DateTimeFormat(locale).format(
     new Date(`${request.expectedCheckoutDate}T00:00:00`),
   )
+  const formatInspectionDate = (value: string) =>
+    new Intl.DateTimeFormat(locale).format(new Date(`${value}T00:00:00`))
   // Còn giữ giường: đã duyệt nhưng chưa đến hết ngày trả phòng, hoặc đang chờ sinh viên tất toán
   const canForceComplete =
     request.status === 'awaiting_settlement' ||
@@ -378,12 +471,22 @@ function CheckoutDetails({
     request.bills.length > 0
 
   return (
-    <aside className="border-app-border bg-surface flex min-h-[420px] flex-col overflow-hidden rounded-xl border xl:min-h-0">
+    <aside className="border-app-border bg-surface flex min-h-0 w-full flex-col overflow-hidden rounded-xl border shadow-2xl">
       <div className="border-app-border flex shrink-0 items-center justify-between border-b px-4 py-3">
         <h2 className="text-app text-sm font-semibold">{t('roomCheckout.details.title')}</h2>
-        <span className={`${STATUS_CLASS[request.status]} status-badge`}>
-          {t(`roomCheckout.status.${request.status}`)}
-        </span>
+        <div className="flex items-center gap-2">
+          <span className={`${STATUS_CLASS[request.status]} status-badge`}>
+            {t(`roomCheckout.status.${request.status}`)}
+          </span>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label={t('common.close')}
+            className="text-app-muted interactive-muted rounded-lg p-1"
+          >
+            <X size={18} />
+          </button>
+        </div>
       </div>
       <div className="app-scrollbar min-h-0 flex-1 space-y-4 overflow-y-auto p-4">
         <div className="flex items-center justify-between gap-3">
@@ -393,8 +496,20 @@ function CheckoutDetails({
           </span>
         </div>
 
-        {request.status === 'awaiting_settlement' && (
+        {request.status === 'inspection_scheduled' && request.inspectionDate && (
+          <div className="soft-primary rounded-lg p-3 leading-5">
+            {t('roomCheckout.details.inspectionScheduledNotice', {
+              date: formatInspectionDate(request.inspectionDate),
+            })}
+          </div>
+        )}
+        {request.status === 'inspected' && (
           <div className="soft-accent rounded-lg p-3 leading-5">
+            {t('roomCheckout.details.inspectedNotice')}
+          </div>
+        )}
+        {request.status === 'awaiting_settlement' && (
+          <div className="soft-warning rounded-lg p-3 leading-5">
             {t('roomCheckout.details.awaitingSettlementNotice')}
           </div>
         )}
@@ -455,6 +570,22 @@ function CheckoutDetails({
               icon={<CalendarDays size={15} />}
             />
             <InfoRow
+              label={t('roomCheckout.details.preferredInspectionDate')}
+              value={
+                request.preferredInspectionDate
+                  ? formatInspectionDate(request.preferredInspectionDate)
+                  : '—'
+              }
+              icon={<CalendarDays size={15} />}
+            />
+            {request.inspectionDate && (
+              <InfoRow
+                label={t('roomCheckout.details.inspectionDate')}
+                value={formatInspectionDate(request.inspectionDate)}
+                icon={<CalendarDays size={15} />}
+              />
+            )}
+            <InfoRow
               label={t('roomCheckout.details.reason')}
               value={request.reason}
               icon={<FileText size={15} />}
@@ -500,7 +631,8 @@ function CheckoutDetails({
 
         <DetailSection title={t('roomCheckout.details.history')}>
           <div className="space-y-3">
-            {request.history.map((item) => (
+            {/* Mới nhất ở trên, cũ nhất ở dưới */}
+            {[...request.history].reverse().map((item) => (
               <div key={item.id} className="flex gap-3">
                 <span
                   className={`${item.state === 'completed' ? 'bg-primary text-on-primary' : 'border-primary text-primary border'} mt-0.5 grid h-4 w-4 shrink-0 place-items-center rounded-full`}
@@ -622,7 +754,35 @@ function CheckoutDetails({
           {t('common.close')}
         </Button>
         <PermissionGate permission={PERMISSIONS.ROOM_CHECKOUT_PROCESS}>
-          {canForceComplete ? (
+          {request.status === 'pending' && (
+            <>
+              <Button variant="danger" onClick={onReject} disabled={isProcessing}>
+                {t('roomCheckout.actions.reject')}
+              </Button>
+              <Button onClick={onAccept} disabled={isProcessing}>
+                {t('roomCheckout.actions.accept')}
+              </Button>
+            </>
+          )}
+          {request.status === 'inspection_scheduled' && (
+            <Button className="col-span-2" onClick={onInspect} disabled={isProcessing}>
+              {t('roomCheckout.actions.inspect')}
+            </Button>
+          )}
+          {request.status === 'inspected' && (
+            <Button className="col-span-2" onClick={onApprove} disabled={isProcessing}>
+              {t('roomCheckout.actions.refundAndApprove')}
+            </Button>
+          )}
+          {request.status === 'awaiting_settlement' && (
+            <>
+              <Button disabled>{t('roomCheckout.actions.approve')}</Button>
+              <Button variant="secondary" onClick={onForceComplete} disabled={isProcessing}>
+                {t('roomCheckout.actions.forceComplete')}
+              </Button>
+            </>
+          )}
+          {request.status === 'approved' && canForceComplete && (
             <Button
               variant="secondary"
               className="col-span-2"
@@ -631,19 +791,6 @@ function CheckoutDetails({
             >
               {t('roomCheckout.actions.forceComplete')}
             </Button>
-          ) : (
-            <>
-              <Button
-                variant="danger"
-                onClick={onReject}
-                disabled={isProcessing || request.status !== 'pending'}
-              >
-                {t('roomCheckout.actions.reject')}
-              </Button>
-              <Button onClick={onApprove} disabled={isProcessing || request.status !== 'pending'}>
-                {t('roomCheckout.actions.approve')}
-              </Button>
-            </>
           )}
         </PermissionGate>
       </div>

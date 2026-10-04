@@ -2,9 +2,9 @@ import { FileText, ImagePlus, Landmark, X } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
-import { Button, PriceDifferencePreview } from '../../../common/components'
+import { Button, PriceDifferencePreview, RefundRecipientCard } from '../../../common/components'
 import { getErrorMessage } from '../../../common/services/interceptor'
-import type { AttachmentRecord } from '../../../common/types'
+import type { AttachmentRecord, RefundRecipient } from '../../../common/types'
 import { attachmentApi } from '../../attachments/api/attachment.api'
 import type {
   RoomTransferPricePreview,
@@ -22,6 +22,7 @@ export function RefundProofModal({
   mode,
   refundAmount,
   pricePreview,
+  recipient,
   money,
   isSubmitting,
   onClose,
@@ -30,6 +31,7 @@ export function RefundProofModal({
   mode: 'approve' | 'markRefunded'
   refundAmount: number
   pricePreview: RoomTransferPricePreview | null
+  recipient?: RefundRecipient | null
   money: (value: number) => string
   isSubmitting: boolean
   onClose: () => void
@@ -99,6 +101,7 @@ export function RefundProofModal({
           {pricePreview && (
             <PriceDifferencePreview preview={pricePreview} money={money} audience="admin" />
           )}
+          <RefundRecipientCard recipient={recipient ?? pricePreview?.recipient ?? null} />
 
           <div>
             <p className="text-app mb-1.5 font-semibold">

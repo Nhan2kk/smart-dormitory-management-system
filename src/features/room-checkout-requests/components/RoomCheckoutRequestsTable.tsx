@@ -1,4 +1,4 @@
-import { Eye, MoreVertical } from 'lucide-react'
+import { Eye } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { DataTable } from '../../../common/components'
 import type { DataTableColumn, RoomCheckoutRequest } from '../../../common/types'
@@ -12,9 +12,7 @@ type RoomCheckoutRequestsTableProps = {
   totalItems: number
   onPageChange: (page: number) => void
   onPageSizeChange: (pageSize: number) => void
-  selectedRows: string[]
-  onSelectedRowsChange: (ids: string[]) => void
-  selectedId: string
+  layoutScope: string
   onSelect: (id: string) => void
   formatDate: (value: string) => string
   formatDateTime: (value: string) => string
@@ -28,9 +26,7 @@ export function RoomCheckoutRequestsTable({
   totalItems,
   onPageChange,
   onPageSizeChange,
-  selectedRows,
-  onSelectedRowsChange,
-  selectedId,
+  layoutScope,
   onSelect,
   formatDate,
   formatDateTime,
@@ -123,14 +119,6 @@ export function RoomCheckoutRequestsTable({
           >
             <Eye size={15} />
           </button>
-          <button
-            type="button"
-            title={t('roomCheckout.moreActions')}
-            aria-label={t('roomCheckout.moreActions')}
-            className="text-app-muted interactive-muted grid h-8 w-8 place-items-center rounded-lg"
-          >
-            <MoreVertical size={15} />
-          </button>
         </div>
       ),
     },
@@ -144,25 +132,21 @@ export function RoomCheckoutRequestsTable({
       getRowKey={(request) => request.id}
       isLoading={isLoading}
       emptyContent={t('roomCheckout.table.noResults')}
+      minWidth={1100}
+      layoutPersistence={{ mode: 'local', scopeKey: layoutScope }}
+      features={{
+        pinning: { enabled: true },
+        resizing: { enabled: true },
+      }}
       onRowClick={(request) => onSelect(request.id)}
-      isRowSelected={(request) => request.id === selectedId}
       mobileRowActionLabel={t('common.view')}
+      mobileGridColumns={3}
       pagination={{
         currentPage: page,
         pageSize,
         totalItems,
         onPageChange,
         onPageSizeChange,
-      }}
-      features={{
-        selection: {
-          enabled: true,
-          type: 'checkbox',
-          selectedKeys: selectedRows,
-          onChange: (keys) => onSelectedRowsChange(keys.map(String)),
-          showToolbar: false,
-          preserveOnPageChange: true,
-        },
       }}
     />
   )

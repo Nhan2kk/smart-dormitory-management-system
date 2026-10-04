@@ -1,5 +1,6 @@
 import { Download, FileText, Image } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { RefundRecipientCard } from '../../../common/components'
 import type { RoomCheckoutRequest } from '../../../common/types'
 
 /**
@@ -68,10 +69,15 @@ export function CheckoutRefundSummary({
               )}
             </span>
           </div>
+          <RefundRecipientCard recipient={request.refundRecipient} />
           {request.refundConfirmedAt && (
             <p className="text-app-muted">
-              {t('roomCheckout.details.refundConfirmedAtLabel')}{' '}
-              {dateTime(request.refundConfirmedAt)}
+              {request.refundConfirmedBy
+                ? t('roomCheckout.details.refundConfirmedBy', {
+                    by: request.refundConfirmedBy,
+                    at: dateTime(request.refundConfirmedAt),
+                  })
+                : `${t('roomCheckout.details.refundConfirmedAtLabel')} ${dateTime(request.refundConfirmedAt)}`}
             </p>
           )}
           {request.refundProofs.length > 0 && (

@@ -2,12 +2,25 @@ import type { AssetRecord } from './asset.type'
 import type { Bill } from './bill.type'
 import type {
   RoomTransferAssetEvaluation,
+  RefundRecipient,
   RoomTransferAttachment,
   RoomTransferHistoryItem,
 } from './room-transfer-request.type'
 import type { CostResponsibility } from './support-maintenance-request.type'
 
-export type RoomCheckoutRequestStatus = 'pending' | 'awaiting_settlement' | 'approved' | 'rejected'
+/**
+ * pending → inspection_scheduled (BQL tiếp nhận + hẹn ngày kiểm tra) → inspected (đã kiểm tra tài
+ * sản, không còn khoản sinh viên phải nộp: chờ hoàn tiền & duyệt) | awaiting_settlement (sinh viên
+ * còn phải thanh toán) → approved. `rejected` có thể xảy ra ở pending.
+ */
+export type RoomCheckoutRequestStatus =
+  | 'pending'
+  | 'inspection_scheduled'
+  | 'inspected'
+  | 'awaiting_settlement'
+  | 'approved'
+  | 'rejected'
+  | 'expired'
 
 export type RoomCheckoutExtraCharge = {
   title: string
@@ -30,6 +43,12 @@ export type RoomCheckoutRequest = {
   building: string
   submittedAt: string
   expectedCheckoutDate: string
+  // Ngày sinh viên đề xuất BQL có thể kiểm tra phòng (≤ ngày dự kiến trả)
+  preferredInspectionDate: string | null
+  // Ngày BQL chốt kiểm tra phòng (gửi lại cho sinh viên khi tiếp nhận)
+  inspectionDate: string | null
+  inspectionScheduledBy: string | null
+  inspectionCompletedBy: string | null
   status: RoomCheckoutRequestStatus
   reason: string
   studentNote: string
@@ -66,6 +85,10 @@ export type RoomCheckoutRequest = {
   forcedCompletionAt: string | null
   // Thời điểm sinh viên thật sự rời phòng; null = chưa rời (vẫn giữ giường đến hết ngày trả phòng)
   vacatedAt: string | null
+  // Cảnh báo công nợ khi `awaiting_settlement`; null nếu không có
+  settlementMessage: string | null
+  settlementActionPath: string | null
+  refundRecipient: RefundRecipient | null
 }
 
 /** Hư hại sinh viên đã báo lúc nhận phòng — BQL không tính đền bù khoản này. */
@@ -92,6 +115,12 @@ export type RoomCheckoutApproveAssetEvaluation = {
 }
 
 /** Xem trước tiền hoàn — số tối đa (chưa tính đền bù BQL nhập lúc duyệt), BE mới là nguồn sự thật. */
+export type RoomCheckoutInspectBody = {
+  note?: string
+  assetEvaluations?: RoomCheckoutApproveAssetEvaluation[]
+  extraCharges?: RoomCheckoutExtraCharge[]
+}
+
 export type RoomCheckoutRefundPreview = {
   refundAmount: number | null
   monthlyRentPrice: number | null
@@ -103,4 +132,5 @@ export type RoomCheckoutRefundPreview = {
   debtOffsetAmount: number | null
   refundPayoutAmount: number | null
   remainingDebtAfterOffset: number | null
+  recipient: RefundRecipient | null
 }

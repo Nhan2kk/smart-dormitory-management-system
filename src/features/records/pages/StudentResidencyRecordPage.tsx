@@ -19,7 +19,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
 import { useAuthStore } from '../../../app/store/auth.store'
-import { DataTable, Pagination } from '../../../common/components'
+import { DataTable } from '../../../common/components'
 import type {
   DataTableColumn,
   ResidencyRecordResponse,
@@ -382,10 +382,9 @@ export function StudentResidencyRecordPage() {
             <h2 className="text-app text-sm font-semibold">{t('records.student.historyTitle')}</h2>
           </div>
 
-          <div className="app-scrollbar overflow-auto p-2.5 md:min-h-0 md:flex-1 md:p-0">
+          <div className="flex min-h-0 flex-col overflow-visible md:flex-1 md:overflow-hidden">
             <DataTable
-              pagination={false}
-              columnTools={false}
+              tableId="student-residency-history.list"
               columns={columns}
               rows={historyRecords}
               getRowKey={(record) => record.id}
@@ -393,18 +392,21 @@ export function StudentResidencyRecordPage() {
               onRowClick={(record) => setSelectedRecord(record)}
               isRowSelected={(record) => selectedRecord?.id === record.id}
               minWidth={700}
+              layoutPersistence={{ mode: 'local', scopeKey: user?.id ?? '' }}
+              features={{
+                pinning: { enabled: true },
+                resizing: { enabled: true },
+              }}
+              mobileGridColumns={3}
               renderCard={renderHistoryCard}
               emptyContent={t('records.table.empty')}
-            />
-          </div>
-
-          <div className="border-app-border shrink-0 border-t p-3">
-            <Pagination
-              currentPage={page}
-              totalItems={totalElements}
-              pageSize={pageSize}
-              onPageSizeChange={setPageSize}
-              onPageChange={setPage}
+              pagination={{
+                currentPage: page,
+                pageSize,
+                totalItems: totalElements,
+                onPageChange: setPage,
+                onPageSizeChange: setPageSize,
+              }}
             />
           </div>
         </section>

@@ -1,7 +1,7 @@
 import { clearAuthSession, getAuthSession, setAuthSession } from '../../app/auth/auth.session'
 import { refreshAuthSession } from '../../features/auth/api/auth.api'
 import { appConfig } from '../../config'
-import type { RequestOptions } from '../types'
+import type { ApiError, RequestOptions } from '../types'
 
 let refreshPromise: ReturnType<typeof refreshAuthSession> | null = null
 
@@ -32,8 +32,14 @@ async function parseResponse<T>(response: Response): Promise<T> {
               typeof body.message === 'string'
             ? body.message
             : `Yêu cầu thất bại (${response.status})`
-    const error = new Error(message) as Error & { status?: number }
+    const error = new Error(message) as ApiError
     error.status = response.status
+    if (body && typeof body === 'object') {
+      if ('code' in body && typeof body.code === 'string') error.code = body.code
+      if ('actionPath' in body && typeof body.actionPath === 'string') {
+        error.actionPath = body.actionPath
+      }
+    }
     throw error
   }
 

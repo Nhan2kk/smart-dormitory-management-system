@@ -1,5 +1,5 @@
 import { httpClient } from '../../../common/services/axios'
-import type { Gender, StudentAccountProfile, StudentStatus } from '../../../common/types'
+import type { DormFinancialStatus, Gender, StudentAccountProfile, StudentStatus } from '../../../common/types'
 
 type EmergencyContactResponse = {
   id: string
@@ -47,6 +47,7 @@ type StudentProfileResponse = {
   bankName: string | null
   bankBranch: string | null
   status: StudentStatus
+  dormFinancialStatus?: DormFinancialStatus | null
   createdAt: string
   emergencyContacts: EmergencyContactResponse[]
 }
@@ -70,6 +71,7 @@ function mapProfile(response: StudentProfileResponse): StudentAccountProfile {
     status: response.status === 'inactive' ? 'inactive' : 'active',
     role: 'STUDENT',
     createdAt: response.createdAt,
+    dormFinancialStatus: response.dormFinancialStatus ?? null,
     personal: {
       birthDate: text(response.dateOfBirth),
       birthPlace: text(response.placeOfBirth),

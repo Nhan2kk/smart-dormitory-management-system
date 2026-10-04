@@ -9,6 +9,7 @@ export type RawTimelineItem = {
 const CAMEL_CASE_STATUS: Record<string, string> = {
   awaiting_approval: 'awaitingApproval',
   awaiting_settlement: 'awaitingSettlement',
+  inspection_scheduled: 'inspectionScheduled',
 }
 
 const TERMINAL_STATUSES = new Set(['approved', 'rejected', 'completed', 'cancelled', 'expired'])

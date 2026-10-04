@@ -16,4 +16,5 @@ export {
   RoomTransferFields,
   RoomTransferRequestModal,
 } from './RoomTransferRequest'
+export { RefundRecipientCard } from './RefundRecipientCard'
 export type { SidebarNavigationItem, SidebarProps } from './Sidebar'

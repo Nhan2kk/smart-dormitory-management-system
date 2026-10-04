@@ -50,7 +50,6 @@ export function ProfileEditPage() {
     return <LoadingOverlay className="h-full" />
   }
 
-  const maskedAccountNumber = `•••• •••• ${profile.payment.accountNumber.slice(-4)}`
   const educationDetails = [
     [t('profile.fields.program'), profile.education.program],
     [t('profile.fields.enrollmentDate'), profile.education.enrollmentDate],
@@ -73,7 +72,7 @@ export function ProfileEditPage() {
       </header>
 
       <div className="app-scrollbar grid min-h-0 flex-1 gap-3 overflow-y-auto xl:grid-cols-[280px_minmax(0,1fr)] xl:overflow-hidden">
-        <aside className="grid min-h-0 content-start gap-3">
+        <aside className="app-scrollbar grid min-h-0 content-start gap-3 xl:overflow-y-auto">
           <div className="border-app-border bg-surface overflow-hidden rounded-xl border">
             <div className="from-primary/25 to-secondary/30 h-16 bg-gradient-to-r xl:h-20" />
             <section className="-mt-9 flex items-end gap-3 px-4 xl:-mt-12 xl:flex-col xl:items-center xl:text-center">
@@ -86,6 +85,11 @@ export function ProfileEditPage() {
                 <span className="soft-success status-badge text-success mt-1.5">
                   {t('profile.activeAccount')}
                 </span>
+                {profile.dormFinancialStatus === 'unsettled' && (
+                  <span className="soft-warning status-badge mt-1.5 ml-1.5">
+                    {t('students.dormFinancialStatus.unsettled')}
+                  </span>
+                )}
               </div>
             </section>
 
@@ -133,7 +137,7 @@ export function ProfileEditPage() {
               </div>
               <div className="bg-surface-muted/60 rounded-lg px-2.5 py-1.5">
                 <dt className="text-app-muted text-xs">{t('profile.fields.accountNumber')}</dt>
-                <dd className="text-app font-semibold tracking-wide">{maskedAccountNumber}</dd>
+                <dd className="text-app font-semibold tracking-wide">{profile.payment.accountNumber || '—'}</dd>
               </div>
               <div className="bg-surface-muted/60 rounded-lg px-2.5 py-1.5">
                 <dt className="text-app-muted text-xs">{t('profile.fields.bank')}</dt>

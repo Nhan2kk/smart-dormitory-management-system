@@ -3,6 +3,8 @@ export type Gender = 'male' | 'female' | 'other'
 
 export type ResidencyStatus = 'resident' | 'checked_out' | 'pending'
 
+export type DormFinancialStatus = 'cleared' | 'unsettled'
+
 export type Student = {
   id: string
   studentCode: string
@@ -22,6 +24,41 @@ export type Student = {
   endDate?: string | null
   notes?: string | null
   status: StudentStatus
+  dormFinancialStatus?: DormFinancialStatus | null
+  // Các trường bổ sung BE trả về trong hồ sơ sinh viên (đều có thể thiếu/null)
+  className?: string | null
+  placeOfBirth?: string | null
+  nationality?: string | null
+  ethnicity?: string | null
+  religion?: string | null
+  studentType?: string | null
+  policyCategory?: string | null
+  region?: string | null
+  documentType?: string | null
+  documentIssueDate?: string | null
+  documentIssuedBy?: string | null
+  documentExpiryDate?: string | null
+  contactAddress?: string | null
+  university?: string | null
+  campus?: string | null
+  major?: string | null
+  specialization?: string | null
+  educationSystem?: string | null
+  educationLevel?: string | null
+  enrollmentDate?: string | null
+  coursePeriod?: string | null
+  currentAcademicYear?: string | null
+  accountHolder?: string | null
+  accountNumber?: string | null
+  bankName?: string | null
+  bankBranch?: string | null
+  emergencyContacts?: {
+    id: string
+    fullName: string
+    relationship: string
+    phone: string
+    address: string
+  }[]
   createdAt: string
 }
 
