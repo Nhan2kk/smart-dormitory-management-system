@@ -14,8 +14,9 @@ import {
   YAxis,
 } from 'recharts'
 import { useAppStore } from '../../../app/store'
-import { Button, Dropdown, Pagination, PermissionGate } from '../../../common/components'
+import { Button, Dropdown, PermissionGate } from '../../../common/components'
 import { PERMISSIONS } from '../../../common/constants'
+import { RoomReportTable } from '../components/RoomReportTable'
 import type { RoomReportStatus } from '../../../common/types'
 import {
   MOCK_ROOM_REPORT,
@@ -26,11 +27,6 @@ import {
 } from '../../../mocks/room-report.mock'
 
 const ROOM_STATUSES: RoomReportStatus[] = ['occupied', 'vacant', 'maintenance']
-const STATUS_STYLE: Record<RoomReportStatus, string> = {
-  occupied: 'soft-success',
-  vacant: 'soft-warning',
-  maintenance: 'soft-danger',
-}
 const CHART_STYLE = {
   occupied: { fill: 'fill-primary', marker: 'bg-primary' },
   vacant: { fill: 'fill-warning', marker: 'bg-warning' },
@@ -102,7 +98,6 @@ export function RoomReportPage() {
     (row) => !normalizedKeyword || row.room.toLocaleLowerCase(locale).includes(normalizedKeyword),
   )
   const safePage = Math.min(page, Math.max(1, Math.ceil(filteredRows.length / pageSize)))
-  const pageRows = filteredRows.slice((safePage - 1) * pageSize, safePage * pageSize)
 
   const totalCapacity = baseRows.reduce((sum, row) => sum + row.capacity, 0)
   const totalOccupants = baseRows.reduce((sum, row) => sum + row.occupants, 0)
@@ -387,90 +382,16 @@ export function RoomReportPage() {
             />
           </label>
         </div>
-        <div className="app-scrollbar min-h-0 flex-1 overflow-auto">
-          <table className="w-full min-w-[1120px] table-fixed whitespace-nowrap">
-            <colgroup>
-              <col className="w-[60px]" />
-              <col className="w-[120px]" />
-              <col className="w-[85px]" />
-              <col className="w-[105px]" />
-              <col className="w-[150px]" />
-              <col className="w-[100px]" />
-              <col className="w-[95px]" />
-              <col className="w-[105px]" />
-              <col className="w-[190px]" />
-              <col className="w-[135px]" />
-            </colgroup>
-            <thead className="table-head text-app-muted sticky top-0 z-10">
-              <tr>
-                <th className="px-3 py-2 font-semibold">{t('common.sequenceNumber')}</th>
-                <th className="px-3 py-2 font-semibold">{t('roomReport.table.building')}</th>
-                <th className="px-3 py-2 font-semibold">{t('roomReport.table.floor')}</th>
-                <th className="px-3 py-2 font-semibold">{t('roomReport.table.room')}</th>
-                <th className="px-3 py-2 font-semibold">{t('roomReport.table.roomType')}</th>
-                <th className="px-3 py-2 font-semibold">{t('roomReport.table.capacity')}</th>
-                <th className="px-3 py-2 font-semibold">{t('roomReport.table.occupied')}</th>
-                <th className="px-3 py-2 font-semibold">{t('roomReport.table.vacant')}</th>
-                <th className="px-3 py-2 font-semibold">{t('roomReport.table.occupancy')}</th>
-                <th className="px-3 py-2 font-semibold">{t('roomReport.table.status')}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {pageRows.length === 0 ? (
-                <tr>
-                  <td colSpan={10} className="text-app-muted py-10 text-center">
-                    {t('roomReport.table.empty')}
-                  </td>
-                </tr>
-              ) : (
-                pageRows.map((row, index) => {
-                  const rate = row.capacity === 0 ? 0 : (row.occupants / row.capacity) * 100
-                  return (
-                    <tr key={row.id} className="hover:bg-secondary/10">
-                      <td data-column="index" className="text-app-muted px-3 py-2">
-                        {(safePage - 1) * pageSize + index + 1}
-                      </td>
-                      <td className="px-3 py-2 text-center">{displayBuilding(row.building)}</td>
-                      <td className="px-3 py-2 text-center">{row.floor}</td>
-                      <td className="text-app px-3 py-2 text-center font-semibold">{row.room}</td>
-                      <td className="px-3 py-2">
-                        {t(`occupancyReport.roomTypes.${row.roomType}`)}
-                      </td>
-                      <td className="px-3 py-2 text-center">{row.capacity}</td>
-                      <td className="px-3 py-2 text-center">{row.occupants}</td>
-                      <td className="px-3 py-2 text-center">{row.capacity - row.occupants}</td>
-                      <td className="px-3 py-2">
-                        <div className="flex items-center gap-2">
-                          <div className="bg-surface-muted h-2 flex-1 overflow-hidden rounded-full">
-                            <div
-                              className="bg-success h-full rounded-full"
-                              style={{ width: `${rate}%` }}
-                            />
-                          </div>
-                          <span className="w-12 text-right">{rate.toFixed(0)}%</span>
-                        </div>
-                      </td>
-                      <td data-column="status" className="px-3 py-2">
-                        <span className={`${STATUS_STYLE[row.status]} status-badge`}>
-                          {t(`roomReport.status.${row.status}`)}
-                        </span>
-                      </td>
-                    </tr>
-                  )
-                })
-              )}
-            </tbody>
-          </table>
-        </div>
-        <div className="border-app-border shrink-0 border-t p-3">
-          <Pagination
-            currentPage={safePage}
-            totalItems={filteredRows.length}
-            pageSize={pageSize}
-            onPageSizeChange={setPageSize}
-            onPageChange={setPage}
-          />
-        </div>
+        <RoomReportTable
+          rows={filteredRows}
+          displayBuilding={displayBuilding}
+          pagination={{
+            currentPage: safePage,
+            pageSize,
+            onPageChange: setPage,
+            onPageSizeChange: setPageSize,
+          }}
+        />
       </article>
     </section>
   )

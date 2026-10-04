@@ -19,6 +19,7 @@ import {
 import { useAppStore } from '../../../app/store'
 import { Button, Dropdown, PermissionGate } from '../../../common/components'
 import { PERMISSIONS } from '../../../common/constants'
+import { RevenueCategoryTable, RevenueTopRoomsTable } from '../components/RevenueReportTables'
 import type { RevenueCategory, RevenueSnapshot } from '../../../common/types'
 import {
   MOCK_REVENUE_REPORT,
@@ -168,6 +169,12 @@ export function RevenueReportPage() {
     })
     .sort((left, right) => right.amount - left.amount)
     .slice(0, 5)
+  const categoryRows = REVENUE_CATEGORIES.map((category) => ({
+    category,
+    amount: categoryTotals[category],
+    ratio: total === 0 ? 0 : (categoryTotals[category] / total) * 100,
+    change: changeRate(categoryTotals[category], previousCategoryTotals[category]),
+  }))
 
   const resetFilters = () => {
     setAcademicYear('2025 - 2026')
@@ -550,88 +557,18 @@ export function RevenueReportPage() {
           <h2 className="text-app border-app-border border-b p-3 text-sm font-semibold">
             {t('revenueReport.table.topRooms')}
           </h2>
-          <div className="min-h-0 flex-1 overflow-hidden">
-            <table className="h-full w-full table-fixed">
-              <colgroup>
-                <col className="w-[48px]" />
-                <col className="w-[78px]" />
-                <col className="w-[92px]" />
-                <col />
-              </colgroup>
-              <thead className="table-head text-app-muted sticky top-0">
-                <tr>
-                  <th className="px-2 py-1.5 font-semibold">{t('common.sequenceNumber')}</th>
-                  <th className="px-2 py-1.5 font-semibold">{t('revenueReport.table.room')}</th>
-                  <th className="px-2 py-1.5 font-semibold">{t('revenueReport.table.building')}</th>
-                  <th className="px-2 py-1.5 font-semibold">{t('revenueReport.table.amount')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {topRooms.map((item, index) => (
-                  <tr key={item.room} className="hover:bg-secondary/10">
-                    <td data-column="index" className="px-2 py-1.5">
-                      {index + 1}
-                    </td>
-                    <td className="px-2 py-1.5 text-center font-semibold">{item.room}</td>
-                    <td className="px-2 py-1.5 text-center">{displayBuilding(item.building)}</td>
-                    <td className="text-primary px-2 py-1.5 text-right font-semibold tabular-nums">
-                      {currency(item.amount)}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <RevenueTopRoomsTable
+            rows={topRooms}
+            currency={currency}
+            displayBuilding={displayBuilding}
+          />
         </article>
 
         <article className="border-app-border bg-surface flex h-[245px] flex-col overflow-hidden rounded-xl border xl:h-full">
           <h2 className="text-app border-app-border border-b p-3 text-sm font-semibold">
             {t('revenueReport.table.byCategory')}
           </h2>
-          <div className="app-scrollbar min-h-0 flex-1 overflow-auto">
-            <table className="w-full min-w-[450px] table-fixed">
-              <colgroup>
-                <col className="w-[48px]" />
-                <col className="w-[116px]" />
-                <col className="w-[130px]" />
-                <col className="w-[62px]" />
-                <col className="w-[106px]" />
-              </colgroup>
-              <thead className="table-head text-app-muted sticky top-0">
-                <tr>
-                  <th className="px-2 py-2 font-semibold">{t('common.sequenceNumber')}</th>
-                  <th className="px-2 py-2 font-semibold">{t('revenueReport.table.category')}</th>
-                  <th className="px-2 py-2 font-semibold">{t('revenueReport.table.amount')}</th>
-                  <th className="px-2 py-2 font-semibold">{t('revenueReport.table.ratio')}</th>
-                  <th className="px-2 py-2 font-semibold">{t('revenueReport.table.change')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {REVENUE_CATEGORIES.map((value, index) => {
-                  const change = changeRate(categoryTotals[value], previousCategoryTotals[value])
-                  return (
-                    <tr key={value} className="hover:bg-secondary/10">
-                      <td data-column="index" className="px-2 py-2">
-                        {index + 1}
-                      </td>
-                      <td className="px-2 py-2">{t(`revenueReport.categories.${value}`)}</td>
-                      <td className="text-primary px-2 py-2 text-right font-semibold tabular-nums">
-                        {currency(categoryTotals[value])}
-                      </td>
-                      <td className="px-2 py-2 text-center">
-                        {total === 0 ? 0 : ((categoryTotals[value] / total) * 100).toFixed(1)}%
-                      </td>
-                      <td
-                        className={`px-2 py-2 text-center ${change >= 0 ? 'text-success' : 'text-danger'}`}
-                      >
-                        {change >= 0 ? '↑' : '↓'} {Math.abs(change)}%
-                      </td>
-                    </tr>
-                  )
-                })}
-              </tbody>
-            </table>
-          </div>
+          <RevenueCategoryTable rows={categoryRows} currency={currency} />
         </article>
       </div>
     </section>

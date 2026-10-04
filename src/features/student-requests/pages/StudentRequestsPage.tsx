@@ -39,11 +39,11 @@ import { useAuthStore } from '../../../app/store/auth.store'
 import {
   Button,
   CurrentLocationFields,
+  DataTable,
   DescriptionField,
   Pagination,
   PaymentModal,
   PriceDifferencePreview,
-  ResponsiveTable,
   RoomTransferFields,
   SelectField,
 } from '../../../common/components'
@@ -580,7 +580,9 @@ export function StudentRequestsPage() {
         </div>
 
         <div className="app-scrollbar min-h-0 flex-1 overflow-auto p-2.5 md:p-0">
-          <ResponsiveTable
+          <DataTable
+            pagination={false}
+            columnTools={false}
             columns={columns}
             rows={pageItems}
             getRowKey={(request) => request.id}

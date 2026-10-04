@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useParams } from 'react-router'
 import { useAuthStore } from '../../../app/store/auth.store'
 import { useAppStore } from '../../../app/store'
@@ -10,6 +11,7 @@ import type {
   IotIncidentStatus,
   IotIncidentSummaryData,
 } from '../../../common/types/iot-incident.type'
+import { iotIncidentTypeLabel, localizeSystemText } from '../../../common/utils/system-text'
 import { iotIncidentApi } from '../api/iot-incident.api'
 import { connectIotIncidentSocket } from '../api/iot-incident.socket'
 import { AnomalyModelCard } from '../components/AnomalyModelCard'
@@ -19,6 +21,7 @@ import { IotIncidentTable } from '../components/IotIncidentTable'
 
 export function IotIncidentsPage() {
   const { id: routeIncidentId } = useParams<{ id?: string }>()
+  const { t } = useTranslation()
   const { notify } = useAppStore()
   const { user, session } = useAuthStore()
   const canManage = hasPermission(user, PERMISSIONS.IOT_MANAGE)
@@ -76,11 +79,11 @@ export function IotIncidentsPage() {
       setTotalItems(res.totalElements)
       setSummary(computeSummary(res.content))
     } catch {
-      notify('Không thể tải danh sách sự cố IoT', 'error')
+      notify(t('iotIncidents.messages.loadFailed'), 'error')
     } finally {
       setLoading(false)
     }
-  }, [currentPage, pageSize, roomCode, status, severity, notify])
+  }, [currentPage, pageSize, roomCode, status, severity, notify, t])
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -99,10 +102,10 @@ export function IotIncidentsPage() {
           setModalOpen(true)
         })
         .catch(() => {
-          notify(`Không tìm thấy sự cố với ID: ${routeIncidentId}`, 'error')
+          notify(t('iotIncidents.messages.notFound', { id: routeIncidentId }), 'error')
         })
     }
-  }, [routeIncidentId, notify])
+  }, [routeIncidentId, notify, t])
 
   // Real-time WebSocket connection to `/topic/iot/incidents`
   useEffect(() => {
@@ -139,7 +142,10 @@ export function IotIncidentsPage() {
         })
 
         notify(
-          `Sự cố ${updatedIncident.type} tại phòng ${updatedIncident.roomCode} vừa được cập nhật`,
+          t('iotIncidents.messages.updated', {
+            type: iotIncidentTypeLabel(updatedIncident.type, t),
+            room: updatedIncident.roomCode,
+          }),
           'warning',
         )
       },
@@ -148,12 +154,12 @@ export function IotIncidentsPage() {
     return () => {
       disconnect()
     }
-  }, [notify, session?.accessToken])
+  }, [notify, session?.accessToken, t])
 
   const handleAcknowledge = async (id: string) => {
     try {
       const updated = await iotIncidentApi.acknowledgeIncident(id)
-      notify(`Đã tiếp nhận xử lý sự cố phòng ${updated.roomCode}`, 'success')
+      notify(t('iotIncidents.messages.acknowledged', { room: updated.roomCode }), 'success')
       setIncidents((prev) => prev.map((item) => (item.id === id ? updated : item)))
       if (selectedIncident?.id === id) {
         setSelectedIncident(updated)
@@ -164,14 +170,19 @@ export function IotIncidentsPage() {
         acknowledgedIncidents: prev.acknowledgedIncidents + 1,
       }))
     } catch (err: unknown) {
-      notify(err instanceof Error ? err.message : 'Lỗi khi tiếp nhận sự cố', 'error')
+      notify(
+        err instanceof Error
+          ? localizeSystemText(err.message, t)
+          : t('iotIncidents.messages.acknowledgeFailed'),
+        'error',
+      )
     }
   }
 
   const handleResolve = async (id: string, note: string) => {
     try {
       const updated = await iotIncidentApi.resolveIncident(id, { resolutionNote: note })
-      notify(`Đã hoàn tất xử lý sự cố phòng ${updated.roomCode}`, 'success')
+      notify(t('iotIncidents.messages.resolved', { room: updated.roomCode }), 'success')
       setIncidents((prev) => prev.map((item) => (item.id === id ? updated : item)))
       if (selectedIncident?.id === id) {
         setSelectedIncident(updated)
@@ -183,7 +194,12 @@ export function IotIncidentsPage() {
         resolvedIncidents: prev.resolvedIncidents + 1,
       }))
     } catch (err: unknown) {
-      notify(err instanceof Error ? err.message : 'Lỗi khi đóng sự cố', 'error')
+      notify(
+        err instanceof Error
+          ? localizeSystemText(err.message, t)
+          : t('iotIncidents.messages.resolveFailed'),
+        'error',
+      )
     }
   }
 
@@ -196,7 +212,7 @@ export function IotIncidentsPage() {
     <div className="flex flex-col gap-2">
       {/* Page Title */}
       <header className="shrink-0 h-14 flex items-center">
-        <h1 className="text-app text-[22px] font-semibold"> Giám sát Sự cố & Rủi ro IoT </h1>
+        <h1 className="text-app text-[22px] font-semibold">{t('iotIncidents.title')}</h1>
       </header>
 
       {/* KPI Summary Cards */}

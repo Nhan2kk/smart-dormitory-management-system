@@ -115,6 +115,7 @@ export function RoomTransferRequestsTable({
 
   return (
     <DataTable
+      tableId="room-transfer-requests.list"
       rows={requests}
       columns={columns}
       getRowKey={(request) => request.id}

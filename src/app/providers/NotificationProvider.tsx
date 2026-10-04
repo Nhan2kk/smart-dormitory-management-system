@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { NotifyApiResponse, SystemNotification } from '../../common/types'
+import { localizeSystemText } from '../../common/utils/system-text'
 import {
   connectNotifySocket,
   notifyApi,
@@ -33,6 +35,7 @@ function upsert(items: SystemNotification[], incoming: SystemNotification) {
 
 export function NotificationProvider({ children }: { children: ReactNode }) {
   const { session, refresh } = useAuthStore()
+  const { t } = useTranslation()
   const [notifications, setNotifications] = useState<SystemNotification[]>([])
   const [unreadCount, setUnreadCount] = useState(0)
   const [loading, setLoading] = useState(false)
@@ -101,7 +104,9 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
     return connectNotifySocket(session.accessToken, {
       onConnected: setSocketConnected,
       onReconnect: () => void reload(),
-      onAuthError: () => { void refresh().catch(() => undefined) },
+      onAuthError: () => {
+        void refresh().catch(() => undefined)
+      },
       onNotify: (value) => {
         const incoming = toNotification(value)
         const existed = notificationsRef.current.some((item) => item.id === incoming.id)
@@ -167,9 +172,24 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
+  // Thông báo do hệ thống sinh ra được lưu bằng tiếng Việt; dựng lại theo ngôn ngữ đang chọn.
+  const localizedNotifications = useMemo(
+    () =>
+      notifications.map((item) =>
+        item.sourceType === 'SYSTEM'
+          ? {
+              ...item,
+              title: localizeSystemText(item.title, t),
+              content: localizeSystemText(item.content, t),
+            }
+          : item,
+      ),
+    [notifications, t],
+  )
+
   const value = useMemo(
     () => ({
-      notifications,
+      notifications: localizedNotifications,
       unreadCount,
       loading,
       socketConnected,
@@ -187,7 +207,7 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
       loading,
       markAllAsRead,
       markAsRead,
-      notifications,
+      localizedNotifications,
       reload,
       nextPage,
       loadMore,

@@ -105,6 +105,7 @@ export function FloorRoomDraftTable({ rooms, onUpdate, onRemove }: Props) {
   ]
   return (
     <DataTable
+      columnTools={false}
       rows={rooms}
       columns={columns}
       getRowKey={(room) => room.id}

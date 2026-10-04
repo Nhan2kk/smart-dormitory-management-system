@@ -1,5 +1,6 @@
 import { BrainCircuit, Loader2, RefreshCw } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
 import { Button } from '../../../common/components'
 import type {
@@ -7,42 +8,34 @@ import type {
   AnomalyModelSummary,
   AnomalyRetrainJob,
 } from '../../../common/types'
+import { localizeSystemText } from '../../../common/utils/system-text'
 import { anomalyModelApi } from '../api/anomaly-model.api'
 
 const POLL_INTERVAL_MS = 3000
 
-const SOURCE_LABELS: Record<AnomalyModelStatus['source'], { label: string; tone: string }> = {
-  RETRAINED: { label: 'Đã train lại', tone: 'soft-success' },
-  BUNDLED: { label: 'Bản đóng gói khi deploy', tone: 'soft-primary' },
-  FALLBACK: { label: 'Lỗi model - chỉ dùng luật', tone: 'soft-danger' },
+const SOURCE_TONES: Record<AnomalyModelStatus['source'], string> = {
+  RETRAINED: 'soft-success',
+  BUNDLED: 'soft-primary',
+  FALLBACK: 'soft-danger',
 }
 
-const STAGE_LABELS: Record<string, string> = {
-  PREPARING_DATA: 'Đang chuẩn bị dữ liệu train',
-  LOADING_DATA: 'Đang đọc dữ liệu telemetry',
-  TRAINING: 'Đang train model',
-  EVALUATING: 'Đang đánh giá và so sánh với model hiện tại',
-  ACTIVATING: 'Đang áp dụng model mới',
-}
-
-const JOB_RESULT: Record<AnomalyRetrainJob['status'], { label: string; tone: string }> = {
-  RUNNING: { label: 'Đang chạy', tone: 'soft-warning' },
-  ACTIVATED: { label: 'Đã áp dụng model mới', tone: 'soft-success' },
-  REJECTED: { label: 'Giữ model cũ (model mới chưa đạt)', tone: 'soft-warning' },
-  FAILED: { label: 'Thất bại', tone: 'soft-danger' },
-}
-
-function formatDateTime(value: string | null) {
-  return value ? new Date(value).toLocaleString('vi-VN') : '—'
+const JOB_TONES: Record<AnomalyRetrainJob['status'], string> = {
+  RUNNING: 'soft-warning',
+  ACTIVATED: 'soft-success',
+  REJECTED: 'soft-warning',
+  FAILED: 'soft-danger',
 }
 
 function SummaryMetrics({ summary }: { summary: AnomalyModelSummary }) {
+  const { t } = useTranslation()
   return (
     <div className="mt-3">
       <p className="text-app-muted">
-        Báo động khi phòng bình thường:{' '}
+        {t('iotIncidents.model.falseAlerts')}{' '}
         <span className="text-app font-semibold">
-          {summary.maxFalseAlertsPerRoomDay.toFixed(3)} lần/phòng/ngày
+          {t('iotIncidents.model.falseAlertsValue', {
+            value: summary.maxFalseAlertsPerRoomDay.toFixed(3),
+          })}
         </span>
       </p>
     </div>
@@ -55,12 +48,16 @@ interface AnomalyModelCardProps {
 
 /** Thông tin model AI phát hiện bất thường và nút train lại (tự áp dụng nếu đạt chất lượng). */
 export function AnomalyModelCard({ canRetrain }: AnomalyModelCardProps) {
+  const { t, i18n } = useTranslation()
   const { notify } = useAppStore()
   const [status, setStatus] = useState<AnomalyModelStatus | null>(null)
   const [loadError, setLoadError] = useState<string | null>(null)
   const [starting, setStarting] = useState(false)
   const watchedJobId = useRef<string | null>(null)
 
+  const locale = i18n.resolvedLanguage === 'en' ? 'en-GB' : 'vi-VN'
+  const formatDateTime = (value: string | null) =>
+    value ? new Date(value).toLocaleString(locale) : '—'
   const job = status?.job ?? null
   const running = job?.status === 'RUNNING'
 
@@ -82,12 +79,21 @@ export function AnomalyModelCard({ canRetrain }: AnomalyModelCardProps) {
             : finishedJob.status === 'FAILED'
               ? 'error'
               : 'warning'
-        notify(finishedJob.message ?? JOB_RESULT[finishedJob.status].label, tone)
+        notify(
+          finishedJob.message
+            ? localizeSystemText(finishedJob.message, t)
+            : t(`iotIncidents.model.jobStatuses.${finishedJob.status}`),
+          tone,
+        )
       }
     } catch (error) {
-      setLoadError(error instanceof Error ? error.message : 'Không tải được thông tin model AI')
+      setLoadError(
+        error instanceof Error
+          ? localizeSystemText(error.message, t)
+          : t('iotIncidents.model.loadFailed'),
+      )
     }
-  }, [notify])
+  }, [notify, t])
 
   useEffect(() => {
     const timer = window.setTimeout(() => void loadStatus(), 0)
@@ -105,19 +111,19 @@ export function AnomalyModelCard({ canRetrain }: AnomalyModelCardProps) {
     try {
       const started = await anomalyModelApi.retrain()
       watchedJobId.current = started.id
-      notify(
-        'Đã bắt đầu train lại model AI. Model mới sẽ tự áp dụng nếu đạt chất lượng.',
-        'success',
-      )
+      notify(t('iotIncidents.model.retrainStarted'), 'success')
       await loadStatus()
     } catch (error) {
-      notify(error instanceof Error ? error.message : 'Không thể bắt đầu train lại', 'error')
+      notify(
+        error instanceof Error
+          ? localizeSystemText(error.message, t)
+          : t('iotIncidents.model.retrainStartFailed'),
+        'error',
+      )
     } finally {
       setStarting(false)
     }
   }
-
-  const source = status ? SOURCE_LABELS[status.source] : null
 
   return (
     <section className="border-app-border bg-surface rounded-xl border p-4 text-[13px]">
@@ -127,19 +133,20 @@ export function AnomalyModelCard({ canRetrain }: AnomalyModelCardProps) {
             <BrainCircuit size={19} />
           </span>
           <div className="min-w-0">
-            <h2 className="text-app text-sm font-semibold">
-              Model AI phát hiện bất thường điện nước
-            </h2>
+            <h2 className="text-app text-sm font-semibold">{t('iotIncidents.model.title')}</h2>
             {status ? (
               <p className="text-app-muted mt-0.5">
-                Phiên bản <span className="text-app font-medium">{status.activeVersion}</span> ·
-                train lúc {formatDateTime(status.createdAt)}{' '}
-                {source && (
-                  <span className={`${source.tone} status-badge ml-1`}>{source.label}</span>
-                )}
+                {t('iotIncidents.model.version')}{' '}
+                <span className="text-app font-medium">{status.activeVersion}</span> ·{' '}
+                {t('iotIncidents.model.trainedAt', { time: formatDateTime(status.createdAt) })}{' '}
+                <span className={`${SOURCE_TONES[status.source]} status-badge ml-1`}>
+                  {t(`iotIncidents.model.sources.${status.source}`)}
+                </span>
               </p>
             ) : (
-              <p className="text-app-muted mt-0.5">{loadError ?? 'Đang tải thông tin model...'}</p>
+              <p className="text-app-muted mt-0.5">
+                {loadError ?? t('iotIncidents.model.loading')}
+              </p>
             )}
           </div>
         </div>
@@ -151,17 +158,14 @@ export function AnomalyModelCard({ canRetrain }: AnomalyModelCardProps) {
               ) : (
                 <RefreshCw size={15} />
               )}
-              {running ? 'Đang train lại...' : 'Train lại model'}
+              {t(running ? 'iotIncidents.model.retraining' : 'iotIncidents.model.retrain')}
             </span>
           </Button>
         )}
       </div>
 
       {status && !status.retrainEnabled && canRetrain && (
-        <p className="text-app-muted mt-3">
-          Chức năng train lại chưa được bật trên AI service (thiếu cấu hình
-          ANOMALY_MODEL_STORE_DIR).
-        </p>
+        <p className="text-app-muted mt-3">{t('iotIncidents.model.retrainDisabled')}</p>
       )}
 
       {status?.summary && <SummaryMetrics summary={status.summary} />}
@@ -169,9 +173,9 @@ export function AnomalyModelCard({ canRetrain }: AnomalyModelCardProps) {
       {job && (
         <div className="border-app-border mt-3 rounded-lg border p-3">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-app font-semibold">Lần train lại gần nhất</span>
-            <span className={`${JOB_RESULT[job.status].tone} status-badge`}>
-              {JOB_RESULT[job.status].label}
+            <span className="text-app font-semibold">{t('iotIncidents.model.lastJob')}</span>
+            <span className={`${JOB_TONES[job.status]} status-badge`}>
+              {t(`iotIncidents.model.jobStatuses.${job.status}`)}
             </span>
             <span className="text-app-muted">
               {formatDateTime(job.startedAt)}
@@ -179,20 +183,28 @@ export function AnomalyModelCard({ canRetrain }: AnomalyModelCardProps) {
             </span>
           </div>
           {running && job.stage && (
-            <p className="text-app-muted mt-1.5">{STAGE_LABELS[job.stage] ?? job.stage}...</p>
+            <p className="text-app-muted mt-1.5">
+              {t(`iotIncidents.model.stages.${job.stage}`, { defaultValue: job.stage })}...
+            </p>
           )}
           {typeof job.data?.samples === 'number' && (
             <p className="text-app-muted mt-1.5">
-              Dữ liệu train: {job.data.samples.toLocaleString('vi-VN')} giờ telemetry của{' '}
-              {job.data.rooms} phòng
+              {t('iotIncidents.model.trainingData', {
+                samples: job.data.samples.toLocaleString(locale),
+                rooms: job.data.rooms,
+              })}
             </p>
           )}
-          {job.data?.warning && <p className="text-app-muted mt-1.5">{job.data.warning}</p>}
-          {!running && job.message && <p className="text-app mt-1.5">{job.message}</p>}
+          {job.data?.warning && (
+            <p className="text-app-muted mt-1.5">{localizeSystemText(job.data.warning, t)}</p>
+          )}
+          {!running && job.message && (
+            <p className="text-app mt-1.5">{localizeSystemText(job.message, t)}</p>
+          )}
           {job.gateReasons.length > 0 && (
             <ul className="text-app-muted mt-1.5 list-disc pl-5">
               {job.gateReasons.map((reason) => (
-                <li key={reason}>{reason}</li>
+                <li key={reason}>{localizeSystemText(reason, t)}</li>
               ))}
             </ul>
           )}

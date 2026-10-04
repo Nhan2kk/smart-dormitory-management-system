@@ -2,7 +2,7 @@ import { CircleDollarSign, Clock3, ReceiptText, WalletCards } from 'lucide-react
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
-import { Pagination, PaymentModal, ResponsiveTable } from '../../../common/components'
+import { DataTable, Pagination, PaymentModal } from '../../../common/components'
 import type { Bill, BillStatus, DataTableColumn } from '../../../common/types'
 import { getErrorMessage } from '../../../common/services/interceptor'
 import { MOCK_STUDENT_PAYMENT_ACCOUNT } from '../../../mocks/student-debts.mock'
@@ -261,7 +261,9 @@ export function StudentBillsPage() {
         </div>
 
         <div className="app-scrollbar min-h-0 flex-1 overflow-auto p-2.5 md:p-0">
-          <ResponsiveTable
+          <DataTable
+            pagination={false}
+            columnTools={false}
             columns={columns}
             rows={rows}
             getRowKey={(bill) => bill.id}

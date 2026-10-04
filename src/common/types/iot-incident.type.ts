@@ -1,13 +1,16 @@
 export type IotIncidentStatus = 'OPEN' | 'ACKNOWLEDGED' | 'RESOLVED'
 export type IotIncidentSeverity = 'INFO' | 'WARNING' | 'DANGER'
 export type IotIncidentType =
-  | 'WATER_LEAKAGE'
-  | 'POWER_OVERLOAD'
-  | 'VOLTAGE_SAG'
-  | 'SENSOR_FAULT'
-  | 'ABNORMAL_CONSUMPTION'
+  | 'NORMAL'
+  | 'OVERLOAD'
+  | 'VOLTAGE_DROP'
+  | 'VOLTAGE_SPIKE'
+  | 'ELECTRICITY_ABNORMAL_HIGH'
+  | 'LEAK_SUSPECTED'
+  | 'WATER_ABNORMAL_HIGH'
+  | 'SENSOR_ERROR'
   | 'DEVICE_OFFLINE'
-  | 'GENERAL_ANOMALY'
+  | 'UNKNOWN_ANOMALY'
 
 export interface IotIncident {
   id: string

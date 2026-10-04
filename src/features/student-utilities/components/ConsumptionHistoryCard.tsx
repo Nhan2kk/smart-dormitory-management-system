@@ -2,7 +2,7 @@ import { Calculator } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Pagination } from '../../../common/components/Pagination'
-import { ResponsiveTable } from '../../../common/components/ResponsiveTable'
+import { DataTable } from '../../../common/components/DataTable'
 import type {
   DataTableColumn,
   UtilityConsumptionRecord,
@@ -132,7 +132,9 @@ export function ConsumptionHistoryCard({
         </h2>
       </div>
       <div className="app-scrollbar min-h-0 flex-1 overflow-auto px-2.5 md:px-3">
-        <ResponsiveTable
+        <DataTable
+          pagination={false}
+          columnTools={false}
           rows={visibleRows}
           columns={columns}
           getRowKey={(row) => row.id}

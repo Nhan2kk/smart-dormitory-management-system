@@ -1,16 +1,10 @@
-import {
-  AlertOctagon,
-  AlertTriangle,
-  CheckCircle2,
-  Clock,
-  Eye,
-  Info,
-  RefreshCw,
-  Search,
-} from 'lucide-react'
+import { Eye, RefreshCw, Search } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { Button, DataTable, Dropdown } from '../../../common/components'
 import type { DataTableColumn } from '../../../common/types'
 import type { IotIncident } from '../../../common/types/iot-incident.type'
+import { iotIncidentTypeLabel, localizeSystemText } from '../../../common/utils/system-text'
+import { IotSeverityBadge, IotStatusBadge } from './IotIncidentBadges'
 
 interface IotIncidentTableProps {
   incidents: IotIncident[]
@@ -55,20 +49,25 @@ export function IotIncidentTable({
   loading = false,
   liveConnected = false,
 }: IotIncidentTableProps) {
+  const { t, i18n } = useTranslation()
+  const locale = i18n.resolvedLanguage === 'en' ? 'en-GB' : 'vi-VN'
   const columns: DataTableColumn<IotIncident>[] = [
     {
       key: 'index',
-      header: 'STT',
+      dataColumn: 'index',
+      header: t('iotIncidents.table.index'),
       render: (_row, index) => currentPage * pageSize + index + 1,
       width: 50,
       align: 'center',
     },
     {
       key: 'roomCode',
-      header: 'Phòng / Thiết bị',
+      header: t('iotIncidents.table.room'),
       render: (row) => (
         <div className="flex flex-col">
-          <span className="font-bold text-app">Phòng {row.roomCode}</span>
+          <span className="font-bold text-app">
+            {t('iotIncidents.table.roomLabel', { room: row.roomCode })}
+          </span>
           <span className="text-app-muted text-xs font-mono">{row.deviceId}</span>
         </div>
       ),
@@ -76,55 +75,43 @@ export function IotIncidentTable({
     },
     {
       key: 'type',
-      header: 'Loại sự cố & Lý do',
-      render: (row) => (
-        <div className="flex flex-col gap-0.5 max-w-sm">
-          <span className="font-semibold text-xs text-app">{row.type}</span>
-          {row.reasons && row.reasons.length > 0 ? (
-            <span className="text-app-muted text-xs truncate" title={row.reasons.join('; ')}>
-              {row.reasons[0]}
-              {row.reasons.length > 1 && ` (+${row.reasons.length - 1} cảnh báo khác)`}
+      header: t('iotIncidents.table.type'),
+      render: (row) => {
+        const reasons = (row.reasons ?? []).map((reason) => localizeSystemText(reason, t))
+        return (
+          <div className="flex max-w-sm flex-col gap-0.5">
+            <span className="text-app text-xs font-semibold">
+              {iotIncidentTypeLabel(row.type, t)}
             </span>
-          ) : (
-            <span className="text-app-muted text-xs italic">Cảnh báo bất thường</span>
-          )}
-        </div>
-      ),
+            {reasons.length > 0 ? (
+              <span className="text-app-muted truncate text-xs" title={reasons.join('; ')}>
+                {reasons[0]}
+                {reasons.length > 1 &&
+                  ` ${t('iotIncidents.table.moreReasons', { count: reasons.length - 1 })}`}
+              </span>
+            ) : (
+              <span className="text-app-muted text-xs italic">
+                {t('iotIncidents.table.defaultReason')}
+              </span>
+            )}
+          </div>
+        )
+      },
     },
     {
       key: 'severity',
-      header: 'Mức độ',
-      render: (row) => {
-        switch (row.severity) {
-          case 'DANGER':
-            return (
-              <span className="inline-flex items-center gap-1 rounded-full bg-rose-500/10 px-2 py-0.5 text-xs font-bold text-rose-500 border border-rose-500/20">
-                <AlertOctagon size={12} /> DANGER
-              </span>
-            )
-          case 'WARNING':
-            return (
-              <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/10 px-2 py-0.5 text-xs font-semibold text-amber-500 border border-amber-500/20">
-                <AlertTriangle size={12} /> WARNING
-              </span>
-            )
-          default:
-            return (
-              <span className="inline-flex items-center gap-1 rounded-full bg-blue-500/10 px-2 py-0.5 text-xs font-semibold text-blue-500 border border-blue-500/20">
-                <Info size={12} /> INFO
-              </span>
-            )
-        }
-      },
+      header: t('iotIncidents.table.severity'),
+      render: (row) => <IotSeverityBadge severity={row.severity} />,
       width: 110,
     },
     {
       key: 'riskScore',
-      header: 'Điểm rủi ro (max)',
+      header: t('iotIncidents.table.risk'),
       render: (row) => {
         const score = row.riskScore || 0
         const pct = (score * 100).toFixed(0)
-        const color = score >= 0.75 ? 'text-rose-500' : score >= 0.5 ? 'text-amber-500' : 'text-emerald-500'
+        const color =
+          score >= 0.75 ? 'text-rose-500' : score >= 0.5 ? 'text-amber-500' : 'text-emerald-500'
         return (
           <div className="flex items-center gap-2">
             <div className="h-1.5 w-12 rounded-full bg-neutral-200 dark:bg-neutral-800 overflow-hidden">
@@ -141,37 +128,16 @@ export function IotIncidentTable({
     },
     {
       key: 'status',
-      header: 'Trạng thái',
-      render: (row) => {
-        switch (row.status) {
-          case 'OPEN':
-            return (
-              <span className="inline-flex items-center gap-1 rounded-full bg-rose-500/10 px-2 py-0.5 text-xs font-bold text-rose-500 border border-rose-500/20">
-                <Clock size={12} /> OPEN
-              </span>
-            )
-          case 'ACKNOWLEDGED':
-            return (
-              <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/10 px-2 py-0.5 text-xs font-semibold text-amber-500 border border-amber-500/20">
-                <Clock size={12} /> ACK
-              </span>
-            )
-          case 'RESOLVED':
-            return (
-              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-xs font-semibold text-emerald-500 border border-emerald-500/20">
-                <CheckCircle2 size={12} /> RESOLVED
-              </span>
-            )
-        }
-      },
+      header: t('iotIncidents.table.status'),
+      render: (row) => <IotStatusBadge status={row.status} />,
       width: 110,
     },
     {
       key: 'occurrenceCount',
-      header: 'Lặp lại',
+      header: t('iotIncidents.table.occurrences'),
       render: (row) => (
-        <span className="text-xs font-semibold text-app">
-          {row.occurrenceCount || 1}x
+        <span className="text-app text-xs font-semibold">
+          {t('iotIncidents.table.occurrenceValue', { count: row.occurrenceCount || 1 })}
         </span>
       ),
       width: 70,
@@ -179,13 +145,18 @@ export function IotIncidentTable({
     },
     {
       key: 'lastDetectedAt',
-      header: 'Thời gian',
+      header: t('iotIncidents.table.time'),
       render: (row) => (
         <span className="text-app-muted text-xs">
-          {row.lastDetectedAt ? new Date(row.lastDetectedAt).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) : '-'}
+          {row.lastDetectedAt
+            ? new Date(row.lastDetectedAt).toLocaleTimeString(locale, {
+                hour: '2-digit',
+                minute: '2-digit',
+              })
+            : '-'}
           <br />
           <span className="text-[10px]">
-            {row.lastDetectedAt ? new Date(row.lastDetectedAt).toLocaleDateString('vi-VN') : ''}
+            {row.lastDetectedAt ? new Date(row.lastDetectedAt).toLocaleDateString(locale) : ''}
           </span>
         </span>
       ),
@@ -193,13 +164,15 @@ export function IotIncidentTable({
     },
     {
       key: 'actions',
-      header: 'Thao tác',
+      dataColumn: 'actions',
+      header: t('iotIncidents.table.actions'),
       render: (row) => (
         <div className="flex items-center gap-1">
           <button
             type="button"
             onClick={() => onViewDetail(row)}
-            title="Xem chi tiết sự cố"
+            title={t('iotIncidents.table.view')}
+            aria-label={t('iotIncidents.table.view')}
             className="p-1.5 h-8 w-8 grid place-items-center rounded-lg border border-app-border text-app hover:bg-neutral-100 dark:hover:bg-neutral-800"
           >
             <Eye size={15} />
@@ -210,10 +183,10 @@ export function IotIncidentTable({
               type="button"
               variant="secondary"
               onClick={() => onAcknowledge(row)}
-              title="Tiếp nhận sự cố (ACK)"
+              title={t('iotIncidents.table.acknowledgeTitle')}
               className="text-[11px] px-2 py-1"
             >
-              ACK
+              {t('iotIncidents.table.acknowledge')}
             </Button>
           )}
 
@@ -222,15 +195,15 @@ export function IotIncidentTable({
               type="button"
               variant="primary"
               onClick={() => onResolve(row)}
-              title="Đánh dấu đã giải quyết"
+              title={t('iotIncidents.table.resolveTitle')}
               className="text-[11px] px-2 py-1"
             >
-              Xử lý
+              {t('iotIncidents.table.resolve')}
             </Button>
           )}
         </div>
       ),
-      width: 150,
+      width: 210,
       align: 'right',
     },
   ]
@@ -250,7 +223,7 @@ export function IotIncidentTable({
               type="text"
               value={roomCode}
               onChange={(e) => onRoomCodeChange(e.target.value)}
-              placeholder="Tìm theo phòng..."
+              placeholder={t('iotIncidents.table.searchRoom')}
               className="border-app-border bg-surface text-app w-full rounded-lg border py-1.5 pl-8 pr-3 text-xs placeholder:text-neutral-400 focus:outline-none focus:ring-1 focus:ring-primary"
             />
           </div>
@@ -260,10 +233,11 @@ export function IotIncidentTable({
             value={status}
             onChange={(val) => onStatusChange(String(val))}
             options={[
-              { label: 'Tất cả trạng thái', value: 'all' },
-              { label: 'Chưa xử lý (OPEN)', value: 'OPEN' },
-              { label: 'Đang xử lý (ACK)', value: 'ACKNOWLEDGED' },
-              { label: 'Đã giải quyết (RESOLVED)', value: 'RESOLVED' },
+              { label: t('iotIncidents.table.allStatuses'), value: 'all' },
+              ...(['OPEN', 'ACKNOWLEDGED', 'RESOLVED'] as const).map((value) => ({
+                label: t(`iotIncidents.statuses.${value}`),
+                value,
+              })),
             ]}
             className="w-40 text-xs"
           />
@@ -273,14 +247,14 @@ export function IotIncidentTable({
             value={severity}
             onChange={(val) => onSeverityChange(String(val))}
             options={[
-              { label: 'Mọi mức độ', value: 'all' },
-              { label: 'Nguy hiểm (DANGER)', value: 'DANGER' },
-              { label: 'Cảnh báo (WARNING)', value: 'WARNING' },
-              { label: 'Thông tin (INFO)', value: 'INFO' },
+              { label: t('iotIncidents.table.allSeverities'), value: 'all' },
+              ...(['DANGER', 'WARNING', 'INFO'] as const).map((value) => ({
+                label: t(`iotIncidents.severities.${value}`),
+                value,
+              })),
             ]}
             className="w-40 text-xs"
           />
-
         </div>
 
         {/* Live Status and Refresh */}
@@ -291,8 +265,16 @@ export function IotIncidentTable({
                 liveConnected ? 'bg-emerald-500 animate-pulse' : 'bg-neutral-400'
               }`}
             />
-            <span className={liveConnected ? 'text-emerald-600 dark:text-emerald-400' : 'text-app-muted'}>
-              {liveConnected ? 'WebSocket Live Stream' : 'Offline Stream'}
+            <span
+              className={
+                liveConnected ? 'text-emerald-600 dark:text-emerald-400' : 'text-app-muted'
+              }
+            >
+              {t(
+                liveConnected
+                  ? 'iotIncidents.table.liveConnected'
+                  : 'iotIncidents.table.liveDisconnected',
+              )}
             </span>
           </div>
 
@@ -303,18 +285,20 @@ export function IotIncidentTable({
             className="flex items-center gap-1 text-xs rounded-lg border border-app-border bg-surface px-3 py-1.5 font-semibold text-app hover:bg-neutral-100 dark:hover:bg-neutral-800 disabled:opacity-50"
           >
             <RefreshCw size={13} className={loading ? 'animate-spin' : ''} />
-            Làm mới
+            {t('iotIncidents.table.refresh')}
           </button>
         </div>
       </div>
 
       {/* Incident DataTable */}
       <DataTable
+        tableId="iot-incidents.list"
         rows={incidents}
         columns={columns}
         getRowKey={(inc) => inc.id}
         minWidth={980}
         isLoading={loading}
+        emptyContent={t('iotIncidents.table.empty')}
         pagination={{
           currentPage: currentPage + 1,
           pageSize,

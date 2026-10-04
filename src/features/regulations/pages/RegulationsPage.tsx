@@ -1,24 +1,18 @@
 import {
   Bot,
-  CheckCircle2,
-  Download,
-  FileText,
   Folder,
   FolderPlus,
   Info,
   LoaderCircle,
-  Pencil,
   Plus,
   Search,
-  Trash2,
   UploadCloud,
   X,
 } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
-import { Button, ConfirmDialog, Pagination, PermissionGate } from '../../../common/components'
-import { LoadingOverlay } from '../../../common/components/LoadingOverlay'
+import { Button, ConfirmDialog, PermissionGate } from '../../../common/components'
 import { PERMISSIONS } from '../../../common/constants'
 import type {
   PaginatedResponse,
@@ -27,6 +21,8 @@ import type {
   RegulationStatus,
 } from '../../../common/types'
 import { regulationApi } from '../api/regulation.api'
+import { RegulationsTable } from '../components/RegulationsTable'
+import { formatBytes } from '../utils'
 
 const EMPTY_PAGE: PaginatedResponse<RegulationDocument> = {
   content: [],
@@ -39,7 +35,7 @@ const EMPTY_PAGE: PaginatedResponse<RegulationDocument> = {
 }
 
 export function RegulationsPage() {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
   const { notify } = useAppStore()
   const [data, setData] = useState(EMPTY_PAGE)
   const [categories, setCategories] = useState<RegulationCategory[]>([])
@@ -193,134 +189,17 @@ export function RegulationsPage() {
             </select>
           </div>
 
-          <div className="app-scrollbar min-h-0 flex-1 overflow-auto">
-            <table className="w-full min-w-[920px] table-fixed border-collapse">
-              <colgroup>
-                <col className="w-14" />
-                <col />
-                <col className="w-44" />
-                <col className="w-28" />
-                <col className="w-32" />
-                <col className="w-32" />
-              </colgroup>
-              <thead className="bg-surface-muted text-app sticky top-0 z-10">
-                <tr>
-                  {['index', 'title', 'category', 'updated', 'status', 'actions'].map((key) => (
-                    <th
-                      key={key}
-                      className="border-app-border border-b px-3 py-3 text-center font-semibold"
-                    >
-                      {t(`regulations.table.${key}`)}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {loading ? (
-                  <tr>
-                    <td colSpan={6} className="p-0">
-                      <LoadingOverlay title={t('regulations.loading')} />
-                    </td>
-                  </tr>
-                ) : data.content.length === 0 ? (
-                  <tr>
-                    <td colSpan={6} className="h-64 text-center">
-                      <FileText className="text-app-muted mx-auto mb-3" size={34} />
-                      <p className="text-app font-semibold">{t('regulations.empty.title')}</p>
-                      <p className="text-app-muted mt-1">{t('regulations.empty.description')}</p>
-                    </td>
-                  </tr>
-                ) : (
-                  data.content.map((document, index) => (
-                    <tr key={document.id} className="hover:bg-secondary/10">
-                      <td
-                        data-column="index"
-                        className="border-app-border border-b px-3 py-3 text-center"
-                      >
-                        {(page - 1) * pageSize + index + 1}
-                      </td>
-                      <td className="border-app-border border-b px-3 py-3">
-                        <a
-                          href={document.fileUrl}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="text-app font-semibold hover:underline"
-                        >
-                          {document.title}
-                        </a>
-                        <div className="text-app-muted mt-1 flex items-center gap-2 text-[13px]">
-                          <span className="max-w-48 truncate">{document.originalFilename}</span>
-                          <span>·</span>
-                          <span>{formatBytes(document.sizeBytes)}</span>
-                          <span>·</span>
-                          <span>
-                            {document.chunkCount} {t('regulations.chunks')}
-                          </span>
-                        </div>
-                      </td>
-                      <td className="border-app-border border-b px-3 py-3 text-center">
-                        <span className="soft-primary inline-flex rounded-full px-3 py-1">
-                          {document.categoryName}
-                        </span>
-                      </td>
-                      <td className="border-app-border border-b px-3 py-3 text-center">
-                        {new Intl.DateTimeFormat(i18n.resolvedLanguage, {
-                          dateStyle: 'short',
-                        }).format(new Date(document.updatedAt))}
-                      </td>
-                      <td
-                        data-column="status"
-                        className="border-app-border border-b px-3 py-3 text-center"
-                      >
-                        <StatusBadge
-                          status={document.status}
-                          label={t(`regulations.status.${document.status}`)}
-                          error={document.aiError}
-                        />
-                      </td>
-                      <td className="border-app-border border-b px-3 py-3">
-                        <div className="flex justify-center gap-1">
-                          <IconButton
-                            label={t('regulations.actions.download')}
-                            href={document.fileUrl}
-                          >
-                            <Download size={16} />
-                          </IconButton>
-                          <PermissionGate permission={PERMISSIONS.REGULATION_MANAGE}>
-                            <IconButton
-                              label={t('regulations.actions.edit')}
-                              onClick={() => setEditing(document)}
-                            >
-                              <Pencil size={16} />
-                            </IconButton>
-                          </PermissionGate>
-                          <PermissionGate permission={PERMISSIONS.REGULATION_MANAGE}>
-                            <IconButton
-                              danger
-                              label={t('regulations.actions.delete')}
-                              onClick={() => setDeleting(document)}
-                            >
-                              <Trash2 size={16} />
-                            </IconButton>
-                          </PermissionGate>
-                        </div>
-                      </td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
-
-          <div className="border-app-border border-t p-3">
-            <Pagination
-              currentPage={page}
-              totalItems={data.totalElements}
-              pageSize={pageSize}
-              onPageChange={setPage}
-              onPageSizeChange={setPageSize}
-            />
-          </div>
+          <RegulationsTable
+            documents={data.content}
+            loading={loading}
+            page={page}
+            pageSize={pageSize}
+            totalItems={data.totalElements}
+            onPageChange={setPage}
+            onPageSizeChange={setPageSize}
+            onEdit={setEditing}
+            onDelete={setDeleting}
+          />
           <div className="soft-primary mx-3 mb-3 flex gap-3 rounded-xl p-3">
             <Bot className="shrink-0" size={20} />
             <div>
@@ -402,72 +281,6 @@ function CategoryButton({
       <Folder size={17} className="shrink-0" />
       <span className="min-w-0 flex-1 truncate font-medium">{label}</span>
       <span className="text-app-muted">{count}</span>
-    </button>
-  )
-}
-
-function StatusBadge({
-  status,
-  label,
-  error,
-}: {
-  status: RegulationStatus
-  label: string
-  error?: string | null
-}) {
-  const tone =
-    status === 'PUBLISHED'
-      ? 'soft-success'
-      : status === 'FAILED'
-        ? 'soft-danger'
-        : status === 'PROCESSING'
-          ? 'soft-warning'
-          : 'bg-surface-muted text-app-muted'
-  return (
-    <span
-      title={error ?? undefined}
-      className={`status-badge inline-flex items-center gap-1.5 ${tone}`}
-    >
-      {status === 'PROCESSING' ? (
-        <LoaderCircle size={13} className="animate-spin" />
-      ) : status === 'PUBLISHED' ? (
-        <CheckCircle2 size={13} />
-      ) : null}
-      {label}
-    </span>
-  )
-}
-
-function IconButton({
-  children,
-  label,
-  onClick,
-  href,
-  danger = false,
-}: {
-  children: React.ReactNode
-  label: string
-  onClick?: () => void
-  href?: string
-  danger?: boolean
-}) {
-  const className = `${danger ? 'text-danger' : 'text-primary'} interactive-muted rounded-lg p-2`
-  if (href)
-    return (
-      <a
-        href={href}
-        target="_blank"
-        rel="noreferrer"
-        title={label}
-        aria-label={label}
-        className={className}
-      >
-        {children}
-      </a>
-    )
-  return (
-    <button type="button" title={label} aria-label={label} onClick={onClick} className={className}>
-      {children}
     </button>
   )
 }
@@ -704,10 +517,4 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
       {children}
     </label>
   )
-}
-
-function formatBytes(bytes: number) {
-  if (bytes < 1024) return `${bytes} B`
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
-  return `${(bytes / 1024 / 1024).toFixed(1)} MB`
 }

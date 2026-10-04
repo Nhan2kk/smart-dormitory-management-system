@@ -114,6 +114,7 @@ export function TariffListTable({ tariffs, loading, locale, onSelect }: Props) {
     },
     {
       key: 'actions',
+      dataColumn: 'actions',
       header: t('utilityTariff.table.actions'),
       width: 90,
       align: 'center',

@@ -122,6 +122,7 @@ export function BuildingTable({
     },
     {
       key: 'actions',
+      dataColumn: 'actions',
       header: t('dataTable.actions'),
       width: 110,
       align: 'center',

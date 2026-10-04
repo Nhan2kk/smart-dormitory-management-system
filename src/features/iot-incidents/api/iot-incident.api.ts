@@ -7,17 +7,22 @@ import type {
 } from '../../../common/types/iot-incident.type'
 
 export const iotIncidentApi = {
-  async getIncidents(params: IotIncidentFilterParams = {}): Promise<PaginatedResponse<IotIncident>> {
-    const response = await httpClient<PaginatedResponse<IotIncident>>('/management/iot-incidents/search', {
-      method: 'POST',
-      body: JSON.stringify({
-        page: params.page ?? 0,
-        size: params.size ?? 10,
-        roomCode: params.roomCode?.trim().toUpperCase() || null,
-        status: params.status === 'all' ? null : params.status ?? null,
-        severity: params.severity === 'all' ? null : params.severity ?? null,
-      }),
-    })
+  async getIncidents(
+    params: IotIncidentFilterParams = {},
+  ): Promise<PaginatedResponse<IotIncident>> {
+    const response = await httpClient<PaginatedResponse<IotIncident>>(
+      '/management/iot-incidents/search',
+      {
+        method: 'POST',
+        body: JSON.stringify({
+          page: params.page ?? 0,
+          size: params.size ?? 10,
+          roomCode: params.roomCode?.trim().toUpperCase() || null,
+          status: params.status === 'all' ? null : (params.status ?? null),
+          severity: params.severity === 'all' ? null : (params.severity ?? null),
+        }),
+      },
+    )
 
     return {
       content: response.content || [],

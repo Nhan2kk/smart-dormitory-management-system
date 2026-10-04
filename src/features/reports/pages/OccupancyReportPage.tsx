@@ -15,8 +15,9 @@ import {
   YAxis,
 } from 'recharts'
 import { useAppStore } from '../../../app/store'
-import { Button, Dropdown, Pagination, PermissionGate } from '../../../common/components'
+import { Button, Dropdown, PermissionGate } from '../../../common/components'
 import { PERMISSIONS } from '../../../common/constants'
+import { OccupancyReportTable } from '../components/OccupancyReportTable'
 import type {
   OccupancyBuildingSummary,
   OccupancyRoomType,
@@ -201,7 +202,6 @@ export function OccupancyReportPage() {
   }
 
   const safePage = Math.min(page, Math.max(1, Math.ceil(buildingSummary.length / pageSize)))
-  const paginatedBuildings = buildingSummary.slice((safePage - 1) * pageSize, safePage * pageSize)
 
   return (
     <section className="app-scrollbar flex h-full min-h-0 flex-col gap-3 overflow-y-auto text-[13px] xl:overflow-hidden">
@@ -460,92 +460,17 @@ export function OccupancyReportPage() {
         <h2 className="text-app border-app-border shrink-0 border-b p-3 text-sm font-semibold">
           {t('occupancyReport.table.title')}
         </h2>
-        <div className="app-scrollbar min-h-0 flex-1 overflow-auto">
-          <table className="w-full min-w-[980px] table-fixed whitespace-nowrap">
-            <colgroup>
-              <col className="w-[70px]" />
-              <col className="w-[150px]" />
-              <col className="w-[130px]" />
-              <col className="w-[130px]" />
-              <col className="w-[140px]" />
-              <col className="w-[130px]" />
-              <col className="w-[140px]" />
-              <col className="w-[170px]" />
-              <col className="w-[150px]" />
-            </colgroup>
-            <thead className="table-head text-app-muted sticky top-0 z-10">
-              <tr>
-                <th className="px-3 py-2.5 font-semibold">{t('common.sequenceNumber')}</th>
-                <th className="px-3 py-2.5 font-semibold">{t('occupancyReport.table.building')}</th>
-                <th className="px-3 py-2.5 font-semibold">
-                  {t('occupancyReport.table.totalRooms')}
-                </th>
-                <th className="px-3 py-2.5 font-semibold">
-                  {t('occupancyReport.table.totalBeds')}
-                </th>
-                <th className="px-3 py-2.5 font-semibold">{t('occupancyReport.table.occupied')}</th>
-                <th className="px-3 py-2.5 font-semibold">{t('occupancyReport.table.vacant')}</th>
-                <th className="px-3 py-2.5 font-semibold">
-                  {t('occupancyReport.table.occupancy')}
-                </th>
-                <th className="px-3 py-2.5 font-semibold">{t('occupancyReport.table.compared')}</th>
-                <th className="px-3 py-2.5 font-semibold">{t('occupancyReport.table.status')}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {paginatedBuildings.map((item, index) => {
-                const change = Number((item.occupancyRate - item.previousRate).toFixed(1))
-                const healthy = item.occupancyRate >= 75
-                return (
-                  <tr key={item.building} className="hover:bg-secondary/10">
-                    <td data-column="index" className="text-app-muted px-3 py-2.5">
-                      {(safePage - 1) * pageSize + index + 1}
-                    </td>
-                    <td className="text-app px-3 py-2.5 font-semibold">
-                      {displayBuilding(item.building)}
-                    </td>
-                    <td className="px-3 py-2.5 text-center">
-                      {numberFormatter.format(item.totalRooms)}
-                    </td>
-                    <td className="px-3 py-2.5 text-center">
-                      {numberFormatter.format(item.totalBeds)}
-                    </td>
-                    <td className="px-3 py-2.5 text-center">
-                      {numberFormatter.format(item.occupiedBeds)}
-                    </td>
-                    <td className="px-3 py-2.5 text-center">
-                      {numberFormatter.format(item.vacantBeds)}
-                    </td>
-                    <td className="px-3 py-2.5 text-center font-semibold">{item.occupancyRate}%</td>
-                    <td
-                      className={`px-3 py-2.5 text-center ${change >= 0 ? 'text-success' : 'text-danger'}`}
-                    >
-                      {change >= 0 ? '↑' : '↓'} {Math.abs(change)}%
-                    </td>
-                    <td data-column="status" className="px-3 py-2.5">
-                      <span className={`${healthy ? 'soft-success' : 'soft-warning'} status-badge`}>
-                        {t(
-                          healthy
-                            ? 'occupancyReport.status.normal'
-                            : 'occupancyReport.status.attention',
-                        )}
-                      </span>
-                    </td>
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
-        </div>
-        <div className="border-app-border shrink-0 border-t p-3">
-          <Pagination
-            currentPage={safePage}
-            totalItems={buildingSummary.length}
-            pageSize={pageSize}
-            onPageSizeChange={setPageSize}
-            onPageChange={setPage}
-          />
-        </div>
+        <OccupancyReportTable
+          rows={buildingSummary}
+          formatNumber={(value) => numberFormatter.format(value)}
+          displayBuilding={displayBuilding}
+          pagination={{
+            currentPage: safePage,
+            pageSize,
+            onPageChange: setPage,
+            onPageSizeChange: setPageSize,
+          }}
+        />
       </article>
     </section>
   )

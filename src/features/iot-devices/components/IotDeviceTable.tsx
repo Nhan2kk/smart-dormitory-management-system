@@ -86,7 +86,9 @@ export function IotDeviceTable({
           <div className="flex items-center gap-1.5 font-mono font-bold text-app">
             <span>{dev.deviceId}</span>
           </div>
-          <span className="text-[11px] text-app-muted font-mono">{dev.firmwareVersion || 'v1.2.0'}</span>
+          <span className="text-[11px] text-app-muted font-mono">
+            {dev.firmwareVersion || 'v1.2.0'}
+          </span>
         </div>
       ),
       minWidth: 140,
@@ -113,9 +115,7 @@ export function IotDeviceTable({
       header: t('iotDevices.table.room'),
       render: (dev) => (
         <div>
-          <span className="font-bold text-app font-mono block">
-            {dev.roomCode || '---'}
-          </span>
+          <span className="font-bold text-app font-mono block">{dev.roomCode || '---'}</span>
           <span className="text-xs text-app-muted">
             {dev.buildingCode ? t('utilityManagement.building', { name: dev.buildingCode }) : '---'}
             {dev.floor ? ` - T.${dev.floor}` : ''}
@@ -191,6 +191,7 @@ export function IotDeviceTable({
     },
     {
       key: 'actions',
+      dataColumn: 'actions',
       header: t('common.actions'),
       render: (dev) => (
         <div className="flex items-center justify-center gap-1">
@@ -280,7 +281,11 @@ export function IotDeviceTable({
           </Button>
 
           {/* Add device button */}
-          <Button variant="primary" onClick={onAdd} className="flex items-center gap-1.5 text-xs font-semibold">
+          <Button
+            variant="primary"
+            onClick={onAdd}
+            className="flex items-center gap-1.5 text-xs font-semibold"
+          >
             <Plus size={15} />
             <span>{t('iotDevices.addDevice')}</span>
           </Button>
@@ -288,6 +293,7 @@ export function IotDeviceTable({
       </div>
 
       <DataTable
+        tableId="iot-devices.list"
         rows={devices}
         columns={columns}
         getRowKey={(dev) => dev.id}

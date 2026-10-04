@@ -1,22 +1,17 @@
-import { Download, MoreVertical, RotateCcw, Search } from 'lucide-react'
+import { Download, RotateCcw, Search } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
-import { Button, Pagination, PermissionGate } from '../../../common/components'
-import { LoadingOverlay } from '../../../common/components/LoadingOverlay'
+import { Button, PermissionGate } from '../../../common/components'
 import { PERMISSIONS } from '../../../common/constants/permissions'
 import { useDebounce } from '../../../common/hooks/useDebounce'
 import type {
-  Bill,
   BillStatus,
   BillType,
   ChargeType,
-  PaymentInvoice,
   PaymentMethod,
   ManagedPaymentStatus,
   PaymentTab,
-  PaymentTransaction,
-  Receivable,
 } from '../../../common/types'
 import {
   MOCK_PAYMENT_INVOICES,
@@ -24,19 +19,12 @@ import {
   MOCK_RECEIVABLES,
 } from '../../../mocks/payment-management.mock'
 import { useBillsAdmin } from '../../bills/hooks/useBillsAdmin'
-
-const BILL_STATUS_CLASS: Record<BillStatus, string> = {
-  pending: 'soft-warning',
-  paid: 'soft-success',
-  failed: 'soft-danger',
-  cancelled: 'bg-surface-muted text-app-muted',
-}
-
-const STATUS_CLASS: Record<ManagedPaymentStatus, string> = {
-  paid: 'soft-success',
-  unpaid: 'soft-warning',
-  overdue: 'soft-danger',
-}
+import {
+  BillsTable,
+  InvoicesTable,
+  ReceivablesTable,
+  TransactionsTable,
+} from '../components/PaymentTables'
 
 export function PaymentManagementPage() {
   const { t, i18n } = useTranslation()
@@ -122,16 +110,13 @@ export function PaymentManagementPage() {
       item.issuedAt <= dateTo,
   )
 
-  const activeRows =
-    tab === 'receivables'
-      ? receivables
-      : tab === 'transactions'
-        ? transactions
-        : tab === 'invoices'
-          ? invoices
-          : []
-  const safePage = Math.min(page, Math.max(1, Math.ceil(activeRows.length / pageSize)))
-  const rows = activeRows.slice((safePage - 1) * pageSize, safePage * pageSize)
+  const clientPagination = {
+    currentPage: page,
+    pageSize,
+    onPageChange: setPage,
+    onPageSizeChange: setPageSize,
+  }
+  const handleAction = () => notify(t('paymentManagement.messages.action'), 'success')
 
   const resetFilters = () => {
     setKeyword('')
@@ -155,11 +140,6 @@ export function PaymentManagementPage() {
   useEffect(() => {
     if (billsError && tab === 'bills') notify(billsError, 'error')
   }, [billsError, notify, tab])
-
-  const toggleSelected = (id: string) =>
-    setSelectedIds((current) =>
-      current.includes(id) ? current.filter((item) => item !== id) : [...current, id],
-    )
 
   const summary = useMemo(() => {
     const count = (value: ManagedPaymentStatus) =>
@@ -374,56 +354,46 @@ export function PaymentManagementPage() {
           )}
         </div>
 
-        <div className="app-scrollbar min-h-0 flex-1 overflow-auto">
-          {tab === 'receivables' && (
-            <ReceivablesTable
-              rows={rows as Receivable[]}
-              start={(safePage - 1) * pageSize}
-              selectedIds={selectedIds}
-              toggleSelected={toggleSelected}
-              money={money}
-              date={date}
-              onAction={() => notify(t('paymentManagement.messages.action'), 'success')}
-            />
-          )}
-          {tab === 'transactions' && (
-            <TransactionsTable
-              rows={rows as PaymentTransaction[]}
-              start={(safePage - 1) * pageSize}
-              money={money}
-              dateTime={dateTime}
-              onAction={() => notify(t('paymentManagement.messages.action'), 'success')}
-            />
-          )}
-          {tab === 'invoices' && (
-            <InvoicesTable
-              rows={rows as PaymentInvoice[]}
-              start={(safePage - 1) * pageSize}
-              selectedIds={selectedIds}
-              toggleSelected={toggleSelected}
-              money={money}
-              date={date}
-              onAction={() => notify(t('paymentManagement.messages.action'), 'success')}
-            />
-          )}
-          {tab === 'bills' && (
-            <BillsTable
-              rows={billItems}
-              isLoading={isBillsLoading}
-              money={money}
-              dateTime={dateTime}
-            />
-          )}
-        </div>
-        <div className="border-app-border shrink-0 border-t p-3">
-          <Pagination
-            currentPage={tab === 'bills' ? page : safePage}
-            totalItems={tab === 'bills' ? billTotalElements : activeRows.length}
-            pageSize={pageSize}
-            onPageChange={setPage}
-            onPageSizeChange={setPageSize}
+        {tab === 'receivables' && (
+          <ReceivablesTable
+            rows={receivables}
+            pagination={clientPagination}
+            selectedIds={selectedIds}
+            onSelectedIdsChange={setSelectedIds}
+            money={money}
+            date={date}
+            onAction={handleAction}
           />
-        </div>
+        )}
+        {tab === 'transactions' && (
+          <TransactionsTable
+            rows={transactions}
+            pagination={clientPagination}
+            money={money}
+            dateTime={dateTime}
+            onAction={handleAction}
+          />
+        )}
+        {tab === 'invoices' && (
+          <InvoicesTable
+            rows={invoices}
+            pagination={clientPagination}
+            selectedIds={selectedIds}
+            onSelectedIdsChange={setSelectedIds}
+            money={money}
+            date={date}
+            onAction={handleAction}
+          />
+        )}
+        {tab === 'bills' && (
+          <BillsTable
+            rows={billItems}
+            isLoading={isBillsLoading}
+            pagination={{ ...clientPagination, totalItems: billTotalElements }}
+            money={money}
+            dateTime={dateTime}
+          />
+        )}
       </section>
     </div>
   )
@@ -494,405 +464,5 @@ function DateRangeFilter({
         />
       </span>
     </label>
-  )
-}
-
-function StatusBadge({ status }: { status: ManagedPaymentStatus }) {
-  const { t } = useTranslation()
-  return (
-    <span className={`status-badge ${STATUS_CLASS[status]}`}>
-      {t(`paymentManagement.status.${status}`)}
-    </span>
-  )
-}
-
-function SelectCell({
-  id,
-  selectedIds,
-  toggleSelected,
-}: {
-  id: string
-  selectedIds: string[]
-  toggleSelected: (id: string) => void
-}) {
-  const { t } = useTranslation()
-  return (
-    <input
-      type="checkbox"
-      checked={selectedIds.includes(id)}
-      onChange={() => toggleSelected(id)}
-      aria-label={t('paymentManagement.table.selectRow')}
-      className="accent-primary size-4"
-    />
-  )
-}
-
-function ActionButton({ onAction }: { onAction: () => void }) {
-  const { t } = useTranslation()
-  return (
-    <PermissionGate permission={PERMISSIONS.BILL_MANAGE}>
-      <button
-        type="button"
-        onClick={onAction}
-        aria-label={t('paymentManagement.table.actions')}
-        className="text-primary interactive-muted rounded-md p-1.5"
-      >
-        <MoreVertical size={17} />
-      </button>
-    </PermissionGate>
-  )
-}
-
-function EmptyRow({ columns }: { columns: number }) {
-  const { t } = useTranslation()
-  return (
-    <tr>
-      <td colSpan={columns} className="text-app-muted p-8 text-center">
-        {t('paymentManagement.empty')}
-      </td>
-    </tr>
-  )
-}
-
-function ReceivablesTable({
-  rows,
-  start,
-  selectedIds,
-  toggleSelected,
-  money,
-  date,
-  onAction,
-}: {
-  rows: Receivable[]
-  start: number
-  selectedIds: string[]
-  toggleSelected: (id: string) => void
-  money: (value: number) => string
-  date: (value: string) => string
-  onAction: () => void
-}) {
-  const { t } = useTranslation()
-  return (
-    <table className="min-w-[1180px] w-full table-fixed">
-      <colgroup>
-        <col className="w-10" />
-        <col className="w-12" />
-        <col className="w-24" />
-        <col className="w-36" />
-        <col className="w-16" />
-        <col className="w-40" />
-        <col className="w-24" />
-        <col className="w-24" />
-        <col className="w-24" />
-        <col className="w-24" />
-        <col className="w-28" />
-        <col className="w-16" />
-      </colgroup>
-      <thead>
-        <tr>
-          {[
-            'select',
-            'index',
-            'studentCode',
-            'student',
-            'room',
-            'charge',
-            'amount',
-            'collected',
-            'remaining',
-            'dueDate',
-            'status',
-            'actions',
-          ].map((key) => (
-            <th key={key} className="text-app sticky top-0 z-10 px-2 py-2.5 font-semibold">
-              {key === 'select' ? '' : t(`paymentManagement.table.${key}`)}
-            </th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>
-        {rows.length === 0 ? (
-          <EmptyRow columns={12} />
-        ) : (
-          rows.map((row, index) => (
-            <tr key={row.id}>
-              <td className="p-2 text-center">
-                <SelectCell id={row.id} selectedIds={selectedIds} toggleSelected={toggleSelected} />
-              </td>
-              <td data-column="index" className="p-2">
-                {start + index + 1}
-              </td>
-              <td className="p-2">{row.studentCode}</td>
-              <td className="p-2">{row.studentName}</td>
-              <td className="p-2 text-center">{row.room}</td>
-              <td className="p-2">{t(`paymentManagement.chargeTypes.${row.chargeType}`)}</td>
-              <td className="p-2 text-right">{money(row.amount)}</td>
-              <td className="p-2 text-right">{money(row.collected)}</td>
-              <td className="p-2 text-right">{money(row.amount - row.collected)}</td>
-              <td className="p-2 text-center">{date(row.dueDate)}</td>
-              <td data-column="status" className="p-2">
-                <StatusBadge status={row.status} />
-              </td>
-              <td className="p-2 text-center">
-                <ActionButton onAction={onAction} />
-              </td>
-            </tr>
-          ))
-        )}
-      </tbody>
-    </table>
-  )
-}
-
-function TransactionsTable({
-  rows,
-  start,
-  money,
-  dateTime,
-  onAction,
-}: {
-  rows: PaymentTransaction[]
-  start: number
-  money: (value: number) => string
-  dateTime: (value: string) => string
-  onAction: () => void
-}) {
-  const { t } = useTranslation()
-  return (
-    <table className="min-w-[1250px] w-full table-fixed">
-      <colgroup>
-        <col className="w-12" />
-        <col className="w-28" />
-        <col className="w-32" />
-        <col className="w-24" />
-        <col className="w-36" />
-        <col className="w-16" />
-        <col className="w-40" />
-        <col className="w-24" />
-        <col className="w-28" />
-        <col className="w-28" />
-        <col className="w-28" />
-        <col className="w-16" />
-      </colgroup>
-      <thead>
-        <tr>
-          {[
-            'index',
-            'transactionCode',
-            'time',
-            'studentCode',
-            'student',
-            'room',
-            'charge',
-            'amount',
-            'method',
-            'reference',
-            'status',
-            'actions',
-          ].map((key) => (
-            <th key={key} className="text-app sticky top-0 z-10 px-2 py-2.5 font-semibold">
-              {t(`paymentManagement.table.${key}`)}
-            </th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>
-        {rows.length === 0 ? (
-          <EmptyRow columns={12} />
-        ) : (
-          rows.map((row, index) => (
-            <tr key={row.id}>
-              <td data-column="index" className="p-2">
-                {start + index + 1}
-              </td>
-              <td className="p-2">{row.transactionCode}</td>
-              <td className="p-2 text-center">{dateTime(row.paidAt)}</td>
-              <td className="p-2">{row.studentCode}</td>
-              <td className="p-2">{row.studentName}</td>
-              <td className="p-2 text-center">{row.room}</td>
-              <td className="p-2">{t(`paymentManagement.chargeTypes.${row.chargeType}`)}</td>
-              <td className="p-2 text-right">{money(row.amount)}</td>
-              <td className="p-2">{t(`paymentManagement.methods.${row.method}`)}</td>
-              <td className="p-2">{row.referenceCode}</td>
-              <td data-column="status" className="p-2">
-                <StatusBadge status="paid" />
-              </td>
-              <td className="p-2 text-center">
-                <ActionButton onAction={onAction} />
-              </td>
-            </tr>
-          ))
-        )}
-      </tbody>
-    </table>
-  )
-}
-
-function InvoicesTable({
-  rows,
-  start,
-  selectedIds,
-  toggleSelected,
-  money,
-  date,
-  onAction,
-}: {
-  rows: PaymentInvoice[]
-  start: number
-  selectedIds: string[]
-  toggleSelected: (id: string) => void
-  money: (value: number) => string
-  date: (value: string) => string
-  onAction: () => void
-}) {
-  const { t } = useTranslation()
-  return (
-    <table className="min-w-[1120px] w-full table-fixed">
-      <colgroup>
-        <col className="w-10" />
-        <col className="w-12" />
-        <col className="w-28" />
-        <col className="w-24" />
-        <col className="w-24" />
-        <col className="w-36" />
-        <col className="w-16" />
-        <col className="w-40" />
-        <col className="w-24" />
-        <col className="w-24" />
-        <col className="w-28" />
-        <col className="w-16" />
-      </colgroup>
-      <thead>
-        <tr>
-          {[
-            'select',
-            'index',
-            'invoiceCode',
-            'issuedAt',
-            'studentCode',
-            'student',
-            'room',
-            'charge',
-            'amount',
-            'dueDate',
-            'status',
-            'actions',
-          ].map((key) => (
-            <th key={key} className="text-app sticky top-0 z-10 px-2 py-2.5 font-semibold">
-              {key === 'select' ? '' : t(`paymentManagement.table.${key}`)}
-            </th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>
-        {rows.length === 0 ? (
-          <EmptyRow columns={12} />
-        ) : (
-          rows.map((row, index) => (
-            <tr key={row.id}>
-              <td className="p-2 text-center">
-                <SelectCell id={row.id} selectedIds={selectedIds} toggleSelected={toggleSelected} />
-              </td>
-              <td data-column="index" className="p-2">
-                {start + index + 1}
-              </td>
-              <td className="p-2">{row.invoiceCode}</td>
-              <td className="p-2 text-center">{date(row.issuedAt)}</td>
-              <td className="p-2">{row.studentCode}</td>
-              <td className="p-2">{row.studentName}</td>
-              <td className="p-2 text-center">{row.room}</td>
-              <td className="p-2">{t(`paymentManagement.chargeTypes.${row.chargeType}`)}</td>
-              <td className="p-2 text-right">{money(row.amount)}</td>
-              <td className="p-2 text-center">{date(row.dueDate)}</td>
-              <td data-column="status" className="p-2">
-                <StatusBadge status={row.status} />
-              </td>
-              <td className="p-2 text-center">
-                <ActionButton onAction={onAction} />
-              </td>
-            </tr>
-          ))
-        )}
-      </tbody>
-    </table>
-  )
-}
-
-function BillsTable({
-  rows,
-  isLoading,
-  money,
-  dateTime,
-}: {
-  rows: Bill[]
-  isLoading: boolean
-  money: (value: number) => string
-  dateTime: (value: string) => string
-}) {
-  const { t } = useTranslation()
-  return (
-    <table className="min-w-[1120px] w-full table-fixed">
-      <colgroup>
-        <col className="w-12" />
-        <col className="w-28" />
-        <col className="w-40" />
-        <col className="w-24" />
-        <col className="w-40" />
-        <col className="w-64" />
-        <col className="w-28" />
-        <col className="w-36" />
-        <col className="w-24" />
-      </colgroup>
-      <thead>
-        <tr>
-          {[
-            'index',
-            'id',
-            'billType',
-            'student',
-            'studentCode',
-            'title',
-            'amount',
-            'date',
-            'status',
-          ].map((key) => (
-            <th key={key} className="text-app sticky top-0 z-10 px-2 py-2.5 font-semibold">
-              {t(`bills.table.${key}`)}
-            </th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>
-        {isLoading ? (
-          <tr>
-            <td colSpan={9} className="p-0">
-              <LoadingOverlay />
-            </td>
-          </tr>
-        ) : rows.length === 0 ? (
-          <EmptyRow columns={9} />
-        ) : (
-          rows.map((row, index) => (
-            <tr key={row.id}>
-              <td data-column="index" className="p-2">
-                {index + 1}
-              </td>
-              <td className="p-2">{row.id}</td>
-              <td className="p-2">{t(`bills.type.${row.billType}`)}</td>
-              <td className="p-2">{row.studentName}</td>
-              <td className="p-2">{row.studentCode}</td>
-              <td className="p-2 truncate">{row.title}</td>
-              <td className="p-2 text-right">{money(row.amount)}</td>
-              <td className="p-2 text-center">{dateTime(row.paidAt ?? row.createdAt)}</td>
-              <td data-column="status" className="p-2">
-                <span className={`status-badge ${BILL_STATUS_CLASS[row.status]}`}>
-                  {t(`bills.status.${row.status}`)}
-                </span>
-              </td>
-            </tr>
-          ))
-        )}
-      </tbody>
-    </table>
   )
 }

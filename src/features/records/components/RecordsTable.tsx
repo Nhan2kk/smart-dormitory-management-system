@@ -101,6 +101,7 @@ export function RecordsTable({
     },
     {
       key: 'actions',
+      dataColumn: 'actions',
       header: t('records.table.actions'),
       width: 88,
       align: 'center',
@@ -123,6 +124,7 @@ export function RecordsTable({
 
   return (
     <DataTable
+      tableId="records.list"
       rows={records}
       columns={columns}
       getRowKey={(record) => record.id}

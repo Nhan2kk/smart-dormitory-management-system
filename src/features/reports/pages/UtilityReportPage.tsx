@@ -25,19 +25,16 @@ import {
   YAxis,
 } from 'recharts'
 import { useAppStore } from '../../../app/store'
-import { Button, Dropdown, Pagination, PermissionGate } from '../../../common/components'
+import { Button, Dropdown, PermissionGate } from '../../../common/components'
 import { PERMISSIONS } from '../../../common/constants'
+import { UtilityReportTable } from '../components/UtilityReportTable'
+import { electricityUsage, totalCost, waterUsage } from '../utils'
 import type { UtilityRoomReading } from '../../../common/types'
 
 // No utility report API is connected yet; never display generated client-side readings.
 const reportRows: UtilityRoomReading[] = []
 const UTILITY_BUILDINGS: string[] = []
 const UTILITY_FLOORS: number[] = []
-
-const electricityUsage = (row: UtilityRoomReading) =>
-  row.currentElectricity - row.previousElectricity
-const waterUsage = (row: UtilityRoomReading) => row.currentWater - row.previousWater
-const totalCost = (row: UtilityRoomReading) => row.electricityCost + row.waterCost + row.serviceFee
 
 function UtilityMetricCard({
   icon: Icon,
@@ -89,11 +86,13 @@ export function UtilityReportPage() {
     () =>
       Array.from(
         new Set(
-          reportRows.filter(
-            (row) =>
-              (building === 'all' || row.building === building) &&
-              (floor === 'all' || row.floor === Number(floor)),
-          ).map((row) => row.room),
+          reportRows
+            .filter(
+              (row) =>
+                (building === 'all' || row.building === building) &&
+                (floor === 'all' || row.floor === Number(floor)),
+            )
+            .map((row) => row.room),
         ),
       ).sort(),
     [building, floor],
@@ -137,7 +136,6 @@ export function UtilityReportPage() {
       (!onlyAnomalies || Math.abs(getChange(row)) >= 30),
   )
   const safePage = Math.min(page, Math.max(1, Math.ceil(tableRows.length / pageSize)))
-  const paginatedRows = tableRows.slice((safePage - 1) * pageSize, safePage * pageSize)
 
   const totalElectricity = scopeRows.reduce((total, row) => total + electricityUsage(row), 0)
   const totalWater = scopeRows.reduce((total, row) => total + waterUsage(row), 0)
@@ -533,117 +531,18 @@ export function UtilityReportPage() {
           </button>
         </div>
 
-        <div className="app-scrollbar min-h-0 flex-1 overflow-auto">
-          <table className="w-full min-w-[1700px] table-fixed whitespace-nowrap">
-            <colgroup>
-              <col className="w-[65px]" />
-              <col className="w-[100px]" />
-              <col className="w-[100px]" />
-              <col className="w-[80px]" />
-              <col className="w-[140px]" />
-              <col className="w-[140px]" />
-              <col className="w-[130px]" />
-              <col className="w-[140px]" />
-              <col className="w-[140px]" />
-              <col className="w-[125px]" />
-              <col className="w-[140px]" />
-              <col className="w-[150px]" />
-              <col className="w-[140px]" />
-            </colgroup>
-            <thead className="table-head text-app-muted sticky top-0 z-10">
-              <tr>
-                <th className="px-3 py-2.5 font-semibold">{t('common.sequenceNumber')}</th>
-                <th className="px-3 py-2.5 font-semibold">{t('utilityReport.table.room')}</th>
-                <th className="px-3 py-2.5 font-semibold">{t('utilityReport.table.building')}</th>
-                <th className="px-3 py-2.5 font-semibold">{t('utilityReport.table.floor')}</th>
-                <th className="px-3 py-2.5 font-semibold">
-                  {t('utilityReport.table.previousElectricity')}
-                </th>
-                <th className="px-3 py-2.5 font-semibold">
-                  {t('utilityReport.table.currentElectricity')}
-                </th>
-                <th className="px-3 py-2.5 font-semibold">
-                  {t('utilityReport.table.electricityUsage')}
-                </th>
-                <th className="px-3 py-2.5 font-semibold">{t('utilityReport.table.compared')}</th>
-                <th className="px-3 py-2.5 font-semibold">
-                  {t('utilityReport.table.previousWater')}
-                </th>
-                <th className="px-3 py-2.5 font-semibold">
-                  {t('utilityReport.table.currentWater')}
-                </th>
-                <th className="px-3 py-2.5 font-semibold">{t('utilityReport.table.waterUsage')}</th>
-                <th className="px-3 py-2.5 font-semibold">{t('utilityReport.table.amount')}</th>
-                <th className="px-3 py-2.5 font-semibold">{t('utilityReport.table.status')}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {paginatedRows.length === 0 ? (
-                <tr>
-                  <td colSpan={13} className="text-app-muted py-10 text-center">
-                    {t('utilityReport.table.empty')}
-                  </td>
-                </tr>
-              ) : (
-                paginatedRows.map((row, index) => {
-                  const change = getChange(row)
-                  return (
-                    <tr key={row.id} className="hover:bg-secondary/10">
-                      <td data-column="index" className="text-app-muted px-3 py-2.5">
-                        {(safePage - 1) * pageSize + index + 1}
-                      </td>
-                      <td className="text-app px-3 py-2.5 text-center font-semibold">{row.room}</td>
-                      <td className="px-3 py-2.5 text-center">{displayBuilding(row.building)}</td>
-                      <td className="px-3 py-2.5 text-center">{row.floor}</td>
-                      <td className="px-3 py-2.5 text-center">
-                        {formatNumber.format(row.previousElectricity)}
-                      </td>
-                      <td className="px-3 py-2.5 text-center">
-                        {formatNumber.format(row.currentElectricity)}
-                      </td>
-                      <td className="px-3 py-2.5 text-center font-semibold">
-                        {formatNumber.format(electricityUsage(row))}
-                      </td>
-                      <td
-                        className={`px-3 py-2.5 text-center ${Math.abs(change) >= 30 ? 'text-danger' : change >= 0 ? 'text-success' : 'text-app-muted'}`}
-                      >
-                        {change >= 0 ? '↑' : '↓'} {Math.abs(change)}%
-                      </td>
-                      <td className="px-3 py-2.5 text-center">
-                        {formatNumber.format(row.previousWater)}
-                      </td>
-                      <td className="px-3 py-2.5 text-center">
-                        {formatNumber.format(row.currentWater)}
-                      </td>
-                      <td className="px-3 py-2.5 text-center font-semibold">
-                        {formatNumber.format(waterUsage(row))}
-                      </td>
-                      <td className="px-3 py-2.5 text-right font-semibold">
-                        {formatNumber.format(totalCost(row))} {t('utilityReport.currency')}
-                      </td>
-                      <td data-column="status" className="px-3 py-2.5">
-                        <span
-                          className={`${row.paymentStatus === 'paid' ? 'soft-success' : 'soft-danger'} status-badge`}
-                        >
-                          {t(`utilityReport.status.${row.paymentStatus}`)}
-                        </span>
-                      </td>
-                    </tr>
-                  )
-                })
-              )}
-            </tbody>
-          </table>
-        </div>
-        <div className="border-app-border shrink-0 border-t p-3">
-          <Pagination
-            currentPage={safePage}
-            totalItems={tableRows.length}
-            pageSize={pageSize}
-            onPageSizeChange={setPageSize}
-            onPageChange={setPage}
-          />
-        </div>
+        <UtilityReportTable
+          rows={tableRows}
+          formatNumber={(value) => formatNumber.format(value)}
+          displayBuilding={displayBuilding}
+          getChange={getChange}
+          pagination={{
+            currentPage: safePage,
+            pageSize,
+            onPageChange: setPage,
+            onPageSizeChange: setPageSize,
+          }}
+        />
       </article>
     </section>
   )

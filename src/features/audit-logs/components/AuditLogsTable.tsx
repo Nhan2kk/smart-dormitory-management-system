@@ -167,6 +167,7 @@ export function AuditLogsTable({
 
   return (
     <DataTable
+      tableId="audit-logs.list"
       rows={logs}
       columns={columns}
       getRowKey={(log) => log.id}

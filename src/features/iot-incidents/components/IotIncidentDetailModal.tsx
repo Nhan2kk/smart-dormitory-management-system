@@ -1,14 +1,10 @@
-import {
-  AlertOctagon,
-  AlertTriangle,
-  CheckCircle2,
-  Clock,
-  Info,
-  X,
-} from 'lucide-react'
+import { AlertTriangle, CheckCircle2, X } from 'lucide-react'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Button } from '../../../common/components'
 import type { IotIncident } from '../../../common/types/iot-incident.type'
+import { iotIncidentTypeLabel, localizeSystemText } from '../../../common/utils/system-text'
+import { IotSeverityBadge, IotStatusBadge } from './IotIncidentBadges'
 
 interface IotIncidentDetailModalProps {
   isOpen: boolean
@@ -29,6 +25,8 @@ export function IotIncidentDetailModal({
   canManage,
   loading = false,
 }: IotIncidentDetailModalProps) {
+  const { t, i18n } = useTranslation()
+  const locale = i18n.resolvedLanguage === 'en' ? 'en-GB' : 'vi-VN'
   const [resolutionNote, setResolutionNote] = useState('')
   const [isResolving, setIsResolving] = useState(false)
   const [actionLoading, setActionLoading] = useState(false)
@@ -57,57 +55,13 @@ export function IotIncidentDetailModal({
     }
   }
 
-  const getSeverityBadge = () => {
-    switch (incident.severity) {
-      case 'DANGER':
-        return (
-          <span className="inline-flex items-center gap-1 rounded-full bg-rose-500/10 px-2.5 py-0.5 text-xs font-semibold text-rose-500 border border-rose-500/20">
-            <AlertOctagon size={13} />
-            NGUY HIỂM (DANGER)
-          </span>
-        )
-      case 'WARNING':
-        return (
-          <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/10 px-2.5 py-0.5 text-xs font-semibold text-amber-500 border border-amber-500/20">
-            <AlertTriangle size={13} />
-            CẢNH BÁO (WARNING)
-          </span>
-        )
-      default:
-        return (
-          <span className="inline-flex items-center gap-1 rounded-full bg-blue-500/10 px-2.5 py-0.5 text-xs font-semibold text-blue-500 border border-blue-500/20">
-            <Info size={13} />
-            THÔNG TIN (INFO)
-          </span>
-        )
-    }
-  }
-
-  const getStatusBadge = () => {
-    switch (incident.status) {
-      case 'OPEN':
-        return (
-          <span className="inline-flex items-center gap-1 rounded-full bg-rose-500/10 px-2.5 py-0.5 text-xs font-semibold text-rose-500 border border-rose-500/20">
-            <Clock size={13} />
-            Mới phát hiện (OPEN)
-          </span>
-        )
-      case 'ACKNOWLEDGED':
-        return (
-          <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/10 px-2.5 py-0.5 text-xs font-semibold text-amber-500 border border-amber-500/20">
-            <Clock size={13} />
-            Đã tiếp nhận (ACK)
-          </span>
-        )
-      case 'RESOLVED':
-        return (
-          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-xs font-semibold text-emerald-500 border border-emerald-500/20">
-            <CheckCircle2 size={13} />
-            Đã giải quyết (RESOLVED)
-          </span>
-        )
-    }
-  }
+  const formatTime = (value?: string) =>
+    value ? new Date(value).toLocaleString(locale) : t('iotIncidents.detail.notAvailable')
+  const percent = (value?: number) =>
+    value !== undefined && value !== null
+      ? `${(value * 100).toFixed(1)}%`
+      : t('iotIncidents.detail.notAvailable')
+  const reasons = (incident.reasons ?? []).map((reason) => localizeSystemText(reason, t))
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
@@ -117,14 +71,20 @@ export function IotIncidentDetailModal({
           <div className="flex items-center gap-3">
             <div className="flex flex-col">
               <div className="flex items-center gap-2">
-                <span className="text-app text-lg font-bold">Phòng {incident.roomCode}</span>
+                <span className="text-app text-lg font-bold">
+                  {t('iotIncidents.table.roomLabel', { room: incident.roomCode })}
+                </span>
                 <span className="text-app-muted text-sm font-medium">({incident.deviceId})</span>
               </div>
-              <span className="text-app-muted text-xs">Loại: {incident.type}</span>
+              <span className="text-app-muted text-xs">
+                {t('iotIncidents.detail.type', { type: iotIncidentTypeLabel(incident.type, t) })}
+              </span>
             </div>
           </div>
           <button
+            type="button"
             onClick={onClose}
+            aria-label={t('iotIncidents.detail.close')}
             className="text-app-muted hover:text-app grid h-8 w-8 place-items-center rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800"
           >
             <X size={18} />
@@ -136,12 +96,12 @@ export function IotIncidentDetailModal({
           {/* Status & Severity Badges */}
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-neutral-500/5 p-3.5 border border-app-border">
             <div className="flex items-center gap-2">
-              <span className="text-app-muted text-xs">Trạng thái:</span>
-              {getStatusBadge()}
+              <span className="text-app-muted text-xs">{t('iotIncidents.detail.status')}</span>
+              <IotStatusBadge status={incident.status} />
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-app-muted text-xs">Mức độ rủi ro:</span>
-              {getSeverityBadge()}
+              <span className="text-app-muted text-xs">{t('iotIncidents.detail.severity')}</span>
+              <IotSeverityBadge severity={incident.severity} />
             </div>
           </div>
 
@@ -149,7 +109,7 @@ export function IotIncidentDetailModal({
           <div className="rounded-xl border border-app-border p-4 bg-surface">
             <div className="flex items-center justify-between mb-3">
               <span className="text-app font-semibold text-xs tracking-wider uppercase">
-                Chỉ số rủi ro kết hợp (Hybrid Risk Model: max)
+                {t('iotIncidents.detail.riskTitle')}
               </span>
               <span className="text-app font-bold text-base">
                 {((incident.riskScore || 0) * 100).toFixed(1)}%
@@ -162,8 +122,8 @@ export function IotIncidentDetailModal({
                   (incident.riskScore || 0) >= 0.75
                     ? 'bg-rose-500'
                     : (incident.riskScore || 0) >= 0.5
-                    ? 'bg-amber-500'
-                    : 'bg-emerald-500'
+                      ? 'bg-amber-500'
+                      : 'bg-emerald-500'
                 }`}
                 style={{ width: `${Math.min(100, Math.max(0, (incident.riskScore || 0) * 100))}%` }}
               />
@@ -171,22 +131,20 @@ export function IotIncidentDetailModal({
 
             <div className="grid grid-cols-3 gap-2 text-center text-xs">
               <div className="rounded-lg bg-neutral-500/5 p-2 border border-app-border">
-                <div className="text-app-muted text-[11px]">Rule Risk</div>
-                <div className="text-app font-bold mt-0.5">
-                  {incident.ruleRisk !== undefined ? `${(incident.ruleRisk * 100).toFixed(1)}%` : 'N/A'}
+                <div className="text-app-muted text-[11px]">
+                  {t('iotIncidents.detail.ruleRisk')}
                 </div>
+                <div className="text-app font-bold mt-0.5">{percent(incident.ruleRisk)}</div>
               </div>
               <div className="rounded-lg bg-neutral-500/5 p-2 border border-app-border">
-                <div className="text-app-muted text-[11px]">ML Điện (IsoForest)</div>
-                <div className="text-app font-bold mt-0.5">
-                  {incident.mlElectricRisk !== undefined ? `${(incident.mlElectricRisk * 100).toFixed(1)}%` : 'N/A'}
+                <div className="text-app-muted text-[11px]">
+                  {t('iotIncidents.detail.mlElectric')}
                 </div>
+                <div className="text-app font-bold mt-0.5">{percent(incident.mlElectricRisk)}</div>
               </div>
               <div className="rounded-lg bg-neutral-500/5 p-2 border border-app-border">
-                <div className="text-app-muted text-[11px]">ML Nước (IsoForest)</div>
-                <div className="text-app font-bold mt-0.5">
-                  {incident.mlWaterRisk !== undefined ? `${(incident.mlWaterRisk * 100).toFixed(1)}%` : 'N/A'}
-                </div>
+                <div className="text-app-muted text-[11px]">{t('iotIncidents.detail.mlWater')}</div>
+                <div className="text-app font-bold mt-0.5">{percent(incident.mlWaterRisk)}</div>
               </div>
             </div>
           </div>
@@ -194,11 +152,11 @@ export function IotIncidentDetailModal({
           {/* Reasons List */}
           <div>
             <h4 className="text-app text-xs font-semibold uppercase tracking-wider mb-2">
-              Nguyên nhân & Bất thường phát hiện ({incident.reasons?.length || 0})
+              {t('iotIncidents.detail.reasons', { count: reasons.length })}
             </h4>
-            {incident.reasons && incident.reasons.length > 0 ? (
+            {reasons.length > 0 ? (
               <ul className="space-y-1.5">
-                {incident.reasons.map((r, i) => (
+                {reasons.map((r, i) => (
                   <li
                     key={i}
                     className="flex items-start gap-2 rounded-lg bg-rose-500/5 border border-rose-500/10 p-2.5 text-xs text-app"
@@ -209,32 +167,24 @@ export function IotIncidentDetailModal({
                 ))}
               </ul>
             ) : (
-              <p className="text-app-muted text-xs italic">Không có nguyên nhân chi tiết được ghi nhận.</p>
+              <p className="text-app-muted text-xs italic">{t('iotIncidents.detail.noReasons')}</p>
             )}
           </div>
 
           {/* Time & Occurrence info */}
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
             <div className="rounded-lg border border-app-border p-2.5">
-              <span className="text-app-muted">Phát hiện lần đầu</span>
-              <p className="text-app font-medium mt-1">
-                {incident.firstDetectedAt
-                  ? new Date(incident.firstDetectedAt).toLocaleString('vi-VN')
-                  : 'N/A'}
-              </p>
+              <span className="text-app-muted">{t('iotIncidents.detail.firstDetected')}</span>
+              <p className="text-app font-medium mt-1">{formatTime(incident.firstDetectedAt)}</p>
             </div>
             <div className="rounded-lg border border-app-border p-2.5">
-              <span className="text-app-muted">Cập nhật gần nhất</span>
-              <p className="text-app font-medium mt-1">
-                {incident.lastDetectedAt
-                  ? new Date(incident.lastDetectedAt).toLocaleString('vi-VN')
-                  : 'N/A'}
-              </p>
+              <span className="text-app-muted">{t('iotIncidents.detail.lastDetected')}</span>
+              <p className="text-app font-medium mt-1">{formatTime(incident.lastDetectedAt)}</p>
             </div>
             <div className="rounded-lg border border-app-border p-2.5">
-              <span className="text-app-muted">Số lần lặp lại</span>
+              <span className="text-app-muted">{t('iotIncidents.detail.occurrences')}</span>
               <p className="text-app font-bold mt-1 text-primary">
-                {incident.occurrenceCount || 1} lần
+                {t('iotIncidents.table.occurrenceValue', { count: incident.occurrenceCount || 1 })}
               </p>
             </div>
           </div>
@@ -242,12 +192,12 @@ export function IotIncidentDetailModal({
           {/* Event ID and Associated Telemetry */}
           <div className="rounded-lg bg-neutral-500/5 p-3 text-xs border border-app-border space-y-1">
             <div className="flex justify-between">
-              <span className="text-app-muted">Event ID (Deterministic):</span>
+              <span className="text-app-muted">{t('iotIncidents.detail.eventId')}</span>
               <span className="text-app font-mono">{incident.eventId}</span>
             </div>
             {incident.readingIds && incident.readingIds.length > 0 && (
               <div className="flex justify-between items-center pt-1">
-                <span className="text-app-muted">Mã bản ghi đo (Readings):</span>
+                <span className="text-app-muted">{t('iotIncidents.detail.readings')}</span>
                 <span className="text-app font-mono text-[11px] truncate max-w-xs">
                   {incident.readingIds.join(', ')}
                 </span>
@@ -260,25 +210,30 @@ export function IotIncidentDetailModal({
             <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-4 text-xs">
               <div className="flex items-center gap-1.5 text-emerald-600 font-semibold mb-1">
                 <CheckCircle2 size={15} />
-                Đã giải quyết bởi: {incident.resolvedBy || 'Hệ thống'} (
-                {incident.resolvedAt ? new Date(incident.resolvedAt).toLocaleString('vi-VN') : ''})
+                {t('iotIncidents.detail.resolvedBy', {
+                  name: incident.resolvedBy || t('iotIncidents.detail.system'),
+                })}
+                {incident.resolvedAt ? ` (${formatTime(incident.resolvedAt)})` : ''}
               </div>
               <p className="text-app mt-2 whitespace-pre-wrap">
-                {incident.resolutionNote || 'Không có ghi chú.'}
+                {incident.resolutionNote || t('iotIncidents.detail.noNote')}
               </p>
             </div>
           )}
 
           {/* Resolve prompt form */}
           {canManage && isResolving && (
-            <form onSubmit={handleResolveSubmit} className="space-y-3 rounded-xl border border-primary/20 bg-primary/5 p-4">
+            <form
+              onSubmit={handleResolveSubmit}
+              className="space-y-3 rounded-xl border border-primary/20 bg-primary/5 p-4"
+            >
               <label className="block text-xs font-semibold text-app">
-                Ghi chú khắc phục sự cố: <span className="text-rose-500">*</span>
+                {t('iotIncidents.detail.resolutionNote')} <span className="text-rose-500">*</span>
               </label>
               <textarea
                 value={resolutionNote}
                 onChange={(e) => setResolutionNote(e.target.value)}
-                placeholder="Nhập chi tiết biện pháp xử lý (VD: Đã sửa vòi nước rò rỉ, thiết bị hoạt động bình thường)..."
+                placeholder={t('iotIncidents.detail.resolutionPlaceholder')}
                 required
                 rows={3}
                 className="border-app-border bg-surface text-app w-full rounded-lg border p-2.5 text-xs focus:outline-none focus:ring-1 focus:ring-primary"
@@ -290,7 +245,7 @@ export function IotIncidentDetailModal({
                   disabled={actionLoading}
                   className="rounded-lg border border-app-border bg-surface px-3 py-1.5 text-xs font-semibold text-app hover:bg-neutral-100 dark:hover:bg-neutral-800 disabled:opacity-50"
                 >
-                  Hủy
+                  {t('iotIncidents.detail.cancel')}
                 </button>
                 <Button
                   type="submit"
@@ -298,7 +253,7 @@ export function IotIncidentDetailModal({
                   className="text-xs px-3 py-1.5"
                   disabled={!resolutionNote.trim() || actionLoading}
                 >
-                  Xác nhận đóng sự cố
+                  {t('iotIncidents.detail.confirmResolve')}
                 </Button>
               </div>
             </form>
@@ -313,7 +268,7 @@ export function IotIncidentDetailModal({
             disabled={loading || actionLoading}
             className="rounded-lg border border-app-border bg-surface px-3 py-1.5 text-xs font-semibold text-app hover:bg-neutral-100 dark:hover:bg-neutral-800 disabled:opacity-50"
           >
-            Đóng
+            {t('iotIncidents.detail.close')}
           </button>
 
           <div className="flex items-center gap-2">
@@ -325,7 +280,7 @@ export function IotIncidentDetailModal({
                 onClick={() => void handleAck()}
                 disabled={isResolving || actionLoading}
               >
-                Tiếp nhận (ACK)
+                {t('iotIncidents.detail.acknowledge')}
               </Button>
             )}
 
@@ -337,7 +292,7 @@ export function IotIncidentDetailModal({
                 onClick={() => setIsResolving(true)}
                 disabled={actionLoading}
               >
-                Đánh dấu đã giải quyết
+                {t('iotIncidents.detail.markResolved')}
               </Button>
             )}
           </div>

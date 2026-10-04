@@ -118,6 +118,7 @@ export function NotificationManagementTable({
     },
     {
       key: 'actions',
+      dataColumn: 'actions',
       header: t('adminNotifications.table.actions'),
       minWidth: 130,
       align: 'center',
@@ -144,15 +145,17 @@ export function NotificationManagementTable({
                   <Radio size={15} />
                 </button>
               </PermissionGate>
-              {item.status !== 'FAILED' && <button
-                type="button"
-                disabled={workingId === item.id}
-                onClick={() => onCancel(item.id)}
-                title={t('adminNotifications.managementActions.cancel')}
-                className="soft-danger grid h-8 w-8 place-items-center rounded-lg disabled:opacity-50"
-              >
-                <XCircle size={15} />
-              </button>}
+              {item.status !== 'FAILED' && (
+                <button
+                  type="button"
+                  disabled={workingId === item.id}
+                  onClick={() => onCancel(item.id)}
+                  title={t('adminNotifications.managementActions.cancel')}
+                  className="soft-danger grid h-8 w-8 place-items-center rounded-lg disabled:opacity-50"
+                >
+                  <XCircle size={15} />
+                </button>
+              )}
             </>
           )}
         </div>
@@ -162,6 +165,7 @@ export function NotificationManagementTable({
 
   return (
     <DataTable
+      tableId="notifications.management"
       rows={items}
       columns={columns}
       getRowKey={(item) => item.id}

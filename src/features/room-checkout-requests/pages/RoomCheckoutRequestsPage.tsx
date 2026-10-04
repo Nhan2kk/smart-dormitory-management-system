@@ -5,11 +5,9 @@ import {
   Check,
   Clock3,
   Download,
-  Eye,
   FileText,
   Filter,
   Image,
-  MoreVertical,
   RotateCcw,
   Search,
   ShieldAlert,
@@ -18,17 +16,11 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router'
 import { useAppStore } from '../../../app/store'
-import { Button, Dropdown, Pagination, PermissionGate } from '../../../common/components'
-import { LoadingOverlay } from '../../../common/components/LoadingOverlay'
+import { Button, Dropdown, PermissionGate } from '../../../common/components'
 import { PERMISSIONS } from '../../../common/constants/permissions'
 import { useDebounce } from '../../../common/hooks/useDebounce'
 import { getErrorMessage } from '../../../common/services/interceptor'
-import type {
-  BuildingRecord,
-  RoomCheckoutRequest,
-  RoomCheckoutRequestStatus,
-  RoomRecord,
-} from '../../../common/types'
+import type { BuildingRecord, RoomCheckoutRequest, RoomRecord } from '../../../common/types'
 import { buildingApi } from '../../buildings/api/building.api'
 import { roomApi } from '../../rooms/api/room.api'
 import {
@@ -38,14 +30,9 @@ import {
 import { CheckoutApproveModal } from '../components/CheckoutApproveModal'
 import { CheckoutForceCompleteModal } from '../components/CheckoutForceCompleteModal'
 import { CheckoutRefundSummary } from '../components/CheckoutRefundSummary'
+import { RoomCheckoutRequestsTable } from '../components/RoomCheckoutRequestsTable'
+import { CHECKOUT_STATUS_CLASS as STATUS_CLASS } from '../constants'
 import { useRoomCheckoutRequestsAdmin } from '../hooks/useRoomCheckoutRequestsAdmin'
-
-const STATUS_CLASS: Record<RoomCheckoutRequestStatus, string> = {
-  pending: 'soft-warning',
-  awaiting_settlement: 'soft-accent',
-  approved: 'soft-success',
-  rejected: 'soft-danger',
-}
 
 const STATUS_VALUES = ['pending', 'awaiting_settlement', 'approved', 'rejected'] as const
 
@@ -111,13 +98,15 @@ export function RoomCheckoutRequestsPage() {
     const id = searchParams.get('id')
     if (!id) return
     setSelectedId(id)
-    void roomCheckoutRequestApi.getById(id).then(setLinkedRequest).catch(() => setLinkedRequest(null))
+    void roomCheckoutRequestApi
+      .getById(id)
+      .then(setLinkedRequest)
+      .catch(() => setLinkedRequest(null))
   }, [searchParams])
 
-  const selected = items.find((item) => item.id === selectedId)
-    ?? (linkedRequest?.id === selectedId ? linkedRequest : null)
-  const allPageRowsSelected =
-    items.length > 0 && items.every((item) => selectedRows.includes(item.id))
+  const selected =
+    items.find((item) => item.id === selectedId) ??
+    (linkedRequest?.id === selectedId ? linkedRequest : null)
 
   const formatDateTime = (value: string) =>
     new Intl.DateTimeFormat(locale, {
@@ -283,139 +272,21 @@ export function RoomCheckoutRequestsPage() {
             )}
           </div>
 
-          <div className="app-scrollbar min-h-0 flex-1 overflow-auto">
-            <table className="w-full min-w-[850px] border-collapse text-left">
-              <thead className="table-head text-app-muted sticky top-0 z-10">
-                <tr>
-                  <th className="px-3 py-2.5">
-                    <input
-                      type="checkbox"
-                      checked={allPageRowsSelected}
-                      onChange={(event) =>
-                        setSelectedRows((current) =>
-                          event.target.checked
-                            ? Array.from(new Set([...current, ...items.map((item) => item.id)]))
-                            : current.filter((id) => !items.some((item) => item.id === id)),
-                        )
-                      }
-                      aria-label={t('roomCheckout.table.selectAll')}
-                      className="accent-primary h-4 w-4"
-                    />
-                  </th>
-                  {[
-                    'index',
-                    'requestId',
-                    'student',
-                    'currentRoom',
-                    'expectedDate',
-                    'submittedAt',
-                    'status',
-                    'actions',
-                  ].map((key) => (
-                    <th key={key} className="px-3 py-2.5 font-semibold">
-                      {t(`roomCheckout.table.${key}`)}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {isLoading && (
-                  <tr>
-                    <td colSpan={9} className="p-0">
-                      <LoadingOverlay />
-                    </td>
-                  </tr>
-                )}
-                {!isLoading &&
-                  items.map((request, index) => (
-                    <tr
-                      key={request.id}
-                      onClick={() => setSelectedId(request.id)}
-                      data-selected={selectedId === request.id || undefined}
-                      className="border-app-border cursor-pointer border-t transition"
-                    >
-                      <td className="px-3 py-2.5">
-                        <input
-                          type="checkbox"
-                          checked={selectedRows.includes(request.id)}
-                          onClick={(event) => event.stopPropagation()}
-                          onChange={(event) =>
-                            setSelectedRows((current) =>
-                              event.target.checked
-                                ? [...current, request.id]
-                                : current.filter((id) => id !== request.id),
-                            )
-                          }
-                          aria-label={t('roomCheckout.table.selectRow', { id: request.id })}
-                          className="accent-primary h-4 w-4"
-                        />
-                      </td>
-                      <td data-column="index" className="text-app-muted px-3 py-2.5">
-                        {(page - 1) * pageSize + index + 1}
-                      </td>
-                      <td className="text-app px-3 py-2.5 font-semibold">{request.id}</td>
-                      <td className="px-3 py-2.5">
-                        <p className="text-app font-semibold">{request.studentName}</p>
-                        <p className="text-app-muted mt-0.5">{request.studentCode}</p>
-                      </td>
-                      <td className="px-3 py-2.5">
-                        <p className="text-app font-medium">
-                          {request.room} · {request.floor}
-                        </p>
-                        <p className="text-app-muted mt-0.5">{request.bed}</p>
-                      </td>
-                      <td className="text-app px-3 py-2.5 font-medium">
-                        {formatDate(request.expectedCheckoutDate)}
-                      </td>
-                      <td className="text-app px-3 py-2.5">
-                        {formatDateTime(request.submittedAt)}
-                      </td>
-                      <td data-column="status" className="px-3 py-2.5">
-                        <span className={`${STATUS_CLASS[request.status]} status-badge`}>
-                          {t(`roomCheckout.status.${request.status}`)}
-                        </span>
-                      </td>
-                      <td className="px-3 py-2.5">
-                        <div className="flex items-center gap-1">
-                          <button
-                            type="button"
-                            title={t('common.view')}
-                            aria-label={t('common.view')}
-                            className="text-app-muted interactive-muted grid h-8 w-8 place-items-center rounded-lg"
-                          >
-                            <Eye size={15} />
-                          </button>
-                          <button
-                            type="button"
-                            title={t('roomCheckout.moreActions')}
-                            aria-label={t('roomCheckout.moreActions')}
-                            className="text-app-muted interactive-muted grid h-8 w-8 place-items-center rounded-lg"
-                          >
-                            <MoreVertical size={15} />
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                {!isLoading && items.length === 0 && (
-                  <tr>
-                    <td colSpan={9} className="text-app-muted py-12 text-center">
-                      {t('roomCheckout.table.noResults')}
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-          <div className="border-app-border shrink-0 border-t p-3">
-            <Pagination
-              currentPage={page}
-              totalItems={totalElements}
-              pageSize={pageSize}
-              onPageSizeChange={setPageSize}
-              onPageChange={setPage}
-            />
-          </div>
+          <RoomCheckoutRequestsTable
+            items={items}
+            isLoading={isLoading}
+            page={page}
+            pageSize={pageSize}
+            totalItems={totalElements}
+            onPageChange={setPage}
+            onPageSizeChange={setPageSize}
+            selectedRows={selectedRows}
+            onSelectedRowsChange={setSelectedRows}
+            selectedId={selectedId}
+            onSelect={setSelectedId}
+            formatDate={formatDate}
+            formatDateTime={formatDateTime}
+          />
         </section>
 
         <CheckoutDetails

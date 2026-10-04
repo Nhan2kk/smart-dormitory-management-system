@@ -19,7 +19,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
 import { useAuthStore } from '../../../app/store/auth.store'
-import { Pagination, ResponsiveTable } from '../../../common/components'
+import { DataTable, Pagination } from '../../../common/components'
 import type {
   DataTableColumn,
   ResidencyRecordResponse,
@@ -383,7 +383,9 @@ export function StudentResidencyRecordPage() {
           </div>
 
           <div className="app-scrollbar overflow-auto p-2.5 md:min-h-0 md:flex-1 md:p-0">
-            <ResponsiveTable
+            <DataTable
+              pagination={false}
+              columnTools={false}
               columns={columns}
               rows={historyRecords}
               getRowKey={(record) => record.id}

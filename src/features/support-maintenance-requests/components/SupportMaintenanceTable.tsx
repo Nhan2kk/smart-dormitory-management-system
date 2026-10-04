@@ -136,6 +136,7 @@ export function SupportMaintenanceTable({
 
   return (
     <DataTable
+      tableId="support-maintenance.list"
       rows={requests}
       columns={columns}
       getRowKey={(request) => request.id}

@@ -14,8 +14,9 @@ import {
   YAxis,
 } from 'recharts'
 import { useAppStore } from '../../../app/store'
-import { Button, Dropdown, Pagination, PermissionGate } from '../../../common/components'
+import { Button, Dropdown, PermissionGate } from '../../../common/components'
 import { PERMISSIONS } from '../../../common/constants'
+import { DebtReportTable } from '../components/DebtReportTable'
 import type { DebtReportStatus } from '../../../common/types'
 import {
   DEBT_REPORT_ACADEMIC_YEARS,
@@ -24,12 +25,6 @@ import {
   MOCK_DEBT_REPORT,
 } from '../../../mocks/debt-report.mock'
 
-const STATUS_CLASS: Record<DebtReportStatus, string> = {
-  overdue: 'soft-danger',
-  reminder: 'soft-warning',
-  new: 'soft-primary',
-  paid: 'soft-success',
-}
 const DEBT_SERIES = {
   current: { fill: 'fill-primary', marker: 'bg-primary' },
   overdue: { fill: 'fill-chart-danger', marker: 'bg-chart-danger' },
@@ -121,7 +116,6 @@ export function DebtReportPage() {
     return right.overdueDays - left.overdueDays
   })
   const safePage = Math.min(page, Math.max(1, Math.ceil(sortedRows.length / pageSize)))
-  const pageRows = sortedRows.slice((safePage - 1) * pageSize, safePage * pageSize)
 
   const totalByStatus = (value: DebtReportStatus) =>
     scopeRows.filter((row) => row.status === value).reduce((sum, row) => sum + row.amount, 0)
@@ -498,81 +492,16 @@ export function DebtReportPage() {
             ]}
           />
         </div>
-        <div className="app-scrollbar min-h-0 flex-1 overflow-auto">
-          <table className="w-full min-w-[1250px] table-fixed whitespace-nowrap">
-            <colgroup>
-              <col className="w-[60px]" />
-              <col className="w-[120px]" />
-              <col className="w-[180px]" />
-              <col className="w-[100px]" />
-              <col className="w-[150px]" />
-              <col className="w-[140px]" />
-              <col className="w-[130px]" />
-              <col className="w-[130px]" />
-              <col className="w-[110px]" />
-              <col className="w-[140px]" />
-            </colgroup>
-            <thead className="table-head text-app-muted sticky top-0 z-10">
-              <tr>
-                <th className="px-3 py-2 font-semibold">{t('common.sequenceNumber')}</th>
-                <th className="px-3 py-2 font-semibold">{t('debtReport.table.studentCode')}</th>
-                <th className="px-3 py-2 font-semibold">{t('debtReport.table.student')}</th>
-                <th className="px-3 py-2 font-semibold">{t('debtReport.table.room')}</th>
-                <th className="px-3 py-2 font-semibold">{t('debtReport.table.category')}</th>
-                <th className="px-3 py-2 font-semibold">{t('debtReport.table.amount')}</th>
-                <th className="px-3 py-2 font-semibold">{t('debtReport.table.issuedDate')}</th>
-                <th className="px-3 py-2 font-semibold">{t('debtReport.table.dueDate')}</th>
-                <th className="px-3 py-2 font-semibold">{t('debtReport.table.overdue')}</th>
-                <th className="px-3 py-2 font-semibold">{t('debtReport.table.status')}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {pageRows.length === 0 ? (
-                <tr>
-                  <td colSpan={10} className="text-app-muted py-10 text-center">
-                    {t('debtReport.table.empty')}
-                  </td>
-                </tr>
-              ) : (
-                pageRows.map((row, index) => (
-                  <tr key={row.id} className="hover:bg-secondary/10">
-                    <td data-column="index" className="text-app-muted px-3 py-2">
-                      {(safePage - 1) * pageSize + index + 1}
-                    </td>
-                    <td className="px-3 py-2 text-center font-semibold">{row.studentCode}</td>
-                    <td className="px-3 py-2">{row.studentName}</td>
-                    <td className="px-3 py-2 text-center">{row.room}</td>
-                    <td className="px-3 py-2">{t(`revenueReport.categories.${row.category}`)}</td>
-                    <td className="px-3 py-2 text-right font-semibold">{currency(row.amount)}</td>
-                    <td className="px-3 py-2 text-center">{row.issuedDate}</td>
-                    <td className="px-3 py-2 text-center">{row.dueDate}</td>
-                    <td
-                      className={`px-3 py-2 text-center ${row.overdueDays > 0 ? 'text-danger' : 'text-app-muted'}`}
-                    >
-                      {row.overdueDays > 0
-                        ? t('debtReport.overdueDays', { count: row.overdueDays })
-                        : '—'}
-                    </td>
-                    <td data-column="status" className="px-3 py-2">
-                      <span className={`${STATUS_CLASS[row.status]} status-badge`}>
-                        {t(`debtReport.status.${row.status}`)}
-                      </span>
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
-        <div className="border-app-border shrink-0 border-t p-3">
-          <Pagination
-            currentPage={safePage}
-            totalItems={sortedRows.length}
-            pageSize={pageSize}
-            onPageSizeChange={setPageSize}
-            onPageChange={setPage}
-          />
-        </div>
+        <DebtReportTable
+          rows={sortedRows}
+          currency={currency}
+          pagination={{
+            currentPage: safePage,
+            pageSize,
+            onPageChange: setPage,
+            onPageSizeChange: setPageSize,
+          }}
+        />
       </article>
     </section>
   )

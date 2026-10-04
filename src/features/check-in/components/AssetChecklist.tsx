@@ -11,7 +11,7 @@ import {
 } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ResponsiveTable } from '../../../common/components'
+import { DataTable } from '../../../common/components'
 import type { DataTableColumn } from '../../../common/types'
 import type { HandoverAsset } from '../../../common/types/check-in.type'
 
@@ -181,7 +181,9 @@ export function AssetChecklist({
               </button>
               {isOpen && (
                 <div className="app-scrollbar overflow-x-auto p-2 md:p-0">
-                  <ResponsiveTable
+                  <DataTable
+                    pagination={false}
+                    columnTools={false}
                     columns={columns}
                     rows={items}
                     getRowKey={(asset) => asset.id}

@@ -129,6 +129,7 @@ export function UtilityRoomTable({ rooms, locale }: UtilityRoomTableProps) {
     },
     {
       key: 'actions',
+      dataColumn: 'actions',
       header: t('common.actions'),
       render: (room) => (
         <button
@@ -218,6 +219,7 @@ export function UtilityRoomTable({ rooms, locale }: UtilityRoomTableProps) {
         </div>
       </div>
       <DataTable
+        tableId="utility-management.rooms"
         rows={visibleRooms}
         columns={columns}
         getRowKey={(room) => room.id}

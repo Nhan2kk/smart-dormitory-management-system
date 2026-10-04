@@ -111,6 +111,7 @@ export function AssetTable({
     },
     {
       key: 'actions',
+      dataColumn: 'actions',
       header: t('dataTable.actions'),
       width: 110,
       align: 'center',
@@ -226,6 +227,7 @@ export function BedTable({
     },
     {
       key: 'actions',
+      dataColumn: 'actions',
       header: t('dataTable.actions'),
       width: 110,
       align: 'center',

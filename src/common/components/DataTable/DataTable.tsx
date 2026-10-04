@@ -4,14 +4,17 @@ import {
   ArrowRight,
   ArrowUp,
   Eye,
+  EyeOff,
   MoreVertical,
   MoveHorizontal,
   PinOff,
   Settings,
+  Columns3,
 } from 'lucide-react'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useContext, useEffect, useMemo, useRef, useState } from 'react'
 import type { CSSProperties, PointerEvent as ReactPointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
+import { AuthStoreContext } from '../../../app/store/auth.store'
 import type { DataTableColumn, DataTableProps, DataTableSort } from '../../types'
 import { LoadingOverlay } from '../LoadingOverlay'
 import { Pagination } from '../Pagination'
@@ -21,8 +24,16 @@ const DEFAULT_PAGE_SIZE = 20
 const SELECTION_WIDTH = 48
 const DEFAULT_INDEX_WIDTH = 50
 type PinSide = 'left' | 'right' | false
-type Layout = { version: 1; widths: Record<string, number>; pins: Record<string, PinSide> }
-const emptyLayout = (): Layout => ({ version: 1, widths: {}, pins: {} })
+// `hidden` thêm sau nên không bắt buộc: bố cục đã lưu trước đây vẫn đọc được.
+type Layout = {
+  version: 1
+  widths: Record<string, number>
+  pins: Record<string, PinSide>
+  hidden?: Record<string, boolean>
+}
+const emptyLayout = (): Layout => ({ version: 1, widths: {}, pins: {}, hidden: {} })
+const isSpecialColumn = (column: { dataColumn?: string }) =>
+  column.dataColumn === 'index' || column.dataColumn === 'actions'
 
 function savedLayout(key: string | null): Layout {
   if (!key) return emptyLayout()
@@ -66,23 +77,36 @@ export function DataTable<T>({
   features,
   mobileRowActionLabel,
   mobileGridColumns = 2,
+  columnTools = true,
+  summaryRow,
+  renderCard,
 }: DataTableProps<T>) {
   const { t, i18n } = useTranslation()
+  // Đọc trực tiếp context (không ném lỗi) để bảng vẫn dùng được ngoài AuthProvider.
+  const currentUserId = useContext(AuthStoreContext)?.user?.id
   const [internalPage, setInternalPage] = useState(1)
   const [internalPageSize, setInternalPageSize] = useState(DEFAULT_PAGE_SIZE)
   const [internalSort, setInternalSort] = useState<DataTableSort>(null)
   const [internalSelected, setInternalSelected] = useState<(string | number)[]>([])
   const [openMenu, setOpenMenu] = useState<string | null>(null)
+  // Bố cục nhớ theo người dùng: mặc định lấy id người đang đăng nhập, cùng định dạng khóa cũ.
+  const layoutScope = layoutPersistence?.scopeKey || currentUserId
   const storageKey =
-    layoutPersistence?.mode === 'local' && tableId && layoutPersistence.scopeKey
-      ? `data-table:v1:${layoutPersistence.scopeKey}:${tableId}`
-      : null
+    columnTools && tableId && layoutScope ? `data-table:v1:${layoutScope}:${tableId}` : null
   const [layout, setLayout] = useState(() => savedLayout(storageKey))
   const [viewportWidth, setViewportWidth] = useState(0)
   const [measuredWidths, setMeasuredWidths] = useState<Record<string, number>>({})
   const viewportRef = useRef<HTMLDivElement>(null)
   const headerRefs = useRef<Record<string, HTMLTableCellElement | null>>({})
+  const paginationForTools = pagination === false ? null : pagination
+  // Bảng phân trang phía server chỉ sắp xếp được khi API hỗ trợ (mode 'server' + sortKey);
+  // sắp xếp riêng trang đang xem sẽ gây hiểu nhầm nên không bật.
+  const serverPaginatedTable = paginationForTools?.totalItems !== undefined
+  const pinningEnabled = features?.pinning?.enabled ?? columnTools
+  const resizingEnabled = features?.resizing?.enabled ?? columnTools
+  const sortingEnabled = features?.sorting?.enabled ?? (columnTools && !serverPaginatedTable)
   const enabledLayout =
+    columnTools ||
     features?.pinning?.enabled ||
     features?.resizing?.enabled ||
     columns.some((column) => column.pinnable === true || column.resizable === true)
@@ -94,12 +118,17 @@ export function DataTable<T>({
   const pageSize = paginationConfig?.pageSize ?? internalPageSize
   const serverPaginated = paginationConfig?.totalItems !== undefined
 
+  const defaultPin = (column: DataTableColumn<T>): PinSide =>
+    column.pinned ?? (column.dataColumn === 'actions' ? 'right' : false)
   const pinFor = (column: DataTableColumn<T>): PinSide => {
     const saved = layout.pins[column.key]
-    return saved === 'left' || saved === 'right' || saved === false
-      ? saved
-      : (column.pinned ?? false)
+    return saved === 'left' || saved === 'right' || saved === false ? saved : defaultPin(column)
   }
+  const visibleColumns = useMemo(
+    () => columns.filter((column) => isSpecialColumn(column) || !layout.hidden?.[column.key]),
+    [columns, layout.hidden],
+  )
+  const hiddenCount = columns.length - visibleColumns.length
   const isIndexColumn = (column: DataTableColumn<T>) => column.dataColumn === 'index'
   const widthFor = (column: DataTableColumn<T>) => {
     const saved = layout.widths[column.key]
@@ -113,14 +142,18 @@ export function DataTable<T>({
     const left: DataTableColumn<T>[] = []
     const middle: DataTableColumn<T>[] = []
     const right: DataTableColumn<T>[] = []
-    for (const column of columns) {
-      const pin = layout.pins[column.key] ?? column.pinned ?? false
+    for (const column of visibleColumns) {
+      const saved = layout.pins[column.key]
+      const pin =
+        saved === 'left' || saved === 'right' || saved === false
+          ? saved
+          : (column.pinned ?? (column.dataColumn === 'actions' ? 'right' : false))
       if (pin === 'left') left.push(column)
       else if (pin === 'right') right.push(column)
       else middle.push(column)
     }
     return [...left, ...middle, ...right]
-  }, [columns, layout.pins])
+  }, [visibleColumns, layout.pins])
   const actualWidth = (column: DataTableColumn<T>) => measuredWidths[column.key] ?? widthFor(column)
   const offsets: Record<string, number> = {}
   let leftWidth = selectionEnabled ? SELECTION_WIDTH : 0
@@ -141,14 +174,15 @@ export function DataTable<T>({
     (sum, column) => sum + widthFor(column),
     selectionEnabled ? SELECTION_WIDTH : 0,
   )
-  const stretchableCount = ordered.filter((column) => !isIndexColumn(column)).length
+  // STT và Thao tác giữ độ rộng cố định; phần dư chia cho các cột dữ liệu để bảng luôn đầy ngang.
+  const stretchableCount = ordered.filter((column) => !isSpecialColumn(column)).length
   const stretchAll = stretchableCount === 0
   const extraPerColumn =
     ordered.length > 0
       ? Math.max(0, viewportWidth - tableWidth) / (stretchAll ? ordered.length : stretchableCount)
       : 0
   const displayWidth = (column: DataTableColumn<T>) =>
-    widthFor(column) + (stretchAll || !isIndexColumn(column) ? extraPerColumn : 0)
+    widthFor(column) + (stretchAll || !isSpecialColumn(column) ? extraPerColumn : 0)
   const expandedTableWidth =
     tableWidth + extraPerColumn * (stretchAll ? ordered.length : stretchableCount)
   const pinStyle = (column: DataTableColumn<T>): CSSProperties | undefined => {
@@ -319,15 +353,23 @@ export function DataTable<T>({
     if (features?.sorting?.mode !== 'server') paginationConfig?.onPageChange?.(1)
   }
   const canPin = (column: DataTableColumn<T>) =>
-    column.pinnable !== false && (column.pinnable === true || features?.pinning?.enabled === true)
+    !isSpecialColumn(column) &&
+    column.pinnable !== false &&
+    (column.pinnable === true || pinningEnabled)
+  const canHide = (column: DataTableColumn<T>) =>
+    columnTools &&
+    !isSpecialColumn(column) &&
+    visibleColumns.filter((item) => !isSpecialColumn(item)).length > 2
   const hasColumnMenu = (column: DataTableColumn<T>) =>
-    enabledLayout && column.showColumnMenu !== false
+    enabledLayout && !isSpecialColumn(column) && column.showColumnMenu !== false
   const canResize = (column: DataTableColumn<T>) =>
+    !isSpecialColumn(column) &&
     column.resizable !== false &&
-    (column.resizable === true || features?.resizing?.enabled === true)
+    (column.resizable === true || resizingEnabled)
   const canSort = (column: DataTableColumn<T>) =>
+    !isSpecialColumn(column) &&
     column.sortable !== false &&
-    (column.sortable === true || features?.sorting?.enabled === true) &&
+    (column.sortable === true || sortingEnabled) &&
     (features?.sorting?.mode === 'server'
       ? Boolean(column.sortKey)
       : Boolean(column.sortValue || (rows[0] && column.key in Object(rows[0]))))
@@ -384,7 +426,17 @@ export function DataTable<T>({
       >
         <table
           className={`hidden border-collapse whitespace-nowrap text-[13px] md:table ${enabledLayout ? '' : 'w-max min-w-full'}`}
-          style={enabledLayout ? { width: expandedTableWidth, tableLayout: 'fixed' } : { minWidth }}
+          style={
+            enabledLayout
+              ? { width: expandedTableWidth, tableLayout: 'fixed' }
+              : {
+                  // Giữ tối thiểu bằng vùng chứa: inline `minWidth` không được đè mất `min-w-full`.
+                  minWidth:
+                    minWidth === undefined
+                      ? undefined
+                      : `max(100%, ${typeof minWidth === 'number' ? `${minWidth}px` : minWidth})`,
+                }
+          }
         >
           <colgroup>
             {selectionEnabled && <col style={{ width: SELECTION_WIDTH }} />}
@@ -529,6 +581,42 @@ export function DataTable<T>({
                                 )
                               })}
                             {canPin(column) && canResize(column) && (
+                              <div className="border-app-border my-1 border-t" />
+                            )}
+                            {canHide(column) && (
+                              <button
+                                type="button"
+                                className="group/menu-item text-app flex w-full items-center gap-2 rounded-md px-1.5 py-1 text-left font-normal transition-colors hover:bg-secondary/20 hover:text-primary focus-visible:bg-secondary/20 focus-visible:text-primary focus-visible:outline-none"
+                                onClick={() => {
+                                  setLayout((previous) => ({
+                                    ...previous,
+                                    hidden: { ...previous.hidden, [column.key]: true },
+                                  }))
+                                  setOpenMenu(null)
+                                }}
+                              >
+                                <span className="bg-surface-muted flex size-6 shrink-0 items-center justify-center rounded-md group-hover/menu-item:bg-primary/10 group-focus-visible/menu-item:bg-primary/10">
+                                  <EyeOff size={15} aria-hidden="true" />
+                                </span>
+                                <span>{t('dataTable.hideColumn')}</span>
+                              </button>
+                            )}
+                            {hiddenCount > 0 && (
+                              <button
+                                type="button"
+                                className="group/menu-item text-app flex w-full items-center gap-2 rounded-md px-1.5 py-1 text-left font-normal transition-colors hover:bg-secondary/20 hover:text-primary focus-visible:bg-secondary/20 focus-visible:text-primary focus-visible:outline-none"
+                                onClick={() => {
+                                  setLayout((previous) => ({ ...previous, hidden: {} }))
+                                  setOpenMenu(null)
+                                }}
+                              >
+                                <span className="bg-surface-muted flex size-6 shrink-0 items-center justify-center rounded-md group-hover/menu-item:bg-primary/10 group-focus-visible/menu-item:bg-primary/10">
+                                  <Columns3 size={15} aria-hidden="true" />
+                                </span>
+                                <span>{t('dataTable.showAllColumns', { count: hiddenCount })}</span>
+                              </button>
+                            )}
+                            {(canHide(column) || hiddenCount > 0) && (
                               <div className="border-app-border my-1 border-t" />
                             )}
                             {canResize(column) && (
@@ -676,6 +764,23 @@ export function DataTable<T>({
               })
             )}
           </tbody>
+          {summaryRow && visibleRows.length > 0 && (
+            <tfoot className="table-head text-app sticky bottom-0 z-10 font-semibold">
+              <tr>
+                {selectionEnabled && <td className="pinned-cell px-2 py-2.5" style={{ left: 0 }} />}
+                {ordered.map((column) => (
+                  <td
+                    key={column.key}
+                    data-column={column.dataColumn}
+                    style={pinStyle(column)}
+                    className={`px-3 py-2.5 ${column.align === 'center' ? 'text-center' : column.align === 'right' ? 'text-right' : 'text-left'} ${pinClass(column)}`}
+                  >
+                    {summaryRow[column.key] ?? null}
+                  </td>
+                ))}
+              </tr>
+            </tfoot>
+          )}
         </table>
         <div className="w-full space-y-2 p-2 md:hidden">
           {mobileSortColumns.length > 0 && (
@@ -746,7 +851,7 @@ export function DataTable<T>({
                 <article
                   key={key}
                   data-selected={selected || undefined}
-                  className={`border-app-border bg-surface w-full min-w-0 rounded-xl border p-2 ${selected ? 'bg-secondary/20' : ''} ${onRowClick || features?.selection?.selectOnRowClick ? 'cursor-pointer' : ''} ${customRowClass}`}
+                  className={`border-app-border bg-surface w-full min-w-0 rounded-xl border ${renderCard ? 'p-3' : 'p-2'} ${selected ? `bg-secondary/20 ${renderCard ? 'border-primary' : ''}` : ''} ${onRowClick || features?.selection?.selectOnRowClick ? 'cursor-pointer' : ''} ${customRowClass}`}
                   onClick={(event) => {
                     if (
                       event.target instanceof Element &&
@@ -757,71 +862,93 @@ export function DataTable<T>({
                     else onRowClick?.(row)
                   }}
                 >
-                  <div className="flex min-w-0 items-start justify-between gap-2">
-                    <div className="min-w-0">
-                      {mobileTitleColumn && (
-                        <div className="text-app break-words font-semibold">
-                          {mobileTitleColumn.render(row, rowIndex(index))}
-                        </div>
-                      )}
-                      {(indexColumn || mobileSubtitleColumn) && (
-                        <div className="text-app-muted mt-0.5 flex flex-wrap items-center gap-x-2">
-                          {indexColumn && <span>#{indexColumn.render(row, rowIndex(index))}</span>}
-                          {mobileSubtitleColumn && (
-                            <span className="break-all">
-                              {mobileSubtitleColumn.render(row, rowIndex(index))}
-                            </span>
+                  {renderCard ? (
+                    renderCard(row, rowIndex(index))
+                  ) : (
+                    <>
+                      <div className="flex min-w-0 items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          {mobileTitleColumn && (
+                            <div className="text-app break-words font-semibold">
+                              {mobileTitleColumn.render(row, rowIndex(index))}
+                            </div>
+                          )}
+                          {(indexColumn || mobileSubtitleColumn) && (
+                            <div className="text-app-muted mt-0.5 flex flex-wrap items-center gap-x-2">
+                              {indexColumn && (
+                                <span>#{indexColumn.render(row, rowIndex(index))}</span>
+                              )}
+                              {mobileSubtitleColumn && (
+                                <span className="break-all">
+                                  {mobileSubtitleColumn.render(row, rowIndex(index))}
+                                </span>
+                              )}
+                            </div>
                           )}
                         </div>
-                      )}
-                    </div>
-                    {selectionEnabled && (
-                      <input
-                        type={features?.selection?.type}
-                        name={
-                          features?.selection?.type === 'radio'
-                            ? `selection-mobile-${tableId ?? 'table'}`
-                            : undefined
-                        }
-                        aria-label={t('dataTable.selectRow', { row: String(index + 1) })}
-                        checked={selectedKeys.includes(key)}
-                        disabled={features?.selection?.isRowSelectable?.(row) === false}
-                        onClick={(event) => event.stopPropagation()}
-                        onChange={() => toggleRow(row)}
-                      />
-                    )}
-                  </div>
-                  <dl
-                    className={`mt-2 grid min-w-0 gap-y-2 ${mobileGridColumns === 3 ? 'grid-cols-3 gap-x-2' : 'grid-cols-2 gap-x-3'}`}
-                  >
-                    {mobileDetailColumns.map((column) => (
-                      <div
-                        key={column.key}
-                        className={`min-w-0 ${column.mobileSpan === 3 && mobileGridColumns === 3 ? 'col-span-3' : column.mobileSpan === 2 ? 'col-span-2' : ''}`}
-                      >
-                        <dt className="text-app-muted break-words">{column.header}</dt>
-                        <dd className="text-app min-w-0 break-words font-medium">
-                          {column.render(row, rowIndex(index))}
-                        </dd>
+                        {selectionEnabled && (
+                          <input
+                            type={features?.selection?.type}
+                            name={
+                              features?.selection?.type === 'radio'
+                                ? `selection-mobile-${tableId ?? 'table'}`
+                                : undefined
+                            }
+                            aria-label={t('dataTable.selectRow', { row: String(index + 1) })}
+                            checked={selectedKeys.includes(key)}
+                            disabled={features?.selection?.isRowSelectable?.(row) === false}
+                            onClick={(event) => event.stopPropagation()}
+                            onChange={() => toggleRow(row)}
+                          />
+                        )}
                       </div>
-                    ))}
-                  </dl>
-                  {onRowClick && mobileRowActionLabel && (
-                    <button
-                      type="button"
-                      className="border-app-border text-primary mt-2 flex w-full items-center justify-center gap-2 border-t pt-2 font-medium"
-                      onClick={(event) => {
-                        event.stopPropagation()
-                        onRowClick(row)
-                      }}
-                    >
-                      <Eye size={16} />
-                      {mobileRowActionLabel}
-                    </button>
+                      <dl
+                        className={`mt-2 grid min-w-0 gap-y-2 ${mobileGridColumns === 3 ? 'grid-cols-3 gap-x-2' : 'grid-cols-2 gap-x-3'}`}
+                      >
+                        {mobileDetailColumns.map((column) => (
+                          <div
+                            key={column.key}
+                            className={`min-w-0 ${column.mobileSpan === 3 && mobileGridColumns === 3 ? 'col-span-3' : column.mobileSpan === 2 ? 'col-span-2' : ''}`}
+                          >
+                            <dt className="text-app-muted break-words">{column.header}</dt>
+                            <dd className="text-app min-w-0 break-words font-medium">
+                              {column.render(row, rowIndex(index))}
+                            </dd>
+                          </div>
+                        ))}
+                      </dl>
+                      {onRowClick && mobileRowActionLabel && (
+                        <button
+                          type="button"
+                          className="border-app-border text-primary mt-2 flex w-full items-center justify-center gap-2 border-t pt-2 font-medium"
+                          onClick={(event) => {
+                            event.stopPropagation()
+                            onRowClick(row)
+                          }}
+                        >
+                          <Eye size={16} />
+                          {mobileRowActionLabel}
+                        </button>
+                      )}
+                    </>
                   )}
                 </article>
               )
             })
+          )}
+          {summaryRow && visibleRows.length > 0 && (
+            <dl className="border-app-border bg-surface-muted grid grid-cols-2 gap-x-3 gap-y-2 rounded-xl border p-2">
+              {columns
+                .filter((column) => summaryRow[column.key] != null)
+                .map((column) => (
+                  <div key={column.key} className="min-w-0">
+                    <dt className="text-app-muted break-words">{column.header}</dt>
+                    <dd className="text-app min-w-0 break-words font-semibold">
+                      {summaryRow[column.key]}
+                    </dd>
+                  </div>
+                ))}
+            </dl>
           )}
         </div>
       </div>

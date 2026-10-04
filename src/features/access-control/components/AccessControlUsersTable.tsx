@@ -109,6 +109,7 @@ export function AccessControlUsersTable({
     },
     {
       key: 'actions',
+      dataColumn: 'actions',
       header: 'Thao tác',
       width: 120,
       align: 'center',
@@ -175,6 +176,7 @@ export function AccessControlUsersTable({
         </label>
       </div>
       <DataTable
+        tableId="access-control.users"
         rows={users}
         columns={columns}
         getRowKey={(user) => user.id}

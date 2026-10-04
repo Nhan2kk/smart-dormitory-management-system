@@ -10,6 +10,10 @@ export type DataTableColumn<T> = {
   minWidth?: CSSProperties['minWidth']
   maxWidth?: number
   align?: DataTableColumnAlign
+  /**
+   * `index` (STT) và `actions` (Thao tác) là cột đặc biệt: không sắp xếp, không đổi độ rộng,
+   * không ẩn; cột `actions` mặc định ghim phải.
+   */
   dataColumn?: string
   headerClassName?: string
   cellClassName?: string
@@ -88,6 +92,15 @@ export type DataTableProps<T> = {
   features?: DataTableFeatures<T>
   mobileRowActionLabel?: ReactNode
   mobileGridColumns?: 2 | 3
+  /**
+   * Thao tác trên cột (sắp xếp, ghim, đổi độ rộng, ẩn/hiện) — mặc định bật. Bố cục được lưu theo
+   * người dùng khi có `tableId`. Tắt cho bảng nhỏ/bảng trong modal bằng `columnTools={false}`.
+   */
+  columnTools?: boolean
+  /** Dòng tổng cuối bảng, theo `key` của cột (vd. tổng nợ, tổng doanh thu). */
+  summaryRow?: Partial<Record<string, ReactNode>>
+  /** Tự dựng nội dung card mobile thay cho card sinh tự động từ `columns`. */
+  renderCard?: (row: T, index: number) => ReactNode
 }
 
 export type ResponsiveTableProps<T> = {

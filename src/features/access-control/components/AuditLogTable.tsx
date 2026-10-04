@@ -100,6 +100,7 @@ export function AuditLogTable({ auditLogs, users }: AuditLogTableProps) {
   return (
     <section className="border-app-border bg-surface flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border">
       <DataTable
+        tableId="access-control.audit-log"
         rows={auditLogs}
         columns={columns}
         getRowKey={(audit) => audit.id}

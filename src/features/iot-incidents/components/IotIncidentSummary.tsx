@@ -1,4 +1,5 @@
 import { AlertOctagon, CheckCircle2, Clock, ShieldAlert } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import type { IotIncidentSummaryData } from '../../../common/types/iot-incident.type'
 
 interface IotIncidentSummaryProps {
@@ -6,34 +7,35 @@ interface IotIncidentSummaryProps {
 }
 
 export function IotIncidentSummary({ summary }: IotIncidentSummaryProps) {
+  const { t } = useTranslation()
   const cards = [
     {
-      title: 'Tổng sự cố',
+      title: t('iotIncidents.summary.total'),
       value: summary.totalIncidents,
       icon: ShieldAlert,
       tone: 'text-primary bg-primary/10 border-primary/20',
-      description: 'Ghi nhận trên toàn hệ thống',
+      description: t('iotIncidents.summary.totalHint'),
     },
     {
-      title: 'Đang mở (Chưa xử lý)',
+      title: t('iotIncidents.summary.open'),
       value: summary.openIncidents,
       icon: AlertOctagon,
       tone: 'text-rose-500 bg-rose-500/10 border-rose-500/20',
-      description: `${summary.criticalDangerIncidents} sự cố mức NGUY HIỂM`,
+      description: t('iotIncidents.summary.openHint', { count: summary.criticalDangerIncidents }),
     },
     {
-      title: 'Đang xử lý (ACK)',
+      title: t('iotIncidents.summary.acknowledged'),
       value: summary.acknowledgedIncidents,
       icon: Clock,
       tone: 'text-amber-500 bg-amber-500/10 border-amber-500/20',
-      description: 'Nhân viên đã tiếp nhận',
+      description: t('iotIncidents.summary.acknowledgedHint'),
     },
     {
-      title: 'Đã giải quyết',
+      title: t('iotIncidents.summary.resolved'),
       value: summary.resolvedIncidents,
       icon: CheckCircle2,
       tone: 'text-emerald-500 bg-emerald-500/10 border-emerald-500/20',
-      description: 'Đã khắc phục hoàn tất',
+      description: t('iotIncidents.summary.resolvedHint'),
     },
   ]
 
@@ -48,7 +50,9 @@ export function IotIncidentSummary({ summary }: IotIncidentSummaryProps) {
           >
             <div className="flex items-center justify-between">
               <span className="text-app-muted text-xs font-medium truncate">{card.title}</span>
-              <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg border ${card.tone}`}>
+              <span
+                className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg border ${card.tone}`}
+              >
                 <Icon size={16} />
               </span>
             </div>
