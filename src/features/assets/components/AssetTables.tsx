@@ -1,6 +1,6 @@
 import { Eye } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { DataTable } from '../../../common/components'
+import { createActionsColumn, DataTable } from '../../../common/components'
 import type { DataTableColumn, DataTableSort } from '../../../common/types'
 import type { AssetRecord } from '../../../common/types/asset.type'
 import type { BedRecord } from '../../../common/types/room.type'
@@ -109,27 +109,12 @@ export function AssetTable({
         </span>
       ),
     },
-    {
-      key: 'actions',
-      dataColumn: 'actions',
+    createActionsColumn<AssetRecord>({
       header: t('dataTable.actions'),
-      width: 110,
-      align: 'center',
-      pinned: 'right',
-      mobileSpan: 2,
-      showColumnMenu: false,
-      sortable: false,
-      render: (asset) => (
-        <button
-          type="button"
-          onClick={() => onSelect(asset)}
-          className="text-primary inline-flex items-center gap-1 rounded-lg px-2 py-1.5 font-medium hover:bg-primary/10"
-          aria-label={`${t('common.view')} ${asset.name}`}
-        >
-          <Eye size={15} /> {t('common.view')}
-        </button>
-      ),
-    },
+      getActions: (asset) => [
+        { key: 'view', label: t('common.view'), icon: Eye, onClick: () => onSelect(asset) },
+      ],
+    }),
   ]
   return (
     <DataTable
@@ -225,27 +210,12 @@ export function BedTable({
         </span>
       ),
     },
-    {
-      key: 'actions',
-      dataColumn: 'actions',
+    createActionsColumn<ManagedBed>({
       header: t('dataTable.actions'),
-      width: 110,
-      align: 'center',
-      pinned: 'right',
-      mobileSpan: 2,
-      showColumnMenu: false,
-      sortable: false,
-      render: (bed) => (
-        <button
-          type="button"
-          onClick={() => onSelect(bed)}
-          className="text-primary inline-flex items-center gap-1 rounded-lg px-2 py-1.5 font-medium hover:bg-primary/10"
-          aria-label={`${t('common.view')} ${bed.bedCode}`}
-        >
-          <Eye size={15} /> {t('common.view')}
-        </button>
-      ),
-    },
+      getActions: (bed) => [
+        { key: 'view', label: t('common.view'), icon: Eye, onClick: () => onSelect(bed) },
+      ],
+    }),
   ]
   return (
     <DataTable

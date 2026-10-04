@@ -1,5 +1,4 @@
-import { BedDouble, BedSingle, Download, RotateCcw, Search, UsersRound, Wrench } from 'lucide-react'
-import type { LucideIcon } from 'lucide-react'
+import { BedDouble, BedSingle, Download, UsersRound, Wrench } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -14,7 +13,15 @@ import {
   YAxis,
 } from 'recharts'
 import { useAppStore } from '../../../app/store'
-import { Button, Dropdown, PermissionGate } from '../../../common/components'
+import {
+  Button,
+  Dropdown,
+  PermissionGate,
+  SearchSelect,
+  SearchToolbar,
+  StatCard,
+  StatCardGrid,
+} from '../../../common/components'
 import { PERMISSIONS } from '../../../common/constants'
 import { RoomReportTable } from '../components/RoomReportTable'
 import type { RoomReportStatus } from '../../../common/types'
@@ -33,32 +40,7 @@ const CHART_STYLE = {
   maintenance: { fill: 'fill-chart-danger', marker: 'bg-chart-danger' },
 } as const
 
-function RoomMetricCard({
-  icon: Icon,
-  label,
-  value,
-  note,
-  tone,
-}: {
-  icon: LucideIcon
-  label: string
-  value: string
-  note: string
-  tone: string
-}) {
-  return (
-    <article className="border-app-border bg-surface flex min-h-20 items-center gap-3 rounded-xl border p-3">
-      <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl ${tone}`}>
-        <Icon size={22} />
-      </span>
-      <div className="min-w-0 flex-1">
-        <strong className="text-app block text-[22px] leading-none font-semibold">{value}</strong>
-        <h2 className="text-app-muted mt-1 text-sm font-semibold">{label}</h2>
-        <p className="text-app-muted mt-1 truncate">{note}</p>
-      </div>
-    </article>
-  )
-}
+type ReportFilters = { building: string; floor: string; roomType: string; status: string }
 
 export function RoomReportPage() {
   const { t, i18n } = useTranslation()
@@ -126,17 +108,6 @@ export function RoomReportPage() {
     setPage(1)
   }
 
-  const resetFilters = () => {
-    setAcademicYear('2025 - 2026')
-    setSemester('semester_2')
-    setBuilding('all')
-    setFloor('all')
-    setRoomType('all')
-    setStatus('all')
-    setKeyword('')
-    setPage(1)
-  }
-
   const exportReport = () => {
     const csv = [
       [
@@ -169,6 +140,41 @@ export function RoomReportPage() {
     notify(t('roomReport.messages.exported'), 'success')
   }
 
+  const advancedFilters: ReportFilters = { building, floor, roomType, status }
+  const defaultAdvancedFilters: ReportFilters = {
+    building: 'all',
+    floor: 'all',
+    roomType: 'all',
+    status: 'all',
+  }
+  const advancedFilterOptions: Record<
+    keyof ReportFilters,
+    Array<{ value: string; label: string }>
+  > = {
+    building: [
+      { value: 'all', label: t('roomReport.filters.allBuildings') },
+      ...ROOM_REPORT_BUILDINGS.map((value) => ({ value, label: displayBuilding(value) })),
+    ],
+    floor: [
+      { value: 'all', label: t('roomReport.filters.allFloors') },
+      ...ROOM_REPORT_FLOORS.map((value) => ({
+        value: String(value),
+        label: t('roomReport.floorLabel', { floor: value }),
+      })),
+    ],
+    roomType: [
+      { value: 'all', label: t('roomReport.filters.allRoomTypes') },
+      ...ROOM_REPORT_TYPES.map((value) => ({
+        value,
+        label: t(`occupancyReport.roomTypes.${value}`),
+      })),
+    ],
+    status: [
+      { value: 'all', label: t('roomReport.filters.allStatuses') },
+      ...ROOM_STATUSES.map((value) => ({ value, label: t(`roomReport.status.${value}`) })),
+    ],
+  }
+
   return (
     <section className="app-scrollbar flex h-full min-h-0 flex-col gap-3 overflow-y-auto text-[13px] xl:overflow-hidden">
       <header className="flex shrink-0 flex-wrap items-center justify-between gap-3">
@@ -182,95 +188,110 @@ export function RoomReportPage() {
         </PermissionGate>
       </header>
 
-      <div className="border-app-border bg-surface grid shrink-0 gap-2 rounded-xl border p-3 sm:grid-cols-2 lg:grid-cols-4 2xl:grid-cols-[repeat(6,minmax(135px,1fr))_auto]">
-        <Dropdown
-          value={academicYear}
-          onChange={(value) => updateFilter(setAcademicYear, value)}
-          options={ROOM_REPORT_ACADEMIC_YEARS.map((value) => ({ value, label: value }))}
+      <section className="border-app-border bg-surface shrink-0 rounded-xl border p-3">
+        <SearchToolbar<ReportFilters>
+          keyword={keyword}
+          onSearch={(value) => {
+            setKeyword(value)
+            setPage(1)
+          }}
+          placeholder={t('roomReport.filters.search')}
+          leading={
+            <div className="flex flex-wrap items-center gap-2">
+              <Dropdown
+                value={academicYear}
+                onChange={(value) => updateFilter(setAcademicYear, value)}
+                options={ROOM_REPORT_ACADEMIC_YEARS.map((value) => ({ value, label: value }))}
+              />
+              <Dropdown
+                value={semester}
+                onChange={(value) => updateFilter(setSemester, value)}
+                options={['semester_1', 'semester_2'].map((value) => ({
+                  value,
+                  label: t(`occupancyReport.semesters.${value}`),
+                }))}
+              />
+            </div>
+          }
+          filters={advancedFilters}
+          defaultFilters={defaultAdvancedFilters}
+          onApply={(next) => {
+            setBuilding(next.building as typeof building)
+            setFloor(next.floor as typeof floor)
+            setRoomType(next.roomType as typeof roomType)
+            setStatus(next.status as typeof status)
+            setPage(1)
+          }}
+          activeChips={(Object.keys(advancedFilterOptions) as Array<keyof ReportFilters>)
+            .filter((key) => advancedFilters[key] !== defaultAdvancedFilters[key])
+            .map((key) => ({
+              key,
+              label: `${t(`searchToolbar.fields.${key}`)}: ${
+                advancedFilterOptions[key].find((option) => option.value === advancedFilters[key])
+                  ?.label ?? advancedFilters[key]
+              }`,
+            }))}
+          renderFields={(draft, setField) => (
+            <>
+              <SearchSelect
+                label={t('searchToolbar.fields.building')}
+                value={draft.building}
+                onChange={(value) => setField('building', value)}
+                options={advancedFilterOptions.building}
+              />
+              <SearchSelect
+                label={t('searchToolbar.fields.floor')}
+                value={draft.floor}
+                onChange={(value) => setField('floor', value)}
+                options={advancedFilterOptions.floor}
+              />
+              <SearchSelect
+                label={t('searchToolbar.fields.roomType')}
+                value={draft.roomType}
+                onChange={(value) => setField('roomType', value)}
+                options={advancedFilterOptions.roomType}
+              />
+              <SearchSelect
+                label={t('searchToolbar.fields.status')}
+                value={draft.status}
+                onChange={(value) => setField('status', value)}
+                options={advancedFilterOptions.status}
+              />
+            </>
+          )}
         />
-        <Dropdown
-          value={semester}
-          onChange={(value) => updateFilter(setSemester, value)}
-          options={['semester_1', 'semester_2'].map((value) => ({
-            value,
-            label: t(`occupancyReport.semesters.${value}`),
-          }))}
-        />
-        <Dropdown
-          value={building}
-          onChange={(value) => updateFilter(setBuilding, value)}
-          options={[
-            { value: 'all', label: t('roomReport.filters.allBuildings') },
-            ...ROOM_REPORT_BUILDINGS.map((value) => ({ value, label: displayBuilding(value) })),
-          ]}
-        />
-        <Dropdown
-          value={floor}
-          onChange={(value) => updateFilter(setFloor, value)}
-          options={[
-            { value: 'all', label: t('roomReport.filters.allFloors') },
-            ...ROOM_REPORT_FLOORS.map((value) => ({
-              value: String(value),
-              label: t('roomReport.floorLabel', { floor: value }),
-            })),
-          ]}
-        />
-        <Dropdown
-          value={roomType}
-          onChange={(value) => updateFilter(setRoomType, value)}
-          options={[
-            { value: 'all', label: t('roomReport.filters.allRoomTypes') },
-            ...ROOM_REPORT_TYPES.map((value) => ({
-              value,
-              label: t(`occupancyReport.roomTypes.${value}`),
-            })),
-          ]}
-        />
-        <Dropdown
-          value={status}
-          onChange={(value) => updateFilter(setStatus, value)}
-          options={[
-            { value: 'all', label: t('roomReport.filters.allStatuses') },
-            ...ROOM_STATUSES.map((value) => ({ value, label: t(`roomReport.status.${value}`) })),
-          ]}
-        />
-        <Button variant="secondary" onClick={resetFilters}>
-          <span className="flex items-center justify-center gap-2 whitespace-nowrap">
-            <RotateCcw size={15} /> {t('roomReport.filters.reset')}
-          </span>
-        </Button>
-      </div>
+      </section>
 
-      <div className="grid shrink-0 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <RoomMetricCard
+      <StatCardGrid count={4}>
+        <StatCard
           icon={BedDouble}
           label={t('roomReport.metrics.total')}
           value={numberFormatter.format(baseRows.length)}
-          note={numberFormatter.format(totalCapacity)}
-          tone="soft-primary"
+          note={{ text: numberFormatter.format(totalCapacity) }}
+          tone="blue"
         />
-        <RoomMetricCard
+        <StatCard
           icon={UsersRound}
           label={t('roomReport.metrics.occupied')}
           value={numberFormatter.format(statusCounts.occupied)}
-          note={`${occupancyRate.toFixed(1)}%`}
-          tone="soft-success"
+          note={{ text: `${occupancyRate.toFixed(1)}%` }}
+          tone="green"
         />
-        <RoomMetricCard
+        <StatCard
           icon={BedSingle}
           label={t('roomReport.metrics.vacant')}
           value={numberFormatter.format(statusCounts.vacant)}
-          note={numberFormatter.format(availableBeds)}
-          tone="soft-warning"
+          note={{ text: numberFormatter.format(availableBeds) }}
+          tone="orange"
         />
-        <RoomMetricCard
+        <StatCard
           icon={Wrench}
           label={t('roomReport.metrics.maintenance')}
           value={numberFormatter.format(statusCounts.maintenance)}
-          note={t('roomReport.status.maintenance')}
-          tone="soft-danger"
+          note={{ text: t('roomReport.status.maintenance') }}
+          tone="red"
         />
-      </div>
+      </StatCardGrid>
 
       <div className="grid shrink-0 gap-3 xl:min-h-[190px] xl:flex-[0.9_1_0%] xl:shrink xl:grid-cols-2">
         <article className="border-app-border bg-surface flex h-[270px] flex-col rounded-xl border p-3 xl:h-full">
@@ -369,18 +390,6 @@ export function RoomReportPage() {
               </button>
             ))}
           </div>
-          <label className="focus-group border-app-border bg-surface flex min-w-[220px] items-center rounded-lg border px-3">
-            <Search size={15} className="text-app-muted shrink-0" />
-            <input
-              value={keyword}
-              onChange={(event) => {
-                setKeyword(event.target.value)
-                setPage(1)
-              }}
-              placeholder={t('roomReport.filters.search')}
-              className="text-app min-w-0 flex-1 bg-transparent px-2 py-2 outline-none"
-            />
-          </label>
         </div>
         <RoomReportTable
           rows={filteredRows}

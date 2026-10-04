@@ -1,5 +1,6 @@
-import { CalendarDays, Droplets, WalletCards, Zap } from 'lucide-react'
+import { ArrowDown, ArrowUp, CalendarDays, Droplets, WalletCards, Zap } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { StatCard, StatCardGrid } from '../../../common/components'
 import type { UtilityConsumptionRecord, UtilityMetric, UtilitySummary } from '../../../common/types'
 
 type UtilityMonthlyOverviewProps = {
@@ -49,70 +50,52 @@ export function UtilityMonthlyOverview({
   const number = (value: number) =>
     new Intl.NumberFormat(locale, { maximumFractionDigits: isElectricity ? 2 : 3 }).format(value)
 
-  const cards = [
-    {
-      key: 'total',
-      Icon: isElectricity ? Zap : Droplets,
-      iconClass: isElectricity ? 'soft-warning' : 'soft-primary',
-      value: total != null ? `${number(total)} ${unit}` : t('common.noData'),
-      detail:
-        change != null ? t('studentUtilities.changeFromPrevious', { value: Math.abs(change) }) : '',
-      detailClass: change != null && change <= 0 ? 'text-success' : 'text-danger',
-    },
-    {
-      key: 'cost',
-      Icon: WalletCards,
-      iconClass: 'soft-warning',
-      value:
-        cost != null
-          ? `${new Intl.NumberFormat(locale).format(cost)} ${t('studentUtilities.currency')}`
-          : t('common.noData'),
-      detail: '',
-      detailClass: 'text-app-muted',
-    },
-    {
-      key: 'highest',
-      Icon: CalendarDays,
-      iconClass: 'soft-danger',
-      value: date(highest?.date),
-      detail: highest ? `${number(getConsumption(highest))} ${unit}` : t('common.noData'),
-      detailClass: 'text-danger',
-    },
-    {
-      key: 'lowest',
-      Icon: CalendarDays,
-      iconClass: 'soft-success',
-      value: date(lowest?.date),
-      detail: lowest ? `${number(getConsumption(lowest))} ${unit}` : t('common.noData'),
-      detailClass: 'text-success',
-    },
-  ] as const
+  const resource = t(`studentUtilities.${metric}`).toLocaleLowerCase(locale)
+  const label = (key: string) => t(`studentUtilities.overview.${key}`, { resource })
 
   return (
-    <div className="grid shrink-0 gap-3 mb-2 sm:grid-cols-2 xl:grid-cols-4">
-      {cards.map(({ key, Icon, iconClass, value, detail, detailClass }) => (
-        <section
-          key={key}
-          className="border-app-border bg-surface flex min-h-20 items-center gap-3 rounded-xl border p-3"
-        >
-          <span
-            className={`${iconClass} flex h-11 w-11 shrink-0 items-center justify-center rounded-full`}
-          >
-            <Icon size={23} />
-          </span>
-          <div className="min-w-0">
-            <p className="text-app-muted truncate">
-              {t(`studentUtilities.overview.${key}`, {
-                resource: t(`studentUtilities.${metric}`).toLocaleLowerCase(locale),
-              })}
-            </p>
-            <strong className="text-app mt-0.5 block truncate text-sm font-semibold">
-              {value}
-            </strong>
-            <p className={`mt-0.5 truncate ${detailClass}`}>{detail}</p>
-          </div>
-        </section>
-      ))}
-    </div>
+    <StatCardGrid count={4} className="mb-2">
+      <StatCard
+        size="sm"
+        tone={isElectricity ? 'orange' : 'blue'}
+        icon={isElectricity ? Zap : Droplets}
+        label={label('total')}
+        value={total != null ? number(total) : t('common.noData')}
+        unit={total != null ? unit : undefined}
+        note={
+          change != null
+            ? {
+                text: t('studentUtilities.changeFromPrevious', { value: Math.abs(change) }),
+                icon: change <= 0 ? ArrowDown : ArrowUp,
+                tone: change <= 0 ? 'green' : 'red',
+              }
+            : undefined
+        }
+      />
+      <StatCard
+        size="sm"
+        tone="violet"
+        icon={WalletCards}
+        label={label('cost')}
+        value={cost != null ? new Intl.NumberFormat(locale).format(cost) : t('common.noData')}
+        unit={cost != null ? t('studentUtilities.currency') : undefined}
+      />
+      <StatCard
+        size="sm"
+        tone="red"
+        icon={CalendarDays}
+        label={label('highest')}
+        value={date(highest?.date)}
+        note={{ text: highest ? `${number(getConsumption(highest))} ${unit}` : t('common.noData') }}
+      />
+      <StatCard
+        size="sm"
+        tone="green"
+        icon={CalendarDays}
+        label={label('lowest')}
+        value={date(lowest?.date)}
+        note={{ text: lowest ? `${number(getConsumption(lowest))} ${unit}` : t('common.noData') }}
+      />
+    </StatCardGrid>
   )
 }

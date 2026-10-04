@@ -20,7 +20,8 @@ export const iotDeviceApi = {
       page: query.page ?? 0,
       size: query.size ?? 10,
       keyword: query.keyword || undefined,
-      buildingCode: query.buildingCode && query.buildingCode !== 'all' ? query.buildingCode : undefined,
+      buildingCode:
+        query.buildingCode && query.buildingCode !== 'all' ? query.buildingCode : undefined,
       status: query.status && query.status !== 'all' ? query.status : undefined,
     }
 

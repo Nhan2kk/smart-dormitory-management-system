@@ -1,9 +1,15 @@
-import { Download, Loader2, Plus, RotateCcw, Search, Trash2, X } from 'lucide-react'
+import { Download, Loader2, Plus, Trash2, X } from 'lucide-react'
 import type { TFunction } from 'i18next'
 import { useState, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { Button, Dropdown, PermissionGate } from '../../../common/components'
+import {
+  Button,
+  Dropdown,
+  PermissionGate,
+  SearchSelect,
+  SearchToolbar,
+} from '../../../common/components'
 import { PERMISSIONS } from '../../../common/constants/permissions'
 import { getErrorMessage } from '../../../common/services/interceptor'
 import { useAssets } from '../hooks/useAssets'
@@ -677,6 +683,12 @@ function AddAssetModal({ onClose, onSuccess }: { onClose: () => void; onSuccess:
   )
 }
 
+type AssetAdvancedFilters = {
+  building: string
+  condition: 'all' | AssetCondition
+  status: 'all' | AssetStatus
+}
+
 export function AssetsPage() {
   const { t } = useTranslation()
   const [activeTab, setActiveTab] = useState<'all' | 'beds'>('all')
@@ -727,14 +739,6 @@ export function AssetsPage() {
   const finalTotalElements = activeTab === 'all' ? totalElements : allBeds.length
   const safePage = Math.min(currentPage, Math.max(1, Math.ceil(finalTotalElements / pageSize)))
 
-  const resetFilters = () => {
-    setSearch('')
-    setBuildingFilter('all')
-    setConditionFilter('all')
-    setStatusFilter('all')
-    setCurrentPage(1)
-  }
-
   return (
     <div className="flex h-full min-h-0 w-full flex-col gap-3 overflow-hidden text-[13px]">
       <header className="flex shrink-0 flex-wrap items-center justify-between gap-3">
@@ -783,71 +787,90 @@ export function AssetsPage() {
       </div>
 
       <section className="border-app-border bg-surface flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border">
-        <div
-          className={`border-app-border grid shrink-0 gap-2 border-b p-3 ${activeTab === 'all' ? 'md:grid-cols-[minmax(240px,1fr)_180px_180px_180px_auto]' : 'md:grid-cols-[minmax(240px,1fr)_200px_auto]'}`}
-        >
-          <label className="focus-group border-app-border bg-surface flex min-w-0 items-center rounded-lg border px-3">
-            <Search className="text-app-muted shrink-0" size={16} />
-            <input
-              type="text"
-              placeholder={t('facilities.assets.searchPlaceholder')}
-              value={search}
-              onChange={(e) => {
-                setSearch(e.target.value)
-                setCurrentPage(1)
-              }}
-              className="text-app min-w-0 flex-1 bg-transparent px-2 py-2 outline-none"
-            />
-          </label>
-          <Dropdown
-            value={buildingFilter}
-            onChange={(value) => {
-              setBuildingFilter(value)
-              setCurrentPage(1)
-            }}
-            options={[
-              { value: 'all', label: t('facilities.floors.allBuildings') },
-              ...buildings.map((b) => ({ value: b.id, label: b.name })),
-            ]}
-          />
-          {activeTab === 'all' && (
+        <SearchToolbar<AssetAdvancedFilters>
+          className="border-app-border shrink-0 border-b p-3"
+          keyword={search}
+          onSearch={(value) => {
+            setSearch(value)
+            setCurrentPage(1)
+          }}
+          placeholder={t('facilities.assets.searchPlaceholder')}
+          filters={{ building: buildingFilter, condition: conditionFilter, status: statusFilter }}
+          defaultFilters={{ building: 'all', condition: 'all', status: 'all' }}
+          onApply={(next) => {
+            setBuildingFilter(next.building)
+            setConditionFilter(next.condition)
+            setStatusFilter(next.status)
+            setCurrentPage(1)
+          }}
+          activeChips={[
+            ...(buildingFilter !== 'all'
+              ? [
+                  {
+                    key: 'building' as const,
+                    label: buildings.find((b) => b.id === buildingFilter)?.name ?? buildingFilter,
+                  },
+                ]
+              : []),
+            ...(activeTab === 'all' && conditionFilter !== 'all'
+              ? [
+                  {
+                    key: 'condition' as const,
+                    label: t(`facilities.assets.conditionMap.${conditionFilter}`),
+                  },
+                ]
+              : []),
+            ...(activeTab === 'all' && statusFilter !== 'all'
+              ? [
+                  {
+                    key: 'status' as const,
+                    label: t(`facilities.assets.statusMap.${statusFilter}`),
+                  },
+                ]
+              : []),
+          ]}
+          renderFields={(draft, setField) => (
             <>
-              <Dropdown
-                value={conditionFilter}
-                onChange={(value) => {
-                  setConditionFilter(value as 'all' | AssetCondition)
-                  setCurrentPage(1)
-                }}
+              <SearchSelect
+                label={t('searchToolbar.fields.building')}
+                value={draft.building}
+                onChange={(value) => setField('building', value)}
                 options={[
-                  { value: 'all', label: t('facilities.assets.filters.allConditions') },
-                  ...(['good', 'maintenance', 'damaged'] as const).map((value) => ({
-                    value,
-                    label: t(`facilities.assets.conditionMap.${value}`),
-                  })),
+                  { value: 'all', label: t('facilities.floors.allBuildings') },
+                  ...buildings.map((b) => ({ value: b.id, label: b.name })),
                 ]}
               />
-              <Dropdown
-                value={statusFilter}
-                onChange={(value) => {
-                  setStatusFilter(value as 'all' | AssetStatus)
-                  setCurrentPage(1)
-                }}
-                options={[
-                  { value: 'all', label: t('facilities.assets.filters.allStatuses') },
-                  ...(['active', 'inactive'] as const).map((value) => ({
-                    value,
-                    label: t(`facilities.assets.statusMap.${value}`),
-                  })),
-                ]}
-              />
+              {activeTab === 'all' && (
+                <>
+                  <SearchSelect
+                    label={t('searchToolbar.fields.condition')}
+                    value={draft.condition}
+                    onChange={(value) => setField('condition', value as 'all' | AssetCondition)}
+                    options={[
+                      { value: 'all', label: t('facilities.assets.filters.allConditions') },
+                      ...(['good', 'maintenance', 'damaged'] as const).map((value) => ({
+                        value,
+                        label: t(`facilities.assets.conditionMap.${value}`),
+                      })),
+                    ]}
+                  />
+                  <SearchSelect
+                    label={t('searchToolbar.fields.status')}
+                    value={draft.status}
+                    onChange={(value) => setField('status', value as 'all' | AssetStatus)}
+                    options={[
+                      { value: 'all', label: t('facilities.assets.filters.allStatuses') },
+                      ...(['active', 'inactive'] as const).map((value) => ({
+                        value,
+                        label: t(`facilities.assets.statusMap.${value}`),
+                      })),
+                    ]}
+                  />
+                </>
+              )}
             </>
           )}
-          <Button variant="secondary" onClick={resetFilters}>
-            <span className="flex items-center justify-center gap-2 whitespace-nowrap">
-              <RotateCcw size={15} /> {t('facilities.assets.filters.reset')}
-            </span>
-          </Button>
-        </div>
+        />
         {activeTab === 'all' && (
           <AssetTable
             assets={assets}

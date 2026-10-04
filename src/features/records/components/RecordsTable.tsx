@@ -1,6 +1,6 @@
 import { Eye } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { DataTable } from '../../../common/components'
+import { createActionsColumn, DataTable } from '../../../common/components'
 import type { DataTableColumn, ResidencyRecordResponse } from '../../../common/types'
 
 const TYPE_CLASS = {
@@ -99,27 +99,12 @@ export function RecordsTable({
       minWidth: 170,
       render: (record) => formatDate(record.effectiveDate),
     },
-    {
-      key: 'actions',
-      dataColumn: 'actions',
+    createActionsColumn<ResidencyRecordResponse>({
       header: t('records.table.actions'),
-      width: 88,
-      align: 'center',
-      render: (record) => (
-        <button
-          type="button"
-          title={t('common.view')}
-          aria-label={t('common.view')}
-          onClick={(event) => {
-            event.stopPropagation()
-            onSelect(record)
-          }}
-          className="text-app-muted interactive-muted mx-auto grid h-8 w-8 place-items-center rounded-lg"
-        >
-          <Eye size={15} />
-        </button>
-      ),
-    },
+      getActions: (record) => [
+        { key: 'view', label: t('common.view'), icon: Eye, onClick: () => onSelect(record) },
+      ],
+    }),
   ]
 
   return (

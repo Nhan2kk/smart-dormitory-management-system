@@ -6,10 +6,7 @@ import {
   Clock3,
   Download,
   FileText,
-  Filter,
   Image,
-  RotateCcw,
-  Search,
   ShieldAlert,
   X,
 } from 'lucide-react'
@@ -18,7 +15,7 @@ import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router'
 import { useAuthStore } from '../../../app/store/auth.store'
 import { useAppStore } from '../../../app/store'
-import { Button, Dropdown, PermissionGate } from '../../../common/components'
+import { Button, PermissionGate, SearchSelect, SearchToolbar } from '../../../common/components'
 import { PERMISSIONS } from '../../../common/constants/permissions'
 import { useDebounce } from '../../../common/hooks/useDebounce'
 import { getErrorMessage } from '../../../common/services/interceptor'
@@ -59,7 +56,6 @@ export function RoomCheckoutRequestsPage() {
   const [status, setStatus] = useState('all')
   const [building, setBuilding] = useState('all')
   const [room, setRoom] = useState('all')
-  const [showAdvanced, setShowAdvanced] = useState(true)
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(20)
   const [note, setNote] = useState('')
@@ -131,14 +127,6 @@ export function RoomCheckoutRequestsPage() {
       month: '2-digit',
       year: 'numeric',
     }).format(new Date(`${value}T00:00:00`))
-
-  const resetFilters = () => {
-    setKeyword('')
-    setStatus('all')
-    setBuilding('all')
-    setRoom('all')
-    setPage(1)
-  }
 
   const money = (value: number) => `${new Intl.NumberFormat(locale).format(value)} đ`
 
@@ -254,37 +242,49 @@ export function RoomCheckoutRequestsPage() {
 
       <div className="flex min-h-0 flex-1 flex-col">
         <section className="border-app-border bg-surface flex min-h-[560px] flex-1 flex-col overflow-hidden rounded-xl border xl:min-h-0">
-          <div className="border-app-border shrink-0 space-y-2 border-b p-3">
-            <div className="flex gap-2">
-              <label className="focus-group border-app-border bg-surface flex min-w-0 flex-1 items-center rounded-lg border px-3">
-                <Search className="text-app-muted shrink-0" size={16} />
-                <input
-                  value={keyword}
-                  onChange={(event) => {
-                    setKeyword(event.target.value)
-                    setPage(1)
-                  }}
-                  placeholder={t('roomCheckout.filters.search')}
-                  className="text-app min-w-0 flex-1 bg-transparent px-2 py-2 outline-none"
-                />
-              </label>
-              <button
-                type="button"
-                onClick={() => setShowAdvanced((value) => !value)}
-                className="border-app-border text-app-muted interactive-muted flex shrink-0 items-center gap-2 rounded-lg border px-3 font-semibold"
-              >
-                <Filter size={15} />
-                <span className="hidden sm:inline">{t('roomCheckout.filters.advanced')}</span>
-              </button>
-            </div>
-            {showAdvanced && (
-              <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_1.5fr_auto]">
-                <Dropdown
-                  value={status}
-                  onChange={(value) => {
-                    setStatus(value)
-                    setPage(1)
-                  }}
+          <SearchToolbar<{ status: string; building: string; room: string }>
+            className="border-app-border shrink-0 border-b p-3"
+            keyword={keyword}
+            onSearch={(value) => {
+              setKeyword(value)
+              setPage(1)
+            }}
+            placeholder={t('roomCheckout.filters.search')}
+            filters={{ status, building, room }}
+            defaultFilters={{ status: 'all', building: 'all', room: 'all' }}
+            onApply={(next) => {
+              setStatus(next.status)
+              setBuilding(next.building)
+              setRoom(next.building === building ? next.room : 'all')
+              setPage(1)
+            }}
+            activeChips={[
+              ...(status !== 'all'
+                ? [{ key: 'status' as const, label: t(`roomCheckout.status.${status}`) }]
+                : []),
+              ...(building !== 'all'
+                ? [
+                    {
+                      key: 'building' as const,
+                      label: buildings.find((item) => item.id === building)?.name ?? building,
+                    },
+                  ]
+                : []),
+              ...(room !== 'all'
+                ? [
+                    {
+                      key: 'room' as const,
+                      label: rooms.find((item) => item.id === room)?.code ?? room,
+                    },
+                  ]
+                : []),
+            ]}
+            renderFields={(draft, setField) => (
+              <>
+                <SearchSelect
+                  label={t('searchToolbar.fields.status')}
+                  value={draft.status}
+                  onChange={(value) => setField('status', value)}
                   options={[
                     {
                       value: 'all',
@@ -296,36 +296,25 @@ export function RoomCheckoutRequestsPage() {
                     })),
                   ]}
                 />
-                <Dropdown
-                  value={building}
+                <SearchSelect
+                  label={t('searchToolbar.fields.building')}
+                  value={draft.building}
                   onChange={(value) => {
-                    setBuilding(value)
-                    setRoom('all')
-                    setPage(1)
+                    setField('building', value)
+                    setField('room', 'all')
                   }}
                   options={buildingOptions}
                 />
-                <Dropdown
-                  value={room}
-                  onChange={(value) => {
-                    setRoom(value)
-                    setPage(1)
-                  }}
-                  options={roomOptions}
+                {/* Danh sách phòng tải theo tòa đang áp dụng; đổi tòa thì chọn phòng sau khi áp dụng. */}
+                <SearchSelect
+                  label={t('searchToolbar.fields.room')}
+                  value={draft.room}
+                  onChange={(value) => setField('room', value)}
+                  options={draft.building === building ? roomOptions : roomOptions.slice(0, 1)}
                 />
-                <div className="text-app-muted flex items-center px-2">
-                  {t('roomCheckout.details.expectedDate')}
-                </div>
-                <button
-                  type="button"
-                  onClick={resetFilters}
-                  className="border-app-border text-app-muted interactive-muted flex items-center justify-center gap-2 rounded-lg border px-3 font-semibold"
-                >
-                  <RotateCcw size={15} /> {t('roomCheckout.filters.reset')}
-                </button>
-              </div>
+              </>
             )}
-          </div>
+          />
 
           <RoomCheckoutRequestsTable
             items={items}
@@ -341,7 +330,6 @@ export function RoomCheckoutRequestsPage() {
             formatDateTime={formatDateTime}
           />
         </section>
-
       </div>
 
       {selected && selectedId && (

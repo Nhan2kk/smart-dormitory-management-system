@@ -13,7 +13,6 @@ import {
   Image,
   Inbox,
   Plus,
-  Search,
   ThumbsDown,
   ThumbsUp,
   Upload,
@@ -44,7 +43,11 @@ import {
   PaymentModal,
   PriceDifferencePreview,
   RoomTransferFields,
+  SearchDateRange,
+  SearchToolbar,
   SelectField,
+  StatCard,
+  StatCardGrid,
 } from '../../../common/components'
 import { LoadingOverlay } from '../../../common/components/LoadingOverlay'
 import { EMPTY_ROOM_TRANSFER_DRAFT } from '../../../common/constants'
@@ -510,10 +513,10 @@ export function StudentRequestsPage() {
     },
   ]
   const statCards = [
-    { key: 'total', icon: Inbox, value: totals.total, tone: 'soft-primary' },
-    { key: 'pending', icon: Clock3, value: totals.pending, tone: 'soft-warning' },
-    { key: 'approved', icon: CheckCircle2, value: totals.approved, tone: 'soft-success' },
-    { key: 'rejected', icon: XCircle, value: totals.rejected, tone: 'soft-danger' },
+    { key: 'total', icon: Inbox, value: totals.total, tone: 'blue' },
+    { key: 'pending', icon: Clock3, value: totals.pending, tone: 'orange' },
+    { key: 'approved', icon: CheckCircle2, value: totals.approved, tone: 'green' },
+    { key: 'rejected', icon: XCircle, value: totals.rejected, tone: 'red' },
   ] as const
   const tabs: Array<{ key: 'all' | StudentRequestKind; count: number }> = [
     { key: 'all', count: visibleRequests.length },
@@ -535,71 +538,72 @@ export function StudentRequestsPage() {
         )}
       </header>
 
-      <div className="grid shrink-0 mb-2 grid-cols-2 gap-3 lg:grid-cols-4">
-        {statCards.map(({ key, icon: Icon, value, tone }) => (
-          <article
+      <StatCardGrid count={4} className="mb-2">
+        {statCards.map(({ key, icon, value, tone }) => (
+          <StatCard
             key={key}
-            className="border-app-border bg-surface flex items-center gap-3 rounded-xl border p-3"
-          >
-            <span className={`${tone} grid h-10 w-10 place-items-center rounded-full`}>
-              <Icon size={19} />
-            </span>
-            <div>
-              <p className="text-app-muted">{t(`studentRequests.stats.${key}`)}</p>
-              <p className="text-app text-[22px] font-semibold">{value}</p>
-            </div>
-          </article>
+            size="sm"
+            tone={tone}
+            icon={icon}
+            label={t(`studentRequests.stats.${key}`)}
+            value={value}
+          />
         ))}
-      </div>
+      </StatCardGrid>
 
       <div className="border-app-border bg-surface flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border">
-        <div className="border-app-border flex gap-3 shrink-0 border-b p-3">
-          <label className="focus-group border-app-border bg-surface flex items-center rounded-lg border px-3">
-            <Search className="text-app-muted" size={16} />
-            <input
-              value={keyword}
-              onChange={(event) => {
-                setKeyword(event.target.value)
-                setPage(1)
-              }}
-              placeholder={t('studentRequests.search')}
-              className="text-app min-w-0 flex-1 bg-transparent px-2 py-2 outline-none"
-            />
-          </label>
-          <div className="flex flex-col justify-between gap-2 md:flex-row">
-            <div className="app-scrollbar flex gap-2 overflow-x-auto">
-              {tabs.map((tab) => (
-                <button
-                  key={tab.key}
-                  type="button"
-                  onClick={() => {
-                    setActiveKind(tab.key)
-                    setPage(1)
-                  }}
-                  className={`shrink-0 rounded-lg border px-3 py-2 font-semibold ${activeKind === tab.key ? 'border-primary bg-primary text-on-primary' : 'border-app-border text-app-muted interactive-muted'}`}
-                >
-                  {t(`studentRequests.tabs.${tab.key}`)} ({tab.count})
-                </button>
-              ))}
-            </div>
-            <div className="grid shrink-0 grid-cols-2 gap-2">
-              <DateField
-                value={fromDate}
-                onChange={(value) => {
-                  setFromDate(value)
+        <div className="border-app-border flex shrink-0 flex-col gap-2 border-b p-3">
+          <SearchToolbar<{ fromDate: string; toDate: string }>
+            keyword={keyword}
+            onSearch={(value) => {
+              setKeyword(value)
+              setPage(1)
+            }}
+            placeholder={t('studentRequests.search')}
+            filters={{ fromDate, toDate }}
+            defaultFilters={{ fromDate: '', toDate: '' }}
+            onApply={(next) => {
+              setFromDate(next.fromDate)
+              setToDate(next.toDate)
+              setPage(1)
+            }}
+            activeChips={[
+              ...(fromDate
+                ? [
+                    {
+                      key: 'fromDate' as const,
+                      label: `${t('studentRequests.fromDate')} ${fromDate}`,
+                    },
+                  ]
+                : []),
+              ...(toDate
+                ? [{ key: 'toDate' as const, label: `${t('studentRequests.toDate')} ${toDate}` }]
+                : []),
+            ]}
+            renderFields={(draft, setField) => (
+              <SearchDateRange
+                label={t('searchToolbar.fields.dateRange')}
+                from={draft.fromDate}
+                to={draft.toDate}
+                onFromChange={(value) => setField('fromDate', value)}
+                onToChange={(value) => setField('toDate', value)}
+              />
+            )}
+          />
+          <div className="app-scrollbar flex gap-2 overflow-x-auto">
+            {tabs.map((tab) => (
+              <button
+                key={tab.key}
+                type="button"
+                onClick={() => {
+                  setActiveKind(tab.key)
                   setPage(1)
                 }}
-                label={t('studentRequests.fromDate')}
-              />
-              <DateField
-                value={toDate}
-                onChange={(value) => {
-                  setToDate(value)
-                  setPage(1)
-                }}
-                label={t('studentRequests.toDate')}
-              />
-            </div>
+                className={`shrink-0 rounded-lg border px-3 py-2 font-semibold ${activeKind === tab.key ? 'border-primary bg-primary text-on-primary' : 'border-app-border text-app-muted interactive-muted'}`}
+              >
+                {t(`studentRequests.tabs.${tab.key}`)} ({tab.count})
+              </button>
+            ))}
           </div>
         </div>
 
@@ -991,29 +995,6 @@ function SupportFields({
     </div>
   )
 }
-function DateField({
-  value,
-  onChange,
-  label,
-}: {
-  value: string
-  onChange: (value: string) => void
-  label: string
-}) {
-  return (
-    <label className="border-app-border bg-surface-muted flex items-center gap-2 rounded-lg border px-2">
-      <CalendarDays className="text-app-muted" size={15} />
-      <input
-        type="date"
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        aria-label={label}
-        className="text-app min-w-0 bg-transparent py-2 outline-none"
-      />
-    </label>
-  )
-}
-
 const TRANSFER_CHECKOUT_STATUS_CLASS: Record<string, string> = {
   pending: 'soft-warning',
   awaiting_settlement: 'soft-accent',

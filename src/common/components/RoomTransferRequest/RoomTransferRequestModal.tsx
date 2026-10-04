@@ -84,7 +84,8 @@ export function RoomTransferRequestModal({
             <Button
               type="submit"
               disabled={
-                isSubmitting || (draft.priceDifferenceRequired && !draft.priceDifferenceAcknowledged)
+                isSubmitting ||
+                (draft.priceDifferenceRequired && !draft.priceDifferenceAcknowledged)
               }
             >
               {isSubmitting ? t('checkIn.submitting') : t('studentRequests.form.submit')}

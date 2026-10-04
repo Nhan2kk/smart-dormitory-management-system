@@ -26,7 +26,9 @@ export function CheckoutScheduleModal({
   const { t } = useTranslation()
   const { min, max } = getInspectionDateRange(request.expectedCheckoutDate)
   const preferred = request.preferredInspectionDate
-  const [date, setDate] = useState(preferred && preferred >= min && preferred <= max ? preferred : '')
+  const [date, setDate] = useState(
+    preferred && preferred >= min && preferred <= max ? preferred : '',
+  )
   const [note, setNote] = useState('')
   const noValidDate = min > max
   const valid = Boolean(date) && date >= min && date <= max
@@ -63,7 +65,9 @@ export function CheckoutScheduleModal({
               <dd className="text-app font-semibold">{formatDate(request.expectedCheckoutDate)}</dd>
             </div>
             <div className="flex justify-between gap-3">
-              <dt className="text-app-muted">{t('roomCheckout.details.preferredInspectionDate')}</dt>
+              <dt className="text-app-muted">
+                {t('roomCheckout.details.preferredInspectionDate')}
+              </dt>
               <dd className="text-app font-semibold">{preferred ? formatDate(preferred) : '—'}</dd>
             </div>
           </dl>

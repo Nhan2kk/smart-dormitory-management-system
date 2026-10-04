@@ -1,17 +1,13 @@
-import {
-  AlertTriangle,
-  Clock,
-  Edit2,
-  Plus,
-  Radio,
-  RefreshCw,
-  Search,
-  Trash2,
-  WifiOff,
-} from 'lucide-react'
+import { AlertTriangle, Clock, Edit2, Plus, Radio, RefreshCw, Trash2, WifiOff } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Button, DataTable, Dropdown } from '../../../common/components'
+import {
+  Button,
+  createActionsColumn,
+  DataTable,
+  SearchSelect,
+  SearchToolbar,
+} from '../../../common/components'
 import type { DataTableColumn } from '../../../common/types'
 import type { IotDevice } from '../../../common/types/iot-device.type'
 
@@ -189,107 +185,104 @@ export function IotDeviceTable({
       ),
       minWidth: 130,
     },
-    {
-      key: 'actions',
-      dataColumn: 'actions',
+    createActionsColumn<IotDevice>({
       header: t('common.actions'),
-      render: (dev) => (
-        <div className="flex items-center justify-center gap-1">
-          <button
-            type="button"
-            onClick={() => void handlePing(dev)}
-            disabled={pingingDeviceId === dev.deviceId}
-            className="soft-primary interactive-muted p-1.5 rounded-lg text-primary"
-            title="Kiểm tra tín hiệu Ping"
-          >
-            <Radio
-              size={15}
-              className={pingingDeviceId === dev.deviceId ? 'animate-pulse text-amber-500' : ''}
-            />
-          </button>
-          <button
-            type="button"
-            onClick={() => onEdit(dev)}
-            className="interactive-muted p-1.5 rounded-lg text-app-muted hover:text-app"
-            title="Chỉnh sửa thông số"
-          >
-            <Edit2 size={15} />
-          </button>
-          <button
-            type="button"
-            onClick={() => onDelete(dev)}
-            className="interactive-muted p-1.5 rounded-lg text-danger hover:bg-danger/10"
-            title="Xóa thiết bị"
-          >
-            <Trash2 size={15} />
-          </button>
-        </div>
-      ),
-      minWidth: 120,
-      align: 'center',
-    },
+      getActions: (dev) => [
+        {
+          key: 'ping',
+          label: t('iotDevices.actions.ping'),
+          icon: Radio,
+          disabled: pingingDeviceId === dev.deviceId,
+          onClick: () => void handlePing(dev),
+        },
+        {
+          key: 'edit',
+          label: t('iotDevices.actions.edit'),
+          icon: Edit2,
+          onClick: () => onEdit(dev),
+        },
+        {
+          key: 'delete',
+          label: t('iotDevices.actions.delete'),
+          icon: Trash2,
+          tone: 'danger',
+          onClick: () => onDelete(dev),
+        },
+      ],
+    }),
   ]
 
   return (
-    <article className="border-app-border bg-surface flex min-h-80 flex-1 flex-col overflow-hidden rounded-xl border xl:min-h-0">
-      <div className="border-app-border flex shrink-0 flex-wrap items-center justify-between gap-2 border-b p-3">
+    <article className="border-app-border mt-2 bg-surface flex min-h-80 flex-1 flex-col overflow-hidden rounded-xl border xl:min-h-0">
+      <div className="border-app-border flex shrink-0 flex-col gap-2 border-b p-3">
         <h2 className="text-app text-sm font-semibold">{t('iotDevices.table.title')}</h2>
-        <div className="flex flex-1 flex-wrap items-center justify-end gap-2">
-          {/* Search input */}
-          <label className="focus-group border-app-border bg-surface flex min-w-52 max-w-sm flex-1 items-center rounded-lg border px-3">
-            <Search className="text-app-muted shrink-0" size={16} />
-            <input
-              value={keyword}
-              onChange={(e) => onKeywordChange(e.target.value)}
-              placeholder={t('iotDevices.filters.search')}
-              className="text-app min-w-0 flex-1 bg-transparent px-2 py-2 outline-none text-xs"
-            />
-          </label>
-
-          {/* Building dropdown */}
-          <div className="min-w-36">
-            <Dropdown
-              value={building}
-              onChange={onBuildingChange}
-              options={[
-                { value: 'all', label: t('utilityManagement.filters.allBuildings') },
-                { value: 'A', label: 'Tòa A' },
-                { value: 'B', label: 'Tòa B' },
-                { value: 'C', label: 'Tòa C' },
-                { value: 'D', label: 'Tòa D' },
-              ]}
-            />
-          </div>
-
-          {/* Status dropdown */}
-          <div className="min-w-36">
-            <Dropdown
-              value={status}
-              onChange={onStatusChange}
-              options={[
-                { value: 'all', label: t('utilityManagement.filters.allStatuses') },
-                { value: 'ONLINE', label: t('iotDevices.status.online') },
-                { value: 'OFFLINE', label: t('iotDevices.status.offline') },
-                { value: 'WARNING', label: t('iotDevices.status.warning') },
-              ]}
-            />
-          </div>
-
-          {/* Refresh button */}
-          <Button variant="secondary" onClick={onRefresh} disabled={loading} className="px-2.5">
-            <RefreshCw size={15} className={loading ? 'animate-spin' : ''} />
-          </Button>
-
-          {/* Add device button */}
-          <Button
-            variant="primary"
-            onClick={onAdd}
-            className="flex items-center gap-1.5 text-xs font-semibold"
-          >
-            <Plus size={15} />
-            <span>{t('iotDevices.addDevice')}</span>
-          </Button>
-        </div>
+        <SearchToolbar<{ building: string; status: string }>
+          className="min-w-0 flex-1"
+          keyword={keyword}
+          onSearch={onKeywordChange}
+          placeholder={t('iotDevices.filters.search')}
+          filters={{ building, status }}
+          defaultFilters={{ building: 'all', status: 'all' }}
+          onApply={(next) => {
+            onBuildingChange(next.building)
+            onStatusChange(next.status)
+          }}
+          activeChips={[
+            ...(building !== 'all'
+              ? [
+                  {
+                    key: 'building' as const,
+                    label: t('searchToolbar.buildingName', { name: building }),
+                  },
+                ]
+              : []),
+            ...(status !== 'all'
+              ? [{ key: 'status' as const, label: t(`iotDevices.status.${status.toLowerCase()}`) }]
+              : []),
+          ]}
+          renderFields={(draft, setField) => (
+            <>
+              <SearchSelect
+                label={t('searchToolbar.fields.building')}
+                value={draft.building}
+                onChange={(value) => setField('building', value)}
+                options={[
+                  { value: 'all', label: t('utilityManagement.filters.allBuildings') },
+                  ...['A', 'B', 'C', 'D'].map((name) => ({
+                    value: name,
+                    label: t('searchToolbar.buildingName', { name }),
+                  })),
+                ]}
+              />
+              <SearchSelect
+                label={t('searchToolbar.fields.status')}
+                value={draft.status}
+                onChange={(value) => setField('status', value)}
+                options={[
+                  { value: 'all', label: t('utilityManagement.filters.allStatuses') },
+                  { value: 'ONLINE', label: t('iotDevices.status.online') },
+                  { value: 'OFFLINE', label: t('iotDevices.status.offline') },
+                  { value: 'WARNING', label: t('iotDevices.status.warning') },
+                ]}
+              />
+            </>
+          )}
+          actions={
+            <>
+              <Button variant="secondary" onClick={onRefresh} disabled={loading} className="px-2.5">
+                <RefreshCw size={15} className={loading ? 'animate-spin' : ''} />
+              </Button>
+              <Button
+                variant="primary"
+                onClick={onAdd}
+                className="flex items-center gap-1.5 text-xs font-semibold"
+              >
+                <Plus size={15} />
+                <span>{t('iotDevices.addDevice')}</span>
+              </Button>
+            </>
+          }
+        />
       </div>
 
       <DataTable

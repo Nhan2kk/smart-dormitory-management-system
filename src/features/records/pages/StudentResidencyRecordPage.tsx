@@ -19,7 +19,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
 import { useAuthStore } from '../../../app/store/auth.store'
-import { DataTable } from '../../../common/components'
+import { createActionsColumn, DataTable } from '../../../common/components'
 import type {
   DataTableColumn,
   ResidencyRecordResponse,
@@ -179,25 +179,17 @@ export function StudentResidencyRecordPage() {
           <span className="soft-neutral status-badge">{t('records.student.endedBadge')}</span>
         ),
     },
-    {
-      key: 'actions',
+    createActionsColumn<ResidencyRecordResponse>({
       header: t('records.table.actions'),
-      align: 'center',
-      render: (record) => (
-        <button
-          type="button"
-          title={t('records.student.viewDetails')}
-          aria-label={t('records.student.viewDetails')}
-          onClick={(event) => {
-            event.stopPropagation()
-            setSelectedRecord(record)
-          }}
-          className="text-app-muted interactive-muted inline-grid h-8 w-8 place-items-center rounded-lg"
-        >
-          <Eye size={15} />
-        </button>
-      ),
-    },
+      getActions: (record) => [
+        {
+          key: 'view',
+          label: t('records.student.viewDetails'),
+          icon: Eye,
+          onClick: () => setSelectedRecord(record),
+        },
+      ],
+    }),
   ]
 
   return (

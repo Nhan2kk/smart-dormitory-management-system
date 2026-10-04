@@ -1,9 +1,22 @@
 /*eslint-disable */
-import { Download, Plus, Search, X, Pencil, Trash2, Loader2 } from 'lucide-react'
+import {
+  BedSingle,
+  Building2,
+  DoorOpen,
+  Download,
+  Gauge,
+  Layers,
+  Loader2,
+  Pencil,
+  Plus,
+  Search,
+  Trash2,
+  X,
+} from 'lucide-react'
 import { useState, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { BuildingRecord, DataTableSort } from '../../../common/types'
-import { Dropdown, PermissionGate } from '../../../common/components'
+import { Dropdown, PermissionGate, StatCard, StatCardGrid } from '../../../common/components'
 import { DetailDialog } from '../../../common/components/DetailDialog'
 import { PERMISSIONS } from '../../../common/constants/permissions'
 import { useBuildings } from '../hooks/useBuildings'
@@ -450,31 +463,36 @@ export function BuildingsPage() {
       value: totalElements,
       label: t('facilities.buildings.totalBuildings'),
       sub: t('facilities.buildings.matchedFilter'),
-      accent: 'text-app',
+      icon: Building2,
+      tone: 'blue' as const,
     },
     {
       value: stats.totalFloors,
       label: t('facilities.buildings.totalFloors'),
       sub: t('facilities.buildings.onThisPage'),
-      accent: 'text-app',
+      icon: Layers,
+      tone: 'violet' as const,
     },
     {
       value: stats.totalRooms,
       label: t('facilities.buildings.totalRooms'),
       sub: t('facilities.buildings.onThisPage'),
-      accent: 'text-app',
+      icon: DoorOpen,
+      tone: 'blue' as const,
     },
     {
       value: stats.emptyRooms,
       label: t('facilities.buildings.emptyRooms'),
       sub: t('facilities.buildings.currentAvailable'),
-      accent: 'text-secondary',
+      icon: BedSingle,
+      tone: 'orange' as const,
     },
     {
       value: `${stats.occupancyRate}%`,
       label: t('facilities.buildings.occupancyRate'),
       sub: t('facilities.buildings.averageOnPage'),
-      accent: stats.occupancyRate >= '75' ? 'text-success' : 'text-warning',
+      icon: Gauge,
+      tone: 'green' as const,
     },
   ]
 
@@ -525,18 +543,19 @@ export function BuildingsPage() {
           {/* Left column */}
           <div className="flex min-w-0 flex-1 flex-col gap-3">
             {/* Stat cards — no icon */}
-            <div className="grid grid-cols-5 gap-3">
-              {STAT_CARDS.map((card, i) => (
-                <div
-                  key={i}
-                  className="flex flex-col justify-between rounded-xl border border-app-border bg-surface p-4 shadow-sm"
-                >
-                  <p className="text-[13px] font-semibold text-app-muted">{card.label}</p>
-                  <p className={`mt-1 text-[22px] font-semibold ${card.accent}`}>{card.value}</p>
-                  <p className="mt-1.5 text-[13px] text-app-muted">{card.sub}</p>
-                </div>
+            <StatCardGrid count={STAT_CARDS.length}>
+              {STAT_CARDS.map((card) => (
+                <StatCard
+                  key={card.label}
+                  size="sm"
+                  tone={card.tone}
+                  icon={card.icon}
+                  label={card.label}
+                  value={card.value}
+                  note={{ text: card.sub }}
+                />
               ))}
-            </div>
+            </StatCardGrid>
 
             {/* Quick actions — pill buttons
           <div className="flex shrink-0 items-center gap-3 rounded-xl border border-app-border bg-surface px-5 py-3.5 shadow-sm">
@@ -639,7 +658,6 @@ export function BuildingsPage() {
               />
             </div>
           </div>
-
         </div>
       </div>
       {selectedBuilding && (

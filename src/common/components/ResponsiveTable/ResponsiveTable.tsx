@@ -148,9 +148,7 @@ export function ResponsiveTable<T>({
                   {restColumns.map((column) => (
                     <div key={column.key} className="py-2 first:pt-0 last:pb-0">
                       <p className="text-app-muted text-xs">{column.header}</p>
-                      <div className="text-app mt-0.5 font-medium">
-                        {column.render(row, index)}
-                      </div>
+                      <div className="text-app mt-0.5 font-medium">{column.render(row, index)}</div>
                     </div>
                   ))}
                 </div>

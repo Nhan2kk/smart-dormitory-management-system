@@ -1,6 +1,6 @@
 import { Eye } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { DataTable } from '../../../common/components'
+import { createActionsColumn, DataTable } from '../../../common/components'
 import type { DataTableColumn, DataTableSort } from '../../../common/types'
 import type { RoomRecord } from '../../../common/types/room.type'
 
@@ -88,27 +88,12 @@ export function RoomTable({
         </span>
       ),
     },
-    {
-      key: 'actions',
-      dataColumn: 'actions',
+    createActionsColumn<RoomRecord>({
       header: t('dataTable.actions'),
-      width: 110,
-      align: 'center',
-      pinned: 'right',
-      mobileSpan: 2,
-      showColumnMenu: false,
-      sortable: false,
-      render: (room) => (
-        <button
-          type="button"
-          onClick={() => onSelect(room)}
-          className="text-primary inline-flex items-center gap-1 rounded-lg px-2 py-1.5 font-medium hover:bg-primary/10"
-          aria-label={`${t('common.view')} ${room.code}`}
-        >
-          <Eye size={15} /> {t('common.view')}
-        </button>
-      ),
-    },
+      getActions: (room) => [
+        { key: 'view', label: t('common.view'), icon: Eye, onClick: () => onSelect(room) },
+      ],
+    }),
   ]
   return (
     <DataTable

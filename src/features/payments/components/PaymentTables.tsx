@@ -1,7 +1,5 @@
-import { MoreVertical } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { DataTable, PermissionGate } from '../../../common/components'
-import { PERMISSIONS } from '../../../common/constants/permissions'
+import { DataTable } from '../../../common/components'
 import type {
   Bill,
   DataTableColumn,
@@ -17,12 +15,6 @@ type ClientTableProps<T> = {
   rows: T[]
   pagination: DataTablePagination
   money: (value: number) => string
-  onAction: () => void
-}
-
-type SelectableProps = {
-  selectedIds: string[]
-  onSelectedIdsChange: (ids: string[]) => void
 }
 
 function StatusBadge({ status }: { status: ManagedPaymentStatus }) {
@@ -34,44 +26,12 @@ function StatusBadge({ status }: { status: ManagedPaymentStatus }) {
   )
 }
 
-function ActionButton({ onAction }: { onAction: () => void }) {
-  const { t } = useTranslation()
-  return (
-    <PermissionGate permission={PERMISSIONS.BILL_MANAGE}>
-      <button
-        type="button"
-        onClick={onAction}
-        aria-label={t('paymentManagement.table.actions')}
-        className="text-primary interactive-muted rounded-md p-1.5"
-      >
-        <MoreVertical size={17} />
-      </button>
-    </PermissionGate>
-  )
-}
-
-function selectionFeature({ selectedIds, onSelectedIdsChange }: SelectableProps) {
-  return {
-    selection: {
-      enabled: true,
-      type: 'checkbox' as const,
-      selectedKeys: selectedIds,
-      onChange: (keys: (string | number)[]) => onSelectedIdsChange(keys.map(String)),
-      showToolbar: false,
-      preserveOnPageChange: true,
-    },
-  }
-}
-
 export function ReceivablesTable({
   rows,
   pagination,
   money,
   date,
-  onAction,
-  selectedIds,
-  onSelectedIdsChange,
-}: ClientTableProps<Receivable> & SelectableProps & { date: (value: string) => string }) {
+}: ClientTableProps<Receivable> & { date: (value: string) => string }) {
   const { t } = useTranslation()
   const columns: DataTableColumn<Receivable>[] = [
     {
@@ -149,15 +109,6 @@ export function ReceivablesTable({
       width: 130,
       render: (row) => <StatusBadge status={row.status} />,
     },
-    {
-      key: 'actions',
-      dataColumn: 'actions',
-      header: t('paymentManagement.table.actions'),
-      align: 'center',
-      width: 80,
-      hideOnCard: true,
-      render: () => <ActionButton onAction={onAction} />,
-    },
   ]
 
   return (
@@ -168,7 +119,6 @@ export function ReceivablesTable({
       getRowKey={(row) => row.id}
       emptyContent={t('paymentManagement.empty')}
       pagination={pagination}
-      features={selectionFeature({ selectedIds, onSelectedIdsChange })}
     />
   )
 }
@@ -178,7 +128,6 @@ export function TransactionsTable({
   pagination,
   money,
   dateTime,
-  onAction,
 }: ClientTableProps<PaymentTransaction> & { dateTime: (value: string) => string }) {
   const { t } = useTranslation()
   const columns: DataTableColumn<PaymentTransaction>[] = [
@@ -259,15 +208,6 @@ export function TransactionsTable({
       width: 130,
       render: () => <StatusBadge status="paid" />,
     },
-    {
-      key: 'actions',
-      dataColumn: 'actions',
-      header: t('paymentManagement.table.actions'),
-      align: 'center',
-      width: 80,
-      hideOnCard: true,
-      render: () => <ActionButton onAction={onAction} />,
-    },
   ]
 
   return (
@@ -287,10 +227,7 @@ export function InvoicesTable({
   pagination,
   money,
   date,
-  onAction,
-  selectedIds,
-  onSelectedIdsChange,
-}: ClientTableProps<PaymentInvoice> & SelectableProps & { date: (value: string) => string }) {
+}: ClientTableProps<PaymentInvoice> & { date: (value: string) => string }) {
   const { t } = useTranslation()
   const columns: DataTableColumn<PaymentInvoice>[] = [
     {
@@ -366,15 +303,6 @@ export function InvoicesTable({
       width: 130,
       render: (row) => <StatusBadge status={row.status} />,
     },
-    {
-      key: 'actions',
-      dataColumn: 'actions',
-      header: t('paymentManagement.table.actions'),
-      align: 'center',
-      width: 80,
-      hideOnCard: true,
-      render: () => <ActionButton onAction={onAction} />,
-    },
   ]
 
   return (
@@ -385,7 +313,6 @@ export function InvoicesTable({
       getRowKey={(row) => row.id}
       emptyContent={t('paymentManagement.empty')}
       pagination={pagination}
-      features={selectionFeature({ selectedIds, onSelectedIdsChange })}
     />
   )
 }

@@ -1,21 +1,9 @@
-import {
-  Building2,
-  Check,
-  ChevronDown,
-  Clock3,
-  FileText,
-  Filter,
-  RotateCcw,
-  Search,
-  Wrench,
-  X,
-  Zap,
-} from 'lucide-react'
+import { Building2, Check, ChevronDown, Clock3, FileText, Wrench, X, Zap } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router'
 import { useAppStore } from '../../../app/store'
-import { Button, Dropdown, PermissionGate } from '../../../common/components'
+import { Button, PermissionGate, SearchSelect, SearchToolbar } from '../../../common/components'
 import { PERMISSIONS } from '../../../common/constants/permissions'
 import { useDebounce } from '../../../common/hooks/useDebounce'
 import { getErrorMessage } from '../../../common/services/interceptor'
@@ -41,6 +29,18 @@ const STATUS_VALUES: SupportMaintenanceStatus[] = [
   'rejected',
 ]
 
+type MaintenanceFilters = { status: string; issueType: string; priority: string; building: string }
+
+const ISSUE_TYPES = [
+  'electrical',
+  'plumbing',
+  'internet',
+  'doorLock',
+  'appliance',
+  'other',
+] as const
+const PRIORITIES = ['high', 'medium', 'low'] as const
+
 export function SupportMaintenanceRequestsPage() {
   const [searchParams] = useSearchParams()
   const { t, i18n } = useTranslation()
@@ -53,7 +53,6 @@ export function SupportMaintenanceRequestsPage() {
   const [issueType, setIssueType] = useState('all')
   const [priority, setPriority] = useState('all')
   const [building, setBuilding] = useState('all')
-  const [showAdvanced, setShowAdvanced] = useState(true)
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(20)
   const [note, setNote] = useState('')
@@ -86,20 +85,16 @@ export function SupportMaintenanceRequestsPage() {
   useEffect(() => {
     const id = searchParams.get('id')
     if (!id) return
-    void supportMaintenanceRequestApi.getById(id).then(setLinkedRequest).catch(() => setLinkedRequest(null))
+    void supportMaintenanceRequestApi
+      .getById(id)
+      .then(setLinkedRequest)
+      .catch(() => setLinkedRequest(null))
   }, [searchParams])
 
-  const selected = items.find((item) => item.id === selectedId)
-    ?? (linkedRequest?.id === selectedId ? linkedRequest : null)
+  const selected =
+    items.find((item) => item.id === selectedId) ??
+    (linkedRequest?.id === selectedId ? linkedRequest : null)
 
-  const resetFilters = () => {
-    setKeyword('')
-    setStatus('all')
-    setIssueType('all')
-    setPriority('all')
-    setBuilding('all')
-    setPage(1)
-  }
   const [costAmount, setCostAmount] = useState('')
   const [costResponsibility, setCostResponsibility] = useState<CostResponsibility>('none')
 
@@ -169,37 +164,58 @@ export function SupportMaintenanceRequestsPage() {
 
       <div className="flex min-h-0 flex-1 flex-col">
         <section className="border-app-border bg-surface flex min-h-[560px] flex-1 flex-col overflow-hidden rounded-xl border xl:min-h-0">
-          <div className="border-app-border shrink-0 space-y-2 border-b p-3">
-            <div className="flex gap-2">
-              <label className="focus-group border-app-border bg-surface flex min-w-0 flex-1 items-center rounded-lg border px-3">
-                <Search className="text-app-muted shrink-0" size={16} />
-                <input
-                  value={keyword}
-                  onChange={(event) => {
-                    setKeyword(event.target.value)
-                    setPage(1)
-                  }}
-                  placeholder={t('supportMaintenance.filters.search')}
-                  className="text-app min-w-0 flex-1 bg-transparent px-2 py-2 outline-none"
-                />
-              </label>
-              <button
-                type="button"
-                onClick={() => setShowAdvanced((value) => !value)}
-                className="border-app-border text-app-muted interactive-muted flex shrink-0 items-center gap-2 rounded-lg border px-3 font-semibold"
-              >
-                <Filter size={15} />
-                <span className="hidden sm:inline">{t('supportMaintenance.filters.advanced')}</span>
-              </button>
-            </div>
-            {showAdvanced && (
-              <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_1fr_auto]">
-                <Dropdown
-                  value={status}
-                  onChange={(value) => {
-                    setStatus(value)
-                    setPage(1)
-                  }}
+          <SearchToolbar<MaintenanceFilters>
+            className="border-app-border shrink-0 border-b p-3"
+            keyword={keyword}
+            onSearch={(value) => {
+              setKeyword(value)
+              setPage(1)
+            }}
+            placeholder={t('supportMaintenance.filters.search')}
+            filters={{ status, issueType, priority, building }}
+            defaultFilters={{ status: 'all', issueType: 'all', priority: 'all', building: 'all' }}
+            onApply={(next) => {
+              setStatus(next.status)
+              setIssueType(next.issueType)
+              setPriority(next.priority)
+              setBuilding(next.building)
+              setPage(1)
+            }}
+            activeChips={[
+              ...(status !== 'all'
+                ? [{ key: 'status' as const, label: t(`supportMaintenance.status.${status}`) }]
+                : []),
+              ...(issueType !== 'all'
+                ? [
+                    {
+                      key: 'issueType' as const,
+                      label: t(`supportMaintenance.issueType.${issueType}`),
+                    },
+                  ]
+                : []),
+              ...(priority !== 'all'
+                ? [
+                    {
+                      key: 'priority' as const,
+                      label: t(`supportMaintenance.priority.${priority}`),
+                    },
+                  ]
+                : []),
+              ...(building !== 'all'
+                ? [
+                    {
+                      key: 'building' as const,
+                      label: buildings.find((item) => item.id === building)?.name ?? building,
+                    },
+                  ]
+                : []),
+            ]}
+            renderFields={(draft, setField) => (
+              <>
+                <SearchSelect
+                  label={t('searchToolbar.fields.status')}
+                  value={draft.status}
+                  onChange={(value) => setField('status', value)}
                   options={[
                     {
                       value: 'all',
@@ -211,40 +227,39 @@ export function SupportMaintenanceRequestsPage() {
                     })),
                   ]}
                 />
-                <FilterDropdown
-                  value={issueType}
-                  setValue={setIssueType}
-                  setPage={setPage}
-                  options={['electrical', 'plumbing', 'internet', 'doorLock', 'appliance', 'other']}
-                  namespace="issueType"
-                  allLabel={t('supportMaintenance.filters.allIssueTypes')}
+                <SearchSelect
+                  label={t('searchToolbar.fields.issueType')}
+                  value={draft.issueType}
+                  onChange={(value) => setField('issueType', value)}
+                  options={[
+                    { value: 'all', label: t('supportMaintenance.filters.allIssueTypes') },
+                    ...ISSUE_TYPES.map((value) => ({
+                      value,
+                      label: t(`supportMaintenance.issueType.${value}`),
+                    })),
+                  ]}
                 />
-                <FilterDropdown
-                  value={priority}
-                  setValue={setPriority}
-                  setPage={setPage}
-                  options={['high', 'medium', 'low']}
-                  namespace="priority"
-                  allLabel={t('supportMaintenance.filters.allPriorities')}
+                <SearchSelect
+                  label={t('searchToolbar.fields.priority')}
+                  value={draft.priority}
+                  onChange={(value) => setField('priority', value)}
+                  options={[
+                    { value: 'all', label: t('supportMaintenance.filters.allPriorities') },
+                    ...PRIORITIES.map((value) => ({
+                      value,
+                      label: t(`supportMaintenance.priority.${value}`),
+                    })),
+                  ]}
                 />
-                <Dropdown
-                  value={building}
-                  onChange={(value) => {
-                    setBuilding(value)
-                    setPage(1)
-                  }}
+                <SearchSelect
+                  label={t('searchToolbar.fields.building')}
+                  value={draft.building}
+                  onChange={(value) => setField('building', value)}
                   options={buildingOptions}
                 />
-                <button
-                  type="button"
-                  onClick={resetFilters}
-                  className="border-app-border text-app-muted interactive-muted flex items-center justify-center gap-2 rounded-lg border px-3 font-semibold"
-                >
-                  <RotateCcw size={15} /> {t('supportMaintenance.filters.reset')}
-                </button>
-              </div>
+              </>
             )}
-          </div>
+          />
 
           <SupportMaintenanceTable
             requests={items}
@@ -282,40 +297,6 @@ export function SupportMaintenanceRequestsPage() {
         />
       )}
     </div>
-  )
-}
-
-function FilterDropdown({
-  value,
-  setValue,
-  setPage,
-  options,
-  namespace,
-  allLabel,
-}: {
-  value: string
-  setValue: (value: string) => void
-  setPage: (value: number) => void
-  options: string[]
-  namespace: string
-  allLabel: string
-}) {
-  const { t } = useTranslation()
-  return (
-    <Dropdown
-      value={value}
-      onChange={(next) => {
-        setValue(next)
-        setPage(1)
-      }}
-      options={[
-        { value: 'all', label: allLabel },
-        ...options.map((option) => ({
-          value: option,
-          label: t(`supportMaintenance.${namespace}.${option}`),
-        })),
-      ]}
-    />
   )
 }
 

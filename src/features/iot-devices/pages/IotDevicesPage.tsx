@@ -126,9 +126,7 @@ export function IotDevicesPage() {
     try {
       const updated = await iotDeviceApi.pingDevice(dev.deviceId)
       notify(t('iotDevices.messages.pingSuccess', { id: dev.deviceId }), 'success')
-      setDevices((prev) =>
-        prev.map((d) => (d.deviceId === updated.deviceId ? updated : d)),
-      )
+      setDevices((prev) => prev.map((d) => (d.deviceId === updated.deviceId ? updated : d)))
     } catch {
       notify(t('iotDevices.messages.pingFailed', { id: dev.deviceId }), 'error')
     }

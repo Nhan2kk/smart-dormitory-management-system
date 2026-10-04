@@ -71,12 +71,12 @@ export function IotIncidentDetailModal({
           <div className="flex items-center gap-3">
             <div className="flex flex-col">
               <div className="flex items-center gap-2">
-                <span className="text-app text-lg font-bold">
+                <span className="text-app text-[18px] font-bold">
                   {t('iotIncidents.table.roomLabel', { room: incident.roomCode })}
                 </span>
                 <span className="text-app-muted text-sm font-medium">({incident.deviceId})</span>
               </div>
-              <span className="text-app-muted text-xs">
+              <span className="text-app-muted text-[13px]">
                 {t('iotIncidents.detail.type', { type: iotIncidentTypeLabel(incident.type, t) })}
               </span>
             </div>
@@ -85,7 +85,7 @@ export function IotIncidentDetailModal({
             type="button"
             onClick={onClose}
             aria-label={t('iotIncidents.detail.close')}
-            className="text-app-muted hover:text-app grid h-8 w-8 place-items-center rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800"
+            className="text-app-muted hover:text-app grid h-8 w-8 place-items-center rounded-lg hover:bg-surface-muted"
           >
             <X size={18} />
           </button>
@@ -94,13 +94,15 @@ export function IotIncidentDetailModal({
         {/* Content */}
         <div className="space-y-5 overflow-y-auto px-6 py-5 text-sm">
           {/* Status & Severity Badges */}
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-neutral-500/5 p-3.5 border border-app-border">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-surface-muted p-3.5 border border-app-border">
             <div className="flex items-center gap-2">
-              <span className="text-app-muted text-xs">{t('iotIncidents.detail.status')}</span>
+              <span className="text-app-muted text-[13px]">{t('iotIncidents.detail.status')}</span>
               <IotStatusBadge status={incident.status} />
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-app-muted text-xs">{t('iotIncidents.detail.severity')}</span>
+              <span className="text-app-muted text-[13px]">
+                {t('iotIncidents.detail.severity')}
+              </span>
               <IotSeverityBadge severity={incident.severity} />
             </div>
           </div>
@@ -108,42 +110,42 @@ export function IotIncidentDetailModal({
           {/* Risk Model Scores (Hybrid Formula Max) */}
           <div className="rounded-xl border border-app-border p-4 bg-surface">
             <div className="flex items-center justify-between mb-3">
-              <span className="text-app font-semibold text-xs tracking-wider uppercase">
+              <span className="text-app font-semibold text-[13px] tracking-wider uppercase">
                 {t('iotIncidents.detail.riskTitle')}
               </span>
-              <span className="text-app font-bold text-base">
+              <span className="text-app font-bold text-sm">
                 {((incident.riskScore || 0) * 100).toFixed(1)}%
               </span>
             </div>
             {/* Progress Bar */}
-            <div className="h-2 w-full rounded-full bg-neutral-200 dark:bg-neutral-800 overflow-hidden mb-3">
+            <div className="h-2 w-full rounded-full bg-surface-muted overflow-hidden mb-3">
               <div
                 className={`h-full transition-all duration-500 ${
                   (incident.riskScore || 0) >= 0.75
-                    ? 'bg-rose-500'
+                    ? 'bg-danger'
                     : (incident.riskScore || 0) >= 0.5
-                      ? 'bg-amber-500'
-                      : 'bg-emerald-500'
+                      ? 'bg-warning'
+                      : 'bg-success'
                 }`}
                 style={{ width: `${Math.min(100, Math.max(0, (incident.riskScore || 0) * 100))}%` }}
               />
             </div>
 
-            <div className="grid grid-cols-3 gap-2 text-center text-xs">
-              <div className="rounded-lg bg-neutral-500/5 p-2 border border-app-border">
-                <div className="text-app-muted text-[11px]">
+            <div className="grid grid-cols-3 gap-2 text-center text-[13px]">
+              <div className="rounded-lg bg-surface-muted p-2 border border-app-border">
+                <div className="text-app-muted text-[13px]">
                   {t('iotIncidents.detail.ruleRisk')}
                 </div>
                 <div className="text-app font-bold mt-0.5">{percent(incident.ruleRisk)}</div>
               </div>
-              <div className="rounded-lg bg-neutral-500/5 p-2 border border-app-border">
-                <div className="text-app-muted text-[11px]">
+              <div className="rounded-lg bg-surface-muted p-2 border border-app-border">
+                <div className="text-app-muted text-[13px]">
                   {t('iotIncidents.detail.mlElectric')}
                 </div>
                 <div className="text-app font-bold mt-0.5">{percent(incident.mlElectricRisk)}</div>
               </div>
-              <div className="rounded-lg bg-neutral-500/5 p-2 border border-app-border">
-                <div className="text-app-muted text-[11px]">{t('iotIncidents.detail.mlWater')}</div>
+              <div className="rounded-lg bg-surface-muted p-2 border border-app-border">
+                <div className="text-app-muted text-[13px]">{t('iotIncidents.detail.mlWater')}</div>
                 <div className="text-app font-bold mt-0.5">{percent(incident.mlWaterRisk)}</div>
               </div>
             </div>
@@ -151,7 +153,7 @@ export function IotIncidentDetailModal({
 
           {/* Reasons List */}
           <div>
-            <h4 className="text-app text-xs font-semibold uppercase tracking-wider mb-2">
+            <h4 className="text-app text-[13px] font-semibold uppercase tracking-wider mb-2">
               {t('iotIncidents.detail.reasons', { count: reasons.length })}
             </h4>
             {reasons.length > 0 ? (
@@ -159,20 +161,22 @@ export function IotIncidentDetailModal({
                 {reasons.map((r, i) => (
                   <li
                     key={i}
-                    className="flex items-start gap-2 rounded-lg bg-rose-500/5 border border-rose-500/10 p-2.5 text-xs text-app"
+                    className="flex items-start gap-2 rounded-lg bg-danger/5 border border-danger/10 p-2.5 text-[13px] text-app"
                   >
-                    <AlertTriangle size={14} className="text-rose-500 mt-0.5 shrink-0" />
+                    <AlertTriangle size={14} className="text-danger mt-0.5 shrink-0" />
                     <span>{r}</span>
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="text-app-muted text-xs italic">{t('iotIncidents.detail.noReasons')}</p>
+              <p className="text-app-muted text-[13px] italic">
+                {t('iotIncidents.detail.noReasons')}
+              </p>
             )}
           </div>
 
           {/* Time & Occurrence info */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-[13px]">
             <div className="rounded-lg border border-app-border p-2.5">
               <span className="text-app-muted">{t('iotIncidents.detail.firstDetected')}</span>
               <p className="text-app font-medium mt-1">{formatTime(incident.firstDetectedAt)}</p>
@@ -190,7 +194,7 @@ export function IotIncidentDetailModal({
           </div>
 
           {/* Event ID and Associated Telemetry */}
-          <div className="rounded-lg bg-neutral-500/5 p-3 text-xs border border-app-border space-y-1">
+          <div className="rounded-lg bg-surface-muted p-3 text-[13px] border border-app-border space-y-1">
             <div className="flex justify-between">
               <span className="text-app-muted">{t('iotIncidents.detail.eventId')}</span>
               <span className="text-app font-mono">{incident.eventId}</span>
@@ -198,7 +202,7 @@ export function IotIncidentDetailModal({
             {incident.readingIds && incident.readingIds.length > 0 && (
               <div className="flex justify-between items-center pt-1">
                 <span className="text-app-muted">{t('iotIncidents.detail.readings')}</span>
-                <span className="text-app font-mono text-[11px] truncate max-w-xs">
+                <span className="text-app font-mono text-[13px] truncate max-w-xs">
                   {incident.readingIds.join(', ')}
                 </span>
               </div>
@@ -207,8 +211,8 @@ export function IotIncidentDetailModal({
 
           {/* Resolution Note if resolved */}
           {incident.status === 'RESOLVED' && (
-            <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-4 text-xs">
-              <div className="flex items-center gap-1.5 text-emerald-600 font-semibold mb-1">
+            <div className="rounded-xl border border-success/20 bg-success/5 p-4 text-[13px]">
+              <div className="flex items-center gap-1.5 text-success font-semibold mb-1">
                 <CheckCircle2 size={15} />
                 {t('iotIncidents.detail.resolvedBy', {
                   name: incident.resolvedBy || t('iotIncidents.detail.system'),
@@ -227,8 +231,8 @@ export function IotIncidentDetailModal({
               onSubmit={handleResolveSubmit}
               className="space-y-3 rounded-xl border border-primary/20 bg-primary/5 p-4"
             >
-              <label className="block text-xs font-semibold text-app">
-                {t('iotIncidents.detail.resolutionNote')} <span className="text-rose-500">*</span>
+              <label className="block text-[13px] font-semibold text-app">
+                {t('iotIncidents.detail.resolutionNote')} <span className="text-danger">*</span>
               </label>
               <textarea
                 value={resolutionNote}
@@ -236,21 +240,21 @@ export function IotIncidentDetailModal({
                 placeholder={t('iotIncidents.detail.resolutionPlaceholder')}
                 required
                 rows={3}
-                className="border-app-border bg-surface text-app w-full rounded-lg border p-2.5 text-xs focus:outline-none focus:ring-1 focus:ring-primary"
+                className="border-app-border bg-surface text-app w-full rounded-lg border p-2.5 text-[13px] focus:outline-none focus:ring-1 focus:ring-primary"
               />
               <div className="flex justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => setIsResolving(false)}
                   disabled={actionLoading}
-                  className="rounded-lg border border-app-border bg-surface px-3 py-1.5 text-xs font-semibold text-app hover:bg-neutral-100 dark:hover:bg-neutral-800 disabled:opacity-50"
+                  className="rounded-lg border border-app-border bg-surface px-3 py-1.5 text-[13px] font-semibold text-app hover:bg-surface-muted disabled:opacity-50"
                 >
                   {t('iotIncidents.detail.cancel')}
                 </button>
                 <Button
                   type="submit"
                   variant="primary"
-                  className="text-xs px-3 py-1.5"
+                  className="text-[13px] px-3 py-1.5"
                   disabled={!resolutionNote.trim() || actionLoading}
                 >
                   {t('iotIncidents.detail.confirmResolve')}
@@ -266,7 +270,7 @@ export function IotIncidentDetailModal({
             type="button"
             onClick={onClose}
             disabled={loading || actionLoading}
-            className="rounded-lg border border-app-border bg-surface px-3 py-1.5 text-xs font-semibold text-app hover:bg-neutral-100 dark:hover:bg-neutral-800 disabled:opacity-50"
+            className="rounded-lg border border-app-border bg-surface px-3 py-1.5 text-[13px] font-semibold text-app hover:bg-surface-muted disabled:opacity-50"
           >
             {t('iotIncidents.detail.close')}
           </button>
@@ -276,7 +280,7 @@ export function IotIncidentDetailModal({
               <Button
                 type="button"
                 variant="secondary"
-                className="text-xs px-3 py-1.5"
+                className="text-[13px] px-3 py-1.5"
                 onClick={() => void handleAck()}
                 disabled={isResolving || actionLoading}
               >
@@ -288,7 +292,7 @@ export function IotIncidentDetailModal({
               <Button
                 type="button"
                 variant="primary"
-                className="text-xs px-3 py-1.5"
+                className="text-[13px] px-3 py-1.5"
                 onClick={() => setIsResolving(true)}
                 disabled={actionLoading}
               >

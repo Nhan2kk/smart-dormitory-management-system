@@ -1,5 +1,6 @@
 import { Droplets, Users, WalletCards, Zap } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { StatCard, StatCardGrid } from '../../../common/components'
 import type { UtilityManagementRoom } from '../../../common/types'
 
 type UtilityManagementSummaryProps = {
@@ -27,62 +28,37 @@ export function UtilityManagementSummary({
     0,
   )
   const occupancyRate = totalRooms > 0 ? Math.round((occupiedRooms / totalRooms) * 100) : 0
-  const cards = [
-    {
-      key: 'electricity',
-      Icon: Zap,
-      tone: 'soft-warning',
-      value: `${electricity.toLocaleString(locale)} kWh`,
-      note: '',
-      noteClass: 'text-success',
-    },
-    {
-      key: 'water',
-      Icon: Droplets,
-      tone: 'soft-primary',
-      value: `${water.toLocaleString(locale, { maximumFractionDigits: 1 })} m³`,
-      note: '',
-      noteClass: 'text-success',
-    },
-    {
-      key: 'revenue',
-      Icon: WalletCards,
-      tone: 'soft-danger',
-      value: hasPrices
-        ? `${estimatedTotal.toLocaleString(locale)} ${t('utilityManagement.currency')}`
-        : t('utilityTariff.unavailable'),
-      note: '',
-      noteClass: 'text-success',
-    },
-    {
-      key: 'occupied',
-      Icon: Users,
-      tone: 'soft-success',
-      value: `${occupiedRooms.toLocaleString(locale)} / ${totalRooms.toLocaleString(locale)}`,
-      note: t('utilityManagement.summary.occupancyRate', { value: occupancyRate }),
-      noteClass: 'text-app-muted',
-    },
-  ] as const
 
   return (
-    <div className="grid shrink-0 mb-2 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-      {cards.map(({ key, Icon, tone, value, note, noteClass }) => (
-        <article
-          key={key}
-          className="border-app-border bg-surface flex min-h-24 items-center gap-3 rounded-xl border p-3"
-        >
-          <span className={`${tone} grid h-12 w-12 shrink-0 place-items-center rounded-full`}>
-            <Icon size={25} />
-          </span>
-          <div className="min-w-0">
-            <p className="text-app-muted truncate">{t(`utilityManagement.summary.${key}`)}</p>
-            <strong className="text-app mt-1 block truncate text-[22px] font-semibold">
-              {value}
-            </strong>
-            <p className={`mt-0.5 truncate ${noteClass}`}>{note}</p>
-          </div>
-        </article>
-      ))}
-    </div>
+    <StatCardGrid count={4} className="mb-2">
+      <StatCard
+        tone="orange"
+        icon={Zap}
+        label={t('utilityManagement.summary.electricity')}
+        value={electricity.toLocaleString(locale)}
+        unit="kWh"
+      />
+      <StatCard
+        tone="blue"
+        icon={Droplets}
+        label={t('utilityManagement.summary.water')}
+        value={water.toLocaleString(locale, { maximumFractionDigits: 1 })}
+        unit="m³"
+      />
+      <StatCard
+        tone="violet"
+        icon={WalletCards}
+        label={t('utilityManagement.summary.revenue')}
+        value={hasPrices ? estimatedTotal.toLocaleString(locale) : t('utilityTariff.unavailable')}
+        unit={hasPrices ? t('utilityManagement.currency') : undefined}
+      />
+      <StatCard
+        tone="green"
+        icon={Users}
+        label={t('utilityManagement.summary.occupied')}
+        value={`${occupiedRooms.toLocaleString(locale)} / ${totalRooms.toLocaleString(locale)}`}
+        note={{ text: t('utilityManagement.summary.occupancyRate', { value: occupancyRate }) }}
+      />
+    </StatCardGrid>
   )
 }

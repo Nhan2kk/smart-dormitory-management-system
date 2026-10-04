@@ -693,9 +693,12 @@ export const vi = {
       inspectionDate: 'Ngày kiểm tra phòng',
       inspectionScheduledNotice: 'Đã tiếp nhận. BQL sẽ kiểm tra phòng vào ngày {{date}}.',
       inspectedNotice: 'Đã kiểm tra tài sản. Hoàn tiền (nếu có) và duyệt yêu cầu để hoàn tất.',
-      pendingStudentNotice: 'Yêu cầu đang chờ Ban quản lý tiếp nhận và xác nhận ngày kiểm tra phòng.',
-      inspectionScheduledStudentNotice: 'Ban quản lý sẽ kiểm tra phòng vào ngày {{date}}. Vui lòng có mặt hoặc chuẩn bị phòng.',
-      inspectedStudentNotice: 'Phòng đã được kiểm tra. Ban quản lý đang hoàn tất hoàn tiền và duyệt yêu cầu.',
+      pendingStudentNotice:
+        'Yêu cầu đang chờ Ban quản lý tiếp nhận và xác nhận ngày kiểm tra phòng.',
+      inspectionScheduledStudentNotice:
+        'Ban quản lý sẽ kiểm tra phòng vào ngày {{date}}. Vui lòng có mặt hoặc chuẩn bị phòng.',
+      inspectedStudentNotice:
+        'Phòng đã được kiểm tra. Ban quản lý đang hoàn tất hoàn tiền và duyệt yêu cầu.',
       title: 'Chi tiết yêu cầu trả phòng',
       empty: 'Chọn một yêu cầu để xem chi tiết.',
       studentInfo: 'Thông tin sinh viên',
@@ -767,13 +770,16 @@ export const vi = {
       title: 'Tiếp nhận yêu cầu trả phòng',
       hint: 'Chọn ngày BQL kiểm tra phòng. Ngày này sẽ được gửi lại cho sinh viên.',
       rule: 'Từ hôm nay và trước ngày dự kiến trả phòng.',
-      noValidDate: 'Ngày dự kiến trả phòng quá gần, không còn ngày hợp lệ để kiểm tra. Hãy từ chối hoặc liên hệ sinh viên đổi ngày.',
+      noValidDate:
+        'Ngày dự kiến trả phòng quá gần, không còn ngày hợp lệ để kiểm tra. Hãy từ chối hoặc liên hệ sinh viên đổi ngày.',
     },
     inspectModal: {
       title: 'Kiểm tra tài sản phòng',
       hint: 'Đánh dấu tình trạng từng tài sản (kèm ảnh minh chứng) và nhập các khoản phí phát sinh. Khoản KTX đang nợ sinh viên vẫn được cấn trừ tự động.',
-      awaitingSettlementHint: 'Sinh viên còn khoản phải thanh toán: hệ thống sẽ gửi hoá đơn cho sinh viên và chưa thể duyệt cho đến khi sinh viên thanh toán.',
-      readyForRefundHint: 'Sinh viên không phải thanh toán thêm. Sau khi lưu, tiếp tục bước Hoàn tiền & duyệt.',
+      awaitingSettlementHint:
+        'Sinh viên còn khoản phải thanh toán: hệ thống sẽ gửi hoá đơn cho sinh viên và chưa thể duyệt cho đến khi sinh viên thanh toán.',
+      readyForRefundHint:
+        'Sinh viên không phải thanh toán thêm. Sau khi lưu, tiếp tục bước Hoàn tiền & duyệt.',
     },
     refundModal: {
       title: 'Hoàn tiền & duyệt trả phòng',
@@ -813,7 +819,8 @@ export const vi = {
     messages: {
       accepted: 'Đã tiếp nhận và gửi ngày kiểm tra cho sinh viên.',
       inspected: 'Đã lưu kết quả kiểm tra. Tiếp tục hoàn tiền & duyệt.',
-      inspectedAwaitingSettlement: 'Đã lưu kết quả kiểm tra. Đã gửi khoản thanh toán cho sinh viên.',
+      inspectedAwaitingSettlement:
+        'Đã lưu kết quả kiểm tra. Đã gửi khoản thanh toán cho sinh viên.',
       approved: 'Đã phê duyệt yêu cầu trả phòng.',
       rejected: 'Đã từ chối yêu cầu trả phòng.',
       forceCompleted: 'Đã xác nhận hoàn tất trả phòng.',
@@ -1042,8 +1049,10 @@ export const vi = {
       transferReason: 'Lý do chuyển phòng',
       checkoutDate: 'Ngày dự kiến trả phòng',
       preferredInspectionDate: 'Ngày BQL có thể kiểm tra phòng',
-      preferredInspectionHint: 'Phải từ hôm nay và trước ngày dự kiến trả phòng. BQL có thể điều chỉnh ngày này.',
-      inspectionDateTooClose: 'Ngày dự kiến trả phòng quá gần nên chưa có ngày kiểm tra hợp lệ. Vui lòng chọn ngày trả phòng muộn hơn (ít nhất từ ngày mai).',
+      preferredInspectionHint:
+        'Phải từ hôm nay và trước ngày dự kiến trả phòng. BQL có thể điều chỉnh ngày này.',
+      inspectionDateTooClose:
+        'Ngày dự kiến trả phòng quá gần nên chưa có ngày kiểm tra hợp lệ. Vui lòng chọn ngày trả phòng muộn hơn (ít nhất từ ngày mai).',
       checkoutReason: 'Lý do trả phòng',
       issueType: 'Loại sự cố',
       location: 'Vị trí',
@@ -1063,10 +1072,10 @@ export const vi = {
           periodEnded: 'Kỳ ở hiện tại đã kết thúc nên không tính chênh lệch.',
         },
       },
-    priceAck: {
-      extra: 'Tôi xác nhận sẽ thanh toán thêm {{amount}}',
-      refund: 'Tôi xác nhận sẽ nhận hoàn {{amount}}',
-    },
+      priceAck: {
+        extra: 'Tôi xác nhận sẽ thanh toán thêm {{amount}}',
+        refund: 'Tôi xác nhận sẽ nhận hoàn {{amount}}',
+      },
       roomTransfer: { title: 'Tạo yêu cầu chuyển phòng' },
       roomCheckout: { title: 'Tạo yêu cầu trả phòng' },
       supportMaintenance: { title: 'Tạo yêu cầu hỗ trợ & bảo trì' },
@@ -3116,6 +3125,7 @@ export const vi = {
     },
   },
   iotDevices: {
+    actions: { ping: 'Kiểm tra tín hiệu', edit: 'Chỉnh sửa thông số', delete: 'Xóa thiết bị' },
     title: 'Quản lý thiết bị IoT & Cảm biến',
     addDevice: 'Thêm thiết bị',
     filters: {
@@ -3497,5 +3507,47 @@ export const vi = {
       retrainInterrupted: 'Bị gián đoạn do service khởi động lại',
       retrainNotConfigured: 'Chưa cấu hình ANOMALY_MODEL_STORE_DIR cho AI service',
     },
+  },
+  searchToolbar: {
+    buildingName: 'Tòa {{name}}',
+    fields: {
+      fromMonth: 'Từ tháng',
+      toMonth: 'Đến tháng',
+      building: 'Tòa nhà',
+      floor: 'Tầng',
+      room: 'Phòng',
+      status: 'Trạng thái',
+      condition: 'Tình trạng',
+      category: 'Danh mục',
+      priority: 'Mức ưu tiên',
+      issueType: 'Loại sự cố',
+      requestType: 'Loại yêu cầu',
+      dateRange: 'Khoảng thời gian',
+      effectiveRange: 'Thời gian hiệu lực',
+      severity: 'Mức độ',
+      currentBuilding: 'Tòa hiện tại',
+      desiredBuilding: 'Tòa mong muốn',
+      roomType: 'Loại phòng',
+      paymentStatus: 'Trạng thái thanh toán',
+      chargeType: 'Loại phí',
+      method: 'Phương thức thanh toán',
+      academicYear: 'Năm học',
+      semester: 'Học kỳ',
+      month: 'Tháng',
+      monthRange: 'Khoảng tháng',
+      billType: 'Loại hóa đơn',
+    },
+    search: 'Tìm kiếm',
+    advanced: 'Tìm kiếm nâng cao',
+    advancedShort: 'Nâng cao',
+    activeFilters: 'Đang lọc:',
+    removeFilter: 'Bỏ bộ lọc này',
+    clearAll: 'Xóa tất cả',
+    clearKeyword: 'Xóa từ khóa',
+    reset: 'Đặt lại',
+    cancel: 'Hủy',
+    apply: 'Áp dụng',
+    from: 'Từ',
+    to: 'Đến',
   },
 } as const

@@ -1,5 +1,5 @@
 import { Eye } from 'lucide-react'
-import { DataTable } from '../../../common/components'
+import { createActionsColumn, DataTable } from '../../../common/components'
 import type { DataTableColumn, UtilityTariff } from '../../../common/types'
 import { useTranslation } from 'react-i18next'
 
@@ -112,29 +112,17 @@ export function TariffListTable({ tariffs, loading, locale, onSelect }: Props) {
             }).format(new Date(tariff.createdAt))
           : '—',
     },
-    {
-      key: 'actions',
-      dataColumn: 'actions',
+    createActionsColumn<UtilityTariff>({
       header: t('utilityTariff.table.actions'),
-      width: 90,
-      align: 'center',
-      pinnable: false,
-      resizable: false,
-      sortable: false,
-      showColumnMenu: false,
-      mobileOrder: 7,
-      render: (tariff) => (
-        <button
-          type="button"
-          onClick={() => onSelect(tariff)}
-          aria-label={t('utilityTariff.viewConfiguration')}
-          title={t('utilityTariff.viewConfiguration')}
-          className="text-primary rounded-lg p-2 hover:bg-secondary/10"
-        >
-          <Eye size={17} />
-        </button>
-      ),
-    },
+      getActions: (tariff) => [
+        {
+          key: 'view',
+          label: t('utilityTariff.viewConfiguration'),
+          icon: Eye,
+          onClick: () => onSelect(tariff),
+        },
+      ],
+    }),
   ]
 
   return (

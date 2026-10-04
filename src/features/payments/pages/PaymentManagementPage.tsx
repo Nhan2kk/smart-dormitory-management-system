@@ -1,8 +1,16 @@
-import { Download, RotateCcw, Search } from 'lucide-react'
+import { AlertTriangle, CheckCircle2, Clock3, Download, ReceiptText } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
-import { Button, PermissionGate } from '../../../common/components'
+import {
+  Button,
+  PermissionGate,
+  SearchDateRange,
+  SearchSelect,
+  SearchToolbar,
+  StatCard,
+  StatCardGrid,
+} from '../../../common/components'
 import { PERMISSIONS } from '../../../common/constants/permissions'
 import { useDebounce } from '../../../common/hooks/useDebounce'
 import type {
@@ -26,6 +34,32 @@ import {
   TransactionsTable,
 } from '../components/PaymentTables'
 
+type PaymentFilters = {
+  billStatus: 'all' | BillStatus
+  billType: 'all' | BillType
+  academicYear: string
+  semester: string
+  dateFrom: string
+  dateTo: string
+  building: string
+  method: 'all' | PaymentMethod
+  status: 'all' | ManagedPaymentStatus
+  chargeType: 'all' | ChargeType
+}
+
+const DEFAULT_PAYMENT_FILTERS: PaymentFilters = {
+  billStatus: 'all',
+  billType: 'all',
+  academicYear: '2024-2025',
+  semester: '2',
+  dateFrom: '2025-06-01',
+  dateTo: '2025-06-30',
+  building: 'all',
+  method: 'all',
+  status: 'all',
+  chargeType: 'all',
+}
+
 export function PaymentManagementPage() {
   const { t, i18n } = useTranslation()
   const { notify } = useAppStore()
@@ -41,7 +75,6 @@ export function PaymentManagementPage() {
   const [dateTo, setDateTo] = useState('2025-06-30')
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(20)
-  const [selectedIds, setSelectedIds] = useState<string[]>([])
   const [billStatus, setBillStatus] = useState<'all' | BillStatus>('all')
   const [billType, setBillType] = useState<'all' | BillType>('all')
   const debouncedKeyword = useDebounce(keyword, 350)
@@ -110,13 +143,67 @@ export function PaymentManagementPage() {
       item.issuedAt <= dateTo,
   )
 
+  const paymentFilters: PaymentFilters = {
+    billStatus,
+    billType,
+    academicYear,
+    semester,
+    dateFrom,
+    dateTo,
+    building,
+    method,
+    status,
+    chargeType,
+  }
+  const optionLabel = (optionKey: string, option: string) =>
+    optionKey === 'paymentManagement.buildings' && option !== 'all'
+      ? t('paymentManagement.buildings.named', { name: option })
+      : t(`${optionKey}.${option}`)
+  const selectOptions = (options: string[], optionKey: string) =>
+    options.map((value) => ({ value, label: optionLabel(optionKey, value) }))
+  // Chỉ hiện chip cho bộ lọc thuộc tab hiện tại và khác mặc định.
+  const chipFields: Record<PaymentTab, Array<{ key: keyof PaymentFilters; optionKey?: string }>> = {
+    bills: [
+      { key: 'billStatus', optionKey: 'bills.status' },
+      { key: 'billType', optionKey: 'bills.type' },
+    ],
+    receivables: [
+      { key: 'academicYear', optionKey: 'paymentManagement.academicYears' },
+      { key: 'semester', optionKey: 'paymentManagement.semesters' },
+      { key: 'building', optionKey: 'paymentManagement.buildings' },
+      { key: 'status', optionKey: 'paymentManagement.status' },
+      { key: 'chargeType', optionKey: 'paymentManagement.chargeTypes' },
+    ],
+    transactions: [
+      { key: 'dateFrom' },
+      { key: 'dateTo' },
+      { key: 'building', optionKey: 'paymentManagement.buildings' },
+      { key: 'method', optionKey: 'paymentManagement.methods' },
+      { key: 'chargeType', optionKey: 'paymentManagement.chargeTypes' },
+    ],
+    invoices: [
+      { key: 'dateFrom' },
+      { key: 'dateTo' },
+      { key: 'building', optionKey: 'paymentManagement.buildings' },
+      { key: 'status', optionKey: 'paymentManagement.status' },
+      { key: 'chargeType', optionKey: 'paymentManagement.chargeTypes' },
+    ],
+  }
+  const activeChips = chipFields[tab]
+    .filter(({ key }) => paymentFilters[key] !== DEFAULT_PAYMENT_FILTERS[key])
+    .map(({ key, optionKey }) => ({
+      key,
+      label: optionKey
+        ? optionLabel(optionKey, paymentFilters[key])
+        : `${t(key === 'dateFrom' ? 'searchToolbar.from' : 'searchToolbar.to')} ${paymentFilters[key]}`,
+    }))
+
   const clientPagination = {
     currentPage: page,
     pageSize,
     onPageChange: setPage,
     onPageSizeChange: setPageSize,
   }
-  const handleAction = () => notify(t('paymentManagement.messages.action'), 'success')
 
   const resetFilters = () => {
     setKeyword('')
@@ -134,7 +221,6 @@ export function PaymentManagementPage() {
   }
   const changeTab = (value: PaymentTab) => {
     setTab(value)
-    setSelectedIds([])
     resetFilters()
   }
   useEffect(() => {
@@ -154,7 +240,7 @@ export function PaymentManagementPage() {
 
   return (
     <div className="app-scrollbar flex h-full min-h-0 flex-col gap-3 overflow-y-auto text-[13px] xl:overflow-hidden">
-      <header className="shrink-0">
+      <header className="shrink-0 ">
         <h1 className="text-app text-[22px] font-semibold">{t('paymentManagement.title')}</h1>
       </header>
 
@@ -174,154 +260,154 @@ export function PaymentManagementPage() {
         ))}
       </nav>
 
-      {tab === 'bills' ? (
-        <section className="border-app-border bg-surface grid shrink-0 gap-2 rounded-xl border p-3 md:grid-cols-2 xl:grid-cols-4">
-          <FilterSelect
-            label={t('paymentManagement.filters.status')}
-            value={billStatus}
-            onChange={(value) => {
-              setBillStatus(value as 'all' | BillStatus)
-              setPage(1)
-            }}
-            options={['all', 'pending', 'paid', 'failed', 'cancelled']}
-            optionKey="bills.status"
-          />
-          <FilterSelect
-            label={t('bills.table.billType')}
-            value={billType}
-            onChange={(value) => {
-              setBillType(value as 'all' | BillType)
-              setPage(1)
-            }}
-            options={['all', 'maintenanceCost', 'checkoutSettlement']}
-            optionKey="bills.type"
-          />
-          <label className="border-app-border focus-group flex h-10 min-w-0 items-center rounded-lg border px-3 md:col-span-2">
-            <Search size={16} className="text-app-muted shrink-0" />
-            <input
-              value={keyword}
-              onChange={(event) => {
-                setKeyword(event.target.value)
-                setPage(1)
-              }}
-              placeholder={t('paymentManagement.search.bills')}
-              className="text-app min-w-0 flex-1 bg-transparent px-2 outline-none"
-            />
-          </label>
-        </section>
-      ) : (
-        <section className="border-app-border bg-surface grid shrink-0 gap-2 rounded-xl border p-3 md:grid-cols-2 xl:grid-cols-8">
-          {tab === 'receivables' ? (
-            <>
-              <FilterSelect
-                label={t('paymentManagement.filters.academicYear')}
-                value={academicYear}
-                onChange={setAcademicYear}
-                options={['2024-2025', '2023-2024']}
-                optionKey="paymentManagement.academicYears"
-              />
-              <FilterSelect
-                label={t('paymentManagement.filters.semester')}
-                value={semester}
-                onChange={setSemester}
-                options={['1', '2', '3']}
-                optionKey="paymentManagement.semesters"
-              />
-            </>
-          ) : (
-            <DateRangeFilter
-              dateFrom={dateFrom}
-              dateTo={dateTo}
-              onFromChange={(value) => {
-                setDateFrom(value)
-                setPage(1)
-              }}
-              onToChange={(value) => {
-                setDateTo(value)
-                setPage(1)
-              }}
-            />
-          )}
-          <FilterSelect
-            label={t('paymentManagement.filters.building')}
-            value={building}
-            onChange={(value) => {
-              setBuilding(value)
-              setPage(1)
-            }}
-            options={['all', 'A', 'B', 'C', 'D']}
-            optionKey="paymentManagement.buildings"
-          />
-          {tab === 'transactions' ? (
-            <FilterSelect
-              label={t('paymentManagement.filters.method')}
-              value={method}
-              onChange={(value) => {
-                setMethod(value as 'all' | PaymentMethod)
-                setPage(1)
-              }}
-              options={['all', 'vnpay', 'transfer', 'cash']}
-              optionKey="paymentManagement.methods"
-            />
-          ) : (
-            <FilterSelect
-              label={t('paymentManagement.filters.status')}
-              value={status}
-              onChange={(value) => {
-                setStatus(value as 'all' | ManagedPaymentStatus)
-                setPage(1)
-              }}
-              options={['all', 'paid', 'unpaid', 'overdue']}
-              optionKey="paymentManagement.status"
-            />
-          )}
-          <FilterSelect
-            label={t('paymentManagement.filters.chargeType')}
-            value={chargeType}
-            onChange={(value) => {
-              setChargeType(value as 'all' | ChargeType)
-              setPage(1)
-            }}
-            options={['all', 'dormitory', 'utilities', 'service']}
-            optionKey="paymentManagement.chargeTypes"
-          />
-          <label className="border-app-border focus-group flex h-10 min-w-0 items-center self-end rounded-lg border px-3 xl:col-span-2">
-            <Search size={16} className="text-app-muted shrink-0" />
-            <input
-              value={keyword}
-              onChange={(event) => {
-                setKeyword(event.target.value)
-                setPage(1)
-              }}
-              placeholder={t(`paymentManagement.search.${tab}`)}
-              className="text-app min-w-0 flex-1 bg-transparent px-2 outline-none"
-            />
-          </label>
-          <Button variant="secondary" className="h-10 self-end" onClick={resetFilters}>
-            <span className="flex items-center justify-center gap-2">
-              <RotateCcw size={15} />
-              {t('paymentManagement.actions.reset')}
-            </span>
-          </Button>
-        </section>
-      )}
+      <section className="border-app-border my-2 bg-surface shrink-0 rounded-xl border p-3">
+        <SearchToolbar<PaymentFilters>
+          keyword={keyword}
+          onSearch={(value) => {
+            setKeyword(value)
+            setPage(1)
+          }}
+          placeholder={t(`paymentManagement.search.${tab}`)}
+          filters={paymentFilters}
+          defaultFilters={DEFAULT_PAYMENT_FILTERS}
+          onApply={(next) => {
+            setBillStatus(next.billStatus)
+            setBillType(next.billType)
+            setAcademicYear(next.academicYear)
+            setSemester(next.semester)
+            setDateFrom(next.dateFrom)
+            setDateTo(next.dateTo)
+            setBuilding(next.building)
+            setMethod(next.method)
+            setStatus(next.status)
+            setChargeType(next.chargeType)
+            setPage(1)
+          }}
+          activeChips={activeChips}
+          renderFields={(draft, setField) =>
+            tab === 'bills' ? (
+              <>
+                <SearchSelect
+                  label={t('paymentManagement.filters.status')}
+                  value={draft.billStatus}
+                  onChange={(value) => setField('billStatus', value as 'all' | BillStatus)}
+                  options={selectOptions(
+                    ['all', 'pending', 'paid', 'failed', 'cancelled'],
+                    'bills.status',
+                  )}
+                />
+                <SearchSelect
+                  label={t('bills.table.billType')}
+                  value={draft.billType}
+                  onChange={(value) => setField('billType', value as 'all' | BillType)}
+                  options={selectOptions(
+                    ['all', 'maintenanceCost', 'checkoutSettlement'],
+                    'bills.type',
+                  )}
+                />
+              </>
+            ) : (
+              <>
+                {tab === 'receivables' ? (
+                  <>
+                    <SearchSelect
+                      label={t('paymentManagement.filters.academicYear')}
+                      value={draft.academicYear}
+                      onChange={(value) => setField('academicYear', value)}
+                      options={selectOptions(
+                        ['2024-2025', '2023-2024'],
+                        'paymentManagement.academicYears',
+                      )}
+                    />
+                    <SearchSelect
+                      label={t('paymentManagement.filters.semester')}
+                      value={draft.semester}
+                      onChange={(value) => setField('semester', value)}
+                      options={selectOptions(['1', '2', '3'], 'paymentManagement.semesters')}
+                    />
+                  </>
+                ) : (
+                  <SearchDateRange
+                    label={t('paymentManagement.filters.time')}
+                    from={draft.dateFrom}
+                    to={draft.dateTo}
+                    onFromChange={(value) => setField('dateFrom', value)}
+                    onToChange={(value) => setField('dateTo', value)}
+                  />
+                )}
+                <SearchSelect
+                  label={t('paymentManagement.filters.building')}
+                  value={draft.building}
+                  onChange={(value) => setField('building', value)}
+                  options={selectOptions(
+                    ['all', 'A', 'B', 'C', 'D'],
+                    'paymentManagement.buildings',
+                  )}
+                />
+                {tab === 'transactions' ? (
+                  <SearchSelect
+                    label={t('paymentManagement.filters.method')}
+                    value={draft.method}
+                    onChange={(value) => setField('method', value as 'all' | PaymentMethod)}
+                    options={selectOptions(
+                      ['all', 'vnpay', 'transfer', 'cash'],
+                      'paymentManagement.methods',
+                    )}
+                  />
+                ) : (
+                  <SearchSelect
+                    label={t('paymentManagement.filters.status')}
+                    value={draft.status}
+                    onChange={(value) => setField('status', value as 'all' | ManagedPaymentStatus)}
+                    options={selectOptions(
+                      ['all', 'paid', 'unpaid', 'overdue'],
+                      'paymentManagement.status',
+                    )}
+                  />
+                )}
+                <SearchSelect
+                  label={t('paymentManagement.filters.chargeType')}
+                  value={draft.chargeType}
+                  onChange={(value) => setField('chargeType', value as 'all' | ChargeType)}
+                  options={selectOptions(
+                    ['all', 'dormitory', 'utilities', 'service'],
+                    'paymentManagement.chargeTypes',
+                  )}
+                />
+              </>
+            )
+          }
+        />
+      </section>
 
       {tab === 'receivables' && (
-        <section className="border-app-border bg-surface grid shrink-0 grid-cols-2 rounded-xl border sm:grid-cols-4">
-          {(['total', 'paid', 'unpaid', 'overdue'] as const).map((item) => (
-            <article key={item} className="border-app-border border-r p-3 last:border-r-0">
-              <p className="text-app-muted">{t(`paymentManagement.summary.${item}`)}</p>
-              <p
-                className={`${item === 'paid' ? 'text-success' : item === 'unpaid' ? 'text-warning' : item === 'overdue' ? 'text-danger' : 'text-app'} mt-1 text-[22px] font-semibold`}
-              >
-                {summary[item]}
-              </p>
-            </article>
+        <StatCardGrid count={4}>
+          {(
+            [
+              { key: 'total', filter: 'all', tone: 'blue', icon: ReceiptText },
+              { key: 'paid', filter: 'paid', tone: 'green', icon: CheckCircle2 },
+              { key: 'unpaid', filter: 'unpaid', tone: 'orange', icon: Clock3 },
+              { key: 'overdue', filter: 'overdue', tone: 'red', icon: AlertTriangle },
+            ] as const
+          ).map((card) => (
+            <StatCard
+              key={card.key}
+              size="sm"
+              tone={card.tone}
+              icon={card.icon}
+              label={t(`paymentManagement.summary.${card.key}`)}
+              value={summary[card.key]}
+              active={status === card.filter}
+              onClick={() => {
+                setStatus(card.filter)
+                setPage(1)
+              }}
+            />
           ))}
-        </section>
+        </StatCardGrid>
       )}
 
-      <section className="border-app-border bg-surface flex min-h-[520px] shrink-0 flex-col overflow-hidden rounded-xl border xl:min-h-0 xl:flex-1">
+      <section className="border-app-border bg-surface flex mt-2 min-h-[520px] shrink-0 flex-col overflow-hidden rounded-xl border xl:min-h-0 xl:flex-1">
         <div className="border-app-border flex shrink-0 flex-wrap items-center gap-2 border-b p-3">
           {tab === 'receivables' &&
             (['all', 'paid', 'unpaid', 'overdue'] as const).map((item) => (
@@ -358,11 +444,8 @@ export function PaymentManagementPage() {
           <ReceivablesTable
             rows={receivables}
             pagination={clientPagination}
-            selectedIds={selectedIds}
-            onSelectedIdsChange={setSelectedIds}
             money={money}
             date={date}
-            onAction={handleAction}
           />
         )}
         {tab === 'transactions' && (
@@ -371,19 +454,10 @@ export function PaymentManagementPage() {
             pagination={clientPagination}
             money={money}
             dateTime={dateTime}
-            onAction={handleAction}
           />
         )}
         {tab === 'invoices' && (
-          <InvoicesTable
-            rows={invoices}
-            pagination={clientPagination}
-            selectedIds={selectedIds}
-            onSelectedIdsChange={setSelectedIds}
-            money={money}
-            date={date}
-            onAction={handleAction}
-          />
+          <InvoicesTable rows={invoices} pagination={clientPagination} money={money} date={date} />
         )}
         {tab === 'bills' && (
           <BillsTable
@@ -396,73 +470,5 @@ export function PaymentManagementPage() {
         )}
       </section>
     </div>
-  )
-}
-
-function FilterSelect({
-  label,
-  value,
-  options,
-  optionKey,
-  onChange,
-}: {
-  label: string
-  value: string
-  options: string[]
-  optionKey: string
-  onChange: (value: string) => void
-}) {
-  const { t } = useTranslation()
-  return (
-    <label>
-      <span className="text-app-muted mb-1 block">{label}</span>
-      <select
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        className="form-input h-10 py-0"
-      >
-        {options.map((option) => (
-          <option key={option} value={option}>
-            {optionKey === 'paymentManagement.buildings' && option !== 'all'
-              ? t('paymentManagement.buildings.named', { name: option })
-              : t(`${optionKey}.${option}`)}
-          </option>
-        ))}
-      </select>
-    </label>
-  )
-}
-
-function DateRangeFilter({
-  dateFrom,
-  dateTo,
-  onFromChange,
-  onToChange,
-}: {
-  dateFrom: string
-  dateTo: string
-  onFromChange: (value: string) => void
-  onToChange: (value: string) => void
-}) {
-  const { t } = useTranslation()
-  return (
-    <label className="xl:col-span-2">
-      <span className="text-app-muted mb-1 block">{t('paymentManagement.filters.time')}</span>
-      <span className="flex items-center gap-1">
-        <input
-          type="date"
-          value={dateFrom}
-          onChange={(event) => onFromChange(event.target.value)}
-          className="form-input h-10 min-w-0 py-0"
-        />
-        <span className="text-app-muted">–</span>
-        <input
-          type="date"
-          value={dateTo}
-          onChange={(event) => onToChange(event.target.value)}
-          className="form-input h-10 min-w-0 py-0"
-        />
-      </span>
-    </label>
   )
 }

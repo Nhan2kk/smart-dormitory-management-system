@@ -1,6 +1,6 @@
-import { KeyRound, MoreHorizontal, Search, ShieldCheck } from 'lucide-react'
+import { KeyRound, Search, ShieldCheck } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { DataTable, Dropdown } from '../../../common/components'
+import { createActionsColumn, DataTable, Dropdown } from '../../../common/components'
 import type { DataTableColumn } from '../../../common/types'
 import type { UserAccessDto } from '../api/access-control.api'
 
@@ -107,43 +107,25 @@ export function AccessControlUsersTable({
         </span>
       ),
     },
-    {
-      key: 'actions',
-      dataColumn: 'actions',
-      header: 'Thao tác',
-      width: 120,
-      align: 'center',
-      render: (user) => (
-        <div className="group/action relative inline-flex">
-          <button
-            type="button"
-            className="text-app-muted interactive-muted rounded-lg p-2"
-            aria-label={t('accessControl.table.actions')}
-          >
-            <MoreHorizontal size={17} />
-          </button>
-          <div className="border-app-border bg-surface invisible absolute top-full right-0 z-30 w-44 rounded-lg border p-1.5 text-left opacity-0 shadow-lg transition group-hover/action:visible group-hover/action:opacity-100 group-focus-within/action:visible group-focus-within/action:opacity-100">
-            {user.role === 'EMPLOYEE' && (
-              <button
-                type="button"
-                onClick={() => onPermissions(user)}
-                className="text-app interactive-muted flex w-full items-center gap-2 rounded-md px-3 py-2"
-              >
-                <KeyRound size={15} /> {t('accessControl.actions.permissions')}
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={() => onStatusChange(user)}
-              className="text-danger interactive-muted flex w-full items-center gap-2 rounded-md px-3 py-2"
-            >
-              <ShieldCheck size={15} />{' '}
-              {t(user.active ? 'accessControl.actions.disable' : 'accessControl.actions.enable')}
-            </button>
-          </div>
-        </div>
-      ),
-    },
+    createActionsColumn<UserAccessDto>({
+      header: t('dataTable.actions'),
+      getActions: (user) => [
+        {
+          key: 'permissions',
+          label: t('accessControl.actions.permissions'),
+          icon: KeyRound,
+          hidden: user.role !== 'EMPLOYEE',
+          onClick: () => onPermissions(user),
+        },
+        {
+          key: 'status',
+          label: t(user.active ? 'accessControl.actions.disable' : 'accessControl.actions.enable'),
+          icon: ShieldCheck,
+          tone: user.active ? 'danger' : 'default',
+          onClick: () => onStatusChange(user),
+        },
+      ],
+    }),
   ]
 
   return (

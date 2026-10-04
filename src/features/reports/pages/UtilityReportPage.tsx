@@ -4,12 +4,9 @@ import {
   Download,
   Droplets,
   ReceiptText,
-  RotateCcw,
-  Search,
   WalletCards,
   Zap,
 } from 'lucide-react'
-import type { LucideIcon } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -25,7 +22,15 @@ import {
   YAxis,
 } from 'recharts'
 import { useAppStore } from '../../../app/store'
-import { Button, Dropdown, PermissionGate } from '../../../common/components'
+import {
+  Button,
+  Dropdown,
+  PermissionGate,
+  SearchSelect,
+  SearchToolbar,
+  StatCard,
+  StatCardGrid,
+} from '../../../common/components'
 import { PERMISSIONS } from '../../../common/constants'
 import { UtilityReportTable } from '../components/UtilityReportTable'
 import { electricityUsage, totalCost, waterUsage } from '../utils'
@@ -36,34 +41,7 @@ const reportRows: UtilityRoomReading[] = []
 const UTILITY_BUILDINGS: string[] = []
 const UTILITY_FLOORS: number[] = []
 
-function UtilityMetricCard({
-  icon: Icon,
-  label,
-  value,
-  note,
-  tone,
-}: {
-  icon: LucideIcon
-  label: string
-  value: string
-  note: string
-  tone: string
-}) {
-  return (
-    <article className="border-app-border bg-surface flex min-h-20 items-center gap-3 rounded-xl border p-3">
-      <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${tone}`}>
-        <Icon size={22} />
-      </span>
-      <div className="min-w-0 flex-1">
-        <h2 className="text-app-muted text-sm font-semibold">{label}</h2>
-        <strong className="text-app mt-1 block truncate text-[22px] leading-none font-semibold">
-          {value}
-        </strong>
-        <p className="text-app-muted mt-1 truncate">{note}</p>
-      </div>
-    </article>
-  )
-}
+type ReportFilters = { building: string; floor: string; room: string; paymentStatus: string }
 
 export function UtilityReportPage() {
   const { t, i18n } = useTranslation()
@@ -175,17 +153,6 @@ export function UtilityReportPage() {
     { key: 'service', value: serviceTotal, className: 'fill-warning' },
   ]
 
-  const resetFilters = () => {
-    setMonth('6')
-    setBuilding('all')
-    setFloor('all')
-    setRoom('all')
-    setPaymentStatus('all')
-    setKeyword('')
-    setOnlyAnomalies(false)
-    setPage(1)
-  }
-
   const exportReport = () => {
     const csv = [
       [
@@ -229,6 +196,39 @@ export function UtilityReportPage() {
     )
   }
 
+  const advancedFilters: ReportFilters = { building, floor, room, paymentStatus }
+  const defaultAdvancedFilters: ReportFilters = {
+    building: 'all',
+    floor: 'all',
+    room: 'all',
+    paymentStatus: 'all',
+  }
+  const advancedFilterOptions: Record<
+    keyof ReportFilters,
+    Array<{ value: string; label: string }>
+  > = {
+    building: [
+      { value: 'all', label: t('utilityReport.filters.allBuildings') },
+      ...UTILITY_BUILDINGS.map((value) => ({ value, label: displayBuilding(value) })),
+    ],
+    floor: [
+      { value: 'all', label: t('utilityReport.filters.allFloors') },
+      ...UTILITY_FLOORS.map((value) => ({
+        value: String(value),
+        label: t('utilityReport.floorLabel', { floor: value }),
+      })),
+    ],
+    room: [
+      { value: 'all', label: t('utilityReport.filters.allRooms') },
+      ...availableRooms.map((value) => ({ value, label: value })),
+    ],
+    paymentStatus: [
+      { value: 'all', label: t('utilityReport.filters.allStatuses') },
+      { value: 'paid', label: t('utilityReport.status.paid') },
+      { value: 'unpaid', label: t('utilityReport.status.unpaid') },
+    ],
+  }
+
   return (
     <section className="app-scrollbar flex h-full min-h-0 flex-col gap-3 overflow-y-auto text-[13px] xl:overflow-hidden">
       <header className="flex shrink-0 flex-wrap items-center justify-between gap-3">
@@ -242,112 +242,120 @@ export function UtilityReportPage() {
         </PermissionGate>
       </header>
 
-      <div className="border-app-border bg-surface grid shrink-0 gap-2 rounded-xl border p-3 sm:grid-cols-2 xl:grid-cols-[repeat(5,minmax(135px,1fr))_auto]">
-        <Dropdown
-          value={month}
-          onChange={(value) => {
-            setMonth(value)
+      <section className="border-app-border bg-surface shrink-0 rounded-xl border p-3">
+        <SearchToolbar<ReportFilters>
+          keyword={keyword}
+          onSearch={(value) => {
+            setKeyword(value)
             setPage(1)
           }}
-          options={Array.from({ length: 12 }, (_, index) => ({
-            value: String(index + 1),
-            label: t('utilityReport.month', { month: index + 1, year: 2026 }),
-          }))}
-        />
-        <Dropdown
-          value={building}
-          onChange={(value) => {
-            setBuilding(value)
-            setRoom('all')
+          placeholder={t('utilityReport.filters.searchRoom')}
+          leading={
+            <div className="flex flex-wrap items-center gap-2">
+              <Dropdown
+                value={month}
+                onChange={(value) => {
+                  setMonth(value)
+                  setPage(1)
+                }}
+                options={Array.from({ length: 12 }, (_, index) => ({
+                  value: String(index + 1),
+                  label: t('utilityReport.month', { month: index + 1, year: 2026 }),
+                }))}
+              />
+            </div>
+          }
+          filters={advancedFilters}
+          defaultFilters={defaultAdvancedFilters}
+          onApply={(next) => {
+            setBuilding(next.building as typeof building)
+            setFloor(next.floor as typeof floor)
+            setRoom(next.room as typeof room)
+            setPaymentStatus(next.paymentStatus as typeof paymentStatus)
             setPage(1)
           }}
-          options={[
-            { value: 'all', label: t('utilityReport.filters.allBuildings') },
-            ...UTILITY_BUILDINGS.map((value) => ({ value, label: displayBuilding(value) })),
-          ]}
+          activeChips={(Object.keys(advancedFilterOptions) as Array<keyof ReportFilters>)
+            .filter((key) => advancedFilters[key] !== defaultAdvancedFilters[key])
+            .map((key) => ({
+              key,
+              label: `${t(`searchToolbar.fields.${key}`)}: ${
+                advancedFilterOptions[key].find((option) => option.value === advancedFilters[key])
+                  ?.label ?? advancedFilters[key]
+              }`,
+            }))}
+          renderFields={(draft, setField) => (
+            <>
+              <SearchSelect
+                label={t('searchToolbar.fields.building')}
+                value={draft.building}
+                onChange={(value) => setField('building', value)}
+                options={advancedFilterOptions.building}
+              />
+              <SearchSelect
+                label={t('searchToolbar.fields.floor')}
+                value={draft.floor}
+                onChange={(value) => setField('floor', value)}
+                options={advancedFilterOptions.floor}
+              />
+              <SearchSelect
+                label={t('searchToolbar.fields.room')}
+                value={draft.room}
+                onChange={(value) => setField('room', value)}
+                options={advancedFilterOptions.room}
+              />
+              <SearchSelect
+                label={t('searchToolbar.fields.paymentStatus')}
+                value={draft.paymentStatus}
+                onChange={(value) => setField('paymentStatus', value)}
+                options={advancedFilterOptions.paymentStatus}
+              />
+            </>
+          )}
         />
-        <Dropdown
-          value={floor}
-          onChange={(value) => {
-            setFloor(value)
-            setRoom('all')
-            setPage(1)
-          }}
-          options={[
-            { value: 'all', label: t('utilityReport.filters.allFloors') },
-            ...UTILITY_FLOORS.map((value) => ({
-              value: String(value),
-              label: t('utilityReport.floorLabel', { floor: value }),
-            })),
-          ]}
-        />
-        <Dropdown
-          value={room}
-          onChange={(value) => {
-            setRoom(value)
-            setPage(1)
-          }}
-          options={[
-            { value: 'all', label: t('utilityReport.filters.allRooms') },
-            ...availableRooms.map((value) => ({ value, label: value })),
-          ]}
-        />
-        <Dropdown
-          value={paymentStatus}
-          onChange={(value) => {
-            setPaymentStatus(value)
-            setPage(1)
-          }}
-          options={[
-            { value: 'all', label: t('utilityReport.filters.allStatuses') },
-            { value: 'paid', label: t('utilityReport.status.paid') },
-            { value: 'unpaid', label: t('utilityReport.status.unpaid') },
-          ]}
-        />
-        <Button variant="secondary" onClick={resetFilters}>
-          <span className="flex items-center justify-center gap-2 whitespace-nowrap">
-            <RotateCcw size={15} /> {t('utilityReport.filters.reset')}
-          </span>
-        </Button>
-      </div>
+      </section>
 
-      <div className="grid shrink-0 gap-3 sm:grid-cols-2 xl:grid-cols-5">
-        <UtilityMetricCard
+      <StatCardGrid count={5}>
+        <StatCard
+          size="sm"
           icon={Zap}
           label={t('utilityReport.metrics.electricity')}
           value={`${formatNumber.format(totalElectricity)} kWh`}
-          note={t('utilityReport.metrics.selectedPeriod')}
-          tone="soft-primary"
+          note={{ text: t('utilityReport.metrics.selectedPeriod') }}
+          tone="blue"
         />
-        <UtilityMetricCard
+        <StatCard
+          size="sm"
           icon={Droplets}
           label={t('utilityReport.metrics.water')}
           value={`${formatNumber.format(totalWater)} m³`}
-          note={t('utilityReport.metrics.selectedPeriod')}
-          tone="soft-secondary"
+          note={{ text: t('utilityReport.metrics.selectedPeriod') }}
+          tone="blue"
         />
-        <UtilityMetricCard
+        <StatCard
+          size="sm"
           icon={Banknote}
           label={t('utilityReport.metrics.totalCost')}
           value={`${formatNumber.format(grandTotal)} ${t('utilityReport.currency')}`}
-          note={t('utilityReport.metrics.electricityWaterService')}
-          tone="soft-warning"
+          note={{ text: t('utilityReport.metrics.electricityWaterService') }}
+          tone="orange"
         />
-        <UtilityMetricCard
+        <StatCard
+          size="sm"
           icon={WalletCards}
           label={t('utilityReport.metrics.collected')}
           value={`${formatNumber.format(collected)} ${t('utilityReport.currency')}`}
-          note={`${collectedRate}%`}
-          tone="soft-success"
+          note={{ text: `${collectedRate}%` }}
+          tone="green"
         />
-        <UtilityMetricCard
+        <StatCard
+          size="sm"
           icon={ReceiptText}
           label={t('utilityReport.metrics.outstanding')}
           value={`${formatNumber.format(outstanding)} ${t('utilityReport.currency')}`}
-          note={`${Number((100 - collectedRate).toFixed(1))}%`}
-          tone="soft-danger"
+          note={{ text: `${Number((100 - collectedRate).toFixed(1))}%` }}
+          tone="red"
         />
-      </div>
+      </StatCardGrid>
 
       <div className="grid shrink-0 gap-3 xl:min-h-[190px] xl:flex-[0.9_1_0%] xl:shrink xl:grid-cols-12">
         <article className="border-app-border bg-surface flex h-[270px] flex-col rounded-xl border p-3 xl:col-span-8 xl:h-full">
@@ -505,18 +513,6 @@ export function UtilityReportPage() {
             <h2 className="text-app shrink-0 text-sm font-semibold">
               {t('utilityReport.table.title')}
             </h2>
-            <label className="focus-group border-app-border bg-surface flex max-w-xs min-w-[180px] flex-1 items-center rounded-lg border px-3">
-              <Search className="text-app-muted shrink-0" size={15} />
-              <input
-                value={keyword}
-                onChange={(event) => {
-                  setKeyword(event.target.value)
-                  setPage(1)
-                }}
-                placeholder={t('utilityReport.filters.searchRoom')}
-                className="text-app min-w-0 flex-1 bg-transparent px-2 py-2 outline-none"
-              />
-            </label>
           </div>
           <button
             type="button"

@@ -1,6 +1,6 @@
 import { Eye } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { DataTable } from '../../../common/components'
+import { createActionsColumn, DataTable } from '../../../common/components'
 import type { BuildingRecord, DataTableColumn, DataTableSort } from '../../../common/types'
 
 type Props = {
@@ -120,27 +120,12 @@ export function BuildingTable({
         </span>
       ),
     },
-    {
-      key: 'actions',
-      dataColumn: 'actions',
+    createActionsColumn<BuildingRecord>({
       header: t('dataTable.actions'),
-      width: 110,
-      align: 'center',
-      pinned: 'right',
-      mobileSpan: 2,
-      showColumnMenu: false,
-      sortable: false,
-      render: (building) => (
-        <button
-          type="button"
-          onClick={() => onSelect(building)}
-          className="text-primary inline-flex items-center gap-1 rounded-lg px-2 py-1.5 font-medium hover:bg-primary/10"
-          aria-label={`${t('common.view')} ${building.name}`}
-        >
-          <Eye size={15} /> {t('common.view')}
-        </button>
-      ),
-    },
+      getActions: (building) => [
+        { key: 'view', label: t('common.view'), icon: Eye, onClick: () => onSelect(building) },
+      ],
+    }),
   ]
 
   return (

@@ -1,6 +1,6 @@
 import { CheckCircle2, Download, FileText, LoaderCircle, Pencil, Trash2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { DataTable, PermissionGate } from '../../../common/components'
+import { createActionsColumn, DataTable } from '../../../common/components'
 import { PERMISSIONS } from '../../../common/constants'
 import type { DataTableColumn, RegulationDocument, RegulationStatus } from '../../../common/types'
 import { formatBytes } from '../utils'
@@ -102,34 +102,32 @@ export function RegulationsTable({
         />
       ),
     },
-    {
-      key: 'actions',
-      dataColumn: 'actions',
+    createActionsColumn<RegulationDocument>({
       header: t('regulations.table.actions'),
-      align: 'center',
-      width: 140,
-      render: (document) => (
-        <div className="flex justify-center gap-1">
-          <IconButton label={t('regulations.actions.download')} href={document.fileUrl}>
-            <Download size={16} />
-          </IconButton>
-          <PermissionGate permission={PERMISSIONS.REGULATION_MANAGE}>
-            <IconButton label={t('regulations.actions.edit')} onClick={() => onEdit(document)}>
-              <Pencil size={16} />
-            </IconButton>
-          </PermissionGate>
-          <PermissionGate permission={PERMISSIONS.REGULATION_MANAGE}>
-            <IconButton
-              danger
-              label={t('regulations.actions.delete')}
-              onClick={() => onDelete(document)}
-            >
-              <Trash2 size={16} />
-            </IconButton>
-          </PermissionGate>
-        </div>
-      ),
-    },
+      getActions: (document) => [
+        {
+          key: 'download',
+          label: t('regulations.actions.download'),
+          icon: Download,
+          onClick: () => window.open(document.fileUrl, '_blank', 'noopener,noreferrer'),
+        },
+        {
+          key: 'edit',
+          label: t('regulations.actions.edit'),
+          icon: Pencil,
+          permission: PERMISSIONS.REGULATION_MANAGE,
+          onClick: () => onEdit(document),
+        },
+        {
+          key: 'delete',
+          label: t('regulations.actions.delete'),
+          icon: Trash2,
+          tone: 'danger',
+          permission: PERMISSIONS.REGULATION_MANAGE,
+          onClick: () => onDelete(document),
+        },
+      ],
+    }),
   ]
 
   return (
@@ -187,39 +185,5 @@ function StatusBadge({
       ) : null}
       {label}
     </span>
-  )
-}
-
-function IconButton({
-  children,
-  label,
-  onClick,
-  href,
-  danger = false,
-}: {
-  children: React.ReactNode
-  label: string
-  onClick?: () => void
-  href?: string
-  danger?: boolean
-}) {
-  const className = `${danger ? 'text-danger' : 'text-primary'} interactive-muted rounded-lg p-2`
-  if (href)
-    return (
-      <a
-        href={href}
-        target="_blank"
-        rel="noreferrer"
-        title={label}
-        aria-label={label}
-        className={className}
-      >
-        {children}
-      </a>
-    )
-  return (
-    <button type="button" title={label} aria-label={label} onClick={onClick} className={className}>
-      {children}
-    </button>
   )
 }

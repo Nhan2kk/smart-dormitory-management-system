@@ -1,7 +1,5 @@
 import {
-  ArrowDown,
   ArrowRight,
-  ArrowUp,
   BedDouble,
   BellRing,
   CalendarDays,
@@ -33,7 +31,8 @@ import {
 } from 'recharts'
 import { ROUTE_PATHS } from '../../../app/router/route.constants'
 import { useAuthStore } from '../../../app/store/auth.store'
-import type { AdminDashboardKpi, AdminDashboardKpiId } from '../../../common/types'
+import { StatCard, StatCardGrid } from '../../../common/components'
+import type { AdminDashboardKpi, AdminDashboardKpiId, StatCardTone } from '../../../common/types'
 import { MOCK_ADMIN_DASHBOARD } from '../../../mocks/dashboard.mock'
 
 const KPI_ICONS: Record<AdminDashboardKpiId, LucideIcon> = {
@@ -45,13 +44,13 @@ const KPI_ICONS: Record<AdminDashboardKpiId, LucideIcon> = {
   water: Droplets,
 }
 
-const KPI_TONES: Record<AdminDashboardKpiId, string> = {
-  residents: 'bg-surface-muted text-primary',
-  occupancy: 'bg-surface-muted text-primary',
-  pendingRegistrations: 'bg-surface-muted text-primary',
-  expiringRecords: 'soft-warning',
-  electricity: 'soft-success',
-  water: 'bg-surface-muted text-secondary',
+const KPI_TONES: Record<AdminDashboardKpiId, StatCardTone> = {
+  residents: 'blue',
+  occupancy: 'green',
+  pendingRegistrations: 'orange',
+  expiringRecords: 'red',
+  electricity: 'orange',
+  water: 'blue',
 }
 
 const ALERT_TONES = {
@@ -64,39 +63,24 @@ const ALERT_TONES = {
 
 function DashboardKpiCard({ kpi, locale }: { kpi: AdminDashboardKpi; locale: string }) {
   const { t } = useTranslation()
-  const Icon = KPI_ICONS[kpi.id]
-  const value = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(kpi.value)
-
   return (
-    <article className="border-app-border bg-surface flex min-h-24 flex-col rounded-xl border p-3">
-      <div className="flex items-center gap-2">
-        <span
-          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${KPI_TONES[kpi.id]}`}
-        >
-          <Icon size={19} />
-        </span>
-        <h2 className="text-app-muted text-sm font-semibold">
-          {t(`dashboard.admin.kpis.${kpi.id}`)}
-        </h2>
-      </div>
-      <div className="mt-2 flex items-end gap-1.5">
-        <strong className="text-app text-[22px] leading-none font-semibold">{value}</strong>
-        {kpi.unit && <span className="text-app-muted text-[13px]">{kpi.unit}</span>}
-      </div>
-      <div className="mt-auto pt-1">
-        {kpi.change !== undefined ? (
-          <p className="text-success flex items-center gap-1 text-[13px]">
-            {kpi.change > 0 ? <ArrowUp size={13} /> : <ArrowDown size={13} />}
-            {Math.abs(kpi.change)}%{' '}
-            <span className="text-app-muted">{t('dashboard.admin.vsLastMonth')}</span>
-          </p>
-        ) : (
-          <p className="text-primary text-[13px] font-medium">
-            {t(`dashboard.admin.notes.${kpi.noteKey}`)}
-          </p>
-        )}
-      </div>
-    </article>
+    <StatCard
+      tone={KPI_TONES[kpi.id]}
+      icon={KPI_ICONS[kpi.id]}
+      label={t(`dashboard.admin.kpis.${kpi.id}`)}
+      value={new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(kpi.value)}
+      unit={kpi.unit}
+      trend={
+        kpi.change !== undefined
+          ? { value: kpi.change, label: t('dashboard.admin.vsLastMonth') }
+          : undefined
+      }
+      note={
+        kpi.change === undefined && kpi.noteKey
+          ? { text: t(`dashboard.admin.notes.${kpi.noteKey}`) }
+          : undefined
+      }
+    />
   )
 }
 
@@ -135,15 +119,15 @@ export function DashboardPage() {
         </div>
       </header>
 
-      <div className="grid shrink-0 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <StatCardGrid count={4}>
         {MOCK_ADMIN_DASHBOARD.kpis
           .filter((kpi) => kpi.id !== 'electricity' && kpi.id !== 'water')
           .map((kpi) => (
             <DashboardKpiCard key={kpi.id} kpi={kpi} locale={locale} />
           ))}
-      </div>
+      </StatCardGrid>
 
-      <div className="grid min-h-0 flex-1 gap-3 xl:grid-cols-12 xl:grid-rows-[1.05fr_0.95fr]">
+      <div className="grid min-h-0 mt-2 flex-1 gap-3 xl:grid-cols-12 xl:grid-rows-[1.05fr_0.95fr]">
         <article className="border-app-border bg-surface flex min-h-[280px] flex-col rounded-xl border p-3 xl:col-span-5 xl:min-h-0 xl:overflow-hidden">
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-app text-sm font-semibold">{t('dashboard.admin.buildingUsage')}</h2>

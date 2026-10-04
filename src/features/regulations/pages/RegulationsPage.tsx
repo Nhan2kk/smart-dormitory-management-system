@@ -1,18 +1,14 @@
-import {
-  Bot,
-  Folder,
-  FolderPlus,
-  Info,
-  LoaderCircle,
-  Plus,
-  Search,
-  UploadCloud,
-  X,
-} from 'lucide-react'
+import { Bot, Folder, FolderPlus, Info, LoaderCircle, Plus, UploadCloud, X } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
-import { Button, ConfirmDialog, PermissionGate } from '../../../common/components'
+import {
+  Button,
+  ConfirmDialog,
+  PermissionGate,
+  SearchSelect,
+  SearchToolbar,
+} from '../../../common/components'
 import { PERMISSIONS } from '../../../common/constants'
 import type {
   PaginatedResponse,
@@ -145,49 +141,60 @@ export function RegulationsPage() {
         </aside>
 
         <div className="border-app-border bg-surface flex min-h-[520px] min-w-0 flex-col overflow-hidden rounded-xl border">
-          <div className="border-app-border flex flex-wrap gap-2 border-b p-3">
-            <label className="focus-group bg-surface flex min-w-[220px] flex-1 items-center rounded-lg px-3">
-              <Search size={16} className="text-app-muted" />
-              <input
-                value={keyword}
-                onChange={(event) => {
-                  setKeyword(event.target.value)
-                  setPage(1)
-                }}
-                placeholder={t('regulations.filters.search')}
-                className="text-app w-full bg-transparent px-2 py-2 outline-none"
-              />
-            </label>
-            <select
-              value={categoryId}
-              onChange={(event) => {
-                setCategoryId(event.target.value)
-                setPage(1)
-              }}
-              className="focus-token border-app-border bg-surface-muted text-app min-w-44 rounded-lg border px-3 py-2 outline-none xl:hidden"
-            >
-              <option value="">{t('regulations.categories.all')}</option>
-              {categories.map((category) => (
-                <option key={category.id} value={category.id}>
-                  {category.name}
-                </option>
-              ))}
-            </select>
-            <select
-              value={status}
-              onChange={(event) => {
-                setStatus(event.target.value as RegulationStatus | '')
-                setPage(1)
-              }}
-              className="focus-token border-app-border bg-surface-muted text-app min-w-40 rounded-lg border px-3 py-2 outline-none"
-            >
-              <option value="">{t('regulations.filters.allStatuses')}</option>
-              <option value="PUBLISHED">{t('regulations.status.PUBLISHED')}</option>
-              <option value="HIDDEN">{t('regulations.status.HIDDEN')}</option>
-              <option value="PROCESSING">{t('regulations.status.PROCESSING')}</option>
-              <option value="FAILED">{t('regulations.status.FAILED')}</option>
-            </select>
-          </div>
+          <SearchToolbar<{ categoryId: string; status: RegulationStatus | '' }>
+            className="border-app-border border-b p-3"
+            keyword={keyword}
+            onSearch={(value) => {
+              setKeyword(value)
+              setPage(1)
+            }}
+            placeholder={t('regulations.filters.search')}
+            filters={{ categoryId, status }}
+            defaultFilters={{ categoryId: '', status: '' }}
+            onApply={(next) => {
+              setCategoryId(next.categoryId)
+              setStatus(next.status)
+              setPage(1)
+            }}
+            activeChips={[
+              ...(categoryId
+                ? [
+                    {
+                      key: 'categoryId' as const,
+                      label: categories.find((item) => item.id === categoryId)?.name ?? categoryId,
+                    },
+                  ]
+                : []),
+              ...(status
+                ? [{ key: 'status' as const, label: t(`regulations.status.${status}`) }]
+                : []),
+            ]}
+            renderFields={(draft, setField) => (
+              <>
+                <SearchSelect
+                  label={t('searchToolbar.fields.category')}
+                  value={draft.categoryId}
+                  onChange={(value) => setField('categoryId', value)}
+                  options={[
+                    { value: '', label: t('regulations.categories.all') },
+                    ...categories.map((category) => ({ value: category.id, label: category.name })),
+                  ]}
+                />
+                <SearchSelect
+                  label={t('searchToolbar.fields.status')}
+                  value={draft.status}
+                  onChange={(value) => setField('status', value as RegulationStatus | '')}
+                  options={[
+                    { value: '', label: t('regulations.filters.allStatuses') },
+                    ...(['PUBLISHED', 'HIDDEN', 'PROCESSING', 'FAILED'] as const).map((value) => ({
+                      value,
+                      label: t(`regulations.status.${value}`),
+                    })),
+                  ]}
+                />
+              </>
+            )}
+          />
 
           <RegulationsTable
             documents={data.content}

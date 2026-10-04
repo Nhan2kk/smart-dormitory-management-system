@@ -53,7 +53,7 @@ export function DataTableSelectionToolbar({ selectedKeys, onClear, actions = [] 
           data-table-bulk-actions
           onMouseEnter={() => setOpen(true)}
           onMouseLeave={() => setOpen(false)}
-          onKeyDown={(event) => { 
+          onKeyDown={(event) => {
             if (event.key === 'Escape') setOpen(false)
           }}
         >

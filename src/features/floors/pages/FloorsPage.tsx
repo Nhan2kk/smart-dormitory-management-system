@@ -1,20 +1,31 @@
 /*eslint-disable */
 import {
+  CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  DoorOpen,
   Download,
   ExternalLink,
-  Plus,
-  Search,
-  X,
-  Trash2,
-  PlusCircle,
-  Pencil,
+  Gauge,
+  Layers,
   Loader2,
+  Pencil,
+  Plus,
+  PlusCircle,
+  Trash2,
+  Wrench,
+  X,
 } from 'lucide-react'
 import { useState, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Dropdown, PermissionGate } from '../../../common/components'
+import {
+  Dropdown,
+  PermissionGate,
+  SearchSelect,
+  SearchToolbar,
+  StatCard,
+  StatCardGrid,
+} from '../../../common/components'
 import { DetailDialog } from '../../../common/components/DetailDialog'
 import { PERMISSIONS } from '../../../common/constants/permissions'
 import type { DataTableSort, FloorRecord } from '../../../common/types'
@@ -865,8 +876,8 @@ export function FloorsPage() {
       value: total,
       label: t('facilities.floors.totalFloors'),
       sub: t('facilities.buildings.matchedFilter'),
-      accent: 'text-app',
-      bar: null,
+      icon: Layers,
+      tone: 'blue' as const,
     },
     {
       value: active,
@@ -874,8 +885,8 @@ export function FloorsPage() {
       sub: floors.length
         ? `${((active / floors.length) * 100).toFixed(0)}% ${t('facilities.floors.onThisPage').toLowerCase()}`
         : '0%',
-      accent: 'text-success',
-      bar: floors.length ? (active / floors.length) * 100 : 0,
+      icon: CheckCircle2,
+      tone: 'green' as const,
     },
     {
       value: empty,
@@ -883,8 +894,8 @@ export function FloorsPage() {
       sub: floors.length
         ? `${((empty / floors.length) * 100).toFixed(0)}% ${t('facilities.floors.onThisPage').toLowerCase()}`
         : '0%',
-      accent: 'text-secondary',
-      bar: floors.length ? (empty / floors.length) * 100 : 0,
+      icon: DoorOpen,
+      tone: 'orange' as const,
     },
     {
       value: maintenance,
@@ -892,15 +903,15 @@ export function FloorsPage() {
       sub: floors.length
         ? `${((maintenance / floors.length) * 100).toFixed(0)}% ${t('facilities.floors.onThisPage').toLowerCase()}`
         : '0%',
-      accent: 'text-warning',
-      bar: floors.length ? (maintenance / floors.length) * 100 : 0,
+      icon: Wrench,
+      tone: 'red' as const,
     },
     {
       value: `${avgOcc}%`,
       label: t('facilities.floors.occupancyRate'),
       sub: t('facilities.floors.averageOnPage'),
-      accent: 'text-app',
-      bar: parseFloat(avgOcc),
+      icon: Gauge,
+      tone: 'violet' as const,
     },
   ]
 
@@ -952,26 +963,19 @@ export function FloorsPage() {
           {/* Left column */}
           <div className="flex min-w-0 flex-1 flex-col gap-3">
             {/* Stat cards — no icon, clean number focus */}
-            <div className="grid grid-cols-5 gap-3">
-              {STAT_CARDS.map((card, i) => (
-                <div
-                  key={i}
-                  className="flex flex-col justify-between rounded-xl border border-app-border bg-surface p-4 shadow-sm"
-                >
-                  <p className="text-[13px] font-semibold text-app-muted">{card.label}</p>
-                  <p className={`mt-1 text-[22px] font-semibold ${card.accent}`}>{card.value}</p>
-                  {card.bar !== null && (
-                    <div className="mt-2 h-1 w-full overflow-hidden rounded-full bg-surface-muted">
-                      <div
-                        className="h-1 rounded-full bg-current opacity-40 transition-all"
-                        style={{ width: `${card.bar}%`, color: 'inherit' }}
-                      />
-                    </div>
-                  )}
-                  <p className="mt-1.5 text-[13px] text-app-muted">{card.sub}</p>
-                </div>
+            <StatCardGrid count={STAT_CARDS.length}>
+              {STAT_CARDS.map((card) => (
+                <StatCard
+                  key={card.label}
+                  size="sm"
+                  tone={card.tone}
+                  icon={card.icon}
+                  label={card.label}
+                  value={card.value}
+                  note={{ text: card.sub }}
+                />
               ))}
-            </div>
+            </StatCardGrid>
 
             {/* Quick actions — pill buttons, no icon box */}
             {/* <div className="flex shrink-0 items-center gap-3 rounded-xl border border-app-border bg-surface px-5 py-3.5 shadow-sm">
@@ -994,53 +998,60 @@ export function FloorsPage() {
 
             {/* Table card */}
             <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-app-border bg-surface shadow-sm">
-              {/* Toolbar */}
-              <div className="flex shrink-0 items-center gap-3 border-b border-app-border px-4 py-3">
-                <div className="relative flex-1 max-w-xs">
-                  <Search
-                    size={13}
-                    className="absolute left-3 top-1/2 -translate-y-1/2 text-app-muted"
-                  />
-                  <input
-                    type="text"
-                    placeholder={t('facilities.floors.searchPlaceholder')}
-                    value={search}
-                    onChange={(e) => {
-                      setSearch(e.target.value)
-                      setCurrentPage(1)
-                    }}
-                    className="w-full rounded-xl border border-app-border bg-surface-muted py-2 pl-8 pr-3 text-[13px] text-app placeholder:text-app-muted focus:bg-surface focus:outline-none focus:ring-2 focus:ring-app-border"
-                  />
-                </div>
-                <div className="w-36">
-                  <Dropdown
-                    value={buildingFilter}
-                    onChange={(val) => {
-                      setBuildingFilter(val)
-                      setCurrentPage(1)
-                    }}
-                    options={[
-                      { value: 'all', label: t('facilities.floors.allBuildings') },
-                      ...buildings.map((b) => ({ value: b.id, label: b.name })),
-                    ]}
-                  />
-                </div>
-                <div className="w-44">
-                  <Dropdown
-                    value={statusFilter}
-                    onChange={(value) => {
-                      setStatusFilter(value)
-                      setCurrentPage(1)
-                    }}
-                    options={[
-                      { value: 'all', label: t('facilities.floors.allStatuses') },
-                      { value: 'active', label: t('facilities.floors.active') },
-                      { value: 'empty', label: t('facilities.floors.empty') },
-                      { value: 'maintenance', label: t('facilities.floors.maintenance') },
-                    ]}
-                  />
-                </div>
-              </div>
+              <SearchToolbar<{ building: string; status: string }>
+                className="shrink-0 border-b border-app-border px-4 py-3"
+                keyword={search}
+                onSearch={(value) => {
+                  setSearch(value)
+                  setCurrentPage(1)
+                }}
+                placeholder={t('facilities.floors.searchPlaceholder')}
+                filters={{ building: buildingFilter, status: statusFilter }}
+                defaultFilters={{ building: 'all', status: 'all' }}
+                onApply={(next) => {
+                  setBuildingFilter(next.building)
+                  setStatusFilter(next.status)
+                  setCurrentPage(1)
+                }}
+                activeChips={[
+                  ...(buildingFilter !== 'all'
+                    ? [
+                        {
+                          key: 'building' as const,
+                          label:
+                            buildings.find((b) => b.id === buildingFilter)?.name ?? buildingFilter,
+                        },
+                      ]
+                    : []),
+                  ...(statusFilter !== 'all'
+                    ? [{ key: 'status' as const, label: t(`facilities.floors.${statusFilter}`) }]
+                    : []),
+                ]}
+                renderFields={(draft, setField) => (
+                  <>
+                    <SearchSelect
+                      label={t('searchToolbar.fields.building')}
+                      value={draft.building}
+                      onChange={(value) => setField('building', value)}
+                      options={[
+                        { value: 'all', label: t('facilities.floors.allBuildings') },
+                        ...buildings.map((b) => ({ value: b.id, label: b.name })),
+                      ]}
+                    />
+                    <SearchSelect
+                      label={t('searchToolbar.fields.status')}
+                      value={draft.status}
+                      onChange={(value) => setField('status', value)}
+                      options={[
+                        { value: 'all', label: t('facilities.floors.allStatuses') },
+                        { value: 'active', label: t('facilities.floors.active') },
+                        { value: 'empty', label: t('facilities.floors.empty') },
+                        { value: 'maintenance', label: t('facilities.floors.maintenance') },
+                      ]}
+                    />
+                  </>
+                )}
+              />
 
               {/* Tabs */}
               <div className="flex shrink-0 border-b border-app-border px-2">
@@ -1084,7 +1095,6 @@ export function FloorsPage() {
               />
             </div>
           </div>
-
         </div>
       </div>
       {selectedFloor && (

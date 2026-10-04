@@ -1,5 +1,4 @@
-import { Banknote, CheckCircle2, Clock3, Download, FileText, RotateCcw, Search } from 'lucide-react'
-import type { LucideIcon } from 'lucide-react'
+import { Banknote, CheckCircle2, Clock3, Download, FileText } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -14,7 +13,15 @@ import {
   YAxis,
 } from 'recharts'
 import { useAppStore } from '../../../app/store'
-import { Button, Dropdown, PermissionGate } from '../../../common/components'
+import {
+  Button,
+  Dropdown,
+  PermissionGate,
+  SearchSelect,
+  SearchToolbar,
+  StatCard,
+  StatCardGrid,
+} from '../../../common/components'
 import { PERMISSIONS } from '../../../common/constants'
 import { DebtReportTable } from '../components/DebtReportTable'
 import type { DebtReportStatus } from '../../../common/types'
@@ -36,33 +43,12 @@ const DEBT_SERIES_LABEL = {
   paid: 'collected',
 } as const
 
-function DebtMetricCard({
-  icon: Icon,
-  label,
-  value,
-  note,
-  tone,
-}: {
-  icon: LucideIcon
-  label: string
-  value: string
-  note: string
-  tone: string
-}) {
-  return (
-    <article className="border-app-border bg-surface flex min-h-24 items-center gap-3 rounded-xl border p-3">
-      <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${tone}`}>
-        <Icon size={22} />
-      </span>
-      <div className="min-w-0 flex-1">
-        <h2 className="text-app-muted text-sm font-semibold">{label}</h2>
-        <strong className="text-app mt-1 block truncate text-[22px] leading-none font-semibold">
-          {value}
-        </strong>
-        <p className="text-app-muted mt-1 truncate">{note}</p>
-      </div>
-    </article>
-  )
+type ReportFilters = {
+  building: string
+  category: string
+  status: string
+  fromMonth: string
+  toMonth: string
 }
 
 export function DebtReportPage() {
@@ -150,19 +136,6 @@ export function DebtReportPage() {
     }
   })
 
-  const resetFilters = () => {
-    setAcademicYear('2025 - 2026')
-    setSemester('semester_2')
-    setBuilding('all')
-    setCategory('all')
-    setStatus('all')
-    setFromMonth('1')
-    setToMonth('6')
-    setKeyword('')
-    setSortBy('overdue')
-    setPage(1)
-  }
-
   const exportReport = () => {
     const csv = [
       [
@@ -198,6 +171,46 @@ export function DebtReportPage() {
     label: t('debtReport.month', { month: index + 1 }),
   }))
 
+  const advancedFilters: ReportFilters = { building, category, status, fromMonth, toMonth }
+  const defaultAdvancedFilters: ReportFilters = {
+    building: 'all',
+    category: 'all',
+    status: 'all',
+    fromMonth: '1',
+    toMonth: '6',
+  }
+  const advancedFilterOptions: Record<
+    keyof ReportFilters,
+    Array<{ value: string; label: string }>
+  > = {
+    building: [
+      { value: 'all', label: t('debtReport.filters.allBuildings') },
+      ...DEBT_REPORT_BUILDINGS.map((value) => ({ value, label: displayBuilding(value) })),
+    ],
+    category: [
+      { value: 'all', label: t('debtReport.filters.allCategories') },
+      ...DEBT_REPORT_CATEGORIES.map((value) => ({
+        value,
+        label: t(`revenueReport.categories.${value}`),
+      })),
+    ],
+    status: [
+      { value: 'all', label: t('debtReport.filters.allStatuses') },
+      ...(['overdue', 'reminder', 'new', 'paid'] as const).map((value) => ({
+        value,
+        label: t(`debtReport.status.${value}`),
+      })),
+    ],
+    fromMonth: monthOptions.map((item) => ({
+      ...item,
+      label: `${t('debtReport.filters.from')} ${item.label}`,
+    })),
+    toMonth: monthOptions.map((item) => ({
+      ...item,
+      label: `${t('debtReport.filters.to')} ${item.label}`,
+    })),
+  }
+
   return (
     <section className="app-scrollbar flex h-full min-h-0 flex-col gap-3 overflow-y-auto text-[13px] xl:overflow-hidden">
       <header className="flex shrink-0 flex-wrap items-center justify-between gap-3">
@@ -211,124 +224,123 @@ export function DebtReportPage() {
         </PermissionGate>
       </header>
 
-      <div className="border-app-border bg-surface grid shrink-0 gap-2 rounded-xl border p-3 sm:grid-cols-2 lg:grid-cols-4 2xl:grid-cols-[150px_140px_150px_165px_165px_140px_140px_auto]">
-        <Dropdown
-          value={academicYear}
-          onChange={(value) => {
-            setAcademicYear(value)
+      <section className="border-app-border bg-surface shrink-0 rounded-xl border p-3">
+        <SearchToolbar<ReportFilters>
+          keyword={keyword}
+          onSearch={(value) => {
+            setKeyword(value)
             setPage(1)
           }}
-          options={DEBT_REPORT_ACADEMIC_YEARS.map((value) => ({ value, label: value }))}
-        />
-        <Dropdown
-          value={semester}
-          onChange={(value) => {
-            setSemester(value)
+          placeholder={t('debtReport.filters.search')}
+          leading={
+            <div className="flex flex-wrap items-center gap-2">
+              <Dropdown
+                value={academicYear}
+                onChange={(value) => {
+                  setAcademicYear(value)
+                  setPage(1)
+                }}
+                options={DEBT_REPORT_ACADEMIC_YEARS.map((value) => ({ value, label: value }))}
+              />
+              <Dropdown
+                value={semester}
+                onChange={(value) => {
+                  setSemester(value)
+                  setPage(1)
+                }}
+                options={['semester_1', 'semester_2'].map((value) => ({
+                  value,
+                  label: t(`revenueReport.semesters.${value}`),
+                }))}
+              />
+            </div>
+          }
+          filters={advancedFilters}
+          defaultFilters={defaultAdvancedFilters}
+          onApply={(next) => {
+            setBuilding(next.building as typeof building)
+            setCategory(next.category as typeof category)
+            setStatus(next.status as typeof status)
+            setFromMonth(next.fromMonth as typeof fromMonth)
+            setToMonth(next.toMonth as typeof toMonth)
             setPage(1)
           }}
-          options={['semester_1', 'semester_2'].map((value) => ({
-            value,
-            label: t(`revenueReport.semesters.${value}`),
-          }))}
+          activeChips={(Object.keys(advancedFilterOptions) as Array<keyof ReportFilters>)
+            .filter((key) => advancedFilters[key] !== defaultAdvancedFilters[key])
+            .map((key) => ({
+              key,
+              label: `${t(`searchToolbar.fields.${key}`)}: ${
+                advancedFilterOptions[key].find((option) => option.value === advancedFilters[key])
+                  ?.label ?? advancedFilters[key]
+              }`,
+            }))}
+          renderFields={(draft, setField) => (
+            <>
+              <SearchSelect
+                label={t('searchToolbar.fields.building')}
+                value={draft.building}
+                onChange={(value) => setField('building', value)}
+                options={advancedFilterOptions.building}
+              />
+              <SearchSelect
+                label={t('searchToolbar.fields.category')}
+                value={draft.category}
+                onChange={(value) => setField('category', value)}
+                options={advancedFilterOptions.category}
+              />
+              <SearchSelect
+                label={t('searchToolbar.fields.status')}
+                value={draft.status}
+                onChange={(value) => setField('status', value)}
+                options={advancedFilterOptions.status}
+              />
+              <SearchSelect
+                label={t('searchToolbar.fields.fromMonth')}
+                value={draft.fromMonth}
+                onChange={(value) => setField('fromMonth', value)}
+                options={advancedFilterOptions.fromMonth}
+              />
+              <SearchSelect
+                label={t('searchToolbar.fields.toMonth')}
+                value={draft.toMonth}
+                onChange={(value) => setField('toMonth', value)}
+                options={advancedFilterOptions.toMonth}
+              />
+            </>
+          )}
         />
-        <Dropdown
-          value={building}
-          onChange={(value) => {
-            setBuilding(value)
-            setPage(1)
-          }}
-          options={[
-            { value: 'all', label: t('debtReport.filters.allBuildings') },
-            ...DEBT_REPORT_BUILDINGS.map((value) => ({ value, label: displayBuilding(value) })),
-          ]}
-        />
-        <Dropdown
-          value={category}
-          onChange={(value) => {
-            setCategory(value)
-            setPage(1)
-          }}
-          options={[
-            { value: 'all', label: t('debtReport.filters.allCategories') },
-            ...DEBT_REPORT_CATEGORIES.map((value) => ({
-              value,
-              label: t(`revenueReport.categories.${value}`),
-            })),
-          ]}
-        />
-        <Dropdown
-          value={status}
-          onChange={(value) => {
-            setStatus(value)
-            setPage(1)
-          }}
-          options={[
-            { value: 'all', label: t('debtReport.filters.allStatuses') },
-            ...(['overdue', 'reminder', 'new', 'paid'] as const).map((value) => ({
-              value,
-              label: t(`debtReport.status.${value}`),
-            })),
-          ]}
-        />
-        <Dropdown
-          value={fromMonth}
-          onChange={(value) => {
-            setFromMonth(value)
-            setPage(1)
-          }}
-          options={monthOptions.map((item) => ({
-            ...item,
-            label: `${t('debtReport.filters.from')} ${item.label}`,
-          }))}
-        />
-        <Dropdown
-          value={toMonth}
-          onChange={(value) => {
-            setToMonth(value)
-            setPage(1)
-          }}
-          options={monthOptions.map((item) => ({
-            ...item,
-            label: `${t('debtReport.filters.to')} ${item.label}`,
-          }))}
-        />
-        <Button variant="secondary" onClick={resetFilters}>
-          <span className="flex items-center justify-center gap-2 whitespace-nowrap">
-            <RotateCcw size={15} /> {t('debtReport.filters.reset')}
-          </span>
-        </Button>
-      </div>
+      </section>
 
-      <div className="grid shrink-0 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <DebtMetricCard
+      <StatCardGrid count={4}>
+        <StatCard
           icon={Banknote}
           label={t('debtReport.metrics.totalDebt')}
           value={currency(totalDebt)}
-          note={t('debtReport.metrics.unpaidTotal')}
-          tone="soft-danger"
+          note={{ text: t('debtReport.metrics.unpaidTotal') }}
+          tone="red"
         />
-        <DebtMetricCard
+        <StatCard
           icon={Clock3}
           label={t('debtReport.metrics.overdue')}
           value={currency(overdueDebt)}
-          note={t('debtReport.metrics.needsAction')}
-          tone="soft-warning"
+          note={{ text: t('debtReport.metrics.needsAction') }}
+          tone="orange"
         />
-        <DebtMetricCard
+        <StatCard
           icon={FileText}
           label={t('debtReport.metrics.current')}
           value={currency(currentDebt)}
-          note={t('debtReport.metrics.notDue')}
-          tone="soft-primary"
+          note={{ text: t('debtReport.metrics.notDue') }}
+          tone="blue"
         />
-        <DebtMetricCard
+        <StatCard
           icon={CheckCircle2}
           label={t('debtReport.metrics.collected')}
           value={currency(collected)}
-          note={t('debtReport.metrics.selectedPeriod')}
-          tone="soft-success"
+          note={{ text: t('debtReport.metrics.selectedPeriod') }}
+          tone="green"
         />
-      </div>
+      </StatCardGrid>
 
       <div className="grid shrink-0 gap-3 xl:min-h-0 xl:flex-[0.9_1_0%] xl:shrink xl:grid-cols-12">
         <article className="border-app-border bg-surface flex h-[275px] flex-col rounded-xl border p-3 xl:col-span-7 xl:h-full">
@@ -469,18 +481,6 @@ export function DebtReportPage() {
       <article className="border-app-border bg-surface flex min-h-[360px] shrink-0 flex-[1.1_1_0%] flex-col overflow-hidden rounded-xl border xl:min-h-0 xl:shrink">
         <div className="border-app-border flex shrink-0 flex-wrap items-center gap-2 border-b p-3">
           <h2 className="text-app mr-auto text-sm font-semibold">{t('debtReport.table.title')}</h2>
-          <label className="focus-group border-app-border bg-surface flex min-w-[250px] items-center rounded-lg border px-3">
-            <Search size={15} className="text-app-muted shrink-0" />
-            <input
-              value={keyword}
-              onChange={(event) => {
-                setKeyword(event.target.value)
-                setPage(1)
-              }}
-              placeholder={t('debtReport.filters.search')}
-              className="text-app min-w-0 flex-1 bg-transparent px-2 py-2 outline-none"
-            />
-          </label>
           <Dropdown
             className="w-52"
             value={sortBy}

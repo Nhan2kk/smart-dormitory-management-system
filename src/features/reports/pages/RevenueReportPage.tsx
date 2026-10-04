@@ -1,5 +1,4 @@
-import { Banknote, BedDouble, Download, Grid2X2, Printer, RotateCcw, Zap } from 'lucide-react'
-import type { LucideIcon } from 'lucide-react'
+import { Banknote, BedDouble, Download, Grid2X2, Printer, Zap } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -17,7 +16,15 @@ import {
   YAxis,
 } from 'recharts'
 import { useAppStore } from '../../../app/store'
-import { Button, Dropdown, PermissionGate } from '../../../common/components'
+import {
+  Button,
+  Dropdown,
+  PermissionGate,
+  SearchSelect,
+  SearchToolbar,
+  StatCard,
+  StatCardGrid,
+} from '../../../common/components'
 import { PERMISSIONS } from '../../../common/constants'
 import { RevenueCategoryTable, RevenueTopRoomsTable } from '../components/RevenueReportTables'
 import type { RevenueCategory, RevenueSnapshot } from '../../../common/types'
@@ -37,38 +44,7 @@ const CATEGORY_STYLE: Record<RevenueCategory, { fill: string; marker: string }> 
 
 const sumAmount = (rows: RevenueSnapshot[]) => rows.reduce((total, row) => total + row.amount, 0)
 
-function RevenueMetricCard({
-  icon: Icon,
-  label,
-  value,
-  change,
-  tone,
-}: {
-  icon: LucideIcon
-  label: string
-  value: string
-  change: number
-  tone: string
-}) {
-  const { t } = useTranslation()
-  return (
-    <article className="border-app-border bg-surface flex min-h-24 items-center gap-3 rounded-xl border p-3">
-      <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${tone}`}>
-        <Icon size={22} />
-      </span>
-      <div className="min-w-0 flex-1">
-        <h2 className="text-app-muted text-sm font-semibold">{label}</h2>
-        <strong className="text-app mt-1 block truncate text-[22px] leading-none font-semibold">
-          {value}
-        </strong>
-        <p className={`mt-1 ${change >= 0 ? 'text-success' : 'text-danger'}`}>
-          {change >= 0 ? '↑' : '↓'} {Math.abs(change)}%{' '}
-          <span className="text-app-muted">{t('revenueReport.metrics.vsPrevious')}</span>
-        </p>
-      </div>
-    </article>
-  )
-}
+type ReportFilters = { fromMonth: string; toMonth: string; building: string; category: string }
 
 export function RevenueReportPage() {
   const { t, i18n } = useTranslation()
@@ -176,15 +152,6 @@ export function RevenueReportPage() {
     change: changeRate(categoryTotals[category], previousCategoryTotals[category]),
   }))
 
-  const resetFilters = () => {
-    setAcademicYear('2025 - 2026')
-    setSemester('semester_2')
-    setFromMonth('4')
-    setToMonth('6')
-    setBuilding('all')
-    setCategory('all')
-  }
-
   const exportCsv = () => {
     const csv = [
       [
@@ -214,6 +181,38 @@ export function RevenueReportPage() {
     notify(t('revenueReport.messages.printOpened'), 'success')
   }
 
+  const advancedFilters: ReportFilters = { fromMonth, toMonth, building, category }
+  const defaultAdvancedFilters: ReportFilters = {
+    fromMonth: '1',
+    toMonth: '6',
+    building: 'all',
+    category: 'all',
+  }
+  const advancedFilterOptions: Record<
+    keyof ReportFilters,
+    Array<{ value: string; label: string }>
+  > = {
+    fromMonth: Array.from({ length: 12 }, (_, index) => ({
+      value: String(index + 1),
+      label: t('revenueReport.filters.fromMonth', { month: index + 1 }),
+    })),
+    toMonth: Array.from({ length: 12 }, (_, index) => ({
+      value: String(index + 1),
+      label: t('revenueReport.filters.toMonth', { month: index + 1 }),
+    })),
+    building: [
+      { value: 'all', label: t('revenueReport.filters.allBuildings') },
+      ...REVENUE_BUILDINGS.map((value) => ({ value, label: displayBuilding(value) })),
+    ],
+    category: [
+      { value: 'all', label: t('revenueReport.filters.allCategories') },
+      ...REVENUE_CATEGORIES.map((value) => ({
+        value,
+        label: t(`revenueReport.categories.${value}`),
+      })),
+    ],
+  }
+
   return (
     <section className="app-scrollbar flex h-full min-h-0 flex-col gap-3 overflow-y-auto text-[13px] xl:overflow-hidden">
       <header className="flex shrink-0 flex-wrap items-center justify-between gap-3">
@@ -234,98 +233,121 @@ export function RevenueReportPage() {
         </PermissionGate>
       </header>
 
-      <div className="border-app-border bg-surface grid shrink-0 gap-2 rounded-xl border p-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-[180px_130px_140px_140px_160px_minmax(170px,1fr)_auto]">
-        <Dropdown
-          value={academicYear}
-          onChange={setAcademicYear}
-          options={REVENUE_ACADEMIC_YEARS.map((value) => ({
-            value,
-            label: `${t('revenueReport.filters.academicYear')}: ${value}`,
-          }))}
+      <section className="border-app-border bg-surface shrink-0 rounded-xl border p-3">
+        <SearchToolbar<ReportFilters>
+          leading={
+            <div className="flex flex-wrap items-center gap-2">
+              <Dropdown
+                value={academicYear}
+                onChange={setAcademicYear}
+                options={REVENUE_ACADEMIC_YEARS.map((value) => ({
+                  value,
+                  label: `${t('revenueReport.filters.academicYear')}: ${value}`,
+                }))}
+              />
+              <Dropdown
+                value={semester}
+                onChange={setSemester}
+                options={['semester_1', 'semester_2'].map((value) => ({
+                  value,
+                  label: t(`revenueReport.semesters.${value}`),
+                }))}
+              />
+            </div>
+          }
+          filters={advancedFilters}
+          defaultFilters={defaultAdvancedFilters}
+          onApply={(next) => {
+            setFromMonth(next.fromMonth as typeof fromMonth)
+            setToMonth(next.toMonth as typeof toMonth)
+            setBuilding(next.building as typeof building)
+            setCategory(next.category as typeof category)
+          }}
+          activeChips={(Object.keys(advancedFilterOptions) as Array<keyof ReportFilters>)
+            .filter((key) => advancedFilters[key] !== defaultAdvancedFilters[key])
+            .map((key) => ({
+              key,
+              label: `${t(`searchToolbar.fields.${key}`)}: ${
+                advancedFilterOptions[key].find((option) => option.value === advancedFilters[key])
+                  ?.label ?? advancedFilters[key]
+              }`,
+            }))}
+          renderFields={(draft, setField) => (
+            <>
+              <SearchSelect
+                label={t('searchToolbar.fields.fromMonth')}
+                value={draft.fromMonth}
+                onChange={(value) => setField('fromMonth', value)}
+                options={advancedFilterOptions.fromMonth}
+              />
+              <SearchSelect
+                label={t('searchToolbar.fields.toMonth')}
+                value={draft.toMonth}
+                onChange={(value) => setField('toMonth', value)}
+                options={advancedFilterOptions.toMonth}
+              />
+              <SearchSelect
+                label={t('searchToolbar.fields.building')}
+                value={draft.building}
+                onChange={(value) => setField('building', value)}
+                options={advancedFilterOptions.building}
+              />
+              <SearchSelect
+                label={t('searchToolbar.fields.category')}
+                value={draft.category}
+                onChange={(value) => setField('category', value)}
+                options={advancedFilterOptions.category}
+              />
+            </>
+          )}
         />
-        <Dropdown
-          value={semester}
-          onChange={setSemester}
-          options={['semester_1', 'semester_2'].map((value) => ({
-            value,
-            label: t(`revenueReport.semesters.${value}`),
-          }))}
-        />
-        <Dropdown
-          value={fromMonth}
-          onChange={setFromMonth}
-          options={Array.from({ length: 12 }, (_, index) => ({
-            value: String(index + 1),
-            label: t('revenueReport.filters.fromMonth', { month: index + 1 }),
-          }))}
-        />
-        <Dropdown
-          value={toMonth}
-          onChange={setToMonth}
-          options={Array.from({ length: 12 }, (_, index) => ({
-            value: String(index + 1),
-            label: t('revenueReport.filters.toMonth', { month: index + 1 }),
-          }))}
-        />
-        <Dropdown
-          value={building}
-          onChange={setBuilding}
-          options={[
-            { value: 'all', label: t('revenueReport.filters.allBuildings') },
-            ...REVENUE_BUILDINGS.map((value) => ({ value, label: displayBuilding(value) })),
-          ]}
-        />
-        <Dropdown
-          value={category}
-          onChange={setCategory}
-          options={[
-            { value: 'all', label: t('revenueReport.filters.allCategories') },
-            ...REVENUE_CATEGORIES.map((value) => ({
-              value,
-              label: t(`revenueReport.categories.${value}`),
-            })),
-          ]}
-        />
-        <Button variant="secondary" onClick={resetFilters}>
-          <span className="flex items-center justify-center gap-2 whitespace-nowrap">
-            <RotateCcw size={15} /> {t('revenueReport.filters.reset')}
-          </span>
-        </Button>
-      </div>
+      </section>
 
-      <div className="grid shrink-0 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <RevenueMetricCard
+      <StatCardGrid count={4}>
+        <StatCard
           icon={Banknote}
           label={t('revenueReport.metrics.total')}
           value={currency(total)}
-          change={changeRate(total, previousTotal)}
-          tone="soft-success"
+          trend={{
+            value: changeRate(total, previousTotal),
+            label: t('revenueReport.metrics.vsPrevious'),
+          }}
+          tone="green"
         />
-        <RevenueMetricCard
+        <StatCard
           icon={BedDouble}
           label={t('revenueReport.categories.room')}
           value={currency(categoryTotals.room)}
-          change={changeRate(categoryTotals.room, previousCategoryTotals.room)}
-          tone="soft-primary"
+          trend={{
+            value: changeRate(categoryTotals.room, previousCategoryTotals.room),
+            label: t('revenueReport.metrics.vsPrevious'),
+          }}
+          tone="blue"
         />
-        <RevenueMetricCard
+        <StatCard
           icon={Zap}
           label={t('revenueReport.categories.utilities')}
           value={currency(categoryTotals.utilities)}
-          change={changeRate(categoryTotals.utilities, previousCategoryTotals.utilities)}
-          tone="soft-warning"
+          trend={{
+            value: changeRate(categoryTotals.utilities, previousCategoryTotals.utilities),
+            label: t('revenueReport.metrics.vsPrevious'),
+          }}
+          tone="orange"
         />
-        <RevenueMetricCard
+        <StatCard
           icon={Grid2X2}
           label={t('revenueReport.metrics.other')}
           value={currency(categoryTotals.services + categoryTotals.penalties)}
-          change={changeRate(
-            categoryTotals.services + categoryTotals.penalties,
-            previousCategoryTotals.services + previousCategoryTotals.penalties,
-          )}
-          tone="soft-accent"
+          trend={{
+            value: changeRate(
+              categoryTotals.services + categoryTotals.penalties,
+              previousCategoryTotals.services + previousCategoryTotals.penalties,
+            ),
+            label: t('revenueReport.metrics.vsPrevious'),
+          }}
+          tone="violet"
         />
-      </div>
+      </StatCardGrid>
 
       <div className="grid shrink-0 gap-3 xl:min-h-0 xl:flex-[1.15_1_0%] xl:shrink xl:grid-cols-12">
         <article className="border-app-border bg-surface flex h-[310px] flex-col rounded-xl border p-3 xl:col-span-8 xl:h-full">

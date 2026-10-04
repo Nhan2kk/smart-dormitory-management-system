@@ -696,9 +696,12 @@ export const en = {
       inspectionDate: 'Inspection date',
       inspectionScheduledNotice: 'Accepted. The room will be inspected on {{date}}.',
       inspectedNotice: 'Assets inspected. Refund (if any) and approve to finish.',
-      pendingStudentNotice: 'Waiting for the dormitory office to accept and confirm an inspection date.',
-      inspectionScheduledStudentNotice: 'The office will inspect your room on {{date}}. Please be present or prepare the room.',
-      inspectedStudentNotice: 'Your room was inspected. The office is finishing the refund and approval.',
+      pendingStudentNotice:
+        'Waiting for the dormitory office to accept and confirm an inspection date.',
+      inspectionScheduledStudentNotice:
+        'The office will inspect your room on {{date}}. Please be present or prepare the room.',
+      inspectedStudentNotice:
+        'Your room was inspected. The office is finishing the refund and approval.',
       title: 'Room checkout request details',
       empty: 'Select a request to view its details.',
       studentInfo: 'Student information',
@@ -770,13 +773,16 @@ export const en = {
       title: 'Accept checkout request',
       hint: 'Pick the inspection date. It will be sent back to the student.',
       rule: 'From today and before the expected checkout date.',
-      noValidDate: 'The expected checkout date is too close for a valid inspection date. Reject or ask the student to change it.',
+      noValidDate:
+        'The expected checkout date is too close for a valid inspection date. Reject or ask the student to change it.',
     },
     inspectModal: {
       title: 'Room asset inspection',
       hint: 'Mark each asset condition (with photo evidence) and enter extra charges. Amounts the dormitory owes the student are still offset automatically.',
-      awaitingSettlementHint: 'The student still has to pay: bills are sent and approval is blocked until paid.',
-      readyForRefundHint: 'No extra payment from the student. After saving, continue with Refund & approve.',
+      awaitingSettlementHint:
+        'The student still has to pay: bills are sent and approval is blocked until paid.',
+      readyForRefundHint:
+        'No extra payment from the student. After saving, continue with Refund & approve.',
     },
     refundModal: {
       title: 'Refund & approve checkout',
@@ -1047,8 +1053,10 @@ export const en = {
       transferReason: 'Transfer reason',
       checkoutDate: 'Expected checkout date',
       preferredInspectionDate: 'Date staff may inspect the room',
-      preferredInspectionHint: 'Must be today or later and before the expected checkout date. Staff may adjust it.',
-      inspectionDateTooClose: 'The expected checkout date is too close for a valid inspection date. Please choose a later date (tomorrow at the earliest).',
+      preferredInspectionHint:
+        'Must be today or later and before the expected checkout date. Staff may adjust it.',
+      inspectionDateTooClose:
+        'The expected checkout date is too close for a valid inspection date. Please choose a later date (tomorrow at the earliest).',
       checkoutReason: 'Checkout reason',
       issueType: 'Issue type',
       location: 'Location',
@@ -1068,10 +1076,10 @@ export const en = {
           periodEnded: 'Your current stay period has ended, so no price difference is charged.',
         },
       },
-    priceAck: {
-      extra: 'I confirm I will pay an additional {{amount}}',
-      refund: 'I confirm I will receive a refund of {{amount}}',
-    },
+      priceAck: {
+        extra: 'I confirm I will pay an additional {{amount}}',
+        refund: 'I confirm I will receive a refund of {{amount}}',
+      },
       roomTransfer: { title: 'Create room transfer request' },
       roomCheckout: { title: 'Create room checkout request' },
       supportMaintenance: { title: 'Create support & maintenance request' },
@@ -1087,7 +1095,8 @@ export const en = {
     messages: {
       required: 'Please complete all required information.',
       checkoutDatePast: 'The expected checkout date cannot be in the past.',
-      inspectionDateInvalid: 'Inspection date must be today or later and before the expected checkout date.',
+      inspectionDateInvalid:
+        'Inspection date must be today or later and before the expected checkout date.',
       created: 'Request submitted successfully.',
     },
     created: {
@@ -3122,6 +3131,7 @@ export const en = {
     },
   },
   iotDevices: {
+    actions: { ping: 'Check signal', edit: 'Edit settings', delete: 'Delete device' },
     title: 'IoT Devices & Sensors Management',
     addDevice: 'Add Device',
     filters: {
@@ -3500,5 +3510,47 @@ export const en = {
       retrainInterrupted: 'Interrupted because the service restarted',
       retrainNotConfigured: 'ANOMALY_MODEL_STORE_DIR is not configured for the AI service',
     },
+  },
+  searchToolbar: {
+    buildingName: 'Building {{name}}',
+    fields: {
+      fromMonth: 'From month',
+      toMonth: 'To month',
+      building: 'Building',
+      floor: 'Floor',
+      room: 'Room',
+      status: 'Status',
+      condition: 'Condition',
+      category: 'Category',
+      priority: 'Priority',
+      issueType: 'Issue type',
+      requestType: 'Request type',
+      dateRange: 'Date range',
+      effectiveRange: 'Effective period',
+      severity: 'Severity',
+      currentBuilding: 'Current building',
+      desiredBuilding: 'Desired building',
+      roomType: 'Room type',
+      paymentStatus: 'Payment status',
+      chargeType: 'Charge type',
+      method: 'Payment method',
+      academicYear: 'Academic year',
+      semester: 'Semester',
+      month: 'Month',
+      monthRange: 'Month range',
+      billType: 'Bill type',
+    },
+    search: 'Search',
+    advanced: 'Advanced search',
+    advancedShort: 'Advanced',
+    activeFilters: 'Filtering by:',
+    removeFilter: 'Remove this filter',
+    clearAll: 'Clear all',
+    clearKeyword: 'Clear keyword',
+    reset: 'Reset',
+    cancel: 'Cancel',
+    apply: 'Apply',
+    from: 'From',
+    to: 'To',
   },
 } as const

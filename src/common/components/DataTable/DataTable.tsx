@@ -11,11 +11,12 @@ import {
   Settings,
   Columns3,
 } from 'lucide-react'
-import { useContext, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import type { CSSProperties, PointerEvent as ReactPointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AuthStoreContext } from '../../../app/store/auth.store'
 import type { DataTableColumn, DataTableProps, DataTableSort } from '../../types'
+import { FloatingLayer } from '../FloatingLayer/FloatingLayer'
 import { LoadingOverlay } from '../LoadingOverlay'
 import { Pagination } from '../Pagination'
 import { DataTableSelectionToolbar } from './DataTableSelectionToolbar'
@@ -89,6 +90,7 @@ export function DataTable<T>({
   const [internalSort, setInternalSort] = useState<DataTableSort>(null)
   const [internalSelected, setInternalSelected] = useState<(string | number)[]>([])
   const [openMenu, setOpenMenu] = useState<string | null>(null)
+  const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null)
   // Bố cục nhớ theo người dùng: mặc định lấy id người đang đăng nhập, cùng định dạng khóa cũ.
   const layoutScope = layoutPersistence?.scopeKey || currentUserId
   const storageKey =
@@ -258,16 +260,7 @@ export function DataTable<T>({
       /* Storage is optional. */
     }
   }, [storageKey, layout])
-  useEffect(() => {
-    if (!openMenu) return
-    const close = (event: MouseEvent) => {
-      if (event.target instanceof Element && !event.target.closest('[data-table-column-menu]')) {
-        setOpenMenu(null)
-      }
-    }
-    document.addEventListener('mousedown', close)
-    return () => document.removeEventListener('mousedown', close)
-  }, [openMenu])
+  const closeMenu = useCallback(() => setOpenMenu(null), [])
 
   const setWidth = (column: DataTableColumn<T>, width: number) => {
     const minimum = px(column.minWidth) ?? 64
@@ -388,7 +381,12 @@ export function DataTable<T>({
   }
   const mobileSortColumns = ordered.filter(canSort)
   const mobileColumns = columns.filter(
-    (column) => !column.hideOnCard && column.dataColumn !== 'index',
+    (column) =>
+      !column.hideOnCard && column.dataColumn !== 'index' && column.dataColumn !== 'actions',
+  )
+  // Cột thao tác hiện ở góc phải card thay vì thành một dòng "nhãn: giá trị".
+  const mobileActionsColumn = columns.find(
+    (column) => column.dataColumn === 'actions' && !column.hideOnCard,
   )
   const mobileTitleColumn =
     mobileColumns.find((column) => column.mobileRole === 'title') ??
@@ -527,132 +525,130 @@ export function DataTable<T>({
                       </span>
                     )}
                     {hasColumnMenu(column) && (
-                      <div
-                        className="absolute top-1/2 right-0 -translate-y-1/2"
-                        data-table-column-menu
-                      >
+                      <div className="absolute top-1/2 right-0 -translate-y-1/2">
                         <button
                           type="button"
                           className={`text-app-muted rounded p-0.5 hover:bg-secondary/20 focus:opacity-100 group-hover:opacity-100 group-focus-within:opacity-100 ${openMenu === column.key ? 'opacity-100' : 'opacity-0'}`}
                           aria-label={t('dataTable.columnMenu', { column: String(column.header) })}
                           aria-expanded={openMenu === column.key}
-                          onClick={() => setOpenMenu(openMenu === column.key ? null : column.key)}
+                          onClick={(event) => {
+                            setMenuAnchor(event.currentTarget)
+                            setOpenMenu(openMenu === column.key ? null : column.key)
+                          }}
                         >
                           <MoreVertical size={15} />
                         </button>
-                        {openMenu === column.key && (
-                          <div className="border-app-border bg-surface text-app absolute right-0 z-30 mt-1 w-48 rounded-lg border p-1 text-[13px] font-normal shadow-lg">
-                            {canPin(column) &&
-                              (['left', 'right', false] as const).map((side) => {
-                                const active = pinFor(column) === side
-                                const Icon =
-                                  side === 'left'
-                                    ? ArrowLeft
-                                    : side === 'right'
-                                      ? ArrowRight
-                                      : PinOff
-                                return (
-                                  <button
-                                    key={String(side)}
-                                    type="button"
-                                    className={`group/menu-item flex w-full items-center gap-2 rounded-md px-1.5 py-1 text-left font-normal transition-colors hover:bg-secondary/20 hover:text-primary focus-visible:bg-secondary/20 focus-visible:text-primary focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 ${active ? 'bg-secondary/20 text-primary' : 'text-app'}`}
-                                    disabled={!canPinSide(column, side)}
-                                    title={
-                                      !canPinSide(column, side)
-                                        ? t('dataTable.pinLimit')
-                                        : undefined
-                                    }
-                                    aria-pressed={active}
-                                    onClick={() => setPin(column, side)}
+                        <FloatingLayer
+                          anchor={menuAnchor}
+                          open={openMenu === column.key}
+                          onClose={closeMenu}
+                          role="menu"
+                          className="w-48 p-1 text-[13px] font-normal"
+                        >
+                          {canPin(column) &&
+                            (['left', 'right', false] as const).map((side) => {
+                              const active = pinFor(column) === side
+                              const Icon =
+                                side === 'left' ? ArrowLeft : side === 'right' ? ArrowRight : PinOff
+                              return (
+                                <button
+                                  key={String(side)}
+                                  type="button"
+                                  className={`group/menu-item flex w-full items-center gap-2 rounded-md px-1.5 py-1 text-left font-normal transition-colors hover:bg-secondary/20 hover:text-primary focus-visible:bg-secondary/20 focus-visible:text-primary focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 ${active ? 'bg-secondary/20 text-primary' : 'text-app'}`}
+                                  disabled={!canPinSide(column, side)}
+                                  title={
+                                    !canPinSide(column, side) ? t('dataTable.pinLimit') : undefined
+                                  }
+                                  aria-pressed={active}
+                                  onClick={() => setPin(column, side)}
+                                >
+                                  <span
+                                    className={`flex size-6 shrink-0 items-center justify-center rounded-md group-hover/menu-item:bg-primary/10 group-focus-visible/menu-item:bg-primary/10 ${active ? 'bg-primary/10' : 'bg-surface-muted'}`}
                                   >
-                                    <span
-                                      className={`flex size-6 shrink-0 items-center justify-center rounded-md group-hover/menu-item:bg-primary/10 group-focus-visible/menu-item:bg-primary/10 ${active ? 'bg-primary/10' : 'bg-surface-muted'}`}
-                                    >
-                                      <Icon size={15} aria-hidden="true" />
-                                    </span>
-                                    <span>
-                                      {side === 'left'
-                                        ? t('dataTable.pinLeft')
-                                        : side === 'right'
-                                          ? t('dataTable.pinRight')
-                                          : t('dataTable.unpin')}
-                                    </span>
-                                  </button>
-                                )
-                              })}
-                            {canPin(column) && canResize(column) && (
-                              <div className="border-app-border my-1 border-t" />
-                            )}
-                            {canHide(column) && (
-                              <button
-                                type="button"
-                                className="group/menu-item text-app flex w-full items-center gap-2 rounded-md px-1.5 py-1 text-left font-normal transition-colors hover:bg-secondary/20 hover:text-primary focus-visible:bg-secondary/20 focus-visible:text-primary focus-visible:outline-none"
-                                onClick={() => {
-                                  setLayout((previous) => ({
-                                    ...previous,
-                                    hidden: { ...previous.hidden, [column.key]: true },
-                                  }))
-                                  setOpenMenu(null)
-                                }}
-                              >
-                                <span className="bg-surface-muted flex size-6 shrink-0 items-center justify-center rounded-md group-hover/menu-item:bg-primary/10 group-focus-visible/menu-item:bg-primary/10">
-                                  <EyeOff size={15} aria-hidden="true" />
-                                </span>
-                                <span>{t('dataTable.hideColumn')}</span>
-                              </button>
-                            )}
-                            {hiddenCount > 0 && (
-                              <button
-                                type="button"
-                                className="group/menu-item text-app flex w-full items-center gap-2 rounded-md px-1.5 py-1 text-left font-normal transition-colors hover:bg-secondary/20 hover:text-primary focus-visible:bg-secondary/20 focus-visible:text-primary focus-visible:outline-none"
-                                onClick={() => {
-                                  setLayout((previous) => ({ ...previous, hidden: {} }))
-                                  setOpenMenu(null)
-                                }}
-                              >
-                                <span className="bg-surface-muted flex size-6 shrink-0 items-center justify-center rounded-md group-hover/menu-item:bg-primary/10 group-focus-visible/menu-item:bg-primary/10">
-                                  <Columns3 size={15} aria-hidden="true" />
-                                </span>
-                                <span>{t('dataTable.showAllColumns', { count: hiddenCount })}</span>
-                              </button>
-                            )}
-                            {(canHide(column) || hiddenCount > 0) && (
-                              <div className="border-app-border my-1 border-t" />
-                            )}
-                            {canResize(column) && (
-                              <button
-                                type="button"
-                                className="group/menu-item text-app flex w-full items-center gap-2 rounded-md px-1.5 py-1 text-left font-normal transition-colors hover:bg-secondary/20 hover:text-primary focus-visible:bg-secondary/20 focus-visible:text-primary focus-visible:outline-none"
-                                onClick={() => {
-                                  setLayout((previous) => {
-                                    const widths = { ...previous.widths }
-                                    delete widths[column.key]
-                                    return { ...previous, widths }
-                                  })
-                                  setOpenMenu(null)
-                                }}
-                              >
-                                <span className="bg-surface-muted flex size-6 shrink-0 items-center justify-center rounded-md group-hover/menu-item:bg-primary/10 group-focus-visible/menu-item:bg-primary/10">
-                                  <MoveHorizontal size={15} aria-hidden="true" />
-                                </span>
-                                <span>{t('dataTable.resetWidth')}</span>
-                              </button>
-                            )}
+                                    <Icon size={15} aria-hidden="true" />
+                                  </span>
+                                  <span>
+                                    {side === 'left'
+                                      ? t('dataTable.pinLeft')
+                                      : side === 'right'
+                                        ? t('dataTable.pinRight')
+                                        : t('dataTable.unpin')}
+                                  </span>
+                                </button>
+                              )
+                            })}
+                          {canPin(column) && canResize(column) && (
+                            <div className="border-app-border my-1 border-t" />
+                          )}
+                          {canHide(column) && (
                             <button
                               type="button"
                               className="group/menu-item text-app flex w-full items-center gap-2 rounded-md px-1.5 py-1 text-left font-normal transition-colors hover:bg-secondary/20 hover:text-primary focus-visible:bg-secondary/20 focus-visible:text-primary focus-visible:outline-none"
                               onClick={() => {
-                                setLayout(emptyLayout())
+                                setLayout((previous) => ({
+                                  ...previous,
+                                  hidden: { ...previous.hidden, [column.key]: true },
+                                }))
                                 setOpenMenu(null)
                               }}
                             >
                               <span className="bg-surface-muted flex size-6 shrink-0 items-center justify-center rounded-md group-hover/menu-item:bg-primary/10 group-focus-visible/menu-item:bg-primary/10">
-                                <Settings size={15} aria-hidden="true" />
+                                <EyeOff size={15} aria-hidden="true" />
                               </span>
-                              <span>{t('dataTable.resetLayout')}</span>
+                              <span>{t('dataTable.hideColumn')}</span>
                             </button>
-                          </div>
-                        )}
+                          )}
+                          {hiddenCount > 0 && (
+                            <button
+                              type="button"
+                              className="group/menu-item text-app flex w-full items-center gap-2 rounded-md px-1.5 py-1 text-left font-normal transition-colors hover:bg-secondary/20 hover:text-primary focus-visible:bg-secondary/20 focus-visible:text-primary focus-visible:outline-none"
+                              onClick={() => {
+                                setLayout((previous) => ({ ...previous, hidden: {} }))
+                                setOpenMenu(null)
+                              }}
+                            >
+                              <span className="bg-surface-muted flex size-6 shrink-0 items-center justify-center rounded-md group-hover/menu-item:bg-primary/10 group-focus-visible/menu-item:bg-primary/10">
+                                <Columns3 size={15} aria-hidden="true" />
+                              </span>
+                              <span>{t('dataTable.showAllColumns', { count: hiddenCount })}</span>
+                            </button>
+                          )}
+                          {(canHide(column) || hiddenCount > 0) && (
+                            <div className="border-app-border my-1 border-t" />
+                          )}
+                          {canResize(column) && (
+                            <button
+                              type="button"
+                              className="group/menu-item text-app flex w-full items-center gap-2 rounded-md px-1.5 py-1 text-left font-normal transition-colors hover:bg-secondary/20 hover:text-primary focus-visible:bg-secondary/20 focus-visible:text-primary focus-visible:outline-none"
+                              onClick={() => {
+                                setLayout((previous) => {
+                                  const widths = { ...previous.widths }
+                                  delete widths[column.key]
+                                  return { ...previous, widths }
+                                })
+                                setOpenMenu(null)
+                              }}
+                            >
+                              <span className="bg-surface-muted flex size-6 shrink-0 items-center justify-center rounded-md group-hover/menu-item:bg-primary/10 group-focus-visible/menu-item:bg-primary/10">
+                                <MoveHorizontal size={15} aria-hidden="true" />
+                              </span>
+                              <span>{t('dataTable.resetWidth')}</span>
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            className="group/menu-item text-app flex w-full items-center gap-2 rounded-md px-1.5 py-1 text-left font-normal transition-colors hover:bg-secondary/20 hover:text-primary focus-visible:bg-secondary/20 focus-visible:text-primary focus-visible:outline-none"
+                            onClick={() => {
+                              setLayout(emptyLayout())
+                              setOpenMenu(null)
+                            }}
+                          >
+                            <span className="bg-surface-muted flex size-6 shrink-0 items-center justify-center rounded-md group-hover/menu-item:bg-primary/10 group-focus-visible/menu-item:bg-primary/10">
+                              <Settings size={15} aria-hidden="true" />
+                            </span>
+                            <span>{t('dataTable.resetLayout')}</span>
+                          </button>
+                        </FloatingLayer>
                       </div>
                     )}
                   </div>
@@ -886,6 +882,11 @@ export function DataTable<T>({
                             </div>
                           )}
                         </div>
+                        {mobileActionsColumn && (
+                          <div className="shrink-0">
+                            {mobileActionsColumn.render(row, rowIndex(index))}
+                          </div>
+                        )}
                         {selectionEnabled && (
                           <input
                             type={features?.selection?.type}

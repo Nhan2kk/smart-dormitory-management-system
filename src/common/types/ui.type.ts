@@ -2,7 +2,7 @@ import type { ButtonHTMLAttributes, ReactNode } from 'react'
 import type { LucideIcon } from 'lucide-react'
 import type { SystemNotification } from './notification.type'
 
-import type { DashboardTone, UtilityUsageData } from './dashboard.type'
+import type { UtilityUsageData } from './dashboard.type'
 
 export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   children: ReactNode
@@ -48,14 +48,6 @@ export type NotificationCenterProps = {
   loading?: boolean
   socketConnected?: boolean
   error?: string | null
-}
-export type StatCardProps = {
-  label: string
-  value: number | string
-  description: string
-  icon: LucideIcon
-  tone?: DashboardTone
-  badge?: string
 }
 export type UtilityUsageChartProps = {
   data: UtilityUsageData

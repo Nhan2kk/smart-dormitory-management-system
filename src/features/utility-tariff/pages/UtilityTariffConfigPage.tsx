@@ -1,4 +1,5 @@
-import { Droplets, Info, Plus, Search, Zap } from 'lucide-react'
+import { Droplets, Info, Plus, Zap } from 'lucide-react'
+import { SearchDateRange, SearchSelect, SearchToolbar } from '../../../common/components'
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
@@ -65,10 +66,10 @@ export function UtilityTariffConfigPage() {
     setEffectiveUntil('')
     setModal(null)
   }
+  const displayDate = (value: string | null) =>
+    value ? `${value.slice(8, 10)}/${value.slice(5, 7)}/${value.slice(0, 4)}` : ''
   const filtered = tariffs.filter((tariff) => {
     const query = search.trim().toLocaleLowerCase(i18n.language)
-    const displayDate = (value: string | null) =>
-      value ? `${value.slice(8, 10)}/${value.slice(5, 7)}/${value.slice(0, 4)}` : ''
     const matchesSearch =
       !query ||
       [
@@ -135,53 +136,63 @@ export function UtilityTariffConfigPage() {
       </div>
 
       <section className="border-app-border bg-surface flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border">
-        <div className="flex shrink-0 flex-wrap items-end gap-3 p-3">
-          <label className="border-app-border bg-surface text-app-muted flex min-w-56 flex-1 items-center gap-2 rounded-lg border px-3 py-2">
-            <Search size={16} className="shrink-0" />
-            <input
-              type="search"
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              placeholder={t('utilityTariff.searchPlaceholder')}
-              aria-label={t('utilityTariff.searchPlaceholder')}
-              className="text-app min-w-0 flex-1 bg-transparent outline-none"
-            />
-          </label>
-          <label className="text-app-muted grid min-w-40 gap-1">
-            {t('utilityTariff.statusLabel')}
-            <select
-              value={statusFilter}
-              onChange={(event) => setStatusFilter(event.target.value as StatusFilter)}
-              className="border-app-border bg-surface text-app rounded-lg border px-3 py-2"
-            >
-              <option value="ALL">{t('utilityTariff.allStatuses')}</option>
-              <option value="ACTIVE">{t('utilityTariff.status.ACTIVE')}</option>
-              <option value="SCHEDULED">{t('utilityTariff.status.SCHEDULED')}</option>
-              <option value="SUPERSEDED">{t('utilityTariff.status.SUPERSEDED')}</option>
-            </select>
-          </label>
-          <div className="flex flex-wrap items-end gap-2">
-            <label className="text-app-muted grid gap-1">
-              {t('utilityTariff.filterFrom')}
-              <input
-                type="date"
-                value={effectiveFrom}
-                max={effectiveUntil || undefined}
-                onChange={(event) => setEffectiveFrom(event.target.value)}
-                className="border-app-border bg-surface text-app rounded-lg border px-3 py-2"
+        <SearchToolbar<{ status: StatusFilter; effectiveFrom: string; effectiveUntil: string }>
+          className="shrink-0 p-3"
+          keyword={search}
+          onSearch={setSearch}
+          placeholder={t('utilityTariff.searchPlaceholder')}
+          filters={{ status: statusFilter, effectiveFrom, effectiveUntil }}
+          defaultFilters={{ status: 'ALL', effectiveFrom: '', effectiveUntil: '' }}
+          onApply={(next) => {
+            setStatusFilter(next.status)
+            setEffectiveFrom(next.effectiveFrom)
+            setEffectiveUntil(next.effectiveUntil)
+          }}
+          activeChips={[
+            ...(statusFilter !== 'ALL'
+              ? [{ key: 'status' as const, label: t(`utilityTariff.status.${statusFilter}`) }]
+              : []),
+            ...(effectiveFrom
+              ? [
+                  {
+                    key: 'effectiveFrom' as const,
+                    label: `${t('utilityTariff.filterFrom')} ${displayDate(effectiveFrom)}`,
+                  },
+                ]
+              : []),
+            ...(effectiveUntil
+              ? [
+                  {
+                    key: 'effectiveUntil' as const,
+                    label: `${t('utilityTariff.filterTo')} ${displayDate(effectiveUntil)}`,
+                  },
+                ]
+              : []),
+          ]}
+          renderFields={(draft, setField) => (
+            <>
+              <SearchSelect
+                label={t('utilityTariff.statusLabel')}
+                value={draft.status}
+                onChange={(value) => setField('status', value as StatusFilter)}
+                options={[
+                  { value: 'ALL', label: t('utilityTariff.allStatuses') },
+                  ...(['ACTIVE', 'SCHEDULED', 'SUPERSEDED'] as const).map((value) => ({
+                    value,
+                    label: t(`utilityTariff.status.${value}`),
+                  })),
+                ]}
               />
-            </label>
-            <span className="text-app-muted pb-2">{t('utilityTariff.filterTo')}</span>
-            <input
-              type="date"
-              value={effectiveUntil}
-              min={effectiveFrom || undefined}
-              onChange={(event) => setEffectiveUntil(event.target.value)}
-              aria-label={t('utilityTariff.filterTo')}
-              className="border-app-border bg-surface text-app rounded-lg border px-3 py-2"
-            />
-          </div>
-        </div>
+              <SearchDateRange
+                label={t('searchToolbar.fields.effectiveRange')}
+                from={draft.effectiveFrom}
+                to={draft.effectiveUntil}
+                onFromChange={(value) => setField('effectiveFrom', value)}
+                onToChange={(value) => setField('effectiveUntil', value)}
+              />
+            </>
+          )}
+        />
         <TariffListTable
           tariffs={filtered}
           loading={loading}

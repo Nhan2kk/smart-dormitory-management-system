@@ -7,33 +7,35 @@ import type {
 
 const SEVERITY_STYLE: Record<IotIncidentSeverity, { className: string; icon: typeof Info }> = {
   DANGER: {
-    className: 'border-rose-500/20 bg-rose-500/10 text-rose-500 font-bold',
+    className: 'soft-danger',
     icon: AlertOctagon,
   },
   WARNING: {
-    className: 'border-amber-500/20 bg-amber-500/10 text-amber-500 font-semibold',
+    className: 'soft-warning',
     icon: AlertTriangle,
   },
   INFO: {
-    className: 'border-blue-500/20 bg-blue-500/10 text-blue-500 font-semibold',
+    className: 'soft-primary',
     icon: Info,
   },
 }
 
 const STATUS_STYLE: Record<IotIncidentStatus, { className: string; icon: typeof Info }> = {
-  OPEN: { className: 'border-rose-500/20 bg-rose-500/10 text-rose-500 font-bold', icon: Clock },
+  OPEN: {
+    className: 'soft-danger',
+    icon: Clock,
+  },
   ACKNOWLEDGED: {
-    className: 'border-amber-500/20 bg-amber-500/10 text-amber-500 font-semibold',
+    className: 'soft-warning',
     icon: Clock,
   },
   RESOLVED: {
-    className: 'border-emerald-500/20 bg-emerald-500/10 text-emerald-500 font-semibold',
+    className: 'soft-success',
     icon: CheckCircle2,
   },
 }
 
-const BADGE =
-  'inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2 py-0.5 text-xs'
+const BADGE = 'status-badge gap-1'
 
 export function IotSeverityBadge({ severity }: { severity: IotIncidentSeverity }) {
   const { t } = useTranslation()

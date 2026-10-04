@@ -1,6 +1,6 @@
 import { Eye, Radio, XCircle } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { DataTable, PermissionGate } from '../../../common/components'
+import { createActionsColumn, DataTable } from '../../../common/components'
 import { PERMISSIONS } from '../../../common/constants/permissions'
 import type { Announcement, AnnouncementStatus, DataTableColumn } from '../../../common/types'
 
@@ -116,51 +116,39 @@ export function NotificationManagementTable({
         </span>
       ),
     },
-    {
-      key: 'actions',
-      dataColumn: 'actions',
+    createActionsColumn<Announcement>({
       header: t('adminNotifications.table.actions'),
-      minWidth: 130,
-      align: 'center',
-      render: (item) => (
-        <div className="flex items-center justify-center gap-1">
-          <button
-            type="button"
-            onClick={() => onView(item)}
-            title={t('adminNotifications.actions.view')}
-            className="text-app-muted interactive-muted grid h-8 w-8 place-items-center rounded-lg"
-          >
-            <Eye size={15} />
-          </button>
-          {(item.status === 'DRAFT' || item.status === 'SCHEDULED' || item.status === 'FAILED') && (
-            <>
-              <PermissionGate permission={PERMISSIONS.NOTIFICATION_SEND}>
-                <button
-                  type="button"
-                  disabled={workingId === item.id}
-                  onClick={() => onPublish(item.id)}
-                  title={t('adminNotifications.managementActions.publish')}
-                  className="soft-success grid h-8 w-8 place-items-center rounded-lg disabled:opacity-50"
-                >
-                  <Radio size={15} />
-                </button>
-              </PermissionGate>
-              {item.status !== 'FAILED' && (
-                <button
-                  type="button"
-                  disabled={workingId === item.id}
-                  onClick={() => onCancel(item.id)}
-                  title={t('adminNotifications.managementActions.cancel')}
-                  className="soft-danger grid h-8 w-8 place-items-center rounded-lg disabled:opacity-50"
-                >
-                  <XCircle size={15} />
-                </button>
-              )}
-            </>
-          )}
-        </div>
-      ),
-    },
+      getActions: (item) => {
+        const pending =
+          item.status === 'DRAFT' || item.status === 'SCHEDULED' || item.status === 'FAILED'
+        return [
+          {
+            key: 'view',
+            label: t('adminNotifications.actions.view'),
+            icon: Eye,
+            onClick: () => onView(item),
+          },
+          {
+            key: 'publish',
+            label: t('adminNotifications.managementActions.publish'),
+            icon: Radio,
+            hidden: !pending,
+            permission: PERMISSIONS.NOTIFICATION_SEND,
+            disabled: workingId === item.id,
+            onClick: () => onPublish(item.id),
+          },
+          {
+            key: 'cancel',
+            label: t('adminNotifications.managementActions.cancel'),
+            icon: XCircle,
+            tone: 'danger',
+            hidden: !pending || item.status === 'FAILED',
+            disabled: workingId === item.id,
+            onClick: () => onCancel(item.id),
+          },
+        ]
+      },
+    }),
   ]
 
   return (

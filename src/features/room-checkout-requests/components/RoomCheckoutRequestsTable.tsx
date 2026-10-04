@@ -1,6 +1,6 @@
 import { Eye } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { DataTable } from '../../../common/components'
+import { createActionsColumn, DataTable } from '../../../common/components'
 import type { DataTableColumn, RoomCheckoutRequest } from '../../../common/types'
 import { CHECKOUT_STATUS_CLASS } from '../constants'
 
@@ -101,27 +101,12 @@ export function RoomCheckoutRequestsTable({
         </span>
       ),
     },
-    {
-      key: 'actions',
-      dataColumn: 'actions',
+    createActionsColumn<RoomCheckoutRequest>({
       header: t('roomCheckout.table.actions'),
-      align: 'center',
-      width: 100,
-      hideOnCard: true,
-      render: (request) => (
-        <div className="flex items-center justify-center gap-1">
-          <button
-            type="button"
-            title={t('common.view')}
-            aria-label={t('common.view')}
-            onClick={() => onSelect(request.id)}
-            className="text-app-muted interactive-muted grid h-8 w-8 place-items-center rounded-lg"
-          >
-            <Eye size={15} />
-          </button>
-        </div>
-      ),
-    },
+      getActions: (request) => [
+        { key: 'view', label: t('common.view'), icon: Eye, onClick: () => onSelect(request.id) },
+      ],
+    }),
   ]
 
   return (

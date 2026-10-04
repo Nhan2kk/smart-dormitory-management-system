@@ -3,7 +3,7 @@ import { useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
 import { useAuthStore } from '../../../app/store/auth.store'
-import { Button, PermissionGate } from '../../../common/components'
+import { Button, PermissionGate, StatCard, StatCardGrid } from '../../../common/components'
 import { PERMISSIONS } from '../../../common/constants'
 import { StudentDetails } from '../components/StudentDetails'
 import { StudentFilters } from '../components/StudentFilters'
@@ -163,49 +163,32 @@ export function StudentList() {
         </div>
 
         {/* Statistics Cards */}
-        <div className="grid grid-cols-2 gap-2 mb-2 md:grid-cols-3">
-          <div className="bg-surface border-app-border col-span-2 flex items-center gap-3 rounded-xl border p-2 shadow-sm md:col-span-1 md:gap-4 md:p-5">
-            <div className="bg-primary/10 text-primary flex h-9 w-9 shrink-0 items-center justify-center rounded-xl md:h-12 md:w-12">
-              <Users size={20} />
-            </div>
-            <div>
-              <div className="text-[13px] font-semibold text-app-muted uppercase tracking-wide">
-                {t('students.totalStudents')}
-              </div>
-              <div className="text-[22px] font-semibold text-app mt-1">{totalStats}</div>
-            </div>
-          </div>
-
-          <div className="bg-surface border-app-border flex min-w-0 items-center gap-2 rounded-xl border p-2 shadow-sm md:gap-4 md:p-5">
-            <div className="bg-primary/10 text-primary flex h-9 w-9 shrink-0 items-center justify-center rounded-xl md:h-12 md:w-12">
-              <User size={20} />
-            </div>
-            <div className="flex-1">
-              <div className="text-[13px] font-semibold text-app-muted uppercase tracking-wide">
-                {t('students.gender.male')}
-              </div>
-              <div className="flex items-end gap-2 mt-1">
-                <div className="text-[22px] font-semibold text-app">{maleCount}</div>
-                <div className="text-[13px] font-medium text-primary mb-1">{malePercentage}%</div>
-              </div>
-            </div>
-          </div>
-
-          <div className="bg-surface border-app-border flex min-w-0 items-center gap-2 rounded-xl border p-2 shadow-sm md:gap-4 md:p-5">
-            <div className="bg-danger/10 text-danger flex h-9 w-9 shrink-0 items-center justify-center rounded-xl md:h-12 md:w-12">
-              <UserCheck size={20} />
-            </div>
-            <div className="flex-1">
-              <div className="text-[13px] font-semibold text-app-muted uppercase tracking-wide">
-                {t('students.gender.female')}
-              </div>
-              <div className="flex items-end gap-2 mt-1">
-                <div className="text-[22px] font-semibold text-app">{femaleCount}</div>
-                <div className="text-[13px] font-medium text-danger mb-1">{femalePercentage}%</div>
-              </div>
-            </div>
-          </div>
-        </div>
+        <StatCardGrid count={3} className="mb-2">
+          <StatCard
+            tone="blue"
+            icon={Users}
+            label={t('students.totalStudents')}
+            value={totalStats.toLocaleString()}
+            meta={[
+              { label: t('students.gender.male'), value: maleCount.toLocaleString() },
+              { label: t('students.gender.female'), value: femaleCount.toLocaleString() },
+            ]}
+          />
+          <StatCard
+            tone="violet"
+            icon={User}
+            label={t('students.gender.male')}
+            value={maleCount.toLocaleString()}
+            note={{ text: `${malePercentage}%` }}
+          />
+          <StatCard
+            tone="red"
+            icon={UserCheck}
+            label={t('students.gender.female')}
+            value={femaleCount.toLocaleString()}
+            note={{ text: `${femalePercentage}%` }}
+          />
+        </StatCardGrid>
       </div>
 
       <div className="bg-surface border-app-border flex flex-none flex-col overflow-visible rounded-xl border shadow-sm md:min-h-0 md:flex-1 md:overflow-hidden">

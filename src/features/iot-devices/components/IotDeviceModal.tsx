@@ -115,9 +115,7 @@ export function IotDeviceModal({
               <h2 className="text-app text-base font-bold">
                 {device ? t('iotDevices.modal.editTitle') : t('iotDevices.modal.addTitle')}
               </h2>
-              <p className="text-app-muted text-xs">
-                {t('iotDevices.modal.subtitle')}
-              </p>
+              <p className="text-app-muted text-xs">{t('iotDevices.modal.subtitle')}</p>
             </div>
           </div>
           <button

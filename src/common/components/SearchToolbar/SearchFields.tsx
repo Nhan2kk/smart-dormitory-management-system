@@ -1,0 +1,84 @@
+import type { ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Dropdown, type DropdownOption } from '../Dropdown/Dropdown'
+
+/** Nhãn + ô nhập trong hộp thoại tìm kiếm nâng cao. */
+export function SearchField({
+  label,
+  children,
+  wide = false,
+}: {
+  label: ReactNode
+  children: ReactNode
+  /** Chiếm cả 2 cột. */
+  wide?: boolean
+}) {
+  return (
+    <div className={`text-app-muted grid gap-1 ${wide ? 'sm:col-span-2' : ''}`}>
+      <span className="text-[13px] font-medium">{label}</span>
+      {children}
+    </div>
+  )
+}
+
+export function SearchSelect({
+  label,
+  value,
+  options,
+  onChange,
+}: {
+  label: ReactNode
+  value: string
+  options: DropdownOption[]
+  onChange: (value: string) => void
+}) {
+  return (
+    <SearchField label={label}>
+      <Dropdown value={value} onChange={onChange} options={options} className="text-app" />
+    </SearchField>
+  )
+}
+
+/** Khoảng ngày (từ – đến) dùng chung. */
+export function SearchDateRange({
+  label,
+  from,
+  to,
+  onFromChange,
+  onToChange,
+  type = 'date',
+}: {
+  label: ReactNode
+  from: string
+  to: string
+  onFromChange: (value: string) => void
+  onToChange: (value: string) => void
+  type?: 'date' | 'month'
+}) {
+  const { t } = useTranslation()
+  const inputClass =
+    'border-app-border bg-surface text-app min-w-0 flex-1 rounded-lg border px-2 py-2 outline-none focus:ring-2 focus:ring-primary/30'
+  return (
+    <SearchField label={label} wide>
+      <div className="flex items-center gap-2">
+        <input
+          type={type}
+          value={from}
+          max={to || undefined}
+          onChange={(event) => onFromChange(event.target.value)}
+          aria-label={t('searchToolbar.from')}
+          className={inputClass}
+        />
+        <span className="text-app-muted">→</span>
+        <input
+          type={type}
+          value={to}
+          min={from || undefined}
+          onChange={(event) => onToChange(event.target.value)}
+          aria-label={t('searchToolbar.to')}
+          className={inputClass}
+        />
+      </div>
+    </SearchField>
+  )
+}

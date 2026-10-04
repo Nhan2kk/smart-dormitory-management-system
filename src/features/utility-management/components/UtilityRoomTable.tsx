@@ -2,7 +2,7 @@ import { Activity, AlertTriangle, Download, Search } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
-import { Button, DataTable, Dropdown } from '../../../common/components'
+import { Button, createActionsColumn, DataTable, Dropdown } from '../../../common/components'
 import type { DataTableColumn, UtilityManagementRoom } from '../../../common/types'
 import { RoomTelemetryDetailModal } from './RoomTelemetryDetailModal'
 
@@ -127,27 +127,20 @@ export function UtilityRoomTable({ rooms, locale }: UtilityRoomTableProps) {
       minWidth: 125,
       align: 'center',
     },
-    {
-      key: 'actions',
-      dataColumn: 'actions',
+    createActionsColumn<UtilityManagementRoom>({
       header: t('common.actions'),
-      render: (room) => (
-        <button
-          type="button"
-          onClick={() => {
+      getActions: (room) => [
+        {
+          key: 'view',
+          label: t('utilityManagement.viewIotTelemetry'),
+          icon: Activity,
+          onClick: () => {
             setSelectedRoomForDetail(room.room)
             setShowDetailModal(true)
-          }}
-          className="soft-primary interactive-muted inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold"
-          title="Xem chi tiết vi mạch cảm biến IoT"
-        >
-          <Activity size={14} />
-          <span>{t('utilityManagement.viewIotTelemetry')}</span>
-        </button>
-      ),
-      minWidth: 135,
-      align: 'center',
-    },
+          },
+        },
+      ],
+    }),
   ]
 
   const exportRows = () => {

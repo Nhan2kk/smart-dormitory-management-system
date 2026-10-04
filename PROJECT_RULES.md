@@ -69,6 +69,10 @@ Tài liệu này là nguồn quy ước chung cho toàn bộ đồ án. Mọi m�
 - Không viết cứng nhãn, thông báo, placeholder, trạng thái hoặc tiêu đề trong JSX.
 - Khi thêm chức năng mới, tạo key cùng cấu trúc ở cả hai ngôn ngữ trước khi hoàn thiện giao diện.
 - Việc đổi ngôn ngữ phải hoạt động toàn hệ thống mà không cần sửa component.
+- Không hiển thị thẳng mã enum từ backend (ví dụ `ELECTRICITY_ABNORMAL_HIGH`, `WARNING`, `OPEN`). Mọi enum phải có nhãn dịch, ví dụ `iotIncidents.types.*`, `iotIncidents.severities.*`, `iotIncidents.statuses.*`.
+- Câu do server, IoT hoặc AI sinh sẵn bằng tiếng Việt (tiêu đề/nội dung thông báo hệ thống, lý do cảnh báo, kết quả train model) phải đi qua `localizeSystemText` trong `src/common/utils/system-text.ts`. Thông báo hệ thống đã được dịch sẵn trong `NotificationProvider`.
+- Khi backend thêm hoặc sửa mẫu câu, phải cập nhật mẫu tương ứng trong `system-text.ts` và key `systemText.*` ở cả hai ngôn ngữ; câu không khớp mẫu sẽ hiển thị nguyên văn.
+- Định dạng ngày giờ và số theo ngôn ngữ đang chọn (`vi-VN` / `en-GB`), không viết cứng `'vi-VN'`.
 
 ## 7. Thông báo toàn hệ thống
 
@@ -84,10 +88,10 @@ Tài liệu này là nguồn quy ước chung cho toàn bộ đồ án. Mọi m�
 - Chỉ số, biểu đồ, cảnh báo và lịch trên dashboard phải đọc từ mock data hoặc API, không viết trực tiếp dữ liệu trong JSX.
 - Biểu đồ phải dùng thư viện biểu đồ của dự án, hỗ trợ responsive, animation, tooltip và phản hồi hover; không tự vẽ biểu đồ bằng SVG tĩnh.
 - Chuỗi dữ liệu trên biểu đồ phải dùng màu semantic đủ tương phản và phân biệt rõ nhau; chú thích dùng màu chữ chính, còn tooltip phải hiển thị dấu màu trùng với từng chuỗi dữ liệu.
-- Thẻ thống kê phải ngắn gọn; chi tiết dài chuyển sang trang nghiệp vụ tương ứng.
+- Thẻ thống kê phải ngắn gọn và dùng component `StatCard` (mục 17); chi tiết dài chuyển sang trang nghiệp vụ tương ứng.
 - Biểu đồ, cảnh báo và lịch phải co giãn theo phần chiều cao còn lại, không tạo thêm hàng làm cuộn toàn trang.
 - Trang danh sách sinh viên có tìm kiếm, lọc trạng thái, lọc phòng, xem/thêm/sửa/xóa dữ liệu mẫu và phân trang.
-- Khi thay đổi tìm kiếm hoặc bộ lọc, phân trang quay về trang đầu.
+- Khi thay đổi tìm kiếm hoặc bộ lọc, phân trang quay về trang đầu. Thanh tìm kiếm và bộ lọc theo mục 18.
 - Các màn hình danh sách thuộc `Quản lý yêu cầu` và màn hình `Quản lý thông báo` không hiển thị hàng card thống kê phía trên bảng. Số lượng theo từng trạng thái phải được hiển thị trực tiếp trong lựa chọn của bộ lọc trạng thái, bao gồm cả tổng số ở lựa chọn `Tất cả`.
 
 ## 9. Chất lượng mã nguồn
@@ -116,7 +120,7 @@ Tài liệu này là nguồn quy ước chung cho toàn bộ đồ án. Mọi m�
 - Bảng phải hỗ trợ hover toàn dòng. Dòng đang được chọn có thể dùng `bg-secondary/20` để khác với trạng thái hover nhưng không được dùng màu quá đậm.
 - Không ép các cột co lại khiến chữ, ngày tháng hoặc badge xuống dòng bất thường. Khi tổng chiều rộng cột vượt vùng hiển thị, đặt `min-width` phù hợp cho bảng và cho phép cuộn ngang nội bộ bằng `overflow-x-auto` hoặc `overflow-auto`.
 - Với bảng dài, phần thân bảng phải cuộn nội bộ; header bảng hoặc phần tiêu đề/tổng số của danh sách phải dùng `sticky` khi cần để vẫn hiển thị trong lúc cuộn.
-- Các bảng cùng cấu trúc nghiệp vụ phải dùng chung kích thước cột, ưu tiên `table-fixed` kết hợp `colgroup`. Cột thao tác phải có chiều rộng cố định để nút không bị dịch chuyển khi trạng thái dữ liệu thay đổi.
+- Các bảng cùng cấu trúc nghiệp vụ phải dùng chung kích thước cột, ưu tiên `table-fixed` kết hợp `colgroup`. Cột thao tác phải có chiều rộng cố định và tuân theo mục 16.
 - Badge biểu đạt `Trạng thái`, `Tình trạng` hoặc `Mức độ` phải dùng pattern chung `status-badge`: bo tròn hoàn toàn, chữ `font-normal`, không xuống dòng, padding dọc `4px` và padding ngang `12px`. Padding ngang phải lớn hơn gấp đôi padding dọc.
 - Badge chỉ dùng màu semantic theo ý nghĩa: xanh lá cho thành công/đang hoạt động, vàng cho chờ xử lý/cảnh báo, đỏ cho từ chối/lỗi và màu trung tính cho trạng thái chưa xử lý hoặc ngừng hoạt động. Không sử dụng màu hồng cho badge hoặc bất kỳ thành phần giao diện nào.
 - Ô trạng thái trong bảng phải khai báo `data-column="status"`; ô mức độ khai báo `data-column="priority"`; ô STT khai báo `data-column="index"` để nhận quy tắc căn chỉnh dùng chung.
@@ -133,9 +137,11 @@ Tài liệu này là nguồn quy ước chung cho toàn bộ đồ án. Mọi m�
 6. Dùng tiêu đề `22px`, bỏ eyebrow và subtitle bên dưới tiêu đề, đồng thời giữ padding không quá `20px`.
 7. Khóa cuộn toàn trang; thiết kế vùng cuộn nội bộ và pagination cho dữ liệu dài.
 8. Với bảng dữ liệu, kiểm tra STT, căn giữa header, border ô, hover dòng, badge, sticky header và cuộn ngang khi thiếu không gian.
-9. Tái sử dụng component trong `src/common/components` trước khi tạo component mới.
-10. Kiểm tra giao diện ở sidebar mở, sidebar thu gọn, mobile, light theme và dark theme.
-11. Chạy format, lint và build trước khi hoàn tất.
+9. Tái sử dụng component trong `src/common/components` trước khi tạo component mới: `DataTable`, `createActionsColumn`/`RowActionMenu`, `StatCard`/`StatCardGrid`, `SearchToolbar`, `FloatingLayer`, `Dropdown`.
+10. Không hiển thị mã enum thô; câu hệ thống từ backend đi qua `localizeSystemText`.
+11. Kiểm tra giao diện ở sidebar mở, sidebar thu gọn, mobile, light theme và dark theme.
+12. Mở menu/dropdown ở dòng cuối, cột cuối của bảng và trong modal để chắc chắn không bị cắt.
+13. Chạy format, lint và build trước khi hoàn tất.
 
 ## 13. Component bảng dữ liệu dùng chung
 
@@ -146,6 +152,12 @@ Tài liệu này là nguồn quy ước chung cho toàn bộ đồ án. Mọi m�
 - Bảng phải dùng `w-max min-w-full` và vùng chứa `overflow-auto`: không ép cột co nhỏ, tự cuộn ngang khi tổng chiều rộng vượt vùng hiển thị.
 - Phân trang phía server truyền `currentPage`, `pageSize`, `totalItems` và các callback vào prop `pagination`; dữ liệu phía client có thể chỉ truyền `pagination={{}}`.
 - Dòng đang chọn phải truyền qua `isRowSelected` để dùng màu selected chung; không tự gán màu gần giống màu nền hoặc màu hover.
+- Bảng luôn giãn đầy vùng chứa: `minWidth` của bảng chỉ là ngưỡng tối thiểu (`max(100%, minWidth)`), không được làm bảng co nhỏ hơn vùng chứa.
+- Mọi bảng danh sách khai báo `tableId` duy nhất dạng `<feature>.<tên-bảng>` để lưu bố cục cột (độ rộng, ghim, ẩn cột) theo từng tài khoản. Thao tác trên cột gồm sắp xếp, ghim trái/phải, đổi độ rộng, ẩn/hiện cột và khôi phục mặc định.
+- Cột STT khai báo `dataColumn: 'index'`; cột thao tác khai báo `dataColumn: 'actions'` (nên dùng `createActionsColumn`). Hai cột này không có menu cột, không sắp xếp, không đổi độ rộng, không ẩn; cột thao tác mặc định ghim phải.
+- Bảng có ô nhập liệu (bảng nháp trong form, bậc giá...) hoặc bảng rất nhỏ trong widget/modal dùng `columnTools={false}`.
+- Dòng tổng cộng dùng prop `summaryRow` (theo `key` của cột), không tự thêm `<tfoot>`.
+- Không dùng bảng HTML thủ công hoặc `ResponsiveTable` cho màn mới; `ResponsiveTable` chỉ còn ở màn đăng ký KTX.
 - Menu ba chấm của cột `DataTable` dùng icon trong ô vuông nền semantic nhạt, nhãn màu chữ chính; mục được ghim hoặc đang hover/focus có nền `bg-secondary/20` và chữ/icon `text-primary`. Ngăn nhóm ghim và đặt lại độ rộng bằng viền `border-app-border`; giữ cùng quy tắc trong light/dark theme.
 
 ## 14. Responsive cho phân hệ sinh viên
@@ -156,3 +168,46 @@ Tài liệu này là nguồn quy ước chung cho toàn bộ đồ án. Mọi m�
 - Badge trạng thái, mức độ trong card mobile vẫn dùng đúng pattern `status-badge` như trong bảng desktop.
 - Việc chuyển đổi bảng và card theo breakpoint phải xử lý ở component dùng chung, không viết CSS ẩn/hiện riêng lẻ trong từng page của phân hệ sinh viên.
 - Trước khi bàn giao, kiểm tra danh sách của phân hệ sinh viên tối thiểu ở mobile (~375-420px), tablet và desktop để đảm bảo dữ liệu không bị cắt hoặc tràn ngang.
+
+## 15. Lớp nổi: menu, dropdown, popover
+
+- Mọi lớp nổi (menu cột, menu thao tác, dropdown, popover) phải dùng `FloatingLayer` trong `src/common/components/FloatingLayer`. Component này render ra `document.body` bằng portal với `position: fixed`, nên không bị `overflow` của bảng hay modal cắt mất.
+- Không dùng `position: absolute` + `z-index` cho lớp nổi nằm trong vùng có `overflow-auto/hidden`; tăng `z-index` không khắc phục được việc bị cắt.
+- Lớp nổi tự lật lên trên khi phía dưới không đủ chỗ, không tràn mép màn hình, bám theo khi cuộn, đóng khi click ra ngoài hoặc bấm `Esc`. Bấm `Esc` trong dropdown chỉ đóng dropdown, không đóng modal chứa nó.
+- Thứ tự lớp: header bảng `z-10`/`z-20`, sidebar `z-40`, toast `z-[70]`, modal `z-[80]`, lớp nổi `z-[90]`.
+- Không đọc `ref.current` trong lúc render để làm phần tử neo; dùng callback ref (`useState<HTMLElement | null>`).
+
+## 16. Cột thao tác trong bảng
+
+- Cột thao tác dùng `createActionsColumn({ header, getActions })` với danh sách `RowAction`; không tự xếp nhiều nút trong ô.
+- **Từ 2 thao tác trở lên**: hiển thị icon `Ellipsis` (⋯) và gom vào menu. Rê chuột mở sau khoảng 120ms, rời chuột đóng sau khoảng 200ms; trên thiết bị cảm ứng chạm để mở; hỗ trợ bàn phím (`Enter`/`Space`/`↓` mở, `↑`/`↓` chuyển mục, `Esc` đóng). Mỗi lúc chỉ mở một menu.
+- **Chỉ 1 thao tác**: hiển thị thẳng nút icon đó (có tooltip và `aria-label`), không dùng menu hover. `RowActionMenu` tự quyết định dựa trên số thao tác còn hiển thị.
+- Thao tác ẩn theo trạng thái dùng `hidden`; theo quyền dùng `permission`; bị khóa dùng `disabled` kèm `disabledReason`. Không còn thao tác nào thì hiển thị `—`.
+- Thao tác nguy hiểm (xóa, hủy, khóa tài khoản...) khai báo `tone: 'danger'`: chữ đỏ, luôn nằm cuối menu và tách bằng đường kẻ.
+- Không để nút "⋮" không có chức năng. Bảng không có thao tác thật thì bỏ hẳn cột thao tác (và cột checkbox nếu không có thao tác hàng loạt).
+- Click vào thao tác không được kích hoạt `onRowClick` của dòng. Trên mobile card, thao tác hiển thị ở góc phải card.
+- Ngoại lệ được giữ nút trực tiếp: thao tác chính cần nổi bật của sinh viên (ví dụ nút "Thanh toán") và bảng dạng form (bảng nháp phòng, bậc giá, checklist nhận phòng).
+
+## 17. Thẻ thống kê `StatCard`
+
+- Hàng thẻ chỉ số dùng `StatCard` đặt trong `StatCardGrid count={số thẻ}`; không tự viết card thống kê riêng trong page.
+- Bố cục thẻ: icon căn giữa dọc bên trái; cột bên phải mỗi thông tin một dòng: nhãn, giá trị, dòng phụ (`trend`/`note`), `meta`. Không gom nhiều thông tin vào cùng một dòng.
+- `tone` chọn trong `blue | green | orange | red | violet | neutral` theo ý nghĩa: `blue` số lượng chung, `green` hoàn thành/tỷ lệ tốt, `orange` chờ xử lý, `red` quá hạn/nguy hiểm, `violet` thông tin khác, `neutral` thẻ phụ. Màu lấy từ token qua class `stat-tone-*`, không truyền màu trực tiếp.
+- Mỗi thẻ hiển thị linh hoạt 1–3 thông tin: `value` (bắt buộc), một dòng phụ là `trend` (tăng/giảm %) **hoặc** `note` (icon + chữ), và `meta` tối đa 2 cặp nhãn–giá trị. Đơn vị đặt ở `unit`, không ghép vào chuỗi giá trị.
+- `trend.positiveIsGood = false` khi tăng là xấu (nợ quá hạn, sự cố) để đảo màu xanh/đỏ.
+- Thẻ dùng để lọc nhanh thì truyền `onClick` và `active`; bấm lại thẻ đang chọn thì bỏ lọc.
+- Màn có 5–6 thẻ hoặc khu vực hẹp dùng `size="sm"`. Giá trị dùng cỡ chữ `22px`, phần chữ còn lại `13px` theo mục 10.
+- Nền thẻ là màu tint phẳng; sóng trang trí là SVG mờ dùng `currentColor`, không dùng gradient.
+- Màn danh sách thuộc `Quản lý yêu cầu` và `Quản lý thông báo` vẫn không hiển thị hàng thẻ thống kê (mục 8).
+
+## 18. Thanh tìm kiếm và tìm kiếm nâng cao
+
+- Màn có **hơn 2 trường lọc/tìm kiếm** (tính cả ô từ khóa) dùng `SearchToolbar`: ô từ khóa + nút `Tìm kiếm` + nút `Tìm kiếm nâng cao`; các trường còn lại đặt trong hộp thoại nâng cao bằng `SearchField`, `SearchSelect`, `SearchDateRange`. Màn có từ 2 trường trở xuống giữ dạng inline.
+- Tìm theo từ khóa khi bấm `Tìm kiếm` hoặc `Enter`, không tự tìm trong lúc gõ. Ô từ khóa có nút ✕ để xóa nhanh.
+- Hộp thoại nâng cao chỉnh trên bản nháp; chỉ áp dụng khi bấm `Áp dụng`; có `Đặt lại` về giá trị mặc định; `Esc` hoặc click nền thì đóng mà không áp dụng.
+- Bộ lọc đang khác mặc định phải hiển thị thành chip dưới thanh tìm kiếm (`activeChips`), mỗi chip có ✕ để bỏ riêng, kèm `Xóa tất cả`. Nút nâng cao hiển thị số bộ lọc đang bật.
+- Tab trạng thái dạng nút (lọc nhanh có số lượng) không tính là trường lọc và giữ nguyên trên thanh.
+- Trang báo cáo giữ bộ chọn kỳ báo cáo (năm học, học kỳ, tháng) hiển thị qua prop `leading`; các bộ lọc khác đưa vào hộp thoại nâng cao.
+- Nhãn trường dùng chung lấy từ `searchToolbar.fields.*`; thêm key mới ở cả `vi.ts` và `en.ts` khi cần.
+- Bộ lọc phụ thuộc nhau (tòa → tầng/phòng) phải đặt lại trường con khi trường cha đổi trong bản nháp.
+

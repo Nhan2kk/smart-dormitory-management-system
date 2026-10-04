@@ -476,3 +476,71 @@ table tbody td[data-column='status'] * {
   background: var(--color-surface);
   box-shadow: 0 2px 8px color-mix(in srgb, var(--color-primary) 12%, transparent);
 }
+
+/* ---- StatCard: thẻ thống kê dùng chung; màu lấy từ --stat-tone của từng tone ---- */
+.stat-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--stat-tone) 26%, var(--color-app-border));
+  background: color-mix(in srgb, var(--stat-tone) 7%, var(--color-surface));
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    transform 0.15s ease;
+}
+
+.stat-card.is-clickable {
+  cursor: pointer;
+}
+
+.stat-card.is-clickable:hover,
+.stat-card.is-active {
+  border-color: color-mix(in srgb, var(--stat-tone) 55%, var(--color-app-border));
+  box-shadow: 0 6px 18px -10px color-mix(in srgb, var(--stat-tone) 60%, transparent);
+}
+
+.stat-card.is-active {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--stat-tone) 55%, transparent);
+}
+
+.stat-card-icon,
+.stat-card-pill {
+  color: color-mix(in srgb, var(--stat-tone) 72%, var(--color-app));
+}
+
+.stat-card-icon {
+  background: color-mix(in srgb, var(--stat-tone) 16%, var(--color-surface));
+}
+
+.stat-card-pill {
+  background: color-mix(in srgb, var(--stat-tone) 13%, var(--color-surface));
+}
+
+.stat-card-wave {
+  color: var(--stat-tone);
+}
+
+[data-theme='dark'] .stat-card-icon,
+[data-theme='dark'] .stat-card-pill {
+  color: color-mix(in srgb, var(--stat-tone) 62%, var(--palette-white));
+}
+
+.stat-tone-blue {
+  --stat-tone: var(--palette-denim);
+}
+.stat-tone-green {
+  --stat-tone: var(--palette-green);
+}
+.stat-tone-orange {
+  --stat-tone: color-mix(in srgb, var(--palette-amber) 70%, var(--palette-red));
+}
+.stat-tone-red {
+  --stat-tone: var(--palette-red);
+}
+.stat-tone-violet {
+  --stat-tone: var(--palette-violet);
+}
+.stat-tone-neutral {
+  --stat-tone: var(--palette-gray);
+}

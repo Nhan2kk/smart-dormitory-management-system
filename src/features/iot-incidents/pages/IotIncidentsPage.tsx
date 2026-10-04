@@ -216,7 +216,14 @@ export function IotIncidentsPage() {
       </header>
 
       {/* KPI Summary Cards */}
-      <IotIncidentSummary summary={summary} />
+      <IotIncidentSummary
+        summary={summary}
+        activeStatus={status}
+        onStatusSelect={(value) => {
+          setStatus(value)
+          setCurrentPage(0)
+        }}
+      />
 
       {/* Model AI phát hiện bất thường + nút train lại */}
       <AnomalyModelCard canRetrain={canManage} />

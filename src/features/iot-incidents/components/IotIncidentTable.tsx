@@ -1,6 +1,11 @@
-import { Eye, RefreshCw, Search } from 'lucide-react'
+import { CheckCircle2, Eye, Hand, RefreshCw } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { Button, DataTable, Dropdown } from '../../../common/components'
+import {
+  createActionsColumn,
+  DataTable,
+  SearchSelect,
+  SearchToolbar,
+} from '../../../common/components'
 import type { DataTableColumn } from '../../../common/types'
 import type { IotIncident } from '../../../common/types/iot-incident.type'
 import { iotIncidentTypeLabel, localizeSystemText } from '../../../common/utils/system-text'
@@ -68,7 +73,7 @@ export function IotIncidentTable({
           <span className="font-bold text-app">
             {t('iotIncidents.table.roomLabel', { room: row.roomCode })}
           </span>
-          <span className="text-app-muted text-xs font-mono">{row.deviceId}</span>
+          <span className="text-app-muted text-[13px] font-mono">{row.deviceId}</span>
         </div>
       ),
       width: 140,
@@ -80,17 +85,17 @@ export function IotIncidentTable({
         const reasons = (row.reasons ?? []).map((reason) => localizeSystemText(reason, t))
         return (
           <div className="flex max-w-sm flex-col gap-0.5">
-            <span className="text-app text-xs font-semibold">
+            <span className="text-app text-[13px] font-semibold">
               {iotIncidentTypeLabel(row.type, t)}
             </span>
             {reasons.length > 0 ? (
-              <span className="text-app-muted truncate text-xs" title={reasons.join('; ')}>
+              <span className="text-app-muted truncate text-[13px]" title={reasons.join('; ')}>
                 {reasons[0]}
                 {reasons.length > 1 &&
                   ` ${t('iotIncidents.table.moreReasons', { count: reasons.length - 1 })}`}
               </span>
             ) : (
-              <span className="text-app-muted text-xs italic">
+              <span className="text-app-muted text-[13px] italic">
                 {t('iotIncidents.table.defaultReason')}
               </span>
             )}
@@ -110,17 +115,16 @@ export function IotIncidentTable({
       render: (row) => {
         const score = row.riskScore || 0
         const pct = (score * 100).toFixed(0)
-        const color =
-          score >= 0.75 ? 'text-rose-500' : score >= 0.5 ? 'text-amber-500' : 'text-emerald-500'
+        const color = score >= 0.75 ? 'text-danger' : score >= 0.5 ? 'text-warning' : 'text-success'
         return (
           <div className="flex items-center gap-2">
-            <div className="h-1.5 w-12 rounded-full bg-neutral-200 dark:bg-neutral-800 overflow-hidden">
+            <div className="h-1.5 w-12 rounded-full bg-surface-muted overflow-hidden">
               <div
-                className={`h-full ${score >= 0.75 ? 'bg-rose-500' : score >= 0.5 ? 'bg-amber-500' : 'bg-emerald-500'}`}
+                className={`h-full ${score >= 0.75 ? 'bg-danger' : score >= 0.5 ? 'bg-warning' : 'bg-success'}`}
                 style={{ width: `${Math.min(100, Math.max(0, score * 100))}%` }}
               />
             </div>
-            <span className={`text-xs font-bold ${color}`}>{pct}%</span>
+            <span className={`text-[13px] font-bold ${color}`}>{pct}%</span>
           </div>
         )
       },
@@ -136,7 +140,7 @@ export function IotIncidentTable({
       key: 'occurrenceCount',
       header: t('iotIncidents.table.occurrences'),
       render: (row) => (
-        <span className="text-app text-xs font-semibold">
+        <span className="text-app text-[13px] font-semibold">
           {t('iotIncidents.table.occurrenceValue', { count: row.occurrenceCount || 1 })}
         </span>
       ),
@@ -147,7 +151,7 @@ export function IotIncidentTable({
       key: 'lastDetectedAt',
       header: t('iotIncidents.table.time'),
       render: (row) => (
-        <span className="text-app-muted text-xs">
+        <span className="text-app-muted text-[13px]">
           {row.lastDetectedAt
             ? new Date(row.lastDetectedAt).toLocaleTimeString(locale, {
                 hour: '2-digit',
@@ -155,121 +159,101 @@ export function IotIncidentTable({
               })
             : '-'}
           <br />
-          <span className="text-[10px]">
+          <span className="text-[13px]">
             {row.lastDetectedAt ? new Date(row.lastDetectedAt).toLocaleDateString(locale) : ''}
           </span>
         </span>
       ),
       width: 100,
     },
-    {
-      key: 'actions',
-      dataColumn: 'actions',
+    createActionsColumn<IotIncident>({
       header: t('iotIncidents.table.actions'),
-      render: (row) => (
-        <div className="flex items-center gap-1">
-          <button
-            type="button"
-            onClick={() => onViewDetail(row)}
-            title={t('iotIncidents.table.view')}
-            aria-label={t('iotIncidents.table.view')}
-            className="p-1.5 h-8 w-8 grid place-items-center rounded-lg border border-app-border text-app hover:bg-neutral-100 dark:hover:bg-neutral-800"
-          >
-            <Eye size={15} />
-          </button>
-
-          {canManage && row.status === 'OPEN' && (
-            <Button
-              type="button"
-              variant="secondary"
-              onClick={() => onAcknowledge(row)}
-              title={t('iotIncidents.table.acknowledgeTitle')}
-              className="text-[11px] px-2 py-1"
-            >
-              {t('iotIncidents.table.acknowledge')}
-            </Button>
-          )}
-
-          {canManage && row.status !== 'RESOLVED' && (
-            <Button
-              type="button"
-              variant="primary"
-              onClick={() => onResolve(row)}
-              title={t('iotIncidents.table.resolveTitle')}
-              className="text-[11px] px-2 py-1"
-            >
-              {t('iotIncidents.table.resolve')}
-            </Button>
-          )}
-        </div>
-      ),
-      width: 210,
-      align: 'right',
-    },
+      getActions: (row) => [
+        {
+          key: 'view',
+          label: t('iotIncidents.table.view'),
+          icon: Eye,
+          onClick: () => onViewDetail(row),
+        },
+        {
+          key: 'acknowledge',
+          label: t('iotIncidents.table.acknowledgeTitle'),
+          icon: Hand,
+          hidden: !canManage || row.status !== 'OPEN',
+          onClick: () => onAcknowledge(row),
+        },
+        {
+          key: 'resolve',
+          label: t('iotIncidents.table.resolveTitle'),
+          icon: CheckCircle2,
+          hidden: !canManage || row.status === 'RESOLVED',
+          onClick: () => onResolve(row),
+        },
+      ],
+    }),
   ]
 
   return (
     <div className="border-app-border bg-surface flex flex-col gap-4 rounded-xl border p-4 shadow-sm">
       {/* Filter and Search Bar */}
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex flex-wrap items-center gap-2">
-          {/* Room Code Search */}
-          <div className="relative w-44">
-            <Search
-              size={14}
-              className="text-app-muted absolute left-2.5 top-1/2 -translate-y-1/2"
-            />
-            <input
-              type="text"
-              value={roomCode}
-              onChange={(e) => onRoomCodeChange(e.target.value)}
-              placeholder={t('iotIncidents.table.searchRoom')}
-              className="border-app-border bg-surface text-app w-full rounded-lg border py-1.5 pl-8 pr-3 text-xs placeholder:text-neutral-400 focus:outline-none focus:ring-1 focus:ring-primary"
-            />
-          </div>
-
-          {/* Status Dropdown */}
-          <Dropdown
-            value={status}
-            onChange={(val) => onStatusChange(String(val))}
-            options={[
-              { label: t('iotIncidents.table.allStatuses'), value: 'all' },
-              ...(['OPEN', 'ACKNOWLEDGED', 'RESOLVED'] as const).map((value) => ({
-                label: t(`iotIncidents.statuses.${value}`),
-                value,
-              })),
-            ]}
-            className="w-40 text-xs"
-          />
-
-          {/* Severity Dropdown */}
-          <Dropdown
-            value={severity}
-            onChange={(val) => onSeverityChange(String(val))}
-            options={[
-              { label: t('iotIncidents.table.allSeverities'), value: 'all' },
-              ...(['DANGER', 'WARNING', 'INFO'] as const).map((value) => ({
-                label: t(`iotIncidents.severities.${value}`),
-                value,
-              })),
-            ]}
-            className="w-40 text-xs"
-          />
-        </div>
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
+        <SearchToolbar<{ status: string; severity: string }>
+          keyword={roomCode}
+          onSearch={onRoomCodeChange}
+          placeholder={t('iotIncidents.table.searchRoom')}
+          filters={{ status, severity }}
+          defaultFilters={{ status: 'all', severity: 'all' }}
+          onApply={(next) => {
+            onStatusChange(next.status)
+            onSeverityChange(next.severity)
+          }}
+          activeChips={[
+            ...(status !== 'all'
+              ? [{ key: 'status' as const, label: t(`iotIncidents.statuses.${status}`) }]
+              : []),
+            ...(severity !== 'all'
+              ? [{ key: 'severity' as const, label: t(`iotIncidents.severities.${severity}`) }]
+              : []),
+          ]}
+          renderFields={(draft, setField) => (
+            <>
+              <SearchSelect
+                label={t('searchToolbar.fields.status')}
+                value={draft.status}
+                onChange={(value) => setField('status', value)}
+                options={[
+                  { label: t('iotIncidents.table.allStatuses'), value: 'all' },
+                  ...(['OPEN', 'ACKNOWLEDGED', 'RESOLVED'] as const).map((value) => ({
+                    label: t(`iotIncidents.statuses.${value}`),
+                    value,
+                  })),
+                ]}
+              />
+              <SearchSelect
+                label={t('searchToolbar.fields.severity')}
+                value={draft.severity}
+                onChange={(value) => setField('severity', value)}
+                options={[
+                  { label: t('iotIncidents.table.allSeverities'), value: 'all' },
+                  ...(['DANGER', 'WARNING', 'INFO'] as const).map((value) => ({
+                    label: t(`iotIncidents.severities.${value}`),
+                    value,
+                  })),
+                ]}
+              />
+            </>
+          )}
+        />
 
         {/* Live Status and Refresh */}
         <div className="flex items-center gap-3">
-          <div className="flex items-center gap-1.5 text-xs font-medium">
+          <div className="flex items-center gap-1.5 text-[13px] font-medium">
             <span
               className={`h-2.5 w-2.5 rounded-full ${
-                liveConnected ? 'bg-emerald-500 animate-pulse' : 'bg-neutral-400'
+                liveConnected ? 'bg-success animate-pulse' : 'bg-app-muted'
               }`}
             />
-            <span
-              className={
-                liveConnected ? 'text-emerald-600 dark:text-emerald-400' : 'text-app-muted'
-              }
-            >
+            <span className={liveConnected ? 'text-success' : 'text-app-muted'}>
               {t(
                 liveConnected
                   ? 'iotIncidents.table.liveConnected'
@@ -282,7 +266,7 @@ export function IotIncidentTable({
             type="button"
             onClick={onRefresh}
             disabled={loading}
-            className="flex items-center gap-1 text-xs rounded-lg border border-app-border bg-surface px-3 py-1.5 font-semibold text-app hover:bg-neutral-100 dark:hover:bg-neutral-800 disabled:opacity-50"
+            className="flex items-center gap-1 text-[13px] rounded-lg border border-app-border bg-surface px-3 py-1.5 font-semibold text-app hover:bg-surface-muted disabled:opacity-50"
           >
             <RefreshCw size={13} className={loading ? 'animate-spin' : ''} />
             {t('iotIncidents.table.refresh')}

@@ -3,14 +3,11 @@ import {
   AlertTriangle,
   ArrowRight,
   Building2,
-  CalendarDays,
   Check,
   Clock3,
   Download,
   FileText,
   Image,
-  RotateCcw,
-  Search,
   ShieldAlert,
   X,
 } from 'lucide-react'
@@ -21,10 +18,12 @@ import { useAuthStore } from '../../../app/store/auth.store'
 import { useAppStore } from '../../../app/store'
 import {
   Button,
-  Dropdown,
   PermissionGate,
   PriceDifferencePreview,
   RefundRecipientCard,
+  SearchDateRange,
+  SearchSelect,
+  SearchToolbar,
 } from '../../../common/components'
 import { PERMISSIONS } from '../../../common/constants/permissions'
 import { useDebounce } from '../../../common/hooks/useDebounce'
@@ -42,6 +41,22 @@ import { STATUS_CLASS } from '../constants'
 import { useRoomTransferRequestsAdmin } from '../hooks/useRoomTransferRequestsAdmin'
 
 const STATUS_VALUES = ['pending', 'awaiting_settlement', 'approved', 'rejected', 'expired'] as const
+
+type TransferFilters = {
+  status: string
+  currentBuilding: string
+  desiredBuilding: string
+  fromDate: string
+  toDate: string
+}
+
+const DEFAULT_TRANSFER_FILTERS: TransferFilters = {
+  status: 'all',
+  currentBuilding: 'all',
+  desiredBuilding: 'all',
+  fromDate: '',
+  toDate: '',
+}
 
 export function RoomTransferRequestsPage() {
   const [searchParams] = useSearchParams()
@@ -127,16 +142,6 @@ export function RoomTransferRequestsPage() {
     }
   }, [selected?.id, selected?.status])
 
-  const resetFilters = () => {
-    setKeyword('')
-    setStatus('all')
-    setCurrentBuilding('all')
-    setDesiredBuilding('all')
-    setFromDate('')
-    setToDate('')
-    setPage(1)
-  }
-
   const handleReject = async () => {
     if (!selected) return
     setIsProcessing(true)
@@ -192,6 +197,7 @@ export function RoomTransferRequestsPage() {
     }
   }
 
+  const buildingName = (id: string) => buildings.find((item) => item.id === id)?.name ?? id
   const buildingOptions = [
     { value: 'all', label: t('roomTransfer.filters.all') },
     ...buildings.map((building) => ({ value: building.id, label: building.name })),
@@ -204,91 +210,90 @@ export function RoomTransferRequestsPage() {
 
       <div className="flex min-h-0 flex-1 flex-col">
         <section className="border-app-border bg-surface flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border">
-          <div className="border-app-border shrink-0 space-y-2 border-b p-3">
-            <div className="flex gap-2">
-              <label className="focus-group border-app-border bg-surface flex min-w-0 flex-1 items-center rounded-lg border px-3">
-                <Search className="text-app-muted shrink-0" size={16} />
-                <input
-                  value={keyword}
-                  onChange={(event) => {
-                    setKeyword(event.target.value)
-                    setPage(1)
-                  }}
-                  placeholder={t('roomTransfer.filters.search')}
-                  className="text-app min-w-0 flex-1 bg-transparent px-2 py-2 outline-none"
+          <SearchToolbar<TransferFilters>
+            className="border-app-border shrink-0 border-b p-3"
+            keyword={keyword}
+            onSearch={(value) => {
+              setKeyword(value)
+              setPage(1)
+            }}
+            placeholder={t('roomTransfer.filters.search')}
+            filters={{ status, currentBuilding, desiredBuilding, fromDate, toDate }}
+            defaultFilters={DEFAULT_TRANSFER_FILTERS}
+            onApply={(next) => {
+              setStatus(next.status)
+              setCurrentBuilding(next.currentBuilding)
+              setDesiredBuilding(next.desiredBuilding)
+              setFromDate(next.fromDate)
+              setToDate(next.toDate)
+              setPage(1)
+            }}
+            activeChips={[
+              ...(status !== 'all'
+                ? [{ key: 'status' as const, label: t(`roomTransfer.status.${status}`) }]
+                : []),
+              ...(currentBuilding !== 'all'
+                ? [
+                    {
+                      key: 'currentBuilding' as const,
+                      label: `${t('searchToolbar.fields.currentBuilding')}: ${buildingName(currentBuilding)}`,
+                    },
+                  ]
+                : []),
+              ...(desiredBuilding !== 'all'
+                ? [
+                    {
+                      key: 'desiredBuilding' as const,
+                      label: `${t('searchToolbar.fields.desiredBuilding')}: ${buildingName(desiredBuilding)}`,
+                    },
+                  ]
+                : []),
+              ...(fromDate
+                ? [{ key: 'fromDate' as const, label: `${t('searchToolbar.from')} ${fromDate}` }]
+                : []),
+              ...(toDate
+                ? [{ key: 'toDate' as const, label: `${t('searchToolbar.to')} ${toDate}` }]
+                : []),
+            ]}
+            renderFields={(draft, setField) => (
+              <>
+                <SearchSelect
+                  label={t('searchToolbar.fields.status')}
+                  value={draft.status}
+                  onChange={(value) => setField('status', value)}
+                  options={[
+                    {
+                      value: 'all',
+                      label: `${t('roomTransfer.filters.allStatuses')} (${totals.total})`,
+                    },
+                    ...STATUS_VALUES.map((value) => ({
+                      value,
+                      label: `${t(`roomTransfer.status.${value}`)} (${totals[value]})`,
+                    })),
+                  ]}
                 />
-              </label>
-              <button
-                type="button"
-                onClick={resetFilters}
-                className="border-app-border text-app-muted interactive-muted flex shrink-0 items-center gap-2 rounded-lg border px-3 font-semibold"
-              >
-                <RotateCcw size={15} />
-                <span className="hidden sm:inline">{t('roomTransfer.filters.reset')}</span>
-              </button>
-            </div>
-            <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
-              <Dropdown
-                value={status}
-                onChange={(value) => {
-                  setStatus(value)
-                  setPage(1)
-                }}
-                options={[
-                  {
-                    value: 'all',
-                    label: `${t('roomTransfer.filters.allStatuses')} (${totals.total})`,
-                  },
-                  ...STATUS_VALUES.map((value) => ({
-                    value,
-                    label: `${t(`roomTransfer.status.${value}`)} (${totals[value]})`,
-                  })),
-                ]}
-              />
-              <Dropdown
-                value={currentBuilding}
-                onChange={(value) => {
-                  setCurrentBuilding(value)
-                  setPage(1)
-                }}
-                options={buildingOptions}
-              />
-              <Dropdown
-                value={desiredBuilding}
-                onChange={(value) => {
-                  setDesiredBuilding(value)
-                  setPage(1)
-                }}
-                options={buildingOptions}
-              />
-              <label className="border-app-border bg-surface-muted text-app-muted flex items-center gap-2 rounded-xl border px-2">
-                <CalendarDays size={15} className="shrink-0" />
-                <input
-                  type="date"
-                  value={fromDate}
-                  onChange={(event) => {
-                    setFromDate(event.target.value)
-                    setPage(1)
-                  }}
-                  aria-label={t('roomTransfer.filters.fromDate')}
-                  className="text-app min-w-0 flex-1 bg-transparent py-2 outline-none"
+                <SearchSelect
+                  label={t('searchToolbar.fields.currentBuilding')}
+                  value={draft.currentBuilding}
+                  onChange={(value) => setField('currentBuilding', value)}
+                  options={buildingOptions}
                 />
-              </label>
-              <label className="border-app-border bg-surface-muted text-app-muted flex items-center gap-2 rounded-xl border px-2">
-                <CalendarDays size={15} className="shrink-0" />
-                <input
-                  type="date"
-                  value={toDate}
-                  onChange={(event) => {
-                    setToDate(event.target.value)
-                    setPage(1)
-                  }}
-                  aria-label={t('roomTransfer.filters.toDate')}
-                  className="text-app min-w-0 flex-1 bg-transparent py-2 outline-none"
+                <SearchSelect
+                  label={t('searchToolbar.fields.desiredBuilding')}
+                  value={draft.desiredBuilding}
+                  onChange={(value) => setField('desiredBuilding', value)}
+                  options={buildingOptions}
                 />
-              </label>
-            </div>
-          </div>
+                <SearchDateRange
+                  label={t('searchToolbar.fields.dateRange')}
+                  from={draft.fromDate}
+                  to={draft.toDate}
+                  onFromChange={(value) => setField('fromDate', value)}
+                  onToChange={(value) => setField('toDate', value)}
+                />
+              </>
+            )}
+          />
 
           <RoomTransferRequestsTable
             requests={items}
@@ -306,7 +311,6 @@ export function RoomTransferRequestsPage() {
             }}
           />
         </section>
-
       </div>
 
       {selected && selectedId && (
