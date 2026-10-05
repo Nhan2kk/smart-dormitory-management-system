@@ -8,4 +8,6 @@ export type ApiError = Error & {
 export type RequestOptions = RequestInit & {
   token?: string
   skipAuthRefresh?: boolean
+  /** Đọc phản hồi thành công dưới dạng file (Blob) thay vì JSON/text, ví dụ khi tải file. */
+  responseType?: 'blob'
 }

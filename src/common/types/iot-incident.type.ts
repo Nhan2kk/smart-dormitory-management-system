@@ -38,6 +38,9 @@ export interface IotIncident {
   resolvedBy?: string
   resolvedAt?: string
   resolutionNote?: string
+  verdict?: IotIncidentVerdict
+  verdictBy?: string
+  verdictAt?: string
   createdAt: string
   updatedAt: string
 }
@@ -50,8 +53,12 @@ export interface IotIncidentFilterParams {
   severity?: IotIncidentSeverity | 'all'
 }
 
+/** Kết luận khi đóng sự cố; dùng để đo độ chính xác thực tế và để model AI học lại. */
+export type IotIncidentVerdict = 'TRUE_INCIDENT' | 'FALSE_ALARM' | 'UNKNOWN'
+
 export interface ResolveIncidentPayload {
   resolutionNote: string
+  verdict: IotIncidentVerdict
 }
 
 export interface IotIncidentSummaryData {

@@ -7,6 +7,7 @@ import { PERMISSIONS } from '../../../common/constants/permissions'
 import { hasPermission } from '../../../common/utils/permission'
 import type {
   IotIncident,
+  IotIncidentVerdict,
   IotIncidentSeverity,
   IotIncidentStatus,
   IotIncidentSummaryData,
@@ -14,7 +15,6 @@ import type {
 import { iotIncidentTypeLabel, localizeSystemText } from '../../../common/utils/system-text'
 import { iotIncidentApi } from '../api/iot-incident.api'
 import { connectIotIncidentSocket } from '../api/iot-incident.socket'
-import { AnomalyModelCard } from '../components/AnomalyModelCard'
 import { IotIncidentDetailModal } from '../components/IotIncidentDetailModal'
 import { IotIncidentSummary } from '../components/IotIncidentSummary'
 import { IotIncidentTable } from '../components/IotIncidentTable'
@@ -179,9 +179,9 @@ export function IotIncidentsPage() {
     }
   }
 
-  const handleResolve = async (id: string, note: string) => {
+  const handleResolve = async (id: string, note: string, verdict: IotIncidentVerdict) => {
     try {
-      const updated = await iotIncidentApi.resolveIncident(id, { resolutionNote: note })
+      const updated = await iotIncidentApi.resolveIncident(id, { resolutionNote: note, verdict })
       notify(t('iotIncidents.messages.resolved', { room: updated.roomCode }), 'success')
       setIncidents((prev) => prev.map((item) => (item.id === id ? updated : item)))
       if (selectedIncident?.id === id) {
@@ -224,9 +224,6 @@ export function IotIncidentsPage() {
           setCurrentPage(0)
         }}
       />
-
-      {/* Model AI phát hiện bất thường + nút train lại */}
-      <AnomalyModelCard canRetrain={canManage} />
 
       {/* Incident Table */}
       <IotIncidentTable

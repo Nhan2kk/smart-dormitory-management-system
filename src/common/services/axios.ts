@@ -14,7 +14,8 @@ function refreshOnce(refreshToken: string) {
   return refreshPromise
 }
 
-async function parseResponse<T>(response: Response): Promise<T> {
+async function parseResponse<T>(response: Response, options: RequestOptions = {}): Promise<T> {
+  if (response.ok && options.responseType === 'blob') return (await response.blob()) as T
   const contentType = response.headers.get('content-type') ?? ''
   const body = contentType.includes('application/json')
     ? await response.json().catch(() => null)
@@ -69,7 +70,7 @@ async function fetchWithRefresh<T>(
   }
 
   if (response.status !== 401 || options.skipAuthRefresh || !retry || !session?.refreshToken) {
-    return parseResponse<T>(response)
+    return parseResponse<T>(response, options)
   }
 
   try {

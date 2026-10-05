@@ -2,16 +2,24 @@ import { AlertTriangle, CheckCircle2, X } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '../../../common/components'
-import type { IotIncident } from '../../../common/types/iot-incident.type'
+import type { IotIncident, IotIncidentVerdict } from '../../../common/types/iot-incident.type'
 import { iotIncidentTypeLabel, localizeSystemText } from '../../../common/utils/system-text'
 import { IotSeverityBadge, IotStatusBadge } from './IotIncidentBadges'
+
+const VERDICTS: IotIncidentVerdict[] = ['TRUE_INCIDENT', 'FALSE_ALARM', 'UNKNOWN']
+
+const VERDICT_TONES: Record<IotIncidentVerdict, string> = {
+  TRUE_INCIDENT: 'soft-danger',
+  FALSE_ALARM: 'soft-success',
+  UNKNOWN: 'soft-secondary',
+}
 
 interface IotIncidentDetailModalProps {
   isOpen: boolean
   incident: IotIncident | null
   onClose: () => void
   onAcknowledge: (id: string) => Promise<void>
-  onResolve: (id: string, note: string) => Promise<void>
+  onResolve: (id: string, note: string, verdict: IotIncidentVerdict) => Promise<void>
   canManage: boolean
   loading?: boolean
 }
@@ -28,6 +36,7 @@ export function IotIncidentDetailModal({
   const { t, i18n } = useTranslation()
   const locale = i18n.resolvedLanguage === 'en' ? 'en-GB' : 'vi-VN'
   const [resolutionNote, setResolutionNote] = useState('')
+  const [verdict, setVerdict] = useState<IotIncidentVerdict | ''>('')
   const [isResolving, setIsResolving] = useState(false)
   const [actionLoading, setActionLoading] = useState(false)
 
@@ -44,12 +53,13 @@ export function IotIncidentDetailModal({
 
   const handleResolveSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!resolutionNote.trim()) return
+    if (!resolutionNote.trim() || !verdict) return
     setActionLoading(true)
     try {
-      await onResolve(incident.id, resolutionNote.trim())
+      await onResolve(incident.id, resolutionNote.trim(), verdict)
       setIsResolving(false)
       setResolutionNote('')
+      setVerdict('')
     } finally {
       setActionLoading(false)
     }
@@ -219,6 +229,14 @@ export function IotIncidentDetailModal({
                 })}
                 {incident.resolvedAt ? ` (${formatTime(incident.resolvedAt)})` : ''}
               </div>
+              {incident.verdict && (
+                <p className="text-app mt-1">
+                  {t('iotIncidents.verdict.label')}{' '}
+                  <span className={`${VERDICT_TONES[incident.verdict]} status-badge`}>
+                    {t(`iotIncidents.verdict.options.${incident.verdict}`)}
+                  </span>
+                </p>
+              )}
               <p className="text-app mt-2 whitespace-pre-wrap">
                 {incident.resolutionNote || t('iotIncidents.detail.noNote')}
               </p>
@@ -231,6 +249,36 @@ export function IotIncidentDetailModal({
               onSubmit={handleResolveSubmit}
               className="space-y-3 rounded-xl border border-primary/20 bg-primary/5 p-4"
             >
+              <fieldset>
+                <legend className="text-app mb-2 block text-[13px] font-semibold">
+                  {t('iotIncidents.verdict.label')} <span className="text-danger">*</span>
+                </legend>
+                <div className="grid gap-2 sm:grid-cols-3">
+                  {VERDICTS.map((option) => (
+                    <label
+                      key={option}
+                      className={`border-app-border bg-surface flex cursor-pointer items-start gap-2 rounded-lg border p-2.5 text-[13px] ${verdict === option ? 'ring-primary ring-1' : ''}`}
+                    >
+                      <input
+                        type="radio"
+                        name="incident-verdict"
+                        value={option}
+                        checked={verdict === option}
+                        onChange={() => setVerdict(option)}
+                        className="accent-primary mt-0.5"
+                      />
+                      <span>
+                        <span className="text-app block font-semibold">
+                          {t(`iotIncidents.verdict.options.${option}`)}
+                        </span>
+                        <span className="text-app-muted">
+                          {t(`iotIncidents.verdict.hints.${option}`)}
+                        </span>
+                      </span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
               <label className="block text-[13px] font-semibold text-app">
                 {t('iotIncidents.detail.resolutionNote')} <span className="text-danger">*</span>
               </label>
@@ -255,7 +303,7 @@ export function IotIncidentDetailModal({
                   type="submit"
                   variant="primary"
                   className="text-[13px] px-3 py-1.5"
-                  disabled={!resolutionNote.trim() || actionLoading}
+                  disabled={!resolutionNote.trim() || !verdict || actionLoading}
                 >
                   {t('iotIncidents.detail.confirmResolve')}
                 </Button>

@@ -40,6 +40,7 @@ import { StudentRequestsPage } from '../../features/student-requests'
 import { RegistrationCampaignsPage } from '../../features/registration-campaigns'
 import { AccessControlPage } from '../../features/access-control'
 import { AuditLogsPage } from '../../features/audit-logs'
+import { AnomalyModelPage } from '../../features/anomaly-model'
 import { RegulationsPage } from '../../features/regulations'
 import { ChatAiConfigPage } from '../../features/chat-ai-config'
 import { ChatAiPage } from '../../features/chat-ai'
@@ -284,6 +285,12 @@ export const appRoutes: RouteObject[] = [
                       {
                         element: <RequirePermission permission={PERMISSIONS.AUDIT_LOG_READ} />,
                         children: [{ path: ROUTE_SEGMENTS.auditLogs, Component: AuditLogsPage }],
+                      },
+                      {
+                        element: <RequirePermission permission={PERMISSIONS.IOT_READ} />,
+                        children: [
+                          { path: ROUTE_SEGMENTS.anomalyModel, Component: AnomalyModelPage },
+                        ],
                       },
                       {
                         element: <RequirePermission permission={PERMISSIONS.REGULATION_READ} />,
