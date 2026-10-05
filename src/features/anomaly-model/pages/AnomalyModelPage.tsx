@@ -145,6 +145,8 @@ export function AnomalyModelPage() {
     try {
       const next = await anomalyModelApi.getStatus()
       setStatus(next)
+      // Một lần hỏi trạng thái lỗi thoáng qua (AI đang bận train) không được để lại thông báo lỗi mãi.
+      setLoadError(null)
       const finished = next.job
       if (finished && finished.id === watchedJobId.current && finished.status !== 'RUNNING') {
         watchedJobId.current = null
