@@ -105,8 +105,8 @@ export interface AnomalyEvaluationReport {
   mildSensitivity?: Record<'ml' | 'combined', AnomalyOverallMetrics>
   falseAlertsBySplit?: Record<'ml' | 'combined', Record<string, number>>
   byKind: Record<'ml' | 'combined', Record<string, AnomalyKindMetrics>>
-  falseAlertsByOccupancy: Record<'ml' | 'combined', Record<string, number>>
-  falseAlertsBySource: Record<'ml' | 'combined', Record<string, number>>
+  falseAlertsByOccupancy?: Record<'ml' | 'combined', Record<string, number>>
+  falseAlertsBySource?: Record<'ml' | 'combined', Record<string, number>>
   prCurve: Record<'ml' | 'combined', AnomalyPrPoint[]>
 }
 

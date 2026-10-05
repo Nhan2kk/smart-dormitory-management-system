@@ -26,6 +26,24 @@ import { formatGateValue, formatNumber, formatPercent, localeOf } from '../utils
 const MAX_FALSE_ALERTS = 0.05
 
 type KindRow = AnomalyKindMetrics & { kind: string }
+
+/**
+ * Chỉ nhận báo cáo đúng định dạng hiện tại (``metrics.evaluate_detailed`` ở AI service).
+ * Kho model / lịch sử train trên server có thể còn báo cáo do bản AI cũ tạo với cấu trúc khác;
+ * khi đó chỉ hiển thị các chỉ số tóm tắt thay vì làm hỏng cả trang.
+ */
+function asDetailedReport(report: unknown): AnomalyEvaluationReport | null {
+  if (!report || typeof report !== 'object') return null
+  const candidate = report as Partial<AnomalyEvaluationReport>
+  const hasCombined = (value: unknown) =>
+    !!value && typeof value === 'object' && 'combined' in value && !!value.combined
+  return hasCombined(candidate.overall) &&
+    hasCombined(candidate.byKind) &&
+    hasCombined(candidate.prCurve) &&
+    !!candidate.evaluatedHours
+    ? (report as AnomalyEvaluationReport)
+    : null
+}
 type BreakdownRow = { key: string; value: number }
 
 /** Báo nhầm (lần/phòng/ngày, ML + luật) chia theo một nhóm: số người, nguồn dữ liệu, phòng mới. */
@@ -336,9 +354,14 @@ interface ReliabilityReportProps {
 }
 
 /** Báo cáo độ tin cậy của một model: chỉ số chính, cổng chất lượng, từng loại sự cố, PR, nhầm lẫn. */
-export function ReliabilityReport({ summary, report, gateChecks }: ReliabilityReportProps) {
+export function ReliabilityReport({
+  summary,
+  report: rawReport,
+  gateChecks,
+}: ReliabilityReportProps) {
   const { t, i18n } = useTranslation()
   const locale = localeOf(i18n.resolvedLanguage)
+  const report = useMemo(() => asDetailedReport(rawReport), [rawReport])
   const overall = report?.overall.combined
   const kindRows = useMemo<KindRow[]>(
     () =>
@@ -474,12 +497,12 @@ export function ReliabilityReport({ summary, report, gateChecks }: ReliabilityRe
           <div className="grid min-w-0 gap-3 lg:grid-cols-3">
             <FalseAlertTable
               title={t('anomalyModel.breakdown.occupancy')}
-              values={report.falseAlertsByOccupancy.combined}
+              values={report.falseAlertsByOccupancy?.combined}
               labelOf={(key) => t('anomalyModel.detail.occupantsValue', { count: Number(key) })}
             />
             <FalseAlertTable
               title={t('anomalyModel.breakdown.source')}
-              values={report.falseAlertsBySource.combined}
+              values={report.falseAlertsBySource?.combined}
               labelOf={(key) => t(`anomalyModel.sources.${key}`, { defaultValue: key })}
             />
             <FalseAlertTable
