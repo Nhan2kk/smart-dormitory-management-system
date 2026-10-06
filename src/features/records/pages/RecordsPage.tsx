@@ -1,8 +1,9 @@
-import { ArrowRight, Building2, CalendarDays, RotateCcw, Search } from 'lucide-react'
+import { ArrowRight, Building2, CalendarDays, RotateCcw, Search, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
 import { Dropdown } from '../../../common/components'
+import { DetailDialog } from '../../../common/components/DetailDialog'
 import { useDebounce } from '../../../common/hooks/useDebounce'
 import { getErrorMessage } from '../../../common/services/interceptor'
 import type { ResidencyRecordResponse, ResidencyRecordType } from '../../../common/types'
@@ -37,7 +38,9 @@ export function RecordsPage() {
     if (error) notify(getErrorMessage(error), 'error')
   }, [error, notify])
 
-  const selected = items.find((record) => record.id === selectedId) ?? items[0] ?? null
+  // Chỉ mở popup chi tiết khi người dùng chọn một hồ sơ (bấm dòng hoặc nút xem).
+  const selected = items.find((record) => record.id === selectedId) ?? null
+  const closeDetails = () => setSelectedId('')
 
   const resetFilters = () => {
     setStudentId('')
@@ -51,64 +54,66 @@ export function RecordsPage() {
         <h1 className="text-app text-[22px] font-semibold">{t('records.title')}</h1>
       </header>
 
-      <div className="grid min-h-0 flex-1 gap-3 xl:grid-cols-[minmax(650px,1fr)_370px]">
-        <section className="border-app-border bg-surface flex min-h-0 flex-col overflow-hidden rounded-xl border">
-          <div className="border-app-border shrink-0 space-y-2 border-b p-3">
-            <div className="flex gap-2">
-              <label className="focus-group border-app-border bg-surface flex min-w-0 flex-1 items-center rounded-lg border px-3">
-                <Search size={16} className="text-app-muted shrink-0" />
-                <input
-                  type="text"
-                  placeholder={t('records.filters.search')}
-                  value={studentId}
-                  onChange={(e) => {
-                    setStudentId(e.target.value)
-                    setPage(1)
-                  }}
-                  className="text-app min-w-0 flex-1 bg-transparent px-2 py-2 outline-none"
-                />
-              </label>
-              <button
-                type="button"
-                onClick={resetFilters}
-                className="border-app-border text-app-muted interactive-muted flex shrink-0 items-center gap-2 rounded-lg border px-3 font-semibold"
-              >
-                <RotateCcw size={15} />
-                <span className="hidden sm:inline">{t('records.filters.reset')}</span>
-              </button>
-            </div>
-            <Dropdown
-              value={recordType}
-              onChange={(val) => {
-                setRecordType(val)
-                setPage(1)
-              }}
-              options={[
-                { value: 'all', label: `${t('records.filters.allTypes')} (${totals.all})` },
-                ...(['new', 'room_transfer', 'checkout'] as const).map((value) => ({
-                  value,
-                  label: `${t(`records.type.${value}`)} (${totals[value]})`,
-                })),
-              ]}
-            />
+      <section className="border-app-border bg-surface flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border">
+        <div className="border-app-border shrink-0 space-y-2 border-b p-3">
+          <div className="flex gap-2">
+            <label className="focus-group border-app-border bg-surface flex min-w-0 flex-1 items-center rounded-lg border px-3">
+              <Search size={16} className="text-app-muted shrink-0" />
+              <input
+                type="text"
+                placeholder={t('records.filters.search')}
+                value={studentId}
+                onChange={(e) => {
+                  setStudentId(e.target.value)
+                  setPage(1)
+                }}
+                className="text-app min-w-0 flex-1 bg-transparent px-2 py-2 outline-none"
+              />
+            </label>
+            <button
+              type="button"
+              onClick={resetFilters}
+              className="border-app-border text-app-muted interactive-muted flex shrink-0 items-center gap-2 rounded-lg border px-3 font-semibold"
+            >
+              <RotateCcw size={15} />
+              <span className="hidden sm:inline">{t('records.filters.reset')}</span>
+            </button>
           </div>
-
-          <RecordsTable
-            records={items}
-            isLoading={isLoading}
-            selectedId={selected?.id}
-            locale={locale}
-            currentPage={page}
-            pageSize={pageSize}
-            totalItems={totalElements}
-            onSelect={(record) => setSelectedId(record.id)}
-            onPageChange={setPage}
-            onPageSizeChange={setPageSize}
+          <Dropdown
+            value={recordType}
+            onChange={(val) => {
+              setRecordType(val)
+              setPage(1)
+            }}
+            options={[
+              { value: 'all', label: `${t('records.filters.allTypes')} (${totals.all})` },
+              ...(['new', 'room_transfer', 'checkout'] as const).map((value) => ({
+                value,
+                label: `${t(`records.type.${value}`)} (${totals[value]})`,
+              })),
+            ]}
           />
-        </section>
+        </div>
 
-        <RecordDetails record={selected} locale={locale} />
-      </div>
+        <RecordsTable
+          records={items}
+          isLoading={isLoading}
+          selectedId={selected?.id}
+          locale={locale}
+          currentPage={page}
+          pageSize={pageSize}
+          totalItems={totalElements}
+          onSelect={(record) => setSelectedId(record.id)}
+          onPageChange={setPage}
+          onPageSizeChange={setPageSize}
+        />
+      </section>
+
+      {selected && (
+        <DetailDialog title={t('records.detail.title')} onClose={closeDetails}>
+          <RecordDetails record={selected} locale={locale} onClose={closeDetails} />
+        </DetailDialog>
+      )}
     </div>
   )
 }
@@ -116,18 +121,13 @@ export function RecordsPage() {
 function RecordDetails({
   record,
   locale,
+  onClose,
 }: {
-  record: ResidencyRecordResponse | null
+  record: ResidencyRecordResponse
   locale: string
+  onClose: () => void
 }) {
   const { t } = useTranslation()
-  if (!record) {
-    return (
-      <aside className="border-app-border bg-surface text-app-muted grid min-h-0 place-items-center rounded-xl border p-5 text-center">
-        {t('records.detail.empty')}
-      </aside>
-    )
-  }
   const formatDate = (value: string | null) =>
     value
       ? new Intl.DateTimeFormat(locale, {
@@ -143,14 +143,24 @@ function RecordDetails({
     record.registrationId ?? record.roomTransferRequestId ?? record.roomCheckoutRequestId
 
   return (
-    <aside className="border-app-border bg-surface flex min-h-[420px] flex-col overflow-hidden rounded-xl border xl:min-h-0">
-      <div className="border-app-border flex shrink-0 items-center justify-between border-b px-4 py-3">
-        <h2 className="text-app text-sm font-semibold">{t('records.detail.title')}</h2>
-        <span className={`${TYPE_CLASS[record.recordType]} status-badge`}>
-          {t(`records.type.${record.recordType}`)}
-        </span>
+    <div className="border-app-border bg-surface flex max-h-[90vh] w-full max-w-2xl min-h-0 flex-col overflow-hidden rounded-xl border text-[13px] shadow-xl">
+      <div className="border-app-border flex shrink-0 items-center justify-between gap-3 border-b px-5 py-4">
+        <div className="flex min-w-0 items-center gap-2">
+          <h2 className="text-app text-sm font-semibold">{t('records.detail.title')}</h2>
+          <span className={`${TYPE_CLASS[record.recordType]} status-badge`}>
+            {t(`records.type.${record.recordType}`)}
+          </span>
+        </div>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label={t('common.close')}
+          className="text-app-muted hover:bg-surface-muted grid h-8 w-8 shrink-0 place-items-center rounded-full"
+        >
+          <X size={16} />
+        </button>
       </div>
-      <div className="app-scrollbar min-h-0 flex-1 space-y-4 overflow-y-auto p-4">
+      <div className="app-scrollbar min-h-0 flex-1 space-y-4 overflow-y-auto p-5">
         <div className="flex items-center justify-between gap-3">
           <strong className="text-app text-sm">{record.code}</strong>
           <span className="text-app-muted flex items-center gap-1.5">
@@ -204,7 +214,7 @@ function RecordDetails({
           <p className="text-app font-medium">{linkedRequestId ?? '—'}</p>
         </DetailSection>
       </div>
-    </aside>
+    </div>
   )
 }
 
