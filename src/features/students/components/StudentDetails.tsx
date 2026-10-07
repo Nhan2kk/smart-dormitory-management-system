@@ -124,7 +124,6 @@ export function StudentDetails({ student: listStudent }: { student: Student }) {
           { label: 'Email', value: student.email },
           { label: 'Địa chỉ thường trú', value: student.address, span: true },
           { label: 'Địa chỉ liên hệ', value: student.contactAddress, span: true },
-          
         ]}
       />
 
@@ -210,11 +209,15 @@ export function StudentDetails({ student: listStudent }: { student: Student }) {
           </div>
           <div className="flex flex-col gap-1">
             <span className="text-[13px] text-app-muted font-medium">Ngày tạo hồ sơ</span>
-            <span className="text-[13px] font-medium text-app">{date(student.createdAt) || '—'}</span>
+            <span className="text-[13px] font-medium text-app">
+              {date(student.createdAt) || '—'}
+            </span>
           </div>
           <div className="flex flex-col gap-1">
             <span className="text-[13px] text-app-muted font-medium">Thời gian bắt đầu</span>
-            <span className="text-[13px] font-medium text-app">{date(student.startDate) || '—'}</span>
+            <span className="text-[13px] font-medium text-app">
+              {date(student.startDate) || '—'}
+            </span>
           </div>
           <div className="flex flex-col gap-1">
             <span className="text-[13px] text-app-muted font-medium">Thời gian kết thúc</span>

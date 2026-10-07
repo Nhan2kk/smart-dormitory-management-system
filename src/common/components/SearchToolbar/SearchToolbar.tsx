@@ -98,7 +98,7 @@ export function SearchToolbar<F>({
             </div>
             <button
               type="submit"
-              className="bg-primary text-on-primary shrink-0 rounded-lg px-4 py-2 font-medium"
+              className="btn-sidebar shrink-0 rounded-lg px-4 py-2 font-medium transition"
             >
               {t('searchToolbar.search')}
             </button>
@@ -253,7 +253,7 @@ function AdvancedSearchDialog({
               </button>
               <button
                 type="submit"
-                className="bg-primary text-on-primary rounded-lg px-4 py-2 font-medium"
+                className="btn-sidebar rounded-lg px-4 py-2 font-medium transition"
               >
                 {t('searchToolbar.apply')}
               </button>

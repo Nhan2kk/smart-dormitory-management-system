@@ -6,7 +6,8 @@ import type { UtilityUsageData } from './dashboard.type'
 
 export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   children: ReactNode
-  variant?: 'primary' | 'secondary' | 'danger'
+  /** `sidebar`: nền cùng màu sidebar người dùng chọn. */
+  variant?: 'primary' | 'secondary' | 'danger' | 'sidebar'
 }
 export type SidebarNavigationItem = {
   id: string

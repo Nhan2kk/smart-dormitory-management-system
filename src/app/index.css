@@ -183,6 +183,25 @@ table tbody td[data-column='status'] * {
   color: color-mix(in srgb, var(--app-sidebar-color, var(--palette-sky)) 45%, #ffffff);
 }
 
+/* Nút cùng màu sidebar (theo cài đặt giao diện); hover sáng nhẹ thay vì đổi màu. */
+.btn-sidebar {
+  border: 1px solid var(--app-sidebar-dark, var(--palette-navy));
+  background: var(--app-sidebar-dark, var(--palette-navy));
+  color: #ffffff;
+}
+
+.btn-sidebar:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--app-sidebar-dark, var(--palette-navy)) 86%, #ffffff);
+}
+
+.btn-sidebar:disabled {
+  opacity: 0.6;
+}
+
+[data-theme='dark'] .btn-sidebar {
+  border-color: color-mix(in srgb, var(--app-sidebar-color, var(--palette-sky)) 40%, transparent);
+}
+
 .sidebar-surface {
   --sidebar-deep: var(--app-sidebar-dark, var(--palette-navy));
   background: var(--sidebar-deep);
