@@ -6,6 +6,8 @@ export interface ResidencyRecordSearchQuery {
   page?: number
   size?: number
   studentId?: string
+  /** Tìm theo mã sinh viên hoặc họ tên. */
+  keyword?: string
   recordType?: string
 }
 
@@ -26,6 +28,7 @@ export const residencyRecordApi = {
     if (query.page !== undefined) params.set('page', String(query.page))
     if (query.size !== undefined) params.set('size', String(query.size))
     if (query.studentId) params.set('studentId', query.studentId)
+    if (query.keyword) params.set('keyword', query.keyword)
     if (query.recordType) params.set('recordType', query.recordType)
     return httpClient<PaginatedResponse<ResidencyRecordResponse>>(
       `/management/residency-records?${params.toString()}`,

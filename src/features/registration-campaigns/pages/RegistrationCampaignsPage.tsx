@@ -3,6 +3,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
 import {
+  ConfirmDialog,
   Button,
   Dropdown,
   Pagination,
@@ -38,7 +39,6 @@ export function RegistrationCampaignsPage() {
   const [campaigns, setCampaigns] = useState<RegistrationCampaign[]>([])
   const [totalItems, setTotalItems] = useState(0)
   const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
   const [refreshKey, setRefreshKey] = useState(0)
   const [tab, setTab] = useState<'list' | 'timeline'>('list')
   const [keyword, setKeyword] = useState('')
@@ -70,13 +70,13 @@ export function RegistrationCampaignsPage() {
             if (!active) return
             setCampaigns(result.content)
             setTotalItems(result.totalElements)
-            setError('')
             setLoading(false)
           })
           .catch((cause: unknown) => {
             if (!active) return
-            setError(
+            notify(
               cause instanceof Error ? cause.message : t('registrationCampaign.messages.loadError'),
+              'error',
             )
             setLoading(false)
           })
@@ -87,7 +87,7 @@ export function RegistrationCampaignsPage() {
       active = false
       window.clearTimeout(timer)
     }
-  }, [fromDate, keyword, page, pageSize, refreshKey, status, toDate, t])
+  }, [fromDate, keyword, notify, page, pageSize, refreshKey, status, toDate, t])
   useEffect(() => {
     const timer = window.setInterval(() => setRefreshKey((value) => value + 1), 60_000)
     return () => window.clearInterval(timer)
@@ -104,8 +104,18 @@ export function RegistrationCampaignsPage() {
       )
     }
   }
-  const changeState = async (campaign: RegistrationCampaign, action: 'close' | 'cancel') => {
-    if (!window.confirm(t(`registrationCampaign.confirm.${action}`))) return
+  // Thao tác đóng sớm / hủy đang chờ người dùng xác nhận trong ConfirmDialog.
+  const [pendingChange, setPendingChange] = useState<{
+    campaign: RegistrationCampaign
+    action: 'close' | 'cancel'
+  } | null>(null)
+  const [changing, setChanging] = useState(false)
+  const changeState = (campaign: RegistrationCampaign, action: 'close' | 'cancel') =>
+    setPendingChange({ campaign, action })
+  const confirmChangeState = async () => {
+    if (!pendingChange) return
+    const { campaign, action } = pendingChange
+    setChanging(true)
     try {
       await registrationCampaignApi[action](campaign.id)
       setSelected(null)
@@ -116,6 +126,9 @@ export function RegistrationCampaignsPage() {
         cause instanceof Error ? cause.message : t('registrationCampaign.messages.loadError'),
         'error',
       )
+    } finally {
+      setChanging(false)
+      setPendingChange(null)
     }
   }
 
@@ -131,6 +144,17 @@ export function RegistrationCampaignsPage() {
 
   return (
     <div className="app-scrollbar flex h-full min-h-0 flex-col gap-3 overflow-y-auto text-[13px] xl:overflow-hidden">
+      <ConfirmDialog
+        open={pendingChange !== null}
+        tone={pendingChange?.action === 'cancel' ? 'danger' : 'warning'}
+        title={t(`registrationCampaign.confirmTitle.${pendingChange?.action ?? 'close'}`)}
+        message={t(`registrationCampaign.confirm.${pendingChange?.action ?? 'close'}`)}
+        confirmLabel={t('common.confirm')}
+        cancelLabel={t('common.cancel')}
+        onConfirm={confirmChangeState}
+        onCancel={() => setPendingChange(null)}
+        loading={changing}
+      />
       <header className="flex shrink-0 flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="text-app text-[22px] font-semibold">{t('registrationCampaign.title')}</h1>
@@ -218,14 +242,6 @@ export function RegistrationCampaignsPage() {
           )}
         />
 
-        {error && (
-          <div role="alert" className="text-danger p-3">
-            {error}{' '}
-            <button type="button" className="underline" onClick={reload}>
-              {t('registrationCampaign.retry')}
-            </button>
-          </div>
-        )}
         {loading && tab === 'timeline' && (
           <div className="text-app-muted p-3">{t('registrationCampaign.loading')}</div>
         )}

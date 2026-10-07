@@ -1,5 +1,5 @@
 import { Download, Plus, Upload, X, Users, User, UserCheck } from 'lucide-react'
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
 import { useAuthStore } from '../../../app/store/auth.store'
@@ -60,6 +60,10 @@ export function StudentList() {
   )
 
   const { students, totalElements, totalPages, isLoading, error } = useStudents(query)
+
+  useEffect(() => {
+    if (error) notify(t(error), 'error')
+  }, [error, notify, t])
 
   const stats = useStudentStats()
 
@@ -200,31 +204,27 @@ export function StudentList() {
           }}
         />
 
-        {error ? (
-          <div className="text-danger p-5 text-center">{t(error)}</div>
-        ) : (
-          <div className="flex flex-none flex-col overflow-visible md:min-h-0 md:flex-1 md:overflow-hidden">
-            <StudentTable
-              students={students}
-              isLoading={isLoading}
-              currentPage={safePage}
-              pageSize={pageSize}
-              totalItems={totalElements}
-              onPageChange={setCurrentPage}
-              onPageSizeChange={(size) => {
-                setPageSize(size)
-                setCurrentPage(1)
-              }}
-              sort={sort}
-              onSortChange={(nextSort) => {
-                setSort(nextSort)
-                setCurrentPage(1)
-              }}
-              layoutScope={user?.id ?? ''}
-              onView={(student) => setPanel({ mode: 'view', student })}
-            />
-          </div>
-        )}
+        <div className="flex flex-none flex-col overflow-visible md:min-h-0 md:flex-1 md:overflow-hidden">
+          <StudentTable
+            students={students}
+            isLoading={isLoading}
+            currentPage={safePage}
+            pageSize={pageSize}
+            totalItems={totalElements}
+            onPageChange={setCurrentPage}
+            onPageSizeChange={(size) => {
+              setPageSize(size)
+              setCurrentPage(1)
+            }}
+            sort={sort}
+            onSortChange={(nextSort) => {
+              setSort(nextSort)
+              setCurrentPage(1)
+            }}
+            layoutScope={user?.id ?? ''}
+            onView={(student) => setPanel({ mode: 'view', student })}
+          />
+        </div>
       </div>
 
       {panel && (

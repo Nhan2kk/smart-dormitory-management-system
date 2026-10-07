@@ -62,6 +62,8 @@ export const en = {
     english: 'English',
   },
   common: {
+    confirmDeleteTitle: 'Confirm deletion',
+    confirm: 'Confirm',
     changePassword: 'Change password',
     total: 'Total',
     dashboard: 'Dashboard',
@@ -187,9 +189,10 @@ export const en = {
       checkout: 'Checkout',
     },
     filters: {
-      search: 'Search by student ID...',
+      search: 'Search by student code or name...',
       allTypes: 'All record types',
       reset: 'Reset filters',
+      reload: 'Reload',
     },
     table: {
       id: 'Record ID',
@@ -199,12 +202,14 @@ export const en = {
       effectiveDate: 'Effective date',
       actions: 'Actions',
       empty: 'No matching records found.',
+      bed: 'Bed {{code}}',
     },
     detail: {
       title: 'Residency record details',
       empty: 'Select a record to view its details.',
       studentInfo: 'Student information',
       studentCode: 'Student code',
+      studentName: 'Full name',
       studentId: 'Student ID',
       locationInfo: 'Location',
       currentLocation: 'Current location',
@@ -1567,6 +1572,7 @@ export const en = {
     loading: 'Loading registration campaigns...',
     retry: 'Retry',
     actions: { close: 'Close early', cancel: 'Cancel campaign' },
+    confirmTitle: { close: 'Close the campaign early', cancel: 'Cancel the campaign' },
     confirm: {
       close: 'Close this campaign early? Students will no longer be able to register.',
       cancel: 'Cancel this campaign? This cannot be undone.',
@@ -2401,6 +2407,14 @@ export const en = {
       EXPIRED: 'Expired',
       CANCELLED: 'Cancelled',
     },
+    audienceShort: {
+      ALL_STUDENTS: 'All students',
+      ALL_STAFF: 'All staff',
+      USERS: 'Pick people',
+      BUILDINGS: 'By building',
+      FLOORS: 'By floor',
+      ROOMS: 'By room',
+    },
     audienceType: {
       ALL_STUDENTS: 'All students',
       ALL_STAFF: 'All staff',
@@ -2419,6 +2433,8 @@ export const en = {
     priority: { NORMAL: 'Normal', IMPORTANT: 'Important', URGENT: 'Urgent' },
     managementActions: { publish: 'Publish', cancel: 'Cancel' },
     details: {
+      specificUsers: 'Specific recipients',
+      moreUsers: '+{{count}} more',
       recipients: 'Recipients',
       read: 'Read',
       unread: 'Unread',
@@ -2464,7 +2480,31 @@ export const en = {
       draft: 'Drafts are retained for up to 30 days.',
       scheduled: 'Scheduled notifications are sent at the selected time.',
     },
-    actions: { view: 'View', duplicate: 'Duplicate', edit: 'Edit', delete: 'Delete' },
+    actions: {
+      recipients: 'Recipients',
+      view: 'View',
+      duplicate: 'Duplicate',
+      edit: 'Edit',
+      delete: 'Delete',
+    },
+    recipients: {
+      title: 'Recipients',
+      code: 'Code',
+      name: 'Full name',
+      role: 'Role',
+      status: 'Status',
+      readAt: 'Read at',
+      empty: 'No recipients yet.',
+      plannedHint:
+        'Not sent yet: these are the people who will receive it with the selected scope.',
+      roles: { ADMIN: 'Administrator', EMPLOYEE: 'Staff', STUDENT: 'Student' },
+      states: {
+        planned: 'Will receive',
+        unread: 'Unread',
+        read: 'Read',
+        acknowledged: 'Acknowledged',
+      },
+    },
     compose: {
       messageMode: 'Message type',
       mode: { announcement: 'Announcement', notify: 'Notify' },
@@ -2486,7 +2526,7 @@ export const en = {
       type: 'Business type',
       kind: 'Display kind',
       priority: 'Priority',
-      targetPath: 'Click-through path',
+      targetPath: 'Open page on click',
       requiresAcknowledgement: 'Require recipients to acknowledge',
       expiresAt: 'Expires at',
       title: 'Send notification',
@@ -2513,7 +2553,7 @@ export const en = {
       subjectPlaceholder: 'Enter a notification subject...',
       content: 'Content',
       contentPlaceholder: 'Enter the message content...',
-      scheduleSection: '3. Send time',
+      scheduleSection: 'Send time',
       sendNow: 'Send now',
       schedule: 'Schedule send',
       previewTitle: 'Notification preview',
@@ -2524,6 +2564,49 @@ export const en = {
       sentSuccess: 'Mock notification sent successfully.',
       draftSuccess: 'Mock draft saved.',
       validation: 'Please enter both a subject and notification content.',
+      pickPlaceholder: {
+        USERS: 'Pick students or staff...',
+        BUILDINGS: 'Pick buildings...',
+        FLOORS: 'Pick floors...',
+        ROOMS: 'Pick rooms...',
+      },
+      recipientGroups: { STUDENTS: 'Students', STAFF: 'Staff' },
+      residents: '{{count}} residents',
+      clearSelection: 'Clear all',
+      people: 'recipients',
+      previewFailed: 'Could not load the recipient count. It is checked again when sending.',
+      pickTargetsFirst: 'Pick targets to see how many people will receive it.',
+      recipientBreakdown: '{{students}} students · {{staff}} staff',
+      noRecipients:
+        'Nobody matches the selected scope right now (e.g. no students live in that room/floor/building).',
+      invalidPath: 'The link must be an internal path starting with "/".',
+      studentPathRequired:
+        'Notifications for students must link to a student page (starting with /student/).',
+      staffPathRequired:
+        'Notifications for staff must link to a management page, not a student page.',
+      scheduleFuture: 'The scheduled time must be in the future.',
+      expiresAfterSend: 'The expiry time must be in the future and after the send time.',
+      announcementScheduledSuccess: 'The announcement has been scheduled.',
+      sendAt: 'Send at',
+      scheduleSend: 'Schedule',
+      pickTemplate: 'Pick a template to prefill...',
+      types: {
+        GENERAL: 'General',
+        PAYMENT: 'Payment',
+        MAINTENANCE: 'Maintenance',
+        CONTRACT: 'Contract',
+        REGULATION: 'Regulation',
+        EVENT: 'Event',
+      },
+      templateBodies: {
+        roomFee:
+          "The dormitory office reminds students to pay this term's room fee before the due date on the bill. You can pay online under Bills. Overdue amounts will be recorded as debt.",
+        maintenance:
+          'The dormitory office will carry out scheduled maintenance of the electricity and water systems. Supply may be interrupted during maintenance. Please plan ahead and switch off unnecessary devices.',
+        contract:
+          'Your residence contract is about to expire. Please renew it or complete the check-out procedure on time to avoid extra fees.',
+        general: 'The dormitory office would like to announce: ',
+      },
     },
     templates: {
       roomFee: {

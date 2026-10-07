@@ -1,4 +1,4 @@
-import { ArrowRight, Building2, CalendarDays, RotateCcw, Search, X } from 'lucide-react'
+import { ArrowRight, Building2, CalendarDays, RefreshCcw, Search, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
@@ -19,18 +19,18 @@ const TYPE_CLASS: Record<ResidencyRecordType, string> = {
 export function RecordsPage() {
   const { t, i18n } = useTranslation()
   const { notify } = useAppStore()
-  const [studentId, setStudentId] = useState('')
+  const [keyword, setKeyword] = useState('')
   const [recordType, setRecordType] = useState('all')
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(20)
   const [selectedId, setSelectedId] = useState('')
   const locale = i18n.resolvedLanguage === 'en' ? 'en-US' : 'vi-VN'
-  const debouncedStudentId = useDebounce(studentId, 350)
+  const debouncedKeyword = useDebounce(keyword.trim(), 350)
 
-  const { items, totalElements, totals, isLoading, error } = useResidencyRecordsAdmin({
+  const { items, totalElements, totals, isLoading, error, reload } = useResidencyRecordsAdmin({
     page: page - 1,
     size: pageSize,
-    studentId: debouncedStudentId || undefined,
+    keyword: debouncedKeyword || undefined,
     recordType: recordType === 'all' ? undefined : recordType,
   })
 
@@ -42,12 +42,6 @@ export function RecordsPage() {
   const selected = items.find((record) => record.id === selectedId) ?? null
   const closeDetails = () => setSelectedId('')
 
-  const resetFilters = () => {
-    setStudentId('')
-    setRecordType('all')
-    setPage(1)
-  }
-
   return (
     <div className="flex h-full min-h-0 w-full flex-col gap-3 overflow-hidden text-[13px]">
       <header className="flex h-14 shrink-0 items-center justify-between gap-3">
@@ -55,36 +49,28 @@ export function RecordsPage() {
       </header>
 
       <section className="border-app-border bg-surface flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border">
-        <div className="border-app-border shrink-0 space-y-2 border-b p-3">
-          <div className="flex gap-2">
-            <label className="focus-group border-app-border bg-surface flex min-w-0 flex-1 items-center rounded-lg border px-3">
-              <Search size={16} className="text-app-muted shrink-0" />
-              <input
-                type="text"
-                placeholder={t('records.filters.search')}
-                value={studentId}
-                onChange={(e) => {
-                  setStudentId(e.target.value)
-                  setPage(1)
-                }}
-                className="text-app min-w-0 flex-1 bg-transparent px-2 py-2 outline-none"
-              />
-            </label>
-            <button
-              type="button"
-              onClick={resetFilters}
-              className="border-app-border text-app-muted interactive-muted flex shrink-0 items-center gap-2 rounded-lg border px-3 font-semibold"
-            >
-              <RotateCcw size={15} />
-              <span className="hidden sm:inline">{t('records.filters.reset')}</span>
-            </button>
-          </div>
+        {/* Tìm kiếm, lọc loại hồ sơ và tải lại trên cùng một hàng. */}
+        <div className="border-app-border flex shrink-0 flex-wrap gap-2 border-b p-3 sm:flex-nowrap">
+          <label className="focus-group border-app-border bg-surface flex h-10 min-w-0 flex-1 basis-full items-center rounded-lg border px-3 sm:basis-auto">
+            <Search size={16} className="text-app-muted shrink-0" />
+            <input
+              type="text"
+              placeholder={t('records.filters.search')}
+              value={keyword}
+              onChange={(e) => {
+                setKeyword(e.target.value)
+                setPage(1)
+              }}
+              className="text-app min-w-0 flex-1 bg-transparent px-2 py-2 outline-none"
+            />
+          </label>
           <Dropdown
             value={recordType}
             onChange={(val) => {
               setRecordType(val)
               setPage(1)
             }}
+            className="h-10 min-w-0 flex-1 sm:w-64 sm:flex-none"
             options={[
               { value: 'all', label: `${t('records.filters.allTypes')} (${totals.all})` },
               ...(['new', 'room_transfer', 'checkout'] as const).map((value) => ({
@@ -93,6 +79,16 @@ export function RecordsPage() {
               })),
             ]}
           />
+          <button
+            type="button"
+            onClick={() => void reload()}
+            disabled={isLoading}
+            title={t('records.filters.reload')}
+            className="border-app-border text-app-muted interactive-muted flex h-10 shrink-0 items-center gap-2 rounded-lg border px-3 font-semibold disabled:opacity-60"
+          >
+            <RefreshCcw size={15} className={isLoading ? 'animate-spin' : ''} />
+            <span className="hidden sm:inline">{t('records.filters.reload')}</span>
+          </button>
         </div>
 
         <RecordsTable
@@ -171,6 +167,7 @@ function RecordDetails({
         <DetailSection title={t('records.detail.studentInfo')}>
           <dl className="grid grid-cols-2 gap-x-4 gap-y-2">
             <Info label={t('records.detail.studentCode')} value={record.studentCode ?? '—'} />
+            <Info label={t('records.detail.studentName')} value={record.studentName ?? '—'} />
             <Info label={t('records.detail.studentId')} value={record.studentId} />
           </dl>
         </DetailSection>

@@ -24,14 +24,12 @@ export function ChangePasswordDialog({
   const [confirmPassword, setConfirmPassword] = useState('')
   const [showPasswords, setShowPasswords] = useState(false)
   const [submitting, setSubmitting] = useState(false)
-  const [error, setError] = useState<string | null>(null)
 
   const closeDialog = useCallback(() => {
     setCurrentPassword('')
     setNewPassword('')
     setConfirmPassword('')
     setShowPasswords(false)
-    setError(null)
     onClose()
   }, [onClose])
 
@@ -50,11 +48,10 @@ export function ChangePasswordDialog({
     event.preventDefault()
     if (submitting) return
     if (newPassword !== confirmPassword) {
-      setError(t('auth.passwordMismatch'))
+      notify(t('auth.passwordMismatch'), 'error')
       return
     }
     setSubmitting(true)
-    setError(null)
     try {
       await changePassword({ currentPassword, newPassword, confirmPassword }, accessToken)
       notify(t('auth.changePasswordSuccess'), 'success')
@@ -65,7 +62,6 @@ export function ChangePasswordDialog({
     } catch (requestError) {
       const message =
         requestError instanceof Error ? requestError.message : t('auth.changePasswordError')
-      setError(message)
       notify(message, 'error')
     } finally {
       setSubmitting(false)
@@ -97,7 +93,10 @@ export function ChangePasswordDialog({
   ]
 
   return (
-    <div className="mobile-overlay fixed inset-0 z-[90] grid place-items-center p-4" onMouseDown={closeDialog}>
+    <div
+      className="mobile-overlay fixed inset-0 z-[90] grid place-items-center p-4"
+      onMouseDown={closeDialog}
+    >
       <section
         role="dialog"
         aria-modal="true"
@@ -156,7 +155,6 @@ export function ChangePasswordDialog({
             {showPasswords ? t('auth.hidePassword') : t('auth.showPassword')}
           </button>
           <p className="text-app-muted text-xs leading-5">{t('auth.passwordPolicy')}</p>
-          {error && <div className="soft-danger rounded-xl px-3 py-2.5 text-sm">{error}</div>}
           <div className="flex justify-end gap-3 pt-2">
             <button
               type="button"

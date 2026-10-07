@@ -54,16 +54,8 @@ export function NotifyInboxPage() {
   const { notify } = useAppStore()
   const { t, i18n } = useTranslation()
   const navigate = useNavigate()
-  const {
-    notifications,
-    loading,
-    error,
-    socketConnected,
-    markAsRead,
-    acknowledge,
-    hasMore,
-    loadMore,
-  } = useNotificationStore()
+  const { notifications, loading, socketConnected, markAsRead, acknowledge, hasMore, loadMore } =
+    useNotificationStore()
   const [filter, setFilter] = useState<InboxFilter>('all')
   const [sortOrder] = useState<SortOrder>('newest')
   const [search, setSearch] = useState('')
@@ -122,7 +114,7 @@ export function NotifyInboxPage() {
     }).format(new Date(value))
 
   return (
-    <div className="flex min-h-full flex-col gap-4 text-[13px]">
+    <div className="flex h-full min-h-0 flex-col gap-3 overflow-hidden text-[13px]">
       <header className="flex h-14 shrink-0 items-center gap-4">
         <div>
           <div className="flex items-center gap-2">
@@ -139,8 +131,8 @@ export function NotifyInboxPage() {
         </div>
       </header>
 
-      <div className="flex gap-3 mb-2">
-        <label className="focus-group border-app-border bg-surface flex max-w-2xl items-center rounded-xl border px-3 shadow-sm">
+      <div className="flex shrink-0 flex-wrap gap-3 lg:flex-nowrap">
+        <label className="focus-group border-app-border bg-surface flex h-10 min-w-0 flex-1 basis-full items-center rounded-xl border px-3 shadow-sm lg:max-w-md lg:basis-auto">
           <Search className="text-app-muted shrink-0" size={17} />
           <input
             value={search}
@@ -149,11 +141,11 @@ export function NotifyInboxPage() {
               setPage(1)
             }}
             placeholder={t('notifyInbox.search')}
-            className="text-app min-w-0  bg-transparent px-2 py-2 outline-none"
+            className="text-app min-w-0 flex-1 bg-transparent px-2 py-2 outline-none"
           />
         </label>
 
-        <nav className="app-scrollbar flex shrink-0 gap-2 overflow-x-auto pb-1">
+        <nav className="app-scrollbar flex min-w-0 gap-2 overflow-x-auto">
           {FILTERS.map((value) => (
             <button
               key={value}
@@ -162,7 +154,7 @@ export function NotifyInboxPage() {
                 setFilter(value)
                 setPage(1)
               }}
-              className={`border-app-border shrink-0 rounded-lg border px-4 py-2 font-semibold transition ${filter === value ? 'border-primary bg-primary/10 text-primary' : 'bg-surface text-app-muted interactive-muted'}`}
+              className={`border-app-border h-10 shrink-0 rounded-lg border px-4 font-semibold transition ${filter === value ? 'border-primary bg-primary/10 text-primary' : 'bg-surface text-app-muted interactive-muted'}`}
             >
               {t(`notifyInbox.filters.${value}`)} ({counts[value]})
             </button>
@@ -170,64 +162,67 @@ export function NotifyInboxPage() {
         </nav>
       </div>
 
-      <section className="border-app-border bg-surface overflow-hidden rounded-xl border shadow-sm">
-        {error && <div className="soft-danger px-4 py-3">{error}</div>}
-        {loading && notifications.length === 0 ? (
-          <LoadingOverlay title={t('notifications.loading')} />
-        ) : visibleItems.length === 0 ? (
-          <div className="py-16 text-center">
-            <BellRing className="text-app-muted mx-auto" size={34} />
-            <p className="text-app mt-3 font-semibold">{t('notifyInbox.emptyTitle')}</p>
-            <p className="text-app-muted mt-1">{t('notifyInbox.emptyDescription')}</p>
-          </div>
-        ) : (
-          visibleItems.map((notification) => {
-            const presentation = kindPresentation[notification.kind]
-            const Icon = presentation.icon
-            return (
-              <button
-                key={notification.id}
-                type="button"
-                onClick={() => openNotification(notification)}
-                className={`border-app-border interactive-muted flex w-full items-center gap-3 border-b px-4 py-3 text-left last:border-0 ${notification.isRead ? '' : 'bg-primary/[0.045]'}`}
-              >
-                <span className="w-2 shrink-0">
-                  {!notification.isRead && (
-                    <span className="bg-primary block h-2 w-2 rounded-full" />
-                  )}
-                </span>
-                <span
-                  className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl ${presentation.iconClass}`}
+      <section className="border-app-border bg-surface flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border shadow-sm">
+        <div className="app-scrollbar min-h-0 flex-1 overflow-y-auto">
+          {loading && notifications.length === 0 ? (
+            <LoadingOverlay title={t('notifications.loading')} />
+          ) : visibleItems.length === 0 ? (
+            <div className="py-16 text-center">
+              <BellRing className="text-app-muted mx-auto" size={34} />
+              <p className="text-app mt-3 font-semibold">{t('notifyInbox.emptyTitle')}</p>
+              <p className="text-app-muted mt-1">{t('notifyInbox.emptyDescription')}</p>
+            </div>
+          ) : (
+            visibleItems.map((notification) => {
+              const presentation = kindPresentation[notification.kind]
+              const Icon = presentation.icon
+              return (
+                <button
+                  key={notification.id}
+                  type="button"
+                  onClick={() => openNotification(notification)}
+                  className={`border-app-border interactive-muted flex w-full items-center gap-3 border-b px-4 py-3 text-left last:border-0 ${notification.isRead ? '' : 'bg-primary/[0.045]'}`}
                 >
-                  <Icon size={21} />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="flex flex-wrap items-center gap-2">
-                    <strong className="text-app truncate text-sm">{notification.title}</strong>
-                    <span
-                      className={`${presentation.labelClass} rounded-full px-2 py-0.5 text-[12px] font-semibold`}
-                    >
-                      {t(`notifyInbox.kinds.${notification.kind}`)}
-                    </span>
-                    {notification.priority !== 'NORMAL' && (
-                      <span className="soft-danger rounded-full px-2 py-0.5 text-[12px] font-semibold">
-                        {t(`notifyInbox.priorities.${notification.priority}`)}
-                      </span>
+                  <span className="w-2 shrink-0">
+                    {!notification.isRead && (
+                      <span className="bg-primary block h-2 w-2 rounded-full" />
                     )}
                   </span>
-                  <span className="text-app-muted mt-1 block truncate">{notification.content}</span>
-                </span>
-                <time
-                  className="text-app-muted hidden shrink-0 sm:block"
-                  dateTime={notification.sentAt}
-                >
-                  {formatDate(notification.sentAt)}
-                </time>
-              </button>
-            )
-          })
-        )}
-        <footer className="border-app-border border-t p-3">
+                  <span
+                    className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl ${presentation.iconClass}`}
+                  >
+                    <Icon size={21} />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="flex flex-wrap items-center gap-2">
+                      <strong className="text-app truncate text-sm">{notification.title}</strong>
+                      <span
+                        className={`${presentation.labelClass} rounded-full px-2 py-0.5 text-[12px] font-semibold`}
+                      >
+                        {t(`notifyInbox.kinds.${notification.kind}`)}
+                      </span>
+                      {notification.priority !== 'NORMAL' && (
+                        <span className="soft-danger rounded-full px-2 py-0.5 text-[12px] font-semibold">
+                          {t(`notifyInbox.priorities.${notification.priority}`)}
+                        </span>
+                      )}
+                    </span>
+                    <span className="text-app-muted mt-1 block truncate">
+                      {notification.content}
+                    </span>
+                  </span>
+                  <time
+                    className="text-app-muted hidden shrink-0 sm:block"
+                    dateTime={notification.sentAt}
+                  >
+                    {formatDate(notification.sentAt)}
+                  </time>
+                </button>
+              )
+            })
+          )}
+        </div>
+        <footer className="border-app-border shrink-0 border-t p-3">
           <Pagination
             currentPage={safePage}
             totalItems={filtered.length}

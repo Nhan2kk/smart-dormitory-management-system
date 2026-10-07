@@ -5,6 +5,7 @@ export interface ResidencyRecordResponse {
   code: string
   studentId: string
   studentCode: string | null
+  studentName: string | null
   recordType: ResidencyRecordType
   buildingId: string | null
   buildingName: string | null

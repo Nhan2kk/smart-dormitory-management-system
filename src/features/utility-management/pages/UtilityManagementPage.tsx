@@ -31,7 +31,6 @@ export function UtilityManagementPage() {
   const [building, setBuilding] = useState('all')
   const [month, setMonth] = useState(String(currentMonth))
   const [loading, setLoading] = useState(false)
-  const [loadError, setLoadError] = useState(false)
 
   const [rooms, setRooms] = useState<UtilityManagementRoom[]>([])
   const [summary, setSummary] = useState<UtilityManagementSummaryData | null>(null)
@@ -41,7 +40,6 @@ export function UtilityManagementPage() {
 
   const loadData = useCallback(async () => {
     setLoading(true)
-    setLoadError(false)
     setRooms([])
     setSummary(null)
     setAnalytics(null)
@@ -62,7 +60,6 @@ export function UtilityManagementPage() {
       setSummary(summaryRes || null)
       setAnalytics(analyticsRes || null)
     } catch {
-      setLoadError(true)
       notify(t('common.unknownError'), 'error')
     } finally {
       setLoading(false)
@@ -136,9 +133,9 @@ export function UtilityManagementPage() {
         </div>
       </header>
 
-      {!loading && (loadError || rooms.length === 0) ? (
+      {!loading && rooms.length === 0 ? (
         <div className="border-app-border bg-surface text-app-muted rounded-xl border p-8 text-center">
-          {loadError ? t('common.unknownError') : t('common.noData')}
+          {t('common.noData')}
         </div>
       ) : (
         <>

@@ -1,6 +1,7 @@
 import { Loader2, X } from 'lucide-react'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useAppStore } from '../../../app/store'
 import {
   Area,
   CartesianGrid,
@@ -130,8 +131,9 @@ function SeriesDetail({
 }) {
   const { t, i18n } = useTranslation()
   const locale = localeOf(i18n.resolvedLanguage)
+  const { notify } = useAppStore()
   const [result, setResult] = useState<AnomalyTestSeriesResult | null>(null)
-  const [error, setError] = useState<string | null>(null)
+  const [failed, setFailed] = useState(false)
   const [onlyFlagged, setOnlyFlagged] = useState(false)
 
   useEffect(() => {
@@ -143,25 +145,24 @@ function SeriesDetail({
         if (!cancelled) setResult(data)
       })
       .catch((err: unknown) => {
-        if (!cancelled) {
-          setError(
-            err instanceof Error
-              ? localizeSystemText(err.message, t)
-              : t('anomalyModel.loadFailed'),
-          )
-        }
+        if (cancelled) return
+        setFailed(true)
+        notify(
+          err instanceof Error ? localizeSystemText(err.message, t) : t('anomalyModel.loadFailed'),
+          'error',
+        )
       })
     return () => {
       cancelled = true
     }
-  }, [setName, room, t])
+  }, [notify, setName, room, t])
 
   const rows = useMemo(
     () => (result?.rows ?? []).filter((row) => !onlyFlagged || row.isAnomaly || row.combinedAlert),
     [result, onlyFlagged],
   )
 
-  if (error) return <p className="text-danger">{error}</p>
+  if (failed) return <p className="text-app-muted">{t('anomalyModel.noData')}</p>
   if (!result) {
     return (
       <p className="text-app-muted flex items-center gap-2">

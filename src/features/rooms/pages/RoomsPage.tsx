@@ -17,6 +17,7 @@ import { useState, useEffect } from 'react'
 import type { BedRecord, RoomRecord, RoomStatus } from '../../../common/types/room.type'
 import type { DataTableSort } from '../../../common/types'
 import {
+  ConfirmDialog,
   Dropdown,
   PermissionGate,
   SearchSelect,
@@ -31,6 +32,7 @@ import { roomApi } from '../api/room.api'
 import { useBuildings } from '../../buildings/hooks/useBuildings'
 import { useFloors } from '../../floors/hooks/useFloors'
 import { useTranslation } from 'react-i18next'
+import { useAppStore } from '../../../app/store'
 import { RoomTable } from '../components/RoomTable'
 
 const STATUS_MAP = (
@@ -120,6 +122,7 @@ function RoomDetailPanel({
   onUpdated: () => void
   onDeleted: () => void
 }) {
+  const { notify } = useAppStore()
   const { t } = useTranslation()
   const [activeTab, setActiveTab] = useState<'info' | 'history'>('info')
   const [isEditing, setIsEditing] = useState(false)
@@ -148,19 +151,25 @@ function RoomDetailPanel({
       onUpdated()
       setIsEditing(false)
     } catch (e: any) {
-      alert(e.message || 'Lỗi khi cập nhật phòng')
+      notify(e.message || 'Lỗi khi cập nhật phòng', 'error')
     } finally {
       setIsSaving(false)
     }
   }
 
-  const handleDelete = async () => {
-    if (!window.confirm(t('facilities.rooms.detailPanel.deleteConfirm'))) return
+  const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false)
+  const [deleting, setDeleting] = useState(false)
+  const handleDelete = () => setConfirmDeleteOpen(true)
+  const confirmDelete = async () => {
+    setDeleting(true)
     try {
       await roomApi.remove(room.id)
       onDeleted()
     } catch (e: any) {
-      alert(e.message || 'Lỗi xóa phòng: ' + e.message)
+      notify(e.message || 'Lỗi xóa phòng: ' + e.message, 'error')
+    } finally {
+      setDeleting(false)
+      setConfirmDeleteOpen(false)
     }
   }
 
@@ -184,6 +193,17 @@ function RoomDetailPanel({
 
   return (
     <div className="flex max-h-[90vh] w-full max-w-2xl min-h-0 flex-col overflow-hidden rounded-xl border border-app-border bg-surface shadow-xl">
+      <ConfirmDialog
+        open={confirmDeleteOpen}
+        tone="danger"
+        title={t('common.confirmDeleteTitle')}
+        message={t('facilities.rooms.detailPanel.deleteConfirm')}
+        confirmLabel={t('common.delete')}
+        cancelLabel={t('common.cancel')}
+        onConfirm={confirmDelete}
+        onCancel={() => setConfirmDeleteOpen(false)}
+        loading={deleting}
+      />
       {/* ── Header ── */}
       <div className="flex items-center justify-between border-b border-app-border px-5 py-4">
         <div>
@@ -393,7 +413,7 @@ function RoomDetailPanel({
                               setEditData({ ...editData, status: newStatus })
                               onUpdated()
                             } catch (e: any) {
-                              alert(e.message || 'Lỗi cập nhật trạng thái')
+                              notify(e.message || 'Lỗi cập nhật trạng thái', 'error')
                             }
                           }}
                         />
@@ -552,17 +572,16 @@ function AddRoomModal({ onClose, onSuccess }: { onClose: () => void; onSuccess: 
   const [area, setArea] = useState(25)
 
   const [isSaving, setIsSaving] = useState(false)
-  const [errorMsg, setErrorMsg] = useState('')
+  const { notify } = useAppStore()
 
   const { buildings } = useBuildings({ size: 10 })
   const { floors } = useFloors({ size: 10, buildingId }) // Fetch floors for selected building
 
   const handleSave = async () => {
     if (!code || !buildingId || !floorId) {
-      return setErrorMsg(t('facilities.rooms.addModal.requiredFields'))
+      return notify(t('facilities.rooms.addModal.requiredFields'), 'error')
     }
     setIsSaving(true)
-    setErrorMsg('')
     try {
       await roomApi.create({
         code,
@@ -575,7 +594,7 @@ function AddRoomModal({ onClose, onSuccess }: { onClose: () => void; onSuccess: 
       })
       onSuccess()
     } catch (e: any) {
-      setErrorMsg(e.message || t('common.error'))
+      notify(e.message || t('common.error'), 'error')
       setIsSaving(false)
     }
   }
@@ -678,12 +697,6 @@ function AddRoomModal({ onClose, onSuccess }: { onClose: () => void; onSuccess: 
               {t('facilities.rooms.addModal.useBunkBeds')}
             </label>
           </div>
-
-          {errorMsg && (
-            <div className="rounded-xl border border-danger bg-danger/10 p-3 text-[13px] text-danger mt-2">
-              {errorMsg}
-            </div>
-          )}
         </div>
 
         <div className="shrink-0 flex items-center justify-end gap-2 border-t border-app-border bg-surface-muted px-5 py-4">

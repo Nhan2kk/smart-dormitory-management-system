@@ -18,7 +18,9 @@ import {
 } from 'lucide-react'
 import { useState, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useAppStore } from '../../../app/store'
 import {
+  ConfirmDialog,
   Dropdown,
   PermissionGate,
   SearchSelect,
@@ -152,6 +154,7 @@ function FloorDetailPanel({
   onUpdated: () => void
   onDeleted: () => void
 }) {
+  const { notify } = useAppStore()
   const { t } = useTranslation()
   const [currentStatus, setCurrentStatus] = useState(floor.status)
   const occupancyPct =
@@ -180,7 +183,7 @@ function FloorDetailPanel({
       onUpdated()
       setIsEditing(false)
     } catch (e: any) {
-      alert(e.message || 'Lỗi khi cập nhật tầng')
+      notify(e.message || 'Lỗi khi cập nhật tầng', 'error')
     } finally {
       setIsSaving(false)
     }
@@ -199,22 +202,39 @@ function FloorDetailPanel({
       setCurrentStatus(newStatus)
       onUpdated()
     } catch (e: any) {
-      alert(e.message || 'Lỗi khi cập nhật trạng thái')
+      notify(e.message || 'Lỗi khi cập nhật trạng thái', 'error')
     }
   }
 
-  const handleDelete = async () => {
-    if (!window.confirm(t('facilities.floors.detailPanel.deleteConfirm'))) return
+  const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false)
+  const [deleting, setDeleting] = useState(false)
+  const handleDelete = () => setConfirmDeleteOpen(true)
+  const confirmDelete = async () => {
+    setDeleting(true)
     try {
       await floorApi.remove(floor.id)
       onDeleted()
     } catch (e: any) {
-      alert(e.message || 'Lỗi khi xóa tầng')
+      notify(e.message || 'Lỗi khi xóa tầng', 'error')
+    } finally {
+      setDeleting(false)
+      setConfirmDeleteOpen(false)
     }
   }
 
   return (
     <div className="flex max-h-[90vh] w-full max-w-2xl min-h-0 flex-col overflow-hidden rounded-xl border border-app-border bg-surface shadow-xl">
+      <ConfirmDialog
+        open={confirmDeleteOpen}
+        tone="danger"
+        title={t('common.confirmDeleteTitle')}
+        message={t('facilities.floors.detailPanel.deleteConfirm')}
+        confirmLabel={t('common.delete')}
+        cancelLabel={t('common.cancel')}
+        onConfirm={confirmDelete}
+        onCancel={() => setConfirmDeleteOpen(false)}
+        loading={deleting}
+      />
       {/* ── Header ── */}
       <div className="flex items-center justify-between border-b border-app-border px-5 py-4">
         <div>
@@ -445,9 +465,9 @@ function FloorDetailPanel({
 
 function AddFloorModal({ onClose, onSuccess }: { onClose: () => void; onSuccess: () => void }) {
   const { t } = useTranslation()
+  const { notify } = useAppStore()
   const [step, setStep] = useState(1)
   const [isSaving, setIsSaving] = useState(false)
-  const [errorMsg, setErrorMsg] = useState('')
 
   const { buildings } = useBuildings({ size: 10 })
 
@@ -471,10 +491,9 @@ function AddFloorModal({ onClose, onSuccess }: { onClose: () => void; onSuccess:
   ]
 
   const handleNext = async () => {
-    setErrorMsg('')
     if (step === 1) {
       if (!buildingId || !name || !symbol) {
-        return setErrorMsg(t('facilities.floors.addModal.requiredFields'))
+        return notify(t('facilities.floors.addModal.requiredFields'), 'error')
       }
       if (rooms.length === 0 || rooms.length !== expectedRooms) {
         const newRooms = Array.from({ length: expectedRooms }).map((_, i) => ({
@@ -518,7 +537,7 @@ function AddFloorModal({ onClose, onSuccess }: { onClose: () => void; onSuccess:
 
         onSuccess()
       } catch (e: any) {
-        setErrorMsg(e.message || t('common.error'))
+        notify(e.message || t('common.error'), 'error')
         setIsSaving(false)
       }
     }
@@ -776,11 +795,6 @@ function AddFloorModal({ onClose, onSuccess }: { onClose: () => void; onSuccess:
                     </span>
                   </div>
                 </div>
-                {errorMsg && (
-                  <div className="rounded-xl border border-danger bg-danger/10 p-4">
-                    <p className="text-[13px] leading-relaxed text-danger">{errorMsg}</p>
-                  </div>
-                )}
                 <div className="rounded-xl border border-warning bg-warning/10 p-4">
                   <p className="text-[13px] leading-relaxed text-warning">
                     <span className="font-bold">{t('common.note')}:</span>{' '}

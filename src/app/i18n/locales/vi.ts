@@ -62,6 +62,8 @@ export const vi = {
     english: 'Tiếng Anh',
   },
   common: {
+    confirmDeleteTitle: 'Xác nhận xóa',
+    confirm: 'Xác nhận',
     changePassword: 'Đổi mật khẩu',
     total: 'Tổng cộng',
     dashboard: 'Tổng quan',
@@ -187,9 +189,10 @@ export const vi = {
       checkout: 'Trả phòng',
     },
     filters: {
-      search: 'Tìm theo mã sinh viên...',
+      search: 'Tìm theo mã hoặc tên sinh viên...',
       allTypes: 'Tất cả loại hồ sơ',
       reset: 'Xóa bộ lọc',
+      reload: 'Tải lại',
     },
     table: {
       id: 'Mã hồ sơ',
@@ -199,12 +202,14 @@ export const vi = {
       effectiveDate: 'Ngày hiệu lực',
       actions: 'Thao tác',
       empty: 'Không tìm thấy hồ sơ phù hợp.',
+      bed: 'Giường {{code}}',
     },
     detail: {
       title: 'Chi tiết hồ sơ lưu trú',
       empty: 'Chọn một hồ sơ để xem chi tiết.',
       studentInfo: 'Thông tin sinh viên',
       studentCode: 'Mã sinh viên',
+      studentName: 'Họ tên',
       studentId: 'ID sinh viên',
       locationInfo: 'Vị trí',
       currentLocation: 'Vị trí hiện tại',
@@ -1565,6 +1570,7 @@ export const vi = {
     loading: 'Đang tải đợt đăng ký...',
     retry: 'Thử lại',
     actions: { close: 'Đóng sớm', cancel: 'Hủy đợt' },
+    confirmTitle: { close: 'Đóng sớm đợt đăng ký', cancel: 'Hủy đợt đăng ký' },
     confirm: {
       close: 'Đóng sớm đợt này? Sinh viên sẽ không đăng ký mới được.',
       cancel: 'Hủy đợt này? Thao tác này không thể hoàn tác.',
@@ -2403,6 +2409,14 @@ export const vi = {
       EXPIRED: 'Đã hết hạn',
       CANCELLED: 'Đã hủy',
     },
+    audienceShort: {
+      ALL_STUDENTS: 'Tất cả SV',
+      ALL_STAFF: 'Tất cả NV',
+      USERS: 'Chọn người',
+      BUILDINGS: 'Theo tòa',
+      FLOORS: 'Theo tầng',
+      ROOMS: 'Theo phòng',
+    },
     audienceType: {
       ALL_STUDENTS: 'Tất cả sinh viên',
       ALL_STAFF: 'Tất cả nhân viên',
@@ -2421,6 +2435,8 @@ export const vi = {
     priority: { NORMAL: 'Bình thường', IMPORTANT: 'Quan trọng', URGENT: 'Khẩn cấp' },
     managementActions: { publish: 'Phát hành', cancel: 'Hủy' },
     details: {
+      specificUsers: 'Người nhận cụ thể',
+      moreUsers: '+{{count}} người khác',
       recipients: 'Người nhận',
       read: 'Đã đọc',
       unread: 'Chưa đọc',
@@ -2466,7 +2482,30 @@ export const vi = {
       draft: 'Bản nháp được lưu tối đa 30 ngày.',
       scheduled: 'Thông báo lên lịch được gửi đúng thời gian đã chọn.',
     },
-    actions: { view: 'Xem', duplicate: 'Nhân bản', edit: 'Sửa', delete: 'Xóa' },
+    actions: {
+      recipients: 'Danh sách người nhận',
+      view: 'Xem',
+      duplicate: 'Nhân bản',
+      edit: 'Sửa',
+      delete: 'Xóa',
+    },
+    recipients: {
+      title: 'Danh sách người nhận',
+      code: 'Mã',
+      name: 'Họ tên',
+      role: 'Vai trò',
+      status: 'Trạng thái',
+      readAt: 'Đọc lúc',
+      empty: 'Chưa có người nhận.',
+      plannedHint: 'Thông báo chưa gửi: đây là những người sẽ nhận theo phạm vi đã chọn.',
+      roles: { ADMIN: 'Quản trị viên', EMPLOYEE: 'Nhân viên', STUDENT: 'Sinh viên' },
+      states: {
+        planned: 'Sẽ nhận',
+        unread: 'Chưa đọc',
+        read: 'Đã đọc',
+        acknowledged: 'Đã xác nhận',
+      },
+    },
     compose: {
       messageMode: 'Loại nội dung gửi',
       mode: { announcement: 'Thông báo chung', notify: 'Gửi trực tiếp' },
@@ -2488,7 +2527,7 @@ export const vi = {
       type: 'Loại nghiệp vụ',
       kind: 'Kiểu hiển thị',
       priority: 'Mức ưu tiên',
-      targetPath: 'Đường dẫn khi nhấn vào',
+      targetPath: 'Mở trang khi bấm',
       requiresAcknowledgement: 'Yêu cầu người nhận xác nhận “Đã biết”',
       expiresAt: 'Hết hiệu lực',
       title: 'Gửi thông báo',
@@ -2515,7 +2554,7 @@ export const vi = {
       subjectPlaceholder: 'Nhập tiêu đề thông báo...',
       content: 'Nội dung',
       contentPlaceholder: 'Nhập nội dung cần gửi...',
-      scheduleSection: '3. Thời gian gửi',
+      scheduleSection: 'Thời gian gửi',
       sendNow: 'Gửi ngay',
       schedule: 'Hẹn giờ gửi',
       previewTitle: 'Xem trước thông báo',
@@ -2526,6 +2565,49 @@ export const vi = {
       sentSuccess: 'Đã gửi thông báo mock thành công.',
       draftSuccess: 'Đã lưu bản nháp mock.',
       validation: 'Vui lòng nhập đầy đủ tiêu đề và nội dung thông báo.',
+      pickPlaceholder: {
+        USERS: 'Chọn sinh viên hoặc nhân viên...',
+        BUILDINGS: 'Chọn tòa nhà...',
+        FLOORS: 'Chọn tầng...',
+        ROOMS: 'Chọn phòng...',
+      },
+      recipientGroups: { STUDENTS: 'Sinh viên', STAFF: 'Nhân viên' },
+      residents: '{{count}} SV đang ở',
+      clearSelection: 'Bỏ chọn tất cả',
+      people: 'người nhận',
+      previewFailed: 'Chưa lấy được số người nhận. Hệ thống vẫn kiểm tra lại khi gửi.',
+      pickTargetsFirst: 'Chọn đối tượng để biết số người nhận.',
+      recipientBreakdown: '{{students}} sinh viên · {{staff}} nhân viên',
+      noRecipients:
+        'Phạm vi đã chọn hiện không có người nhận (ví dụ phòng/tầng/tòa chưa có sinh viên ở).',
+      invalidPath: 'Đường dẫn khi nhấn vào phải là đường dẫn nội bộ, bắt đầu bằng "/".',
+      studentPathRequired:
+        'Thông báo gửi sinh viên cần dẫn tới trang sinh viên (bắt đầu bằng /student/).',
+      staffPathRequired:
+        'Thông báo gửi nhân viên cần dẫn tới trang quản lý, không phải trang sinh viên.',
+      scheduleFuture: 'Thời gian hẹn gửi phải ở tương lai.',
+      expiresAfterSend: 'Thời gian hết hiệu lực phải ở tương lai và sau thời gian gửi.',
+      announcementScheduledSuccess: 'Đã lên lịch gửi thông báo.',
+      sendAt: 'Thời điểm gửi',
+      scheduleSend: 'Hẹn gửi',
+      pickTemplate: 'Chọn mẫu để điền sẵn nội dung...',
+      types: {
+        GENERAL: 'Chung',
+        PAYMENT: 'Thanh toán',
+        MAINTENANCE: 'Bảo trì',
+        CONTRACT: 'Hợp đồng',
+        REGULATION: 'Nội quy',
+        EVENT: 'Sự kiện',
+      },
+      templateBodies: {
+        roomFee:
+          'Ban quản lý ký túc xá nhắc các bạn sinh viên hoàn tất thanh toán tiền phòng kỳ này trước hạn trên hóa đơn. Bạn có thể thanh toán trực tuyến tại mục Hóa đơn. Quá hạn, hệ thống sẽ ghi nhận công nợ.',
+        maintenance:
+          'Ban quản lý sẽ bảo trì định kỳ hệ thống điện nước. Trong thời gian bảo trì có thể tạm ngưng cấp điện/nước. Vui lòng chủ động sắp xếp sinh hoạt và tắt các thiết bị điện không cần thiết.',
+        contract:
+          'Hợp đồng lưu trú của bạn sắp hết hạn. Vui lòng gia hạn hoặc làm thủ tục trả phòng đúng hạn để tránh phát sinh phí.',
+        general: 'Ban quản lý ký túc xá xin thông báo: ',
+      },
     },
     templates: {
       roomFee: {

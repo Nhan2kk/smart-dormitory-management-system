@@ -7,7 +7,7 @@ import type { ResidencyRecordResponse, ResidencyRecordType } from '../../../comm
 const RECORD_TYPES: ResidencyRecordType[] = ['new', 'room_transfer', 'checkout']
 
 export function useResidencyRecordsAdmin(query: ResidencyRecordSearchQuery) {
-  const { page, size, studentId, recordType } = query
+  const { page, size, keyword, recordType } = query
   const [items, setItems] = useState<ResidencyRecordResponse[]>([])
   const [totalElements, setTotalElements] = useState(0)
   const [totalPages, setTotalPages] = useState(0)
@@ -20,10 +20,10 @@ export function useResidencyRecordsAdmin(query: ResidencyRecordSearchQuery) {
     setError(null)
     try {
       const [pageResult, all, ...perType] = await Promise.all([
-        residencyRecordApi.search({ page, size, studentId, recordType }),
-        residencyRecordApi.search({ page: 0, size: 1, studentId }),
+        residencyRecordApi.search({ page, size, keyword, recordType }),
+        residencyRecordApi.search({ page: 0, size: 1, keyword }),
         ...RECORD_TYPES.map((type) =>
-          residencyRecordApi.search({ page: 0, size: 1, studentId, recordType: type }),
+          residencyRecordApi.search({ page: 0, size: 1, keyword, recordType: type }),
         ),
       ])
       setItems(pageResult.content)
@@ -40,7 +40,7 @@ export function useResidencyRecordsAdmin(query: ResidencyRecordSearchQuery) {
     } finally {
       setIsLoading(false)
     }
-  }, [page, size, studentId, recordType])
+  }, [page, size, keyword, recordType])
 
   useEffect(() => {
     void load()
