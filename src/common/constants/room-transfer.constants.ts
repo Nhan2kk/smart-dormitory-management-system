@@ -7,6 +7,7 @@ export const EMPTY_ROOM_TRANSFER_DRAFT: RoomTransferFormDraft = {
   desiredBedId: '',
   description: '',
   attachmentIds: [],
+  preferredInspectionDate: '',
   priceDifferenceAcknowledged: false,
   priceDifferenceRequired: false,
 }

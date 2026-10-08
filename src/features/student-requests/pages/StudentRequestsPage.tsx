@@ -78,7 +78,9 @@ import { residencyRecordApi } from '../../records/api/residency-record.api'
 import { roomCheckoutRequestApi } from '../../room-checkout-requests/api/room-checkout-request.api'
 import { CheckoutRefundSummary } from '../../room-checkout-requests/components/CheckoutRefundSummary'
 import {
+  isTransferAwaitingProcessing,
   roomTransferRequestApi,
+  TRANSFER_AWAITING_PROCESSING,
   type RoomTransferPricePreview,
 } from '../../room-transfer-requests/api/room-transfer-request.api'
 import { supportMaintenanceRequestApi } from '../../support-maintenance-requests/api/support-maintenance-request.api'
@@ -208,7 +210,11 @@ export function StudentRequestsPage() {
   }, [detailRequest])
 
   useEffect(() => {
-    if (detailRequest?.kind !== 'roomTransfer' || detailData?.status !== 'pending') {
+    if (
+      detailRequest?.kind !== 'roomTransfer' ||
+      !detailData ||
+      !(TRANSFER_AWAITING_PROCESSING as readonly string[]).includes(detailData.status)
+    ) {
       setPricePreview(null)
       return
     }
@@ -332,6 +338,13 @@ export function StudentRequestsPage() {
       notify(t('studentRequests.messages.required'), 'warning')
       return
     }
+    if (
+      formKind === 'roomTransfer' &&
+      (!draft.preferredInspectionDate || draft.preferredInspectionDate < todayIso())
+    ) {
+      notify(t('studentRequests.messages.required'), 'warning')
+      return
+    }
     if (formKind === 'roomCheckout' && (!draft.checkoutDate || !draft.description.trim())) {
       notify(t('studentRequests.messages.required'), 'warning')
       return
@@ -363,6 +376,7 @@ export function StudentRequestsPage() {
           desiredBedId: draft.desiredBedId,
           reason: draft.description,
           attachmentIds: draft.attachmentIds,
+          preferredInspectionDate: draft.preferredInspectionDate,
           priceDifferenceAcknowledged: draft.priceDifferenceRequired
             ? draft.priceDifferenceAcknowledged
             : undefined,
@@ -997,6 +1011,8 @@ function SupportFields({
 }
 const TRANSFER_CHECKOUT_STATUS_CLASS: Record<string, string> = {
   pending: 'soft-warning',
+  inspection_scheduled: 'soft-primary',
+  inspected: 'soft-accent',
   awaiting_settlement: 'soft-accent',
   approved: 'soft-success',
   rejected: 'soft-danger',
@@ -1094,6 +1110,7 @@ function RequestDetailModal({
           {!isLoading && data && kind === 'roomTransfer' && (
             <RoomTransferDetail
               request={data as RoomTransferRequest}
+              locale={locale}
               dateTime={dateTime}
               money={money}
               pricePreview={pricePreview}
@@ -1333,6 +1350,7 @@ function BillRow({
 
 function RoomTransferDetail({
   request,
+  locale,
   dateTime,
   money,
   pricePreview,
@@ -1340,6 +1358,7 @@ function RoomTransferDetail({
   onPayBill,
 }: {
   request: RoomTransferRequest
+  locale: string
   dateTime: (value: string) => string
   money: (value: number) => string
   pricePreview: RoomTransferPricePreview | null
@@ -1396,7 +1415,26 @@ function RoomTransferDetail({
           <p className="mt-0.5">{request.forcedCompletionNote}</p>
         </div>
       )}
-      {request.status === 'pending' && (isLoadingPreview || pricePreview) && (
+      {request.status === 'pending' && (
+        <div className="soft-warning rounded-lg p-3 leading-5">
+          {t('roomTransfer.details.pendingStudentNotice')}
+        </div>
+      )}
+      {request.status === 'inspection_scheduled' && request.inspectionDate && (
+        <div className="soft-primary rounded-lg p-3 leading-5">
+          {t('roomTransfer.details.inspectionScheduledStudentNotice', {
+            date: new Intl.DateTimeFormat(locale).format(
+              new Date(`${request.inspectionDate}T00:00:00`),
+            ),
+          })}
+        </div>
+      )}
+      {request.status === 'inspected' && (
+        <div className="soft-accent rounded-lg p-3 leading-5">
+          {t('roomTransfer.details.inspectedStudentNotice')}
+        </div>
+      )}
+      {isTransferAwaitingProcessing(request.status) && (isLoadingPreview || pricePreview) && (
         <DetailSection title={t('roomTransfer.details.pricePreviewTitle')}>
           {isLoadingPreview && !pricePreview ? (
             <div className="flex justify-center py-4">

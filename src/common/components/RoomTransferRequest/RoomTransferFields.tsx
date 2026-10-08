@@ -15,6 +15,12 @@ import { Dropdown } from '../Dropdown'
 import { CurrentLocationFields, DescriptionField } from '../FormFields'
 import { PriceDifferencePreview } from './PriceDifferencePreview'
 
+/** Hôm nay theo giờ máy (yyyy-MM-dd) — ngày đề xuất kiểm tra phòng không được ở quá khứ. */
+export function todayIso() {
+  const now = new Date()
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
+}
+
 /**
  * Khối thông tin dùng chung của luồng chuyển phòng: vị trí hiện tại, vị trí mong
  * muốn và lý do chuyển. Dùng cho cả trang yêu cầu của sinh viên và luồng nhận phòng.
@@ -197,6 +203,22 @@ export function RoomTransferFields({
           )}
         </div>
       )}
+      <label className="block">
+        <span className="text-app mb-1 block font-semibold">
+          {t('studentRequests.form.preferredInspectionDate')} *
+        </span>
+        <input
+          required
+          type="date"
+          min={todayIso()}
+          value={draft.preferredInspectionDate}
+          onChange={(event) => update('preferredInspectionDate', event.target.value)}
+          className="border-app-border bg-surface-muted text-app focus-token w-full rounded-lg border p-2.5"
+        />
+        <span className="text-app-muted mt-1 block">
+          {t('studentRequests.form.transferInspectionHint')}
+        </span>
+      </label>
       <DescriptionField
         label={t('studentRequests.form.transferReason')}
         value={draft.description}

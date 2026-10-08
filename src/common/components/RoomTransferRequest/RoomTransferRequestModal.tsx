@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { EMPTY_ROOM_TRANSFER_DRAFT } from '../../constants'
 import type { RoomTransferFormDraft, RoomTransferPlace } from '../../types'
 import { Button } from '../Button/button'
-import { RoomTransferFields } from './RoomTransferFields'
+import { RoomTransferFields, todayIso } from './RoomTransferFields'
 
 interface RoomTransferRequestModalProps {
   currentLocation: RoomTransferPlace
@@ -85,6 +85,8 @@ export function RoomTransferRequestModal({
               type="submit"
               disabled={
                 isSubmitting ||
+                !draft.preferredInspectionDate ||
+                draft.preferredInspectionDate < todayIso() ||
                 (draft.priceDifferenceRequired && !draft.priceDifferenceAcknowledged)
               }
             >

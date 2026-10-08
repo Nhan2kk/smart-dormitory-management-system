@@ -4,6 +4,8 @@ import type {
   Bill,
   PaginatedResponse,
   RefundRecipient,
+  RoomCheckoutApproveAssetEvaluation,
+  RoomCheckoutChecklistAsset,
   RoomTransferAssetEvaluation,
   RoomTransferAttachment,
   RoomTransferLocation,
@@ -53,6 +55,11 @@ interface RoomTransferRequestDto {
   priceDifferenceAcknowledged: boolean | null
   priceDifferenceAcknowledgedAt: string | null
   acknowledgedPriceDifference: number | null
+  preferredInspectionDate: string | null
+  inspectionDate: string | null
+  inspectionScheduledBy: string | null
+  inspectionScheduledAt: string | null
+  inspectionCompletedBy: string | null
   history: RawTimelineItem[]
 }
 
@@ -78,6 +85,11 @@ function mapResponse(dto: RoomTransferRequestDto): RoomTransferRequest {
     processedAt: dto.processedAt,
     history: mapRequestTimeline(dto.history ?? [], 'roomTransfer', dto.status),
     originCheckInId: dto.originCheckInId,
+    preferredInspectionDate: dto.preferredInspectionDate ?? null,
+    inspectionDate: dto.inspectionDate ?? null,
+    inspectionScheduledBy: dto.inspectionScheduledBy ?? null,
+    inspectionScheduledAt: dto.inspectionScheduledAt ?? null,
+    inspectionCompletedBy: dto.inspectionCompletedBy ?? null,
     assetInspectionCompletedAt: dto.assetInspectionCompletedAt ?? null,
     assetEvaluations: dto.assetEvaluations ?? [],
     priceDifferenceAmount: dto.priceDifferenceAmount ?? null,
@@ -113,6 +125,21 @@ export interface RoomTransferCreateBody {
   attachmentIds?: string[]
   /** Bắt buộc `true` khi phòng mới có chênh lệch giá so với phòng cũ */
   priceDifferenceAcknowledged?: boolean
+  /** Ngày đề xuất BQL kiểm tra tài sản phòng hiện tại (yyyy-MM-dd, từ hôm nay) — bắt buộc */
+  preferredInspectionDate: string
+}
+
+/** Kết quả kiểm tra tài sản phòng cũ — tài sản không gửi lên được BE coi là "ok". */
+export interface RoomTransferInspectBody {
+  note?: string
+  assetEvaluations: RoomCheckoutApproveAssetEvaluation[]
+}
+
+/** Trạng thái chưa duyệt (BQL còn xử lý): có thể từ chối và xem trước chênh lệch giá. */
+export const TRANSFER_AWAITING_PROCESSING = ['pending', 'inspection_scheduled', 'inspected'] as const
+
+export function isTransferAwaitingProcessing(status: RoomTransferRequestStatus): boolean {
+  return (TRANSFER_AWAITING_PROCESSING as readonly string[]).includes(status)
 }
 
 /** Chứng từ BQL đính kèm khi xác nhận đã hoàn trả tiền thừa cho sinh viên. */
@@ -210,10 +237,38 @@ export const roomTransferRequestApi = {
     return { ...res, content: res.content.map(mapResponse) }
   },
 
+  /** Bước 1 (BQL): tiếp nhận yêu cầu và chốt ngày kiểm tra tài sản phòng cũ; BE gửi ngày này cho sinh viên. */
+  async accept(id: string, inspectionDate: string, note?: string): Promise<RoomTransferRequest> {
+    const dto = await httpClient<RoomTransferRequestDto>(
+      `/management/room-transfer-requests/${id}/accept`,
+      { method: 'PUT', body: JSON.stringify({ inspectionDate, note: note || null }) },
+    )
+    return mapResponse(dto)
+  },
+
+  /** Bước 2 (BQL): lưu kết quả kiểm tra tài sản phòng cũ (đền bù được lập hoá đơn khi duyệt). */
+  async inspect(id: string, body: RoomTransferInspectBody): Promise<RoomTransferRequest> {
+    const dto = await httpClient<RoomTransferRequestDto>(
+      `/management/room-transfer-requests/${id}/inspection`,
+      {
+        method: 'PUT',
+        body: JSON.stringify({ note: body.note || null, assetEvaluations: body.assetEvaluations }),
+      },
+    )
+    return mapResponse(dto)
+  },
+
+  /** Tài sản phòng hiện tại (phòng cũ) của sinh viên, kèm hư hại đã báo lúc nhận phòng. */
+  async getAssetChecklist(id: string): Promise<RoomCheckoutChecklistAsset[]> {
+    return httpClient<RoomCheckoutChecklistAsset[]>(
+      `/management/room-transfer-requests/${id}/asset-checklist`,
+    )
+  },
+
   /**
-   * Duyệt yêu cầu chuyển phòng. Không còn bước BQL kiểm tra tài sản phòng cũ: tài sản phòng mới do
-   * sinh viên kiểm tra khi nhận phòng, nên không gửi `assetEvaluations` (BE mặc định mọi tài sản "ok").
-   * Khi phòng mới rẻ hơn (KTX phải hoàn trả) bắt buộc kèm `refund` = chứng từ đã hoàn trả.
+   * Bước 3 (BQL): duyệt yêu cầu ĐÃ kiểm tra tài sản phòng cũ (status `inspected`). Đền bù đã ghi nhận lúc
+   * kiểm tra được lập hoá đơn tất toán khi duyệt. Khi phòng mới rẻ hơn (KTX phải hoàn trả) bắt buộc kèm
+   * `refund` = chứng từ đã hoàn trả.
    */
   async approve(
     id: string,
@@ -226,7 +281,6 @@ export const roomTransferRequestApi = {
         method: 'PUT',
         body: JSON.stringify({
           note: note ?? null,
-          assetEvaluations: [],
           refunded: Boolean(refund),
           refundProofAttachmentIds: refund?.proofAttachmentIds ?? [],
           refundNote: refund?.note || null,

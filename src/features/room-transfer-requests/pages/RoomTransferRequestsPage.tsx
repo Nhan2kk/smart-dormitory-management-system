@@ -31,16 +31,21 @@ import { getErrorMessage } from '../../../common/services/interceptor'
 import type { BuildingRecord, RoomTransferRequest } from '../../../common/types'
 import { buildingApi } from '../../buildings/api/building.api'
 import {
+  isTransferAwaitingProcessing,
   roomTransferRequestApi,
+  type RoomTransferInspectBody,
   type RoomTransferRefundProof,
   type RoomTransferPricePreview,
 } from '../api/room-transfer-request.api'
 import { RoomTransferRequestsTable } from '../components/RoomTransferRequestsTable'
 import { RefundProofModal } from '../components/RefundProofModal'
+import { TransferInspectionModal } from '../components/TransferInspectionModal'
+import { TransferScheduleModal } from '../components/TransferScheduleModal'
 import { STATUS_CLASS } from '../constants'
-import { useRoomTransferRequestsAdmin } from '../hooks/useRoomTransferRequestsAdmin'
-
-const STATUS_VALUES = ['pending', 'awaiting_settlement', 'approved', 'rejected', 'expired'] as const
+import {
+  TRANSFER_STATUS_VALUES as STATUS_VALUES,
+  useRoomTransferRequestsAdmin,
+} from '../hooks/useRoomTransferRequestsAdmin'
 
 type TransferFilters = {
   status: string
@@ -77,6 +82,7 @@ export function RoomTransferRequestsPage() {
   const [note, setNote] = useState('')
   const [isProcessing, setIsProcessing] = useState(false)
   const [refundModal, setRefundModal] = useState<'approve' | 'markRefunded' | null>(null)
+  const [stepModal, setStepModal] = useState<'schedule' | 'inspect' | null>(null)
   const [pricePreview, setPricePreview] = useState<RoomTransferPricePreview | null>(null)
   const [isLoadingPreview, setIsLoadingPreview] = useState(false)
   const locale = i18n.resolvedLanguage === 'en' ? 'en-US' : 'vi-VN'
@@ -120,7 +126,7 @@ export function RoomTransferRequestsPage() {
     (linkedRequest?.id === selectedId ? linkedRequest : null)
 
   useEffect(() => {
-    if (!selected || selected.status !== 'pending') {
+    if (!selected || !isTransferAwaitingProcessing(selected.status)) {
       setPricePreview(null)
       return
     }
@@ -146,7 +152,7 @@ export function RoomTransferRequestsPage() {
     if (!selected) return
     setIsProcessing(true)
     try {
-      await roomTransferRequestApi.reject(selected.id, note)
+      syncLinked(await roomTransferRequestApi.reject(selected.id, note))
       setNote('')
       await reload()
       notify(t('roomTransfer.messages.rejected'), 'warning')
@@ -161,13 +167,49 @@ export function RoomTransferRequestsPage() {
     if (!selected) return
     setIsProcessing(true)
     try {
-      await roomTransferRequestApi.approve(selected.id, note, refund)
+      syncLinked(await roomTransferRequestApi.approve(selected.id, note, refund))
       setNote('')
       setRefundModal(null)
       await reload()
       notify(t('roomTransfer.messages.approved'), 'success')
     } catch (e) {
       notify(getErrorMessage(e), 'error')
+    } finally {
+      setIsProcessing(false)
+    }
+  }
+
+  /** Cập nhật lại bản ghi đang mở khi nó được mở từ link (không nằm trong trang hiện tại của bảng). */
+  const syncLinked = (updated: RoomTransferRequest) => {
+    setLinkedRequest((current) => (current?.id === updated.id ? updated : current))
+  }
+
+  const handleAccept = async (inspectionDate: string, acceptNote: string) => {
+    if (!selected) return
+    setIsProcessing(true)
+    try {
+      syncLinked(await roomTransferRequestApi.accept(selected.id, inspectionDate, acceptNote))
+      setStepModal(null)
+      await reload()
+      notify(t('roomTransfer.messages.accepted'), 'success')
+    } catch (e) {
+      notify(getErrorMessage(e), 'error')
+    } finally {
+      setIsProcessing(false)
+    }
+  }
+
+  const handleInspect = async (body: RoomTransferInspectBody) => {
+    if (!selected) return
+    setIsProcessing(true)
+    try {
+      syncLinked(await roomTransferRequestApi.inspect(selected.id, body))
+      setStepModal(null)
+      await reload()
+      notify(t('roomTransfer.messages.inspected'), 'success')
+    } catch (e) {
+      notify(getErrorMessage(e), 'error')
+      throw e
     } finally {
       setIsProcessing(false)
     }
@@ -333,12 +375,36 @@ export function RoomTransferRequestsPage() {
               onNoteChange={setNote}
               onClose={() => setSelectedId('')}
               onApprove={requestApprove}
+              onAccept={() => setStepModal('schedule')}
+              onInspect={() => setStepModal('inspect')}
               onReject={() => void handleReject()}
               onMarkRefunded={() => setRefundModal('markRefunded')}
               onDownload={() => notify(t('roomTransfer.messages.downloaded'), 'success')}
             />
           </div>
         </div>
+      )}
+
+      {stepModal === 'schedule' && selected && (
+        <TransferScheduleModal
+          request={selected}
+          formatDate={(value) =>
+            new Intl.DateTimeFormat(locale).format(new Date(`${value}T00:00:00`))
+          }
+          isSubmitting={isProcessing}
+          onClose={() => setStepModal(null)}
+          onSubmit={(date, acceptNote) => void handleAccept(date, acceptNote)}
+        />
+      )}
+
+      {stepModal === 'inspect' && selected && (
+        <TransferInspectionModal
+          requestId={selected.id}
+          money={money}
+          isSubmitting={isProcessing}
+          onClose={() => setStepModal(null)}
+          onSubmit={handleInspect}
+        />
       )}
 
       {refundModal && selected && (
@@ -372,6 +438,8 @@ function RequestDetails({
   onNoteChange,
   onClose,
   onApprove,
+  onAccept,
+  onInspect,
   onReject,
   onMarkRefunded,
   onDownload,
@@ -386,6 +454,8 @@ function RequestDetails({
   onNoteChange: (value: string) => void
   onClose: () => void
   onApprove: () => void
+  onAccept: () => void
+  onInspect: () => void
   onReject: () => void
   onMarkRefunded: () => void
   onDownload: () => void
@@ -406,6 +476,8 @@ function RequestDetails({
       hour: '2-digit',
       minute: '2-digit',
     }).format(new Date(value))
+  const formatDate = (value: string) =>
+    new Intl.DateTimeFormat(locale).format(new Date(`${value}T00:00:00`))
 
   return (
     <aside className="border-app-border bg-surface flex min-h-0 w-full flex-col overflow-hidden rounded-xl border shadow-2xl">
@@ -469,7 +541,41 @@ function RequestDetails({
           </div>
         </DetailSection>
 
-        {request.status === 'pending' && (isLoadingPreview || pricePreview) && (
+        {(request.preferredInspectionDate || request.inspectionDate) && (
+          <DetailSection title={t('roomTransfer.details.inspection')}>
+            <dl className="border-app-border bg-surface-muted grid grid-cols-2 gap-x-4 gap-y-2 rounded-lg border p-3">
+              <Info
+                label={t('roomTransfer.details.preferredInspectionDate')}
+                value={request.preferredInspectionDate ? formatDate(request.preferredInspectionDate) : '—'}
+              />
+              <Info
+                label={t('roomTransfer.details.inspectionDate')}
+                value={request.inspectionDate ? formatDate(request.inspectionDate) : '—'}
+              />
+              {request.inspectionScheduledBy && (
+                <Info
+                  label={t('roomTransfer.details.inspectionScheduledBy')}
+                  value={request.inspectionScheduledBy}
+                />
+              )}
+              {request.inspectionCompletedBy && (
+                <Info
+                  label={t('roomTransfer.details.inspectionCompletedBy')}
+                  value={request.inspectionCompletedBy}
+                />
+              )}
+            </dl>
+            {request.status === 'inspected' && (
+              <p className="text-app-muted mt-2">
+                {request.compensationAmount
+                  ? `${t('roomTransfer.details.compensationAmount')}: ${money(request.compensationAmount)}`
+                  : t('roomTransfer.details.noCompensation')}
+              </p>
+            )}
+          </DetailSection>
+        )}
+
+        {isTransferAwaitingProcessing(request.status) && (isLoadingPreview || pricePreview) && (
           <DetailSection title={t('roomTransfer.details.pricePreviewTitle')}>
             {isLoadingPreview && !pricePreview ? (
               <LoadingRow />
@@ -481,7 +587,7 @@ function RequestDetails({
           </DetailSection>
         )}
 
-        {request.status === 'pending' && pricePreview?.recipient && pricePreview.refundAmount && (
+        {isTransferAwaitingProcessing(request.status) && pricePreview?.recipient && pricePreview.refundAmount && (
           <DetailSection title={t('refundRecipient.title')}>
             <RefundRecipientCard recipient={pricePreview.recipient} />
           </DetailSection>
@@ -788,16 +894,27 @@ function RequestDetails({
               <Button
                 variant="danger"
                 onClick={onReject}
-                disabled={isProcessing || request.status !== 'pending'}
+                disabled={isProcessing || !isTransferAwaitingProcessing(request.status)}
               >
                 {t('roomTransfer.actions.reject')}
               </Button>
-              <Button
-                onClick={onApprove}
-                disabled={isProcessing || isLoadingPreview || request.status !== 'pending'}
-              >
-                {t('roomTransfer.actions.approve')}
-              </Button>
+              {/* Luồng: tiếp nhận & hẹn kiểm tra → kiểm tra tài sản phòng cũ → phê duyệt */}
+              {request.status === 'pending' ? (
+                <Button onClick={onAccept} disabled={isProcessing}>
+                  {t('roomTransfer.actions.accept')}
+                </Button>
+              ) : request.status === 'inspection_scheduled' ? (
+                <Button onClick={onInspect} disabled={isProcessing}>
+                  {t('roomTransfer.actions.inspect')}
+                </Button>
+              ) : (
+                <Button
+                  onClick={onApprove}
+                  disabled={isProcessing || isLoadingPreview || request.status !== 'inspected'}
+                >
+                  {t('roomTransfer.actions.approve')}
+                </Button>
+              )}
             </>
           )}
         </PermissionGate>

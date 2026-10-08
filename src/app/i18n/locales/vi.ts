@@ -520,13 +520,29 @@ export const vi = {
       rejected: 'Đã từ chối',
     },
     status: {
-      pending: 'Chờ duyệt',
+      pending: 'Chờ tiếp nhận',
+      inspection_scheduled: 'Đã hẹn kiểm tra',
+      inspected: 'Đã kiểm tra · chờ duyệt',
       awaiting_settlement: 'Chờ tất toán',
       approved: 'Đã duyệt',
       rejected: 'Đã từ chối',
       expired: 'Đã hết hạn',
     },
     assetStatus: { ok: 'Bình thường', issue: 'Hư hao' },
+    scheduleModal: {
+      title: 'Tiếp nhận & hẹn ngày kiểm tra phòng',
+      hint: 'Trước khi chuyển phòng, BQL cần kiểm tra tài sản phòng hiện tại của sinh viên. Chốt (hoặc đổi) ngày kiểm tra — ngày này sẽ được gửi cho sinh viên.',
+      rule: 'Ngày kiểm tra phải từ hôm nay trở đi.',
+    },
+    inspectModal: {
+      title: 'Kiểm tra tài sản phòng cũ',
+      hint: 'Đánh dấu tài sản hư hao (nếu có) kèm ảnh minh chứng và chi phí đền bù. Tài sản không đánh dấu được coi là bình thường. Khoản đền bù do sinh viên chịu sẽ được lập hoá đơn khi BQL duyệt chuyển phòng.',
+      assets: 'Tài sản phòng hiện tại',
+      noAssets: 'Phòng không có tài sản cần kiểm tra.',
+      compensationTotal: 'Tổng đền bù sinh viên chịu',
+      notePlaceholder: 'Mô tả hư hao...',
+      costAmount: 'Chi phí (đ)',
+    },
     filters: {
       search: 'Tìm kiếm theo mã yêu cầu, tên sinh viên...',
       reset: 'Xóa bộ lọc',
@@ -600,10 +616,25 @@ export const vi = {
         completed: 'Đã nhận phòng',
         cancelled: 'Đã hủy',
       },
+      inspection: 'Kiểm tra tài sản phòng cũ',
+      preferredInspectionDate: 'Ngày sinh viên đề xuất',
+      inspectionDate: 'Ngày BQL kiểm tra',
+      inspectionScheduledBy: 'Người hẹn',
+      inspectionCompletedBy: 'Người kiểm tra',
+      noCompensation: 'Không ghi nhận đền bù.',
+      approveAfterInspection: 'Cần kiểm tra tài sản phòng cũ trước khi phê duyệt.',
+      pendingStudentNotice:
+        'Yêu cầu đang chờ BQL tiếp nhận và hẹn ngày kiểm tra tài sản phòng hiện tại của bạn.',
+      inspectionScheduledStudentNotice:
+        'BQL sẽ kiểm tra tài sản phòng hiện tại của bạn vào ngày {{date}}. Vui lòng có mặt để bàn giao.',
+      inspectedStudentNotice:
+        'BQL đã kiểm tra tài sản phòng hiện tại. Yêu cầu chuyển phòng đang chờ phê duyệt.',
     },
     history: {
       submitted: 'Sinh viên gửi yêu cầu',
-      awaitingApproval: 'Đang chờ phê duyệt',
+      awaitingApproval: 'Đang chờ BQL tiếp nhận',
+      inspectionScheduled: 'BQL đã hẹn ngày kiểm tra phòng',
+      inspected: 'BQL đã kiểm tra tài sản phòng cũ',
       awaitingSettlement: 'Đang chờ tất toán',
       approved: 'Yêu cầu đã được phê duyệt',
       rejected: 'Yêu cầu đã bị từ chối',
@@ -612,6 +643,9 @@ export const vi = {
     actions: {
       reject: 'Từ chối',
       approve: 'Phê duyệt',
+      accept: 'Tiếp nhận & hẹn kiểm tra',
+      inspect: 'Kiểm tra tài sản',
+      saveInspection: 'Lưu kết quả kiểm tra',
       forceComplete: 'Xác nhận hoàn tất',
       markRefunded: 'Đã hoàn trả tiền thừa',
     },
@@ -641,6 +675,8 @@ export const vi = {
       notePlaceholder: 'Ghi chú (tùy chọn)...',
     },
     messages: {
+      accepted: 'Đã tiếp nhận và hẹn ngày kiểm tra phòng.',
+      inspected: 'Đã lưu kết quả kiểm tra tài sản phòng cũ.',
       approved: 'Đã phê duyệt yêu cầu chuyển phòng.',
       rejected: 'Đã từ chối yêu cầu chuyển phòng.',
       forceCompleted: 'Đã xác nhận hoàn tất chuyển phòng.',
@@ -1050,6 +1086,8 @@ export const vi = {
       transferReason: 'Lý do chuyển phòng',
       checkoutDate: 'Ngày dự kiến trả phòng',
       preferredInspectionDate: 'Ngày BQL có thể kiểm tra phòng',
+      transferInspectionHint:
+        'Trước khi chuyển, BQL sẽ kiểm tra tài sản phòng hiện tại của bạn. Chọn ngày bạn có mặt (từ hôm nay), BQL có thể điều chỉnh.',
       preferredInspectionHint:
         'Phải từ hôm nay và trước ngày dự kiến trả phòng. BQL có thể điều chỉnh ngày này.',
       inspectionDateTooClose:

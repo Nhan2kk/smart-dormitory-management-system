@@ -520,13 +520,29 @@ export const en = {
       rejected: 'Rejected',
     },
     status: {
-      pending: 'Pending',
+      pending: 'Awaiting acceptance',
+      inspection_scheduled: 'Inspection scheduled',
+      inspected: 'Inspected · awaiting approval',
       awaiting_settlement: 'Awaiting settlement',
       approved: 'Approved',
       rejected: 'Rejected',
       expired: 'Expired',
     },
     assetStatus: { ok: 'OK', issue: 'Issue' },
+    scheduleModal: {
+      title: 'Accept & schedule room inspection',
+      hint: "Before the transfer, the office must inspect the assets in the student's current room. Confirm (or change) the inspection date — it will be sent to the student.",
+      rule: 'The inspection date must be today or later.',
+    },
+    inspectModal: {
+      title: 'Inspect old room assets',
+      hint: 'Mark damaged assets (if any) with photo evidence and compensation cost. Unmarked assets are considered OK. Compensation charged to the student is billed when the transfer is approved.',
+      assets: 'Current room assets',
+      noAssets: 'This room has no assets to inspect.',
+      compensationTotal: 'Total compensation charged to the student',
+      notePlaceholder: 'Describe the damage...',
+      costAmount: 'Cost (VND)',
+    },
     filters: {
       search: 'Search by request ID or student name...',
       reset: 'Reset filters',
@@ -601,10 +617,25 @@ export const en = {
         completed: 'Checked in',
         cancelled: 'Cancelled',
       },
+      inspection: 'Old room asset inspection',
+      preferredInspectionDate: 'Preferred by student',
+      inspectionDate: 'Inspection date',
+      inspectionScheduledBy: 'Scheduled by',
+      inspectionCompletedBy: 'Inspected by',
+      noCompensation: 'No compensation recorded.',
+      approveAfterInspection: 'Inspect the old room assets before approving.',
+      pendingStudentNotice:
+        'Waiting for the office to accept the request and schedule an inspection of your current room.',
+      inspectionScheduledStudentNotice:
+        'The office will inspect the assets in your current room on {{date}}. Please be present for the handover.',
+      inspectedStudentNotice:
+        'The office has inspected your current room. The transfer request is awaiting approval.',
     },
     history: {
       submitted: 'Student submitted the request',
-      awaitingApproval: 'Awaiting approval',
+      awaitingApproval: 'Awaiting acceptance',
+      inspectionScheduled: 'Room inspection scheduled',
+      inspected: 'Old room assets inspected',
       awaitingSettlement: 'Awaiting settlement',
       approved: 'Request approved',
       rejected: 'Request rejected',
@@ -613,6 +644,9 @@ export const en = {
     actions: {
       reject: 'Reject',
       approve: 'Approve',
+      accept: 'Accept & schedule',
+      inspect: 'Inspect assets',
+      saveInspection: 'Save inspection',
       forceComplete: 'Confirm completion',
       markRefunded: 'Mark refund done',
     },
@@ -644,6 +678,8 @@ export const en = {
       notePlaceholder: 'Note (optional)...',
     },
     messages: {
+      accepted: 'Request accepted and inspection scheduled.',
+      inspected: 'Old room inspection saved.',
       approved: 'Room transfer request approved.',
       rejected: 'Room transfer request rejected.',
       forceCompleted: 'Room transfer marked as completed.',
@@ -1054,6 +1090,8 @@ export const en = {
       transferReason: 'Transfer reason',
       checkoutDate: 'Expected checkout date',
       preferredInspectionDate: 'Date staff may inspect the room',
+      transferInspectionHint:
+        'Before the transfer, the office inspects the assets in your current room. Pick a date you can be present (today or later); the office may adjust it.',
       preferredInspectionHint:
         'Must be today or later and before the expected checkout date. Staff may adjust it.',
       inspectionDateTooClose:

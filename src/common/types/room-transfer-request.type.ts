@@ -1,8 +1,14 @@
 import type { Bill } from './bill.type'
 import type { CostResponsibility } from './support-maintenance-request.type'
 
+/**
+ * pending (chờ BQL tiếp nhận) → inspection_scheduled (đã hẹn kiểm tra phòng cũ) → inspected (đã kiểm tra tài
+ * sản, chờ duyệt) → approved | awaiting_settlement. Có thể từ chối ở 3 trạng thái đầu.
+ */
 export type RoomTransferRequestStatus =
   | 'pending'
+  | 'inspection_scheduled'
+  | 'inspected'
   | 'awaiting_settlement'
   | 'approved'
   | 'rejected'
@@ -80,7 +86,13 @@ export type RoomTransferRequest = {
   processedAt?: string | null
   history: RoomTransferHistoryItem[]
   originCheckInId?: string | null
-  // Kiểm tra tài sản + tất toán — chỉ có giá trị sau khi BQL duyệt
+  // Hẹn kiểm tra tài sản phòng cũ (sinh viên đề xuất ngày, BQL chốt ngày khi tiếp nhận)
+  preferredInspectionDate: string | null
+  inspectionDate: string | null
+  inspectionScheduledBy: string | null
+  inspectionScheduledAt: string | null
+  inspectionCompletedBy: string | null
+  // Kiểm tra tài sản (có giá trị từ trạng thái inspected) + tất toán (sau khi BQL duyệt)
   assetInspectionCompletedAt: string | null
   assetEvaluations: RoomTransferAssetEvaluation[]
   priceDifferenceAmount: number | null
@@ -123,6 +135,8 @@ export type RoomTransferFormDraft = {
   desiredBedId: string
   description: string
   attachmentIds: string[]
+  /** Ngày sinh viên đề xuất BQL kiểm tra tài sản phòng hiện tại (yyyy-MM-dd, từ hôm nay). */
+  preferredInspectionDate: string
   // Sinh viên tick xác nhận chênh lệch; `priceDifferenceRequired` do form đặt khi có chênh lệch
   priceDifferenceAcknowledged: boolean
   priceDifferenceRequired: boolean
