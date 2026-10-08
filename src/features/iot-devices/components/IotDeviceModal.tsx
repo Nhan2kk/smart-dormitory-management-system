@@ -2,6 +2,7 @@
 import { Cpu, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useAppStore } from '../../../app/store'
 import { Button } from '../../../common/components'
 import type { IotDevice, IotDeviceFormInput } from '../../../common/types/iot-device.type'
 
@@ -21,6 +22,7 @@ export function IotDeviceModal({
   saving = false,
 }: IotDeviceModalProps) {
   const { t } = useTranslation()
+  const { notify } = useAppStore()
 
   const [form, setForm] = useState<IotDeviceFormInput>({
     deviceId: '',
@@ -34,8 +36,6 @@ export function IotDeviceModal({
     firmwareVersion: 'v1.2.0',
     notes: '',
   })
-
-  const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
     if (device) {
@@ -66,7 +66,6 @@ export function IotDeviceModal({
         notes: '',
       })
     }
-    setError(null)
   }, [device, open])
 
   useEffect(() => {
@@ -83,14 +82,13 @@ export function IotDeviceModal({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!form.deviceId.trim()) {
-      setError('Vui lòng nhập mã thiết bị (Device ID)')
+      notify('Vui lòng nhập mã thiết bị (Device ID)', 'error')
       return
     }
     if (!form.name.trim()) {
-      setError('Vui lòng nhập tên thiết bị')
+      notify('Vui lòng nhập tên thiết bị', 'error')
       return
     }
-    setError(null)
     await onSave(form)
   }
 
@@ -131,12 +129,6 @@ export function IotDeviceModal({
 
         {/* Form Body */}
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
-          {error && (
-            <div className="rounded-lg bg-danger/10 border border-danger/20 p-3 text-xs text-danger">
-              {error}
-            </div>
-          )}
-
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="text-app block text-xs font-semibold mb-1">

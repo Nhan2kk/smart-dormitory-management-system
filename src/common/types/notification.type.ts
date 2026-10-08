@@ -113,3 +113,34 @@ export type AdminNotificationTemplate = {
   usageCount: number
   tone: 'primary' | 'success' | 'warning' | 'accent'
 }
+
+/** Nhóm tài khoản khi chọn người nhận cụ thể. */
+export type NotificationRecipientGroup = 'STUDENTS' | 'STAFF'
+
+/** Một lựa chọn trong bộ chọn người nhận (người dùng, tòa, tầng, phòng). */
+export type NotificationTargetOption = {
+  id: string
+  label: string
+  detail: string | null
+  /** Số sinh viên đang ở (tòa / tầng / phòng); null với người dùng. */
+  residentCount: number | null
+}
+
+/** Số người sẽ nhận với phạm vi đã chọn. */
+export type AudiencePreview = {
+  recipientCount: number
+  studentCount: number
+  staffCount: number
+}
+
+/** Một người nhận của thông báo chung (mã: mã sinh viên hoặc tên đăng nhập nhân viên). */
+export type AnnouncementRecipient = {
+  userId: string
+  code: string
+  fullName: string | null
+  role: 'ADMIN' | 'EMPLOYEE' | 'STUDENT' | null
+  /** false: thông báo chưa gửi, đây là người sẽ nhận theo phạm vi đã chọn. */
+  delivered: boolean
+  readAt: string | null
+  acknowledgedAt: string | null
+}

@@ -1,20 +1,26 @@
-import { Download, Plus, Upload, X, Users, User, UserCheck } from 'lucide-react'
-import { useMemo, useRef, useState } from 'react'
+import { Download, FileDown, Plus, Upload, X, Users, User, UserCheck } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
 import { useAuthStore } from '../../../app/store/auth.store'
 import { Button, PermissionGate, StatCard, StatCardGrid } from '../../../common/components'
 import { PERMISSIONS } from '../../../common/constants'
+import { saveBlob } from '../../../common/utils/file-download'
+import { getSidebarAccentColor } from '../../../common/utils/sidebar-accent'
+import { localizeSystemText } from '../../../common/utils/system-text'
+import { studentApi } from '../api/student.api'
+import { StudentCreateDialog } from '../components/StudentCreateDialog'
 import { StudentDetails } from '../components/StudentDetails'
 import { StudentFilters } from '../components/StudentFilters'
+import { StudentImportDialog } from '../components/StudentImportDialog'
 import { StudentTable } from '../components/StudentTable'
-import { GENDER_LABELS } from '../constants'
 import { useStudents, useStudentStats } from '../hooks/useStudents'
+import { StudentImportFileError, StudentImportParser } from '../utils/student-import'
 
 import type {
   DataTableSort,
-  Student,
   StudentFilters as Filters,
+  StudentImportDraft,
   StudentPanel,
 } from '../../../common/types'
 
@@ -34,6 +40,13 @@ export function StudentList() {
   const [currentPage, setCurrentPage] = useState(1)
   const [pageSize, setPageSize] = useState(20)
   const [sort, setSort] = useState<DataTableSort>(null)
+  const [creating, setCreating] = useState(false)
+  const [importPreview, setImportPreview] = useState<{
+    fileName: string
+    drafts: StudentImportDraft[]
+  } | null>(null)
+  /** Thao tác file đang chạy (đọc file nhập, xuất Excel, tải mẫu) để khóa nút tương ứng. */
+  const [busy, setBusy] = useState<'import' | 'export' | 'template' | null>(null)
 
   const query = useMemo(
     () => ({
@@ -59,7 +72,11 @@ export function StudentList() {
     ],
   )
 
-  const { students, totalElements, totalPages, isLoading, error } = useStudents(query)
+  const { students, totalElements, totalPages, isLoading, error, reload } = useStudents(query)
+
+  useEffect(() => {
+    if (error) notify(t(error), 'error')
+  }, [error, notify, t])
 
   const stats = useStudentStats()
 
@@ -72,45 +89,57 @@ export function StudentList() {
   const malePercentage = totalStats ? Math.round((maleCount / totalStats) * 100) : 0
   const femalePercentage = totalStats ? Math.round((femaleCount / totalStats) * 100) : 0
 
-  const handleExport = (items: Student[]) => {
-    const escapeCsv = (value: string | null | undefined) =>
-      `"${String(value ?? '').replaceAll('"', '""')}"`
-    const rows = items.map((student) =>
-      [
-        student.studentCode,
-        student.fullName,
-        t(GENDER_LABELS[student.gender]),
-        student.faculty,
-        student.course,
-        student.roomNumber,
-        student.dateOfBirth,
-        t(`students.residencyStatus.${student.residencyStatus}`),
-      ]
-        .map(escapeCsv)
-        .join(','),
+  const reloadAll = () => {
+    void reload()
+    void stats.reload()
+  }
+
+  const reportError = (cause: unknown) =>
+    notify(
+      cause instanceof Error ? localizeSystemText(cause.message, t) : t('common.unknownError'),
+      'error',
     )
-    const headings = [
-      t('students.fields.studentCode'),
-      t('students.fields.student'),
-      t('students.fields.gender'),
-      t('students.fields.faculty'),
-      t('students.fields.course'),
-      t('students.fields.room'),
-      t('students.fields.dateOfBirth'),
-      t('students.fields.residencyStatus'),
-    ]
-      .map(escapeCsv)
-      .join(',')
-    const blob = new Blob([`\ufeff${headings}\n${rows.join('\n')}`], {
-      type: 'text/csv;charset=utf-8',
-    })
-    const url = URL.createObjectURL(blob)
-    const link = document.createElement('a')
-    link.href = url
-    link.download = 'danh-sach-sinh-vien.csv'
-    link.click()
-    URL.revokeObjectURL(url)
-    notify(t('students.exportSuccess'), 'success')
+
+  /** Đọc file ngay trên trình duyệt rồi mở popup xem trước trước khi gửi BE. */
+  const handleImportFile = async (file: File) => {
+    setBusy('import')
+    try {
+      const drafts = await new StudentImportParser(t).parse(file)
+      setImportPreview({ fileName: file.name, drafts })
+    } catch (cause) {
+      if (cause instanceof StudentImportFileError) notify(t(cause.message), 'error')
+      else reportError(cause)
+    } finally {
+      setBusy(null)
+    }
+  }
+
+  /** BE dựng file Excel toàn bộ sinh viên khớp bộ lọc hiện tại. */
+  const handleExport = async () => {
+    setBusy('export')
+    try {
+      const blob = await studentApi.exportExcel(query, getSidebarAccentColor())
+      saveBlob(blob, `danh-sach-sinh-vien-${new Date().toISOString().slice(0, 10)}.xlsx`)
+      notify(t('students.exportSuccess'), 'success')
+    } catch (cause) {
+      reportError(cause)
+    } finally {
+      setBusy(null)
+    }
+  }
+
+  const handleDownloadTemplate = async () => {
+    setBusy('template')
+    try {
+      saveBlob(
+        await studentApi.downloadImportTemplate(getSidebarAccentColor()),
+        'mau-nhap-danh-sach-sinh-vien.xlsx',
+      )
+    } catch (cause) {
+      reportError(cause)
+    } finally {
+      setBusy(null)
+    }
   }
 
   return (
@@ -123,37 +152,56 @@ export function StudentList() {
           <div className="flex flex-wrap items-center justify-end gap-2">
             <PermissionGate permission={PERMISSIONS.STUDENT_UPDATE}>
               <>
+                <Button
+                  type="button"
+                  variant="sidebar"
+                  disabled={busy !== null}
+                  onClick={() => void handleDownloadTemplate()}
+                >
+                  <span className="flex items-center gap-2">
+                    <FileDown size={16} />
+                    {busy === 'template' ? t('students.downloading') : t('students.template')}
+                  </span>
+                </Button>
                 <input
                   ref={importInputRef}
                   type="file"
-                  accept=".csv,.xlsx,.xls"
+                  accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
                   className="hidden"
                   onChange={(event) => {
                     const file = event.target.files?.[0]
-                    if (file) notify(t('students.importSuccess', { file: file.name }), 'success')
                     event.target.value = ''
+                    if (file) void handleImportFile(file)
                   }}
                 />
                 <Button
                   type="button"
-                  variant="secondary"
+                  variant="sidebar"
+                  disabled={busy !== null}
                   onClick={() => importInputRef.current?.click()}
                 >
                   <span className="flex items-center gap-2">
-                    <Upload size={16} /> {t('students.import')}
+                    <Upload size={16} />
+                    {busy === 'import' ? t('students.reading') : t('students.import')}
                   </span>
                 </Button>
               </>
             </PermissionGate>
             <PermissionGate permission={PERMISSIONS.STUDENT_EXPORT}>
-              <Button type="button" variant="secondary" onClick={() => handleExport(students)}>
+              <Button
+                type="button"
+                variant="sidebar"
+                disabled={busy !== null}
+                onClick={() => void handleExport()}
+              >
                 <span className="flex items-center gap-2">
-                  <Download size={16} /> {t('students.export')}
+                  <Download size={16} />
+                  {busy === 'export' ? t('students.exporting') : t('students.export')}
                 </span>
               </Button>
             </PermissionGate>
             <PermissionGate permission={PERMISSIONS.STUDENT_UPDATE}>
-              <Button type="button" onClick={() => notify(t('students.addMockNotice'))}>
+              <Button type="button" variant="sidebar" onClick={() => setCreating(true)}>
                 <span className="flex items-center gap-2">
                   <Plus size={16} /> {t('students.add')}
                 </span>
@@ -200,31 +248,27 @@ export function StudentList() {
           }}
         />
 
-        {error ? (
-          <div className="text-danger p-5 text-center">{t(error)}</div>
-        ) : (
-          <div className="flex flex-none flex-col overflow-visible md:min-h-0 md:flex-1 md:overflow-hidden">
-            <StudentTable
-              students={students}
-              isLoading={isLoading}
-              currentPage={safePage}
-              pageSize={pageSize}
-              totalItems={totalElements}
-              onPageChange={setCurrentPage}
-              onPageSizeChange={(size) => {
-                setPageSize(size)
-                setCurrentPage(1)
-              }}
-              sort={sort}
-              onSortChange={(nextSort) => {
-                setSort(nextSort)
-                setCurrentPage(1)
-              }}
-              layoutScope={user?.id ?? ''}
-              onView={(student) => setPanel({ mode: 'view', student })}
-            />
-          </div>
-        )}
+        <div className="flex flex-none flex-col overflow-visible md:min-h-0 md:flex-1 md:overflow-hidden">
+          <StudentTable
+            students={students}
+            isLoading={isLoading}
+            currentPage={safePage}
+            pageSize={pageSize}
+            totalItems={totalElements}
+            onPageChange={setCurrentPage}
+            onPageSizeChange={(size) => {
+              setPageSize(size)
+              setCurrentPage(1)
+            }}
+            sort={sort}
+            onSortChange={(nextSort) => {
+              setSort(nextSort)
+              setCurrentPage(1)
+            }}
+            layoutScope={user?.id ?? ''}
+            onView={(student) => setPanel({ mode: 'view', student })}
+          />
+        </div>
       </div>
 
       {panel && (
@@ -261,6 +305,16 @@ export function StudentList() {
             </div>
           </div>
         </div>
+      )}
+
+      {creating && <StudentCreateDialog onClose={() => setCreating(false)} onCreated={reloadAll} />}
+      {importPreview && (
+        <StudentImportDialog
+          fileName={importPreview.fileName}
+          drafts={importPreview.drafts}
+          onClose={() => setImportPreview(null)}
+          onImported={reloadAll}
+        />
       )}
     </section>
   )

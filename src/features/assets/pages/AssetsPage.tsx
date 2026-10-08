@@ -2,8 +2,10 @@ import { Download, Loader2, Plus, Trash2, X } from 'lucide-react'
 import type { TFunction } from 'i18next'
 import { useState, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useAppStore } from '../../../app/store'
 
 import {
+  ConfirmDialog,
   Button,
   Dropdown,
   PermissionGate,
@@ -89,6 +91,7 @@ function AssetModal({
   onUpdated: () => void
   onDeleted: () => void
 }) {
+  const { notify } = useAppStore()
   const { t } = useTranslation()
   const [tab, setTab] = useState<'info' | 'history'>('info')
   const [condition, setCondition] = useState<AssetCondition>(asset.condition)
@@ -123,25 +126,42 @@ function AssetModal({
       onUpdated()
       onClose()
     } catch (error: unknown) {
-      alert(t(getErrorMessage(error)))
+      notify(t(getErrorMessage(error)), 'error')
     } finally {
       setIsSaving(false)
     }
   }
 
-  const handleDelete = async () => {
-    if (!window.confirm(t('facilities.assets.detailModal.deleteConfirm'))) return
+  const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false)
+  const [deleting, setDeleting] = useState(false)
+  const handleDelete = () => setConfirmDeleteOpen(true)
+  const confirmDelete = async () => {
+    setDeleting(true)
     try {
       await assetApi.remove(asset.id)
       onDeleted()
       onClose()
     } catch (error: unknown) {
-      alert(t(getErrorMessage(error)))
+      notify(t(getErrorMessage(error)), 'error')
+    } finally {
+      setDeleting(false)
+      setConfirmDeleteOpen(false)
     }
   }
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center mobile-overlay backdrop-blur-sm p-4">
+      <ConfirmDialog
+        open={confirmDeleteOpen}
+        tone="danger"
+        title={t('common.confirmDeleteTitle')}
+        message={t('facilities.assets.detailModal.deleteConfirm')}
+        confirmLabel={t('common.delete')}
+        cancelLabel={t('common.cancel')}
+        onConfirm={confirmDelete}
+        onCancel={() => setConfirmDeleteOpen(false)}
+        loading={deleting}
+      />
       <div className="flex w-full max-w-lg flex-col overflow-hidden rounded-xl bg-surface shadow-2xl">
         <div className="flex items-center justify-between border-b border-app-border px-5 py-4">
           <h2 className="text-[18px] font-semibold text-app">
@@ -312,6 +332,7 @@ function BedModal({
   onClose: () => void
   onUpdated: () => void
 }) {
+  const { notify } = useAppStore()
   const { t } = useTranslation()
   const [tab, setTab] = useState<'info' | 'history'>('info')
   const [bedStatus, setBedStatus] = useState(bed.status)
@@ -327,7 +348,7 @@ function BedModal({
       onUpdated()
       onClose()
     } catch (error: unknown) {
-      alert(t(getErrorMessage(error)))
+      notify(t(getErrorMessage(error)), 'error')
     } finally {
       setIsSaving(false)
     }
@@ -480,6 +501,7 @@ function BedModal({
 // ─── Modal Khai Báo Tài Sản ───────────────────────────────────────────────────
 function AddAssetModal({ onClose, onSuccess }: { onClose: () => void; onSuccess: () => void }) {
   const { t } = useTranslation()
+  const { notify } = useAppStore()
   const [code, setCode] = useState('')
   const [name, setName] = useState('')
   const [type, setType] = useState('Khác')
@@ -490,7 +512,6 @@ function AddAssetModal({ onClose, onSuccess }: { onClose: () => void; onSuccess:
   const [status] = useState<AssetStatus>('active')
 
   const [isSaving, setIsSaving] = useState(false)
-  const [errorMsg, setErrorMsg] = useState('')
 
   const { buildings } = useBuildings({ size: 10 })
   const { floors } = useFloors({ size: 10, buildingId })
@@ -498,10 +519,9 @@ function AddAssetModal({ onClose, onSuccess }: { onClose: () => void; onSuccess:
 
   const handleSave = async () => {
     if (!code || !name) {
-      return alert(t('facilities.assets.addModal.requiredFields'))
+      return notify(t('facilities.assets.addModal.requiredFields'), 'error')
     }
     setIsSaving(true)
-    setErrorMsg('')
     try {
       await assetApi.create({
         code,
@@ -516,7 +536,7 @@ function AddAssetModal({ onClose, onSuccess }: { onClose: () => void; onSuccess:
       })
       onSuccess()
     } catch (error: unknown) {
-      setErrorMsg(t(getErrorMessage(error)))
+      notify(t(getErrorMessage(error)), 'error')
     } finally {
       setIsSaving(false)
     }
@@ -658,7 +678,6 @@ function AddAssetModal({ onClose, onSuccess }: { onClose: () => void; onSuccess:
                 />
               </div>
             </div>
-            {errorMsg && <p className="text-[13px] text-danger">{errorMsg}</p>}
           </div>
         </div>
 

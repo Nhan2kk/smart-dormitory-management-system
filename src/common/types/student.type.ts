@@ -78,3 +78,33 @@ export type StudentQuery = StudentFilters & {
 }
 
 export type StudentPanel = { mode: 'view'; student: Student } | null
+
+/** Hồ sơ sinh viên mới gửi BE (thêm thủ công hoặc một dòng trong file nhập). */
+export type StudentCreatePayload = {
+  studentCode: string
+  fullName: string
+  gender: Gender | ''
+  dateOfBirth: string | null
+  cccd: string | null
+  email: string | null
+  phone: string | null
+  address: string | null
+  faculty: string | null
+  major: string | null
+  className: string | null
+  course: string | null
+  notes: string | null
+}
+
+/** Một dòng đọc từ file Excel; `issues` là lỗi phát hiện ngay ở FE (dòng có lỗi không được gửi). */
+export type StudentImportDraft = {
+  rowNumber: number
+  student: StudentCreatePayload
+  issues: string[]
+}
+
+export type StudentImportResult = {
+  total: number
+  created: number
+  errors: { rowNumber: number; studentCode: string | null; message: string }[]
+}

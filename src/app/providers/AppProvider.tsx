@@ -17,9 +17,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
   return (
     <AuthProvider>
       <ThemeProvider>
-        <NotificationProvider>
-          <AppStoreContext.Provider value={value}>{children}</AppStoreContext.Provider>
-        </NotificationProvider>
+        <AppStoreContext.Provider value={value}>
+          <NotificationProvider>{children}</NotificationProvider>
+        </AppStoreContext.Provider>
       </ThemeProvider>
     </AuthProvider>
   )

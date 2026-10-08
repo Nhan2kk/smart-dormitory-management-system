@@ -18,7 +18,6 @@ export function LoginPage() {
   const [rememberMe, setRememberMe] = useState(true)
   const [showPassword, setShowPassword] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -29,7 +28,6 @@ export function LoginPage() {
     }
 
     setIsSubmitting(true)
-    setErrorMessage(null)
 
     try {
       const response = await login({ username: username.trim(), password, rememberMe })
@@ -39,7 +37,6 @@ export function LoginPage() {
       void navigate(target, { replace: true })
     } catch (error) {
       const message = error instanceof Error ? error.message : t('auth.loginFailed')
-      setErrorMessage(message)
       notify(message, 'error')
     } finally {
       setIsSubmitting(false)
@@ -157,15 +154,6 @@ export function LoginPage() {
                   {t('auth.forgotPassword')}
                 </Link>
               </div>
-
-              {errorMessage && (
-                <div
-                  role="alert"
-                  className="soft-danger mt-5 rounded-xl px-4 py-3 text-sm font-medium"
-                >
-                  {errorMessage}
-                </div>
-              )}
 
               <button
                 type="submit"

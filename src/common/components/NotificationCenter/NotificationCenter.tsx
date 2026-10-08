@@ -36,7 +36,6 @@ export function NotificationCenter({
   onAcknowledge,
   loading = false,
   socketConnected = false,
-  error = null,
 }: NotificationCenterProps) {
   const { t, i18n } = useTranslation()
   const [open, setOpen] = useState(false)
@@ -101,11 +100,6 @@ export function NotificationCenter({
             )}
           </header>
           <div className="app-scrollbar max-h-[480px] overflow-y-auto">
-            {error && (
-              <div className="soft-danger border-app-border border-b px-4 py-2 text-[13px]">
-                {error}
-              </div>
-            )}
             {loading && notifications.length === 0 ? (
               <div className="text-app-muted p-5 text-center text-sm">
                 {t('notifications.loading')}

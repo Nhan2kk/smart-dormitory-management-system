@@ -65,8 +65,13 @@ export function RecordsTable({
     {
       key: 'student',
       header: t('records.table.student'),
-      minWidth: 150,
-      render: (record) => record.studentCode ?? record.studentId,
+      minWidth: 180,
+      render: (record) => (
+        <>
+          <p className="text-sidebar-tone font-medium">{record.studentCode ?? record.studentId}</p>
+          <p className="text-app-muted mt-0.5 truncate">{record.studentName ?? '—'}</p>
+        </>
+      ),
     },
     {
       key: 'type',
@@ -89,7 +94,9 @@ export function RecordsTable({
           <p className="text-app font-medium">
             {record.roomCode ?? '—'} · {record.buildingName ?? '—'}
           </p>
-          <p className="text-app-muted mt-0.5">{record.bedCode ?? '—'}</p>
+          <p className="text-app-muted mt-0.5">
+            {record.bedCode ? t('records.table.bed', { code: record.bedCode }) : '—'}
+          </p>
         </>
       ),
     },
@@ -97,6 +104,7 @@ export function RecordsTable({
       key: 'effectiveDate',
       header: t('records.table.effectiveDate'),
       minWidth: 170,
+      align: 'center',
       render: (record) => formatDate(record.effectiveDate),
     },
     createActionsColumn<ResidencyRecordResponse>({

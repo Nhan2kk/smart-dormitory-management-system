@@ -1,4 +1,4 @@
-import { Eye, Radio, XCircle } from 'lucide-react'
+import { Eye, Radio, Users, XCircle } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { createActionsColumn, DataTable } from '../../../common/components'
 import { PERMISSIONS } from '../../../common/constants/permissions'
@@ -13,6 +13,7 @@ type NotificationManagementTableProps = {
   workingId: string | null
   formatDate: (value: string | null) => string
   onView: (item: Announcement) => void
+  onRecipients: (item: Announcement) => void
   onPublish: (id: string) => void
   onCancel: (id: string) => void
   onPageChange: (page: number) => void
@@ -38,6 +39,7 @@ export function NotificationManagementTable({
   workingId,
   formatDate,
   onView,
+  onRecipients,
   onPublish,
   onCancel,
   onPageChange,
@@ -127,6 +129,12 @@ export function NotificationManagementTable({
             label: t('adminNotifications.actions.view'),
             icon: Eye,
             onClick: () => onView(item),
+          },
+          {
+            key: 'recipients',
+            label: t('adminNotifications.actions.recipients'),
+            icon: Users,
+            onClick: () => onRecipients(item),
           },
           {
             key: 'publish',

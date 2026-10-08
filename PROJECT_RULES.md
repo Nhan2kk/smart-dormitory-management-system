@@ -139,6 +139,7 @@ Tài liệu này là nguồn quy ước chung cho toàn bộ đồ án. Mọi m�
 8. Với bảng dữ liệu, kiểm tra STT, căn giữa header, border ô, hover dòng, badge, sticky header và cuộn ngang khi thiếu không gian.
 9. Tái sử dụng component trong `src/common/components` trước khi tạo component mới: `DataTable`, `createActionsColumn`/`RowActionMenu`, `StatCard`/`StatCardGrid`, `SearchToolbar`, `FloatingLayer`, `Dropdown`.
 10. Không hiển thị mã enum thô; câu hệ thống từ backend đi qua `localizeSystemText`.
+10a. Mọi lỗi gọi API và lỗi kiểm tra dữ liệu báo bằng toast `notify(..., 'error')`, không hiển thị khối lỗi trong giao diện (mục 19).
 11. Kiểm tra giao diện ở sidebar mở, sidebar thu gọn, mobile, light theme và dark theme.
 12. Mở menu/dropdown ở dòng cuối, cột cuối của bảng và trong modal để chắc chắn không bị cắt.
 13. Chạy format, lint và build trước khi hoàn tất.
@@ -174,7 +175,8 @@ Tài liệu này là nguồn quy ước chung cho toàn bộ đồ án. Mọi m�
 - Mọi lớp nổi (menu cột, menu thao tác, dropdown, popover) phải dùng `FloatingLayer` trong `src/common/components/FloatingLayer`. Component này render ra `document.body` bằng portal với `position: fixed`, nên không bị `overflow` của bảng hay modal cắt mất.
 - Không dùng `position: absolute` + `z-index` cho lớp nổi nằm trong vùng có `overflow-auto/hidden`; tăng `z-index` không khắc phục được việc bị cắt.
 - Lớp nổi tự lật lên trên khi phía dưới không đủ chỗ, không tràn mép màn hình, bám theo khi cuộn, đóng khi click ra ngoài hoặc bấm `Esc`. Bấm `Esc` trong dropdown chỉ đóng dropdown, không đóng modal chứa nó.
-- Thứ tự lớp: header bảng `z-10`/`z-20`, sidebar `z-40`, toast `z-[70]`, modal `z-[80]`, lớp nổi `z-[90]`.
+- Thứ tự lớp: header bảng `z-10`/`z-20`, sidebar `z-40`, modal `z-[80]`, lớp nổi `z-[90]`, toast `z-[100]`. Toast luôn nằm trên cùng để lỗi phát sinh trong modal vẫn nhìn thấy (mục 19).
+- Modal mở chồng lên một modal khác phải nằm lớp cao hơn modal bên dưới (với `DetailDialog` truyền `layerClassName`), không để modal mở sau bị chìm.
 - Không đọc `ref.current` trong lúc render để làm phần tử neo; dùng callback ref (`useState<HTMLElement | null>`).
 
 ## 16. Cột thao tác trong bảng
@@ -211,3 +213,13 @@ Tài liệu này là nguồn quy ước chung cho toàn bộ đồ án. Mọi m�
 - Nhãn trường dùng chung lấy từ `searchToolbar.fields.*`; thêm key mới ở cả `vi.ts` và `en.ts` khi cần.
 - Bộ lọc phụ thuộc nhau (tòa → tầng/phòng) phải đặt lại trường con khi trường cha đổi trong bản nháp.
 
+## 19. Báo lỗi và kết quả thao tác
+
+- Mọi lỗi (gọi API thất bại, mất kết nối, server trả lỗi, dữ liệu nhập không hợp lệ) chỉ được báo bằng toast dùng chung: `const { notify } = useAppStore()` rồi `notify(message, 'error')`. Thao tác thành công dùng `notify(message, 'success')`, cảnh báo dùng `'warning'`.
+- Không hiển thị lỗi trực tiếp trong giao diện: không có dải/khung đỏ, dòng chữ lỗi, hàng lỗi trong bảng, popover hay modal. Không giữ state `error` chỉ để render ra màn hình.
+- Khi tải dữ liệu lỗi, giao diện giữ trạng thái bình thường như khi không có dữ liệu (bảng trống với `emptyContent`, giá trị `—`); nội dung lỗi chỉ nằm trong toast.
+- Nội dung lỗi lấy từ server phải đi qua `localizeSystemText(message, t)`; lỗi mạng (`TypeError` của `fetch`) hiển thị câu chung đã dịch thay vì thông báo gốc của trình duyệt như "Failed to fetch".
+- Tác vụ lặp lại theo chu kỳ (polling, tự làm mới) chỉ báo toast ở lần lỗi đầu tiên của một chuỗi lỗi liên tiếp, không báo lại mỗi lần thử.
+- Modal chỉ để xem chi tiết mà không tải được dữ liệu thì báo toast rồi tự đóng, không để modal trống.
+- Lỗi từ provider dùng chung (ví dụ kho thông báo) chỉ báo một lần tại provider, không báo lặp ở từng component hiển thị.
+- Không dùng `window.alert()` của trình duyệt để báo lỗi hay kết quả; luôn dùng toast. Không dùng `window.confirm()`; mọi hộp xác nhận (xóa, hủy, đóng sớm...) dùng `ConfirmDialog` với `tone` phù hợp (`danger` cho thao tác không hoàn tác).

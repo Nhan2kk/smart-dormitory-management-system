@@ -1,6 +1,7 @@
 import { Loader2, X } from 'lucide-react'
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useAppStore } from '../../../app/store'
 import { DataTable } from '../../../common/components'
 import { DetailDialog } from '../../../common/components/DetailDialog'
 import type {
@@ -277,8 +278,13 @@ interface TrainingJobDetailProps {
 export function TrainingJobDetail({ jobId, onClose }: TrainingJobDetailProps) {
   const { t, i18n } = useTranslation()
   const locale = localeOf(i18n.resolvedLanguage)
+  const { notify } = useAppStore()
   const [job, setJob] = useState<AnomalyRetrainJob | null>(null)
-  const [error, setError] = useState<string | null>(null)
+  // onClose của trang cha là hàm mới mỗi lần render: giữ trong ref để không tải lại dữ liệu.
+  const onCloseRef = useRef(onClose)
+  useEffect(() => {
+    onCloseRef.current = onClose
+  }, [onClose])
   useEffect(() => {
     let cancelled = false
     anomalyModelApi
@@ -287,18 +293,17 @@ export function TrainingJobDetail({ jobId, onClose }: TrainingJobDetailProps) {
         if (!cancelled) setJob(data)
       })
       .catch((err: unknown) => {
-        if (!cancelled) {
-          setError(
-            err instanceof Error
-              ? localizeSystemText(err.message, t)
-              : t('anomalyModel.loadFailed'),
-          )
-        }
+        if (cancelled) return
+        notify(
+          err instanceof Error ? localizeSystemText(err.message, t) : t('anomalyModel.loadFailed'),
+          'error',
+        )
+        onCloseRef.current()
       })
     return () => {
       cancelled = true
     }
-  }, [jobId, t])
+  }, [jobId, notify, t])
 
   const sourceLabel = (key: string) => t(`anomalyModel.sources.${key}`, { defaultValue: key })
   const telemetry = job?.data?.telemetry
@@ -326,13 +331,12 @@ export function TrainingJobDetail({ jobId, onClose }: TrainingJobDetailProps) {
         </div>
 
         <div className="app-scrollbar flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-5 text-[13px]">
-          {!job && !error && (
+          {!job && (
             <p className="text-app-muted flex items-center gap-2">
               <Loader2 size={15} className="animate-spin" />
               {t('anomalyModel.loading')}
             </p>
           )}
-          {error && <p className="text-danger">{error}</p>}
 
           {job && (
             <>

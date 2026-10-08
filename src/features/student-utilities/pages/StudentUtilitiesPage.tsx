@@ -2,6 +2,7 @@
 import { CalendarDays, ChevronDown, Droplets, Zap } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useAppStore } from '../../../app/store'
 import type { UtilityConsumptionRecord, UtilityMetric } from '../../../common/types'
 import type { StudentMonthlyUsage } from '../api/student-utilities.api'
 import { studentUtilitiesApi } from '../api/student-utilities.api'
@@ -23,11 +24,11 @@ const availableMonths = Array.from({ length: 12 }, (_, index) => {
 
 export function StudentUtilitiesPage() {
   const { t, i18n } = useTranslation()
+  const { notify } = useAppStore()
   const [metric, setMetric] = useState<UtilityMetric>('electricity')
   const [selectedMonth, setSelectedMonth] = useState(availableMonths[0])
   const [selectedDate, setSelectedDate] = useState('')
   const [usage, setUsage] = useState<StudentMonthlyUsage | null>(null)
-  const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const locale = i18n.resolvedLanguage === 'en' ? 'en-US' : 'vi-VN'
   const { records, summary, seriesByDate } = useMemo(
@@ -47,7 +48,6 @@ export function StudentUtilitiesPage() {
   useEffect(() => {
     let cancelled = false
     setLoading(true)
-    setError(null)
     setUsage(null)
     studentUtilitiesApi
       .getMonth(selectedMonth)
@@ -59,7 +59,10 @@ export function StudentUtilitiesPage() {
       })
       .catch((cause: unknown) => {
         if (!cancelled)
-          setError(cause instanceof Error ? cause.message : 'Không thể tải dữ liệu điện nước')
+          notify(
+            cause instanceof Error ? cause.message : 'Không thể tải dữ liệu điện nước',
+            'error',
+          )
       })
       .finally(() => {
         if (!cancelled) setLoading(false)
@@ -67,7 +70,7 @@ export function StudentUtilitiesPage() {
     return () => {
       cancelled = true
     }
-  }, [selectedMonth])
+  }, [notify, selectedMonth])
 
   const formatMonth = (value: string) => {
     const [year, month] = value.split('-').map(Number)
@@ -133,12 +136,6 @@ export function StudentUtilitiesPage() {
           </div>
         </div>
       </header>
-
-      {error && (
-        <p role="alert" className="soft-danger rounded-lg p-3">
-          {error}
-        </p>
-      )}
 
       {usage && (
         <p className="border-app-border bg-surface-muted text-app-muted rounded-lg border p-2">

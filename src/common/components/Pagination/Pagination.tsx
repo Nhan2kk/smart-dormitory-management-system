@@ -54,7 +54,7 @@ export function Pagination({
                 key={item}
                 onClick={() => onPageChange(item)}
                 aria-current={safePage === item ? 'page' : undefined}
-                className={`grid h-7 min-w-7 place-items-center rounded-md border px-1.5 text-[13px] font-normal ${safePage === item ? 'border-primary bg-primary text-on-primary' : 'border-app-border text-app-muted interactive-muted'}`}
+                className={`grid h-7 min-w-7 place-items-center rounded-md border px-1.5 text-[13px] font-normal ${safePage === item ? 'btn-sidebar' : 'border-app-border text-app-muted interactive-muted'}`}
               >
                 {item}
               </button>

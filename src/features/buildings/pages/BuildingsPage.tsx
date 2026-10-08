@@ -15,8 +15,15 @@ import {
 } from 'lucide-react'
 import { useState, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useAppStore } from '../../../app/store'
 import type { BuildingRecord, DataTableSort } from '../../../common/types'
-import { Dropdown, PermissionGate, StatCard, StatCardGrid } from '../../../common/components'
+import {
+  ConfirmDialog,
+  Dropdown,
+  PermissionGate,
+  StatCard,
+  StatCardGrid,
+} from '../../../common/components'
 import { DetailDialog } from '../../../common/components/DetailDialog'
 import { PERMISSIONS } from '../../../common/constants/permissions'
 import { useBuildings } from '../hooks/useBuildings'
@@ -45,11 +52,11 @@ function BuildingDetailPanel({
   onUpdated: () => void
   onDeleted: () => void
 }) {
+  const { notify } = useAppStore()
   const [currentStatus, setCurrentStatus] = useState(building.status)
   const [isEditing, setIsEditing] = useState(false)
   const [editData, setEditData] = useState<BuildingRecord>(building)
   const [isSaving, setIsSaving] = useState(false)
-  const [errorMsg, setErrorMsg] = useState('')
 
   useEffect(() => {
     setEditData(building)
@@ -58,7 +65,6 @@ function BuildingDetailPanel({
 
   const handleSave = async () => {
     setIsSaving(true)
-    setErrorMsg('')
     try {
       await buildingApi.update(building.id, {
         name: editData.name,
@@ -68,7 +74,7 @@ function BuildingDetailPanel({
       onUpdated()
       setIsEditing(false)
     } catch (e: any) {
-      setErrorMsg(e.message || 'Lỗi khi cập nhật')
+      notify(e.message || 'Lỗi khi cập nhật', 'error')
     } finally {
       setIsSaving(false)
     }
@@ -85,19 +91,25 @@ function BuildingDetailPanel({
       setCurrentStatus(newStatus)
       onUpdated()
     } catch (e: any) {
-      alert(e.message || 'Lỗi khi cập nhật trạng thái')
+      notify(e.message || 'Lỗi khi cập nhật trạng thái', 'error')
     }
   }
 
   const { t } = useTranslation()
 
-  const handleDelete = async () => {
-    if (!window.confirm(t('facilities.buildings.detailPanel.deleteConfirm'))) return
+  const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false)
+  const [deleting, setDeleting] = useState(false)
+  const handleDelete = () => setConfirmDeleteOpen(true)
+  const confirmDelete = async () => {
+    setDeleting(true)
     try {
       await buildingApi.remove(building.id)
       onDeleted()
     } catch (e: any) {
-      alert(e.message || 'Lỗi khi xóa tòa nhà')
+      notify(e.message || 'Lỗi khi xóa tòa nhà', 'error')
+    } finally {
+      setDeleting(false)
+      setConfirmDeleteOpen(false)
     }
   }
 
@@ -105,6 +117,17 @@ function BuildingDetailPanel({
 
   return (
     <div className="flex max-h-[90vh] w-full max-w-2xl min-h-0 flex-col overflow-hidden rounded-xl border border-app-border bg-surface shadow-xl">
+      <ConfirmDialog
+        open={confirmDeleteOpen}
+        tone="danger"
+        title={t('common.confirmDeleteTitle')}
+        message={t('facilities.buildings.detailPanel.deleteConfirm')}
+        confirmLabel={t('common.delete')}
+        cancelLabel={t('common.cancel')}
+        onConfirm={confirmDelete}
+        onCancel={() => setConfirmDeleteOpen(false)}
+        loading={deleting}
+      />
       {/* ── Header ── */}
       <div className="flex items-center justify-between border-b border-app-border px-5 py-4">
         <div>
@@ -137,9 +160,6 @@ function BuildingDetailPanel({
 
       {/* ── Body ── */}
       <div className="flex flex-1 flex-col gap-5 overflow-y-auto p-5">
-        {errorMsg && (
-          <div className="rounded-lg bg-danger/10 p-3 text-[13px] text-danger">{errorMsg}</div>
-        )}
         {/* Status row */}
         <div className="flex items-center justify-between">
           <span className="text-[13px] text-app-muted">
@@ -330,21 +350,20 @@ function BuildingDetailPanel({
 // ─── Add Building Modal ──────────────────────────────────────────────────────────
 function AddBuildingModal({ onClose, onSuccess }: { onClose: () => void; onSuccess: () => void }) {
   const { t } = useTranslation()
+  const { notify } = useAppStore()
   const [name, setName] = useState('')
   const [baseRoomPrice, setBaseRoomPrice] = useState(1500000)
   const [status, setStatus] = useState<'active' | 'inactive'>('active')
   const [isSaving, setIsSaving] = useState(false)
-  const [errorMsg, setErrorMsg] = useState('')
 
   const handleSave = async () => {
-    if (!name) return setErrorMsg(t('facilities.buildings.addModal.nameRequired'))
+    if (!name) return notify(t('facilities.buildings.addModal.nameRequired'), 'error')
     setIsSaving(true)
-    setErrorMsg('')
     try {
       await buildingApi.create({ name, baseRoomPrice, status })
       onSuccess()
     } catch (e: any) {
-      setErrorMsg(e.message || 'Lỗi khi tạo tòa nhà')
+      notify(e.message || 'Lỗi khi tạo tòa nhà', 'error')
     } finally {
       setIsSaving(false)
     }
@@ -366,7 +385,6 @@ function AddBuildingModal({ onClose, onSuccess }: { onClose: () => void; onSucce
           </button>
         </div>
         <div className="p-6 flex flex-col gap-4 text-[13px] text-app-muted">
-          {errorMsg && <div className="rounded-lg bg-danger/10 p-3 text-danger">{errorMsg}</div>}
           <div className="flex flex-col gap-1.5">
             <label className="font-semibold text-app">
               {t('facilities.buildings.addModal.buildingName')}

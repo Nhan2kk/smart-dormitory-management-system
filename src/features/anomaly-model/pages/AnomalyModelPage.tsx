@@ -96,7 +96,8 @@ export function AnomalyModelPage() {
   const [realAccuracy, setRealAccuracy] = useState<AnomalyRealAccuracy | null>(null)
   const [jobs, setJobs] = useState<AnomalyRetrainJob[]>([])
   const [loading, setLoading] = useState(true)
-  const [loadError, setLoadError] = useState<string | null>(null)
+  // Hỏi trạng thái mỗi 3 giây: chỉ báo lỗi lần đầu của một chuỗi lỗi liên tiếp.
+  const pollFailing = useRef(false)
   const [starting, setStarting] = useState(false)
   const [selectedJobId, setSelectedJobId] = useState<string | null>(null)
   const [testSets, setTestSets] = useState<AnomalyTestSets | null>(null)
@@ -133,20 +134,18 @@ export function AnomalyModelPage() {
       setRealAccuracy(nextReal)
       setTestSets(nextTestSets)
       setMethodology(nextMethodology)
-      setLoadError(null)
     } catch (error) {
-      setLoadError(errorText(error))
+      notify(errorText(error), 'error')
     } finally {
       setLoading(false)
     }
-  }, [errorText])
+  }, [errorText, notify])
 
   const pollStatus = useCallback(async () => {
     try {
       const next = await anomalyModelApi.getStatus()
       setStatus(next)
-      // Một lần hỏi trạng thái lỗi thoáng qua (AI đang bận train) không được để lại thông báo lỗi mãi.
-      setLoadError(null)
+      pollFailing.current = false
       const finished = next.job
       if (finished && finished.id === watchedJobId.current && finished.status !== 'RUNNING') {
         watchedJobId.current = null
@@ -165,7 +164,8 @@ export function AnomalyModelPage() {
         void loadAll()
       }
     } catch (error) {
-      setLoadError(errorText(error))
+      if (!pollFailing.current) notify(errorText(error), 'error')
+      pollFailing.current = true
     }
   }, [errorText, loadAll, notify, t])
 
@@ -250,8 +250,6 @@ export function AnomalyModelPage() {
           )}
         </div>
       </header>
-
-      {loadError && <p className="soft-danger rounded-lg px-3 py-2">{loadError}</p>}
 
       {running && job && (
         <div className="soft-warning flex items-center gap-2 rounded-lg px-3 py-2">

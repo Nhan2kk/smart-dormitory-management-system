@@ -32,7 +32,7 @@ export function SystemToast({ toast, onDismiss }: SystemToastProps) {
     <section
       role="status"
       aria-live="polite"
-      className="border-app-border bg-surface fixed top-20 right-5 z-[70] flex w-[360px] max-w-[calc(100vw-2.5rem)] overflow-hidden rounded-lg border shadow-xl"
+      className="border-app-border bg-surface fixed top-20 right-5 z-[100] flex w-[360px] max-w-[calc(100vw-2.5rem)] overflow-hidden rounded-lg border shadow-xl"
     >
       <div className={`w-1.5 shrink-0 ${style.accent}`} />
       <div className="flex min-w-0 flex-1 items-start gap-3 p-4">

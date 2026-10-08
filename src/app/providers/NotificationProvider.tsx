@@ -6,6 +6,7 @@ import {
   connectNotifySocket,
   notifyApi,
 } from '../../features/notifications/api/notification.api.gateway'
+import { useAppStore } from '../store'
 import { useAuthStore } from '../store/auth.store'
 import { NotificationStoreContext } from '../store/notification.store'
 
@@ -36,6 +37,7 @@ function upsert(items: SystemNotification[], incoming: SystemNotification) {
 export function NotificationProvider({ children }: { children: ReactNode }) {
   const { session, refresh } = useAuthStore()
   const { t } = useTranslation()
+  const { notify } = useAppStore()
   const [notifications, setNotifications] = useState<SystemNotification[]>([])
   const [unreadCount, setUnreadCount] = useState(0)
   const [loading, setLoading] = useState(false)
@@ -47,6 +49,11 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     notificationsRef.current = notifications
   }, [notifications])
+
+  // Lỗi tải / cập nhật thông báo báo bằng toast (không hiện dải lỗi trong chuông hay hộp thư).
+  useEffect(() => {
+    if (error) notify(localizeSystemText(error, t), 'error')
+  }, [error, notify, t])
 
   const reload = useCallback(async () => {
     if (!session) {

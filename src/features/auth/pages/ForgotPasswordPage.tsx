@@ -20,20 +20,17 @@ export function ForgotPasswordPage() {
   const [confirmPassword, setConfirmPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [submitting, setSubmitting] = useState(false)
-  const [error, setError] = useState<string | null>(null)
 
   const startReset = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     if (submitting) return
     setSubmitting(true)
-    setError(null)
     try {
       const response = await requestPasswordReset(email.trim())
       setRequest(response)
       notify(t('auth.otpSent'), 'success')
     } catch (requestError) {
       const message = requestError instanceof Error ? requestError.message : t('auth.otpSendError')
-      setError(message)
       notify(message, 'error')
     } finally {
       setSubmitting(false)
@@ -44,11 +41,10 @@ export function ForgotPasswordPage() {
     event.preventDefault()
     if (!request || submitting) return
     if (newPassword !== confirmPassword) {
-      setError(t('auth.passwordMismatch'))
+      notify(t('auth.passwordMismatch'), 'error')
       return
     }
     setSubmitting(true)
-    setError(null)
     try {
       await confirmPasswordReset({
         requestId: request.requestId,
@@ -61,7 +57,6 @@ export function ForgotPasswordPage() {
     } catch (requestError) {
       const message =
         requestError instanceof Error ? requestError.message : t('auth.resetPasswordError')
-      setError(message)
       notify(message, 'error')
     } finally {
       setSubmitting(false)
@@ -78,7 +73,9 @@ export function ForgotPasswordPage() {
             <div className="mx-auto grid h-16 w-16 place-items-center rounded-2xl border border-on-primary/40 bg-surface/10">
               <img src={logo} alt={t('common.systemName')} className="h-10 w-10 object-contain" />
             </div>
-            <h1 className="mt-5 text-2xl font-bold tracking-tight">{t('auth.forgotPasswordTitle')}</h1>
+            <h1 className="mt-5 text-2xl font-bold tracking-tight">
+              {t('auth.forgotPasswordTitle')}
+            </h1>
             <p className="mt-2 text-sm leading-6 text-on-primary/75">
               {request ? t('auth.enterOtpDescription') : t('auth.forgotPasswordDescription')}
             </p>
@@ -87,9 +84,7 @@ export function ForgotPasswordPage() {
           {!request ? (
             <form className="mt-7" onSubmit={startReset}>
               <label htmlFor="recovery-email" className="block">
-                <span className="mb-2 block text-sm font-semibold">
-                  {t('auth.recoveryEmail')}
-                </span>
+                <span className="mb-2 block text-sm font-semibold">{t('auth.recoveryEmail')}</span>
                 <div className="flex h-14 items-center rounded-xl border border-on-primary/60 bg-surface/10 px-4 focus-within:border-secondary">
                   <Mail size={19} className="shrink-0 text-on-primary/75" />
                   <input
@@ -108,7 +103,6 @@ export function ForgotPasswordPage() {
               <p className="mt-3 text-xs leading-5 text-on-primary/70">
                 {t('auth.recoveryChannelHint')}
               </p>
-              {error && <div className="soft-danger mt-4 rounded-xl px-4 py-3 text-sm">{error}</div>}
               <button
                 type="submit"
                 disabled={submitting}
@@ -142,17 +136,20 @@ export function ForgotPasswordPage() {
                   placeholder="000000"
                 />
               </label>
-              {[{
-                id: 'reset-new-password',
-                label: t('auth.newPassword'),
-                value: newPassword,
-                setter: setNewPassword,
-              }, {
-                id: 'reset-confirm-password',
-                label: t('auth.confirmPassword'),
-                value: confirmPassword,
-                setter: setConfirmPassword,
-              }].map((field) => (
+              {[
+                {
+                  id: 'reset-new-password',
+                  label: t('auth.newPassword'),
+                  value: newPassword,
+                  setter: setNewPassword,
+                },
+                {
+                  id: 'reset-confirm-password',
+                  label: t('auth.confirmPassword'),
+                  value: confirmPassword,
+                  setter: setConfirmPassword,
+                },
+              ].map((field) => (
                 <label key={field.id} className="block" htmlFor={field.id}>
                   <span className="mb-2 block text-sm font-semibold">{field.label}</span>
                   <div className="flex h-13 items-center rounded-xl border border-on-primary/60 bg-surface/10 px-4 pr-2 focus-within:border-secondary">
@@ -180,7 +177,6 @@ export function ForgotPasswordPage() {
                 </label>
               ))}
               <p className="text-xs leading-5 text-on-primary/70">{t('auth.passwordPolicy')}</p>
-              {error && <div className="soft-danger rounded-xl px-4 py-3 text-sm">{error}</div>}
               <button
                 type="submit"
                 disabled={submitting}
@@ -194,7 +190,6 @@ export function ForgotPasswordPage() {
                 onClick={() => {
                   setRequest(null)
                   setOtp('')
-                  setError(null)
                 }}
                 className="w-full rounded-lg py-2 text-sm font-medium text-on-primary/80 hover:text-on-primary"
               >

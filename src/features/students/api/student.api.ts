@@ -1,5 +1,12 @@
 import { httpClient } from '../../../common/services/axios'
-import type { PaginatedResponse, Student, StudentQuery } from '../../../common/types'
+import type {
+  PaginatedResponse,
+  Student,
+  StudentCreatePayload,
+  StudentImportDraft,
+  StudentImportResult,
+  StudentQuery,
+} from '../../../common/types'
 
 export const studentApi = {
   /** Chi tiết đầy đủ (gồm số tài khoản không che, người liên hệ khẩn cấp). */
@@ -39,6 +46,51 @@ export const studentApi = {
     })
 
     return response
+  },
+
+  /** Thêm thủ công; tài khoản và mật khẩu ban đầu là mã sinh viên. */
+  create(student: StudentCreatePayload) {
+    return httpClient<Student>('/management/students/create', {
+      method: 'POST',
+      body: JSON.stringify(student),
+    })
+  },
+
+  /** Gửi các dòng hợp lệ FE đã đọc từ file; BE trả số dòng đã tạo và lý do dòng bị bỏ qua. */
+  importStudents(drafts: StudentImportDraft[]) {
+    return httpClient<StudentImportResult>('/management/students/import', {
+      method: 'POST',
+      body: JSON.stringify({
+        rows: drafts.map(({ rowNumber, student }) => ({ rowNumber, student })),
+      }),
+    })
+  },
+
+  /** File Excel toàn bộ sinh viên khớp bộ lọc, tô màu theo sidebar. */
+  exportExcel(query: StudentQuery, accentColor: string | null) {
+    return httpClient<Blob>('/management/students/export', {
+      method: 'POST',
+      body: JSON.stringify({
+        keyword: query.keyword.trim() || null,
+        faculty: query.faculty || null,
+        course: query.course || null,
+        roomNumber: query.room || null,
+        residencyStatus: query.residencyStatus === 'all' ? null : query.residencyStatus,
+        sortBy: query.sortBy ?? null,
+        sortDirection: query.sortDirection ?? null,
+        accentColor,
+      }),
+      responseType: 'blob',
+    })
+  },
+
+  /** File mẫu nhập danh sách sinh viên (.xlsx). */
+  downloadImportTemplate(accentColor: string | null) {
+    return httpClient<Blob>('/management/students/import-template', {
+      method: 'POST',
+      body: JSON.stringify({ accentColor }),
+      responseType: 'blob',
+    })
   },
 
   async getStatistics() {

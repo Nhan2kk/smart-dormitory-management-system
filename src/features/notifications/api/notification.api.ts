@@ -2,8 +2,14 @@ import { httpClient } from '../../../common/services/axios'
 import type {
   Announcement,
   AnnouncementInput,
+  AnnouncementRecipient,
   AnnouncementStatus,
+  AudiencePreview,
   DirectNotifyInput,
+  NotificationAudience,
+  NotificationAudienceType,
+  NotificationRecipientGroup,
+  NotificationTargetOption,
   NotifyApiResponse,
   PaginatedResponse,
 } from '../../../common/types'
@@ -16,7 +22,8 @@ export type NotifyDispatchResponse = {
 export const notifyApi = {
   getMine(page = 0, size = 100) {
     return httpClient<PaginatedResponse<NotifyApiResponse>>(
-      `/notifications?page=${page}&size=${size}`, { method: 'POST' },
+      `/notifications?page=${page}&size=${size}`,
+      { method: 'POST' },
     )
   },
 
@@ -44,6 +51,26 @@ export const notifyApi = {
       body: JSON.stringify(input),
     })
   },
+
+  /** Tìm người dùng / tòa / tầng / phòng để chọn làm người nhận (chỉ cần quyền gửi thông báo). */
+  searchTargets(
+    type: NotificationAudienceType,
+    keyword: string,
+    group?: NotificationRecipientGroup,
+  ) {
+    return httpClient<NotificationTargetOption[]>('/management/notifications/targets/search', {
+      method: 'POST',
+      body: JSON.stringify({ type, keyword, group }),
+    })
+  },
+
+  /** Số người sẽ nhận với phạm vi đã chọn (chưa gửi). */
+  previewAudience(audience: NotificationAudience) {
+    return httpClient<AudiencePreview>('/management/notifications/audience/preview', {
+      method: 'POST',
+      body: JSON.stringify(audience),
+    })
+  },
 }
 
 export const announcementApi = {
@@ -51,7 +78,8 @@ export const announcementApi = {
     const params = new URLSearchParams({ page: String(page), size: String(size) })
     if (status) params.set('status', status)
     return httpClient<PaginatedResponse<Announcement>>(
-      `/management/announcements/search?${params.toString()}`, { method: 'POST' },
+      `/management/announcements/search?${params.toString()}`,
+      { method: 'POST' },
     )
   },
 
@@ -79,6 +107,14 @@ export const announcementApi = {
 
   cancel(id: string) {
     return httpClient<Announcement>(`/management/announcements/${id}/cancel`, { method: 'POST' })
+  },
+
+  /** Người nhận (mã, họ tên, đã đọc); thông báo chưa gửi trả người sẽ nhận. */
+  getRecipients(id: string, page = 0, size = 20) {
+    return httpClient<PaginatedResponse<AnnouncementRecipient>>(
+      `/management/announcements/${id}/recipients?page=${page}&size=${size}`,
+      { method: 'POST' },
+    )
   },
 
   getDeliveryStats(id: string) {

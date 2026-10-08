@@ -1,10 +1,11 @@
-import { CheckCheck, RotateCcw, Search, X } from 'lucide-react'
+import { CheckCheck, RotateCcw, Search, Users, X } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
 import { Dropdown } from '../../../common/components'
-import type { Announcement, AnnouncementStatus } from '../../../common/types'
+import type { Announcement, AnnouncementRecipient, AnnouncementStatus } from '../../../common/types'
 import { announcementApi } from '../api/notification.api'
+import { AnnouncementRecipientsDialog } from '../components/AnnouncementRecipientsDialog'
 import { NotificationManagementTable } from '../components/NotificationManagementTable'
 
 type DeliveryStats = {
@@ -13,6 +14,8 @@ type DeliveryStats = {
   unreadCount: number
   acknowledgedCount: number
 }
+
+const TARGET_PREVIEW_SIZE = 5
 
 export function NotificationManagementPage() {
   const { t, i18n } = useTranslation()
@@ -28,6 +31,12 @@ export function NotificationManagementPage() {
   const [selected, setSelected] = useState<Announcement | null>(null)
   const [deliveryStats, setDeliveryStats] = useState<DeliveryStats | null>(null)
   const [detailLoading, setDetailLoading] = useState(false)
+  // Với "Người dùng cụ thể": vài người nhận đầu (mã · họ tên) hiển thị ngay trong popup chi tiết.
+  const [targetPreview, setTargetPreview] = useState<{
+    items: AnnouncementRecipient[]
+    total: number
+  } | null>(null)
+  const [recipientsOf, setRecipientsOf] = useState<Announcement | null>(null)
   const locale = i18n.resolvedLanguage === 'en' ? 'en-US' : 'vi-VN'
 
   const load = useCallback(async () => {
@@ -80,9 +89,19 @@ export function NotificationManagementPage() {
   const openDetails = async (item: Announcement) => {
     setSelected(item)
     setDeliveryStats(null)
+    setTargetPreview(null)
     setDetailLoading(true)
     try {
-      setDeliveryStats(await announcementApi.getDeliveryStats(item.id))
+      const [stats, recipients] = await Promise.all([
+        announcementApi.getDeliveryStats(item.id),
+        item.audience.type === 'USERS'
+          ? announcementApi.getRecipients(item.id, 0, TARGET_PREVIEW_SIZE)
+          : Promise.resolve(null),
+      ])
+      setDeliveryStats(stats)
+      if (recipients) {
+        setTargetPreview({ items: recipients.content, total: recipients.totalElements })
+      }
     } catch (error) {
       notify(error instanceof Error ? error.message : t('common.unknownError'), 'error')
     } finally {
@@ -163,6 +182,7 @@ export function NotificationManagementPage() {
           workingId={workingId}
           formatDate={formatDate}
           onView={(item) => void openDetails(item)}
+          onRecipients={setRecipientsOf}
           onPublish={(id) => void perform(id, 'publish')}
           onCancel={(id) => void perform(id, 'cancel')}
           onPageChange={setPage}
@@ -225,8 +245,17 @@ export function NotificationManagementPage() {
                 </div>
                 <div>
                   <dt className="text-app-muted">{t('adminNotifications.table.audience')}</dt>
-                  <dd className="text-app mt-1 font-medium">
+                  <dd className="text-app mt-1 flex flex-wrap items-center gap-2 font-medium">
                     {t(`adminNotifications.audienceType.${selected.audience.type}`)}
+                    {selected.audience.type === 'USERS' && (
+                      <button
+                        type="button"
+                        onClick={() => setRecipientsOf(selected)}
+                        className="text-primary interactive-muted flex items-center gap-1 rounded-md px-1.5 py-0.5 font-medium"
+                      >
+                        <Users size={14} /> {t('adminNotifications.actions.recipients')}
+                      </button>
+                    )}
                   </dd>
                 </div>
                 <div>
@@ -240,6 +269,37 @@ export function NotificationManagementPage() {
                   </dd>
                 </div>
               </dl>
+              {selected.audience.type === 'USERS' && (
+                <div className="mt-4">
+                  <p className="text-app-muted">{t('adminNotifications.details.specificUsers')}</p>
+                  {targetPreview ? (
+                    <div className="mt-2 flex flex-wrap gap-1.5">
+                      {targetPreview.items.map((recipient) => (
+                        <span
+                          key={recipient.userId}
+                          className="border-app-border bg-surface-muted rounded-lg border px-2 py-1"
+                        >
+                          <span className="text-sidebar-tone font-medium">{recipient.code}</span>
+                          <span className="text-app"> · {recipient.fullName ?? '—'}</span>
+                        </span>
+                      ))}
+                      {targetPreview.total > targetPreview.items.length && (
+                        <button
+                          type="button"
+                          onClick={() => setRecipientsOf(selected)}
+                          className="text-primary interactive-muted rounded-lg px-2 py-1 font-medium"
+                        >
+                          {t('adminNotifications.details.moreUsers', {
+                            count: targetPreview.total - targetPreview.items.length,
+                          })}
+                        </button>
+                      )}
+                    </div>
+                  ) : (
+                    <p className="text-app mt-1">{detailLoading ? '…' : '—'}</p>
+                  )}
+                </div>
+              )}
               <div className="border-app-border mt-4 border-t pt-4">
                 <p className="text-app whitespace-pre-wrap leading-6">{selected.content}</p>
                 {selected.requiresAcknowledgement && (
@@ -252,6 +312,14 @@ export function NotificationManagementPage() {
             </div>
           </section>
         </div>
+      )}
+
+      {recipientsOf && (
+        <AnnouncementRecipientsDialog
+          announcement={recipientsOf}
+          formatDate={formatDate}
+          onClose={() => setRecipientsOf(null)}
+        />
       )}
     </div>
   )
