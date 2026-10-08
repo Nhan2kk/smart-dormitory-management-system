@@ -68,7 +68,47 @@ const FIXED_TEXTS: Record<string, string> = {
   'Sinh viên phản hồi sự cố chưa được khắc phục.': 'maintenanceReopenedContent',
   'Yêu cầu sửa chữa tự hoàn tất': 'maintenanceAutoCompleted',
   'Yêu cầu đã được tự động xác nhận sau thời hạn phản hồi.': 'maintenanceAutoCompletedContent',
+  'Đã gửi yêu cầu sửa chữa': 'maintenanceSubmittedStudent',
+  'BQL sẽ tiếp nhận và xử lý yêu cầu của bạn.': 'maintenanceSubmittedStudentContent',
+  // Chuyển phòng — bước hẹn & kiểm tra tài sản phòng cũ, tất toán, hoàn trả
+  'Đã gửi yêu cầu chuyển phòng': 'transferSubmittedStudent',
+  'BQL sẽ tiếp nhận và hẹn ngày kiểm tra tài sản phòng hiện tại của bạn.':
+    'transferSubmittedStudentContent',
+  'Đã ghi nhận xác nhận chênh lệch tiền phòng': 'transferPriceAcknowledged',
+  'BQL đã hẹn ngày kiểm tra phòng': 'inspectionScheduled',
+  'BQL đã kiểm tra tài sản phòng': 'transferInspected',
+  'BQL đã kiểm tra tài sản phòng hiện tại, không ghi nhận hư hao. Yêu cầu đang chờ BQL duyệt.':
+    'transferInspectedNoDamage',
+  'Yêu cầu chuyển phòng sẵn sàng duyệt': 'transferReadyToApprove',
+  'Đã kiểm tra tài sản phòng cũ, có thể phê duyệt yêu cầu chuyển phòng.':
+    'transferReadyToApproveContent',
+  'Đã hoàn trả tiền chênh lệch chuyển phòng': 'transferRefunded',
+  'BQL đã hoàn trả khoản chênh lệch tiền phòng cho bạn.': 'transferRefundedContent',
+  'Các khoản tất toán đã hoàn thành. Vui lòng hoàn tất nhận phòng mới.': 'transferSettledContent',
+  'Sinh viên đã tất toán, chuyển phòng đã hoàn tất.': 'transferSettledStaffContent',
+  'Sinh viên không tất toán đúng hạn, giường dự kiến đã được giải phóng.':
+    'transferExpiredStaffContent',
+  'Yêu cầu chuyển phòng đã được hoàn tất. Vui lòng hoàn tất nhận phòng mới.':
+    'transferForceCompletedContent',
+  // Trả phòng — tiếp nhận, kiểm tra, tất toán
+  'Đã gửi yêu cầu trả phòng': 'checkoutSubmittedStudent',
+  'BQL sẽ tiếp nhận và xác nhận ngày kiểm tra phòng với bạn.': 'checkoutSubmittedStudentContent',
+  'Cần thanh toán khoản phát sinh khi trả phòng': 'checkoutOwes',
+  'Đã gửi khoản thanh toán cho sinh viên': 'checkoutBilledStaff',
+  'Đã kiểm tra phòng xong': 'checkoutInspected',
+  'BQL đã kiểm tra phòng xong, yêu cầu của bạn đang chờ hoàn tiền & duyệt.':
+    'checkoutInspectedContent',
+  'Yêu cầu trả phòng sẵn sàng hoàn tiền & duyệt': 'checkoutReadyStaff',
+  'Đã ghi nhận thanh toán': 'checkoutSettledPaid',
+  'Các khoản phát sinh khi trả phòng đã được thanh toán. Yêu cầu đang chờ BQL hoàn tiền và duyệt.':
+    'checkoutSettledPaidContent',
+  'Sinh viên đã thanh toán, có thể hoàn tiền & duyệt': 'checkoutSettledPaidStaff',
+  'Yêu cầu trả phòng đã hết hạn': 'checkoutExpired',
+  'Yêu cầu trả phòng của bạn đã quá ngày dự kiến mà chưa được xử lý. Vui lòng tạo yêu cầu mới nếu vẫn muốn trả phòng.':
+    'checkoutExpiredContent',
   // Nhận phòng, thanh toán, phân quyền
+  'Đã hoàn tất nhận phòng': 'checkInCompletedStudent',
+  'Biên bản nhận phòng đã được khoá để đối chiếu khi trả phòng.': 'checkInCompletedStudentContent',
   'Sinh viên đã nhận phòng': 'checkInCompleted',
   'Sinh viên đã hoàn tất biên bản nhận phòng.': 'checkInCompletedContent',
   'Thanh toán hóa đơn thành công': 'billPaid',
@@ -143,6 +183,74 @@ const RULES: Rule[] = [
     pattern: /^Yêu cầu đã sửa xong\. Bạn cần xác nhận kết quả và thanh toán phí sửa chữa (.+)\.$/,
     key: 'maintenanceRepairedWithFee',
     params: (m) => ({ amount: m[1] }),
+  },
+  // Luồng chuyển phòng / trả phòng (câu có tham số)
+  {
+    pattern:
+      /^BQL sẽ kiểm tra tài sản phòng hiện tại của bạn vào ngày (.+) trước khi xét duyệt chuyển phòng\. Vui lòng có mặt để bàn giao\.$/,
+    key: 'transferInspectionScheduledContent',
+    params: (m) => ({ date: m[1] }),
+  },
+  {
+    pattern:
+      /^BQL đã kiểm tra tài sản phòng hiện tại, ghi nhận khoản đền bù (\S+)đ\. Yêu cầu đang chờ BQL duyệt\.$/,
+    key: 'transferInspectedCompensation',
+    params: (m) => ({ amount: m[1] }),
+  },
+  {
+    pattern:
+      /^Bạn đã xác nhận (thanh toán thêm|nhận hoàn) (\S+)đ tiền chênh lệch phòng\. Yêu cầu đang chờ BQL xử lý\.$/,
+    key: 'transferPriceAckContent',
+    params: (m, t) => ({
+      kind: t(
+        m[1] === 'thanh toán thêm'
+          ? 'roomTransfer.details.priceAckExtra'
+          : 'roomTransfer.details.priceAckRefund',
+      ),
+      amount: m[2],
+    }),
+  },
+  {
+    pattern: /^BQL sẽ kiểm tra phòng của bạn vào ngày (.+)\. Vui lòng có mặt để bàn giao phòng\.$/,
+    key: 'checkoutInspectionScheduledContent',
+    params: (m) => ({ date: m[1] }),
+  },
+  {
+    pattern:
+      /^Sau khi kiểm tra phòng, bạn còn phải thanh toán (\S+)đ\. Vui lòng thanh toán để BQL duyệt yêu cầu trả phòng\.$/,
+    key: 'checkoutOwesContent',
+    params: (m) => ({ amount: m[1] }),
+  },
+  {
+    pattern:
+      /^Sinh viên (\S+) gửi yêu cầu trả phòng, dự kiến trả ngày (\S+), đề xuất kiểm tra ngày (\S+)\.$/,
+    key: 'checkoutSubmittedStaffContent',
+    params: (m) => ({ student: m[1], checkoutDate: m[2], inspectionDate: m[3] }),
+  },
+  {
+    pattern: /^Sinh viên (\S+) còn phải thanh toán (\S+)đ sau kiểm tra phòng\.$/,
+    key: 'checkoutBilledStaffContent',
+    params: (m) => ({ student: m[1], amount: m[2] }),
+  },
+  {
+    pattern: /^Sinh viên (\S+) không còn khoản phải nộp, có thể hoàn tiền & duyệt\.$/,
+    key: 'checkoutReadyStaffContent',
+    params: (m) => ({ student: m[1] }),
+  },
+  {
+    pattern: /^Sinh viên (\S+) đã thanh toán hết khoản phát sinh khi trả phòng\.$/,
+    key: 'checkoutSettledPaidStaffContent',
+    params: (m) => ({ student: m[1] }),
+  },
+  {
+    pattern: /^Yêu cầu trả phòng của sinh viên (\S+) đã được duyệt\.$/,
+    key: 'checkoutApprovedStaffContent',
+    params: (m) => ({ student: m[1] }),
+  },
+  {
+    pattern: /^Yêu cầu trả phòng của sinh viên (\S+) đã quá ngày dự kiến mà chưa được xử lý\.$/,
+    key: 'checkoutExpiredStaffContent',
+    params: (m) => ({ student: m[1] }),
   },
   // Lý do từ AI service
   {

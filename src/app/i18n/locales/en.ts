@@ -3930,6 +3930,27 @@ export const en = {
     roles: { ADMIN: 'Administrator', EMPLOYEE: 'Staff', STUDENT: 'Student' },
     maintenanceRepairedWithFee:
       'The request has been repaired. Please confirm the result and pay the repair fee of {{amount}}.',
+    transferInspectionScheduledContent:
+      'The office will inspect the assets in your current room on {{date}} before reviewing your transfer. Please be present for the handover.',
+    transferInspectedCompensation:
+      'The office inspected your current room and recorded {{amount}} VND in compensation. The request is awaiting approval.',
+    transferPriceAckContent:
+      'You confirmed {{kind}} {{amount}} VND for the room price difference. The request is awaiting processing.',
+    checkoutInspectionScheduledContent:
+      'The office will inspect your room on {{date}}. Please be present for the handover.',
+    checkoutOwesContent:
+      'After the room inspection you still owe {{amount}} VND. Please pay so the office can approve your check-out.',
+    checkoutSubmittedStaffContent:
+      'Student {{student}} requested check-out on {{checkoutDate}}, suggested inspection on {{inspectionDate}}.',
+    checkoutBilledStaffContent:
+      'Student {{student}} still owes {{amount}} VND after the room inspection.',
+    checkoutReadyStaffContent:
+      'Student {{student}} owes nothing; ready for refund & approval.',
+    checkoutSettledPaidStaffContent:
+      'Student {{student}} has paid all check-out charges.',
+    checkoutApprovedStaffContent: "Student {{student}}'s check-out request was approved.",
+    checkoutExpiredStaffContent:
+      "Student {{student}}'s check-out request passed its expected date without being processed.",
     utilities: { electricity: 'Electricity', water: 'Water' },
     emptyRoomUsage: {
       electricity: ' (no student lives in this room but electricity is being used)',
@@ -4030,6 +4051,46 @@ export const en = {
       checkInCompleted: 'Student checked in',
       checkInCompletedContent: 'The student completed the check-in record.',
       billPaid: 'Bill paid successfully',
+      maintenanceSubmittedStudent: 'Repair request sent',
+      maintenanceSubmittedStudentContent: 'The office will receive and handle your request.',
+      transferSubmittedStudent: 'Room transfer request sent',
+      transferSubmittedStudentContent:
+        'The office will accept it and schedule an inspection of the assets in your current room.',
+      transferPriceAcknowledged: 'Room price difference confirmation recorded',
+      inspectionScheduled: 'Room inspection scheduled',
+      transferInspected: 'Room assets inspected',
+      transferInspectedNoDamage:
+        'The office inspected your current room with no damage recorded. The request is awaiting approval.',
+      transferReadyToApprove: 'Room transfer ready for approval',
+      transferReadyToApproveContent:
+        'The old room assets have been inspected; the transfer request can now be approved.',
+      transferRefunded: 'Room transfer difference refunded',
+      transferRefundedContent: 'The office has refunded the room price difference to you.',
+      transferSettledContent: 'All settlement items are paid. Please complete check-in at your new room.',
+      transferSettledStaffContent: 'The student settled all items; the room transfer is complete.',
+      transferExpiredStaffContent:
+        'The student did not settle in time; the reserved bed has been released.',
+      transferForceCompletedContent:
+        'The room transfer request is complete. Please complete check-in at your new room.',
+      checkoutSubmittedStudent: 'Check-out request sent',
+      checkoutSubmittedStudentContent:
+        'The office will accept it and confirm the room inspection date with you.',
+      checkoutOwes: 'Check-out charges to pay',
+      checkoutBilledStaff: 'Charges sent to the student',
+      checkoutInspected: 'Room inspection completed',
+      checkoutInspectedContent:
+        'The office has inspected your room; your request is awaiting refund & approval.',
+      checkoutReadyStaff: 'Check-out ready for refund & approval',
+      checkoutSettledPaid: 'Payment received',
+      checkoutSettledPaidContent:
+        'All check-out charges are paid. The request is awaiting refund and approval.',
+      checkoutSettledPaidStaff: 'Student paid; ready for refund & approval',
+      checkoutExpired: 'Check-out request expired',
+      checkoutExpiredContent:
+        'Your check-out request passed its expected date without being processed. Please create a new request if you still want to check out.',
+      checkInCompletedStudent: 'Check-in completed',
+      checkInCompletedStudentContent:
+        'Your check-in record is locked for comparison at check-out.',
       roleChanged: 'Role changed',
       roleChangedContent: 'Your account role has been updated.',
       permissionsChanged: 'Access permissions changed',

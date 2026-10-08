@@ -12,6 +12,8 @@ import {
 } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { ROUTE_PATHS } from '../../../app/router/route.constants'
+import { useNotifyRefresh } from '../../../common/hooks/useNotifyRefresh'
 import { useSearchParams } from 'react-router'
 import { useAuthStore } from '../../../app/store/auth.store'
 import { useAppStore } from '../../../app/store'
@@ -107,6 +109,14 @@ export function RoomCheckoutRequestsPage() {
       .then(setLinkedRequest)
       .catch(() => setLinkedRequest(null))
   }, [searchParams])
+
+  // Sinh viên vừa gửi/thanh toán (thông báo realtime) → tải lại danh sách và yêu cầu đang mở.
+  useNotifyRefresh([ROUTE_PATHS.roomCheckoutRequests], () => {
+    void reload()
+    if (linkedRequest) {
+      void roomCheckoutRequestApi.getById(linkedRequest.id).then(setLinkedRequest).catch(() => undefined)
+    }
+  })
 
   const selected =
     items.find((item) => item.id === selectedId) ??

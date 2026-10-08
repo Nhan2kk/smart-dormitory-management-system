@@ -3923,6 +3923,27 @@ export const vi = {
     roles: { ADMIN: 'Quản trị viên', EMPLOYEE: 'Nhân viên', STUDENT: 'Sinh viên' },
     maintenanceRepairedWithFee:
       'Yêu cầu đã sửa xong. Bạn cần xác nhận kết quả và thanh toán phí sửa chữa {{amount}}.',
+    transferInspectionScheduledContent:
+      'BQL sẽ kiểm tra tài sản phòng hiện tại của bạn vào ngày {{date}} trước khi xét duyệt chuyển phòng. Vui lòng có mặt để bàn giao.',
+    transferInspectedCompensation:
+      'BQL đã kiểm tra tài sản phòng hiện tại, ghi nhận khoản đền bù {{amount}}đ. Yêu cầu đang chờ BQL duyệt.',
+    transferPriceAckContent:
+      'Bạn đã xác nhận {{kind}} {{amount}}đ tiền chênh lệch phòng. Yêu cầu đang chờ BQL xử lý.',
+    checkoutInspectionScheduledContent:
+      'BQL sẽ kiểm tra phòng của bạn vào ngày {{date}}. Vui lòng có mặt để bàn giao phòng.',
+    checkoutOwesContent:
+      'Sau khi kiểm tra phòng, bạn còn phải thanh toán {{amount}}đ. Vui lòng thanh toán để BQL duyệt yêu cầu trả phòng.',
+    checkoutSubmittedStaffContent:
+      'Sinh viên {{student}} gửi yêu cầu trả phòng, dự kiến trả ngày {{checkoutDate}}, đề xuất kiểm tra ngày {{inspectionDate}}.',
+    checkoutBilledStaffContent:
+      'Sinh viên {{student}} còn phải thanh toán {{amount}}đ sau kiểm tra phòng.',
+    checkoutReadyStaffContent:
+      'Sinh viên {{student}} không còn khoản phải nộp, có thể hoàn tiền & duyệt.',
+    checkoutSettledPaidStaffContent:
+      'Sinh viên {{student}} đã thanh toán hết khoản phát sinh khi trả phòng.',
+    checkoutApprovedStaffContent: 'Yêu cầu trả phòng của sinh viên {{student}} đã được duyệt.',
+    checkoutExpiredStaffContent:
+      'Yêu cầu trả phòng của sinh viên {{student}} đã quá ngày dự kiến mà chưa được xử lý.',
     utilities: { electricity: 'Điện', water: 'Nước' },
     emptyRoomUsage: {
       electricity: ' (phòng không có sinh viên cư trú nhưng có tiêu thụ)',
@@ -4021,6 +4042,44 @@ export const vi = {
       checkInCompleted: 'Sinh viên đã nhận phòng',
       checkInCompletedContent: 'Sinh viên đã hoàn tất biên bản nhận phòng.',
       billPaid: 'Thanh toán hóa đơn thành công',
+      maintenanceSubmittedStudent: 'Đã gửi yêu cầu sửa chữa',
+      maintenanceSubmittedStudentContent: 'BQL sẽ tiếp nhận và xử lý yêu cầu của bạn.',
+      transferSubmittedStudent: 'Đã gửi yêu cầu chuyển phòng',
+      transferSubmittedStudentContent:
+        'BQL sẽ tiếp nhận và hẹn ngày kiểm tra tài sản phòng hiện tại của bạn.',
+      transferPriceAcknowledged: 'Đã ghi nhận xác nhận chênh lệch tiền phòng',
+      inspectionScheduled: 'BQL đã hẹn ngày kiểm tra phòng',
+      transferInspected: 'BQL đã kiểm tra tài sản phòng',
+      transferInspectedNoDamage:
+        'BQL đã kiểm tra tài sản phòng hiện tại, không ghi nhận hư hao. Yêu cầu đang chờ BQL duyệt.',
+      transferReadyToApprove: 'Yêu cầu chuyển phòng sẵn sàng duyệt',
+      transferReadyToApproveContent:
+        'Đã kiểm tra tài sản phòng cũ, có thể phê duyệt yêu cầu chuyển phòng.',
+      transferRefunded: 'Đã hoàn trả tiền chênh lệch chuyển phòng',
+      transferRefundedContent: 'BQL đã hoàn trả khoản chênh lệch tiền phòng cho bạn.',
+      transferSettledContent: 'Các khoản tất toán đã hoàn thành. Vui lòng hoàn tất nhận phòng mới.',
+      transferSettledStaffContent: 'Sinh viên đã tất toán, chuyển phòng đã hoàn tất.',
+      transferExpiredStaffContent:
+        'Sinh viên không tất toán đúng hạn, giường dự kiến đã được giải phóng.',
+      transferForceCompletedContent:
+        'Yêu cầu chuyển phòng đã được hoàn tất. Vui lòng hoàn tất nhận phòng mới.',
+      checkoutSubmittedStudent: 'Đã gửi yêu cầu trả phòng',
+      checkoutSubmittedStudentContent: 'BQL sẽ tiếp nhận và xác nhận ngày kiểm tra phòng với bạn.',
+      checkoutOwes: 'Cần thanh toán khoản phát sinh khi trả phòng',
+      checkoutBilledStaff: 'Đã gửi khoản thanh toán cho sinh viên',
+      checkoutInspected: 'Đã kiểm tra phòng xong',
+      checkoutInspectedContent:
+        'BQL đã kiểm tra phòng xong, yêu cầu của bạn đang chờ hoàn tiền & duyệt.',
+      checkoutReadyStaff: 'Yêu cầu trả phòng sẵn sàng hoàn tiền & duyệt',
+      checkoutSettledPaid: 'Đã ghi nhận thanh toán',
+      checkoutSettledPaidContent:
+        'Các khoản phát sinh khi trả phòng đã được thanh toán. Yêu cầu đang chờ BQL hoàn tiền và duyệt.',
+      checkoutSettledPaidStaff: 'Sinh viên đã thanh toán, có thể hoàn tiền & duyệt',
+      checkoutExpired: 'Yêu cầu trả phòng đã hết hạn',
+      checkoutExpiredContent:
+        'Yêu cầu trả phòng của bạn đã quá ngày dự kiến mà chưa được xử lý. Vui lòng tạo yêu cầu mới nếu vẫn muốn trả phòng.',
+      checkInCompletedStudent: 'Đã hoàn tất nhận phòng',
+      checkInCompletedStudentContent: 'Biên bản nhận phòng đã được khoá để đối chiếu khi trả phòng.',
       roleChanged: 'Vai trò đã thay đổi',
       roleChangedContent: 'Vai trò tài khoản của bạn đã được cập nhật.',
       permissionsChanged: 'Quyền truy cập đã thay đổi',

@@ -13,6 +13,8 @@ import {
 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { ROUTE_PATHS } from '../../../app/router/route.constants'
+import { useNotifyRefresh } from '../../../common/hooks/useNotifyRefresh'
 import { useSearchParams } from 'react-router'
 import { useAuthStore } from '../../../app/store/auth.store'
 import { useAppStore } from '../../../app/store'
@@ -120,6 +122,14 @@ export function RoomTransferRequestsPage() {
       .then(setLinkedRequest)
       .catch(() => setLinkedRequest(null))
   }, [searchParams])
+
+  // Sinh viên vừa gửi / tất toán (thông báo realtime) → tải lại danh sách và yêu cầu đang mở.
+  useNotifyRefresh([ROUTE_PATHS.roomTransferRequests], () => {
+    void reload()
+    if (linkedRequest) {
+      void roomTransferRequestApi.getById(linkedRequest.id).then(setLinkedRequest).catch(() => undefined)
+    }
+  })
 
   const selected =
     items.find((request) => request.id === selectedId) ??

@@ -42,6 +42,8 @@ export type NotifyApiResponse = {
 
 export type NotificationStore = {
   notifications: SystemNotification[]
+  /** Notify mới nhất nhận qua WebSocket — trang nghiệp vụ dùng để tự tải lại (xem useNotifyRefresh). */
+  lastIncoming: SystemNotification | null
   unreadCount: number
   loading: boolean
   socketConnected: boolean

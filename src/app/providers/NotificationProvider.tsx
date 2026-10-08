@@ -44,6 +44,7 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
   const [socketConnected, setSocketConnected] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [nextPage, setNextPage] = useState<number | null>(null)
+  const [lastIncoming, setLastIncoming] = useState<SystemNotification | null>(null)
   const notificationsRef = useRef<SystemNotification[]>([])
 
   useEffect(() => {
@@ -121,6 +122,7 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
         notificationsRef.current = next
         setNotifications(next)
         if (!existed && !incoming.isRead) setUnreadCount((count) => count + 1)
+        if (!existed) setLastIncoming(incoming)
       },
     })
   }, [refresh, reload, session?.accessToken])
@@ -197,6 +199,7 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
   const value = useMemo(
     () => ({
       notifications: localizedNotifications,
+      lastIncoming,
       unreadCount,
       loading,
       socketConnected,
@@ -214,6 +217,7 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
       loading,
       markAllAsRead,
       markAsRead,
+      lastIncoming,
       localizedNotifications,
       reload,
       nextPage,

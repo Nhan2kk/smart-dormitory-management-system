@@ -1,6 +1,8 @@
 import { Building2, Check, ChevronDown, Clock3, FileText, Wrench, X, Zap } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { ROUTE_PATHS } from '../../../app/router/route.constants'
+import { useNotifyRefresh } from '../../../common/hooks/useNotifyRefresh'
 import { useSearchParams } from 'react-router'
 import { useAppStore } from '../../../app/store'
 import { Button, PermissionGate, SearchSelect, SearchToolbar } from '../../../common/components'
@@ -90,6 +92,17 @@ export function SupportMaintenanceRequestsPage() {
       .then(setLinkedRequest)
       .catch(() => setLinkedRequest(null))
   }, [searchParams])
+
+  // Sinh viên vừa gửi/phản hồi (thông báo realtime) → tải lại danh sách và yêu cầu đang mở.
+  useNotifyRefresh([ROUTE_PATHS.supportMaintenanceRequests], () => {
+    void reload()
+    if (linkedRequest) {
+      void supportMaintenanceRequestApi
+        .getById(linkedRequest.id)
+        .then(setLinkedRequest)
+        .catch(() => undefined)
+    }
+  })
 
   const selected =
     items.find((item) => item.id === selectedId) ??

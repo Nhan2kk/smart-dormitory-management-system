@@ -31,6 +31,7 @@ import {
   type SetStateAction,
 } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useNotifyRefresh } from '../../../common/hooks/useNotifyRefresh'
 import { useNavigate, useSearchParams } from 'react-router'
 import { ROUTE_PATHS } from '../../../app/router/route.constants'
 import { useAppStore } from '../../../app/store'
@@ -208,6 +209,12 @@ export function StudentRequestsPage() {
     }
     void loadDetail(detailRequest.kind, detailRequest.id)
   }, [detailRequest])
+
+  // BQL vừa xử lý (thông báo realtime) → tải lại danh sách và chi tiết đang mở.
+  useNotifyRefresh([ROUTE_PATHS.studentRequests], () => {
+    void reload()
+    if (detailRequest) void loadDetail(detailRequest.kind, detailRequest.id)
+  })
 
   useEffect(() => {
     if (
