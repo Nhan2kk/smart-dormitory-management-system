@@ -1710,8 +1710,7 @@ export const vi = {
       buildingsError: 'Không tải được danh sách tòa nhà.',
       invalidForm:
         'Vui lòng nhập đủ thông tin cho từng khóa (khung giờ, nhận phòng, số lượt) và chọn phạm vi tòa nhà.',
-      invalidTime:
-        'Thời gian không hợp lệ, vui lòng sửa các ô ngày đang báo lỗi.',
+      invalidTime: 'Thời gian không hợp lệ, vui lòng sửa các ô ngày đang báo lỗi.',
       duplicateCohort: 'Mỗi khóa chỉ được cấu hình một lần.',
       allCohortAlone: '"Tất cả các khóa" không dùng chung với các khóa cụ thể.',
       cohortQuotaTooLarge: 'Số lượt của mỗi khóa không được vượt chỉ tiêu của đợt.',
@@ -1722,7 +1721,8 @@ export const vi = {
       startInPast: 'Ngày bắt đầu không được trước thời điểm hiện tại.',
       endBeforeStart: 'Ngày kết thúc phải lớn hơn hoặc bằng ngày bắt đầu.',
       cohortStartBeforeCampaign: 'Ngày mở đăng ký của khóa không được trước ngày bắt đầu của đợt.',
-      cohortEndAfterCampaign: 'Ngày kết thúc đăng ký của khóa không được sau ngày kết thúc của đợt.',
+      cohortEndAfterCampaign:
+        'Ngày kết thúc đăng ký của khóa không được sau ngày kết thúc của đợt.',
       checkInEndBeforeStart: 'Thời gian kết thúc nhận phòng phải sau thời gian bắt đầu.',
       checkInEndBeforeRegistration: 'Nhận phòng phải kết thúc sau ngày kết thúc đăng ký của khóa.',
       saveError: 'Không lưu được đợt đăng ký.',
@@ -3069,7 +3069,19 @@ export const vi = {
       allFloors: 'Tất cả tầng',
       all: 'Tất cả',
       active: 'Đang sử dụng',
+      residents: {
+        action: 'Danh sách SV đăng ký',
+        title: 'Sinh viên đang ở phòng',
+        subtitle: 'Phòng {{room}} · {{building}} · {{count}}/{{capacity}} sinh viên',
+        student: 'Sinh viên',
+        bed: 'Giường',
+        bedValue: 'Giường {{code}}',
+        contact: 'Liên hệ',
+        period: 'Thời gian ở',
+        empty: 'Phòng chưa có sinh viên đang ở.',
+      },
       table: {
+        occupants: 'Sĩ số đăng ký',
         price: 'Giá phòng',
       },
       singleBed: 'Đơn',
@@ -3488,6 +3500,9 @@ export const vi = {
       ACTIVE: 'Đang áp dụng',
       SUPERSEDED: 'Đã thay thế',
     },
+  },
+  iotRealtime: {
+    incidentToast: 'Cảnh báo {{type}} tại phòng {{room}}',
   },
   iotIncidents: {
     title: 'Giám sát sự cố & rủi ro IoT',
@@ -4135,7 +4150,8 @@ export const vi = {
       checkoutExpiredContent:
         'Yêu cầu trả phòng của bạn đã quá ngày dự kiến mà chưa được xử lý. Vui lòng tạo yêu cầu mới nếu vẫn muốn trả phòng.',
       checkInCompletedStudent: 'Đã hoàn tất nhận phòng',
-      checkInCompletedStudentContent: 'Biên bản nhận phòng đã được khoá để đối chiếu khi trả phòng.',
+      checkInCompletedStudentContent:
+        'Biên bản nhận phòng đã được khoá để đối chiếu khi trả phòng.',
       roleChanged: 'Vai trò đã thay đổi',
       roleChangedContent: 'Vai trò tài khoản của bạn đã được cập nhật.',
       permissionsChanged: 'Quyền truy cập đã thay đổi',

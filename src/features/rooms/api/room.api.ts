@@ -1,6 +1,6 @@
 import { httpClient } from '../../../common/services/axios'
 import type { PaginatedResponse } from '../../../common/types'
-import type { RoomRecord, RoomStatus } from '../../../common/types/room.type'
+import type { RoomRecord, RoomResident, RoomStatus } from '../../../common/types/room.type'
 
 export interface RoomCreateBody {
   code: string
@@ -47,13 +47,23 @@ export interface RoomQuery {
 export const roomApi = {
   async getAll(query: RoomQuery = {}): Promise<PaginatedResponse<RoomRecord>> {
     return httpClient<PaginatedResponse<RoomRecord>>('/management/rooms/searchRequest', {
-      method: 'POST', body: JSON.stringify({ page: 0, size: 10, ...query }),
+      method: 'POST',
+      body: JSON.stringify({ page: 0, size: 10, ...query }),
     })
   },
 
   async getById(id: string): Promise<RoomRecord> {
     return httpClient<RoomRecord>('/management/rooms/detail', {
-      method: 'POST', body: JSON.stringify({ id }),
+      method: 'POST',
+      body: JSON.stringify({ id }),
+    })
+  },
+
+  /** Sinh viên đang ở phòng (giường OCCUPIED), kèm mã giường. */
+  async getResidents(id: string): Promise<RoomResident[]> {
+    return httpClient<RoomResident[]>('/management/rooms/residents', {
+      method: 'POST',
+      body: JSON.stringify({ id }),
     })
   },
 
@@ -73,7 +83,8 @@ export const roomApi = {
 
   async remove(id: string): Promise<void> {
     return httpClient<void>('/management/rooms/delete', {
-      method: 'POST', body: JSON.stringify({ id }),
+      method: 'POST',
+      body: JSON.stringify({ id }),
     })
   },
 
@@ -86,7 +97,8 @@ export const roomApi = {
 
   async getAvailableForStudent(query: RoomQuery = {}): Promise<PaginatedResponse<RoomRecord>> {
     return httpClient<PaginatedResponse<RoomRecord>>('/student/facilities/rooms/searchRequest', {
-      method: 'POST', body: JSON.stringify({ page: 0, size: 100, ...query }),
+      method: 'POST',
+      body: JSON.stringify({ page: 0, size: 100, ...query }),
     })
   },
 }

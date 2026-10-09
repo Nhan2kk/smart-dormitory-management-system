@@ -7,6 +7,21 @@ export interface BedRecord {
   studentName?: string
 }
 
+/** Sinh viên đang ở một giường (OCCUPIED) của phòng. */
+export interface RoomResident {
+  studentId: string
+  studentCode: string
+  fullName: string
+  gender: 'male' | 'female' | 'other'
+  phone: string | null
+  email: string | null
+  faculty: string | null
+  className: string | null
+  bedCode: string
+  startDate: string | null
+  endDate: string | null
+}
+
 export interface RoomRecord {
   id: string
   code: string // e.g. A101

@@ -33,6 +33,7 @@ import { useBuildings } from '../../buildings/hooks/useBuildings'
 import { useFloors } from '../../floors/hooks/useFloors'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
+import { RoomResidentsDialog } from '../components/RoomResidentsDialog'
 import { RoomTable } from '../components/RoomTable'
 
 const STATUS_MAP = (
@@ -729,6 +730,7 @@ export function RoomsPage() {
   const [floorFilter, setFloorFilter] = useState('all')
   const [activeTab, setActiveTab] = useState<'all' | 'active' | 'empty' | 'maintenance'>('all')
   const [selectedRoom, setSelectedRoom] = useState<RoomRecord | null>(null)
+  const [residentsRoom, setResidentsRoom] = useState<RoomRecord | null>(null)
   const [showAddModal, setShowAddModal] = useState(false)
   const [currentPage, setCurrentPage] = useState(1)
   const [pageSize, setPageSize] = useState(20)
@@ -974,6 +976,7 @@ export function RoomsPage() {
                 pageSize={pageSize}
                 isLoading={isLoading}
                 onSelect={setSelectedRoom}
+                onShowResidents={setResidentsRoom}
                 onPageChange={setCurrentPage}
                 onPageSizeChange={setPageSize}
                 sort={sort}
@@ -986,6 +989,9 @@ export function RoomsPage() {
           </div>
         </div>
       </div>
+      {residentsRoom && (
+        <RoomResidentsDialog room={residentsRoom} onClose={() => setResidentsRoom(null)} />
+      )}
       {selectedRoom && (
         <DetailDialog
           title={`${t('facilities.rooms.detailPanel.title')} ${selectedRoom.code}`}

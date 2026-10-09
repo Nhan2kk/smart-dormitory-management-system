@@ -1696,8 +1696,7 @@ export const en = {
       buildingsError: 'Could not load buildings.',
       invalidForm:
         'Fill in all fields, group quotas must add up to the total quota, and choose a building scope.',
-      invalidTime:
-        'Invalid schedule, please fix the highlighted date fields.',
+      invalidTime: 'Invalid schedule, please fix the highlighted date fields.',
       duplicateCohort: 'Each cohort can only be configured once.',
       allCohortAlone: '"All cohorts" cannot be combined with specific cohorts.',
       cohortQuotaTooLarge: "A cohort's quota cannot exceed the campaign quota.",
@@ -1707,7 +1706,8 @@ export const en = {
       buildingQuotaOverFree: 'Places for {{building}} cannot exceed its {{count}} free beds.',
       startInPast: 'The start date cannot be earlier than now.',
       endBeforeStart: 'The end date must be on or after the start date.',
-      cohortStartBeforeCampaign: "The cohort's registration cannot open before the campaign starts.",
+      cohortStartBeforeCampaign:
+        "The cohort's registration cannot open before the campaign starts.",
       cohortEndAfterCampaign: "The cohort's registration cannot end after the campaign ends.",
       checkInEndBeforeStart: 'Check-in must end after it starts.',
       checkInEndBeforeRegistration: "Check-in must end after the cohort's registration ends.",
@@ -3076,7 +3076,19 @@ export const en = {
       allFloors: 'All Floors',
       all: 'All',
       active: 'Active',
+      residents: {
+        action: 'Registered students',
+        title: 'Students staying in the room',
+        subtitle: 'Room {{room}} · {{building}} · {{count}}/{{capacity}} students',
+        student: 'Student',
+        bed: 'Bed',
+        bedValue: 'Bed {{code}}',
+        contact: 'Contact',
+        period: 'Stay period',
+        empty: 'No student is staying in this room.',
+      },
       table: {
+        occupants: 'Occupancy',
         price: 'Room Price',
       },
       singleBed: 'Single',
@@ -3490,6 +3502,9 @@ export const en = {
       actions: 'Actions',
     },
     status: { SCHEDULED: 'Scheduled', ACTIVE: 'Active', SUPERSEDED: 'Replaced' },
+  },
+  iotRealtime: {
+    incidentToast: '{{type}} alert in room {{room}}',
   },
   iotIncidents: {
     title: 'IoT incident & risk monitoring',
@@ -4000,10 +4015,8 @@ export const en = {
       'Student {{student}} requested check-out on {{checkoutDate}}, suggested inspection on {{inspectionDate}}.',
     checkoutBilledStaffContent:
       'Student {{student}} still owes {{amount}} VND after the room inspection.',
-    checkoutReadyStaffContent:
-      'Student {{student}} owes nothing; ready for refund & approval.',
-    checkoutSettledPaidStaffContent:
-      'Student {{student}} has paid all check-out charges.',
+    checkoutReadyStaffContent: 'Student {{student}} owes nothing; ready for refund & approval.',
+    checkoutSettledPaidStaffContent: 'Student {{student}} has paid all check-out charges.',
     checkoutApprovedStaffContent: "Student {{student}}'s check-out request was approved.",
     checkoutExpiredStaffContent:
       "Student {{student}}'s check-out request passed its expected date without being processed.",
@@ -4122,7 +4135,8 @@ export const en = {
         'The old room assets have been inspected; the transfer request can now be approved.',
       transferRefunded: 'Room transfer difference refunded',
       transferRefundedContent: 'The office has refunded the room price difference to you.',
-      transferSettledContent: 'All settlement items are paid. Please complete check-in at your new room.',
+      transferSettledContent:
+        'All settlement items are paid. Please complete check-in at your new room.',
       transferSettledStaffContent: 'The student settled all items; the room transfer is complete.',
       transferExpiredStaffContent:
         'The student did not settle in time; the reserved bed has been released.',
@@ -4145,8 +4159,7 @@ export const en = {
       checkoutExpiredContent:
         'Your check-out request passed its expected date without being processed. Please create a new request if you still want to check out.',
       checkInCompletedStudent: 'Check-in completed',
-      checkInCompletedStudentContent:
-        'Your check-in record is locked for comparison at check-out.',
+      checkInCompletedStudentContent: 'Your check-in record is locked for comparison at check-out.',
       roleChanged: 'Role changed',
       roleChangedContent: 'Your account role has been updated.',
       permissionsChanged: 'Access permissions changed',

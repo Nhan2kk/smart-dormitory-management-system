@@ -7,6 +7,7 @@ import type { UtilityConsumptionRecord, UtilityMetric } from '../../../common/ty
 import type { StudentMonthlyUsage } from '../api/student-utilities.api'
 import { studentUtilitiesApi } from '../api/student-utilities.api'
 import { aggregateUsage } from '../utils/usage'
+import { useIotTelemetryRefresh } from '../../../common/hooks/useIotTelemetryRefresh'
 import {
   ConsumptionHistoryCard,
   UtilityCalendar,
@@ -71,6 +72,15 @@ export function StudentUtilitiesPage() {
       cancelled = true
     }
   }, [notify, selectedMonth])
+
+  // Phòng của sinh viên vừa có số đo giờ mới (WebSocket): tải lại ngầm nếu đang xem tháng hiện tại.
+  useIotTelemetryRefresh(() => {
+    if (selectedMonth !== availableMonths[0]) return
+    studentUtilitiesApi
+      .getMonth(selectedMonth)
+      .then(setUsage)
+      .catch(() => undefined)
+  })
 
   const formatMonth = (value: string) => {
     const [year, month] = value.split('-').map(Number)

@@ -1,6 +1,7 @@
 /*eslint-disable */
 import { CalendarDays, ChevronDown, RefreshCw } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
+import { useIotTelemetryRefresh } from '../../../common/hooks/useIotTelemetryRefresh'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
 import { Button, Dropdown } from '../../../common/components'
@@ -38,37 +39,48 @@ export function UtilityManagementPage() {
 
   const locale = i18n.resolvedLanguage === 'en' ? 'en-US' : 'vi-VN'
 
-  const loadData = useCallback(async () => {
-    setLoading(true)
-    setRooms([])
-    setSummary(null)
-    setAnalytics(null)
-    try {
-      const payload = {
-        building: building === 'all' ? undefined : building,
-        month: Number(month),
-        year: currentYear,
+  /** `silent`: tải lại ngầm khi WebSocket báo số đo mới, không xóa bảng đang xem. */
+  const loadData = useCallback(
+    async (silent = false) => {
+      if (!silent) {
+        setLoading(true)
+        setRooms([])
+        setSummary(null)
+        setAnalytics(null)
       }
+      try {
+        const payload = {
+          building: building === 'all' ? undefined : building,
+          month: Number(month),
+          year: currentYear,
+        }
 
-      const [roomsRes, summaryRes, analyticsRes] = await Promise.all([
-        utilityApi.getRooms(payload),
-        utilityApi.getSummary(payload),
-        utilityApi.getAnalytics(payload),
-      ])
+        const [roomsRes, summaryRes, analyticsRes] = await Promise.all([
+          utilityApi.getRooms(payload),
+          utilityApi.getSummary(payload),
+          utilityApi.getAnalytics(payload),
+        ])
 
-      setRooms(roomsRes || [])
-      setSummary(summaryRes || null)
-      setAnalytics(analyticsRes || null)
-    } catch {
-      notify(t('common.unknownError'), 'error')
-    } finally {
-      setLoading(false)
-    }
-  }, [building, month, notify, t])
+        setRooms(roomsRes || [])
+        setSummary(summaryRes || null)
+        setAnalytics(analyticsRes || null)
+      } catch {
+        if (!silent) notify(t('common.unknownError'), 'error')
+      } finally {
+        setLoading(false)
+      }
+    },
+    [building, month, notify, t],
+  )
 
   useEffect(() => {
     void loadData()
   }, [loadData])
+
+  // Sau mỗi giờ IoT gửi số đo mới: chỉ tháng hiện tại mới đổi số liệu.
+  useIotTelemetryRefresh(() => {
+    if (Number(month) === new Date().getMonth() + 1) void loadData(true)
+  })
 
   const filteredRooms = rooms.filter((room) => building === 'all' || room.building === building)
 

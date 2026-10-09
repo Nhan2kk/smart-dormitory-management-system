@@ -1,4 +1,4 @@
-import { Eye } from 'lucide-react'
+import { Eye, Users } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { createActionsColumn, DataTable } from '../../../common/components'
 import type { DataTableColumn, DataTableSort } from '../../../common/types'
@@ -11,6 +11,8 @@ type Props = {
   pageSize: number
   isLoading: boolean
   onSelect: (room: RoomRecord) => void
+  /** Mở danh sách sinh viên đang ở phòng. */
+  onShowResidents: (room: RoomRecord) => void
   onPageChange: (page: number) => void
   onPageSizeChange: (size: number) => void
   sort: DataTableSort
@@ -24,6 +26,7 @@ export function RoomTable({
   pageSize,
   isLoading,
   onSelect,
+  onShowResidents,
   onPageChange,
   onPageSizeChange,
   sort,
@@ -69,6 +72,24 @@ export function RoomTable({
       render: (room) => room.capacity,
     },
     {
+      // Sĩ số = sinh viên đang ở (giường OCCUPIED); đặt chỗ, chờ nhận phòng không tính.
+      key: 'occupants',
+      header: t('facilities.rooms.table.occupants'),
+      width: 140,
+      align: 'center',
+      render: (room) => (
+        <span
+          className={
+            room.occupants >= room.capacity && room.capacity > 0
+              ? 'text-danger font-semibold'
+              : 'text-app font-medium'
+          }
+        >
+          {room.occupants}/{room.capacity}
+        </span>
+      ),
+    },
+    {
       key: 'price',
       header: t('facilities.rooms.table.price'),
       sortKey: 'price',
@@ -92,6 +113,12 @@ export function RoomTable({
       header: t('dataTable.actions'),
       getActions: (room) => [
         { key: 'view', label: t('common.view'), icon: Eye, onClick: () => onSelect(room) },
+        {
+          key: 'residents',
+          label: t('facilities.rooms.residents.action'),
+          icon: Users,
+          onClick: () => onShowResidents(room),
+        },
       ],
     }),
   ]

@@ -3,6 +3,7 @@ import { AppStoreContext } from '../store'
 import type { Toast } from '../../common/types'
 import { ThemeProvider } from './ThemeProvider'
 import { NotificationProvider } from './NotificationProvider'
+import { IotRealtimeProvider } from './IotRealtimeProvider'
 import { AuthProvider } from './AuthProvider'
 
 export function AppProvider({ children }: { children: ReactNode }) {
@@ -18,7 +19,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
     <AuthProvider>
       <ThemeProvider>
         <AppStoreContext.Provider value={value}>
-          <NotificationProvider>{children}</NotificationProvider>
+          <NotificationProvider>
+            <IotRealtimeProvider>{children}</IotRealtimeProvider>
+          </NotificationProvider>
         </AppStoreContext.Provider>
       </ThemeProvider>
     </AuthProvider>
