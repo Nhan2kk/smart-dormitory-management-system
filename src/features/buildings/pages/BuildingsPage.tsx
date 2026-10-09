@@ -262,6 +262,12 @@ function BuildingDetailPanel({
                 editable: false,
               },
               {
+                // Tổng hợp từ phân khu giới tính của các tầng (chỉnh ở Quản lý tầng)
+                label: t('facilities.buildings.table.gender'),
+                value: t(`facilities.buildings.gender.${editData.genderSummary ?? 'none'}`),
+                editable: false,
+              },
+              {
                 label: t('facilities.buildings.detailPanel.basePrice'),
                 value: new Intl.NumberFormat('vi-VN', {
                   style: 'currency',

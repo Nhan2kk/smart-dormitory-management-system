@@ -9,6 +9,8 @@ export interface BuildingRecord {
   baseRoomPrice: number
   /** Tổng hợp giới tính các tầng; null = chưa phân khu. */
   genderSummary?: 'male' | 'female' | 'mixed' | null
+  /** Số giường còn trống (không tính phòng bảo trì) — gợi ý chỉ tiêu cho đợt đăng ký. */
+  freeBeds?: number
 }
 
 export interface FloorRecord {

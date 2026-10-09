@@ -686,9 +686,11 @@ function CreateCampaignModal({
           .replace(' ', 'T')
       : ''
   const toOffset = (value: string) => `${value}:00+07:00`
+  // Thời điểm hiện tại (giờ VN, tới phút) — mốc nhỏ nhất cho ngày bắt đầu
+  const nowInput = toInput(new Date().toISOString())
   const [name, setName] = useState(initial?.name ?? '')
-  const [registrationStart, setRegistrationStart] = useState(toInput(initial?.registrationStart))
-  const [registrationEnd, setRegistrationEnd] = useState(toInput(initial?.registrationEnd))
+  const [registrationStart, setRegistrationStartValue] = useState(toInput(initial?.registrationStart))
+  const [registrationEnd, setRegistrationEndValue] = useState(toInput(initial?.registrationEnd))
   const [quota, setQuota] = useState(initial?.quota ?? 0)
   const [description, setDescription] = useState(initial?.description ?? '')
   const [checkInInstructions, setCheckInInstructions] = useState(initial?.checkInInstructions ?? '')
@@ -727,6 +729,66 @@ function CreateCampaignModal({
     setAudiences((current) =>
       current.map((item, itemIndex) => (itemIndex === index ? { ...item, ...patch } : item)),
     )
+  // Gợi ý: khung giờ của khóa mặc định theo khung giờ của đợt — khóa nào đang để trống hoặc còn trùng
+  // giá trị cũ của đợt thì đi theo giá trị mới; khóa đã chỉnh riêng thì giữ nguyên.
+  const setRegistrationStart = (value: string) => {
+    setAudiences((current) =>
+      current.map((item) =>
+        !item.registrationStart || item.registrationStart === registrationStart
+          ? { ...item, registrationStart: value }
+          : item,
+      ),
+    )
+    setRegistrationStartValue(value)
+  }
+  const setRegistrationEnd = (value: string) => {
+    setAudiences((current) =>
+      current.map((item) =>
+        !item.registrationEnd || item.registrationEnd === registrationEnd
+          ? { ...item, registrationEnd: value }
+          : item,
+      ),
+    )
+    setRegistrationEndValue(value)
+  }
+
+  // Lỗi ngày theo từng ô (hiện ngay dưới ô): ngày bắt đầu ≥ hiện tại, ngày kết thúc ≥ ngày bắt đầu,
+  // khung giờ của khóa nằm trong khung giờ đợt, nhận phòng kết thúc sau khi khóa đóng đăng ký.
+  const startError =
+    registrationStart && registrationStart < nowInput
+      ? t('registrationCampaign.messages.startInPast')
+      : ''
+  const endError =
+    registrationStart && registrationEnd && registrationEnd < registrationStart
+      ? t('registrationCampaign.messages.endBeforeStart')
+      : ''
+  const audienceErrors = audiences.map((item) => ({
+    start: !item.registrationStart
+      ? ''
+      : item.registrationStart < nowInput
+        ? t('registrationCampaign.messages.startInPast')
+        : registrationStart && item.registrationStart < registrationStart
+          ? t('registrationCampaign.messages.cohortStartBeforeCampaign')
+          : '',
+    end: !item.registrationEnd
+      ? ''
+      : item.registrationStart && item.registrationEnd < item.registrationStart
+        ? t('registrationCampaign.messages.endBeforeStart')
+        : registrationEnd && item.registrationEnd > registrationEnd
+          ? t('registrationCampaign.messages.cohortEndAfterCampaign')
+          : '',
+    checkInStart:
+      item.checkInStart && item.checkInEnd && item.checkInEnd <= item.checkInStart
+        ? t('registrationCampaign.messages.checkInEndBeforeStart')
+        : '',
+    checkInEnd:
+      item.checkInEnd && item.registrationEnd && item.checkInEnd <= item.registrationEnd
+        ? t('registrationCampaign.messages.checkInEndBeforeRegistration')
+        : '',
+  }))
+  const hasDateError =
+    Boolean(startError || endError) ||
+    audienceErrors.some((item) => item.start || item.end || item.checkInStart || item.checkInEnd)
   const [scopeType, setScopeType] = useState<CampaignSaveBody['scopeType']>(
     initial?.scopeType ?? 'ALL_BUILDINGS',
   )
@@ -794,17 +856,7 @@ function CreateCampaignModal({
       setFormError(t('registrationCampaign.messages.allCohortAlone'))
       return
     }
-    const validTime =
-      registrationStart < registrationEnd &&
-      audiences.every(
-        (item) =>
-          item.registrationStart >= registrationStart &&
-          item.registrationEnd <= registrationEnd &&
-          item.registrationStart < item.registrationEnd &&
-          item.checkInStart < item.checkInEnd &&
-          item.checkInEnd > item.registrationEnd,
-      )
-    if (!validTime) {
+    if (hasDateError) {
       setFormError(t('registrationCampaign.messages.invalidTime'))
       return
     }
@@ -816,6 +868,19 @@ function CreateCampaignModal({
       const quotas = Object.values(buildingQuotas)
       if (quotas.some((value) => !value || value < 1)) {
         setFormError(t('registrationCampaign.messages.invalidBuildingQuota'))
+        return
+      }
+      const overBuilding = buildings.find(
+        (building) =>
+          building.id in buildingQuotas && buildingQuotas[building.id] > (building.freeBeds ?? Infinity),
+      )
+      if (overBuilding) {
+        setFormError(
+          t('registrationCampaign.messages.buildingQuotaOverFree', {
+            building: overBuilding.name,
+            count: overBuilding.freeBeds ?? 0,
+          }),
+        )
         return
       }
       if (quotas.reduce((sum, value) => sum + value, 0) < quota) {
@@ -896,19 +961,21 @@ function CreateCampaignModal({
                 />
               </Field>
             </div>
-            <Field label={t('registrationCampaign.table.fromDate')} required>
+            <Field label={t('registrationCampaign.table.fromDate')} required error={startError}>
               <input
                 required
                 type="datetime-local"
+                min={nowInput}
                 value={registrationStart}
                 onChange={(event) => setRegistrationStart(event.target.value)}
                 className="form-input"
               />
             </Field>
-            <Field label={t('registrationCampaign.table.toDate')} required>
+            <Field label={t('registrationCampaign.table.toDate')} required error={endError}>
               <input
                 required
                 type="datetime-local"
+                min={registrationStart || nowInput}
                 value={registrationEnd}
                 onChange={(event) => setRegistrationEnd(event.target.value)}
                 className="form-input"
@@ -950,49 +1017,74 @@ function CreateCampaignModal({
                 <div className="grid gap-2 sm:grid-cols-2">
                   {buildings.map((building) => {
                     const checked = building.id in buildingQuotas
+                    // Gợi ý = số giường còn trống của tòa; người dùng chỉnh được nhưng không vượt số này
+                    const freeBeds = building.freeBeds ?? null
+                    const value = buildingQuotas[building.id] ?? 0
+                    const overFree = checked && freeBeds !== null && value > freeBeds
+                    const noBeds = freeBeds === 0 && !checked
                     return (
                       <div
                         key={building.id}
-                        className="border-app-border flex items-center gap-2 rounded-lg border p-2"
+                        className={`${checked ? 'border-primary' : 'border-app-border'} space-y-2 rounded-lg border p-2.5 ${noBeds ? 'opacity-60' : ''}`}
                       >
-                        <label className="flex min-w-0 flex-1 items-center gap-2">
+                        <label className="flex min-w-0 items-center gap-2">
                           <input
                             type="checkbox"
                             checked={checked}
+                            disabled={noBeds}
                             onChange={(event) =>
                               setBuildingQuotas((current) => {
                                 const next = { ...current }
-                                if (event.target.checked) next[building.id] = 0
+                                if (event.target.checked) next[building.id] = freeBeds ?? 0
                                 else delete next[building.id]
                                 return next
                               })
                             }
                           />
-                          <span className="min-w-0 truncate">
+                          <span className="text-app min-w-0 flex-1 truncate font-medium">
                             {building.name}
                             {building.genderSummary && (
-                              <span className="text-app-muted">
+                              <span className="text-app-muted font-normal">
                                 {' '}
                                 · {t(`registrationCampaign.form.buildingGender.${building.genderSummary}`)}
                               </span>
                             )}
                           </span>
+                          {freeBeds !== null && (
+                            <span className="text-app-muted shrink-0 text-xs">
+                              {t('registrationCampaign.form.freeBeds', { count: freeBeds })}
+                            </span>
+                          )}
                         </label>
                         {checked && (
-                          <input
-                            type="number"
-                            min={1}
-                            value={buildingQuotas[building.id] || ''}
-                            onChange={(event) =>
-                              setBuildingQuotas((current) => ({
-                                ...current,
-                                [building.id]: Number(event.target.value),
-                              }))
-                            }
-                            placeholder={t('registrationCampaign.form.buildingQuota')}
-                            aria-label={`${t('registrationCampaign.form.buildingQuota')} ${building.name}`}
-                            className="form-input w-24"
-                          />
+                          <div>
+                            <div className="flex items-center gap-2">
+                              <span className="text-app-muted shrink-0">
+                                {t('registrationCampaign.form.buildingQuota')}
+                              </span>
+                              <div className="min-w-0 flex-1">
+                                <input
+                                  type="number"
+                                  min={1}
+                                  max={freeBeds ?? undefined}
+                                  value={value || ''}
+                                  onChange={(event) =>
+                                    setBuildingQuotas((current) => ({
+                                      ...current,
+                                      [building.id]: Number(event.target.value),
+                                    }))
+                                  }
+                                  aria-label={`${t('registrationCampaign.form.buildingQuota')} ${building.name}`}
+                                  className="form-input"
+                                />
+                              </div>
+                            </div>
+                            {overFree && (
+                              <p className="text-danger mt-1 text-xs">
+                                {t('registrationCampaign.messages.buildingQuotaMax', { count: freeBeds })}
+                              </p>
+                            )}
+                          </div>
                         )}
                       </div>
                     )
@@ -1055,38 +1147,68 @@ function CreateCampaignModal({
                     </button>
                   )}
                 </div>
+                {registrationStart && registrationEnd && (
+                  <p className="text-app-muted text-xs">
+                    {t('registrationCampaign.form.cohortTimeHint', {
+                      start: registrationStart.replace('T', ' '),
+                      end: registrationEnd.replace('T', ' '),
+                    })}
+                  </p>
+                )}
                 <div className="grid gap-3 sm:grid-cols-2">
-                  <Field label={t('registrationCampaign.form.cohortRegistrationStart')} required>
+                  <Field
+                    label={t('registrationCampaign.form.cohortRegistrationStart')}
+                    required
+                    error={audienceErrors[index]?.start}
+                  >
                     <input
                       required
                       type="datetime-local"
+                      min={registrationStart || nowInput}
+                      max={registrationEnd || undefined}
                       value={audience.registrationStart}
                       onChange={(event) => updateAudience(index, { registrationStart: event.target.value })}
                       className="form-input"
                     />
                   </Field>
-                  <Field label={t('registrationCampaign.form.cohortRegistrationEnd')} required>
+                  <Field
+                    label={t('registrationCampaign.form.cohortRegistrationEnd')}
+                    required
+                    error={audienceErrors[index]?.end}
+                  >
                     <input
                       required
                       type="datetime-local"
+                      min={audience.registrationStart || registrationStart || nowInput}
+                      max={registrationEnd || undefined}
                       value={audience.registrationEnd}
                       onChange={(event) => updateAudience(index, { registrationEnd: event.target.value })}
                       className="form-input"
                     />
                   </Field>
-                  <Field label={t('registrationCampaign.form.checkInStart')} required>
+                  <Field
+                    label={t('registrationCampaign.form.checkInStart')}
+                    required
+                    error={audienceErrors[index]?.checkInStart}
+                  >
                     <input
                       required
                       type="datetime-local"
+                      min={nowInput}
                       value={audience.checkInStart}
                       onChange={(event) => updateAudience(index, { checkInStart: event.target.value })}
                       className="form-input"
                     />
                   </Field>
-                  <Field label={t('registrationCampaign.form.checkInEnd')} required>
+                  <Field
+                    label={t('registrationCampaign.form.checkInEnd')}
+                    required
+                    error={audienceErrors[index]?.checkInEnd}
+                  >
                     <input
                       required
                       type="datetime-local"
+                      min={audience.registrationEnd || audience.checkInStart || nowInput}
                       value={audience.checkInEnd}
                       onChange={(event) => updateAudience(index, { checkInEnd: event.target.value })}
                       className="form-input"
@@ -1168,10 +1290,13 @@ function Detail({ label, value }: { label: string; value: string }) {
 function Field({
   label,
   required,
+  error,
   children,
 }: {
   label: string
   required?: boolean
+  /** Lỗi hiển thị ngay dưới ô nhập. */
+  error?: string
   children: ReactNode
 }) {
   return (
@@ -1181,6 +1306,7 @@ function Field({
         {required && <span className="text-danger"> *</span>}
       </span>
       {children}
+      {error && <span className="text-danger mt-1 block text-xs">{error}</span>}
     </label>
   )
 }

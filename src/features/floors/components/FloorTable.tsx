@@ -16,6 +16,12 @@ type Props = {
   onSortChange: (sort: DataTableSort) => void
 }
 
+const GENDER_CLASSES: Record<string, string> = {
+  male: 'bg-secondary/10 text-secondary ring-1 ring-secondary/30',
+  female: 'bg-danger/10 text-danger ring-1 ring-danger/30',
+  none: 'bg-surface-muted text-app-muted ring-1 ring-app-border',
+}
+
 export function FloorTable({
   floors,
   totalItems,
@@ -76,6 +82,17 @@ export function FloorTable({
       sortable: false,
       width: 160,
       render: (floor) => floor.buildingName,
+    },
+    {
+      key: 'gender',
+      header: t('facilities.floors.table.gender'),
+      sortable: false,
+      width: 140,
+      render: (floor) => (
+        <span className={`status-badge ${GENDER_CLASSES[floor.gender ?? 'none']}`}>
+          {t(`facilities.floors.gender.${floor.gender ?? 'none'}`)}
+        </span>
+      ),
     },
     {
       key: 'rooms',
