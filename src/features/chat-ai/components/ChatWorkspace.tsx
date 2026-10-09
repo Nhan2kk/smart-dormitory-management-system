@@ -8,6 +8,8 @@ interface ChatWorkspaceProps {
   conversation: ChatAiConversation | null
   userInitials: string
   isSendingMessage: boolean
+  /** Đang tải tin nhắn của cuộc trò chuyện cũ từ server. */
+  isLoadingMessages?: boolean
   onOpenHistory: () => void
   onSendQuestion: (question: string) => Promise<void>
   onRateAnswer: (messageId: string, interactionId: string, rating: 1 | 5) => Promise<void>
@@ -18,6 +20,7 @@ export function ChatWorkspace({
   conversation,
   userInitials,
   isSendingMessage,
+  isLoadingMessages = false,
   onOpenHistory,
   onSendQuestion,
   onRateAnswer,
@@ -68,7 +71,13 @@ export function ChatWorkspace({
 
       <div className="app-scrollbar min-h-0 flex-1 overflow-y-auto p-4 sm:p-5">
         <div className="mx-auto flex min-h-full w-full max-w-4xl flex-col justify-end gap-4">
-          {!conversation?.messages.length && (
+          {isLoadingMessages && (
+            <div className="text-app-muted flex flex-1 items-center justify-center gap-2 py-8">
+              <Loader2 className="animate-spin" size={16} />
+              {t('chatAssistant.loadingMessages')}
+            </div>
+          )}
+          {!isLoadingMessages && !conversation?.messages.length && (
             <div className="flex flex-1 flex-col items-center justify-center py-8 text-center">
               <span className="soft-primary flex size-16 items-center justify-center rounded-full">
                 <Bot size={30} />
@@ -130,7 +139,9 @@ export function ChatWorkspace({
                               <FileText size={15} />
                               {citation.filename}
                             </p>
-                            <p className="text-app-muted mt-1 whitespace-pre-wrap">{citation.excerpt}</p>
+                            <p className="text-app-muted mt-1 whitespace-pre-wrap">
+                              {citation.excerpt}
+                            </p>
                             {(citation.pageNumber || citation.section) && (
                               <p className="text-app-muted mt-1">
                                 {citation.pageNumber

@@ -3208,6 +3208,8 @@ export const vi = {
     historyTitle: 'Cuộc trò chuyện',
     newConversation: 'Cuộc trò chuyện mới',
     searchPlaceholder: 'Tìm kiếm cuộc trò chuyện...',
+    messageCount: '{{count}} lượt hỏi đáp',
+    loadingMessages: 'Đang tải cuộc trò chuyện...',
     emptyConversation: 'Chưa có tin nhắn',
     deleteConversation: 'Xóa cuộc trò chuyện',
     noConversations: 'Chưa có cuộc trò chuyện nào.',

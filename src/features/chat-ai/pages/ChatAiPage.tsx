@@ -54,7 +54,11 @@ export function ChatAiPage() {
           mobileOpen={historyOpen}
           onSelectConversation={chat.selectConversation}
           onStartNewConversation={chat.startNewConversation}
-          onDeleteConversation={chat.deleteConversation}
+          onDeleteConversation={(conversationId) => {
+            chat.deleteConversation(conversationId).catch((error: unknown) => {
+              notify(getErrorMessage(error), 'error')
+            })
+          }}
           onMobileClose={() => setHistoryOpen(false)}
         />
         <ChatWorkspace
@@ -62,6 +66,7 @@ export function ChatAiPage() {
           conversation={chat.selectedConversation}
           userInitials={userInitials}
           isSendingMessage={chat.isSendingMessage}
+          isLoadingMessages={chat.isLoadingMessages}
           onOpenHistory={() => setHistoryOpen(true)}
           onSendQuestion={async (question) => {
             try {

@@ -3215,6 +3215,8 @@ export const en = {
     historyTitle: 'Conversations',
     newConversation: 'New conversation',
     searchPlaceholder: 'Search conversations...',
+    messageCount: '{{count}} questions',
+    loadingMessages: 'Loading conversation...',
     emptyConversation: 'No messages yet',
     deleteConversation: 'Delete conversation',
     noConversations: 'No conversations yet.',

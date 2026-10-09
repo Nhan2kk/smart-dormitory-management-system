@@ -111,7 +111,10 @@ export function ChatConversationList({
                     </span>
                   </span>
                   <span className="text-app-muted mt-0.5 block truncate">
-                    {lastMessage?.content ?? t('chatAssistant.emptyConversation')}
+                    {lastMessage?.content ??
+                      (conversation.messageCount
+                        ? t('chatAssistant.messageCount', { count: conversation.messageCount })
+                        : t('chatAssistant.emptyConversation'))}
                   </span>
                 </span>
               </button>
