@@ -23,4 +23,6 @@ export interface RoomRecord {
   price: number // base price inherited or overridden
   notes?: string
   beds: BedRecord[]
+  /** Giới tính của tầng chứa phòng; null = không phân khu. */
+  gender?: 'male' | 'female' | null
 }

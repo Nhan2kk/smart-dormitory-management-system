@@ -1675,6 +1675,17 @@ export const en = {
       allocated: 'Allocated',
       allocationNote:
         'The campaign now applies to a single "All students" group, sharing the campaign\'s registration schedule and quota. Only the check-in schedule needs to be set.',
+      cohortNote:
+        'Each cohort (enrollment academic year) has its own registration window, check-in period and quota. Students of other cohorts are told this campaign is only for the selected cohorts.',
+      cohort: 'Cohort',
+      cohortQuota: 'Quota',
+      cohortRegistrationStart: 'Cohort opens',
+      cohortRegistrationEnd: 'Cohort closes',
+      addCohort: 'Add cohort',
+      buildingQuota: 'Places',
+      buildingQuotaHint:
+        'Pick buildings and the places opened in this campaign (not more than free beds). Gender follows each floor’s assignment.',
+      buildingGender: { male: 'Male', female: 'Female', mixed: 'Male & female by floor' },
     },
     messages: {
       created: 'Registration campaign created.',
@@ -1684,8 +1695,29 @@ export const en = {
       invalidForm:
         'Fill in all fields, group quotas must add up to the total quota, and choose a building scope.',
       invalidTime:
-        'Invalid schedule: group registration must fall within the campaign, and check-in must end after that group closes registration.',
+        'Invalid schedule: cohort registration must fall within the campaign, and check-in must end after that cohort closes registration.',
+      duplicateCohort: 'Each cohort can only be configured once.',
+      allCohortAlone: '"All cohorts" cannot be combined with specific cohorts.',
+      cohortQuotaTooLarge: "A cohort's quota cannot exceed the campaign quota.",
+      invalidBuildingQuota: 'Enter a number of places (≥ 1) for each selected building.',
+      buildingQuotaTooSmall: 'The building places must add up to at least the campaign quota.',
       saveError: 'Could not save the campaign.',
+    },
+    cohort: {
+      all: 'All cohorts',
+      label: 'Cohort {{cohort}} (year {{year}})',
+      short: 'Cohort {{cohort}}',
+    },
+    stats: {
+      used: 'Registered',
+      remaining: 'Remaining',
+      pending: '{{count}} awaiting payment',
+      buildings: 'Places by building',
+      building: 'Building',
+      quota: 'Quota',
+      freeBeds: 'Free beds',
+      floors: 'Floor · gender · free beds',
+      noLimit: 'No limit',
     },
   },
   refundRecipient: {
@@ -1860,6 +1892,10 @@ export const en = {
       checkIn: 'Check-in period',
       instructions: 'Check-in instructions',
       unavailableTitle: 'Dorm registration is not available yet',
+      notEligibleTitle: 'This campaign is not for your cohort',
+      choose: 'Choose a campaign:',
+      cohortRemaining: '{{cohort}}: {{remaining}}/{{quota}} places left',
+      buildingRemaining: 'Places left by building',
       upcoming: 'Registration is not open yet. The nearest campaign runs from {{start}} to {{end}}',
       none: 'There is no dorm registration campaign at the moment',
       staleError: 'The registration campaign has closed or changed, please reload the page.',
@@ -2945,7 +2981,9 @@ export const en = {
       },
       loading: 'Loading data...',
       noResults: 'No matching floors found.',
+      gender: { none: 'Not assigned', male: 'Male only', female: 'Female only' },
       detailPanel: {
+        gender: 'Gender',
         title: 'Floor Details',
         deleteFloor: 'Delete Floor',
         deleteConfirm: 'Are you sure you want to delete this floor? (Only allowed if no rooms)',

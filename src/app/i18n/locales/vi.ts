@@ -1673,6 +1673,33 @@ export const vi = {
       allocated: 'Đã phân bổ',
       allocationNote:
         'Đợt hiện chỉ áp dụng cho một nhóm "Tất cả sinh viên", dùng chung thời gian đăng ký và chỉ tiêu của đợt. Chỉ cần chọn thêm thời gian nhận phòng.',
+      cohortNote:
+        'Mỗi khóa (năm học nhập học) có khung giờ đăng ký, thời gian nhận phòng và số lượt riêng. Sinh viên khóa khác sẽ được báo đợt này chỉ dành cho các khóa đã chọn.',
+      cohort: 'Khóa',
+      cohortQuota: 'Số lượt',
+      cohortRegistrationStart: 'Khóa mở đăng ký',
+      cohortRegistrationEnd: 'Khóa đóng đăng ký',
+      addCohort: 'Thêm khóa',
+      buildingQuota: 'Số chỗ',
+      buildingQuotaHint:
+        'Chọn tòa và số chỗ mở cho đợt (không vượt số giường còn trống). Giới tính được áp dụng theo phân khu từng tầng.',
+      buildingGender: { male: 'Nam', female: 'Nữ', mixed: 'Nam & nữ theo tầng' },
+    },
+    cohort: {
+      all: 'Tất cả các khóa',
+      label: 'Khóa {{cohort}} (năm {{year}})',
+      short: 'Khóa {{cohort}}',
+    },
+    stats: {
+      used: 'Đã đăng ký',
+      remaining: 'Còn lại',
+      pending: '{{count}} chờ thanh toán',
+      buildings: 'Chỗ theo tòa',
+      building: 'Tòa',
+      quota: 'Chỉ tiêu',
+      freeBeds: 'Giường trống',
+      floors: 'Tầng · phân khu · giường trống',
+      noLimit: 'Không giới hạn',
     },
     messages: {
       created: 'Đã tạo đợt đăng ký.',
@@ -1680,9 +1707,14 @@ export const vi = {
       loadError: 'Không tải được đợt đăng ký.',
       buildingsError: 'Không tải được danh sách tòa nhà.',
       invalidForm:
-        'Vui lòng nhập đủ thông tin, tổng chỉ tiêu các nhóm phải bằng tổng chỉ tiêu đợt và chọn phạm vi tòa nhà.',
+        'Vui lòng nhập đủ thông tin cho từng khóa (khung giờ, nhận phòng, số lượt) và chọn phạm vi tòa nhà.',
       invalidTime:
-        'Thời gian không hợp lệ: đăng ký của nhóm phải nằm trong đợt, và nhận phòng phải kết thúc sau khi đóng đăng ký của nhóm đó.',
+        'Thời gian không hợp lệ: đăng ký của khóa phải nằm trong đợt, và nhận phòng phải kết thúc sau khi khóa đó đóng đăng ký.',
+      duplicateCohort: 'Mỗi khóa chỉ được cấu hình một lần.',
+      allCohortAlone: '"Tất cả các khóa" không dùng chung với các khóa cụ thể.',
+      cohortQuotaTooLarge: 'Số lượt của mỗi khóa không được vượt chỉ tiêu của đợt.',
+      invalidBuildingQuota: 'Vui lòng nhập số chỗ (≥ 1) cho từng tòa đã chọn.',
+      buildingQuotaTooSmall: 'Tổng số chỗ các tòa phải lớn hơn hoặc bằng chỉ tiêu của đợt.',
       saveError: 'Không lưu được đợt đăng ký.',
     },
   },
@@ -1858,6 +1890,10 @@ export const vi = {
       checkIn: 'Thời gian nhận phòng',
       instructions: 'Hướng dẫn nhận phòng',
       unavailableTitle: 'Chưa thể đăng ký ký túc xá',
+      notEligibleTitle: 'Đợt đăng ký không dành cho khóa của bạn',
+      choose: 'Chọn đợt đăng ký:',
+      cohortRemaining: '{{cohort}}: còn {{remaining}}/{{quota}} lượt',
+      buildingRemaining: 'Chỗ còn lại theo tòa',
       upcoming:
         'Chưa tới đợt đăng ký, đợt đăng ký gần nhất bắt đầu từ ngày {{start}} đến ngày {{end}}',
       none: 'Hiện chưa có đợt đăng ký KTX nào',
@@ -2937,7 +2973,9 @@ export const vi = {
       },
       loading: 'Đang tải dữ liệu...',
       noResults: 'Không tìm thấy tầng nào phù hợp.',
+      gender: { none: 'Không phân khu', male: 'Dành cho nam', female: 'Dành cho nữ' },
       detailPanel: {
+        gender: 'Phân khu',
         title: 'Chi tiết tầng',
         deleteFloor: 'Xóa tầng',
         deleteConfirm: 'Bạn có chắc muốn xóa tầng này? (Chỉ xóa được khi chưa có phòng)',

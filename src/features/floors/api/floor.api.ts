@@ -18,6 +18,8 @@ export interface FloorUpdateBody {
   status?: 'active' | 'empty' | 'maintenance' | 'disabled'
   template?: string | null
   baseRoomPrice?: number | null
+  /** Phân khu tầng: 'male' | 'female' | 'none' (bỏ phân khu); bỏ trống = giữ nguyên. */
+  gender?: 'male' | 'female' | 'none'
 }
 
 export interface FloorQuery {

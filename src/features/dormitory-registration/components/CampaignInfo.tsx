@@ -1,17 +1,10 @@
 import { CalendarClock, ChevronDown, ChevronUp, Megaphone } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { StudentCampaignState } from '../../../common/types'
+import type { StudentCampaignOption, StudentCampaignState } from '../../../common/types'
+import { cohortLabel } from '../../registration-campaigns/utils/cohort'
 
 type Campaign = NonNullable<StudentCampaignState['campaign']>
-
-const AUDIENCE_KEYS: Record<string, string> = {
-  ALL: 'all',
-  FIRST_YEAR: 'firstYear',
-  SECOND_YEAR: 'secondYear',
-  THIRD_YEAR: 'thirdYear',
-  FOURTH_YEAR: 'fourthYear',
-}
 
 function useDateTime() {
   const { i18n } = useTranslation()
@@ -29,12 +22,41 @@ function useDateTime() {
       : '—'
 }
 
-export function CampaignBanner({ campaign }: { campaign: Campaign }) {
+/**
+ * Đợt đang chọn để đăng ký. Khi có nhiều đợt song song mà sinh viên đều đăng ký được, hiện các nút
+ * chọn đợt; kèm số lượt còn lại của khóa và số chỗ còn lại theo tòa.
+ */
+export function CampaignBanner({
+  campaign,
+  option,
+  options = [],
+  onSelect,
+}: {
+  campaign: Campaign
+  option?: StudentCampaignOption | null
+  options?: StudentCampaignOption[]
+  onSelect?: (campaignId: string) => void
+}) {
   const { t } = useTranslation()
   const [expanded, setExpanded] = useState(false)
   const dateTime = useDateTime()
   return (
     <section className="border-app-border mb-2 bg-surface shrink-0 rounded-xl border text-[13px]">
+      {options.length > 1 && (
+        <div className="border-app-border flex flex-wrap items-center gap-2 border-b px-4 py-2.5">
+          <span className="text-app-muted">{t('dormRegistration.campaign.choose')}</span>
+          {options.map((item) => (
+            <button
+              key={item.campaign.id}
+              type="button"
+              onClick={() => onSelect?.(item.campaign.id)}
+              className={`${item.campaign.id === campaign.id ? 'bg-primary text-on-primary' : 'border-app-border text-app interactive-muted border'} rounded-full px-3 py-1 font-semibold`}
+            >
+              {item.campaign.name}
+            </button>
+          ))}
+        </div>
+      )}
       <button
         type="button"
         onClick={() => setExpanded((value) => !value)}
@@ -45,8 +67,19 @@ export function CampaignBanner({ campaign }: { campaign: Campaign }) {
         <span className="text-app min-w-0 flex-1 truncate font-semibold">
           {campaign.name}
           <span className="text-app-muted ml-2 font-normal">
-            {t('dormRegistration.campaign.until', { date: dateTime(campaign.registrationEnd) })}
+            {t('dormRegistration.campaign.until', {
+              date: dateTime(option?.audience?.registrationEnd ?? campaign.registrationEnd),
+            })}
           </span>
+          {option?.audience && option.cohortRemaining !== null && (
+            <span className="soft-primary status-badge ml-2">
+              {t('dormRegistration.campaign.cohortRemaining', {
+                cohort: cohortLabel(option.audience.audienceCode, t),
+                remaining: option.cohortRemaining,
+                quota: option.audience.quota ?? option.totalRemaining,
+              })}
+            </span>
+          )}
         </span>
         <span className="text-primary flex shrink-0 items-center gap-1 font-medium">
           {t(expanded ? 'dormRegistration.campaign.hide' : 'dormRegistration.campaign.show')}
@@ -69,13 +102,7 @@ export function CampaignBanner({ campaign }: { campaign: Campaign }) {
               <tbody>
                 {campaign.audiences.map((audience) => (
                   <tr key={audience.audienceCode}>
-                    <td className="text-app px-3 py-2">
-                      {AUDIENCE_KEYS[audience.audienceCode]
-                        ? t(
-                            `registrationCampaign.audiences.${AUDIENCE_KEYS[audience.audienceCode]}`,
-                          )
-                        : audience.audienceCode}
-                    </td>
+                    <td className="text-app px-3 py-2">{cohortLabel(audience.audienceCode, t)}</td>
                     <td className="text-app px-3 py-2">
                       {dateTime(audience.registrationStart)} – {dateTime(audience.registrationEnd)}
                     </td>
@@ -87,6 +114,14 @@ export function CampaignBanner({ campaign }: { campaign: Campaign }) {
               </tbody>
             </table>
           </div>
+          {option && option.buildings.length > 0 && (
+            <p className="text-app">
+              <span className="font-semibold">{t('dormRegistration.campaign.buildingRemaining')}: </span>
+              {option.buildings
+                .map((item) => `${item.buildingName} (${item.remaining ?? '∞'}/${item.quota ?? '∞'})`)
+                .join(', ')}
+            </p>
+          )}
           {campaign.checkInInstructions && (
             <p className="text-app">
               <span className="font-semibold">{t('dormRegistration.campaign.instructions')}: </span>
@@ -121,7 +156,11 @@ export function CampaignUnavailable({ state }: { state: StudentCampaignState }) 
           <CalendarClock size={26} />
         </span>
         <h2 className="text-app mt-4 text-lg font-semibold">
-          {t('dormRegistration.campaign.unavailableTitle')}
+          {t(
+            state.state === 'NOT_ELIGIBLE'
+              ? 'dormRegistration.campaign.notEligibleTitle'
+              : 'dormRegistration.campaign.unavailableTitle',
+          )}
         </h2>
         <p className="text-app-muted mt-2">{message}</p>
       </div>

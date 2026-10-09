@@ -179,6 +179,7 @@ function FloorDetailPanel({
         status: currentStatus,
         template: editData.template,
         baseRoomPrice: editData.baseRoomPrice,
+        gender: editData.gender ?? 'none',
       })
       onUpdated()
       setIsEditing(false)
@@ -391,6 +392,29 @@ function FloorDetailPanel({
                     }
                     className="w-full rounded-md border border-app-border px-2 py-1 text-[13px] focus:border-primary focus:outline-none"
                   />
+                ),
+              },
+              {
+                label: t('facilities.floors.detailPanel.gender'),
+                value: t(`facilities.floors.gender.${editData.gender ?? 'none'}`),
+                editable: true,
+                renderEdit: () => (
+                  <select
+                    value={editData.gender ?? 'none'}
+                    onChange={(e) =>
+                      setEditData({
+                        ...editData,
+                        gender: e.target.value === 'none' ? null : (e.target.value as 'male' | 'female'),
+                      })
+                    }
+                    className="w-full rounded-md border border-app-border bg-surface px-2 py-1 text-[13px] focus:border-primary focus:outline-none"
+                  >
+                    {(['none', 'male', 'female'] as const).map((value) => (
+                      <option key={value} value={value}>
+                        {t(`facilities.floors.gender.${value}`)}
+                      </option>
+                    ))}
+                  </select>
                 ),
               },
               { label: t('facilities.floors.detailPanel.template'), value: editData.template },

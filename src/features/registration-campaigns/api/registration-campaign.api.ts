@@ -21,9 +21,36 @@ export type CampaignSaveBody = {
   }>
   description: string
   version?: number
+  /** Chỉ tiêu theo tòa — bắt buộc cho từng tòa khi scopeType = SELECTED_BUILDINGS. */
+  buildingQuotas: Array<{ buildingId: string; quota: number }>
 }
 
-type CampaignDto = Omit<CampaignSaveBody, 'audiences' | 'version' | 'checkInInstructions' | 'description'> & {
+/** Lượt đã dùng/còn lại. used = chờ thanh toán + đã thanh toán + đã duyệt; remaining null = không giới hạn. */
+export type QuotaUsage = { quota: number | null; used: number; pending: number; remaining: number | null }
+
+export type CampaignStats = {
+  total: QuotaUsage
+  cohorts: Array<{
+    cohort: string
+    yearOfStudy: number | null
+    registrationStart: string
+    registrationEnd: string
+    usage: QuotaUsage
+  }>
+  buildings: Array<{
+    buildingId: string
+    buildingName: string
+    usage: QuotaUsage
+    freeBeds: number
+    floors: Array<{ floorId: string; floorName: string; gender: 'male' | 'female' | null; freeBeds: number }>
+  }>
+}
+
+type CampaignDto = Omit<
+  CampaignSaveBody,
+  'audiences' | 'version' | 'checkInInstructions' | 'description' | 'buildingQuotas'
+> & {
+  buildingQuotas: Array<{ buildingId: string; buildingName: string; quota: number }> | null
   id: string
   code: string
   checkInInstructions: string | null
@@ -50,10 +77,6 @@ export type CampaignSearch = {
   toDate?: string
 }
 
-const audienceNames: Record<string, string> = {
-  FIRST_YEAR: 'firstYear', SECOND_YEAR: 'secondYear', THIRD_YEAR: 'thirdYear',
-  FOURTH_YEAR: 'fourthYear', OTHER: 'other', ALL: 'all',
-}
 
 export function toCampaign(dto: CampaignDto): RegistrationCampaign {
   return {
@@ -72,7 +95,8 @@ export function toCampaign(dto: CampaignDto): RegistrationCampaign {
     audiences: dto.audiences.map((audience) => ({
       id: audience.audienceCode,
       code: audience.audienceCode,
-      name: `registrationCampaign.audiences.${audienceNames[audience.audienceCode] ?? 'other'}`,
+      // "ALL" = mọi khóa; còn lại là năm học nhập học (vd "2026-2027") — hiển thị bằng cohortLabel()
+      name: audience.audienceCode,
       registrationStart: audience.registrationStart,
       registrationEnd: audience.registrationEnd,
       checkInStart: audience.checkInStart ?? '',
@@ -82,6 +106,7 @@ export function toCampaign(dto: CampaignDto): RegistrationCampaign {
     checkInInstructions: dto.checkInInstructions ?? '',
     scopeType: dto.scopeType,
     selectedBuildingIds: dto.selectedBuildingIds,
+    buildingQuotas: dto.buildingQuotas ?? [],
     version: dto.version,
   }
 }
@@ -109,6 +134,10 @@ export const registrationCampaignApi = {
     return toCampaign(await httpClient<CampaignDto>(`${path}/${id}/update`, {
       method: 'POST', body: JSON.stringify(body),
     }))
+  },
+  /** Lượt đã dùng/còn lại theo đợt, khóa và tòa (kèm giường trống theo tầng). */
+  async stats(id: string) {
+    return httpClient<CampaignStats>(`${path}/${id}/stats`, { method: 'POST' })
   },
   async close(id: string) {
     return toCampaign(await httpClient<CampaignDto>(`${path}/${id}/close`, { method: 'POST' }))

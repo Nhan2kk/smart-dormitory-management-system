@@ -1,4 +1,4 @@
-import { Eye, Pencil, Plus, X } from 'lucide-react'
+import { Eye, Pencil, Plus, Trash2, X } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
@@ -13,13 +13,15 @@ import {
 } from '../../../common/components'
 import type { BuildingRecord, RegistrationCampaign } from '../../../common/types'
 import { buildingApi } from '../../buildings/api/building.api'
-import { registrationCampaignApi, type CampaignSaveBody } from '../api/registration-campaign.api'
+import {
+  registrationCampaignApi,
+  type CampaignSaveBody,
+  type CampaignStats,
+  type QuotaUsage,
+} from '../api/registration-campaign.api'
 import { RegistrationCampaignTable } from '../components/RegistrationCampaignTable'
 import { CAMPAIGN_STATUS_CLASS } from '../constants'
-
-// Mỗi đợt hiện chỉ được cấu hình đúng một nhóm đối tượng, mã cố định "ALL" — BE chưa
-// xác định được nhóm sinh viên từ hồ sơ học tập (xem FE_REGISTRATION_CAMPAIGN_INTEGRATION.md mục 6).
-const ALL_AUDIENCE_CODE = 'ALL'
+import { ALL_AUDIENCE_CODE, cohortLabel, cohortOptions } from '../utils/cohort'
 
 const checkInRange = (campaign: RegistrationCampaign) => {
   const starts = campaign.audiences
@@ -432,6 +434,22 @@ function DetailsModal({
   onCancel: () => void
 }) {
   const { t } = useTranslation()
+  const [stats, setStats] = useState<CampaignStats | null>(null)
+  useEffect(() => {
+    let active = true
+    registrationCampaignApi
+      .stats(campaign.id)
+      .then((result) => active && setStats(result))
+      .catch(() => active && setStats(null))
+    return () => {
+      active = false
+    }
+  }, [campaign.id])
+  const cohortUsage = (code: string) => stats?.cohorts.find((item) => item.cohort === code)?.usage
+  const usageText = (usage?: QuotaUsage) =>
+    usage
+      ? `${usage.used.toLocaleString(locale)}${usage.pending ? ` (${t('registrationCampaign.stats.pending', { count: usage.pending })})` : ''}`
+      : '—'
   const percentage = campaign.quota
     ? Math.min(100, Math.round((campaign.registered / campaign.quota) * 100))
     : 0
@@ -449,7 +467,13 @@ function DetailsModal({
   const range = (start: string, end: string) => `${dateTime(start)} – ${dateTime(end)}`
   const scope =
     campaign.scopeType === 'SELECTED_BUILDINGS'
-      ? `${t('registrationCampaign.scopes.SELECTED_BUILDINGS')} (${campaign.selectedBuildingIds?.length ?? 0})`
+      ? `${t('registrationCampaign.scopes.SELECTED_BUILDINGS')}: ${
+          campaign.buildingQuotas?.length
+            ? campaign.buildingQuotas
+                .map((item) => `${item.buildingName} (${item.quota.toLocaleString(locale)})`)
+                .join(', ')
+            : (campaign.selectedBuildingIds?.length ?? 0)
+        }`
       : t('registrationCampaign.scopes.ALL_BUILDINGS')
   return (
     <div
@@ -533,29 +557,88 @@ function DetailsModal({
                       {t(`registrationCampaign.table.${key}`)}
                     </th>
                   ))}
+                  <th className="px-3 py-2 font-semibold">{t('registrationCampaign.stats.used')}</th>
+                  <th className="px-3 py-2 font-semibold">
+                    {t('registrationCampaign.stats.remaining')}
+                  </th>
                 </tr>
               </thead>
               <tbody>
-                {campaign.audiences.map((audience, index) => (
-                  <tr key={audience.id}>
-                    <td data-column="index" className="px-3 py-2.5">
-                      {index + 1}
-                    </td>
-                    <td className="px-3 py-2.5">{t(audience.name)}</td>
-                    <td className="px-3 py-2.5">
-                      {range(audience.registrationStart, audience.registrationEnd)}
-                    </td>
-                    <td className="px-3 py-2.5">
-                      {range(audience.checkInStart, audience.checkInEnd)}
-                    </td>
-                    <td className="px-3 py-2.5 text-center">
-                      {audience.quota.toLocaleString(locale)}
-                    </td>
-                  </tr>
-                ))}
+                {campaign.audiences.map((audience, index) => {
+                  const usage = cohortUsage(audience.code ?? audience.id)
+                  return (
+                    <tr key={audience.id}>
+                      <td data-column="index" className="px-3 py-2.5">
+                        {index + 1}
+                      </td>
+                      <td className="px-3 py-2.5">{cohortLabel(audience.code ?? audience.id, t)}</td>
+                      <td className="px-3 py-2.5">
+                        {range(audience.registrationStart, audience.registrationEnd)}
+                      </td>
+                      <td className="px-3 py-2.5">
+                        {range(audience.checkInStart, audience.checkInEnd)}
+                      </td>
+                      <td className="px-3 py-2.5 text-center">
+                        {audience.quota.toLocaleString(locale)}
+                      </td>
+                      <td className="px-3 py-2.5 text-center">{usageText(usage)}</td>
+                      <td className="px-3 py-2.5 text-center font-semibold">
+                        {usage?.remaining?.toLocaleString(locale) ?? '—'}
+                      </td>
+                    </tr>
+                  )
+                })}
               </tbody>
             </table>
           </div>
+          {stats && stats.buildings.length > 0 && (
+            <>
+              <h3 className="text-app mt-5 mb-2 text-sm font-semibold">
+                {t('registrationCampaign.stats.buildings')}
+              </h3>
+              <div className="app-scrollbar overflow-x-auto">
+                <table className="w-full min-w-[760px] border-collapse">
+                  <thead className="table-head text-app-muted">
+                    <tr>
+                      {['building', 'quota', 'used', 'remaining', 'freeBeds', 'floors'].map(
+                        (key) => (
+                          <th key={key} className="px-3 py-2 font-semibold">
+                            {t(`registrationCampaign.stats.${key}`)}
+                          </th>
+                        ),
+                      )}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {stats.buildings.map((building) => (
+                      <tr key={building.buildingId}>
+                        <td className="px-3 py-2.5 font-semibold">{building.buildingName}</td>
+                        <td className="px-3 py-2.5 text-center">
+                          {building.usage.quota?.toLocaleString(locale) ??
+                            t('registrationCampaign.stats.noLimit')}
+                        </td>
+                        <td className="px-3 py-2.5 text-center">{usageText(building.usage)}</td>
+                        <td className="px-3 py-2.5 text-center font-semibold">
+                          {building.usage.remaining?.toLocaleString(locale) ?? '—'}
+                        </td>
+                        <td className="px-3 py-2.5 text-center">
+                          {building.freeBeds.toLocaleString(locale)}
+                        </td>
+                        <td className="text-app-muted px-3 py-2.5">
+                          {building.floors
+                            .map(
+                              (floor) =>
+                                `${floor.floorName}: ${t(`facilities.floors.gender.${floor.gender ?? 'none'}`)} · ${floor.freeBeds}`,
+                            )
+                            .join(' | ')}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          )}
         </div>
         <div className="border-app-border flex justify-end gap-2 border-t p-4">
           {campaign.status === 'open' && (
@@ -609,16 +692,62 @@ function CreateCampaignModal({
   const [quota, setQuota] = useState(initial?.quota ?? 0)
   const [description, setDescription] = useState(initial?.description ?? '')
   const [checkInInstructions, setCheckInInstructions] = useState(initial?.checkInInstructions ?? '')
-  // Chỉ còn đúng một nhóm đối tượng "ALL" (xem ghi chú ở ALL_AUDIENCE_CODE) — đăng ký của
-  // nhóm này luôn trùng với đăng ký của cả đợt, chỉ giờ nhận phòng là riêng.
-  const [checkInStart, setCheckInStart] = useState(toInput(initial?.audiences[0]?.checkInStart))
-  const [checkInEnd, setCheckInEnd] = useState(toInput(initial?.audiences[0]?.checkInEnd))
+  // Mỗi dòng là 1 khóa (năm học nhập học) được đăng ký, có khung giờ đăng ký/nhận phòng và chỉ tiêu
+  // riêng; hoặc 1 dòng "ALL" cho mọi khóa.
+  type AudienceDraft = {
+    code: string
+    registrationStart: string
+    registrationEnd: string
+    checkInStart: string
+    checkInEnd: string
+    quota: number
+  }
+  const [audiences, setAudiences] = useState<AudienceDraft[]>(() =>
+    initial?.audiences.length
+      ? initial.audiences.map((audience) => ({
+          code: audience.code ?? audience.id,
+          registrationStart: toInput(audience.registrationStart),
+          registrationEnd: toInput(audience.registrationEnd),
+          checkInStart: toInput(audience.checkInStart),
+          checkInEnd: toInput(audience.checkInEnd),
+          quota: audience.quota,
+        }))
+      : [
+          {
+            code: cohortOptions()[0].code,
+            registrationStart: '',
+            registrationEnd: '',
+            checkInStart: '',
+            checkInEnd: '',
+            quota: 0,
+          },
+        ],
+  )
+  const updateAudience = (index: number, patch: Partial<AudienceDraft>) =>
+    setAudiences((current) =>
+      current.map((item, itemIndex) => (itemIndex === index ? { ...item, ...patch } : item)),
+    )
   const [scopeType, setScopeType] = useState<CampaignSaveBody['scopeType']>(
     initial?.scopeType ?? 'ALL_BUILDINGS',
   )
-  const [selectedBuildingIds, setSelectedBuildingIds] = useState<string[]>(
-    initial?.selectedBuildingIds ?? [],
+  // Chỉ tiêu theo tòa (phạm vi SELECTED_BUILDINGS): buildingId → số chỗ
+  const [buildingQuotas, setBuildingQuotas] = useState<Record<string, number>>(() =>
+    Object.fromEntries(
+      (initial?.buildingQuotas?.length
+        ? initial.buildingQuotas.map((item) => [item.buildingId, item.quota])
+        : (initial?.selectedBuildingIds ?? []).map((id) => [id, initial?.quota ?? 0])) as Array<
+        [string, number]
+      >,
+    ),
   )
+  const selectedBuildingIds = Object.keys(buildingQuotas)
+  const cohortChoices = [
+    ...cohortOptions(),
+    // Giữ được khóa cũ hơn đang có trong đợt khi sửa
+    ...audiences
+      .filter((item) => item.code !== ALL_AUDIENCE_CODE && !cohortOptions().some((option) => option.code === item.code))
+      .map((item) => ({ code: item.code, yearOfStudy: 0 })),
+  ]
   const [buildings, setBuildings] = useState<BuildingRecord[]>([])
   const [saving, setSaving] = useState(false)
   const [formError, setFormError] = useState('')
@@ -637,18 +766,62 @@ function CreateCampaignModal({
     }
   }, [t])
   const submit = async () => {
-    const complete = registrationStart && registrationEnd && checkInStart && checkInEnd
-    if (!complete || (scopeType === 'SELECTED_BUILDINGS' && !selectedBuildingIds.length)) {
+    const audiencesComplete = audiences.every(
+      (item) =>
+        item.code &&
+        item.registrationStart &&
+        item.registrationEnd &&
+        item.checkInStart &&
+        item.checkInEnd &&
+        item.quota >= 1,
+    )
+    if (
+      !registrationStart ||
+      !registrationEnd ||
+      !audiences.length ||
+      !audiencesComplete ||
+      (scopeType === 'SELECTED_BUILDINGS' && !selectedBuildingIds.length)
+    ) {
       setFormError(t('registrationCampaign.messages.invalidForm'))
+      return
+    }
+    const codes = audiences.map((item) => item.code)
+    if (new Set(codes).size !== codes.length) {
+      setFormError(t('registrationCampaign.messages.duplicateCohort'))
+      return
+    }
+    if (codes.includes(ALL_AUDIENCE_CODE) && codes.length > 1) {
+      setFormError(t('registrationCampaign.messages.allCohortAlone'))
       return
     }
     const validTime =
       registrationStart < registrationEnd &&
-      checkInStart < checkInEnd &&
-      checkInEnd > registrationEnd
+      audiences.every(
+        (item) =>
+          item.registrationStart >= registrationStart &&
+          item.registrationEnd <= registrationEnd &&
+          item.registrationStart < item.registrationEnd &&
+          item.checkInStart < item.checkInEnd &&
+          item.checkInEnd > item.registrationEnd,
+      )
     if (!validTime) {
       setFormError(t('registrationCampaign.messages.invalidTime'))
       return
+    }
+    if (audiences.some((item) => item.quota > quota)) {
+      setFormError(t('registrationCampaign.messages.cohortQuotaTooLarge'))
+      return
+    }
+    if (scopeType === 'SELECTED_BUILDINGS') {
+      const quotas = Object.values(buildingQuotas)
+      if (quotas.some((value) => !value || value < 1)) {
+        setFormError(t('registrationCampaign.messages.invalidBuildingQuota'))
+        return
+      }
+      if (quotas.reduce((sum, value) => sum + value, 0) < quota) {
+        setFormError(t('registrationCampaign.messages.buildingQuotaTooSmall'))
+        return
+      }
     }
     const body: CampaignSaveBody = {
       name: name.trim(),
@@ -658,16 +831,18 @@ function CreateCampaignModal({
       totalQuota: quota,
       scopeType,
       selectedBuildingIds: scopeType === 'SELECTED_BUILDINGS' ? selectedBuildingIds : [],
-      audiences: [
-        {
-          audienceCode: ALL_AUDIENCE_CODE,
-          registrationStart: toOffset(registrationStart),
-          registrationEnd: toOffset(registrationEnd),
-          checkInStart: toOffset(checkInStart),
-          checkInEnd: toOffset(checkInEnd),
-          quota,
-        },
-      ],
+      buildingQuotas:
+        scopeType === 'SELECTED_BUILDINGS'
+          ? Object.entries(buildingQuotas).map(([buildingId, value]) => ({ buildingId, quota: value }))
+          : [],
+      audiences: audiences.map((item) => ({
+        audienceCode: item.code,
+        registrationStart: toOffset(item.registrationStart),
+        registrationEnd: toOffset(item.registrationEnd),
+        checkInStart: toOffset(item.checkInStart),
+        checkInEnd: toOffset(item.checkInEnd),
+        quota: item.quota,
+      })),
       description,
     }
     setSaving(true)
@@ -770,26 +945,59 @@ function CreateCampaignModal({
               </Field>
             </div>
             {scopeType === 'SELECTED_BUILDINGS' && (
-              <div className="grid gap-2 sm:col-span-2 sm:grid-cols-2">
-                {buildings.map((building) => (
-                  <label
-                    key={building.id}
-                    className="border-app-border flex items-center gap-2 rounded-lg border p-2"
-                  >
-                    <input
-                      type="checkbox"
-                      checked={selectedBuildingIds.includes(building.id)}
-                      onChange={(event) =>
-                        setSelectedBuildingIds((current) =>
-                          event.target.checked
-                            ? [...current, building.id]
-                            : current.filter((id) => id !== building.id),
-                        )
-                      }
-                    />
-                    <span>{building.name}</span>
-                  </label>
-                ))}
+              <div className="sm:col-span-2">
+                <p className="text-app-muted mb-2">{t('registrationCampaign.form.buildingQuotaHint')}</p>
+                <div className="grid gap-2 sm:grid-cols-2">
+                  {buildings.map((building) => {
+                    const checked = building.id in buildingQuotas
+                    return (
+                      <div
+                        key={building.id}
+                        className="border-app-border flex items-center gap-2 rounded-lg border p-2"
+                      >
+                        <label className="flex min-w-0 flex-1 items-center gap-2">
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            onChange={(event) =>
+                              setBuildingQuotas((current) => {
+                                const next = { ...current }
+                                if (event.target.checked) next[building.id] = 0
+                                else delete next[building.id]
+                                return next
+                              })
+                            }
+                          />
+                          <span className="min-w-0 truncate">
+                            {building.name}
+                            {building.genderSummary && (
+                              <span className="text-app-muted">
+                                {' '}
+                                · {t(`registrationCampaign.form.buildingGender.${building.genderSummary}`)}
+                              </span>
+                            )}
+                          </span>
+                        </label>
+                        {checked && (
+                          <input
+                            type="number"
+                            min={1}
+                            value={buildingQuotas[building.id] || ''}
+                            onChange={(event) =>
+                              setBuildingQuotas((current) => ({
+                                ...current,
+                                [building.id]: Number(event.target.value),
+                              }))
+                            }
+                            placeholder={t('registrationCampaign.form.buildingQuota')}
+                            aria-label={`${t('registrationCampaign.form.buildingQuota')} ${building.name}`}
+                            className="form-input w-24"
+                          />
+                        )}
+                      </div>
+                    )
+                  })}
+                </div>
               </div>
             )}
             <div className="sm:col-span-2">
@@ -804,26 +1012,112 @@ function CreateCampaignModal({
             </div>
           </div>
           <h3 className="text-app text-sm font-semibold">{t('registrationCampaign.allocation')}</h3>
-          <p className="text-app-muted -mt-2">{t('registrationCampaign.form.allocationNote')}</p>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <Field label={t('registrationCampaign.form.checkInStart')} required>
-              <input
-                required
-                type="datetime-local"
-                value={checkInStart}
-                onChange={(event) => setCheckInStart(event.target.value)}
-                className="form-input"
-              />
-            </Field>
-            <Field label={t('registrationCampaign.form.checkInEnd')} required>
-              <input
-                required
-                type="datetime-local"
-                value={checkInEnd}
-                onChange={(event) => setCheckInEnd(event.target.value)}
-                className="form-input"
-              />
-            </Field>
+          <p className="text-app-muted -mt-2">{t('registrationCampaign.form.cohortNote')}</p>
+          <div className="space-y-3">
+            {audiences.map((audience, index) => (
+              <div key={index} className="border-app-border space-y-3 rounded-lg border p-3">
+                <div className="flex items-end gap-2">
+                  <div className="min-w-0 flex-1">
+                    <Field label={t('registrationCampaign.form.cohort')} required>
+                      <Dropdown
+                        value={audience.code}
+                        onChange={(value) => updateAudience(index, { code: value })}
+                        options={[
+                          ...cohortChoices.map((option) => ({
+                            value: option.code,
+                            label: cohortLabel(option.code, t),
+                          })),
+                          { value: ALL_AUDIENCE_CODE, label: cohortLabel(ALL_AUDIENCE_CODE, t) },
+                        ]}
+                      />
+                    </Field>
+                  </div>
+                  <div className="w-32">
+                    <Field label={t('registrationCampaign.form.cohortQuota')} required>
+                      <input
+                        required
+                        min={1}
+                        type="number"
+                        value={audience.quota || ''}
+                        onChange={(event) => updateAudience(index, { quota: Number(event.target.value) })}
+                        className="form-input"
+                      />
+                    </Field>
+                  </div>
+                  {audiences.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={() => setAudiences((current) => current.filter((_, i) => i !== index))}
+                      aria-label={t('common.delete')}
+                      className="text-danger interactive-muted grid h-10 w-10 place-items-center rounded-lg"
+                    >
+                      <Trash2 size={16} />
+                    </button>
+                  )}
+                </div>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <Field label={t('registrationCampaign.form.cohortRegistrationStart')} required>
+                    <input
+                      required
+                      type="datetime-local"
+                      value={audience.registrationStart}
+                      onChange={(event) => updateAudience(index, { registrationStart: event.target.value })}
+                      className="form-input"
+                    />
+                  </Field>
+                  <Field label={t('registrationCampaign.form.cohortRegistrationEnd')} required>
+                    <input
+                      required
+                      type="datetime-local"
+                      value={audience.registrationEnd}
+                      onChange={(event) => updateAudience(index, { registrationEnd: event.target.value })}
+                      className="form-input"
+                    />
+                  </Field>
+                  <Field label={t('registrationCampaign.form.checkInStart')} required>
+                    <input
+                      required
+                      type="datetime-local"
+                      value={audience.checkInStart}
+                      onChange={(event) => updateAudience(index, { checkInStart: event.target.value })}
+                      className="form-input"
+                    />
+                  </Field>
+                  <Field label={t('registrationCampaign.form.checkInEnd')} required>
+                    <input
+                      required
+                      type="datetime-local"
+                      value={audience.checkInEnd}
+                      onChange={(event) => updateAudience(index, { checkInEnd: event.target.value })}
+                      className="form-input"
+                    />
+                  </Field>
+                </div>
+              </div>
+            ))}
+            {!audiences.some((item) => item.code === ALL_AUDIENCE_CODE) && (
+              <button
+                type="button"
+                onClick={() => {
+                  const used = new Set(audiences.map((item) => item.code))
+                  const next = cohortChoices.find((option) => !used.has(option.code))
+                  setAudiences((current) => [
+                    ...current,
+                    {
+                      code: next?.code ?? cohortChoices[0].code,
+                      registrationStart,
+                      registrationEnd,
+                      checkInStart: current[current.length - 1]?.checkInStart ?? '',
+                      checkInEnd: current[current.length - 1]?.checkInEnd ?? '',
+                      quota: 0,
+                    },
+                  ])
+                }}
+                className="border-primary text-primary interactive-muted flex items-center gap-2 rounded-lg border border-dashed px-3 py-2 font-semibold"
+              >
+                <Plus size={15} /> {t('registrationCampaign.form.addCohort')}
+              </button>
+            )}
           </div>
         </div>
         <div className="border-app-border flex shrink-0 items-center justify-between gap-3 border-t p-4">

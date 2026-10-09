@@ -54,6 +54,8 @@ export function DormRegistrationPage() {
   const [existingRegistration, setExistingRegistration] = useState<RegistrationRecord | null>(null)
   const [debtBlock, setDebtBlock] = useState<{ message: string; actionPath: string } | null>(null)
   const [campaignState, setCampaignState] = useState<StudentCampaignState | null>(null)
+  // Nhiều đợt có thể mở song song: sinh viên chọn đợt (mặc định đợt đầu tiên đăng ký được).
+  const [selectedCampaignId, setSelectedCampaignId] = useState<string | null>(null)
   const [now, setNow] = useState(() => Date.now())
   const expiryHandledRef = useRef(false)
 
@@ -105,19 +107,37 @@ export function DormRegistrationPage() {
 
   const currentStep = existingRegistration ? 5 : computeStep(selection)
 
-  // Only buildings within the open campaign's scope can be picked for a new booking —
+  const eligibleOptions = useMemo(
+    () => (campaignState?.campaigns ?? []).filter((option) => option.eligible),
+    [campaignState],
+  )
+  const selectedOption =
+    eligibleOptions.find((option) => option.campaign.id === selectedCampaignId) ??
+    eligibleOptions[0] ??
+    null
+  // BE cũ chưa trả `campaigns` → dùng `campaign` như trước.
+  const activeCampaign =
+    selectedOption?.campaign ?? (campaignState?.state === 'OPEN' ? campaignState.campaign : null)
+
+  // Only buildings within the selected campaign's scope (and with places left) can be picked —
   // the student's existing registration (if any) is looked up from the unfiltered list above.
   const bookableBuildings = useMemo(() => {
-    const campaign = campaignState?.campaign
-    if (
-      !campaign ||
-      campaignState.state !== 'OPEN' ||
-      campaign.scopeType !== 'SELECTED_BUILDINGS'
-    ) {
-      return buildings
-    }
-    return buildings.filter((building) => campaign.selectedBuildingIds.includes(building.id))
-  }, [buildings, campaignState])
+    if (!activeCampaign || activeCampaign.scopeType !== 'SELECTED_BUILDINGS') return buildings
+    const remaining = new Map(
+      (selectedOption?.buildings ?? []).map((item) => [item.buildingId, item.remaining]),
+    )
+    return buildings.filter(
+      (building) =>
+        activeCampaign.selectedBuildingIds.includes(building.id) && remaining.get(building.id) !== 0,
+    )
+  }, [activeCampaign, buildings, selectedOption])
+
+  // Tầng đã phân khu nam/nữ chỉ hiện cho sinh viên đúng giới tính.
+  const studentGender = campaignState?.gender ?? null
+  const genderAllowed = useCallback(
+    (gender?: 'male' | 'female' | null) => !gender || !studentGender || gender === studentGender,
+    [studentGender],
+  )
 
   // If the campaign's scope narrows (or the campaign closes) while a building is selected but
   // no registration exists yet, drop the now out-of-scope selection instead of leaving it stuck.
@@ -215,13 +235,16 @@ export function DormRegistrationPage() {
     floorApi
       .getAvailableForStudent({ buildingId: displayBuilding.id, size: 100 })
       .then((res) => {
-        if (!cancelled) setFloorsForBuilding(res.content.map(mapFloor))
+        if (!cancelled)
+          setFloorsForBuilding(
+            res.content.filter((floor) => genderAllowed(floor.gender)).map(mapFloor),
+          )
       })
       .catch((e: unknown) => notify(getErrorMessage(e), 'error'))
     return () => {
       cancelled = true
     }
-  }, [displayBuilding, notify])
+  }, [displayBuilding, genderAllowed, notify])
 
   useEffect(() => {
     if (!displayFloor) {
@@ -312,26 +335,34 @@ export function DormRegistrationPage() {
       return null
     }
     setCampaignState(campaign)
-    if (campaign.state !== 'OPEN' || !campaign.campaign) {
-      notify(t('dormRegistration.campaign.staleError'), 'error')
+    const wantedId = activeCampaign?.id
+    const fresh =
+      campaign.campaigns?.find((option) => option.campaign.id === wantedId && option.eligible)
+        ?.campaign ?? (campaign.state === 'OPEN' && !campaign.campaigns ? campaign.campaign : null)
+    if (!fresh) {
+      notify(
+        campaign.campaigns?.find((option) => option.campaign.id === wantedId)?.reason ??
+          t('dormRegistration.campaign.staleError'),
+        'error',
+      )
       return null
     }
     if (
-      campaign.campaign.scopeType === 'SELECTED_BUILDINGS' &&
-      !campaign.campaign.selectedBuildingIds.includes(selection.building.id)
+      fresh.scopeType === 'SELECTED_BUILDINGS' &&
+      !fresh.selectedBuildingIds.includes(selection.building.id)
     ) {
       notify(t('dormRegistration.campaign.buildingOutOfScope'), 'error')
       return null
     }
     return registrationApi.create({
-      campaignId: campaign.campaign.id,
+      campaignId: fresh.id,
       buildingId: selection.building.id,
       floorId: selection.floor.id,
       roomId: selection.room.id,
       bedId: selection.bed.id,
       pricingPeriod: selection.pricingPeriod,
     })
-  }, [notify, selection, t])
+  }, [activeCampaign?.id, notify, selection, t])
 
   /** 409 DORM_DEBT_UNSETTLED: hiện banner kèm nút tới trang công nợ thay vì chỉ toast. */
   const handleDebtUnsettled = useCallback((error: unknown) => {
@@ -481,8 +512,16 @@ export function DormRegistrationPage() {
       {registrationClosed && campaignState && <CampaignUnavailable state={campaignState} />}
 
       {/* ── Campaign info ── */}
-      {!registrationClosed && campaignState?.state === 'OPEN' && campaignState.campaign && (
-        <CampaignBanner campaign={campaignState.campaign} />
+      {!registrationClosed && activeCampaign && (
+        <CampaignBanner
+          campaign={activeCampaign}
+          option={selectedOption}
+          options={eligibleOptions}
+          onSelect={(id) => {
+            setSelectedCampaignId(id)
+            setSelection({ building: null, floor: null, room: null, bed: null, pricingPeriod: '6months' })
+          }}
+        />
       )}
 
       {/* ── Stepper ── */}
