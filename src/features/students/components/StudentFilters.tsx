@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { SearchField, SearchSelect, SearchToolbar } from '../../../common/components'
 import type { ActiveFilterChip } from '../../../common/components'
 import type { StudentFilters as Filters } from '../../../common/types'
+import { RESIDENCY_STATUSES } from '../constants'
 
 type AdvancedFilters = Omit<Filters, 'keyword'>
 
@@ -77,7 +78,7 @@ export function StudentFilters({
             onChange={(value) => setField('residencyStatus', value as Filters['residencyStatus'])}
             options={[
               { value: 'all', label: t('students.filterControls.allResidencyStatuses') },
-              ...(['resident', 'checked_out', 'pending'] as const).map((value) => ({
+              ...RESIDENCY_STATUSES.map((value) => ({
                 value,
                 label: t(`students.residencyStatus.${value}`),
               })),

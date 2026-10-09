@@ -33,18 +33,6 @@ export const studentApi = {
       },
     )
 
-    // Inject residencyStatus based on status for mock presentation
-    response.content = response.content.map((student) => {
-      let residencyStatus: 'resident' | 'checked_out' | 'pending' = 'resident'
-      if (student.status === 'inactive') residencyStatus = 'checked_out'
-      if (student.status === 'reserved') residencyStatus = 'pending'
-
-      return {
-        ...student,
-        residencyStatus,
-      }
-    })
-
     return response
   },
 

@@ -2,13 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { DataTable } from '../../../common/components'
 import type { DataTableColumn, DataTableSort, Student } from '../../../common/types'
 import { formatDate } from '../../../common/utils/date'
-import { GENDER_LABELS } from '../constants'
-
-const residencyClasses: Record<string, string> = {
-  resident: 'bg-success/10 text-success ring-1 ring-success/30',
-  checked_out: 'bg-surface-muted text-app ring-1 ring-app-border',
-  pending: 'bg-warning/10 text-warning ring-1 ring-warning/30',
-}
+import { GENDER_LABELS, RESIDENCY_CLASSES } from '../constants'
 
 type StudentTableProps = {
   students: Student[]
@@ -128,7 +122,7 @@ export function StudentTable({
       mobileOrder: 6,
       render: (student) => (
         <span
-          className={`status-badge student-card-status ${residencyClasses[student.residencyStatus]}`}
+          className={`status-badge student-card-status ${RESIDENCY_CLASSES[student.residencyStatus] ?? ''}`}
         >
           {t(`students.residencyStatus.${student.residencyStatus}`)}
         </span>

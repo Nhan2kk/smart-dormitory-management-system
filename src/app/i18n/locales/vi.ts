@@ -1855,9 +1855,12 @@ export const vi = {
     notFound: 'Không tìm thấy sinh viên',
     status: { active: 'Đang nội trú', reserved: 'Đã đặt chỗ', inactive: 'Đã rời KTX' },
     residencyStatus: {
+      not_registered: 'Chưa đăng ký KTX',
+      registering: 'Đang đăng ký',
+      awaiting_check_in: 'Chờ nhận phòng',
       resident: 'Đang lưu trú',
+      checkout_pending: 'Chờ trả phòng',
       checked_out: 'Đã trả phòng',
-      pending: 'Chờ xét duyệt trả phòng',
     },
     gender: { male: 'Nam', female: 'Nữ', other: 'Khác' },
     fields: {

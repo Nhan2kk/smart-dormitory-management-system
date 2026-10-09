@@ -3,20 +3,8 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { studentApi } from '../api/student.api'
 import { formatDate } from '../../../common/utils/date'
-import { GENDER_LABELS } from '../constants'
+import { GENDER_LABELS, RESIDENCY_CLASSES } from '../constants'
 import type { Student } from '../../../common/types'
-
-const RESIDENCY_STATUS_LABELS: Record<string, string> = {
-  resident: 'Đang lưu trú',
-  checked_out: 'Đã trả phòng',
-  pending: 'Chờ xét duyệt trả phòng',
-}
-
-const residencyClasses: Record<string, string> = {
-  resident: 'bg-success/10 text-success ring-1 ring-success/30',
-  checked_out: 'bg-surface-muted text-app ring-1 ring-app-border',
-  pending: 'bg-warning/10 text-warning ring-1 ring-warning/30',
-}
 
 type FieldItem = {
   label: string
@@ -187,9 +175,9 @@ export function StudentDetails({ student: listStudent }: { student: Student }) {
             <span className="text-[13px] text-app-muted font-medium">Trạng thái cư trú</span>
             <div>
               <span
-                className={`status-badge text-[13px] ${residencyClasses[student.residencyStatus]}`}
+                className={`status-badge text-[13px] ${RESIDENCY_CLASSES[student.residencyStatus] ?? ''}`}
               >
-                {RESIDENCY_STATUS_LABELS[student.residencyStatus]}
+                {t(`students.residencyStatus.${student.residencyStatus}`)}
               </span>
             </div>
           </div>
