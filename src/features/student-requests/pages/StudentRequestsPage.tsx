@@ -150,6 +150,8 @@ export function StudentRequestsPage() {
   const { user } = useAuthStore()
   const { requests, reload } = useMyRequests()
   const [currentLocation, setCurrentLocation] = useState<RoomTransferPlace>(EMPTY_LOCATION)
+  /** null = đang kiểm tra / không xác định được; false = chưa có chỗ ở KTX. */
+  const [isResident, setIsResident] = useState<boolean | null>(null)
   const [activeKind, setActiveKind] = useState<'all' | StudentRequestKind>('all')
   const [keyword, setKeyword] = useState('')
   const [fromDate, setFromDate] = useState('')
@@ -279,14 +281,18 @@ export function StudentRequestsPage() {
     residencyRecordApi
       .getMine()
       .then((record) => {
-        if (!record) return
+        // Chưa có hồ sơ cư trú hoặc hồ sơ mới nhất là trả phòng → chưa ở KTX.
+        const resident = !!record && record.recordType !== 'checkout' && !!record.roomId
+        setIsResident(resident)
+        if (!record || !resident) return
         setCurrentLocation({
           building: record.buildingName ?? '—',
           room: record.roomCode ?? '—',
           bed: record.bedCode ?? '—',
         })
       })
-      .catch(() => {})
+      // Không xác định được → không chặn ở FE, để BE kiểm tra.
+      .catch(() => setIsResident(true))
   }, [])
 
   const permissionByKind: Record<StudentRequestKind, string> = {
@@ -327,6 +333,10 @@ export function StudentRequestsPage() {
   const pageItems = filtered.slice((safePage - 1) * pageSize, safePage * pageSize)
 
   const openCreate = () => {
+    if (isResident === false) {
+      notify(t('studentRequests.messages.notResident'), 'warning')
+      return
+    }
     setFormKind(null)
     setDraft(EMPTY_DRAFT)
     setCreateOpen(true)
@@ -338,6 +348,10 @@ export function StudentRequestsPage() {
   const submitRequest = async (event: FormEvent) => {
     event.preventDefault()
     if (!formKind) return
+    if (isResident === false) {
+      notify(t('studentRequests.messages.notResident'), 'warning')
+      return
+    }
     if (
       formKind === 'roomTransfer' &&
       (!draft.desiredRoomId || !draft.desiredBedId || !draft.description.trim())
@@ -551,7 +565,7 @@ export function StudentRequestsPage() {
           <h1 className="text-app text-[22px] font-semibold">{t('studentRequests.title')}</h1>
         </div>
         {allowedKinds.length > 0 && (
-          <Button onClick={openCreate}>
+          <Button onClick={openCreate} disabled={isResident === null}>
             <span className="flex items-center gap-2">
               <Plus size={16} /> {t('studentRequests.create')}
             </span>

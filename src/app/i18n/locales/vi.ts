@@ -1134,6 +1134,8 @@ export const vi = {
     },
     messages: {
       required: 'Vui lòng nhập đầy đủ nội dung bắt buộc.',
+      notResident:
+        'Bạn chưa đăng ký/nhận phòng KTX nên chưa thể tạo yêu cầu chuyển phòng, trả phòng hoặc hỗ trợ bảo trì.',
       checkoutDatePast: 'Ngày trả phòng dự kiến không được ở quá khứ.',
       inspectionDateInvalid: 'Ngày kiểm tra phòng phải từ hôm nay và trước ngày dự kiến trả phòng.',
       created: 'Đã gửi yêu cầu thành công.',

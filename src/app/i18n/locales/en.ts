@@ -1138,6 +1138,8 @@ export const en = {
     },
     messages: {
       required: 'Please complete all required information.',
+      notResident:
+        'You do not have a dormitory room yet, so you cannot create room transfer, checkout or maintenance requests.',
       checkoutDatePast: 'The expected checkout date cannot be in the past.',
       inspectionDateInvalid:
         'Inspection date must be today or later and before the expected checkout date.',
