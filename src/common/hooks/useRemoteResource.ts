@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { useAppStore } from '../../../app/store'
-import { getErrorMessage } from '../../../common/services/interceptor'
-import type { PaginatedResponse } from '../../../common/types'
+import { useAppStore } from '../../app/store'
+import { getErrorMessage } from '../services/interceptor'
+import type { PaginatedResponse } from '../types'
 
 /**
  * Gọi API khi `key` (chuỗi mô tả tham số) đổi; không gọi khi `enabled` là false (tab đang ẩn).

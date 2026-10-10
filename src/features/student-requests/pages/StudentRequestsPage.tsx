@@ -41,7 +41,6 @@ import {
   CurrentLocationFields,
   DataTable,
   DescriptionField,
-  PaymentModal,
   PriceDifferencePreview,
   RoomTransferFields,
   SearchDateRange,
@@ -73,8 +72,7 @@ import type {
   UpdateRoomTransferDraft,
 } from '../../../common/types'
 import { attachmentApi } from '../../attachments/api/attachment.api'
-import { billApi } from '../../bills/api/bill.api'
-import { MOCK_STUDENT_PAYMENT_ACCOUNT } from '../../../mocks/student-debts.mock'
+import { BillPaymentModal } from '../../bills/components/BillPaymentModal'
 import { residencyRecordApi } from '../../records/api/residency-record.api'
 import { roomCheckoutRequestApi } from '../../room-checkout-requests/api/room-checkout-request.api'
 import { CheckoutRefundSummary } from '../../room-checkout-requests/components/CheckoutRefundSummary'
@@ -264,14 +262,12 @@ export function StudentRequestsPage() {
     }
   }
 
-  const handlePayBill = async () => {
-    if (!payingBill || !detailRequest) return
+  // Webhook SePay đã xác nhận tiền: tải lại chi tiết yêu cầu (tất toán có thể vừa hoàn tất).
+  const handleBillPaid = async () => {
+    if (!detailRequest) return
     try {
-      await billApi.pay(payingBill.id, 'bank_transfer')
-      setPayingBill(null)
       await loadDetail(detailRequest.kind, detailRequest.id)
       await reload()
-      notify(t('bills.messages.paid'), 'success')
     } catch (e) {
       notify(getErrorMessage(e), 'error')
     }
@@ -740,13 +736,11 @@ export function StudentRequestsPage() {
       )}
 
       {payingBill && (
-        <PaymentModal
-          amount={payingBill.amount}
-          description={payingBill.title}
-          account={MOCK_STUDENT_PAYMENT_ACCOUNT}
-          title={t('bills.paymentModalTitle', { id: payingBill.id })}
+        <BillPaymentModal
+          billId={payingBill.id}
+          title={payingBill.title}
           onClose={() => setPayingBill(null)}
-          onConfirm={() => void handlePayBill()}
+          onPaid={() => void handleBillPaid()}
         />
       )}
     </section>

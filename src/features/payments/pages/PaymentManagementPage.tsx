@@ -29,7 +29,7 @@ import { useBillsAdmin } from '../../bills/hooks/useBillsAdmin'
 import { paymentApi } from '../api/payment.api'
 import { BillsTable, ReceivablesTable, TransactionsTable } from '../components/PaymentTables'
 import { SepayReconciliationPanel } from '../components/SepayReconciliationPanel'
-import { usePagedResource, useRemoteResource } from '../hooks/usePagedResource'
+import { usePagedResource, useRemoteResource } from '../../../common/hooks/useRemoteResource'
 
 type PaymentFilters = {
   billStatus: 'all' | BillStatus

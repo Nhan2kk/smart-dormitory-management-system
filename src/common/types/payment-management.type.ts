@@ -67,6 +67,7 @@ export type ReconciliationReviewReason =
   | 'AMOUNT_MISMATCH'
   | 'REGISTRATION_NOT_PENDING'
   | 'ALREADY_PAID'
+  | 'BILL_NOT_PAYABLE'
   | 'NO_CODE'
   | 'CODE_NOT_FOUND'
 
@@ -82,7 +83,11 @@ export interface SepayReconciliation extends PaymentStudent {
   expectedAmount: number | null
   status: ReconciliationStatus
   reviewReason: ReconciliationReviewReason | null
+  /** Khoản được trả: phí đăng ký KTX hoặc hoá đơn phát sinh. */
+  targetType: PaymentSourceType
   registrationId: string | null
+  billId: string | null
+  title: string | null
   resolvedBy: string | null
   resolvedAt: string | null
   resolutionNote: string | null

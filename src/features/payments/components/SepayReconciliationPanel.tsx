@@ -83,7 +83,12 @@ export function SepayReconciliationPanel({
       key: 'paymentCode',
       header: t('paymentManagement.reconciliation.table.paymentCode'),
       width: 140,
-      render: (row) => <span className="font-medium">{row.paymentCode ?? '—'}</span>,
+      render: (row) => (
+        <div className="min-w-0">
+          <p className="font-medium">{row.paymentCode ?? '—'}</p>
+          {row.title && <p className="text-app-muted line-clamp-2 text-[12px]">{row.title}</p>}
+        </div>
+      ),
     },
     {
       key: 'amount',

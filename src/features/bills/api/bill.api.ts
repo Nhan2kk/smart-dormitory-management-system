@@ -1,6 +1,11 @@
 import { httpClient } from '../../../common/services/axios'
 import { isNotFoundError } from '../../../common/services/interceptor'
-import type { Bill, PaginatedResponse } from '../../../common/types'
+import type {
+  Bill,
+  BillPaymentQr,
+  BillPaymentStatus,
+  PaginatedResponse,
+} from '../../../common/types'
 
 export interface BillSearchQuery {
   page?: number
@@ -27,10 +32,16 @@ export const billApi = {
     }
   },
 
-  async pay(id: string, paymentMethod: string): Promise<Bill> {
-    return httpClient<Bill>(`/student/bills/${id}/payment`, {
+  /** Lấy QR SePay còn hạn hoặc tạo QR mới (15 phút) để trả hoá đơn. */
+  async initPayment(id: string): Promise<BillPaymentQr> {
+    return httpClient<BillPaymentQr>(`/student/bills/${encodeURIComponent(id)}/payment-init`, {
       method: 'POST',
-      body: JSON.stringify({ paymentMethod }),
+    })
+  },
+
+  async getPaymentStatus(id: string): Promise<BillPaymentStatus> {
+    return httpClient<BillPaymentStatus>(`/student/bills/${encodeURIComponent(id)}/payment-status`, {
+      method: 'POST',
     })
   },
 
