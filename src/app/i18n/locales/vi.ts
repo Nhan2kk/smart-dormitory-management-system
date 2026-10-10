@@ -61,6 +61,16 @@ export const vi = {
     vietnamese: 'Tiếng Việt',
     english: 'Tiếng Anh',
   },
+  dateTimePicker: {
+    placeholder: 'dd/mm/yyyy --:--',
+    prevMonth: 'Tháng trước',
+    nextMonth: 'Tháng sau',
+    hour: 'Giờ',
+    minute: 'Phút',
+    clear: 'Xoá',
+    now: 'Hiện tại',
+    done: 'Xong',
+  },
   common: {
     confirmDeleteTitle: 'Xác nhận xóa',
     confirm: 'Xác nhận',
@@ -1134,6 +1144,8 @@ export const vi = {
     },
     messages: {
       required: 'Vui lòng nhập đầy đủ nội dung bắt buộc.',
+      notResident:
+        'Bạn chưa đăng ký/nhận phòng KTX nên chưa thể tạo yêu cầu chuyển phòng, trả phòng hoặc hỗ trợ bảo trì.',
       checkoutDatePast: 'Ngày trả phòng dự kiến không được ở quá khứ.',
       inspectionDateInvalid: 'Ngày kiểm tra phòng phải từ hôm nay và trước ngày dự kiến trả phòng.',
       created: 'Đã gửi yêu cầu thành công.',
@@ -1933,6 +1945,10 @@ export const vi = {
       confirm: 'Xác nhận thông tin đăng ký',
     },
     selectBuilding: 'Chọn tòa',
+    maleOnly: 'Chỉ dành cho nam',
+    femaleOnly: 'Chỉ dành cho nữ',
+    noBuildingForGender:
+      'Các tòa trong đợt đăng ký này chỉ dành cho giới tính khác nên bạn chưa thể đăng ký.',
     selectFloor: 'Chọn tầng',
     selectBed: 'Chọn giường',
     selectRoom: 'Chọn phòng',

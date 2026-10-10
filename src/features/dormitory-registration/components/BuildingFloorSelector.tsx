@@ -8,6 +8,8 @@ interface BuildingFloorSelectorProps {
   floors: DormFloor[]
   selectedBuilding: DormBuilding | null
   selectedFloor: DormFloor | null
+  /** Giới tính hồ sơ sinh viên; tòa dành cho giới tính khác sẽ bị vô hiệu hoá. */
+  studentGender?: 'male' | 'female' | null
   onSelectBuilding: (building: DormBuilding) => void
   onSelectFloor: (floor: DormFloor) => void
 }
@@ -17,15 +19,21 @@ export function BuildingFloorSelector({
   floors,
   selectedBuilding,
   selectedFloor,
+  studentGender = null,
   onSelectBuilding,
   onSelectFloor,
 }: BuildingFloorSelectorProps) {
   const { t } = useTranslation()
 
-  const buildingOptions = buildings.map((b) => ({
-    value: b.id,
-    label: b.area ? `${b.name} - ${b.area}` : b.name,
-  }))
+  const buildingOptions = buildings.map((b) => {
+    const label = b.area ? `${b.name} - ${b.area}` : b.name
+    const blocked = !!b.gender && !!studentGender && b.gender !== studentGender
+    return {
+      value: b.id,
+      label: blocked ? `${label} (${t(b.gender === 'male' ? 'dormRegistration.maleOnly' : 'dormRegistration.femaleOnly')})` : label,
+      disabled: blocked,
+    }
+  })
 
   const floorOptions = floors.map((f) => ({
     value: f.id,

@@ -5,6 +5,7 @@ import { useAppStore } from '../../../app/store'
 import {
   ConfirmDialog,
   Button,
+  DateTimePicker,
   Dropdown,
   Pagination,
   SearchDateRange,
@@ -557,7 +558,9 @@ function DetailsModal({
                       {t(`registrationCampaign.table.${key}`)}
                     </th>
                   ))}
-                  <th className="px-3 py-2 font-semibold">{t('registrationCampaign.stats.used')}</th>
+                  <th className="px-3 py-2 font-semibold">
+                    {t('registrationCampaign.stats.used')}
+                  </th>
                   <th className="px-3 py-2 font-semibold">
                     {t('registrationCampaign.stats.remaining')}
                   </th>
@@ -571,7 +574,9 @@ function DetailsModal({
                       <td data-column="index" className="px-3 py-2.5">
                         {index + 1}
                       </td>
-                      <td className="px-3 py-2.5">{cohortLabel(audience.code ?? audience.id, t)}</td>
+                      <td className="px-3 py-2.5">
+                        {cohortLabel(audience.code ?? audience.id, t)}
+                      </td>
                       <td className="px-3 py-2.5">
                         {range(audience.registrationStart, audience.registrationEnd)}
                       </td>
@@ -689,7 +694,9 @@ function CreateCampaignModal({
   // Thời điểm hiện tại (giờ VN, tới phút) — mốc nhỏ nhất cho ngày bắt đầu
   const nowInput = toInput(new Date().toISOString())
   const [name, setName] = useState(initial?.name ?? '')
-  const [registrationStart, setRegistrationStartValue] = useState(toInput(initial?.registrationStart))
+  const [registrationStart, setRegistrationStartValue] = useState(
+    toInput(initial?.registrationStart),
+  )
   const [registrationEnd, setRegistrationEndValue] = useState(toInput(initial?.registrationEnd))
   const [quota, setQuota] = useState(initial?.quota ?? 0)
   const [description, setDescription] = useState(initial?.description ?? '')
@@ -807,7 +814,11 @@ function CreateCampaignModal({
     ...cohortOptions(),
     // Giữ được khóa cũ hơn đang có trong đợt khi sửa
     ...audiences
-      .filter((item) => item.code !== ALL_AUDIENCE_CODE && !cohortOptions().some((option) => option.code === item.code))
+      .filter(
+        (item) =>
+          item.code !== ALL_AUDIENCE_CODE &&
+          !cohortOptions().some((option) => option.code === item.code),
+      )
       .map((item) => ({ code: item.code, yearOfStudy: 0 })),
   ]
   const [buildings, setBuildings] = useState<BuildingRecord[]>([])
@@ -872,7 +883,8 @@ function CreateCampaignModal({
       }
       const overBuilding = buildings.find(
         (building) =>
-          building.id in buildingQuotas && buildingQuotas[building.id] > (building.freeBeds ?? Infinity),
+          building.id in buildingQuotas &&
+          buildingQuotas[building.id] > (building.freeBeds ?? Infinity),
       )
       if (overBuilding) {
         setFormError(
@@ -898,7 +910,10 @@ function CreateCampaignModal({
       selectedBuildingIds: scopeType === 'SELECTED_BUILDINGS' ? selectedBuildingIds : [],
       buildingQuotas:
         scopeType === 'SELECTED_BUILDINGS'
-          ? Object.entries(buildingQuotas).map(([buildingId, value]) => ({ buildingId, quota: value }))
+          ? Object.entries(buildingQuotas).map(([buildingId, value]) => ({
+              buildingId,
+              quota: value,
+            }))
           : [],
       audiences: audiences.map((item) => ({
         audienceCode: item.code,
@@ -962,23 +977,19 @@ function CreateCampaignModal({
               </Field>
             </div>
             <Field label={t('registrationCampaign.table.fromDate')} required error={startError}>
-              <input
+              <DateTimePicker
                 required
-                type="datetime-local"
                 min={nowInput}
                 value={registrationStart}
-                onChange={(event) => setRegistrationStart(event.target.value)}
-                className="form-input"
+                onChange={(v) => setRegistrationStart(v)}
               />
             </Field>
             <Field label={t('registrationCampaign.table.toDate')} required error={endError}>
-              <input
+              <DateTimePicker
                 required
-                type="datetime-local"
                 min={registrationStart || nowInput}
                 value={registrationEnd}
-                onChange={(event) => setRegistrationEnd(event.target.value)}
-                className="form-input"
+                onChange={(v) => setRegistrationEnd(v)}
               />
             </Field>
             <Field label={t('registrationCampaign.table.quota')} required>
@@ -1013,7 +1024,9 @@ function CreateCampaignModal({
             </div>
             {scopeType === 'SELECTED_BUILDINGS' && (
               <div className="sm:col-span-2">
-                <p className="text-app-muted mb-2">{t('registrationCampaign.form.buildingQuotaHint')}</p>
+                <p className="text-app-muted mb-2">
+                  {t('registrationCampaign.form.buildingQuotaHint')}
+                </p>
                 <div className="grid gap-2 sm:grid-cols-2">
                   {buildings.map((building) => {
                     const checked = building.id in buildingQuotas
@@ -1046,7 +1059,10 @@ function CreateCampaignModal({
                             {building.genderSummary && (
                               <span className="text-app-muted font-normal">
                                 {' '}
-                                · {t(`registrationCampaign.form.buildingGender.${building.genderSummary}`)}
+                                ·{' '}
+                                {t(
+                                  `registrationCampaign.form.buildingGender.${building.genderSummary}`,
+                                )}
                               </span>
                             )}
                           </span>
@@ -1081,7 +1097,9 @@ function CreateCampaignModal({
                             </div>
                             {overFree && (
                               <p className="text-danger mt-1 text-xs">
-                                {t('registrationCampaign.messages.buildingQuotaMax', { count: freeBeds })}
+                                {t('registrationCampaign.messages.buildingQuotaMax', {
+                                  count: freeBeds,
+                                })}
                               </p>
                             )}
                           </div>
@@ -1131,7 +1149,9 @@ function CreateCampaignModal({
                         min={1}
                         type="number"
                         value={audience.quota || ''}
-                        onChange={(event) => updateAudience(index, { quota: Number(event.target.value) })}
+                        onChange={(event) =>
+                          updateAudience(index, { quota: Number(event.target.value) })
+                        }
                         className="form-input"
                       />
                     </Field>
@@ -1139,7 +1159,9 @@ function CreateCampaignModal({
                   {audiences.length > 1 && (
                     <button
                       type="button"
-                      onClick={() => setAudiences((current) => current.filter((_, i) => i !== index))}
+                      onClick={() =>
+                        setAudiences((current) => current.filter((_, i) => i !== index))
+                      }
                       aria-label={t('common.delete')}
                       className="text-danger interactive-muted grid h-10 w-10 place-items-center rounded-lg"
                     >
@@ -1161,14 +1183,12 @@ function CreateCampaignModal({
                     required
                     error={audienceErrors[index]?.start}
                   >
-                    <input
+                    <DateTimePicker
                       required
-                      type="datetime-local"
                       min={registrationStart || nowInput}
                       max={registrationEnd || undefined}
                       value={audience.registrationStart}
-                      onChange={(event) => updateAudience(index, { registrationStart: event.target.value })}
-                      className="form-input"
+                      onChange={(v) => updateAudience(index, { registrationStart: v })}
                     />
                   </Field>
                   <Field
@@ -1176,14 +1196,12 @@ function CreateCampaignModal({
                     required
                     error={audienceErrors[index]?.end}
                   >
-                    <input
+                    <DateTimePicker
                       required
-                      type="datetime-local"
                       min={audience.registrationStart || registrationStart || nowInput}
                       max={registrationEnd || undefined}
                       value={audience.registrationEnd}
-                      onChange={(event) => updateAudience(index, { registrationEnd: event.target.value })}
-                      className="form-input"
+                      onChange={(v) => updateAudience(index, { registrationEnd: v })}
                     />
                   </Field>
                   <Field
@@ -1191,13 +1209,11 @@ function CreateCampaignModal({
                     required
                     error={audienceErrors[index]?.checkInStart}
                   >
-                    <input
+                    <DateTimePicker
                       required
-                      type="datetime-local"
                       min={nowInput}
                       value={audience.checkInStart}
-                      onChange={(event) => updateAudience(index, { checkInStart: event.target.value })}
-                      className="form-input"
+                      onChange={(v) => updateAudience(index, { checkInStart: v })}
                     />
                   </Field>
                   <Field
@@ -1205,13 +1221,11 @@ function CreateCampaignModal({
                     required
                     error={audienceErrors[index]?.checkInEnd}
                   >
-                    <input
+                    <DateTimePicker
                       required
-                      type="datetime-local"
                       min={audience.registrationEnd || audience.checkInStart || nowInput}
                       value={audience.checkInEnd}
-                      onChange={(event) => updateAudience(index, { checkInEnd: event.target.value })}
-                      className="form-input"
+                      onChange={(v) => updateAudience(index, { checkInEnd: v })}
                     />
                   </Field>
                 </div>

@@ -61,6 +61,16 @@ export const en = {
     vietnamese: 'Vietnamese',
     english: 'English',
   },
+  dateTimePicker: {
+    placeholder: 'dd/mm/yyyy --:--',
+    prevMonth: 'Previous month',
+    nextMonth: 'Next month',
+    hour: 'Hour',
+    minute: 'Minute',
+    clear: 'Clear',
+    now: 'Now',
+    done: 'Done',
+  },
   common: {
     confirmDeleteTitle: 'Confirm deletion',
     confirm: 'Confirm',
@@ -1138,6 +1148,8 @@ export const en = {
     },
     messages: {
       required: 'Please complete all required information.',
+      notResident:
+        'You do not have a dormitory room yet, so you cannot create room transfer, checkout or maintenance requests.',
       checkoutDatePast: 'The expected checkout date cannot be in the past.',
       inspectionDateInvalid:
         'Inspection date must be today or later and before the expected checkout date.',
@@ -1934,6 +1946,10 @@ export const en = {
       confirm: 'Confirm registration details',
     },
     selectBuilding: 'Select building',
+    maleOnly: 'Male only',
+    femaleOnly: 'Female only',
+    noBuildingForGender:
+      'Every building in this campaign is reserved for the other gender, so you cannot register.',
     selectFloor: 'Select floor',
     selectBed: 'Select bed',
     selectRoom: 'Select room',

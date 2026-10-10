@@ -8,6 +8,11 @@ export function mapBuilding(building: BuildingRecord): DormBuilding {
     area: '',
     floors: building.floors,
     status: building.status,
+    gender:
+      building.gender ??
+      (building.genderSummary === 'male' || building.genderSummary === 'female'
+        ? building.genderSummary
+        : null),
   }
 }
 

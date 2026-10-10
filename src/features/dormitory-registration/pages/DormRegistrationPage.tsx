@@ -137,6 +137,10 @@ export function DormRegistrationPage() {
     [studentGender],
   )
 
+  // Mọi tòa trong đợt đều dành cho giới tính khác → sinh viên không thể đăng ký trong đợt này.
+  const noBuildingForGender =
+    bookableBuildings.length > 0 && !bookableBuildings.some((building) => genderAllowed(building.gender))
+
   // If the campaign's scope narrows (or the campaign closes) while a building is selected but
   // no registration exists yet, drop the now out-of-scope selection instead of leaving it stuck.
   useEffect(() => {
@@ -491,6 +495,12 @@ export function DormRegistrationPage() {
 
       {registrationClosed && campaignState && <CampaignUnavailable state={campaignState} />}
 
+      {!registrationClosed && noBuildingForGender && !existingRegistration && (
+        <div className="border-app-border bg-surface text-app-muted shrink-0 rounded-lg border p-3 text-sm">
+          {t('dormRegistration.noBuildingForGender')}
+        </div>
+      )}
+
       {/* ── Campaign info ── */}
       {!registrationClosed && activeCampaign && (
         <CampaignBanner
@@ -528,6 +538,7 @@ export function DormRegistrationPage() {
                 floors={floorsForBuilding}
                 selectedBuilding={displayBuilding}
                 selectedFloor={displayFloor}
+                studentGender={studentGender}
                 onSelectBuilding={handleSelectBuilding}
                 onSelectFloor={handleSelectFloor}
               />
