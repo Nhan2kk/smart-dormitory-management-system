@@ -14,6 +14,7 @@ import { StudentDetails } from '../components/StudentDetails'
 import { StudentFilters } from '../components/StudentFilters'
 import { StudentImportDialog } from '../components/StudentImportDialog'
 import { StudentTable } from '../components/StudentTable'
+import { RESIDENCY_CLASSES, RESIDENCY_STATUSES } from '../constants'
 import { useStudents, useStudentStats } from '../hooks/useStudents'
 import { StudentImportFileError, StudentImportParser } from '../utils/student-import'
 
@@ -237,6 +238,32 @@ export function StudentList() {
             note={{ text: `${femalePercentage}%` }}
           />
         </StatCardGrid>
+
+        {/* Số sinh viên theo trạng thái lưu trú — bấm để lọc danh sách, bấm lại để bỏ lọc */}
+        {stats.residencyCounts && (
+          <div className="mb-2 flex flex-wrap gap-2" role="group" aria-label={t('students.fields.residencyStatus')}>
+            {RESIDENCY_STATUSES.map((status) => {
+              const active = filters.residencyStatus === status
+              return (
+                <button
+                  key={status}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => {
+                    setFilters((current) => ({ ...current, residencyStatus: active ? 'all' : status }))
+                    setCurrentPage(1)
+                  }}
+                  className={`status-badge cursor-pointer gap-1.5 px-3 py-1 text-[13px] transition ${RESIDENCY_CLASSES[status]} ${
+                    active ? 'ring-2 ring-offset-1' : 'opacity-90 hover:opacity-100'
+                  }`}
+                >
+                  {t(`students.residencyStatus.${status}`)}
+                  <span className="font-bold">{(stats.residencyCounts?.[status] ?? 0).toLocaleString()}</span>
+                </button>
+              )
+            })}
+          </div>
+        )}
       </div>
 
       <div className="bg-surface border-app-border flex flex-none flex-col overflow-visible rounded-xl border shadow-sm md:min-h-0 md:flex-1 md:overflow-hidden">

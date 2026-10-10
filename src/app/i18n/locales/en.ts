@@ -2934,6 +2934,19 @@ export const en = {
         female: 'Female',
         mixed: 'Male & female (by floor)',
       },
+      genderOption: {
+        by_floor: 'Assign per floor',
+        male: 'Whole building male',
+        female: 'Whole building female',
+      },
+      genderHint:
+        'Choose male/female to apply to every floor and as the default for new floors, or assign each floor in Floor management.',
+      genderApplyWarning:
+        'Every floor will switch to this assignment (rejected if a floor has residents of another gender).',
+      genderEditHint: 'Pick male/female to apply to every floor, or set each floor below.',
+      floorGenderTitle: 'Gender by floor',
+      floorGenderHint: 'Use the edit button to change each floor. Floors with residents or reservations cannot change.',
+      noFloors: 'This building has no floors yet.',
       loading: 'Loading data...',
       noResults: 'No matching buildings found.',
       roomOccupied: '{{occupied}}/{{total}} rooms occupied',
@@ -3003,6 +3016,8 @@ export const en = {
       loading: 'Loading data...',
       noResults: 'No matching floors found.',
       gender: { none: 'Not assigned', male: 'Male only', female: 'Female only' },
+      genderFromBuilding: 'Same as building ({{gender}})',
+      genderManagedByBuilding: 'Floor gender is managed in Building management (building details).',
       detailPanel: {
         gender: 'Gender',
         title: 'Floor Details',

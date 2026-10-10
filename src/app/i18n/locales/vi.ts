@@ -2926,6 +2926,20 @@ export const vi = {
         female: 'Nữ',
         mixed: 'Nam & nữ (theo tầng)',
       },
+      genderOption: {
+        by_floor: 'Phân khu theo từng tầng',
+        male: 'Cả tòa dành cho nam',
+        female: 'Cả tòa dành cho nữ',
+      },
+      genderHint:
+        'Chọn nam/nữ để áp cho mọi tầng của tòa và làm mặc định cho tầng tạo mới; hoặc phân khu riêng từng tầng ở Quản lý tầng.',
+      genderApplyWarning:
+        'Mọi tầng của tòa sẽ được chuyển sang phân khu này (không áp được nếu tầng đang có sinh viên khác giới tính).',
+      genderEditHint: 'Chọn nam/nữ để áp nhanh cho mọi tầng, hoặc chỉnh riêng từng tầng ở mục bên dưới.',
+      floorGenderTitle: 'Phân khu giới tính theo tầng',
+      floorGenderHint:
+        'Bấm biểu tượng sửa để đổi phân khu từng tầng. Không đổi được tầng đang có sinh viên ở hoặc giữ chỗ.',
+      noFloors: 'Tòa chưa có tầng nào.',
       loading: 'Đang tải dữ liệu...',
       noResults: 'Không tìm thấy tòa nhà nào phù hợp.',
       roomOccupied: '{{occupied}}/{{total}} phòng đã có sinh viên',
@@ -2995,6 +3009,8 @@ export const vi = {
       loading: 'Đang tải dữ liệu...',
       noResults: 'Không tìm thấy tầng nào phù hợp.',
       gender: { none: 'Không phân khu', male: 'Dành cho nam', female: 'Dành cho nữ' },
+      genderFromBuilding: 'Theo tòa ({{gender}})',
+      genderManagedByBuilding: 'Phân khu giới tính được chỉnh ở Quản lý tòa nhà (chi tiết tòa).',
       detailPanel: {
         gender: 'Phân khu',
         title: 'Chi tiết tầng',

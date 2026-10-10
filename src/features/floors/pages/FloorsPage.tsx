@@ -179,7 +179,6 @@ function FloorDetailPanel({
         status: currentStatus,
         template: editData.template,
         baseRoomPrice: editData.baseRoomPrice,
-        gender: editData.gender ?? 'none',
       })
       onUpdated()
       setIsEditing(false)
@@ -395,27 +394,14 @@ function FloorDetailPanel({
                 ),
               },
               {
+                // Chỉ hiển thị — phân khu được chỉnh ở Quản lý tòa nhà (chi tiết tòa → Phân khu theo tầng).
                 label: t('facilities.floors.detailPanel.gender'),
-                value: t(`facilities.floors.gender.${editData.gender ?? 'none'}`),
-                editable: true,
-                renderEdit: () => (
-                  <select
-                    value={editData.gender ?? 'none'}
-                    onChange={(e) =>
-                      setEditData({
-                        ...editData,
-                        gender: e.target.value === 'none' ? null : (e.target.value as 'male' | 'female'),
-                      })
-                    }
-                    className="w-full rounded-md border border-app-border bg-surface px-2 py-1 text-[13px] focus:border-primary focus:outline-none"
-                  >
-                    {(['none', 'male', 'female'] as const).map((value) => (
-                      <option key={value} value={value}>
-                        {t(`facilities.floors.gender.${value}`)}
-                      </option>
-                    ))}
-                  </select>
+                value: (
+                  <span title={t('facilities.floors.genderManagedByBuilding')}>
+                    {t(`facilities.floors.gender.${editData.gender ?? 'none'}`)}
+                  </span>
                 ),
+                editable: false,
               },
               { label: t('facilities.floors.detailPanel.template'), value: editData.template },
             ].map((row) => (
@@ -504,6 +490,8 @@ function AddFloorModal({ onClose, onSuccess }: { onClose: () => void; onSuccess:
   const [bedsPerRoom, setBedsPerRoom] = useState(6)
   const [bedType, setBedType] = useState('single')
   const [basePrice, setBasePrice] = useState(1500000)
+  // Tầng mới thừa kế giới tính của tòa (BE tự áp); chỉnh phân khu ở Quản lý tòa nhà.
+  const selectedBuilding = buildings.find((b) => b.id === buildingId)
 
   // Step 2 states
   const [rooms, setRooms] = useState<DraftRoom[]>([])
@@ -664,6 +652,18 @@ function AddFloorModal({ onClose, onSuccess }: { onClose: () => void; onSuccess:
                     </label>
                     <StatusDropdown status={status} onChange={setStatus} />
                   </div>
+                </div>
+
+                <div className="flex flex-col gap-1.5">
+                  <label className="text-[13px] font-semibold text-app-muted">
+                    {t('facilities.floors.detailPanel.gender')}
+                  </label>
+                  <div className="rounded-xl border border-app-border bg-surface-muted px-3 py-2.5 text-[13px] text-app">
+                    {t('facilities.floors.genderFromBuilding', {
+                      gender: t(`facilities.floors.gender.${selectedBuilding?.gender ?? 'none'}`),
+                    })}
+                  </div>
+                  <p className="text-[12px] text-app-muted">{t('facilities.floors.genderManagedByBuilding')}</p>
                 </div>
 
                 <div className="grid grid-cols-2 gap-4">
@@ -876,6 +876,7 @@ export function FloorsPage() {
   const [search, setSearch] = useState('')
   const [buildingFilter, setBuildingFilter] = useState('all')
   const [statusFilter, setStatusFilter] = useState('all')
+  const [genderFilter, setGenderFilter] = useState('all')
   const [activeTab, setActiveTab] = useState<
     'all' | 'active' | 'empty' | 'maintenance' | 'disabled'
   >('all')
@@ -893,6 +894,7 @@ export function FloorsPage() {
     keyword: search,
     buildingId: buildingFilter === 'all' ? '' : buildingFilter,
     status: queryStatus,
+    gender: genderFilter === 'all' ? '' : genderFilter,
     sortBy: sort?.key,
     sortDirection: sort?.order,
   })
@@ -1036,7 +1038,7 @@ export function FloorsPage() {
 
             {/* Table card */}
             <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-app-border bg-surface shadow-sm">
-              <SearchToolbar<{ building: string; status: string }>
+              <SearchToolbar<{ building: string; status: string; gender: string }>
                 className="shrink-0 border-b border-app-border px-4 py-3"
                 keyword={search}
                 onSearch={(value) => {
@@ -1044,11 +1046,12 @@ export function FloorsPage() {
                   setCurrentPage(1)
                 }}
                 placeholder={t('facilities.floors.searchPlaceholder')}
-                filters={{ building: buildingFilter, status: statusFilter }}
-                defaultFilters={{ building: 'all', status: 'all' }}
+                filters={{ building: buildingFilter, status: statusFilter, gender: genderFilter }}
+                defaultFilters={{ building: 'all', status: 'all', gender: 'all' }}
                 onApply={(next) => {
                   setBuildingFilter(next.building)
                   setStatusFilter(next.status)
+                  setGenderFilter(next.gender)
                   setCurrentPage(1)
                 }}
                 activeChips={[
@@ -1063,6 +1066,9 @@ export function FloorsPage() {
                     : []),
                   ...(statusFilter !== 'all'
                     ? [{ key: 'status' as const, label: t(`facilities.floors.${statusFilter}`) }]
+                    : []),
+                  ...(genderFilter !== 'all'
+                    ? [{ key: 'gender' as const, label: t(`facilities.floors.gender.${genderFilter}`) }]
                     : []),
                 ]}
                 renderFields={(draft, setField) => (
@@ -1085,6 +1091,17 @@ export function FloorsPage() {
                         { value: 'active', label: t('facilities.floors.active') },
                         { value: 'empty', label: t('facilities.floors.empty') },
                         { value: 'maintenance', label: t('facilities.floors.maintenance') },
+                      ]}
+                    />
+                    <SearchSelect
+                      label={t('facilities.floors.detailPanel.gender')}
+                      value={draft.gender}
+                      onChange={(value) => setField('gender', value)}
+                      options={[
+                        { value: 'all', label: t('facilities.floors.all') },
+                        { value: 'male', label: t('facilities.floors.gender.male') },
+                        { value: 'female', label: t('facilities.floors.gender.female') },
+                        { value: 'none', label: t('facilities.floors.gender.none') },
                       ]}
                     />
                   </>
