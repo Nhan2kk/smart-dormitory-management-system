@@ -16,7 +16,7 @@ import {
 import { useState, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
-import type { BuildingRecord, DataTableSort } from '../../../common/types'
+import type { BuildingRecord, DataTableSort, FloorRecord } from '../../../common/types'
 import {
   ConfirmDialog,
   Dropdown,
@@ -27,10 +27,30 @@ import {
 import { DetailDialog } from '../../../common/components/DetailDialog'
 import { PERMISSIONS } from '../../../common/constants/permissions'
 import { useBuildings } from '../hooks/useBuildings'
-import { buildingApi } from '../api/building.api'
+import {
+  buildingApi,
+  type BuildingGenderValue,
+  type FloorGenderValue,
+} from '../api/building.api'
+import { floorApi } from '../../floors/api/floor.api'
 import { BuildingTable } from '../components/BuildingTable'
 
 // ─── Helpers ───────────────────────────────────────────────────────────────
+const GENDER_BADGE: Record<string, string> = {
+  male: 'bg-secondary/10 text-secondary ring-1 ring-secondary/30',
+  female: 'bg-danger/10 text-danger ring-1 ring-danger/30',
+  mixed: 'bg-primary/10 text-primary ring-1 ring-primary/30',
+  none: 'bg-surface-muted text-app-muted ring-1 ring-app-border',
+}
+
+/** Lựa chọn giới tính cấp tòa: cả tòa nam / cả tòa nữ / phân khu theo từng tầng. */
+function buildingGenderOptions(t: (key: string) => string) {
+  return (['by_floor', 'male', 'female'] as const).map((value) => ({
+    value,
+    label: t(`facilities.buildings.genderOption.${value}`),
+  }))
+}
+
 function computeStats(buildings: BuildingRecord[]) {
   const totalBuildings = buildings.length
   const totalFloors = buildings.reduce((s, b) => s + b.floors, 0)
@@ -57,10 +77,39 @@ function BuildingDetailPanel({
   const [isEditing, setIsEditing] = useState(false)
   const [editData, setEditData] = useState<BuildingRecord>(building)
   const [isSaving, setIsSaving] = useState(false)
+  // Phân khu giới tính từng tầng — chỉ chỉnh ở đây (màn quản lý tầng chỉ thừa kế).
+  const [floorList, setFloorList] = useState<FloorRecord[]>([])
+  const [floorGenders, setFloorGenders] = useState<Record<string, FloorGenderValue>>({})
+  const originalGenders = (floors: FloorRecord[]) =>
+    Object.fromEntries(floors.map((f) => [f.id, (f.gender ?? 'none') as FloorGenderValue]))
+  // Giới tính cấp tòa suy ra từ các tầng đang chọn: cùng nam/nữ → cả tòa, ngược lại → theo từng tầng.
+  const draftValues = Object.values(floorGenders)
+  const genderValue: BuildingGenderValue =
+    draftValues.length > 0 && draftValues.every((v) => v === draftValues[0]) && draftValues[0] !== 'none'
+      ? (draftValues[0] as 'male' | 'female')
+      : 'by_floor'
+  const changedFloors = floorList.filter((f) => floorGenders[f.id] !== (f.gender ?? 'none'))
 
   useEffect(() => {
     setEditData(building)
     setCurrentStatus(building.status)
+  }, [building])
+
+  useEffect(() => {
+    let cancelled = false
+    floorApi
+      .getAll({ buildingId: building.id, size: 100, sortBy: 'name', sortDirection: 'asc' })
+      .then((res) => {
+        if (cancelled) return
+        setFloorList(res.content)
+        setFloorGenders(originalGenders(res.content))
+      })
+      .catch(() => {
+        if (!cancelled) setFloorList([])
+      })
+    return () => {
+      cancelled = true
+    }
   }, [building])
 
   const handleSave = async () => {
@@ -71,6 +120,19 @@ function BuildingDetailPanel({
         baseRoomPrice: editData.baseRoomPrice,
         status: currentStatus,
       })
+      if (changedFloors.length > 0) {
+        await buildingApi.updateFloorGenders(
+          building.id,
+          changedFloors.map((f) => ({ floorId: f.id, gender: floorGenders[f.id] })),
+        )
+        setFloorList((list) =>
+          list.map((f) =>
+            floorGenders[f.id] === undefined
+              ? f
+              : { ...f, gender: floorGenders[f.id] === 'none' ? null : (floorGenders[f.id] as 'male' | 'female') },
+          ),
+        )
+      }
       onUpdated()
       setIsEditing(false)
     } catch (e: any) {
@@ -262,10 +324,31 @@ function BuildingDetailPanel({
                 editable: false,
               },
               {
-                // Tổng hợp từ phân khu giới tính của các tầng (chỉnh ở Quản lý tầng)
+                // Hiển thị: tổng hợp thực tế từ phân khu các tầng. Sửa: áp nam/nữ cho cả tòa hoặc để theo từng tầng.
                 label: t('facilities.buildings.table.gender'),
-                value: t(`facilities.buildings.gender.${editData.genderSummary ?? 'none'}`),
-                editable: false,
+                value: (
+                  <span className={`status-badge ${GENDER_BADGE[editData.genderSummary ?? 'none']}`}>
+                    {t(`facilities.buildings.gender.${editData.genderSummary ?? 'none'}`)}
+                  </span>
+                ),
+                editable: true,
+                renderEdit: () => (
+                  <div className="w-full">
+                    <Dropdown
+                      value={genderValue}
+                      onChange={(v) => {
+                        // Chọn nam/nữ = áp nhanh cho mọi tầng bên dưới; "theo từng tầng" = chỉnh riêng từng tầng.
+                        if (v === 'male' || v === 'female') {
+                          setFloorGenders(Object.fromEntries(floorList.map((f) => [f.id, v])))
+                        }
+                      }}
+                      options={buildingGenderOptions(t)}
+                    />
+                    <p className="mt-1 text-left text-[12px] font-normal text-app-muted">
+                      {t('facilities.buildings.genderEditHint')}
+                    </p>
+                  </div>
+                ),
               },
               {
                 label: t('facilities.buildings.detailPanel.basePrice'),
@@ -297,6 +380,53 @@ function BuildingDetailPanel({
               </div>
             ))}
           </div>
+        </div>
+
+        {/* Phân khu giới tính theo tầng */}
+        <div className="flex flex-col gap-2">
+          <div className="px-1">
+            <h3 className="text-sm font-semibold text-app">{t('facilities.buildings.floorGenderTitle')}</h3>
+            <p className="text-[12px] text-app-muted">{t('facilities.buildings.floorGenderHint')}</p>
+          </div>
+          {floorList.length === 0 ? (
+            <p className="rounded-xl border border-app-border px-4 py-3 text-[13px] text-app-muted">
+              {t('facilities.buildings.noFloors')}
+            </p>
+          ) : (
+            <div className="flex flex-col divide-y divide-app-border rounded-xl border border-app-border">
+              {floorList.map((floor) => {
+                const value = floorGenders[floor.id] ?? floor.gender ?? 'none'
+                const changed = value !== (floor.gender ?? 'none')
+                return (
+                  <div key={floor.id} className="flex min-h-[44px] items-center justify-between gap-3 px-4 py-2">
+                    <span className="min-w-0 truncate text-[13px] font-medium text-app">
+                      {floor.name}
+                      {floor.symbol ? <span className="text-app-muted"> · {floor.symbol}</span> : null}
+                      {changed && <span className="ml-1 text-[12px] text-warning">•</span>}
+                    </span>
+                    {isEditing ? (
+                      <div className="w-40 shrink-0">
+                        <Dropdown
+                          value={value}
+                          onChange={(v) =>
+                            setFloorGenders((current) => ({ ...current, [floor.id]: v as FloorGenderValue }))
+                          }
+                          options={(['none', 'male', 'female'] as const).map((g) => ({
+                            value: g,
+                            label: t(`facilities.floors.gender.${g}`),
+                          }))}
+                        />
+                      </div>
+                    ) : (
+                      <span className={`status-badge shrink-0 text-[12px] ${GENDER_BADGE[value]}`}>
+                        {t(`facilities.floors.gender.${value}`)}
+                      </span>
+                    )}
+                  </div>
+                )
+              })}
+            </div>
+          )}
         </div>
 
         {/* Status toggle */}
@@ -332,6 +462,7 @@ function BuildingDetailPanel({
             disabled={isSaving}
             onClick={() => {
               setEditData(building)
+              setFloorGenders(originalGenders(floorList))
               setIsEditing(false)
             }}
             className="flex-1 rounded-lg border border-app-border py-2 text-[13px] font-semibold text-app transition hover:bg-surface-muted disabled:opacity-50"
@@ -360,13 +491,14 @@ function AddBuildingModal({ onClose, onSuccess }: { onClose: () => void; onSucce
   const [name, setName] = useState('')
   const [baseRoomPrice, setBaseRoomPrice] = useState(1500000)
   const [status, setStatus] = useState<'active' | 'inactive'>('active')
+  const [gender, setGender] = useState<BuildingGenderValue>('by_floor')
   const [isSaving, setIsSaving] = useState(false)
 
   const handleSave = async () => {
     if (!name) return notify(t('facilities.buildings.addModal.nameRequired'), 'error')
     setIsSaving(true)
     try {
-      await buildingApi.create({ name, baseRoomPrice, status })
+      await buildingApi.create({ name, baseRoomPrice, status, gender })
       onSuccess()
     } catch (e: any) {
       notify(e.message || 'Lỗi khi tạo tòa nhà', 'error')
@@ -427,6 +559,15 @@ function AddBuildingModal({ onClose, onSuccess }: { onClose: () => void; onSucce
                 { value: 'inactive', label: t('facilities.buildings.inactive') },
               ]}
             />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <label className="font-semibold text-app">{t('facilities.buildings.table.gender')}</label>
+            <Dropdown
+              value={gender}
+              onChange={(v) => setGender(v as BuildingGenderValue)}
+              options={buildingGenderOptions(t)}
+            />
+            <p className="text-[12px]">{t('facilities.buildings.genderHint')}</p>
           </div>
         </div>
         <div className="border-t border-app-border bg-surface-muted p-4">

@@ -83,7 +83,11 @@ export function useStudents(query: StudentQuery) {
 }
 
 export function useStudentStats() {
-  const [stats, setStats] = useState({ totalStudents: 0, maleCount: 0, femaleCount: 0 })
+  const [stats, setStats] = useState<Awaited<ReturnType<typeof studentApi.getStatistics>>>({
+    totalStudents: 0,
+    maleCount: 0,
+    femaleCount: 0,
+  })
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 

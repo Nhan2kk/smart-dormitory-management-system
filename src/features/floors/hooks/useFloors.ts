@@ -5,7 +5,7 @@ import { floorApi, type FloorQuery } from '../api/floor.api'
 import type { FloorRecord } from '../../../common/types'
 
 export function useFloors(query: FloorQuery = {}) {
-  const { page, size, keyword, buildingId, status, sortBy, sortDirection } = query
+  const { page, size, keyword, buildingId, status, gender, sortBy, sortDirection } = query
   const [floors, setFloors] = useState<FloorRecord[]>([])
   const [totalElements, setTotalElements] = useState(0)
   const [totalPages, setTotalPages] = useState(0)
@@ -22,6 +22,7 @@ export function useFloors(query: FloorQuery = {}) {
         keyword,
         buildingId,
         status,
+        gender: gender || undefined,
         sortBy,
         sortDirection,
       })
@@ -33,7 +34,7 @@ export function useFloors(query: FloorQuery = {}) {
     } finally {
       setIsLoading(false)
     }
-  }, [page, size, keyword, buildingId, status, sortBy, sortDirection])
+  }, [page, size, keyword, buildingId, status, gender, sortBy, sortDirection])
 
   useEffect(() => {
     let cancelled = false

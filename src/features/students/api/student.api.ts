@@ -1,6 +1,7 @@
 import { httpClient } from '../../../common/services/axios'
 import type {
   PaginatedResponse,
+  ResidencyStatus,
   Student,
   StudentCreatePayload,
   StudentImportDraft,
@@ -8,10 +9,17 @@ import type {
   StudentQuery,
 } from '../../../common/types'
 
+/** BE cũ trả "pending" cho sinh viên chưa có phòng → quy về trạng thái mới "Chưa đăng ký KTX". */
+function normalizeResidency(student: Student): Student {
+  return (student.residencyStatus as string) === 'pending'
+    ? { ...student, residencyStatus: 'not_registered' }
+    : student
+}
+
 export const studentApi = {
   /** Chi tiết đầy đủ (gồm số tài khoản không che, người liên hệ khẩn cấp). */
   async getById(id: string) {
-    return httpClient<Student>(`/management/students/${id}`)
+    return normalizeResidency(await httpClient<Student>(`/management/students/${id}`))
   },
 
   async getAll(query: StudentQuery) {
@@ -33,7 +41,7 @@ export const studentApi = {
       },
     )
 
-    return response
+    return { ...response, content: response.content.map(normalizeResidency) }
   },
 
   /** Thêm thủ công; tài khoản và mật khẩu ban đầu là mã sinh viên. */
@@ -86,6 +94,8 @@ export const studentApi = {
       totalStudents: number
       maleCount: number
       femaleCount: number
+      /** Số sinh viên theo trạng thái lưu trú; BE cũ chưa có trường này. */
+      residencyCounts?: Partial<Record<ResidencyStatus, number>>
     }>('/management/students/statistics', {
       method: 'GET',
     })

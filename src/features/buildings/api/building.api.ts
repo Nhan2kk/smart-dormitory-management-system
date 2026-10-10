@@ -2,16 +2,25 @@ import { httpClient } from '../../../common/services/axios'
 import type { PaginatedResponse } from '../../../common/types'
 import type { BuildingRecord } from '../../../common/types'
 
+/** 'male' | 'female' = cả tòa (mọi tầng) dành cho nam/nữ; 'by_floor' = phân khu theo từng tầng. */
+export type BuildingGenderValue = 'male' | 'female' | 'by_floor'
+
+/** Phân khu của 1 tầng: 'none' = không phân khu. */
+export type FloorGenderValue = 'male' | 'female' | 'none'
+
 export interface BuildingCreateBody {
   name: string
   status?: 'active' | 'inactive'
   baseRoomPrice: number
+  gender?: BuildingGenderValue
 }
 
 export interface BuildingUpdateBody {
   name: string
   status?: 'active' | 'inactive'
   baseRoomPrice: number
+  /** Bỏ trống = giữ nguyên. */
+  gender?: BuildingGenderValue
 }
 
 export interface BuildingQuery {
@@ -48,6 +57,17 @@ export const buildingApi = {
     return httpClient<BuildingRecord>('/management/buildings/update', {
       method: 'POST',
       body: JSON.stringify({ id, data: body }),
+    })
+  },
+
+  /** Phân khu giới tính từng tầng của tòa (chỉ chỉnh ở quản lý tòa); BE đồng bộ lại giới tính cấp tòa. */
+  async updateFloorGenders(
+    buildingId: string,
+    floors: { floorId: string; gender: FloorGenderValue }[],
+  ): Promise<BuildingRecord> {
+    return httpClient<BuildingRecord>('/management/buildings/floor-genders', {
+      method: 'POST',
+      body: JSON.stringify({ buildingId, floors }),
     })
   },
 
