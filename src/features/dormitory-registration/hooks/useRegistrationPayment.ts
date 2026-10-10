@@ -87,9 +87,11 @@ export function useRegistrationPayment(registrationId: string, onPaid: () => voi
     document.addEventListener('visibilitychange', onVisible)
     return () => document.removeEventListener('visibilitychange', onVisible)
   }, [refresh])
+  // Socket báo kết quả tức thì; vẫn hỏi lại trạng thái trong lúc chờ vì sự kiện có thể rơi khi
+  // socket đang nối lại (rớt mạng, tab ngủ). Mất socket thì hỏi dày hơn.
   useEffect(() => {
-    if (connected || phase === 'paid' || phase === 'hold_expired') return
-    const timer = window.setInterval(() => void refresh(), 5000)
+    if (phase !== 'waiting' && phase !== 'qr_expired') return
+    const timer = window.setInterval(() => void refresh(), connected ? 4000 : 2000)
     return () => window.clearInterval(timer)
   }, [connected, phase, refresh])
 

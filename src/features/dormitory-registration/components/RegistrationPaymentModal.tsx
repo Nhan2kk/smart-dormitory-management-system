@@ -1,3 +1,4 @@
+import { CircleCheck } from 'lucide-react'
 import { useNavigate } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { ROUTE_PATHS } from '../../../app/router/route.constants'
@@ -41,24 +42,29 @@ export function RegistrationPaymentModal({
     onPaid,
   )
   const copy = (value: string) => void navigator.clipboard.writeText(value)
+  const title =
+    phase === 'paid' ? t('dormRegistration.payment.success') : t('dormRegistration.payment.title')
 
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
       role="dialog"
       aria-modal="true"
-      aria-label={t('dormRegistration.payment.title')}
+      aria-label={title}
     >
       <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-6 shadow-xl">
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-xl font-bold">{t('dormRegistration.payment.title')}</h2>
+          <h2 className={`text-xl font-bold ${phase === 'paid' ? 'text-green-700' : ''}`}>
+            {title}
+          </h2>
           <button type="button" onClick={onClose} aria-label={t('dormRegistration.payment.close')}>
             ✕
           </button>
         </div>
         {phase === 'loading' && <p>{t('dormRegistration.payment.loading')}</p>}
         {phase === 'paid' && (
-          <div className="space-y-4 text-center">
+          <div className="flex flex-col items-center space-y-4 text-center">
+            <CircleCheck className="h-20 w-20 text-green-600" aria-hidden="true" />
             <p className="text-2xl font-bold text-green-700">
               {t('dormRegistration.payment.success')}
             </p>
