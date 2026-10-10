@@ -61,6 +61,16 @@ export const vi = {
     vietnamese: 'Tiếng Việt',
     english: 'Tiếng Anh',
   },
+  dateTimePicker: {
+    placeholder: 'dd/mm/yyyy --:--',
+    prevMonth: 'Tháng trước',
+    nextMonth: 'Tháng sau',
+    hour: 'Giờ',
+    minute: 'Phút',
+    clear: 'Xoá',
+    now: 'Hiện tại',
+    done: 'Xong',
+  },
   common: {
     confirmDeleteTitle: 'Xác nhận xóa',
     confirm: 'Xác nhận',
@@ -1935,6 +1945,10 @@ export const vi = {
       confirm: 'Xác nhận thông tin đăng ký',
     },
     selectBuilding: 'Chọn tòa',
+    maleOnly: 'Chỉ dành cho nam',
+    femaleOnly: 'Chỉ dành cho nữ',
+    noBuildingForGender:
+      'Các tòa trong đợt đăng ký này chỉ dành cho giới tính khác nên bạn chưa thể đăng ký.',
     selectFloor: 'Chọn tầng',
     selectBed: 'Chọn giường',
     selectRoom: 'Chọn phòng',

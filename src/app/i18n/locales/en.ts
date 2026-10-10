@@ -61,6 +61,16 @@ export const en = {
     vietnamese: 'Vietnamese',
     english: 'English',
   },
+  dateTimePicker: {
+    placeholder: 'dd/mm/yyyy --:--',
+    prevMonth: 'Previous month',
+    nextMonth: 'Next month',
+    hour: 'Hour',
+    minute: 'Minute',
+    clear: 'Clear',
+    now: 'Now',
+    done: 'Done',
+  },
   common: {
     confirmDeleteTitle: 'Confirm deletion',
     confirm: 'Confirm',
@@ -1936,6 +1946,10 @@ export const en = {
       confirm: 'Confirm registration details',
     },
     selectBuilding: 'Select building',
+    maleOnly: 'Male only',
+    femaleOnly: 'Female only',
+    noBuildingForGender:
+      'Every building in this campaign is reserved for the other gender, so you cannot register.',
     selectFloor: 'Select floor',
     selectBed: 'Select bed',
     selectRoom: 'Select room',

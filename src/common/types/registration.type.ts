@@ -14,6 +14,8 @@ export interface DormBuilding {
   area: string // e.g. "Khu trung tâm"
   floors: number
   status: 'active' | 'inactive'
+  /** Giới tính tòa chỉ dành cho (null = không giới hạn hoặc phân khu hỗn hợp). */
+  gender?: 'male' | 'female' | null
 }
 
 export interface DormFloor {

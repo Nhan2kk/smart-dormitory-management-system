@@ -5,6 +5,7 @@ import { FloatingLayer } from '../FloatingLayer/FloatingLayer'
 export interface DropdownOption {
   value: string
   label: string
+  disabled?: boolean
 }
 
 export interface DropdownProps {
@@ -75,14 +76,18 @@ export function Dropdown({
               type="button"
               role="option"
               aria-selected={isSelected}
+              disabled={opt.disabled}
               onClick={() => {
+                if (opt.disabled) return
                 onChange(String(opt.value))
                 setIsOpen(false)
               }}
               className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm transition-colors ${
                 isSelected
                   ? 'bg-accent/20 font-semibold text-app'
-                  : 'text-app-muted hover:bg-secondary/25 hover:text-app'
+                  : opt.disabled
+                    ? 'cursor-not-allowed text-app-muted opacity-50'
+                    : 'text-app-muted hover:bg-secondary/25 hover:text-app'
               }`}
             >
               <span className="truncate">{opt.label}</span>
