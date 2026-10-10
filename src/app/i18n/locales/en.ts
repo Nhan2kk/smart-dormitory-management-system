@@ -1857,9 +1857,12 @@ export const en = {
     notFound: 'Student not found',
     status: { active: 'Resident', reserved: 'Reserved', inactive: 'Former resident' },
     residencyStatus: {
+      not_registered: 'Not registered',
+      registering: 'Registering',
+      awaiting_check_in: 'Awaiting check-in',
       resident: 'Resident',
+      checkout_pending: 'Checkout in progress',
       checked_out: 'Checked out',
-      pending: 'Pending checkout approval',
     },
     gender: { male: 'Male', female: 'Female', other: 'Other' },
     fields: {

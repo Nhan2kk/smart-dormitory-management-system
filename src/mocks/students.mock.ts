@@ -56,7 +56,7 @@ export const MOCK_STUDENTS: Student[] = [
     faculty: 'Điện - Điện tử',
     course: 'K48',
     roomNumber: null,
-    residencyStatus: 'pending',
+    residencyStatus: 'not_registered',
     notes: 'Chờ xét duyệt hồ sơ',
     status: 'reserved',
     createdAt: '2026-07-15T10:00:00Z',

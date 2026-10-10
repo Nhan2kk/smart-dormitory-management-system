@@ -1,7 +1,14 @@
 export type StudentStatus = 'active' | 'reserved' | 'inactive'
 export type Gender = 'male' | 'female' | 'other'
 
-export type ResidencyStatus = 'resident' | 'checked_out' | 'pending'
+/** Trạng thái lưu trú do BE suy ra (xem StudentResidencyResolver), theo thứ tự ưu tiên. */
+export type ResidencyStatus =
+  | 'checkout_pending'
+  | 'awaiting_check_in'
+  | 'resident'
+  | 'registering'
+  | 'checked_out'
+  | 'not_registered'
 
 export type DormFinancialStatus = 'cleared' | 'unsettled'
 
