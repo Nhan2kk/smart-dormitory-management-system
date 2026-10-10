@@ -1,5 +1,6 @@
 import { httpClient } from '../../../common/services/axios'
 import { isNotFoundError } from '../../../common/services/interceptor'
+import type { PaymentQr, PaymentStatus } from '../../../common/types/registration-payment.type'
 import type {
   PricingPeriod,
   RegistrationRecord,
@@ -38,8 +39,14 @@ export const registrationApi = {
     }
   },
 
-  async pay(id: string): Promise<RegistrationRecord> {
-    return httpClient<RegistrationRecord>(`/student/registrations/${id}/payment`, {
+  async initPayment(id: string): Promise<PaymentQr> {
+    return httpClient<PaymentQr>(`/student/registrations/${encodeURIComponent(id)}/payment-init`, {
+      method: 'POST',
+    })
+  },
+
+  async getPaymentStatus(id: string): Promise<PaymentStatus> {
+    return httpClient<PaymentStatus>(`/student/registrations/${encodeURIComponent(id)}/payment-status`, {
       method: 'POST',
     })
   },

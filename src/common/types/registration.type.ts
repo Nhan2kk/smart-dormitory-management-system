@@ -75,6 +75,7 @@ export interface RegistrationRecord {
   totalAmount: number
   status: RegistrationStatus
   paymentDeadline: string | null
+  paidAt: string | null
   processedNote: string | null
   processedBy: string | null
   processedAt: string | null

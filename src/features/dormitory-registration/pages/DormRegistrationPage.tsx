@@ -23,17 +23,15 @@ import { floorApi } from '../../floors/api/floor.api'
 import { roomApi } from '../../rooms/api/room.api'
 import { registrationApi } from '../api/registration.api'
 import { mapBuilding, mapFloor, mapRoom } from '../utils/mapFacilities'
-import { MOCK_STUDENT_PAYMENT_ACCOUNT } from '../../../mocks/student-debts.mock'
+import { RegistrationPaymentModal } from '../components/RegistrationPaymentModal'
 import { RegistrationStepper } from '../components/RegistrationStepper'
 import { BuildingFloorSelector } from '../components/BuildingFloorSelector'
 import { RoomTable } from '../components/RoomTable'
 import { BedLayoutPanel } from '../components/BedLayoutPanel'
 import { SelectionSummary } from '../components/SelectionSummary'
 import { CampaignBanner, CampaignUnavailable } from '../components/CampaignInfo'
-import { Button, ConfirmDialog, PaymentModal } from '../../../common/components'
+import { Button, ConfirmDialog } from '../../../common/components'
 import { LoadingOverlay } from '../../../common/components/LoadingOverlay'
-
-type PendingPayment = { amount: number; description: string }
 
 function computeStep(selection: DormRegistrationSelection): DormRegistrationStep {
   if (!selection.building) return 1
@@ -47,7 +45,6 @@ export function DormRegistrationPage() {
   const { t } = useTranslation()
   const { notify } = useAppStore()
   const navigate = useNavigate()
-  const [pendingPayment, setPendingPayment] = useState<PendingPayment | null>(null)
   const [pendingRegistrationId, setPendingRegistrationId] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -128,7 +125,8 @@ export function DormRegistrationPage() {
     )
     return buildings.filter(
       (building) =>
-        activeCampaign.selectedBuildingIds.includes(building.id) && remaining.get(building.id) !== 0,
+        activeCampaign.selectedBuildingIds.includes(building.id) &&
+        remaining.get(building.id) !== 0,
     )
   }, [activeCampaign, buildings, selectedOption])
 
@@ -162,7 +160,9 @@ export function DormRegistrationPage() {
         if (cancelled) return
         setBuildings(buildingsRes.content.map(mapBuilding))
         // Đăng ký đã COMPLETED (đã trả phòng) không còn chặn đăng ký mới
-        setExistingRegistration(registration?.status === 'completed' ? null : (registration ?? null))
+        setExistingRegistration(
+          registration?.status === 'completed' ? null : (registration ?? null),
+        )
         setCampaignState(campaign)
       })
       .catch((e: unknown) => notify(getErrorMessage(e), 'error'))
@@ -382,10 +382,7 @@ export function DormRegistrationPage() {
       const registration = await createRegistration()
       if (!registration) return
       setPendingRegistrationId(registration.id)
-      setPendingPayment({
-        amount: registration.totalAmount,
-        description: `${selection.room.code} · ${selection.floor.name} · ${selection.building.name}`,
-      })
+      setExistingRegistration(registration)
     } catch (e) {
       if (!handleDebtUnsettled(e)) notify(getErrorMessage(e), 'error')
     } finally {
@@ -407,21 +404,12 @@ export function DormRegistrationPage() {
     }
   }, [createRegistration, handleDebtUnsettled, notify, t])
 
-  const handlePaymentConfirm = useCallback(async () => {
-    if (!pendingRegistrationId) return
-    try {
-      const paid = await registrationApi.pay(pendingRegistrationId)
-      setPendingPayment(null)
-      notify(t('dormRegistration.paymentConfirmed'), 'success')
-      if (paid.status === 'approved') {
-        navigate(ROUTE_PATHS.studentCheckIn)
-        return
-      }
-      setExistingRegistration(paid)
-    } catch (e) {
-      notify(getErrorMessage(e), 'error')
-    }
-  }, [navigate, notify, pendingRegistrationId, t])
+  const handlePaymentPaid = useCallback(() => {
+    void registrationApi
+      .getMine()
+      .then(setExistingRegistration)
+      .catch((e: unknown) => notify(getErrorMessage(e), 'error'))
+  }, [notify])
 
   const roomCode = useMemo(() => selection.room?.code, [selection.room])
   const [pendingCancelId, setPendingCancelId] = useState<string | null>(null)
@@ -430,10 +418,6 @@ export function DormRegistrationPage() {
   const handlePayExisting = useCallback(() => {
     if (!existingRegistration) return
     setPendingRegistrationId(existingRegistration.id)
-    setPendingPayment({
-      amount: existingRegistration.totalAmount,
-      description: `${existingRegistration.roomCode} · ${existingRegistration.floorName} · ${existingRegistration.buildingName}`,
-    })
   }, [existingRegistration])
 
   const handleStartNew = useCallback(() => {
@@ -465,17 +449,13 @@ export function DormRegistrationPage() {
 
   return (
     <div className="flex h-full flex-col gap-3 overflow-hidden">
-      {pendingPayment && (
-        <PaymentModal
-          amount={pendingPayment.amount}
-          description={pendingPayment.description}
-          account={MOCK_STUDENT_PAYMENT_ACCOUNT}
-          title={t('dormRegistration.paymentModalTitle', {
-            room: existingRegistration?.roomCode ?? roomCode,
-            bed: existingRegistration?.bedCode ?? selection.bed?.code,
-          })}
-          onClose={() => setPendingPayment(null)}
-          onConfirm={() => void handlePaymentConfirm()}
+      {pendingRegistrationId && (
+        <RegistrationPaymentModal
+          registrationId={pendingRegistrationId}
+          room={existingRegistration?.roomCode ?? roomCode}
+          bed={existingRegistration?.bedCode ?? selection.bed?.code}
+          onClose={() => setPendingRegistrationId(null)}
+          onPaid={handlePaymentPaid}
         />
       )}
       <ConfirmDialog
@@ -519,7 +499,13 @@ export function DormRegistrationPage() {
           options={eligibleOptions}
           onSelect={(id) => {
             setSelectedCampaignId(id)
-            setSelection({ building: null, floor: null, room: null, bed: null, pricingPeriod: '6months' })
+            setSelection({
+              building: null,
+              floor: null,
+              room: null,
+              bed: null,
+              pricingPeriod: '6months',
+            })
           }}
         />
       )}
