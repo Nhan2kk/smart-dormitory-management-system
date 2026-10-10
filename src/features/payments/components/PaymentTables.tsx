@@ -5,17 +5,20 @@ import type {
   DataTableColumn,
   DataTablePagination,
   ManagedPaymentStatus,
-  PaymentInvoice,
   PaymentTransaction,
   Receivable,
 } from '../../../common/types'
 import { BILL_STATUS_CLASS, PAYMENT_STATUS_CLASS } from '../constants'
 
-type ClientTableProps<T> = {
+type ServerTableProps<T> = {
   rows: T[]
+  isLoading: boolean
   pagination: DataTablePagination
   money: (value: number) => string
+  dateTime: (value: string) => string
 }
+
+const dash = (value: string | null | undefined) => value || '—'
 
 function StatusBadge({ status }: { status: ManagedPaymentStatus }) {
   const { t } = useTranslation()
@@ -26,12 +29,17 @@ function StatusBadge({ status }: { status: ManagedPaymentStatus }) {
   )
 }
 
+function rowNumber(pagination: DataTablePagination, index: number) {
+  return ((pagination.currentPage ?? 1) - 1) * (pagination.pageSize ?? 0) + index + 1
+}
+
 export function ReceivablesTable({
   rows,
+  isLoading,
   pagination,
   money,
-  date,
-}: ClientTableProps<Receivable> & { date: (value: string) => string }) {
+  dateTime,
+}: ServerTableProps<Receivable>) {
   const { t } = useTranslation()
   const columns: DataTableColumn<Receivable>[] = [
     {
@@ -39,34 +47,39 @@ export function ReceivablesTable({
       dataColumn: 'index',
       header: t('paymentManagement.table.index'),
       align: 'center',
-      render: (_row, index) => index + 1,
+      render: (_row, index) => rowNumber(pagination, index),
+    },
+    {
+      key: 'code',
+      header: t('paymentManagement.table.code'),
+      width: 150,
+      render: (row) => <span className="font-medium">{row.code}</span>,
     },
     {
       key: 'studentCode',
       header: t('paymentManagement.table.studentCode'),
       width: 110,
       mobileRole: 'subtitle',
-      render: (row) => row.studentCode,
+      render: (row) => dash(row.studentCode),
     },
     {
       key: 'student',
       header: t('paymentManagement.table.student'),
       width: 170,
       mobileRole: 'title',
-      render: (row) => row.studentName,
+      render: (row) => dash(row.studentName),
     },
     {
       key: 'room',
       header: t('paymentManagement.table.room'),
       align: 'center',
-      width: 80,
-      render: (row) => row.room,
+      width: 90,
+      render: (row) => (row.building ? `${dash(row.room)} · ${row.building}` : dash(row.room)),
     },
     {
       key: 'charge',
       header: t('paymentManagement.table.charge'),
       width: 170,
-      sortValue: (row) => t(`paymentManagement.chargeTypes.${row.chargeType}`),
       render: (row) => t(`paymentManagement.chargeTypes.${row.chargeType}`),
     },
     {
@@ -74,7 +87,6 @@ export function ReceivablesTable({
       header: t('paymentManagement.table.amount'),
       align: 'right',
       width: 120,
-      sortValue: (row) => row.amount,
       render: (row) => money(row.amount),
     },
     {
@@ -82,7 +94,6 @@ export function ReceivablesTable({
       header: t('paymentManagement.table.collected'),
       align: 'right',
       width: 120,
-      sortValue: (row) => row.collected,
       render: (row) => money(row.collected),
     },
     {
@@ -90,16 +101,14 @@ export function ReceivablesTable({
       header: t('paymentManagement.table.remaining'),
       align: 'right',
       width: 120,
-      sortValue: (row) => row.amount - row.collected,
       render: (row) => money(row.amount - row.collected),
     },
     {
       key: 'dueDate',
       header: t('paymentManagement.table.dueDate'),
       align: 'center',
-      width: 110,
-      sortValue: (row) => row.dueDate,
-      render: (row) => date(row.dueDate),
+      width: 140,
+      render: (row) => (row.dueDate ? dateTime(row.dueDate) : '—'),
     },
     {
       key: 'status',
@@ -116,7 +125,8 @@ export function ReceivablesTable({
       tableId="payments.receivables"
       rows={rows}
       columns={columns}
-      getRowKey={(row) => row.id}
+      getRowKey={(row) => `${row.sourceType}-${row.id}`}
+      isLoading={isLoading}
       emptyContent={t('paymentManagement.empty')}
       pagination={pagination}
     />
@@ -125,10 +135,11 @@ export function ReceivablesTable({
 
 export function TransactionsTable({
   rows,
+  isLoading,
   pagination,
   money,
   dateTime,
-}: ClientTableProps<PaymentTransaction> & { dateTime: (value: string) => string }) {
+}: ServerTableProps<PaymentTransaction>) {
   const { t } = useTranslation()
   const columns: DataTableColumn<PaymentTransaction>[] = [
     {
@@ -136,48 +147,46 @@ export function TransactionsTable({
       dataColumn: 'index',
       header: t('paymentManagement.table.index'),
       align: 'center',
-      render: (_row, index) => index + 1,
+      render: (_row, index) => rowNumber(pagination, index),
     },
     {
       key: 'transactionCode',
       header: t('paymentManagement.table.transactionCode'),
-      width: 130,
+      width: 140,
       mobileRole: 'subtitle',
-      render: (row) => row.transactionCode,
+      render: (row) => <span className="font-medium">{row.transactionCode}</span>,
     },
     {
       key: 'time',
       header: t('paymentManagement.table.time'),
       align: 'center',
       width: 140,
-      sortValue: (row) => new Date(row.paidAt),
-      render: (row) => dateTime(row.paidAt),
+      render: (row) => (row.paidAt ? dateTime(row.paidAt) : '—'),
     },
     {
       key: 'studentCode',
       header: t('paymentManagement.table.studentCode'),
       width: 110,
-      render: (row) => row.studentCode,
+      render: (row) => dash(row.studentCode),
     },
     {
       key: 'student',
       header: t('paymentManagement.table.student'),
       width: 170,
       mobileRole: 'title',
-      render: (row) => row.studentName,
+      render: (row) => dash(row.studentName),
     },
     {
       key: 'room',
       header: t('paymentManagement.table.room'),
       align: 'center',
-      width: 80,
-      render: (row) => row.room,
+      width: 90,
+      render: (row) => (row.building ? `${dash(row.room)} · ${row.building}` : dash(row.room)),
     },
     {
       key: 'charge',
       header: t('paymentManagement.table.charge'),
       width: 170,
-      sortValue: (row) => t(`paymentManagement.chargeTypes.${row.chargeType}`),
       render: (row) => t(`paymentManagement.chargeTypes.${row.chargeType}`),
     },
     {
@@ -185,7 +194,6 @@ export function TransactionsTable({
       header: t('paymentManagement.table.amount'),
       align: 'right',
       width: 120,
-      sortValue: (row) => row.amount,
       render: (row) => money(row.amount),
     },
     {
@@ -197,8 +205,8 @@ export function TransactionsTable({
     {
       key: 'reference',
       header: t('paymentManagement.table.reference'),
-      width: 130,
-      render: (row) => row.referenceCode,
+      width: 140,
+      render: (row) => dash(row.referenceCode),
     },
     {
       key: 'status',
@@ -215,102 +223,8 @@ export function TransactionsTable({
       tableId="payments.transactions"
       rows={rows}
       columns={columns}
-      getRowKey={(row) => row.id}
-      emptyContent={t('paymentManagement.empty')}
-      pagination={pagination}
-    />
-  )
-}
-
-export function InvoicesTable({
-  rows,
-  pagination,
-  money,
-  date,
-}: ClientTableProps<PaymentInvoice> & { date: (value: string) => string }) {
-  const { t } = useTranslation()
-  const columns: DataTableColumn<PaymentInvoice>[] = [
-    {
-      key: 'index',
-      dataColumn: 'index',
-      header: t('paymentManagement.table.index'),
-      align: 'center',
-      render: (_row, index) => index + 1,
-    },
-    {
-      key: 'invoiceCode',
-      header: t('paymentManagement.table.invoiceCode'),
-      width: 130,
-      mobileRole: 'subtitle',
-      render: (row) => row.invoiceCode,
-    },
-    {
-      key: 'issuedAt',
-      header: t('paymentManagement.table.issuedAt'),
-      align: 'center',
-      width: 110,
-      sortValue: (row) => row.issuedAt,
-      render: (row) => date(row.issuedAt),
-    },
-    {
-      key: 'studentCode',
-      header: t('paymentManagement.table.studentCode'),
-      width: 110,
-      render: (row) => row.studentCode,
-    },
-    {
-      key: 'student',
-      header: t('paymentManagement.table.student'),
-      width: 170,
-      mobileRole: 'title',
-      render: (row) => row.studentName,
-    },
-    {
-      key: 'room',
-      header: t('paymentManagement.table.room'),
-      align: 'center',
-      width: 80,
-      render: (row) => row.room,
-    },
-    {
-      key: 'charge',
-      header: t('paymentManagement.table.charge'),
-      width: 170,
-      sortValue: (row) => t(`paymentManagement.chargeTypes.${row.chargeType}`),
-      render: (row) => t(`paymentManagement.chargeTypes.${row.chargeType}`),
-    },
-    {
-      key: 'amount',
-      header: t('paymentManagement.table.amount'),
-      align: 'right',
-      width: 120,
-      sortValue: (row) => row.amount,
-      render: (row) => money(row.amount),
-    },
-    {
-      key: 'dueDate',
-      header: t('paymentManagement.table.dueDate'),
-      align: 'center',
-      width: 110,
-      sortValue: (row) => row.dueDate,
-      render: (row) => date(row.dueDate),
-    },
-    {
-      key: 'status',
-      dataColumn: 'status',
-      header: t('paymentManagement.table.status'),
-      align: 'center',
-      width: 130,
-      render: (row) => <StatusBadge status={row.status} />,
-    },
-  ]
-
-  return (
-    <DataTable
-      tableId="payments.invoices"
-      rows={rows}
-      columns={columns}
-      getRowKey={(row) => row.id}
+      getRowKey={(row) => `${row.sourceType}-${row.id}`}
+      isLoading={isLoading}
       emptyContent={t('paymentManagement.empty')}
       pagination={pagination}
     />

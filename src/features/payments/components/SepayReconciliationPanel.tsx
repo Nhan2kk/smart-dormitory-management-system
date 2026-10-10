@@ -1,138 +1,286 @@
-import { useCallback, useEffect, useState } from 'react'
-import { httpClient } from '../../../common/services/axios'
-import { getErrorMessage } from '../../../common/services/interceptor'
+import { CheckCheck, X } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
+import { Button, DataTable } from '../../../common/components'
+import { getErrorMessage } from '../../../common/services/interceptor'
+import type {
+  DataTableColumn,
+  DataTablePagination,
+  ReconciliationStatus,
+  SepayReconciliation,
+} from '../../../common/types'
+import { paymentApi } from '../api/payment.api'
 
-interface SepayTransaction {
-  id: number
-  code: string | null
-  content: string | null
-  accountNumber: string | null
-  transferAmount: number
-  processingStatus: string
-  reviewReason: string | null
-  registrationId: string | null
-  receivedAt: string
-  resolutionNote: string | null
-}
-interface Page<T> {
-  content: T[]
-  totalElements: number
-  totalPages: number
+const STATUS_CLASS: Record<ReconciliationStatus, string> = {
+  MATCHED: 'soft-success',
+  REVIEW_REQUIRED: 'soft-danger',
+  RESOLVED: 'bg-surface-muted text-app-muted',
 }
 
-export function SepayReconciliationPanel() {
+/** Tab Đối soát: giao dịch SePay thuộc hệ thống (khớp mã thanh toán do hệ thống sinh). */
+export function SepayReconciliationPanel({
+  rows,
+  isLoading,
+  pagination,
+  money,
+  dateTime,
+  onResolved,
+}: {
+  rows: SepayReconciliation[]
+  isLoading: boolean
+  pagination: DataTablePagination
+  money: (value: number) => string
+  dateTime: (value: string) => string
+  onResolved: () => void
+}) {
+  const { t } = useTranslation()
+  const [resolving, setResolving] = useState<SepayReconciliation | null>(null)
+  const start = ((pagination.currentPage ?? 1) - 1) * (pagination.pageSize ?? 0)
+
+  const columns: DataTableColumn<SepayReconciliation>[] = [
+    {
+      key: 'index',
+      dataColumn: 'index',
+      header: t('paymentManagement.table.index'),
+      align: 'center',
+      render: (_row, index) => start + index + 1,
+    },
+    {
+      key: 'transaction',
+      header: t('paymentManagement.reconciliation.table.transaction'),
+      width: 150,
+      mobileRole: 'subtitle',
+      render: (row) => (
+        <div>
+          <p className="font-medium">#{row.id}</p>
+          <p className="text-app-muted text-[12px]">
+            {dateTime(row.transactionDate ?? row.receivedAt)}
+          </p>
+        </div>
+      ),
+    },
+    {
+      key: 'student',
+      header: t('paymentManagement.table.student'),
+      width: 180,
+      mobileRole: 'title',
+      render: (row) => (
+        <div>
+          <p className="font-medium">{row.studentName ?? '—'}</p>
+          <p className="text-app-muted text-[12px]">{row.studentCode ?? '—'}</p>
+        </div>
+      ),
+    },
+    {
+      key: 'room',
+      header: t('paymentManagement.table.room'),
+      align: 'center',
+      width: 100,
+      render: (row) => (row.room ? `${row.room}${row.building ? ` · ${row.building}` : ''}` : '—'),
+    },
+    {
+      key: 'paymentCode',
+      header: t('paymentManagement.reconciliation.table.paymentCode'),
+      width: 140,
+      render: (row) => <span className="font-medium">{row.paymentCode ?? '—'}</span>,
+    },
+    {
+      key: 'amount',
+      header: t('paymentManagement.reconciliation.table.amount'),
+      align: 'right',
+      width: 150,
+      render: (row) => {
+        const mismatch = row.expectedAmount !== null && row.expectedAmount !== row.transferAmount
+        return (
+          <div>
+            <p className={`font-semibold ${mismatch ? 'text-danger' : ''}`}>
+              {money(row.transferAmount)}
+            </p>
+            {row.expectedAmount !== null && (
+              <p className="text-app-muted text-[12px]">
+                {t('paymentManagement.reconciliation.table.expected', {
+                  amount: money(row.expectedAmount),
+                })}
+              </p>
+            )}
+          </div>
+        )
+      },
+    },
+    {
+      key: 'status',
+      dataColumn: 'status',
+      header: t('paymentManagement.table.status'),
+      align: 'center',
+      width: 130,
+      render: (row) => (
+        <span className={`status-badge ${STATUS_CLASS[row.status]}`}>
+          {t(`paymentManagement.reconciliation.status.${row.status}`)}
+        </span>
+      ),
+    },
+    {
+      key: 'reason',
+      header: t('paymentManagement.reconciliation.table.reason'),
+      width: 220,
+      render: (row) => {
+        if (row.status === 'RESOLVED') {
+          return (
+            <div>
+              <p>{row.resolutionNote}</p>
+              <p className="text-app-muted text-[12px]">
+                {row.resolvedBy}
+                {row.resolvedAt ? ` · ${dateTime(row.resolvedAt)}` : ''}
+              </p>
+            </div>
+          )
+        }
+        return row.reviewReason
+          ? t(`paymentManagement.reconciliation.reasons.${row.reviewReason}`)
+          : t('paymentManagement.reconciliation.reasons.MATCHED')
+      },
+    },
+    {
+      key: 'actions',
+      header: '',
+      align: 'center',
+      width: 130,
+      render: (row) =>
+        row.status === 'REVIEW_REQUIRED' ? (
+          <Button variant="secondary" className="whitespace-nowrap" onClick={() => setResolving(row)}>
+            {t('paymentManagement.reconciliation.resolve')}
+          </Button>
+        ) : null,
+    },
+  ]
+
+  return (
+    <>
+      <DataTable
+        tableId="payments.reconciliation"
+        rows={rows}
+        columns={columns}
+        getRowKey={(row) => String(row.id)}
+        isLoading={isLoading}
+        emptyContent={t('paymentManagement.reconciliation.empty')}
+        pagination={pagination}
+      />
+      {resolving && (
+        <ResolveDialog
+          row={resolving}
+          money={money}
+          onClose={() => setResolving(null)}
+          onResolved={() => {
+            setResolving(null)
+            onResolved()
+          }}
+        />
+      )}
+    </>
+  )
+}
+
+function ResolveDialog({
+  row,
+  money,
+  onClose,
+  onResolved,
+}: {
+  row: SepayReconciliation
+  money: (value: number) => string
+  onClose: () => void
+  onResolved: () => void
+}) {
+  const { t } = useTranslation()
   const { notify } = useAppStore()
-  const [rows, setRows] = useState<SepayTransaction[]>([])
-  const [page, setPage] = useState(0)
-  const [totalPages, setTotalPages] = useState(0)
-  const [filter, setFilter] = useState('REVIEW_REQUIRED')
-  const [loading, setLoading] = useState(false)
-  const load = useCallback(async () => {
-    setLoading(true)
+  const [note, setNote] = useState('')
+  const [saving, setSaving] = useState(false)
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && !saving) onClose()
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [onClose, saving])
+
+  const submit = async () => {
+    setSaving(true)
     try {
-      const result = await httpClient<Page<SepayTransaction>>(
-        '/management/payments/sepay-transactions/search',
-        {
-          method: 'POST',
-          body: JSON.stringify({ page, size: 20, processingStatus: filter || null }),
-        },
-      )
-      setRows(result.content)
-      setTotalPages(result.totalPages)
+      await paymentApi.resolveReconciliation(row.id, note.trim())
+      notify(t('paymentManagement.reconciliation.resolved'), 'success')
+      onResolved()
     } catch (error) {
       notify(getErrorMessage(error), 'error')
     } finally {
-      setLoading(false)
-    }
-  }, [page, filter, notify])
-  useEffect(() => {
-    const timer = window.setTimeout(() => void load(), 0)
-    return () => window.clearTimeout(timer)
-  }, [load])
-
-  const resolve = async (id: number) => {
-    const note = window.prompt('Ghi chú cách xử lý giao dịch (ví dụ: đã hoàn tiền thủ công)')
-    if (!note?.trim()) return
-    try {
-      await httpClient(`/management/payments/sepay-transactions/${id}/resolution`, {
-        method: 'POST',
-        body: JSON.stringify({ note: note.trim() }),
-      })
-      notify('Đã ghi nhận đối soát', 'success')
-      await load()
-    } catch (error) {
-      notify(getErrorMessage(error), 'error')
+      setSaving(false)
     }
   }
 
   return (
-    <section className="border-app-border bg-surface overflow-auto rounded-xl border p-4">
-      <div className="mb-4 flex flex-wrap items-center gap-3">
-        <h2 className="text-lg font-semibold">Giao dịch SePay</h2>
-        <select
-          aria-label="Trạng thái đối soát"
-          value={filter}
-          onChange={(event) => {
-            setFilter(event.target.value)
-            setPage(0)
-          }}
-        >
-          <option value="REVIEW_REQUIRED">Cần đối soát</option>
-          <option value="MATCHED">Đã khớp</option>
-          <option value="IGNORED">Bỏ qua</option>
-          <option value="RESOLVED">Đã xử lý</option>
-          <option value="">Tất cả</option>
-        </select>
-        <button type="button" onClick={() => void load()}>
-          Tải lại
-        </button>
-      </div>
-      {loading && <p>Đang tải…</p>}
-      <table className="w-full text-left">
-        <thead>
-          <tr>
-            <th>ID</th>
-            <th>Mã</th>
-            <th>Số tiền</th>
-            <th>Lý do</th>
-            <th>Đơn</th>
-            <th>Nhận lúc</th>
-            <th>Xử lý</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row) => (
-            <tr key={row.id} className="border-t">
-              <td>{row.id}</td>
-              <td>{row.code ?? row.content ?? '—'}</td>
-              <td>{new Intl.NumberFormat('vi-VN').format(row.transferAmount)} ₫</td>
-              <td>{row.reviewReason ?? row.processingStatus}</td>
-              <td>{row.registrationId ?? '—'}</td>
-              <td>{new Date(row.receivedAt).toLocaleString('vi-VN')}</td>
-              <td>
-                {row.processingStatus === 'REVIEW_REQUIRED' && (
-                  <button type="button" onClick={() => void resolve(row.id)}>
-                    Đánh dấu đã xử lý
-                  </button>
-                )}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      {!loading && rows.length === 0 && <p>Không có giao dịch.</p>}
-      <div className="mt-4 flex gap-4">
-        <button type="button" disabled={page === 0} onClick={() => setPage(page - 1)}>
-          Trước
-        </button>
-        <span>
-          Trang {page + 1}/{Math.max(1, totalPages)}
-        </span>
-        <button type="button" disabled={page + 1 >= totalPages} onClick={() => setPage(page + 1)}>
-          Sau
-        </button>
-      </div>
-    </section>
+    <div
+      className="fixed inset-0 z-[80] flex items-center justify-center mobile-overlay p-4"
+      role="presentation"
+      onMouseDown={(event) => {
+        if (event.currentTarget === event.target && !saving) onClose()
+      }}
+    >
+      <section
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="reconciliation-resolve-title"
+        className="border-app-border bg-surface w-full max-w-[460px] rounded-xl border shadow-xl"
+      >
+        <header className="border-app-border flex items-center justify-between gap-3 border-b px-5 py-4">
+          <h2 id="reconciliation-resolve-title" className="text-app text-[17px] font-semibold">
+            {t('paymentManagement.reconciliation.resolveTitle', { id: row.id })}
+          </h2>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label={t('common.close')}
+            className="text-primary interactive-muted rounded-lg p-1.5"
+          >
+            <X size={18} />
+          </button>
+        </header>
+        <div className="space-y-3 p-5 text-[13px]">
+          <dl className="bg-surface-muted grid grid-cols-2 gap-x-4 gap-y-2 rounded-lg p-3">
+            <dt className="text-app-muted">{t('paymentManagement.table.student')}</dt>
+            <dd className="text-right font-medium">{row.studentName ?? '—'}</dd>
+            <dt className="text-app-muted">{t('paymentManagement.reconciliation.table.paymentCode')}</dt>
+            <dd className="text-right font-medium">{row.paymentCode ?? '—'}</dd>
+            <dt className="text-app-muted">{t('paymentManagement.reconciliation.table.amount')}</dt>
+            <dd className="text-right font-medium">{money(row.transferAmount)}</dd>
+            <dt className="text-app-muted">{t('paymentManagement.reconciliation.table.reason')}</dt>
+            <dd className="text-danger text-right font-medium">
+              {row.reviewReason ? t(`paymentManagement.reconciliation.reasons.${row.reviewReason}`) : '—'}
+            </dd>
+          </dl>
+          <label className="block">
+            <span className="text-app font-medium">{t('paymentManagement.reconciliation.noteLabel')}</span>
+            <textarea
+              value={note}
+              onChange={(event) => setNote(event.target.value)}
+              rows={3}
+              placeholder={t('paymentManagement.reconciliation.notePlaceholder')}
+              className="border-app-border bg-surface text-app mt-1.5 w-full rounded-lg border px-3 py-2 outline-none focus:border-[var(--color-primary)]"
+            />
+          </label>
+        </div>
+        <footer className="border-app-border flex justify-end gap-2 border-t px-5 py-3">
+          <Button variant="secondary" onClick={onClose} disabled={saving}>
+            {t('common.cancel')}
+          </Button>
+          <Button onClick={() => void submit()} disabled={saving || !note.trim()}>
+            <span className="flex items-center gap-2">
+              <CheckCheck size={15} />
+              {t('paymentManagement.reconciliation.resolve')}
+            </span>
+          </Button>
+        </footer>
+      </section>
+    </div>
   )
 }

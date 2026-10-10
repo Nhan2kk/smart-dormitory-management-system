@@ -2315,9 +2315,13 @@ export const en = {
     tabs: {
       receivables: 'Receivables',
       transactions: 'Payment transactions',
-      invoices: 'Invoices',
+      bills: 'Issued bills',
+      reconciliation: 'SePay reconciliation',
     },
     filters: {
+      createdTime: 'Created date',
+      paidTime: 'Paid date',
+      reconciliationStatus: 'Reconciliation status',
       academicYear: 'Academic year',
       semester: 'Semester',
       time: 'Time period',
@@ -2327,6 +2331,7 @@ export const en = {
       method: 'Payment method',
     },
     search: {
+      reconciliation: 'Search transaction, payment code, student ID, name...',
       receivables: 'Search student ID, name, room or charge...',
       transactions: 'Search transaction, student or reference code...',
       invoices: 'Search invoice, student ID or name...',
@@ -2352,17 +2357,20 @@ export const en = {
     },
     chargeTypes: {
       all: 'All charges',
-      dormitory: 'Dormitory fee - Semester 2',
-      utilities: 'May utilities',
-      service: 'Other services',
+      registration: 'Dorm registration fee',
+      maintenanceCost: 'Repair cost',
+      checkoutSettlement: 'Checkout settlement',
+      roomTransferSettlement: 'Room transfer settlement',
     },
     methods: {
       all: 'All methods',
-      vnpay: 'VNPAY',
       transfer: 'Bank transfer',
       cash: 'Cash',
+      other: 'Other',
     },
     summary: {
+      collectedAmount: 'Collected',
+      outstandingAmount: 'Outstanding',
       total: 'Total receivables',
       paid: 'Paid',
       unpaid: 'Unpaid',
@@ -2373,6 +2381,7 @@ export const en = {
       export: 'Export Excel',
     },
     table: {
+      code: 'Charge code',
       selectRow: 'Select row',
       index: 'No.',
       studentCode: 'Student ID',
@@ -2396,6 +2405,35 @@ export const en = {
     messages: {
       exported: 'An Excel file was prepared from the displayed data.',
       action: 'The record action was acknowledged.',
+    },
+    reconciliation: {
+      status: {
+        all: 'All',
+        MATCHED: 'Successful',
+        REVIEW_REQUIRED: 'Needs review',
+        RESOLVED: 'Resolved',
+      },
+      reasons: {
+        MATCHED: 'Code and amount matched, registration approved',
+        AMOUNT_MISMATCH: 'Amount does not match the charge',
+        REGISTRATION_NOT_PENDING: 'Registration expired or cancelled before the money arrived',
+        ALREADY_PAID: 'Registration was already paid',
+        NO_CODE: 'Transfer content has no payment code',
+        CODE_NOT_FOUND: 'Payment code does not exist',
+      },
+      table: {
+        transaction: 'SePay transaction',
+        paymentCode: 'Payment code',
+        amount: 'Amount received',
+        expected: 'Expected {{amount}}',
+        reason: 'Result / note',
+      },
+      resolve: 'Mark as resolved',
+      resolveTitle: 'Resolve transaction #{{id}}',
+      noteLabel: 'Resolution note',
+      notePlaceholder: 'e.g. refunded the student manually, asked the student to top up…',
+      resolved: 'Transaction marked as resolved.',
+      empty: 'No SePay transactions belong to the system yet.',
     },
   },
   studentDebts: {

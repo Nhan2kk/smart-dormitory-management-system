@@ -2315,10 +2315,13 @@ export const vi = {
     tabs: {
       receivables: 'Khoản phải thu',
       transactions: 'Giao dịch thanh toán',
-      invoices: 'Hóa đơn',
       bills: 'Hoá đơn phát sinh',
+      reconciliation: 'Đối soát SePay',
     },
     filters: {
+      createdTime: 'Ngày phát sinh',
+      paidTime: 'Ngày thanh toán',
+      reconciliationStatus: 'Trạng thái đối soát',
       academicYear: 'Năm học',
       semester: 'Học kỳ',
       time: 'Thời gian',
@@ -2328,6 +2331,7 @@ export const vi = {
       method: 'Phương thức thanh toán',
     },
     search: {
+      reconciliation: 'Tìm mã giao dịch, mã thanh toán, MSSV, tên sinh viên...',
       receivables: 'Tìm MSSV, tên sinh viên, phòng, mã khoản thu...',
       transactions: 'Tìm mã giao dịch, MSSV, tên sinh viên, mã tham chiếu...',
       invoices: 'Tìm mã hóa đơn, MSSV, tên sinh viên...',
@@ -2354,17 +2358,20 @@ export const vi = {
     },
     chargeTypes: {
       all: 'Tất cả khoản thu',
-      dormitory: 'Phí lưu trú KTX HK2',
-      utilities: 'Điện nước T5',
-      service: 'Dịch vụ khác',
+      registration: 'Phí đăng ký KTX',
+      maintenanceCost: 'Chi phí sửa chữa',
+      checkoutSettlement: 'Tất toán trả phòng',
+      roomTransferSettlement: 'Tất toán chuyển phòng',
     },
     methods: {
       all: 'Tất cả phương thức',
-      vnpay: 'VNPAY',
       transfer: 'Chuyển khoản',
       cash: 'Tiền mặt',
+      other: 'Khác',
     },
     summary: {
+      collectedAmount: 'Đã thu',
+      outstandingAmount: 'Còn phải thu',
       total: 'Tổng số khoản phải thu',
       paid: 'Đã thanh toán',
       unpaid: 'Chưa thanh toán',
@@ -2375,6 +2382,7 @@ export const vi = {
       export: 'Xuất Excel',
     },
     table: {
+      code: 'Mã khoản thu',
       selectRow: 'Chọn dòng',
       index: 'STT',
       studentCode: 'MSSV',
@@ -2398,6 +2406,35 @@ export const vi = {
     messages: {
       exported: 'Đã tạo tệp Excel từ dữ liệu đang hiển thị.',
       action: 'Đã ghi nhận thao tác với bản ghi.',
+    },
+    reconciliation: {
+      status: {
+        all: 'Tất cả',
+        MATCHED: 'Thành công',
+        REVIEW_REQUIRED: 'Cần xử lý',
+        RESOLVED: 'Đã xử lý',
+      },
+      reasons: {
+        MATCHED: 'Khớp mã và số tiền, đã duyệt đơn',
+        AMOUNT_MISMATCH: 'Số tiền không khớp khoản cần thu',
+        REGISTRATION_NOT_PENDING: 'Đơn đã hết hạn hoặc đã huỷ khi tiền về',
+        ALREADY_PAID: 'Đơn đã được thanh toán trước đó',
+        NO_CODE: 'Nội dung không có mã thanh toán',
+        CODE_NOT_FOUND: 'Mã thanh toán không tồn tại',
+      },
+      table: {
+        transaction: 'Giao dịch SePay',
+        paymentCode: 'Mã thanh toán',
+        amount: 'Số tiền nhận',
+        expected: 'Cần thu {{amount}}',
+        reason: 'Kết quả / ghi chú',
+      },
+      resolve: 'Đánh dấu đã xử lý',
+      resolveTitle: 'Xử lý giao dịch #{{id}}',
+      noteLabel: 'Ghi chú cách xử lý',
+      notePlaceholder: 'Ví dụ: đã hoàn tiền thủ công cho sinh viên, đã liên hệ để chuyển bù…',
+      resolved: 'Đã ghi nhận xử lý giao dịch.',
+      empty: 'Chưa có giao dịch SePay nào thuộc hệ thống.',
     },
   },
   studentDebts: {
