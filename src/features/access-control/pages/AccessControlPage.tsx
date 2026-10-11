@@ -174,7 +174,7 @@ export function AccessControlPage() {
   return (
     <div className="app-scrollbar flex h-full min-h-0 flex-col gap-3 overflow-y-auto text-[13px]">
       <h1 className="text-app text-[22px] font-semibold">Phân quyền hệ thống</h1>
-      <div className="border-app-border flex gap-4 border-b">
+      <div className="border-app-border flex shrink-0 gap-4 border-b">
         <AccessControlTabButton
           active={tab === 'roles'}
           onClick={() => setTab('roles')}

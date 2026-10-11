@@ -1,4 +1,9 @@
-import type { ChargeType, ManagedPaymentStatus, PaymentMethod, PaymentSourceType } from './payment-management.type'
+import type {
+  ChargeType,
+  ManagedPaymentStatus,
+  PaymentMethod,
+  PaymentSourceType,
+} from './payment-management.type'
 
 /** Nhóm khoản trên màn công nợ: còn nợ (gồm quá hạn) | quá hạn | đến hạn 7 ngày | đã trả | tất cả */
 export type StudentDebtGroup = 'outstanding' | 'overdue' | 'dueSoon' | 'paid' | 'all'

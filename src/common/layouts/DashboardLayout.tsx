@@ -114,9 +114,11 @@ export function DashboardLayout({
                 onAcknowledge={(id) => void acknowledge(id)}
                 onSelect={(notification) => {
                   void markAsRead(notification.id)
-                  if (notification.targetPath?.startsWith('/')
-                    && !notification.targetPath.startsWith('//')
-                    && !notification.targetPath.startsWith('/student/')) {
+                  if (
+                    notification.targetPath?.startsWith('/') &&
+                    !notification.targetPath.startsWith('//') &&
+                    !notification.targetPath.startsWith('/student/')
+                  ) {
                     void navigate(notification.targetPath)
                   } else if (notification.targetPath) {
                     notify('Đường dẫn thông báo không dành cho tài khoản này.', 'warning')

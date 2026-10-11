@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { DataTable } from '../../../common/components'
 import type { DataTableColumn, SupportMaintenanceRequest } from '../../../common/types'
 import { BILL_STATUS_CLASS, PRIORITY_CLASS, STATUS_CLASS } from '../constants'
+import { formatDateTime } from '../../../common/utils/date'
 
 type SupportMaintenanceTableProps = {
   requests: SupportMaintenanceRequest[]
@@ -23,20 +24,12 @@ export function SupportMaintenanceTable({
   selectedId,
   page,
   pageSize,
-  locale,
   onSelect,
   onPageChange,
   onPageSizeChange,
 }: SupportMaintenanceTableProps) {
   const { t } = useTranslation()
-  const formatDate = (value: string) =>
-    new Intl.DateTimeFormat(locale, {
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-    }).format(new Date(value))
+  const formatDate = (value: string) => formatDateTime(new Date(value))
 
   const columns: DataTableColumn<SupportMaintenanceRequest>[] = [
     {
@@ -82,14 +75,15 @@ export function SupportMaintenanceTable({
       minWidth: 175,
       render: (request) => (
         <>
-          <span className="text-app block font-medium">{request.studentName}</span>
-          <span className="text-app-muted block">{request.studentCode}</span>
+          <span className="text-primary block font-medium">{request.studentCode}</span>
+          <span className="text-app block">{request.studentName}</span>
         </>
       ),
     },
     {
       key: 'submittedAt',
       header: t('supportMaintenance.table.submittedAt'),
+      align: 'center',
       minWidth: 165,
       cellClassName: 'text-app',
       render: (request) => formatDate(request.submittedAt),

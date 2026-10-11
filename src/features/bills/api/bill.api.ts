@@ -40,9 +40,12 @@ export const billApi = {
   },
 
   async getPaymentStatus(id: string): Promise<BillPaymentStatus> {
-    return httpClient<BillPaymentStatus>(`/student/bills/${encodeURIComponent(id)}/payment-status`, {
-      method: 'POST',
-    })
+    return httpClient<BillPaymentStatus>(
+      `/student/bills/${encodeURIComponent(id)}/payment-status`,
+      {
+        method: 'POST',
+      },
+    )
   },
 
   async search(query: BillSearchQuery = {}): Promise<PaginatedResponse<Bill>> {

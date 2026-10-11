@@ -16,8 +16,8 @@ type SearchToolbarProps<F> = {
   filters: F
   defaultFilters: F
   onApply: (filters: F) => void
-  /** Form trong hộp thoại nâng cao, chỉnh trên bản nháp. */
-  renderFields: (draft: F, setField: <K extends keyof F>(key: K, value: F[K]) => void) => ReactNode
+  /** Form trong hộp thoại nâng cao, chỉnh trên bản nháp. Bỏ trống để ẩn nút "Tìm kiếm nâng cao". */
+  renderFields?: (draft: F, setField: <K extends keyof F>(key: K, value: F[K]) => void) => ReactNode
   /** Chip mô tả các bộ lọc đang bật (khác mặc định). */
   activeChips: ActiveFilterChip<F>[]
   /** Nội dung luôn hiển thị cạnh ô tìm kiếm (ví dụ bộ chọn kỳ báo cáo). */
@@ -105,20 +105,22 @@ export function SearchToolbar<F>({
           </form>
         )}
         {leading}
-        <button
-          type="button"
-          onClick={openAdvanced}
-          className="border-app-border bg-surface text-app hover:bg-surface-muted flex shrink-0 items-center gap-2 rounded-lg border px-3 py-2 font-medium"
-        >
-          <SlidersHorizontal size={16} />
-          <span className="sm:hidden">{t('searchToolbar.advancedShort')}</span>
-          <span className="hidden sm:inline">{title}</span>
-          {activeChips.length > 0 && (
-            <span className="bg-primary/10 text-primary rounded-full px-1.5 text-[13px] font-semibold">
-              {activeChips.length}
-            </span>
-          )}
-        </button>
+        {renderFields && (
+          <button
+            type="button"
+            onClick={openAdvanced}
+            className="border-app-border bg-surface text-app hover:bg-surface-muted flex shrink-0 items-center gap-2 rounded-lg border px-3 py-2 font-medium"
+          >
+            <SlidersHorizontal size={16} />
+            <span className="sm:hidden">{t('searchToolbar.advancedShort')}</span>
+            <span className="hidden sm:inline">{title}</span>
+            {activeChips.length > 0 && (
+              <span className="bg-primary/10 text-primary rounded-full px-1.5 text-[13px] font-semibold">
+                {activeChips.length}
+              </span>
+            )}
+          </button>
+        )}
         {actions && <div className="ml-auto flex flex-wrap items-center gap-2">{actions}</div>}
       </div>
 
@@ -151,7 +153,7 @@ export function SearchToolbar<F>({
         </div>
       )}
 
-      {open && (
+      {open && renderFields && (
         <AdvancedSearchDialog
           title={title}
           onClose={() => setOpen(false)}

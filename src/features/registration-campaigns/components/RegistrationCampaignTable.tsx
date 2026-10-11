@@ -62,6 +62,7 @@ export function RegistrationCampaignTable({
     {
       key: 'registrationTime',
       header: t('registrationCampaign.table.registrationTime'),
+      align: 'center',
       width: 300,
       render: (item) =>
         `${formatDateTime(item.registrationStart)} – ${formatDateTime(item.registrationEnd)}`,

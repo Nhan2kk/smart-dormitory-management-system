@@ -2,6 +2,7 @@ import { Eye } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { createActionsColumn, DataTable } from '../../../common/components'
 import type { DataTableColumn, ResidencyRecordResponse } from '../../../common/types'
+import { formatDateTime } from '../../../common/utils/date'
 
 const TYPE_CLASS = {
   new: 'soft-primary',
@@ -26,7 +27,6 @@ export function RecordsTable({
   records,
   isLoading,
   selectedId,
-  locale,
   currentPage,
   pageSize,
   totalItems,
@@ -35,16 +35,7 @@ export function RecordsTable({
   onPageSizeChange,
 }: RecordsTableProps) {
   const { t } = useTranslation()
-  const formatDate = (value: string | null) =>
-    value
-      ? new Intl.DateTimeFormat(locale, {
-          day: '2-digit',
-          month: '2-digit',
-          year: 'numeric',
-          hour: '2-digit',
-          minute: '2-digit',
-        }).format(new Date(value))
-      : '—'
+  const formatDate = (value: string | null) => (value ? formatDateTime(new Date(value)) : '—')
 
   const columns: DataTableColumn<ResidencyRecordResponse>[] = [
     {

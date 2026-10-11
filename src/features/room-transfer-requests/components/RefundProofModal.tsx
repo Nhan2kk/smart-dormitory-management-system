@@ -147,12 +147,7 @@ export function RefundProofModal({
                         <FileText size={16} />
                       </span>
                     )}
-                    <a
-                      href={proof.url}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="min-w-0 flex-1"
-                    >
+                    <a href={proof.url} target="_blank" rel="noreferrer" className="min-w-0 flex-1">
                       <span className="text-app block truncate font-medium">{proof.name}</span>
                       <span className="text-app-muted block">{proof.size}</span>
                     </a>

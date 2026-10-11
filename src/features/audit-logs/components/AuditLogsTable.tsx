@@ -1,6 +1,7 @@
 import { DataTable } from '../../../common/components'
 import type { DataTableColumn } from '../../../common/types'
 import type { AuditLogDto } from '../api/audit-log.api'
+import { formatDateTime } from '../../../common/utils/date'
 
 type AuditLogsTableProps = {
   logs: AuditLogDto[]
@@ -82,16 +83,9 @@ export function AuditLogsTable({
     {
       key: 'occurredAt',
       header: 'Thời gian',
+      align: 'center',
       minWidth: 160,
-      render: (log) =>
-        new Intl.DateTimeFormat('vi-VN', {
-          day: '2-digit',
-          month: '2-digit',
-          year: 'numeric',
-          hour: '2-digit',
-          minute: '2-digit',
-          second: '2-digit',
-        }).format(new Date(log.occurredAt)),
+      render: (log) => formatDateTime(log.occurredAt, { seconds: true }),
     },
     {
       key: 'actor',

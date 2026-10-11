@@ -5,6 +5,7 @@ import { Button } from '../../../common/components'
 import type { IotIncident, IotIncidentVerdict } from '../../../common/types/iot-incident.type'
 import { iotIncidentTypeLabel, localizeSystemText } from '../../../common/utils/system-text'
 import { IotSeverityBadge, IotStatusBadge } from './IotIncidentBadges'
+import { formatDateTime } from '../../../common/utils/date'
 
 const VERDICTS: IotIncidentVerdict[] = ['TRUE_INCIDENT', 'FALSE_ALARM', 'UNKNOWN']
 
@@ -33,8 +34,7 @@ export function IotIncidentDetailModal({
   canManage,
   loading = false,
 }: IotIncidentDetailModalProps) {
-  const { t, i18n } = useTranslation()
-  const locale = i18n.resolvedLanguage === 'en' ? 'en-GB' : 'vi-VN'
+  const { t } = useTranslation()
   const [resolutionNote, setResolutionNote] = useState('')
   const [verdict, setVerdict] = useState<IotIncidentVerdict | ''>('')
   const [isResolving, setIsResolving] = useState(false)
@@ -66,7 +66,7 @@ export function IotIncidentDetailModal({
   }
 
   const formatTime = (value?: string) =>
-    value ? new Date(value).toLocaleString(locale) : t('iotIncidents.detail.notAvailable')
+    value ? formatDateTime(value) : t('iotIncidents.detail.notAvailable')
   const percent = (value?: number) =>
     value !== undefined && value !== null
       ? `${(value * 100).toFixed(1)}%`

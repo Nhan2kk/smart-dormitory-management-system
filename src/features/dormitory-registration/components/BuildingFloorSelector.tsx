@@ -30,7 +30,9 @@ export function BuildingFloorSelector({
     const blocked = !!b.gender && !!studentGender && b.gender !== studentGender
     return {
       value: b.id,
-      label: blocked ? `${label} (${t(b.gender === 'male' ? 'dormRegistration.maleOnly' : 'dormRegistration.femaleOnly')})` : label,
+      label: blocked
+        ? `${label} (${t(b.gender === 'male' ? 'dormRegistration.maleOnly' : 'dormRegistration.femaleOnly')})`
+        : label,
       disabled: blocked,
     }
   })

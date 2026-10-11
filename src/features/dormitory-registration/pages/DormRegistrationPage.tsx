@@ -139,7 +139,8 @@ export function DormRegistrationPage() {
 
   // Mọi tòa trong đợt đều dành cho giới tính khác → sinh viên không thể đăng ký trong đợt này.
   const noBuildingForGender =
-    bookableBuildings.length > 0 && !bookableBuildings.some((building) => genderAllowed(building.gender))
+    bookableBuildings.length > 0 &&
+    !bookableBuildings.some((building) => genderAllowed(building.gender))
 
   // If the campaign's scope narrows (or the campaign closes) while a building is selected but
   // no registration exists yet, drop the now out-of-scope selection instead of leaving it stuck.
@@ -522,7 +523,7 @@ export function DormRegistrationPage() {
 
       {/* ── Stepper ── */}
       {!registrationClosed && (
-        <div className="shrink-0 mb-2">
+        <div className="shrink-0">
           <RegistrationStepper currentStep={currentStep} />
         </div>
       )}

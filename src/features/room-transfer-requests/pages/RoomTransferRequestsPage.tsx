@@ -48,6 +48,7 @@ import {
   TRANSFER_STATUS_VALUES as STATUS_VALUES,
   useRoomTransferRequestsAdmin,
 } from '../hooks/useRoomTransferRequestsAdmin'
+import { formatDate, formatDateTime } from '../../../common/utils/date'
 
 type TransferFilters = {
   status: string
@@ -127,7 +128,10 @@ export function RoomTransferRequestsPage() {
   useNotifyRefresh([ROUTE_PATHS.roomTransferRequests], () => {
     void reload()
     if (linkedRequest) {
-      void roomTransferRequestApi.getById(linkedRequest.id).then(setLinkedRequest).catch(() => undefined)
+      void roomTransferRequestApi
+        .getById(linkedRequest.id)
+        .then(setLinkedRequest)
+        .catch(() => undefined)
     }
   })
 
@@ -398,9 +402,7 @@ export function RoomTransferRequestsPage() {
       {stepModal === 'schedule' && selected && (
         <TransferScheduleModal
           request={selected}
-          formatDate={(value) =>
-            new Intl.DateTimeFormat(locale).format(new Date(`${value}T00:00:00`))
-          }
+          formatDate={(value) => formatDate(new Date(`${value}T00:00:00`))}
           isSubmitting={isProcessing}
           onClose={() => setStepModal(null)}
           onSubmit={(date, acceptNote) => void handleAccept(date, acceptNote)}
@@ -440,7 +442,6 @@ export function RoomTransferRequestsPage() {
 function RequestDetails({
   request,
   note,
-  locale,
   money,
   isProcessing,
   pricePreview,
@@ -478,16 +479,6 @@ function RequestDetails({
       </aside>
     )
   }
-  const formatDateTime = (value: string) =>
-    new Intl.DateTimeFormat(locale, {
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-    }).format(new Date(value))
-  const formatDate = (value: string) =>
-    new Intl.DateTimeFormat(locale).format(new Date(`${value}T00:00:00`))
 
   return (
     <aside className="border-app-border bg-surface flex min-h-0 w-full flex-col overflow-hidden rounded-xl border shadow-2xl">
@@ -556,7 +547,11 @@ function RequestDetails({
             <dl className="border-app-border bg-surface-muted grid grid-cols-2 gap-x-4 gap-y-2 rounded-lg border p-3">
               <Info
                 label={t('roomTransfer.details.preferredInspectionDate')}
-                value={request.preferredInspectionDate ? formatDate(request.preferredInspectionDate) : '—'}
+                value={
+                  request.preferredInspectionDate
+                    ? formatDate(request.preferredInspectionDate)
+                    : '—'
+                }
               />
               <Info
                 label={t('roomTransfer.details.inspectionDate')}
@@ -597,11 +592,13 @@ function RequestDetails({
           </DetailSection>
         )}
 
-        {isTransferAwaitingProcessing(request.status) && pricePreview?.recipient && pricePreview.refundAmount && (
-          <DetailSection title={t('refundRecipient.title')}>
-            <RefundRecipientCard recipient={pricePreview.recipient} />
-          </DetailSection>
-        )}
+        {isTransferAwaitingProcessing(request.status) &&
+          pricePreview?.recipient &&
+          pricePreview.refundAmount && (
+            <DetailSection title={t('refundRecipient.title')}>
+              <RefundRecipientCard recipient={pricePreview.recipient} />
+            </DetailSection>
+          )}
 
         {request.priceDifferenceAcknowledged && request.acknowledgedPriceDifference !== null && (
           <p className="soft-success rounded-lg p-3 leading-5">
@@ -966,6 +963,7 @@ function LocationCard({
   label: string
   location: RoomTransferRequest['currentLocation']
 }) {
+  const { t } = useTranslation()
   return (
     <div className="border-app-border bg-surface-muted min-w-0 rounded-lg border p-3">
       <p className="text-app-muted">{label}</p>
@@ -976,7 +974,7 @@ function LocationCard({
         </strong>
       </div>
       <p className="text-app-muted mt-1 truncate">
-        {location.bed} · {location.building}
+        {t('common.bedValue', { code: location.bed })} · {location.building}
       </p>
     </div>
   )

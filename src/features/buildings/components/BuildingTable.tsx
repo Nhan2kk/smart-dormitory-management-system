@@ -122,6 +122,7 @@ export function BuildingTable({
     },
     {
       key: 'status',
+      align: 'center',
       dataColumn: 'status',
       header: t('facilities.buildings.table.status'),
       sortKey: 'status',

@@ -8,6 +8,7 @@ import type {
   UtilityConsumptionRecord,
   UtilityMetric,
 } from '../../../common/types'
+import { formatDate } from '../../../common/utils/date'
 
 type ConsumptionHistoryCardProps = {
   metric: UtilityMetric
@@ -31,13 +32,7 @@ export function ConsumptionHistoryCard({
   const isElectricity = metric === 'electricity'
   const number = (value: number, digits = 2) =>
     new Intl.NumberFormat(locale, { maximumFractionDigits: digits }).format(value)
-  const date = (value: string) =>
-    new Intl.DateTimeFormat(locale, {
-      timeZone: 'Asia/Ho_Chi_Minh',
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-    }).format(new Date(`${value}T12:00:00+07:00`))
+  const date = (value: string) => formatDate(new Date(`${value}T12:00:00+07:00`))
   const rateUnit = isElectricity ? 'kW' : t('studentUtilities.daily.literPerHour')
 
   // Card mobile: ngày + tiền ở hàng đầu, 3 chỉ số (tiêu thụ / trung bình / cao nhất) xếp 3 cột

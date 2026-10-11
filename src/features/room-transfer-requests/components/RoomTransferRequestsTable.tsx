@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { DataTable } from '../../../common/components'
 import type { DataTableColumn, RoomTransferRequest } from '../../../common/types'
 import { STATUS_CLASS } from '../constants'
+import { formatDateTime } from '../../../common/utils/date'
 
 type RoomTransferRequestsTableProps = {
   requests: RoomTransferRequest[]
@@ -23,20 +24,11 @@ export function RoomTransferRequestsTable({
   layoutScope,
   page,
   pageSize,
-  locale,
   onSelect,
   onPageChange,
   onPageSizeChange,
 }: RoomTransferRequestsTableProps) {
   const { t } = useTranslation()
-  const formatDateTime = (value: string) =>
-    new Intl.DateTimeFormat(locale, {
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-    }).format(new Date(value))
 
   const columns: DataTableColumn<RoomTransferRequest>[] = [
     {
@@ -62,8 +54,8 @@ export function RoomTransferRequestsTable({
       minWidth: 170,
       render: (request) => (
         <>
-          <p className="text-app font-semibold">{request.studentName}</p>
-          <p className="text-app-muted mt-0.5">{request.studentCode}</p>
+          <p className="text-primary font-medium">{request.studentCode}</p>
+          <p className="text-app mt-0.5">{request.studentName}</p>
         </>
       ),
     },
@@ -76,7 +68,9 @@ export function RoomTransferRequestsTable({
           <p className="text-app font-medium">
             {request.currentLocation.room} · {request.currentLocation.floor}
           </p>
-          <p className="text-app-muted mt-0.5">{request.currentLocation.bed}</p>
+          <p className="text-app-muted mt-0.5">
+            {t('common.bedValue', { code: request.currentLocation.bed })}
+          </p>
         </>
       ),
     },
@@ -89,13 +83,16 @@ export function RoomTransferRequestsTable({
           <p className="text-app font-medium">
             {request.desiredLocation.room} · {request.desiredLocation.floor}
           </p>
-          <p className="text-app-muted mt-0.5">{request.desiredLocation.bed}</p>
+          <p className="text-app-muted mt-0.5">
+            {t('common.bedValue', { code: request.desiredLocation.bed })}
+          </p>
         </>
       ),
     },
     {
       key: 'submittedAt',
       header: t('roomTransfer.table.submittedAt'),
+      align: 'center',
       minWidth: 170,
       render: (request) => formatDateTime(request.submittedAt),
     },

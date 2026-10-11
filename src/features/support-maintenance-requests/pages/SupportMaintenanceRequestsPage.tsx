@@ -21,6 +21,7 @@ import { supportMaintenanceRequestApi } from '../api/support-maintenance-request
 import { SupportMaintenanceTable } from '../components/SupportMaintenanceTable'
 import { BILL_STATUS_CLASS, STATUS_CLASS } from '../constants'
 import { useSupportMaintenanceRequestsAdmin } from '../hooks/useSupportMaintenanceRequestsAdmin'
+import { formatDateTime } from '../../../common/utils/date'
 
 const STATUS_VALUES: SupportMaintenanceStatus[] = [
   'pending',
@@ -372,13 +373,7 @@ function RequestDetails({
             },
           ]
         : []
-  const submittedAt = new Intl.DateTimeFormat(locale, {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  }).format(new Date(request.submittedAt))
+  const submittedAt = formatDateTime(new Date(request.submittedAt))
   const canReceiveOrReject = request.status === 'pending'
   const canRepair = request.status === 'received' || request.status === 'reopened'
   // costAmount/costResponsibility only reflect the latest repair round and can go back to
@@ -571,13 +566,7 @@ function RequestDetails({
                                 </span>
                               )}
                               <span className="text-app-muted">
-                                {new Intl.DateTimeFormat(locale, {
-                                  day: '2-digit',
-                                  month: '2-digit',
-                                  year: 'numeric',
-                                  hour: '2-digit',
-                                  minute: '2-digit',
-                                }).format(new Date(item.occurredAt))}
+                                {formatDateTime(new Date(item.occurredAt))}
                               </span>
                             </span>
                             <ChevronDown
@@ -725,13 +714,7 @@ function RequestDetails({
                         <p className="text-app font-medium">{t(item.labelKey)}</p>
                         {item.occurredAt && (
                           <p className="text-app-muted">
-                            {new Intl.DateTimeFormat(locale, {
-                              day: '2-digit',
-                              month: '2-digit',
-                              year: 'numeric',
-                              hour: '2-digit',
-                              minute: '2-digit',
-                            }).format(new Date(item.occurredAt))}
+                            {formatDateTime(new Date(item.occurredAt))}
                           </p>
                         )}
                       </div>

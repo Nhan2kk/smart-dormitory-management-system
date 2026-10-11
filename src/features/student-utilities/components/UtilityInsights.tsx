@@ -1,6 +1,7 @@
 import { AlertTriangle, BellRing, CircleAlert, Info } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { UtilityAlert } from '../../../common/types'
+import { formatDateTime } from '../../../common/utils/date'
 
 const alertTone = {
   danger: { Icon: CircleAlert, className: 'soft-danger' },
@@ -8,15 +9,9 @@ const alertTone = {
   info: { Icon: Info, className: 'soft-primary' },
 } as const
 
-export function UtilityInsights({ alerts, locale }: { alerts: UtilityAlert[]; locale: string }) {
+export function UtilityInsights({ alerts }: { alerts: UtilityAlert[]; locale?: string }) {
   const { t } = useTranslation()
-  const formatTime = (value: string) =>
-    new Intl.DateTimeFormat(locale, {
-      day: '2-digit',
-      month: '2-digit',
-      hour: '2-digit',
-      minute: '2-digit',
-    }).format(new Date(value))
+  const formatTime = (value: string) => formatDateTime(value)
 
   return (
     <section className="border-app-border bg-surface flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border p-3">

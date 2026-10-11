@@ -1,8 +1,6 @@
 export type BillType = 'maintenanceCost' | 'checkoutSettlement' | 'roomTransferSettlement'
 export type BillSourceType =
-  | 'supportMaintenanceRequest'
-  | 'roomCheckoutRequest'
-  | 'roomTransferRequest'
+  'supportMaintenanceRequest' | 'roomCheckoutRequest' | 'roomTransferRequest'
 export type BillStatus = 'pending' | 'paid' | 'failed' | 'cancelled'
 
 export type Bill = {

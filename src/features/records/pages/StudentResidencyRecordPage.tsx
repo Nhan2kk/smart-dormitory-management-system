@@ -26,6 +26,7 @@ import type {
   ResidencyRecordType,
 } from '../../../common/types'
 import { useStudentResidencyRecord } from '../hooks/useStudentResidencyRecord'
+import { formatDateTime } from '../../../common/utils/date'
 
 const TYPE_CLASS: Record<ResidencyRecordType, string> = {
   new: 'soft-primary',
@@ -34,10 +35,9 @@ const TYPE_CLASS: Record<ResidencyRecordType, string> = {
 }
 
 export function StudentResidencyRecordPage() {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
   const { notify } = useAppStore()
   const { user } = useAuthStore()
-  const locale = i18n.resolvedLanguage === 'en' ? 'en-US' : 'vi-VN'
   const [copied, setCopied] = useState(false)
   const [selectedRecord, setSelectedRecord] = useState<ResidencyRecordResponse | null>(null)
 
@@ -56,13 +56,7 @@ export function StudentResidencyRecordPage() {
   const formatDate = (value: string | null | undefined) => {
     if (!value) return '—'
     try {
-      return new Intl.DateTimeFormat(locale, {
-        day: '2-digit',
-        month: '2-digit',
-        year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-      }).format(new Date(value))
+      return formatDateTime(new Date(value))
     } catch {
       return value
     }
@@ -164,6 +158,7 @@ export function StudentResidencyRecordPage() {
     {
       key: 'effectiveDate',
       header: t('records.table.effectiveDate'),
+      align: 'center',
       cellClassName: 'text-app',
       render: (record) => formatDate(record.effectiveDate),
     },

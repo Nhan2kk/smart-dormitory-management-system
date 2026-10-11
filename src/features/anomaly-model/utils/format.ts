@@ -1,3 +1,5 @@
+export { formatDateTime } from '../../../common/utils/date'
+
 import type { AnomalyGateCheck } from '../../../common/types'
 
 /** Tỷ lệ 0–1 → "98,4%". */
@@ -16,10 +18,6 @@ export function formatNumber(value: number | null | undefined, locale: string, d
     minimumFractionDigits: digits,
     maximumFractionDigits: digits,
   }).format(value)
-}
-
-export function formatDateTime(value: string | null | undefined, locale: string) {
-  return value ? new Date(value).toLocaleString(locale) : '—'
 }
 
 export function formatDuration(seconds: number | null | undefined) {

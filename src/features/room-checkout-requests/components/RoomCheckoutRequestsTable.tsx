@@ -57,8 +57,8 @@ export function RoomCheckoutRequestsTable({
       mobileRole: 'title',
       render: (request) => (
         <>
-          <p className="text-app font-semibold">{request.studentName}</p>
-          <p className="text-app-muted mt-0.5">{request.studentCode}</p>
+          <p className="text-primary font-medium">{request.studentCode}</p>
+          <p className="text-app mt-0.5">{request.studentName}</p>
         </>
       ),
     },
@@ -71,13 +71,14 @@ export function RoomCheckoutRequestsTable({
           <p className="text-app font-medium">
             {request.room} · {request.floor}
           </p>
-          <p className="text-app-muted mt-0.5">{request.bed}</p>
+          <p className="text-app-muted mt-0.5">{t('common.bedValue', { code: request.bed })}</p>
         </>
       ),
     },
     {
       key: 'expectedDate',
       header: t('roomCheckout.table.expectedDate'),
+      align: 'center',
       width: 130,
       cellClassName: 'text-app font-medium',
       render: (request) => formatDate(request.expectedCheckoutDate),
@@ -85,6 +86,7 @@ export function RoomCheckoutRequestsTable({
     {
       key: 'submittedAt',
       header: t('roomCheckout.table.submittedAt'),
+      align: 'center',
       width: 150,
       cellClassName: 'text-app',
       render: (request) => formatDateTime(request.submittedAt),

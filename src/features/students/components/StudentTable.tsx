@@ -31,7 +31,7 @@ export function StudentTable({
   onSortChange,
   layoutScope,
 }: StudentTableProps) {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
   const startIndex = (currentPage - 1) * pageSize
   const columns: DataTableColumn<Student>[] = [
     {
@@ -110,7 +110,7 @@ export function StudentTable({
       align: 'center',
       sortKey: 'dateOfBirth',
       mobileOrder: 5,
-      render: (student) => formatDate(student.dateOfBirth, i18n.resolvedLanguage),
+      render: (student) => formatDate(student.dateOfBirth),
     },
     {
       key: 'residencyStatus',

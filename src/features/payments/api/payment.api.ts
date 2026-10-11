@@ -18,7 +18,10 @@ export interface ReconciliationQuery {
 }
 
 const post = <T>(path: string, body?: unknown) =>
-  httpClient<T>(path, { method: 'POST', body: body === undefined ? undefined : JSON.stringify(body) })
+  httpClient<T>(path, {
+    method: 'POST',
+    body: body === undefined ? undefined : JSON.stringify(body),
+  })
 
 export const paymentApi = {
   searchReceivables: (query: PaymentLedgerQuery) =>
@@ -33,7 +36,10 @@ export const paymentApi = {
   filterOptions: () => post<{ buildings: string[] }>('/management/payments/filter-options'),
 
   searchReconciliation: (query: ReconciliationQuery) =>
-    post<PaginatedResponse<SepayReconciliation>>('/management/payments/sepay-transactions/search', query),
+    post<PaginatedResponse<SepayReconciliation>>(
+      '/management/payments/sepay-transactions/search',
+      query,
+    ),
 
   reconciliationSummary: () =>
     post<ReconciliationSummary>('/management/payments/sepay-transactions/summary'),

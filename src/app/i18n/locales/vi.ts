@@ -72,6 +72,8 @@ export const vi = {
     done: 'Xong',
   },
   common: {
+    actions: 'Thao tác',
+    bedValue: 'Giường {{code}}',
     confirmDeleteTitle: 'Xác nhận xóa',
     confirm: 'Xác nhận',
     changePassword: 'Đổi mật khẩu',

@@ -12,7 +12,10 @@ import type {
   RoomCheckoutChecklistAsset,
 } from '../../../common/types'
 import { attachmentApi } from '../../attachments/api/attachment.api'
-import { roomTransferRequestApi, type RoomTransferInspectBody } from '../api/room-transfer-request.api'
+import {
+  roomTransferRequestApi,
+  type RoomTransferInspectBody,
+} from '../api/room-transfer-request.api'
 
 type AssetEvaluationDraft = {
   status: 'ok' | 'issue'
@@ -258,7 +261,10 @@ export function TransferInspectionModal({
                             disabled={uploadingId === asset.id}
                             className="hidden"
                             onChange={(event) => {
-                              void handleEvidenceFiles(asset.id, Array.from(event.target.files ?? []))
+                              void handleEvidenceFiles(
+                                asset.id,
+                                Array.from(event.target.files ?? []),
+                              )
                               event.target.value = ''
                             }}
                           />

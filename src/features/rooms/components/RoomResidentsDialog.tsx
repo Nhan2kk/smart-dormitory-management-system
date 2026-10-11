@@ -17,7 +17,7 @@ type Props = {
 
 /** Sinh viên đang ở phòng (giường OCCUPIED): mã, họ tên, giường, liên hệ, thời gian ở. */
 export function RoomResidentsDialog({ room, onClose }: Props) {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
   const { notify } = useAppStore()
   const [rows, setRows] = useState<RoomResident[]>([])
   const [loading, setLoading] = useState(true)
@@ -104,7 +104,7 @@ export function RoomResidentsDialog({ room, onClose }: Props) {
       align: 'center',
       render: (row) =>
         row.startDate || row.endDate
-          ? `${formatDate(row.startDate, i18n.language)} – ${formatDate(row.endDate, i18n.language)}`
+          ? `${formatDate(row.startDate)} – ${formatDate(row.endDate)}`
           : '—',
     },
   ]

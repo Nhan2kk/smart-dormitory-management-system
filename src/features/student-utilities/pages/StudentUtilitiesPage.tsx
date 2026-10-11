@@ -159,7 +159,7 @@ export function StudentUtilitiesPage() {
 
       <UtilityMonthlyOverview metric={metric} summary={summary} records={records} locale={locale} />
 
-      <div className="grid shrink-0 mb-2 gap-3 xl:min-h-0 xl:flex-[1.35] xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      <div className="grid shrink-0 gap-3 xl:min-h-0 xl:flex-[1.35] xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <UtilityCalendar
           metric={metric}
           month={selectedMonth}

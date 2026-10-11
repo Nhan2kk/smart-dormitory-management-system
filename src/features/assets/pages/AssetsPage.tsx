@@ -23,6 +23,7 @@ import { useRooms } from '../../rooms/hooks/useRooms'
 import type { AssetRecord, AssetStatus, AssetCondition } from '../../../common/types/asset.type'
 import type { DataTableSort } from '../../../common/types'
 import { AssetTable, BedTable, type ManagedBed } from '../components/AssetTables'
+import { formatDate } from '../../../common/utils/date'
 
 const BED_STATUS_MAP = (t: TFunction): Record<string, { label: string; cls: string }> => ({
   empty: {
@@ -282,7 +283,7 @@ function AssetModal({
                       <span className="text-[13px] font-semibold text-app">{m.description}</span>
                     </div>
                     <div className="flex justify-between text-[12px] text-app-muted mt-1">
-                      <span>{new Date(m.maintenanceDate).toLocaleDateString('vi-VN')}</span>
+                      <span>{formatDate(m.maintenanceDate)}</span>
                       <span>
                         {t('facilities.assets.detailModal.performedBy')}:{' '}
                         {m.performedBy || t('facilities.assets.detailModal.none')}
@@ -760,7 +761,7 @@ export function AssetsPage() {
 
   return (
     <div className="flex h-full min-h-0 w-full flex-col gap-3 overflow-hidden text-[13px]">
-      <header className="flex shrink-0 flex-wrap items-center justify-between gap-3">
+      <header className="flex shrink-0 flex-wrap items-center justify-between gap-3 !pb-0">
         <h1 className="text-app text-[22px] font-semibold">{t('facilities.assets.title')}</h1>
         <div className="flex flex-wrap justify-end gap-2">
           <PermissionGate permission={PERMISSIONS.ASSET_MANAGE}>

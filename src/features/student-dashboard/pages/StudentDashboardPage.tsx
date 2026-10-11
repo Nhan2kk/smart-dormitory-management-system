@@ -27,6 +27,7 @@ import {
   MOCK_STUDENT_DASHBOARD_RESIDENCE,
   MOCK_STUDENT_DASHBOARD_SUMMARY,
 } from '../../../mocks/student-dashboard.mock'
+import { formatDate } from '../../../common/utils/date'
 
 export function StudentDashboardPage() {
   const { t, i18n } = useTranslation()
@@ -43,8 +44,6 @@ export function StudentDashboardPage() {
   const locale = i18n.resolvedLanguage === 'en' ? 'en-GB' : 'vi-VN'
   const formatCurrency = (amount: number) =>
     `${new Intl.NumberFormat(locale).format(amount)} ${t('studentDashboard.currency')}`
-  const formatDate = (date: string) =>
-    new Intl.DateTimeFormat(locale).format(new Date(`${date}T00:00:00`))
   const chartData: Array<{ label: string; electricity: number; water: number }> = []
   const quickActions = [
     {

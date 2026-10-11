@@ -137,7 +137,9 @@ export function ProfileEditPage() {
               </div>
               <div className="bg-surface-muted/60 rounded-lg px-2.5 py-1.5">
                 <dt className="text-app-muted text-xs">{t('profile.fields.accountNumber')}</dt>
-                <dd className="text-app font-semibold tracking-wide">{profile.payment.accountNumber || '—'}</dd>
+                <dd className="text-app font-semibold tracking-wide">
+                  {profile.payment.accountNumber || '—'}
+                </dd>
               </div>
               <div className="bg-surface-muted/60 rounded-lg px-2.5 py-1.5">
                 <dt className="text-app-muted text-xs">{t('profile.fields.bank')}</dt>

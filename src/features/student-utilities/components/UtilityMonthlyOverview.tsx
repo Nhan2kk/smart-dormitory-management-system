@@ -2,6 +2,7 @@ import { ArrowDown, ArrowUp, CalendarDays, Droplets, WalletCards, Zap } from 'lu
 import { useTranslation } from 'react-i18next'
 import { StatCard, StatCardGrid } from '../../../common/components'
 import type { UtilityConsumptionRecord, UtilityMetric, UtilitySummary } from '../../../common/types'
+import { formatDate } from '../../../common/utils/date'
 
 type UtilityMonthlyOverviewProps = {
   metric: UtilityMetric
@@ -39,14 +40,7 @@ export function UtilityMonthlyOverview({
     : null
   const unit = isElectricity ? 'kWh' : 'm³'
   const date = (value?: string) =>
-    value
-      ? new Intl.DateTimeFormat(locale, {
-          timeZone: 'Asia/Ho_Chi_Minh',
-          year: 'numeric',
-          month: '2-digit',
-          day: '2-digit',
-        }).format(new Date(`${value}T12:00:00+07:00`))
-      : t('common.noData')
+    value ? formatDate(new Date(`${value}T12:00:00+07:00`)) : t('common.noData')
   const number = (value: number) =>
     new Intl.NumberFormat(locale, { maximumFractionDigits: isElectricity ? 2 : 3 }).format(value)
 
@@ -54,7 +48,7 @@ export function UtilityMonthlyOverview({
   const label = (key: string) => t(`studentUtilities.overview.${key}`, { resource })
 
   return (
-    <StatCardGrid count={4} className="mb-2">
+    <StatCardGrid count={4}>
       <StatCard
         size="sm"
         tone={isElectricity ? 'orange' : 'blue'}

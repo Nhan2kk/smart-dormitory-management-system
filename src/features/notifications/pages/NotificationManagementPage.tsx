@@ -7,6 +7,7 @@ import type { Announcement, AnnouncementRecipient, AnnouncementStatus } from '..
 import { announcementApi } from '../api/notification.api'
 import { AnnouncementRecipientsDialog } from '../components/AnnouncementRecipientsDialog'
 import { NotificationManagementTable } from '../components/NotificationManagementTable'
+import { formatDateTime } from '../../../common/utils/date'
 
 type DeliveryStats = {
   recipientCount: number
@@ -109,13 +110,7 @@ export function NotificationManagementPage() {
     }
   }
 
-  const formatDate = (value: string | null) =>
-    value
-      ? new Intl.DateTimeFormat(locale, {
-          dateStyle: 'short',
-          timeStyle: 'short',
-        }).format(new Date(value))
-      : '—'
+  const formatDate = (value: string | null) => (value ? formatDateTime(new Date(value)) : '—')
 
   return (
     <div className="flex h-full min-h-0 flex-col gap-3 overflow-hidden text-[13px]">

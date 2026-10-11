@@ -63,7 +63,9 @@ export function TransferScheduleModal({
               </dd>
             </div>
             <div className="flex justify-between gap-3">
-              <dt className="text-app-muted">{t('roomTransfer.details.preferredInspectionDate')}</dt>
+              <dt className="text-app-muted">
+                {t('roomTransfer.details.preferredInspectionDate')}
+              </dt>
               <dd className="text-app font-semibold">{preferred ? formatDate(preferred) : '—'}</dd>
             </div>
           </dl>
@@ -78,7 +80,9 @@ export function TransferScheduleModal({
               onChange={(event) => setDate(event.target.value)}
               className="border-app-border bg-surface-muted text-app focus-token w-full rounded-lg border p-2.5"
             />
-            <span className="text-app-muted mt-1 block">{t('roomTransfer.scheduleModal.rule')}</span>
+            <span className="text-app-muted mt-1 block">
+              {t('roomTransfer.scheduleModal.rule')}
+            </span>
           </label>
           <label className="block">
             <span className="text-app mb-1 block font-semibold">

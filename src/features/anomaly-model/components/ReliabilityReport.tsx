@@ -454,7 +454,7 @@ export function ReliabilityReport({
       </StatCardGrid>
 
       {report?.note && (
-        <p className="text-app-muted text-[13px]">{localizeSystemText(report.note, t)}</p>
+        <p className="text-app-muted px-2 text-[13px]">{localizeSystemText(report.note, t)}</p>
       )}
 
       <div className="grid min-w-0 gap-3 xl:grid-cols-2">

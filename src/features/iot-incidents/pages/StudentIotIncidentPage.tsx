@@ -5,13 +5,13 @@ import { httpClient } from '../../../common/services/axios'
 import type { IotIncident } from '../../../common/types/iot-incident.type'
 import { iotIncidentTypeLabel, localizeSystemText } from '../../../common/utils/system-text'
 import { IotSeverityBadge, IotStatusBadge } from '../components/IotIncidentBadges'
+import { formatDateTime } from '../../../common/utils/date'
 
 export function StudentIotIncidentPage() {
   const { id } = useParams()
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
   const [incident, setIncident] = useState<IotIncident | null>(null)
   const [failed, setFailed] = useState(false)
-  const locale = i18n.resolvedLanguage === 'en' ? 'en-GB' : 'vi-VN'
 
   useEffect(() => {
     if (!id) return
@@ -60,7 +60,7 @@ export function StudentIotIncidentPage() {
           </p>
           <p>
             <strong>{t('iotIncidents.student.detectedAt')}</strong>{' '}
-            {new Date(incident.firstDetectedAt).toLocaleString(locale)}
+            {formatDateTime(incident.firstDetectedAt)}
           </p>
           {incident.reasons.length > 0 && (
             <div>

@@ -60,7 +60,7 @@ export function CheckoutRefundModal({
   const rows: [string, string][] = [
     [
       t('roomCheckout.details.currentRoom'),
-      `${request.building} · ${request.floor} · ${request.room} · ${request.bed}`,
+      `${request.building} · ${request.floor} · ${request.room} · ${t('common.bedValue', { code: request.bed })}`,
     ],
     [t('roomCheckout.details.expectedDate'), formatDate(request.expectedCheckoutDate)],
     [

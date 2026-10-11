@@ -30,7 +30,7 @@ export function UtilityManagementSummary({
   const occupancyRate = totalRooms > 0 ? Math.round((occupiedRooms / totalRooms) * 100) : 0
 
   return (
-    <StatCardGrid count={4} className="mb-2">
+    <StatCardGrid count={4}>
       <StatCard
         tone="orange"
         icon={Zap}

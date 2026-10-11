@@ -3,23 +3,12 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { StudentCampaignOption, StudentCampaignState } from '../../../common/types'
 import { cohortLabel } from '../../registration-campaigns/utils/cohort'
+import { formatDateTime } from '../../../common/utils/date'
 
 type Campaign = NonNullable<StudentCampaignState['campaign']>
 
 function useDateTime() {
-  const { i18n } = useTranslation()
-  const locale = i18n.resolvedLanguage === 'en' ? 'en-US' : 'vi-VN'
-  return (value: string | null) =>
-    value
-      ? new Intl.DateTimeFormat(locale, {
-          timeZone: 'Asia/Ho_Chi_Minh',
-          day: '2-digit',
-          month: '2-digit',
-          year: 'numeric',
-          hour: '2-digit',
-          minute: '2-digit',
-        }).format(new Date(value))
-      : '—'
+  return (value: string | null) => formatDateTime(value)
 }
 
 /**
@@ -41,7 +30,7 @@ export function CampaignBanner({
   const [expanded, setExpanded] = useState(false)
   const dateTime = useDateTime()
   return (
-    <section className="border-app-border mb-2 bg-surface shrink-0 rounded-xl border text-[13px]">
+    <section className="border-app-border bg-surface shrink-0 rounded-xl border text-[13px]">
       {options.length > 1 && (
         <div className="border-app-border flex flex-wrap items-center gap-2 border-b px-4 py-2.5">
           <span className="text-app-muted">{t('dormRegistration.campaign.choose')}</span>
@@ -116,9 +105,13 @@ export function CampaignBanner({
           </div>
           {option && option.buildings.length > 0 && (
             <p className="text-app">
-              <span className="font-semibold">{t('dormRegistration.campaign.buildingRemaining')}: </span>
+              <span className="font-semibold">
+                {t('dormRegistration.campaign.buildingRemaining')}:{' '}
+              </span>
               {option.buildings
-                .map((item) => `${item.buildingName} (${item.remaining ?? '∞'}/${item.quota ?? '∞'})`)
+                .map(
+                  (item) => `${item.buildingName} (${item.remaining ?? '∞'}/${item.quota ?? '∞'})`,
+                )
                 .join(', ')}
             </p>
           )}

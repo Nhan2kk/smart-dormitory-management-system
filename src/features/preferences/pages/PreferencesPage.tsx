@@ -81,12 +81,12 @@ export function PreferencesPage() {
     `flex min-h-12 items-center justify-center gap-2 rounded-xl border px-3 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${selected ? 'border-primary bg-primary/10 text-primary' : 'border-app-border bg-surface text-app interactive-muted'}`
 
   return (
-    <div className="mx-auto w-full ">
+    <div className="app-scrollbar flex h-full min-h-0 w-full flex-col overflow-y-auto lg:overflow-hidden">
       <header className="shrink-0 h-14 flex items-center">
         <h1 className="text-app text-[22px] font-semibold"> {t('preferences.title')}</h1>
       </header>
 
-      <div className="grid gap-2 lg:grid-cols-[210px_minmax(0,1fr)]">
+      <div className="grid gap-2 lg:min-h-0 lg:flex-1 lg:grid-cols-[210px_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)]">
         <nav
           aria-label={t('preferences.title')}
           className="border-app-border bg-surface flex h-fit gap-1 rounded-2xl border p-2 shadow-sm lg:flex-col"
@@ -107,8 +107,8 @@ export function PreferencesPage() {
           </a>
         </nav>
 
-        <div className="border-app-border bg-surface min-w-0 rounded-2xl border shadow-sm">
-          <div className="border-app-border border-b px-5 py-5 sm:px-7">
+        <div className="border-app-border bg-surface flex min-h-0 min-w-0 flex-col rounded-2xl border shadow-sm">
+          <div className="border-app-border shrink-0 border-b px-4 py-3 sm:px-5">
             <h2 id="appearance" className="text-app text-lg font-bold">
               {t('preferences.appearance')}
             </h2>
@@ -117,9 +117,9 @@ export function PreferencesPage() {
             </p>
           </div>
 
-          <div className="grid gap-4 p-4 sm:p-6 xl:grid-cols-2">
-            <section className="border-app-border rounded-2xl border p-4 sm:p-5">
-              <div className="mb-4 flex items-center gap-2">
+          <div className="app-scrollbar grid min-h-0 flex-1 content-start gap-3 overflow-y-auto p-3 md:grid-cols-2 xl:grid-cols-3">
+            <section className="border-app-border rounded-2xl border p-3 sm:p-4">
+              <div className="mb-3 flex items-center gap-2">
                 <span className="soft-primary grid size-8 place-items-center rounded-lg">
                   <Sun size={17} />
                 </span>
@@ -152,12 +152,12 @@ export function PreferencesPage() {
               </div>
             </section>
 
-            <section className="border-app-border rounded-2xl border p-4 sm:p-5">
+            <section className="border-app-border rounded-2xl border p-3 sm:p-4">
               <h3 className="text-app text-sm font-bold">{t('preferences.sidebarColor')}</h3>
               <p className="text-app-muted mt-1 text-xs">
                 {t('preferences.sidebarColorDescription')}
               </p>
-              <div className="mt-4 flex flex-wrap items-center gap-2.5">
+              <div className="mt-3 flex flex-wrap items-center gap-2.5">
                 {SIDEBAR_COLORS.map((color) => (
                   <button
                     key={color}
@@ -194,7 +194,7 @@ export function PreferencesPage() {
                   />
                 </label>
               </div>
-              <label className="border-app-border text-app mt-5 flex cursor-pointer items-center justify-between gap-3 border-t pt-4 text-[13px] font-medium">
+              <label className="border-app-border text-app mt-3 flex cursor-pointer items-center justify-between gap-3 border-t pt-3 text-[13px] font-medium">
                 <span>{t('preferences.sidebarGradient')}</span>
                 <input
                   type="checkbox"
@@ -264,12 +264,12 @@ export function PreferencesPage() {
               )}
             </section>
 
-            <section className="border-app-border rounded-2xl border p-4 sm:p-5">
+            <section className="border-app-border rounded-2xl border p-3 sm:p-4">
               <h3 className="text-app text-sm font-bold">{t('preferences.backgroundColor')}</h3>
               <p className="text-app-muted mt-1 text-xs">
                 {t('preferences.backgroundColorDescription')}
               </p>
-              <div className="mt-4 flex flex-wrap items-center gap-2.5">
+              <div className="mt-3 flex flex-wrap items-center gap-2.5">
                 <button
                   type="button"
                   aria-label={t('preferences.followSidebar')}
@@ -343,7 +343,7 @@ export function PreferencesPage() {
               </p>
             </section>
 
-            <section className="border-app-border rounded-2xl border p-4 sm:p-5">
+            <section className="border-app-border rounded-2xl border p-3 sm:p-4">
               <div className="flex items-center gap-2">
                 <span className="soft-primary grid size-8 place-items-center rounded-lg">
                   <Type size={17} aria-hidden="true" />
@@ -353,7 +353,7 @@ export function PreferencesPage() {
                   <p className="text-app-muted text-xs">{t('preferences.textColorDescription')}</p>
                 </div>
               </div>
-              <div className="mt-4 flex flex-wrap items-center gap-2.5">
+              <div className="mt-3 flex flex-wrap items-center gap-2.5">
                 {textColors.map((color) => (
                   <button
                     key={color}
@@ -400,8 +400,8 @@ export function PreferencesPage() {
               </p>
             </section>
 
-            <section id="language" className="border-app-border rounded-2xl border p-4 sm:p-5">
-              <div className="mb-4 flex items-center gap-2">
+            <section id="language" className="border-app-border rounded-2xl border p-3 sm:p-4">
+              <div className="mb-3 flex items-center gap-2">
                 <span className="soft-primary grid size-8 place-items-center rounded-lg">
                   <Languages size={17} />
                 </span>
@@ -430,8 +430,8 @@ export function PreferencesPage() {
               </div>
             </section>
 
-            <section className="border-app-border rounded-2xl border p-4 sm:p-5">
-              <div className="mb-4 flex items-center gap-2">
+            <section className="border-app-border rounded-2xl border p-3 sm:p-4">
+              <div className="mb-3 flex items-center gap-2">
                 <span className="soft-primary grid size-8 place-items-center rounded-lg">
                   <LayoutDashboard size={17} />
                 </span>
@@ -440,7 +440,7 @@ export function PreferencesPage() {
                   <p className="text-app-muted text-xs">{t('preferences.previewDescription')}</p>
                 </div>
               </div>
-              <div className="border-app-border bg-canvas flex h-36 overflow-hidden rounded-xl border shadow-inner">
+              <div className="border-app-border bg-canvas flex h-28 overflow-hidden rounded-xl border shadow-inner">
                 <div className="sidebar-surface flex w-28 shrink-0 flex-col gap-2 border-r p-2.5">
                   <div className="mb-1 grid size-6 place-items-center rounded-md bg-white/15">
                     <LayoutDashboard size={14} aria-hidden="true" />
@@ -478,7 +478,7 @@ export function PreferencesPage() {
             </section>
           </div>
 
-          <div className="border-app-border flex flex-wrap items-center justify-between gap-3 border-t px-4 py-4 sm:px-6">
+          <div className="border-app-border flex shrink-0 flex-wrap items-center justify-between gap-3 border-t px-4 py-3 sm:px-5">
             <p className="text-app-muted text-xs">{t('preferences.savedAutomatically')}</p>
             <button
               type="button"

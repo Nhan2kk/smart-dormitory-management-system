@@ -38,6 +38,9 @@ export function SepayReconciliationPanel({
   const [resolving, setResolving] = useState<SepayReconciliation | null>(null)
   const start = ((pagination.currentPage ?? 1) - 1) * (pagination.pageSize ?? 0)
 
+  // Cột thao tác chỉ có nút "Xử lý" cho dòng cần xử lý; không có dòng nào thì bỏ hẳn cột.
+  const hasReviewRows = rows.some((row) => row.status === 'REVIEW_REQUIRED')
+
   const columns: DataTableColumn<SepayReconciliation>[] = [
     {
       key: 'index',
@@ -146,19 +149,24 @@ export function SepayReconciliationPanel({
           : t('paymentManagement.reconciliation.reasons.MATCHED')
       },
     },
-    {
+  ]
+  if (hasReviewRows)
+    columns.push({
       key: 'actions',
       header: '',
       align: 'center',
       width: 130,
       render: (row) =>
         row.status === 'REVIEW_REQUIRED' ? (
-          <Button variant="secondary" className="whitespace-nowrap" onClick={() => setResolving(row)}>
+          <Button
+            variant="secondary"
+            className="whitespace-nowrap"
+            onClick={() => setResolving(row)}
+          >
             {t('paymentManagement.reconciliation.resolve')}
           </Button>
         ) : null,
-    },
-  ]
+    })
 
   return (
     <>
@@ -254,17 +262,23 @@ function ResolveDialog({
           <dl className="bg-surface-muted grid grid-cols-2 gap-x-4 gap-y-2 rounded-lg p-3">
             <dt className="text-app-muted">{t('paymentManagement.table.student')}</dt>
             <dd className="text-right font-medium">{row.studentName ?? '—'}</dd>
-            <dt className="text-app-muted">{t('paymentManagement.reconciliation.table.paymentCode')}</dt>
+            <dt className="text-app-muted">
+              {t('paymentManagement.reconciliation.table.paymentCode')}
+            </dt>
             <dd className="text-right font-medium">{row.paymentCode ?? '—'}</dd>
             <dt className="text-app-muted">{t('paymentManagement.reconciliation.table.amount')}</dt>
             <dd className="text-right font-medium">{money(row.transferAmount)}</dd>
             <dt className="text-app-muted">{t('paymentManagement.reconciliation.table.reason')}</dt>
             <dd className="text-danger text-right font-medium">
-              {row.reviewReason ? t(`paymentManagement.reconciliation.reasons.${row.reviewReason}`) : '—'}
+              {row.reviewReason
+                ? t(`paymentManagement.reconciliation.reasons.${row.reviewReason}`)
+                : '—'}
             </dd>
           </dl>
           <label className="block">
-            <span className="text-app font-medium">{t('paymentManagement.reconciliation.noteLabel')}</span>
+            <span className="text-app font-medium">
+              {t('paymentManagement.reconciliation.noteLabel')}
+            </span>
             <textarea
               value={note}
               onChange={(event) => setNote(event.target.value)}

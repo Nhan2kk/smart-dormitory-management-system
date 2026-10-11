@@ -811,7 +811,7 @@ export function RoomsPage() {
 
       <div className="flex h-full flex-col overflow-hidden">
         {/* ── Page header ── */}
-        <div className="flex shrink-0 items-center justify-between">
+        <div className="flex shrink-0 items-center justify-between !pb-0">
           <div>
             <h1 className="mt-0.5 text-[22px] font-semibold text-app">
               {t('facilities.rooms.title')}

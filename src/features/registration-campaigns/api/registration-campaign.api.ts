@@ -26,7 +26,12 @@ export type CampaignSaveBody = {
 }
 
 /** Lượt đã dùng/còn lại. used = chờ thanh toán + đã thanh toán + đã duyệt; remaining null = không giới hạn. */
-export type QuotaUsage = { quota: number | null; used: number; pending: number; remaining: number | null }
+export type QuotaUsage = {
+  quota: number | null
+  used: number
+  pending: number
+  remaining: number | null
+}
 
 export type CampaignStats = {
   total: QuotaUsage
@@ -42,7 +47,12 @@ export type CampaignStats = {
     buildingName: string
     usage: QuotaUsage
     freeBeds: number
-    floors: Array<{ floorId: string; floorName: string; gender: 'male' | 'female' | null; freeBeds: number }>
+    floors: Array<{
+      floorId: string
+      floorName: string
+      gender: 'male' | 'female' | null
+      freeBeds: number
+    }>
   }>
 }
 
@@ -62,10 +72,12 @@ type CampaignDto = Omit<
   createdAt: string
   updatedAt: string
   version: number
-  audiences: Array<Omit<CampaignSaveBody['audiences'][number], 'checkInStart' | 'checkInEnd'> & {
-    checkInStart: string | null
-    checkInEnd: string | null
-  }>
+  audiences: Array<
+    Omit<CampaignSaveBody['audiences'][number], 'checkInStart' | 'checkInEnd'> & {
+      checkInStart: string | null
+      checkInEnd: string | null
+    }
+  >
 }
 
 export type CampaignSearch = {
@@ -76,7 +88,6 @@ export type CampaignSearch = {
   fromDate?: string
   toDate?: string
 }
-
 
 export function toCampaign(dto: CampaignDto): RegistrationCampaign {
   return {
@@ -115,25 +126,33 @@ const path = '/management/registration-campaigns'
 export const registrationCampaignApi = {
   async search(query: CampaignSearch) {
     const result = await httpClient<PaginatedResponse<CampaignDto>>(`${path}/search`, {
-      method: 'POST', body: JSON.stringify(query),
+      method: 'POST',
+      body: JSON.stringify(query),
     })
     return { ...result, content: result.content.map(toCampaign) }
   },
   async details(id: string) {
     const result = await httpClient<CampaignDto>(`${path}/details`, {
-      method: 'POST', body: JSON.stringify({ id }),
+      method: 'POST',
+      body: JSON.stringify({ id }),
     })
     return toCampaign(result)
   },
   async create(body: CampaignSaveBody) {
-    return toCampaign(await httpClient<CampaignDto>(path, {
-      method: 'POST', body: JSON.stringify(body),
-    }))
+    return toCampaign(
+      await httpClient<CampaignDto>(path, {
+        method: 'POST',
+        body: JSON.stringify(body),
+      }),
+    )
   },
   async update(id: string, body: CampaignSaveBody) {
-    return toCampaign(await httpClient<CampaignDto>(`${path}/${id}/update`, {
-      method: 'POST', body: JSON.stringify(body),
-    }))
+    return toCampaign(
+      await httpClient<CampaignDto>(`${path}/${id}/update`, {
+        method: 'POST',
+        body: JSON.stringify(body),
+      }),
+    )
   },
   /** Lượt đã dùng/còn lại theo đợt, khóa và tòa (kèm giường trống theo tầng). */
   async stats(id: string) {

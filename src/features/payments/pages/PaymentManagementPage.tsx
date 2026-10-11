@@ -30,6 +30,7 @@ import { paymentApi } from '../api/payment.api'
 import { BillsTable, ReceivablesTable, TransactionsTable } from '../components/PaymentTables'
 import { SepayReconciliationPanel } from '../components/SepayReconciliationPanel'
 import { usePagedResource, useRemoteResource } from '../../../common/hooks/useRemoteResource'
+import { formatDateTime } from '../../../common/utils/date'
 
 type PaymentFilters = {
   billStatus: 'all' | BillStatus
@@ -135,8 +136,8 @@ export function PaymentManagementPage() {
   })
 
   // Tòa có khoản thu (lấy từ dữ liệu thanh toán) cho bộ lọc.
-  const buildings = useRemoteResource('buildings', true, () => paymentApi.filterOptions()).data
-    ?.buildings ?? []
+  const buildings =
+    useRemoteResource('buildings', true, () => paymentApi.filterOptions()).data?.buildings ?? []
 
   // Thẻ thống kê khoản phải thu: cùng bộ lọc với danh sách, trừ trạng thái và phân trang.
   const summaryQuery = {
@@ -165,12 +166,7 @@ export function PaymentManagementPage() {
 
   const locale = i18n.resolvedLanguage === 'en' ? 'en-US' : 'vi-VN'
   const money = (value: number) => new Intl.NumberFormat(locale).format(value)
-  const dateTime = (value: string) =>
-    new Intl.DateTimeFormat(i18n.resolvedLanguage === 'en' ? 'en-GB' : 'vi-VN', {
-      dateStyle: 'short',
-      timeStyle: 'short',
-      timeZone: 'Asia/Ho_Chi_Minh',
-    }).format(new Date(value))
+  const dateTime = (value: string) => formatDateTime(new Date(value))
 
   const optionLabel = (optionKey: string, option: string) =>
     optionKey === 'paymentManagement.buildings' && option !== 'all'
@@ -199,9 +195,8 @@ export function PaymentManagementPage() {
       { key: 'billStatus', optionKey: 'bills.status' },
       { key: 'billType', optionKey: 'bills.type' },
     ],
-    reconciliation: [
-      { key: 'reconciliationStatus', optionKey: 'paymentManagement.reconciliation.status' },
-    ],
+    // Trạng thái đối soát lọc bằng dãy nút ngay trên bảng, không có tìm kiếm nâng cao.
+    reconciliation: [],
   }
   const activeChips = chipFields[tab]
     .filter(({ key }) => filters[key] !== DEFAULT_PAYMENT_FILTERS[key])
@@ -275,7 +270,7 @@ export function PaymentManagementPage() {
         ))}
       </nav>
 
-      <section className="border-app-border bg-surface my-2 shrink-0 rounded-xl border p-3">
+      <section className="border-app-border bg-surface shrink-0 rounded-xl border p-3">
         <SearchToolbar<PaymentFilters>
           keyword={keyword}
           onSearch={(value) => {
@@ -290,95 +285,94 @@ export function PaymentManagementPage() {
             setPage(1)
           }}
           activeChips={activeChips}
-          renderFields={(draft, setField) => {
-            if (tab === 'bills') {
-              return (
-                <>
-                  <SearchSelect
-                    label={t('paymentManagement.filters.status')}
-                    value={draft.billStatus}
-                    onChange={(value) => setField('billStatus', value as 'all' | BillStatus)}
-                    options={selectOptions(
-                      ['all', 'pending', 'paid', 'failed', 'cancelled'],
-                      'bills.status',
-                    )}
-                  />
-                  <SearchSelect
-                    label={t('bills.table.billType')}
-                    value={draft.billType}
-                    onChange={(value) => setField('billType', value as 'all' | BillType)}
-                    options={selectOptions(
-                      ['all', 'maintenanceCost', 'checkoutSettlement', 'roomTransferSettlement'],
-                      'bills.type',
-                    )}
-                  />
-                </>
-              )
-            }
-            if (tab === 'reconciliation') {
-              return (
-                <SearchSelect
-                  label={t('paymentManagement.filters.reconciliationStatus')}
-                  value={draft.reconciliationStatus}
-                  onChange={(value) =>
-                    setField('reconciliationStatus', value as 'all' | ReconciliationStatus)
+          renderFields={
+            tab === 'reconciliation'
+              ? undefined
+              : (draft, setField) => {
+                  if (tab === 'bills') {
+                    return (
+                      <>
+                        <SearchSelect
+                          label={t('paymentManagement.filters.status')}
+                          value={draft.billStatus}
+                          onChange={(value) => setField('billStatus', value as 'all' | BillStatus)}
+                          options={selectOptions(
+                            ['all', 'pending', 'paid', 'failed', 'cancelled'],
+                            'bills.status',
+                          )}
+                        />
+                        <SearchSelect
+                          label={t('bills.table.billType')}
+                          value={draft.billType}
+                          onChange={(value) => setField('billType', value as 'all' | BillType)}
+                          options={selectOptions(
+                            [
+                              'all',
+                              'maintenanceCost',
+                              'checkoutSettlement',
+                              'roomTransferSettlement',
+                            ],
+                            'bills.type',
+                          )}
+                        />
+                      </>
+                    )
                   }
-                  options={selectOptions(
-                    RECONCILIATION_STATUSES,
-                    'paymentManagement.reconciliation.status',
-                  )}
-                />
-              )
-            }
-            return (
-              <>
-                <SearchDateRange
-                  label={t(
-                    tab === 'transactions'
-                      ? 'paymentManagement.filters.paidTime'
-                      : 'paymentManagement.filters.createdTime',
-                  )}
-                  from={draft.dateFrom}
-                  to={draft.dateTo}
-                  onFromChange={(value) => setField('dateFrom', value)}
-                  onToChange={(value) => setField('dateTo', value)}
-                />
-                <SearchSelect
-                  label={t('paymentManagement.filters.building')}
-                  value={draft.building}
-                  onChange={(value) => setField('building', value)}
-                  options={selectOptions(['all', ...buildings], 'paymentManagement.buildings')}
-                />
-                {tab === 'transactions' ? (
-                  <SearchSelect
-                    label={t('paymentManagement.filters.method')}
-                    value={draft.method}
-                    onChange={(value) => setField('method', value as 'all' | PaymentMethod)}
-                    options={selectOptions(
-                      ['all', 'transfer', 'cash', 'other'],
-                      'paymentManagement.methods',
-                    )}
-                  />
-                ) : (
-                  <SearchSelect
-                    label={t('paymentManagement.filters.status')}
-                    value={draft.status}
-                    onChange={(value) => setField('status', value as 'all' | ManagedPaymentStatus)}
-                    options={selectOptions(
-                      ['all', 'paid', 'unpaid', 'overdue'],
-                      'paymentManagement.status',
-                    )}
-                  />
-                )}
-                <SearchSelect
-                  label={t('paymentManagement.filters.chargeType')}
-                  value={draft.chargeType}
-                  onChange={(value) => setField('chargeType', value as 'all' | ChargeType)}
-                  options={selectOptions(CHARGE_TYPES, 'paymentManagement.chargeTypes')}
-                />
-              </>
-            )
-          }}
+                  return (
+                    <>
+                      <SearchDateRange
+                        label={t(
+                          tab === 'transactions'
+                            ? 'paymentManagement.filters.paidTime'
+                            : 'paymentManagement.filters.createdTime',
+                        )}
+                        from={draft.dateFrom}
+                        to={draft.dateTo}
+                        onFromChange={(value) => setField('dateFrom', value)}
+                        onToChange={(value) => setField('dateTo', value)}
+                      />
+                      <SearchSelect
+                        label={t('paymentManagement.filters.building')}
+                        value={draft.building}
+                        onChange={(value) => setField('building', value)}
+                        options={selectOptions(
+                          ['all', ...buildings],
+                          'paymentManagement.buildings',
+                        )}
+                      />
+                      {tab === 'transactions' ? (
+                        <SearchSelect
+                          label={t('paymentManagement.filters.method')}
+                          value={draft.method}
+                          onChange={(value) => setField('method', value as 'all' | PaymentMethod)}
+                          options={selectOptions(
+                            ['all', 'transfer', 'cash', 'other'],
+                            'paymentManagement.methods',
+                          )}
+                        />
+                      ) : (
+                        <SearchSelect
+                          label={t('paymentManagement.filters.status')}
+                          value={draft.status}
+                          onChange={(value) =>
+                            setField('status', value as 'all' | ManagedPaymentStatus)
+                          }
+                          options={selectOptions(
+                            ['all', 'paid', 'unpaid', 'overdue'],
+                            'paymentManagement.status',
+                          )}
+                        />
+                      )}
+                      <SearchSelect
+                        label={t('paymentManagement.filters.chargeType')}
+                        value={draft.chargeType}
+                        onChange={(value) => setField('chargeType', value as 'all' | ChargeType)}
+                        options={selectOptions(CHARGE_TYPES, 'paymentManagement.chargeTypes')}
+                      />
+                    </>
+                  )
+                }
+          }
         />
       </section>
 
@@ -406,7 +400,7 @@ export function PaymentManagementPage() {
         </StatCardGrid>
       )}
 
-      <section className="border-app-border bg-surface mt-2 flex min-h-[520px] shrink-0 flex-col overflow-hidden rounded-xl border xl:min-h-0 xl:flex-1">
+      <section className="border-app-border bg-surface flex min-h-[520px] shrink-0 flex-col overflow-hidden rounded-xl border xl:min-h-0 xl:flex-1">
         {(tab === 'receivables' || tab === 'reconciliation' || tab === 'transactions') && (
           <div className="border-app-border flex shrink-0 flex-wrap items-center gap-2 border-b p-3">
             {tab === 'receivables' &&
@@ -438,7 +432,8 @@ export function PaymentManagementPage() {
                   onClick={() => setReconciliationFilter(item)}
                   className={`${filters.reconciliationStatus === item ? 'border-primary text-primary soft-primary' : 'border-app-border text-app-muted'} rounded-lg border px-3 py-2 font-medium`}
                 >
-                  {t(`paymentManagement.reconciliation.status.${item}`)} ({reconciliationCount(item)})
+                  {t(`paymentManagement.reconciliation.status.${item}`)} (
+                  {reconciliationCount(item)})
                 </button>
               ))}
             {tab === 'transactions' && (

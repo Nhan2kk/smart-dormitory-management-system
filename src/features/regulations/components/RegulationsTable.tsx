@@ -4,6 +4,7 @@ import { createActionsColumn, DataTable } from '../../../common/components'
 import { PERMISSIONS } from '../../../common/constants'
 import type { DataTableColumn, RegulationDocument, RegulationStatus } from '../../../common/types'
 import { formatBytes } from '../utils'
+import { formatDate } from '../../../common/utils/date'
 
 type RegulationsTableProps = {
   documents: RegulationDocument[]
@@ -28,7 +29,7 @@ export function RegulationsTable({
   onEdit,
   onDelete,
 }: RegulationsTableProps) {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
 
   const columns: DataTableColumn<RegulationDocument>[] = [
     {
@@ -83,10 +84,7 @@ export function RegulationsTable({
       align: 'center',
       width: 120,
       sortValue: (document) => new Date(document.updatedAt),
-      render: (document) =>
-        new Intl.DateTimeFormat(i18n.resolvedLanguage, { dateStyle: 'short' }).format(
-          new Date(document.updatedAt),
-        ),
+      render: (document) => formatDate(new Date(document.updatedAt)),
     },
     {
       key: 'status',

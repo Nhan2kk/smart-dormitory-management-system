@@ -2,10 +2,7 @@ export type PaymentTab = 'receivables' | 'transactions' | 'bills' | 'reconciliat
 export type ManagedPaymentStatus = 'paid' | 'unpaid' | 'overdue'
 /** Loại khoản thu thực có trong hệ thống: phí đăng ký KTX và các loại hoá đơn phát sinh. */
 export type ChargeType =
-  | 'registration'
-  | 'maintenanceCost'
-  | 'checkoutSettlement'
-  | 'roomTransferSettlement'
+  'registration' | 'maintenanceCost' | 'checkoutSettlement' | 'roomTransferSettlement'
 export type PaymentMethod = 'transfer' | 'cash' | 'other'
 export type PaymentSourceType = 'REGISTRATION' | 'BILL'
 

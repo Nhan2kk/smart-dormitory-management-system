@@ -42,6 +42,7 @@ import { CheckoutRefundSummary } from '../components/CheckoutRefundSummary'
 import { RoomCheckoutRequestsTable } from '../components/RoomCheckoutRequestsTable'
 import { CHECKOUT_STATUS_CLASS as STATUS_CLASS, CHECKOUT_STATUS_VALUES } from '../constants'
 import { useRoomCheckoutRequestsAdmin } from '../hooks/useRoomCheckoutRequestsAdmin'
+import { formatDate, formatDateTime } from '../../../common/utils/date'
 
 const STATUS_VALUES = CHECKOUT_STATUS_VALUES
 
@@ -114,29 +115,16 @@ export function RoomCheckoutRequestsPage() {
   useNotifyRefresh([ROUTE_PATHS.roomCheckoutRequests], () => {
     void reload()
     if (linkedRequest) {
-      void roomCheckoutRequestApi.getById(linkedRequest.id).then(setLinkedRequest).catch(() => undefined)
+      void roomCheckoutRequestApi
+        .getById(linkedRequest.id)
+        .then(setLinkedRequest)
+        .catch(() => undefined)
     }
   })
 
   const selected =
     items.find((item) => item.id === selectedId) ??
     (linkedRequest?.id === selectedId ? linkedRequest : null)
-
-  const formatDateTime = (value: string) =>
-    new Intl.DateTimeFormat(locale, {
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-    }).format(new Date(value))
-
-  const formatDate = (value: string) =>
-    new Intl.DateTimeFormat(locale, {
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric',
-    }).format(new Date(`${value}T00:00:00`))
 
   const money = (value: number) => `${new Intl.NumberFormat(locale).format(value)} đ`
 
@@ -446,19 +434,9 @@ function CheckoutDetails({
       </aside>
     )
   }
-  const dateTime = (value: string) =>
-    new Intl.DateTimeFormat(locale, {
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-    }).format(new Date(value))
-  const date = new Intl.DateTimeFormat(locale).format(
-    new Date(`${request.expectedCheckoutDate}T00:00:00`),
-  )
-  const formatInspectionDate = (value: string) =>
-    new Intl.DateTimeFormat(locale).format(new Date(`${value}T00:00:00`))
+  const dateTime = (value: string) => formatDateTime(new Date(value))
+  const date = formatDate(new Date(`${request.expectedCheckoutDate}T00:00:00`))
+  const formatInspectionDate = (value: string) => formatDate(new Date(`${value}T00:00:00`))
   // Còn giữ giường: đã duyệt nhưng chưa đến hết ngày trả phòng, hoặc đang chờ sinh viên tất toán
   const canForceComplete =
     request.status === 'awaiting_settlement' ||
@@ -554,7 +532,7 @@ function CheckoutDetails({
                 {request.room} · {request.floor}
               </strong>
               <p className="text-app-muted mt-1">
-                {request.bed} · {request.building}
+                {t('common.bedValue', { code: request.bed })} · {request.building}
               </p>
             </div>
           </div>

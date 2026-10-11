@@ -241,6 +241,18 @@ table tbody td[data-column='status'] * {
   opacity: 0.6;
 }
 
+/* Nút nền primary viết tay (không qua <Button>) cũng theo màu sidebar để đồng bộ toàn hệ thống. */
+button.bg-primary,
+a.bg-primary {
+  background-color: var(--app-sidebar-dark, var(--palette-navy));
+  color: #ffffff;
+}
+
+button.bg-primary:hover:not(:disabled),
+a.bg-primary:hover {
+  background-color: color-mix(in srgb, var(--app-sidebar-dark, var(--palette-navy)) 86%, #ffffff);
+}
+
 [data-theme='dark'] .btn-sidebar {
   border-color: color-mix(in srgb, var(--app-sidebar-color, var(--palette-sky)) 40%, transparent);
 }

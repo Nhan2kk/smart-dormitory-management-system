@@ -1,11 +1,7 @@
 import { httpClient } from '../../../common/services/axios'
 import { isNotFoundError } from '../../../common/services/interceptor'
 import type { PaymentQr, PaymentStatus } from '../../../common/types/registration-payment.type'
-import type {
-  PricingPeriod,
-  RegistrationRecord,
-  StudentCampaignState,
-} from '../../../common/types'
+import type { PricingPeriod, RegistrationRecord, StudentCampaignState } from '../../../common/types'
 
 export interface RegistrationCreateBody {
   campaignId: string
@@ -46,9 +42,12 @@ export const registrationApi = {
   },
 
   async getPaymentStatus(id: string): Promise<PaymentStatus> {
-    return httpClient<PaymentStatus>(`/student/registrations/${encodeURIComponent(id)}/payment-status`, {
-      method: 'POST',
-    })
+    return httpClient<PaymentStatus>(
+      `/student/registrations/${encodeURIComponent(id)}/payment-status`,
+      {
+        method: 'POST',
+      },
+    )
   },
 
   async cancel(id: string): Promise<RegistrationRecord> {

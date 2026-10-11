@@ -1,3 +1,4 @@
+import { formatDateTime } from './date'
 function isSameDay(left: Date, right: Date) {
   return (
     left.getFullYear() === right.getFullYear() &&
@@ -8,10 +9,7 @@ function isSameDay(left: Date, right: Date) {
 
 export function formatNotificationTime(value: string, locale = 'vi', now = new Date()) {
   const sentAt = new Date(value)
-  if (!isSameDay(sentAt, now))
-    return new Intl.DateTimeFormat(locale, { dateStyle: 'short', timeStyle: 'short' }).format(
-      sentAt,
-    )
+  if (!isSameDay(sentAt, now)) return formatDateTime(sentAt)
   const minutes = Math.max(0, Math.floor((now.getTime() - sentAt.getTime()) / 60_000))
   const formatter = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' })
   return minutes < 60

@@ -51,7 +51,15 @@ export function ResponsiveTable<T>({
       >
         <colgroup>
           {columns.map((column) => (
-            <col key={column.key} style={{ width: column.width, minWidth: column.minWidth }} />
+            <col
+              key={column.key}
+              // Cột STT luôn 50px, đồng bộ với DataTable.
+              style={
+                column.dataColumn === 'index'
+                  ? { width: 50, minWidth: 50, maxWidth: 50 }
+                  : { width: column.width, minWidth: column.minWidth }
+              }
+            />
           ))}
         </colgroup>
         <thead className="table-head text-app-muted">
@@ -59,7 +67,7 @@ export function ResponsiveTable<T>({
             {columns.map((column) => (
               <th
                 key={column.key}
-                className={`px-3 py-2.5 font-semibold ${ALIGN_CLASS[column.align ?? 'center']} ${column.headerClassName ?? ''}`}
+                className={`${column.dataColumn === 'index' ? 'px-1' : 'px-3'} py-2.5 font-semibold ${ALIGN_CLASS[column.align ?? 'center']} ${column.headerClassName ?? ''}`}
               >
                 {column.header}
               </th>
@@ -82,7 +90,7 @@ export function ResponsiveTable<T>({
                   <td
                     key={column.key}
                     data-column={column.dataColumn}
-                    className={`px-3 py-2.5 ${ALIGN_CLASS[column.align ?? 'left']} ${column.cellClassName ?? ''}`}
+                    className={`${column.dataColumn === 'index' ? 'px-1' : 'px-3'} py-2.5 ${ALIGN_CLASS[column.align ?? 'left']} ${column.cellClassName ?? ''}`}
                   >
                     {column.render(row, index)}
                   </td>

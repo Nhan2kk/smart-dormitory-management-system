@@ -35,13 +35,15 @@ export interface FloorQuery {
 export const floorApi = {
   async getAll(query: FloorQuery = {}): Promise<PaginatedResponse<FloorRecord>> {
     return httpClient<PaginatedResponse<FloorRecord>>('/management/floors/searchRequest', {
-      method: 'POST', body: JSON.stringify({ page: 0, size: 10, ...query }),
+      method: 'POST',
+      body: JSON.stringify({ page: 0, size: 10, ...query }),
     })
   },
 
   async getById(id: string): Promise<FloorRecord> {
     return httpClient<FloorRecord>('/management/floors/detail', {
-      method: 'POST', body: JSON.stringify({ id }),
+      method: 'POST',
+      body: JSON.stringify({ id }),
     })
   },
 
@@ -61,13 +63,15 @@ export const floorApi = {
 
   async remove(id: string): Promise<void> {
     return httpClient<void>('/management/floors/delete', {
-      method: 'POST', body: JSON.stringify({ id }),
+      method: 'POST',
+      body: JSON.stringify({ id }),
     })
   },
 
   async getAvailableForStudent(query: FloorQuery = {}): Promise<PaginatedResponse<FloorRecord>> {
     return httpClient<PaginatedResponse<FloorRecord>>('/student/facilities/floors/searchRequest', {
-      method: 'POST', body: JSON.stringify({ page: 0, size: 100, ...query }),
+      method: 'POST',
+      body: JSON.stringify({ page: 0, size: 100, ...query }),
     })
   },
 }

@@ -77,7 +77,7 @@ export function UtilityManagementAnalytics({
   )
 
   return (
-    <div className="grid shrink-0 mb-2 gap-3 xl:min-h-0 xl:flex-[0.8] xl:grid-cols-12">
+    <div className="grid shrink-0 gap-3 xl:min-h-0 xl:flex-[0.8] xl:grid-cols-12">
       <article className="border-app-border bg-surface flex min-h-56 flex-col rounded-xl border p-3 xl:col-span-5 xl:min-h-0">
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-app flex items-center gap-2 text-sm font-semibold">

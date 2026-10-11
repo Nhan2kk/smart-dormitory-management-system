@@ -42,7 +42,8 @@ export const buildingApi = {
 
   async getById(id: string): Promise<BuildingRecord> {
     return httpClient<BuildingRecord>('/management/buildings/detail', {
-      method: 'POST', body: JSON.stringify({ id }),
+      method: 'POST',
+      body: JSON.stringify({ id }),
     })
   },
 
@@ -73,16 +74,20 @@ export const buildingApi = {
 
   async remove(id: string): Promise<void> {
     return httpClient<void>('/management/buildings/delete', {
-      method: 'POST', body: JSON.stringify({ id }),
+      method: 'POST',
+      body: JSON.stringify({ id }),
     })
   },
 
   async getAvailableForStudent(
     query: BuildingQuery = {},
   ): Promise<PaginatedResponse<BuildingRecord>> {
-    return httpClient<PaginatedResponse<BuildingRecord>>('/student/facilities/buildings/searchRequest', {
-      method: 'POST',
-      body: JSON.stringify({ page: 0, size: 100, ...query }),
-    })
+    return httpClient<PaginatedResponse<BuildingRecord>>(
+      '/student/facilities/buildings/searchRequest',
+      {
+        method: 'POST',
+        body: JSON.stringify({ page: 0, size: 100, ...query }),
+      },
+    )
   },
 }

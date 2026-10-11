@@ -67,7 +67,12 @@ export type StudentCampaignOption = {
   audience: StudentCampaignAudience | null
   cohortRemaining: number | null
   totalRemaining: number
-  buildings: Array<{ buildingId: string; buildingName: string; quota: number | null; remaining: number | null }>
+  buildings: Array<{
+    buildingId: string
+    buildingName: string
+    quota: number | null
+    remaining: number | null
+  }>
 }
 
 export type StudentCampaignState = {

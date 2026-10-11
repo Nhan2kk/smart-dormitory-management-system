@@ -351,11 +351,11 @@ export function TrainingJobDetail({ jobId, onClose }: TrainingJobDetailProps) {
                     { label: t('anomalyModel.history.requestedBy'), value: job.requestedBy ?? '—' },
                     {
                       label: t('anomalyModel.history.startedAt'),
-                      value: formatDateTime(job.startedAt, locale),
+                      value: formatDateTime(job.startedAt),
                     },
                     {
                       label: t('anomalyModel.detail.finishedAt'),
-                      value: formatDateTime(job.finishedAt, locale),
+                      value: formatDateTime(job.finishedAt),
                     },
                     {
                       label: t('anomalyModel.history.duration'),
@@ -412,7 +412,7 @@ export function TrainingJobDetail({ jobId, onClose }: TrainingJobDetailProps) {
                       {
                         label: t('anomalyModel.detail.timeRange'),
                         value: job.data.timeRange
-                          ? `${formatDateTime(job.data.timeRange.from, locale)} → ${formatDateTime(job.data.timeRange.to, locale)}`
+                          ? `${formatDateTime(job.data.timeRange.from)} → ${formatDateTime(job.data.timeRange.to)}`
                           : '—',
                       },
                       {

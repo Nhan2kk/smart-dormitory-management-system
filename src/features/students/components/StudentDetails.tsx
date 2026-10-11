@@ -56,7 +56,7 @@ function Section({ title, items }: { title: string; items: FieldItem[] }) {
 }
 
 export function StudentDetails({ student: listStudent }: { student: Student }) {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
   // Danh sách có thể thiếu/che một số trường: tải bản chi tiết rồi gộp đè lên (lỗi thì giữ bản danh sách)
   const [loaded, setLoaded] = useState<Student | null>(null)
   useEffect(() => {
@@ -73,7 +73,7 @@ export function StudentDetails({ student: listStudent }: { student: Student }) {
   }, [listStudent.id])
   const detail = loaded?.id === listStudent.id ? loaded : null
   const student: Student = detail ? { ...listStudent, ...detail } : listStudent
-  const date = (value?: string | null) => (value ? formatDate(value, i18n.resolvedLanguage) : '')
+  const date = (value?: string | null) => (value ? formatDate(value) : '')
 
   return (
     <div className="flex flex-col gap-5">

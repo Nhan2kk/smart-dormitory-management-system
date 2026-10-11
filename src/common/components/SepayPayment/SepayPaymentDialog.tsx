@@ -4,18 +4,11 @@ import { useTranslation } from 'react-i18next'
 import { Button } from '../Button/button'
 import { formatVnd } from './format'
 import type { SepayPaymentState } from './useSepayPayment'
+import { formatDateTime } from '../../utils/date'
 
 export type SepaySuccessRow = { label: string; value: string }
 
-const date = (value: string) =>
-  new Intl.DateTimeFormat('vi-VN', {
-    timeZone: 'Asia/Ho_Chi_Minh',
-    hour: '2-digit',
-    minute: '2-digit',
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-  }).format(new Date(value))
+const date = (value: string) => formatDateTime(new Date(value))
 const countdown = (ms: number) => {
   const total = Math.floor(ms / 1000)
   const pad = (value: number) => value.toString().padStart(2, '0')

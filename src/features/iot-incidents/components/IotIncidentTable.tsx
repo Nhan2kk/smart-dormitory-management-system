@@ -10,6 +10,7 @@ import type { DataTableColumn } from '../../../common/types'
 import type { IotIncident } from '../../../common/types/iot-incident.type'
 import { iotIncidentTypeLabel, localizeSystemText } from '../../../common/utils/system-text'
 import { IotSeverityBadge, IotStatusBadge } from './IotIncidentBadges'
+import { formatDateTime } from '../../../common/utils/date'
 
 interface IotIncidentTableProps {
   incidents: IotIncident[]
@@ -54,8 +55,7 @@ export function IotIncidentTable({
   loading = false,
   liveConnected = false,
 }: IotIncidentTableProps) {
-  const { t, i18n } = useTranslation()
-  const locale = i18n.resolvedLanguage === 'en' ? 'en-GB' : 'vi-VN'
+  const { t } = useTranslation()
   const columns: DataTableColumn<IotIncident>[] = [
     {
       key: 'index',
@@ -132,6 +132,7 @@ export function IotIncidentTable({
     },
     {
       key: 'status',
+      align: 'center',
       header: t('iotIncidents.table.status'),
       render: (row) => <IotStatusBadge status={row.status} />,
       width: 110,
@@ -150,21 +151,11 @@ export function IotIncidentTable({
     {
       key: 'lastDetectedAt',
       header: t('iotIncidents.table.time'),
+      align: 'center',
       render: (row) => (
-        <span className="text-app-muted text-[13px]">
-          {row.lastDetectedAt
-            ? new Date(row.lastDetectedAt).toLocaleTimeString(locale, {
-                hour: '2-digit',
-                minute: '2-digit',
-              })
-            : '-'}
-          <br />
-          <span className="text-[13px]">
-            {row.lastDetectedAt ? new Date(row.lastDetectedAt).toLocaleDateString(locale) : ''}
-          </span>
-        </span>
+        <span className="text-app-muted text-[13px]">{formatDateTime(row.lastDetectedAt)}</span>
       ),
-      width: 100,
+      width: 140,
     },
     createActionsColumn<IotIncident>({
       header: t('iotIncidents.table.actions'),
@@ -194,9 +185,9 @@ export function IotIncidentTable({
   ]
 
   return (
-    <div className="border-app-border bg-surface flex flex-col gap-4 rounded-xl border p-4 shadow-sm">
+    <div className="border-app-border bg-surface flex min-h-0 flex-1 flex-col gap-4 rounded-xl border p-4 shadow-sm">
       {/* Filter and Search Bar */}
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
+      <div className="flex shrink-0 flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
         <SearchToolbar<{ status: string; severity: string }>
           keyword={roomCode}
           onSearch={onRoomCodeChange}

@@ -16,6 +16,7 @@ import { Button, DataTable } from '../../../common/components'
 import type { DataTableColumn } from '../../../common/types'
 import type { RoomTelemetryDetail } from '../../../common/types/utility-management.type'
 import { utilityApi } from '../api/utility.api'
+import { formatDateTime } from '../../../common/utils/date'
 
 interface RoomTelemetryDetailModalProps {
   roomCode: string | null
@@ -69,16 +70,6 @@ export function RoomTelemetryDetailModal({
   const number = new Intl.NumberFormat(locale)
   const hasElectricity = Boolean(data?.electricityHourly?.length)
   const hasWater = Boolean(data?.waterHourly?.length)
-  const formatDateTime = (value: string) =>
-    new Intl.DateTimeFormat(locale, {
-      timeZone: 'Asia/Ho_Chi_Minh',
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-      hour: '2-digit',
-      minute: '2-digit',
-      hourCycle: 'h23',
-    }).format(new Date(value))
   type ElectricityReading = NonNullable<RoomTelemetryDetail['electricityHourly']>[number]
   type WaterReading = NonNullable<RoomTelemetryDetail['waterHourly']>[number]
   const rowsByTime = new Map<string, { electricity?: ElectricityReading; water?: WaterReading }>()
@@ -102,6 +93,7 @@ export function RoomTelemetryDetailModal({
     {
       key: 'time',
       header: 'Thời gian',
+      align: 'center',
       mobileRole: 'title',
       cellClassName: 'font-mono text-app',
       render: ([timestamp]) => formatDateTime(timestamp),

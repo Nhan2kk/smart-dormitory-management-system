@@ -72,7 +72,7 @@ export function ChatConversationList({
           <Plus size={17} />
           {t('chatAssistant.newConversation')}
         </button>
-        <label className="focus-group border-app-border bg-surface-muted mt-3 flex items-center rounded-lg border px-3">
+        <label className="focus-group border-app-border bg-surface mt-3 flex items-center rounded-lg border px-3">
           <Search className="text-app-muted shrink-0" size={16} />
           <input
             value={searchTerm}

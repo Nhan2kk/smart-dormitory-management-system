@@ -119,6 +119,7 @@ export function FloorTable({
     },
     {
       key: 'status',
+      align: 'center',
       dataColumn: 'status',
       header: t('facilities.floors.table.status'),
       sortKey: 'status',

@@ -23,6 +23,7 @@ import { useAppStore } from '../../../app/store'
 import { Button, Pagination } from '../../../common/components'
 import { LoadingOverlay } from '../../../common/components/LoadingOverlay'
 import type { NotificationKind, SystemNotification } from '../../../common/types'
+import { formatDateTime } from '../../../common/utils/date'
 
 type InboxFilter = 'all' | 'unread' | 'important' | 'system' | 'announcement' | 'manual'
 type SortOrder = 'newest' | 'oldest'
@@ -108,10 +109,7 @@ export function NotifyInboxPage() {
   }
 
   const formatDate = (value: string, includeSeconds = false) =>
-    new Intl.DateTimeFormat(locale, {
-      dateStyle: 'short',
-      timeStyle: includeSeconds ? 'medium' : 'short',
-    }).format(new Date(value))
+    formatDateTime(value, { seconds: includeSeconds })
 
   return (
     <div className="flex h-full min-h-0 flex-col gap-3 overflow-hidden text-[13px]">

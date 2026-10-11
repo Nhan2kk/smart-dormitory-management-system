@@ -209,7 +209,7 @@ export function IotIncidentsPage() {
   }
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex h-full min-h-0 flex-col gap-2">
       {/* Page Title */}
       <header className="shrink-0 h-14 flex items-center">
         <h1 className="text-app text-[22px] font-semibold">{t('iotIncidents.title')}</h1>

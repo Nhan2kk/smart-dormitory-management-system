@@ -88,7 +88,7 @@ export function RegulationsPage() {
   }
 
   return (
-    <section className="flex min-h-full flex-col gap-4">
+    <section className="flex h-full min-h-0 flex-col gap-4">
       <header className="shrink-0 justify-between h-14 flex items-center">
         <h1 className="text-app text-[22px] font-semibold">{t('regulations.title')}</h1>{' '}
         <PermissionGate permission={PERMISSIONS.REGULATION_MANAGE}>
@@ -98,8 +98,8 @@ export function RegulationsPage() {
         </PermissionGate>
       </header>
 
-      <div className="grid min-h-0 flex-1 gap-4 xl:grid-cols-[260px_minmax(0,1fr)]">
-        <aside className="border-app-border bg-surface hidden min-h-0 rounded-xl border p-3 xl:block">
+      <div className="grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)] gap-4 xl:grid-cols-[260px_minmax(0,1fr)]">
+        <aside className="border-app-border bg-surface hidden min-h-0 flex-col rounded-xl border p-3 xl:flex">
           <div className="mb-3 flex items-center justify-between px-1">
             <h2 className="text-app text-[14px] font-semibold">
               {t('regulations.categories.title')}
@@ -124,7 +124,7 @@ export function RegulationsPage() {
               setPage(1)
             }}
           />
-          <div className="app-scrollbar mt-1 max-h-[calc(100vh-250px)] overflow-y-auto">
+          <div className="app-scrollbar mt-1 min-h-0 flex-1 overflow-y-auto">
             {categories.map((category) => (
               <CategoryButton
                 key={category.id}
@@ -140,9 +140,9 @@ export function RegulationsPage() {
           </div>
         </aside>
 
-        <div className="border-app-border bg-surface flex min-h-[520px] min-w-0 flex-col overflow-hidden rounded-xl border">
+        <div className="border-app-border bg-surface flex min-h-0 min-w-0 flex-col overflow-hidden rounded-xl border">
           <SearchToolbar<{ categoryId: string; status: RegulationStatus | '' }>
-            className="border-app-border border-b p-3"
+            className="border-app-border shrink-0 border-b p-3"
             keyword={keyword}
             onSearch={(value) => {
               setKeyword(value)
@@ -207,7 +207,7 @@ export function RegulationsPage() {
             onEdit={setEditing}
             onDelete={setDeleting}
           />
-          <div className="soft-primary mx-3 mb-3 flex gap-3 rounded-xl p-3">
+          <div className="soft-primary mx-3 mb-3 flex shrink-0 gap-3 rounded-xl p-3">
             <Bot className="shrink-0" size={20} />
             <div>
               <p className="text-app font-semibold">{t('regulations.aiInfo.title')}</p>

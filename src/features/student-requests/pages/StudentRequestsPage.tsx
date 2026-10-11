@@ -84,6 +84,7 @@ import {
 } from '../../room-transfer-requests/api/room-transfer-request.api'
 import { supportMaintenanceRequestApi } from '../../support-maintenance-requests/api/support-maintenance-request.api'
 import { useMyRequests } from '../hooks/useMyRequests'
+import { formatDate, formatDateTime } from '../../../common/utils/date'
 
 type ConfirmRepairHandler = (
   result: 'done' | 'not_done',
@@ -427,14 +428,7 @@ export function StudentRequestsPage() {
       setIsSubmitting(false)
     }
   }
-  const formatDate = (value: string) =>
-    new Intl.DateTimeFormat(locale, {
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-    }).format(new Date(value))
+  const formatDate = (value: string) => formatDateTime(new Date(value))
   // Card mobile: loại yêu cầu + mã + trạng thái, nội dung tóm tắt, ngày gửi + trạng thái thanh toán.
   const renderCard = (request: StudentRequest, index: number) => {
     const kind = KIND_STYLE[request.kind]
@@ -514,6 +508,7 @@ export function StudentRequestsPage() {
     {
       key: 'submittedAt',
       header: t('studentRequests.table.submittedAt'),
+      align: 'center',
       cellClassName: 'text-app',
       render: (request) => formatDate(request.submittedAt),
     },
@@ -569,7 +564,7 @@ export function StudentRequestsPage() {
         )}
       </header>
 
-      <StatCardGrid count={4} className="mb-2">
+      <StatCardGrid count={4}>
         {statCards.map(({ key, icon, value, tone }) => (
           <StatCard
             key={key}
@@ -1064,14 +1059,7 @@ function RequestDetailModal({
   onConfirmRepair: ConfirmRepairHandler
 }) {
   const { t } = useTranslation()
-  const dateTime = (value: string) =>
-    new Intl.DateTimeFormat(locale, {
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-    }).format(new Date(value))
+  const dateTime = (value: string) => formatDateTime(new Date(value))
   const money = (value: number) => `${new Intl.NumberFormat(locale).format(value)} đ`
   const statusClass =
     kind === 'supportMaintenance'
@@ -1214,6 +1202,7 @@ function LocationCard({
   label: string
   location: RoomTransferRequest['currentLocation']
 }) {
+  const { t } = useTranslation()
   return (
     <div className="border-app-border bg-surface-muted min-w-0 rounded-lg border p-3">
       <p className="text-app-muted">{label}</p>
@@ -1224,7 +1213,7 @@ function LocationCard({
         </strong>
       </div>
       <p className="text-app-muted mt-1 truncate">
-        {location.bed} · {location.building}
+        {t('common.bedValue', { code: location.bed })} · {location.building}
       </p>
     </div>
   )
@@ -1365,7 +1354,6 @@ function BillRow({
 
 function RoomTransferDetail({
   request,
-  locale,
   dateTime,
   money,
   pricePreview,
@@ -1438,9 +1426,7 @@ function RoomTransferDetail({
       {request.status === 'inspection_scheduled' && request.inspectionDate && (
         <div className="soft-primary rounded-lg p-3 leading-5">
           {t('roomTransfer.details.inspectionScheduledStudentNotice', {
-            date: new Intl.DateTimeFormat(locale).format(
-              new Date(`${request.inspectionDate}T00:00:00`),
-            ),
+            date: formatDate(new Date(`${request.inspectionDate}T00:00:00`)),
           })}
         </div>
       )}
@@ -1574,9 +1560,7 @@ function RoomCheckoutDetail({
 }) {
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const date = new Intl.DateTimeFormat(locale).format(
-    new Date(`${request.expectedCheckoutDate}T00:00:00`),
-  )
+  const date = formatDate(new Date(`${request.expectedCheckoutDate}T00:00:00`))
   return (
     <>
       {request.settlementMessage && (
@@ -1597,9 +1581,7 @@ function RoomCheckoutDetail({
       {request.status === 'inspection_scheduled' && request.inspectionDate && (
         <div className="soft-primary rounded-lg p-3 leading-5">
           {t('roomCheckout.details.inspectionScheduledStudentNotice', {
-            date: new Intl.DateTimeFormat(locale).format(
-              new Date(`${request.inspectionDate}T00:00:00`),
-            ),
+            date: formatDate(new Date(`${request.inspectionDate}T00:00:00`)),
           })}
         </div>
       )}
@@ -1639,7 +1621,7 @@ function RoomCheckoutDetail({
               {request.room} · {request.floor}
             </strong>
             <p className="text-app-muted mt-1">
-              {request.bed} · {request.building}
+              {t('common.bedValue', { code: request.bed })} · {request.building}
             </p>
           </div>
         </div>

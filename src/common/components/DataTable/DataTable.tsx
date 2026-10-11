@@ -23,7 +23,8 @@ import { DataTableSelectionToolbar } from './DataTableSelectionToolbar'
 
 const DEFAULT_PAGE_SIZE = 20
 const SELECTION_WIDTH = 48
-const DEFAULT_INDEX_WIDTH = 50
+/** Cột STT luôn rộng cố định 50px trên mọi bảng, bỏ qua `width` riêng và độ rộng đã lưu. */
+const INDEX_WIDTH = 50
 type PinSide = 'left' | 'right' | false
 // `hidden` thêm sau nên không bắt buộc: bố cục đã lưu trước đây vẫn đọc được.
 type Layout = {
@@ -122,7 +123,7 @@ export function DataTable<T>({
 
   const defaultPin = (column: DataTableColumn<T>): PinSide =>
     column.pinned ?? (column.dataColumn === 'actions' ? 'right' : false)
-  const pinFor = (column: DataTableColumn<T>): PinSide => {
+  const savedPin = (column: DataTableColumn<T>): PinSide => {
     const saved = layout.pins[column.key]
     return saved === 'left' || saved === 'right' || saved === false ? saved : defaultPin(column)
   }
@@ -130,21 +131,31 @@ export function DataTable<T>({
     () => columns.filter((column) => isSpecialColumn(column) || !layout.hidden?.[column.key]),
     [columns, layout.hidden],
   )
+  // STT luôn là cột đầu tiên: khi có cột ghim trái thì STT ghim theo để vẫn đứng trước chúng.
+  const hasLeftPins = visibleColumns.some(
+    (column) => column.dataColumn !== 'index' && savedPin(column) === 'left',
+  )
+  const pinFor = (column: DataTableColumn<T>): PinSide =>
+    column.dataColumn === 'index' ? (hasLeftPins ? 'left' : false) : savedPin(column)
   const hiddenCount = columns.length - visibleColumns.length
   const isIndexColumn = (column: DataTableColumn<T>) => column.dataColumn === 'index'
   const widthFor = (column: DataTableColumn<T>) => {
+    if (isIndexColumn(column)) return INDEX_WIDTH
     const saved = layout.widths[column.key]
     return Number.isFinite(saved) && saved >= 48 && saved <= 1200
       ? saved
-      : (px(column.width) ??
-          px(column.minWidth) ??
-          (isIndexColumn(column) ? DEFAULT_INDEX_WIDTH : 140))
+      : (px(column.width) ?? px(column.minWidth) ?? 140)
   }
   const ordered = useMemo(() => {
+    const index: DataTableColumn<T>[] = []
     const left: DataTableColumn<T>[] = []
     const middle: DataTableColumn<T>[] = []
     const right: DataTableColumn<T>[] = []
     for (const column of visibleColumns) {
+      if (column.dataColumn === 'index') {
+        index.push(column)
+        continue
+      }
       const saved = layout.pins[column.key]
       const pin =
         saved === 'left' || saved === 'right' || saved === false
@@ -154,7 +165,7 @@ export function DataTable<T>({
       else if (pin === 'right') right.push(column)
       else middle.push(column)
     }
-    return [...left, ...middle, ...right]
+    return [...index, ...left, ...middle, ...right]
   }, [visibleColumns, layout.pins])
   const actualWidth = (column: DataTableColumn<T>) => measuredWidths[column.key] ?? widthFor(column)
   const offsets: Record<string, number> = {}
@@ -420,7 +431,7 @@ export function DataTable<T>({
         )}
       <div
         ref={viewportRef}
-        className={`app-scrollbar overflow-visible md:min-h-0 md:flex-1 md:overflow-auto ${paginationConfig ? 'md:[scrollbar-gutter:stable]' : ''}`}
+        className={`app-scrollbar overflow-visible md:min-h-0 md:flex-1 md:overflow-auto`}
       >
         <table
           className={`sticky-head hidden border-collapse whitespace-nowrap text-[13px] md:table ${enabledLayout ? '' : 'w-max min-w-full'}`}
@@ -442,14 +453,13 @@ export function DataTable<T>({
               <col
                 key={column.key}
                 style={{
-                  width: enabledLayout
-                    ? displayWidth(column)
-                    : (column.width ?? (isIndexColumn(column) ? DEFAULT_INDEX_WIDTH : undefined)),
-                  minWidth:
-                    column.minWidth ??
-                    (isIndexColumn(column) && column.width == null
-                      ? DEFAULT_INDEX_WIDTH
-                      : undefined),
+                  width: isIndexColumn(column)
+                    ? INDEX_WIDTH
+                    : enabledLayout
+                      ? displayWidth(column)
+                      : column.width,
+                  minWidth: isIndexColumn(column) ? INDEX_WIDTH : column.minWidth,
+                  maxWidth: isIndexColumn(column) ? INDEX_WIDTH : undefined,
                 }}
               />
             ))}
@@ -495,7 +505,7 @@ export function DataTable<T>({
                         : 'descending'
                       : undefined
                   }
-                  className={`group px-3 py-2.5 font-semibold text-center ${pinClass(column)} ${column.headerClassName ?? ''}`}
+                  className={`group ${isIndexColumn(column) ? 'px-1' : 'px-3'} py-2.5 font-semibold text-center ${pinClass(column)} ${column.headerClassName ?? ''}`}
                 >
                   <div className="relative flex min-w-0 items-center justify-center">
                     {canSort(column) ? (
@@ -741,10 +751,13 @@ export function DataTable<T>({
                         key={column.key}
                         data-column={column.dataColumn}
                         style={pinStyle(column)}
-                        className={`px-3 py-2.5 ${column.align === 'center' ? 'text-center' : column.align === 'right' ? 'text-right' : 'text-left'} ${pinClass(column)} ${column.cellClassName ?? ''}`}
+                        className={`${isIndexColumn(column) ? 'px-1' : 'px-3'} py-2.5 ${column.align === 'center' ? 'text-center' : column.align === 'right' ? 'text-right' : 'text-left'} ${pinClass(column)} ${column.cellClassName ?? ''}`}
                       >
+                        {/* py-px: chừa chỗ cho viền ngoài (ring/shadow) của badge, tránh bị overflow cắt trên dưới. */}
                         <div
-                          className={enabledLayout ? 'overflow-hidden text-ellipsis' : undefined}
+                          className={
+                            enabledLayout ? '-my-px overflow-hidden py-px text-ellipsis' : undefined
+                          }
                         >
                           {column.render(
                             row,
@@ -769,7 +782,7 @@ export function DataTable<T>({
                     key={column.key}
                     data-column={column.dataColumn}
                     style={pinStyle(column)}
-                    className={`px-3 py-2.5 ${column.align === 'center' ? 'text-center' : column.align === 'right' ? 'text-right' : 'text-left'} ${pinClass(column)}`}
+                    className={`${isIndexColumn(column) ? 'px-1' : 'px-3'} py-2.5 ${column.align === 'center' ? 'text-center' : column.align === 'right' ? 'text-right' : 'text-left'} ${pinClass(column)}`}
                   >
                     {summaryRow[column.key] ?? null}
                   </td>

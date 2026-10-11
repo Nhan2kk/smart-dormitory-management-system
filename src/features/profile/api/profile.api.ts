@@ -1,5 +1,10 @@
 import { httpClient } from '../../../common/services/axios'
-import type { DormFinancialStatus, Gender, StudentAccountProfile, StudentStatus } from '../../../common/types'
+import type {
+  DormFinancialStatus,
+  Gender,
+  StudentAccountProfile,
+  StudentStatus,
+} from '../../../common/types'
 
 type EmergencyContactResponse = {
   id: string

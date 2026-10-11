@@ -20,7 +20,7 @@ export function IotIncidentSummary({
     onStatusSelect ? () => onStatusSelect(activeStatus === status ? 'all' : status) : undefined
 
   return (
-    <StatCardGrid count={4} className="mb-2">
+    <StatCardGrid count={4}>
       <StatCard
         tone="blue"
         icon={ShieldAlert}

@@ -39,9 +39,10 @@ export function TrainingHistoryTable({
     {
       key: 'startedAt',
       header: t('anomalyModel.history.startedAt'),
+      align: 'center',
       minWidth: 160,
       sortValue: (job) => job.startedAt,
-      render: (job) => formatDateTime(job.startedAt, locale),
+      render: (job) => formatDateTime(job.startedAt),
       mobileRole: 'title',
     },
     {

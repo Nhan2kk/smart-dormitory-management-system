@@ -27,11 +27,7 @@ import {
 import { DetailDialog } from '../../../common/components/DetailDialog'
 import { PERMISSIONS } from '../../../common/constants/permissions'
 import { useBuildings } from '../hooks/useBuildings'
-import {
-  buildingApi,
-  type BuildingGenderValue,
-  type FloorGenderValue,
-} from '../api/building.api'
+import { buildingApi, type BuildingGenderValue, type FloorGenderValue } from '../api/building.api'
 import { floorApi } from '../../floors/api/floor.api'
 import { BuildingTable } from '../components/BuildingTable'
 
@@ -85,7 +81,9 @@ function BuildingDetailPanel({
   // Giới tính cấp tòa suy ra từ các tầng đang chọn: cùng nam/nữ → cả tòa, ngược lại → theo từng tầng.
   const draftValues = Object.values(floorGenders)
   const genderValue: BuildingGenderValue =
-    draftValues.length > 0 && draftValues.every((v) => v === draftValues[0]) && draftValues[0] !== 'none'
+    draftValues.length > 0 &&
+    draftValues.every((v) => v === draftValues[0]) &&
+    draftValues[0] !== 'none'
       ? (draftValues[0] as 'male' | 'female')
       : 'by_floor'
   const changedFloors = floorList.filter((f) => floorGenders[f.id] !== (f.gender ?? 'none'))
@@ -129,7 +127,13 @@ function BuildingDetailPanel({
           list.map((f) =>
             floorGenders[f.id] === undefined
               ? f
-              : { ...f, gender: floorGenders[f.id] === 'none' ? null : (floorGenders[f.id] as 'male' | 'female') },
+              : {
+                  ...f,
+                  gender:
+                    floorGenders[f.id] === 'none'
+                      ? null
+                      : (floorGenders[f.id] as 'male' | 'female'),
+                },
           ),
         )
       }
@@ -327,7 +331,9 @@ function BuildingDetailPanel({
                 // Hiển thị: tổng hợp thực tế từ phân khu các tầng. Sửa: áp nam/nữ cho cả tòa hoặc để theo từng tầng.
                 label: t('facilities.buildings.table.gender'),
                 value: (
-                  <span className={`status-badge ${GENDER_BADGE[editData.genderSummary ?? 'none']}`}>
+                  <span
+                    className={`status-badge ${GENDER_BADGE[editData.genderSummary ?? 'none']}`}
+                  >
                     {t(`facilities.buildings.gender.${editData.genderSummary ?? 'none'}`)}
                   </span>
                 ),
@@ -385,8 +391,12 @@ function BuildingDetailPanel({
         {/* Phân khu giới tính theo tầng */}
         <div className="flex flex-col gap-2">
           <div className="px-1">
-            <h3 className="text-sm font-semibold text-app">{t('facilities.buildings.floorGenderTitle')}</h3>
-            <p className="text-[12px] text-app-muted">{t('facilities.buildings.floorGenderHint')}</p>
+            <h3 className="text-sm font-semibold text-app">
+              {t('facilities.buildings.floorGenderTitle')}
+            </h3>
+            <p className="text-[12px] text-app-muted">
+              {t('facilities.buildings.floorGenderHint')}
+            </p>
           </div>
           {floorList.length === 0 ? (
             <p className="rounded-xl border border-app-border px-4 py-3 text-[13px] text-app-muted">
@@ -398,10 +408,15 @@ function BuildingDetailPanel({
                 const value = floorGenders[floor.id] ?? floor.gender ?? 'none'
                 const changed = value !== (floor.gender ?? 'none')
                 return (
-                  <div key={floor.id} className="flex min-h-[44px] items-center justify-between gap-3 px-4 py-2">
+                  <div
+                    key={floor.id}
+                    className="flex min-h-[44px] items-center justify-between gap-3 px-4 py-2"
+                  >
                     <span className="min-w-0 truncate text-[13px] font-medium text-app">
                       {floor.name}
-                      {floor.symbol ? <span className="text-app-muted"> · {floor.symbol}</span> : null}
+                      {floor.symbol ? (
+                        <span className="text-app-muted"> · {floor.symbol}</span>
+                      ) : null}
                       {changed && <span className="ml-1 text-[12px] text-warning">•</span>}
                     </span>
                     {isEditing ? (
@@ -409,7 +424,10 @@ function BuildingDetailPanel({
                         <Dropdown
                           value={value}
                           onChange={(v) =>
-                            setFloorGenders((current) => ({ ...current, [floor.id]: v as FloorGenderValue }))
+                            setFloorGenders((current) => ({
+                              ...current,
+                              [floor.id]: v as FloorGenderValue,
+                            }))
                           }
                           options={(['none', 'male', 'female'] as const).map((g) => ({
                             value: g,
@@ -561,7 +579,9 @@ function AddBuildingModal({ onClose, onSuccess }: { onClose: () => void; onSucce
             />
           </div>
           <div className="flex flex-col gap-1.5">
-            <label className="font-semibold text-app">{t('facilities.buildings.table.gender')}</label>
+            <label className="font-semibold text-app">
+              {t('facilities.buildings.table.gender')}
+            </label>
             <Dropdown
               value={gender}
               onChange={(v) => setGender(v as BuildingGenderValue)}
@@ -674,7 +694,7 @@ export function BuildingsPage() {
       )}
       <div className="flex h-full flex-col overflow-hidden">
         {/* ── Page header ── */}
-        <div className="flex shrink-0 items-center justify-between">
+        <div className="flex shrink-0 items-center justify-between !pb-0">
           <div>
             <h1 className="mt-0.5 text-[22px] font-semibold text-app">
               {t('facilities.buildings.title')}

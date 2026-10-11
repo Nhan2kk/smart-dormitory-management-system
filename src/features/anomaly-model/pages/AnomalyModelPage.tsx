@@ -257,7 +257,7 @@ export function AnomalyModelPage() {
           {t(`anomalyModel.stages.${job.stage ?? 'PREPARING_DATA'}`, {
             defaultValue: job.stage ?? '',
           })}
-          ... · {formatDateTime(job.startedAt, locale)}
+          ... · {formatDateTime(job.startedAt)}
           {job.requestedBy ? ` · ${job.requestedBy}` : ''}
         </div>
       )}
@@ -273,7 +273,7 @@ export function AnomalyModelPage() {
                 </span>
               </Row>
               <Row label={t('anomalyModel.active.trainedAt')}>
-                {formatDateTime(status.createdAt, locale)}
+                {formatDateTime(status.createdAt)}
               </Row>
               <Row label={t('anomalyModel.detail.trainingMode')}>
                 {status.trainingMode
@@ -335,7 +335,7 @@ export function AnomalyModelPage() {
 
       {summary && (
         <section className="flex shrink-0 flex-col gap-3">
-          <h2 className="text-app text-sm font-semibold">
+          <h2 className="text-app px-2 text-sm font-semibold">
             {t('anomalyModel.sections.reliability')}
           </h2>
           <ReliabilityReport
@@ -347,7 +347,9 @@ export function AnomalyModelPage() {
       )}
 
       <section className="flex shrink-0 flex-col gap-3">
-        <h2 className="text-app text-sm font-semibold">{t('anomalyModel.sections.testSets')}</h2>
+        <h2 className="text-app px-2 text-sm font-semibold">
+          {t('anomalyModel.sections.testSets')}
+        </h2>
         <TestSetsPanel
           testSets={testSets}
           isLoading={loading}
@@ -357,18 +359,18 @@ export function AnomalyModelPage() {
 
       {methodology && (
         <section className="flex shrink-0 flex-col gap-3">
-          <button
-            type="button"
+          <Button
+            variant="secondary"
             onClick={() => setShowHow((value) => !value)}
             aria-expanded={showHow}
-            className="text-app flex items-center gap-2 self-start text-sm font-semibold"
+            className="flex items-center gap-2 self-start"
           >
             <ChevronDown
               size={16}
               className={`transition-transform ${showHow ? '' : '-rotate-90'}`}
             />
             {t('anomalyModel.sections.howItWorks')}
-          </button>
+          </Button>
           {showHow && <MethodologyPanel methodology={methodology} />}
         </section>
       )}

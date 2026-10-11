@@ -2,6 +2,7 @@ import { Eye } from 'lucide-react'
 import { createActionsColumn, DataTable } from '../../../common/components'
 import type { DataTableColumn, UtilityTariff } from '../../../common/types'
 import { useTranslation } from 'react-i18next'
+import { formatDate } from '../../../common/utils/date'
 
 type Props = {
   tariffs: UtilityTariff[]
@@ -10,16 +11,11 @@ type Props = {
   onSelect: (tariff: UtilityTariff) => void
 }
 
-export function TariffListTable({ tariffs, loading, locale, onSelect }: Props) {
+export function TariffListTable({ tariffs, loading, onSelect }: Props) {
   const { t } = useTranslation()
   const date = (value: string | null, endExclusive = false) =>
     value
-      ? new Intl.DateTimeFormat(locale, {
-          timeZone: 'Asia/Ho_Chi_Minh',
-          day: '2-digit',
-          month: '2-digit',
-          year: 'numeric',
-        }).format(
+      ? formatDate(
           new Date(new Date(`${value}T12:00:00+07:00`).getTime() - (endExclusive ? 86_400_000 : 0)),
         )
       : '—'
@@ -99,18 +95,11 @@ export function TariffListTable({ tariffs, loading, locale, onSelect }: Props) {
     {
       key: 'createdAt',
       header: t('utilityTariff.table.createdAt'),
+      align: 'center',
       minWidth: 140,
       sortValue: (tariff) => tariff.createdAt,
       mobileOrder: 6,
-      render: (tariff) =>
-        tariff.createdAt
-          ? new Intl.DateTimeFormat(locale, {
-              timeZone: 'Asia/Ho_Chi_Minh',
-              day: '2-digit',
-              month: '2-digit',
-              year: 'numeric',
-            }).format(new Date(tariff.createdAt))
-          : '—',
+      render: (tariff) => (tariff.createdAt ? formatDate(new Date(tariff.createdAt)) : '—'),
     },
     createActionsColumn<UtilityTariff>({
       header: t('utilityTariff.table.actions'),

@@ -241,7 +241,11 @@ export function StudentList() {
 
         {/* Số sinh viên theo trạng thái lưu trú — bấm để lọc danh sách, bấm lại để bỏ lọc */}
         {stats.residencyCounts && (
-          <div className="mb-2 flex flex-wrap gap-2" role="group" aria-label={t('students.fields.residencyStatus')}>
+          <div
+            className=" flex flex-wrap gap-2"
+            role="group"
+            aria-label={t('students.fields.residencyStatus')}
+          >
             {RESIDENCY_STATUSES.map((status) => {
               const active = filters.residencyStatus === status
               return (
@@ -250,7 +254,10 @@ export function StudentList() {
                   type="button"
                   aria-pressed={active}
                   onClick={() => {
-                    setFilters((current) => ({ ...current, residencyStatus: active ? 'all' : status }))
+                    setFilters((current) => ({
+                      ...current,
+                      residencyStatus: active ? 'all' : status,
+                    }))
                     setCurrentPage(1)
                   }}
                   className={`status-badge cursor-pointer gap-1.5 px-3 py-1 text-[13px] transition ${RESIDENCY_CLASSES[status]} ${
@@ -258,7 +265,9 @@ export function StudentList() {
                   }`}
                 >
                   {t(`students.residencyStatus.${status}`)}
-                  <span className="font-bold">{(stats.residencyCounts?.[status] ?? 0).toLocaleString()}</span>
+                  <span className="font-bold">
+                    {(stats.residencyCounts?.[status] ?? 0).toLocaleString()}
+                  </span>
                 </button>
               )
             })}

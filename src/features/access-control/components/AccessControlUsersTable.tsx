@@ -147,7 +147,7 @@ export function AccessControlUsersTable({
             Nhân viên
           </button>
         </div>
-        <label className="border-app-border bg-surface-muted flex max-w-md items-center rounded-lg border px-3">
+        <label className="border-app-border bg-surface flex max-w-md items-center rounded-lg border px-3">
           <Search className="text-app-muted" size={16} />
           <input
             value={keyword}

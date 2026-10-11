@@ -9,6 +9,7 @@ import { getErrorMessage } from '../../../common/services/interceptor'
 import type { ResidencyRecordResponse, ResidencyRecordType } from '../../../common/types'
 import { RecordsTable } from '../components'
 import { useResidencyRecordsAdmin } from '../hooks/useResidencyRecordsAdmin'
+import { formatDateTime } from '../../../common/utils/date'
 
 const TYPE_CLASS: Record<ResidencyRecordType, string> = {
   new: 'soft-primary',
@@ -44,7 +45,7 @@ export function RecordsPage() {
 
   return (
     <div className="flex h-full min-h-0 w-full flex-col gap-3 overflow-hidden text-[13px]">
-      <header className="flex h-14 shrink-0 items-center justify-between gap-3">
+      <header className="flex h-14 shrink-0 items-center justify-between gap-3 !pb-0">
         <h1 className="text-app text-[22px] font-semibold">{t('records.title')}</h1>
       </header>
 
@@ -116,7 +117,6 @@ export function RecordsPage() {
 
 function RecordDetails({
   record,
-  locale,
   onClose,
 }: {
   record: ResidencyRecordResponse
@@ -124,16 +124,7 @@ function RecordDetails({
   onClose: () => void
 }) {
   const { t } = useTranslation()
-  const formatDate = (value: string | null) =>
-    value
-      ? new Intl.DateTimeFormat(locale, {
-          day: '2-digit',
-          month: '2-digit',
-          year: 'numeric',
-          hour: '2-digit',
-          minute: '2-digit',
-        }).format(new Date(value))
-      : '—'
+  const formatDate = (value: string | null) => (value ? formatDateTime(new Date(value)) : '—')
   const hasPreviousLocation = record.oldBuildingName || record.oldRoomCode || record.oldBedCode
   const linkedRequestId =
     record.registrationId ?? record.roomTransferRequestId ?? record.roomCheckoutRequestId

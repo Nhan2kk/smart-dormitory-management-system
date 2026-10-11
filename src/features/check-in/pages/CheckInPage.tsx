@@ -36,6 +36,7 @@ import {
   updateAssetEvaluation,
 } from '../api/check-in.api'
 import { AssetChecklist } from '../components/AssetChecklist'
+import { formatDate, formatDateTime } from '../../../common/utils/date'
 
 export function CheckInPage() {
   const { t, i18n } = useTranslation()
@@ -223,10 +224,7 @@ export function CheckInPage() {
                         ? 'checkIn.lockedDescription'
                         : 'checkIn.lockedByTransferDescription',
                       {
-                        date: new Intl.DateTimeFormat(locale, {
-                          dateStyle: 'short',
-                          timeStyle: 'short',
-                        }).format(new Date(record.lockedAt!)),
+                        date: formatDateTime(new Date(record.lockedAt!)),
                       },
                     )}
                   </p>
@@ -386,7 +384,7 @@ function Stepper({ completed }: { completed: boolean }) {
   )
 }
 
-function RoomSummary({ record, locale }: { record: CheckInRecord; locale: string }) {
+function RoomSummary({ record }: { record: CheckInRecord; locale?: string }) {
   const { t } = useTranslation()
   const fields = [
     ['building', record.building],
@@ -394,7 +392,7 @@ function RoomSummary({ record, locale }: { record: CheckInRecord; locale: string
     ['room', record.roomCode],
     ['bed', record.bedCode],
     ['roomType', record.roomType],
-    ['checkInDate', new Intl.DateTimeFormat(locale).format(new Date(record.stayStartDate))],
+    ['checkInDate', formatDate(new Date(record.stayStartDate))],
   ]
   return (
     <section className="border-app-border bg-surface rounded-xl border p-4">
@@ -614,7 +612,6 @@ function IssueModal({
 function TransferCard({
   issueCount,
   request,
-  locale,
   onOpen,
   onViewRequests,
 }: {
@@ -641,10 +638,7 @@ function TransferCard({
             </p>
             <p className="mt-1">
               {t('checkIn.transferSubmittedAt', {
-                date: new Intl.DateTimeFormat(locale, {
-                  dateStyle: 'short',
-                  timeStyle: 'short',
-                }).format(new Date(request.submittedAt)),
+                date: formatDateTime(new Date(request.submittedAt)),
               })}
             </p>
           </div>

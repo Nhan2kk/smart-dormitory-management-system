@@ -77,7 +77,7 @@ function RiskChart({ rows, threshold }: { rows: AnomalyTestHour[]; threshold: nu
               if (!active || !row) return null
               return (
                 <div className="border-app-border bg-surface max-w-xs rounded-lg border p-3 text-[13px] shadow-lg">
-                  <p className="text-app font-semibold">{formatDateTime(row.timestamp, locale)}</p>
+                  <p className="text-app font-semibold">{formatDateTime(row.timestamp)}</p>
                   <p className="text-app-muted">
                     {t('anomalyModel.viewer.risk')}: {formatPercent(row.risk, locale)}
                   </p>
@@ -177,10 +177,11 @@ function SeriesDetail({
     {
       key: 'time',
       header: t('anomalyModel.viewer.time'),
+      align: 'center',
       minWidth: 150,
       render: (row) => (
         <span className={row.evaluated ? '' : 'text-app-muted'}>
-          {formatDateTime(row.timestamp, locale)}
+          {formatDateTime(row.timestamp)}
         </span>
       ),
     },

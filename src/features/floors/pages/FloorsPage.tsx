@@ -663,7 +663,9 @@ function AddFloorModal({ onClose, onSuccess }: { onClose: () => void; onSuccess:
                       gender: t(`facilities.floors.gender.${selectedBuilding?.gender ?? 'none'}`),
                     })}
                   </div>
-                  <p className="text-[12px] text-app-muted">{t('facilities.floors.genderManagedByBuilding')}</p>
+                  <p className="text-[12px] text-app-muted">
+                    {t('facilities.floors.genderManagedByBuilding')}
+                  </p>
                 </div>
 
                 <div className="grid grid-cols-2 gap-4">
@@ -969,7 +971,7 @@ export function FloorsPage() {
 
       <div className="flex h-full flex-col overflow-hidden">
         {/* ── Page header ── */}
-        <div className="flex shrink-0 items-center justify-between">
+        <div className="flex shrink-0 items-center justify-between !pb-0">
           <div>
             <h1 className="mt-0.5 text-[22px] font-semibold text-app">
               {t('facilities.floors.title')}
@@ -1068,7 +1070,12 @@ export function FloorsPage() {
                     ? [{ key: 'status' as const, label: t(`facilities.floors.${statusFilter}`) }]
                     : []),
                   ...(genderFilter !== 'all'
-                    ? [{ key: 'gender' as const, label: t(`facilities.floors.gender.${genderFilter}`) }]
+                    ? [
+                        {
+                          key: 'gender' as const,
+                          label: t(`facilities.floors.gender.${genderFilter}`),
+                        },
+                      ]
                     : []),
                 ]}
                 renderFields={(draft, setField) => (

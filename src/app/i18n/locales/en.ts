@@ -72,6 +72,8 @@ export const en = {
     done: 'Done',
   },
   common: {
+    actions: 'Actions',
+    bedValue: 'Bed {{code}}',
     confirmDeleteTitle: 'Confirm deletion',
     confirm: 'Confirm',
     changePassword: 'Change password',

@@ -87,6 +87,7 @@ export function AssetTable({
     },
     {
       key: 'condition',
+      align: 'center',
       dataColumn: 'status',
       header: t('facilities.assets.detailModal.condition'),
       sortKey: 'condition',
@@ -99,6 +100,7 @@ export function AssetTable({
     },
     {
       key: 'status',
+      align: 'center',
       dataColumn: 'status',
       header: t('facilities.assets.detailModal.status'),
       sortKey: 'status',
@@ -200,6 +202,7 @@ export function BedTable({
     },
     {
       key: 'status',
+      align: 'center',
       dataColumn: 'status',
       header: t('facilities.assets.detailModal.status'),
       sortValue: (bed) => bed.status,

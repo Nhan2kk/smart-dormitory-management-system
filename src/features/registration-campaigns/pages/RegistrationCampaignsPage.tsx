@@ -23,6 +23,7 @@ import {
 import { RegistrationCampaignTable } from '../components/RegistrationCampaignTable'
 import { CAMPAIGN_STATUS_CLASS } from '../constants'
 import { ALL_AUDIENCE_CODE, cohortLabel, cohortOptions } from '../utils/cohort'
+import { formatDateTime } from '../../../common/utils/date'
 
 const checkInRange = (campaign: RegistrationCampaign) => {
   const starts = campaign.audiences
@@ -134,16 +135,6 @@ export function RegistrationCampaignsPage() {
       setPendingChange(null)
     }
   }
-
-  const formatDateTime = (value: string) =>
-    new Intl.DateTimeFormat(locale, {
-      timeZone: 'Asia/Ho_Chi_Minh',
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-    }).format(new Date(value))
 
   return (
     <div className="app-scrollbar flex h-full min-h-0 flex-col gap-3 overflow-y-auto text-[13px] xl:overflow-hidden">
@@ -454,17 +445,7 @@ function DetailsModal({
   const percentage = campaign.quota
     ? Math.min(100, Math.round((campaign.registered / campaign.quota) * 100))
     : 0
-  const dateTime = (value: string) =>
-    value
-      ? new Intl.DateTimeFormat(locale, {
-          timeZone: 'Asia/Ho_Chi_Minh',
-          day: '2-digit',
-          month: '2-digit',
-          year: 'numeric',
-          hour: '2-digit',
-          minute: '2-digit',
-        }).format(new Date(value))
-      : '—'
+  const dateTime = (value: string) => (value ? formatDateTime(new Date(value)) : '—')
   const range = (start: string, end: string) => `${dateTime(start)} – ${dateTime(end)}`
   const scope =
     campaign.scopeType === 'SELECTED_BUILDINGS'

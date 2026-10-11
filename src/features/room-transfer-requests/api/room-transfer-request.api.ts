@@ -136,7 +136,11 @@ export interface RoomTransferInspectBody {
 }
 
 /** Trạng thái chưa duyệt (BQL còn xử lý): có thể từ chối và xem trước chênh lệch giá. */
-export const TRANSFER_AWAITING_PROCESSING = ['pending', 'inspection_scheduled', 'inspected'] as const
+export const TRANSFER_AWAITING_PROCESSING = [
+  'pending',
+  'inspection_scheduled',
+  'inspected',
+] as const
 
 export function isTransferAwaitingProcessing(status: RoomTransferRequestStatus): boolean {
   return (TRANSFER_AWAITING_PROCESSING as readonly string[]).includes(status)
@@ -199,7 +203,9 @@ export const roomTransferRequestApi = {
    * thuộc "số ngày còn lại", thay đổi mỗi ngày.
    */
   async previewPrice(id: string): Promise<RoomTransferPricePreview> {
-    return httpClient<RoomTransferPricePreview>(`/student/room-transfer-requests/${id}/price-preview`)
+    return httpClient<RoomTransferPricePreview>(
+      `/student/room-transfer-requests/${id}/price-preview`,
+    )
   },
 
   async previewPriceAdmin(id: string): Promise<RoomTransferPricePreview> {

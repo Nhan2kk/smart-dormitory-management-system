@@ -92,6 +92,7 @@ export function NotificationManagementTable({
     {
       key: 'sendAt',
       header: t('adminNotifications.table.sendAt'),
+      align: 'center',
       minWidth: 165,
       render: (item) => formatDate(item.publishedAt ?? item.scheduledAt),
     },

@@ -20,7 +20,13 @@ const BADGE_CLASS: Record<DebtBadge, string> = {
 const TABS: StudentDebtGroup[] = ['outstanding', 'overdue', 'dueSoon', 'paid', 'all']
 
 const badgeOf = (debt: StudentDebt): DebtBadge =>
-  debt.status === 'paid' ? 'paid' : debt.status === 'overdue' ? 'overdue' : debt.dueSoon ? 'dueSoon' : 'unpaid'
+  debt.status === 'paid'
+    ? 'paid'
+    : debt.status === 'overdue'
+      ? 'overdue'
+      : debt.dueSoon
+        ? 'dueSoon'
+        : 'unpaid'
 
 /**
  * Công nợ của sinh viên: phí đăng ký KTX đang chờ thanh toán và hoá đơn phát sinh, thanh toán bằng QR

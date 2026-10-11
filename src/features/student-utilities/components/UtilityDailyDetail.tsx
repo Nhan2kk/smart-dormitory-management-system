@@ -7,6 +7,7 @@ import type {
   UtilityConsumptionRecord,
   UtilityMetric,
 } from '../../../common/types'
+import { formatDate, formatDateTime } from '../../../common/utils/date'
 
 type UtilityDailyDetailProps = {
   metric: UtilityMetric
@@ -35,16 +36,6 @@ export function UtilityDailyDetail({ metric, record, series, locale }: UtilityDa
     : 0
   const unit = isElectricity ? 'kWh' : 'L'
   const rateUnit = isElectricity ? 'kW' : t('studentUtilities.daily.literPerHour')
-  const formatDateTime = (value: string) =>
-    new Intl.DateTimeFormat(locale, {
-      timeZone: 'Asia/Ho_Chi_Minh',
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-      hour: '2-digit',
-      minute: '2-digit',
-      hourCycle: 'h23',
-    }).format(new Date(value))
   const formatHour = (value: string) =>
     new Intl.DateTimeFormat(locale, {
       timeZone: 'Asia/Ho_Chi_Minh',
@@ -70,12 +61,7 @@ export function UtilityDailyDetail({ metric, record, series, locale }: UtilityDa
   )
 
   const dateLabel = record
-    ? new Intl.DateTimeFormat(locale, {
-        timeZone: 'Asia/Ho_Chi_Minh',
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit',
-      }).format(new Date(`${record.date}T12:00:00+07:00`))
+    ? formatDate(new Date(`${record.date}T12:00:00+07:00`))
     : t('common.noData')
   const number = (value: number, digits = 2) =>
     new Intl.NumberFormat(locale, { maximumFractionDigits: digits }).format(value)

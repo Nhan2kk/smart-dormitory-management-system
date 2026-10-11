@@ -62,13 +62,15 @@ export interface AssetQuery {
 export const assetApi = {
   async getAll(query: AssetQuery = {}): Promise<PaginatedResponse<AssetRecord>> {
     return httpClient<PaginatedResponse<AssetRecord>>('/management/assets/searchRequest', {
-      method: 'POST', body: JSON.stringify({ page: 0, size: 10, ...query }),
+      method: 'POST',
+      body: JSON.stringify({ page: 0, size: 10, ...query }),
     })
   },
 
   async getById(id: string): Promise<AssetRecord> {
     return httpClient<AssetRecord>('/management/assets/detail', {
-      method: 'POST', body: JSON.stringify({ id }),
+      method: 'POST',
+      body: JSON.stringify({ id }),
     })
   },
 
@@ -88,14 +90,19 @@ export const assetApi = {
 
   async remove(id: string): Promise<void> {
     return httpClient<void>('/management/assets/delete', {
-      method: 'POST', body: JSON.stringify({ id }),
+      method: 'POST',
+      body: JSON.stringify({ id }),
     })
   },
 
   async getMaintenanceHistory(id: string): Promise<MaintenanceHistoryItem[]> {
-    return httpClient<MaintenanceHistoryItem[]>('/management/assets/maintenance-history/searchRequest', {
-      method: 'POST', body: JSON.stringify({ id }),
-    })
+    return httpClient<MaintenanceHistoryItem[]>(
+      '/management/assets/maintenance-history/searchRequest',
+      {
+        method: 'POST',
+        body: JSON.stringify({ id }),
+      },
+    )
   },
 
   async addMaintenanceHistory(

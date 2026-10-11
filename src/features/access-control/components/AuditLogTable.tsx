@@ -2,6 +2,7 @@ import { DataTable } from '../../../common/components'
 import type { DataTableColumn } from '../../../common/types'
 import type { UserAccessDto } from '../api/access-control.api'
 import type { AuditLogDto } from '../../audit-logs/api/audit-log.api'
+import { formatDateTime } from '../../../common/utils/date'
 
 type AuditLogTableProps = {
   auditLogs: AuditLogDto[]
@@ -62,30 +63,28 @@ export function AuditLogTable({ auditLogs, users }: AuditLogTableProps) {
     {
       key: 'occurredAt',
       header: 'Thời gian',
-      minWidth: 160,
-      render: (audit) =>
-        new Intl.DateTimeFormat('vi-VN', {
-          dateStyle: 'short',
-          timeStyle: 'medium',
-        }).format(new Date(audit.occurredAt)),
+      align: 'center',
+      width: 140,
+      render: (audit) => formatDateTime(audit.occurredAt, { seconds: true }),
     },
     {
       key: 'actor',
       header: 'Người thao tác',
-      minWidth: 170,
+      width: 150,
+      cellClassName: 'whitespace-normal break-words',
       render: (audit) => audit.actorName || userNames.get(audit.actorId) || audit.actorUsername,
     },
     {
       key: 'action',
       header: 'Hành động',
-      minWidth: 200,
+      width: 180,
       cellClassName: 'whitespace-normal break-words',
       render: (audit) => ACTION_NAMES[audit.action] ?? audit.action,
     },
     {
       key: 'target',
       header: 'Đối tượng',
-      minWidth: 190,
+      width: 190,
       cellClassName: 'whitespace-normal break-words',
       render: (audit) => (
         <>
@@ -97,15 +96,16 @@ export function AuditLogTable({ auditLogs, users }: AuditLogTableProps) {
     {
       key: 'beforeData',
       header: 'Trước thay đổi',
-      minWidth: 220,
-      cellClassName: 'max-w-64 whitespace-normal break-words',
+      width: 280,
+      cellClassName: 'whitespace-normal break-all font-mono text-xs',
       render: (audit) => displayValue(audit.beforeData),
     },
     {
       key: 'afterData',
       header: 'Sau thay đổi',
-      minWidth: 220,
-      cellClassName: 'max-w-64 whitespace-normal break-words',
+      // Cột JSON dài nhất: để rộng, bảng cuộn ngang khi màn hình hẹp.
+      width: 560,
+      cellClassName: 'whitespace-normal break-all font-mono text-xs',
       render: (audit) => displayValue(audit.afterData),
     },
   ]
@@ -118,7 +118,7 @@ export function AuditLogTable({ auditLogs, users }: AuditLogTableProps) {
         columns={columns}
         getRowKey={(audit) => audit.id}
         emptyContent="Chưa có thay đổi phân quyền nào được ghi nhận."
-        minWidth={980}
+        minWidth={1564}
         rowClassName="align-top"
         pagination={{}}
       />

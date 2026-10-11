@@ -168,16 +168,18 @@ export function TestSetsPanel({ testSets, isLoading, onOpen }: TestSetsPanelProp
 
   return (
     <div className="flex flex-col gap-2">
-      <DataTable
-        rows={rows}
-        columns={columns}
-        getRowKey={(row) => row.name}
-        isLoading={isLoading}
-        emptyContent={t('anomalyModel.testSets.empty')}
-        pagination={false}
-        columnTools={false}
-      />
-      <p className="text-app-muted px-1">{t('anomalyModel.testSets.hint')}</p>
+      <div className="border-app-border bg-surface overflow-hidden rounded-xl border">
+        <DataTable
+          rows={rows}
+          columns={columns}
+          getRowKey={(row) => row.name}
+          isLoading={isLoading}
+          emptyContent={t('anomalyModel.testSets.empty')}
+          pagination={false}
+          columnTools={false}
+        />
+      </div>
+      <p className="text-app-muted px-2">{t('anomalyModel.testSets.hint')}</p>
     </div>
   )
 }

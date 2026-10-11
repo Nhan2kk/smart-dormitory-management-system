@@ -10,6 +10,7 @@ import {
 } from '../../../common/components'
 import type { DataTableColumn } from '../../../common/types'
 import type { IotDevice } from '../../../common/types/iot-device.type'
+import { formatDateTime } from '../../../common/utils/date'
 
 interface IotDeviceTableProps {
   devices: IotDevice[]
@@ -52,7 +53,6 @@ export function IotDeviceTable({
   onDelete,
   onPing,
   loading = false,
-  locale = 'vi-VN',
 }: IotDeviceTableProps) {
   const { t } = useTranslation()
   const [pingingDeviceId, setPingingDeviceId] = useState<string | null>(null)
@@ -70,6 +70,7 @@ export function IotDeviceTable({
     {
       key: 'index',
       header: t('common.sequenceNumber'),
+      dataColumn: 'index',
       render: (_row, index) => currentPage * pageSize + index + 1,
       width: 56,
       align: 'center',
@@ -168,19 +169,11 @@ export function IotDeviceTable({
     {
       key: 'lastPing',
       header: t('iotDevices.table.lastPing'),
+      align: 'center',
       render: (dev) => (
-        <div className="text-xs flex items-center gap-1 text-app-muted">
+        <div className="text-xs inline-flex items-center gap-1 text-app-muted">
           <Clock size={12} />
-          <span>
-            {dev.lastPingAt
-              ? new Date(dev.lastPingAt).toLocaleTimeString(locale, {
-                  hour: '2-digit',
-                  minute: '2-digit',
-                  day: '2-digit',
-                  month: '2-digit',
-                })
-              : '---'}
-          </span>
+          <span>{formatDateTime(dev.lastPingAt)}</span>
         </div>
       ),
       minWidth: 130,

@@ -33,6 +33,7 @@ import { localizeSystemText } from '../../../common/utils/system-text'
 import { announcementApi, notifyApi } from '../api/notification.api'
 import { AudienceTargetPicker } from '../components/AudienceTargetPicker'
 import { NOTIFICATION_TEMPLATES, NOTIFICATION_TYPES } from '../constants/notification-templates'
+import { formatDateTime } from '../../../common/utils/date'
 
 type MessageMode = 'announcement' | 'notify'
 type Kind = Uppercase<NotificationKind>
@@ -95,12 +96,11 @@ const INPUT =
  * còn lại, danh sách chọn người nhận và mẫu nhanh mở dạng lớp nổi.
  */
 export function NotificationComposePage() {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
   const { notify } = useAppStore()
   const { user } = useAuthStore()
   const navigate = useNavigate()
   const canManage = hasPermission(user, PERMISSIONS.NOTIFICATION_MANAGE)
-  const locale = i18n.resolvedLanguage === 'en' ? 'en-US' : 'vi-VN'
 
   const [mode, setMode] = useState<MessageMode>('announcement')
   const [title, setTitle] = useState('')
@@ -267,9 +267,7 @@ export function NotificationComposePage() {
 
   const previewTime = scheduled
     ? sendAt
-      ? new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(
-          new Date(sendAt),
-        )
+      ? formatDateTime(new Date(sendAt))
       : '—'
     : t('adminNotifications.compose.sendNow')
   const recipientCount =
