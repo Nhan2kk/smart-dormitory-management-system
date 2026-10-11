@@ -423,7 +423,7 @@ export function DataTable<T>({
         className={`app-scrollbar overflow-visible md:min-h-0 md:flex-1 md:overflow-auto ${paginationConfig ? 'md:[scrollbar-gutter:stable]' : ''}`}
       >
         <table
-          className={`hidden border-collapse whitespace-nowrap text-[13px] md:table ${enabledLayout ? '' : 'w-max min-w-full'}`}
+          className={`sticky-head hidden border-collapse whitespace-nowrap text-[13px] md:table ${enabledLayout ? '' : 'w-max min-w-full'}`}
           style={
             enabledLayout
               ? { width: expandedTableWidth, tableLayout: 'fixed' }
@@ -454,7 +454,7 @@ export function DataTable<T>({
               />
             ))}
           </colgroup>
-          <thead className="table-head text-app-muted sticky top-0 z-10">
+          <thead className="table-head text-app-muted">
             <tr>
               {selectionEnabled && (
                 <th
@@ -495,7 +495,7 @@ export function DataTable<T>({
                         : 'descending'
                       : undefined
                   }
-                  className={`group relative px-3 py-2.5 font-semibold text-center ${pinClass(column)} ${column.headerClassName ?? ''}`}
+                  className={`group px-3 py-2.5 font-semibold text-center ${pinClass(column)} ${column.headerClassName ?? ''}`}
                 >
                   <div className="relative flex min-w-0 items-center justify-center">
                     {canSort(column) ? (

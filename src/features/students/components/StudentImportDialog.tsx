@@ -109,8 +109,8 @@ export function StudentImportDialog({ fileName, drafts, onClose, onImported }: P
             </div>
 
             <div className="app-scrollbar mx-5 min-h-0 flex-1 overflow-auto rounded-lg border border-app-border">
-              <table className="w-full min-w-[1100px] border-collapse text-[13px]">
-                <thead className="bg-surface-muted text-app sticky top-0 z-10">
+              <table className="sticky-head w-full min-w-[1100px] border-collapse text-[13px]">
+                <thead className="bg-surface-muted text-app">
                   <tr>
                     {[
                       'row',

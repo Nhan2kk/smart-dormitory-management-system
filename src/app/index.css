@@ -87,6 +87,33 @@ table thead th {
   text-align: center !important;
 }
 
+/* Bảng có header dính (đặt trong vùng cuộn riêng): sticky trên từng <th> thay vì <thead> vì với
+   `border-collapse: collapse`, Chrome tính lệch vị trí dính của <thead> khiến phía trên header hở.
+   Viền trên/dưới của ô trong bảng collapse thuộc lưới viền chung nên không dính theo <th>
+   (để lại khe 1px lộ nội dung) — bỏ đi và vẽ viền dưới bằng box-shadow để dính cùng ô. */
+table.sticky-head thead th {
+  --table-head-line: inset 0 -1px 0 var(--color-app-border);
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  border-top: 0;
+  border-bottom: 0;
+  box-shadow: var(--table-head-line);
+}
+
+/* Màn hình scale lẻ (125%, 150%...) làm tròn vị trí dính lệch 1–2px so với mép cắt của vùng cuộn,
+   để lộ hàng phía sau. Dải nền này phủ lên khe đó; khi chưa cuộn nó nằm ngoài vùng cuộn nên bị cắt. */
+table.sticky-head thead th::before {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  left: 0;
+  height: 4px;
+  background: inherit;
+  pointer-events: none;
+}
+
 table tbody tr {
   transition: background-color 160ms ease;
 }
@@ -110,6 +137,10 @@ table td.pinned-cell {
   position: sticky;
 }
 
+table thead th.pinned-cell {
+  z-index: 3;
+}
+
 table tbody td.pinned-cell {
   z-index: 1;
   background-color: var(--color-surface);
@@ -128,6 +159,18 @@ table td.pinned-cell-edge {
 table th.pinned-cell-right.pinned-cell-edge,
 table td.pinned-cell-right.pinned-cell-edge {
   box-shadow: -1px 0 0 var(--color-app-border);
+}
+
+table.sticky-head thead th.pinned-cell-edge {
+  box-shadow:
+    var(--table-head-line),
+    1px 0 0 var(--color-app-border);
+}
+
+table.sticky-head thead th.pinned-cell-right.pinned-cell-edge {
+  box-shadow:
+    var(--table-head-line),
+    -1px 0 0 var(--color-app-border);
 }
 
 table tbody td[data-column='index'],

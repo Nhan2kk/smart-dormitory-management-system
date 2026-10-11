@@ -46,7 +46,7 @@ export function ResponsiveTable<T>({
   return (
     <div className={className}>
       <table
-        className="hidden w-full min-w-full border-collapse whitespace-nowrap text-[13px] md:table"
+        className="sticky-head hidden w-full min-w-full border-collapse whitespace-nowrap text-[13px] md:table"
         style={{ minWidth }}
       >
         <colgroup>
@@ -54,7 +54,7 @@ export function ResponsiveTable<T>({
             <col key={column.key} style={{ width: column.width, minWidth: column.minWidth }} />
           ))}
         </colgroup>
-        <thead className="table-head text-app-muted sticky top-0 z-10">
+        <thead className="table-head text-app-muted">
           <tr>
             {columns.map((column) => (
               <th
