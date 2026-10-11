@@ -89,11 +89,16 @@ export type AdminDashboardTrendPoint = {
 export type AdminDashboardBuilding = {
   building: string
   occupied: number
+  /**
+   * Giường trống (AVAILABLE). Sức chứa còn gồm giường bảo trì và đang giữ chỗ, nên
+   * `capacity - occupied` không phải số chỗ trống. Có thể thiếu khi BE chưa cập nhật.
+   */
+  available?: number
   capacity: number
 }
 
 export type AdminDashboardPendingTaskId =
-  'registrations' | 'roomTransfers' | 'roomCheckouts' | 'maintenance' | 'expiringRecords'
+  'roomTransfers' | 'roomCheckouts' | 'maintenance' | 'expiringRecords'
 
 export type AdminDashboardPendingTask = {
   id: AdminDashboardPendingTaskId

@@ -1,7 +1,6 @@
 import {
   ArrowLeftRight,
   ChevronRight,
-  ClipboardCheck,
   FileClock,
   LogOut,
   Wrench,
@@ -14,7 +13,6 @@ import type { AdminDashboardPendingTask, AdminDashboardPendingTaskId } from '../
 import { DashboardCard } from './DashboardCard'
 
 const TASKS: Record<AdminDashboardPendingTaskId, { icon: LucideIcon; to: string }> = {
-  registrations: { icon: ClipboardCheck, to: ROUTE_PATHS.registrationApplications },
   roomTransfers: { icon: ArrowLeftRight, to: ROUTE_PATHS.roomTransferRequests },
   roomCheckouts: { icon: LogOut, to: ROUTE_PATHS.roomCheckoutRequests },
   maintenance: { icon: Wrench, to: ROUTE_PATHS.supportMaintenanceRequests },
@@ -32,7 +30,7 @@ export function PendingTasksCard({ tasks, className }: PendingTasksCardProps) {
 
   return (
     <DashboardCard title={t('dashboard.admin.pendingTasks.title')} className={className}>
-      <ul className="flex h-full flex-col justify-between gap-1">
+      <ul className="flex h-full flex-col gap-1">
         {tasks.map((task) => {
           const { icon: Icon, to } = TASKS[task.id]
           return (
