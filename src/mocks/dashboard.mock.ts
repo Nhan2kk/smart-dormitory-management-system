@@ -226,6 +226,7 @@ export function createMockAdminDashboard(
     },
     revenue,
     previousRevenue,
+    utilityAvailable: true,
     trend,
     buildings: [
       { building: 'A', occupied: 221, capacity: 240 },

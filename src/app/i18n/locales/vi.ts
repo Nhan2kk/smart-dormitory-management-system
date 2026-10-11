@@ -1416,6 +1416,7 @@ export const vi = {
       vsPreviousPeriod: 'so với kỳ trước',
       updatedAt: 'Cập nhật {{time}}',
       refresh: 'Làm mới dữ liệu',
+      loadFailed: 'Không tải được dữ liệu tổng quan',
       campaignOpen: 'Đợt đăng ký đang mở · còn {{count}} ngày',
       moneyUnits: { billion: 'tỷ', million: 'tr', thousand: 'k' },
       periods: {
@@ -1455,6 +1456,7 @@ export const vi = {
         previous: 'Kỳ trước',
         metrics: { revenue: 'Doanh thu', electricity: 'Điện', water: 'Nước' },
         units: { electricity: 'kWh', water: 'm³' },
+        utilityUnavailable: 'Chưa lấy được dữ liệu điện nước từ hệ thống IoT',
       },
       buildings: {
         title: 'Lấp đầy theo tòa nhà',

@@ -6,13 +6,19 @@ import type { AdminDashboardData } from '../../../common/types'
 import { formatMoneyShort, percentChange, toIntlLocale } from '../utils/format'
 
 /** Hàng 5 thẻ chỉ số: 4 thẻ trạng thái hiện tại + doanh thu theo kỳ đang lọc. */
-export function DashboardKpiRow({ data }: { data: AdminDashboardData }) {
+export function DashboardKpiRow({
+  data,
+  loading = false,
+}: {
+  data: AdminDashboardData
+  loading?: boolean
+}) {
   const { t, i18n } = useTranslation()
   const locale = toIntlLocale(i18n.resolvedLanguage)
   const number = (value: number, digits = 0) =>
     new Intl.NumberFormat(locale, { maximumFractionDigits: digits }).format(value)
   const { snapshot } = data
-  const occupancy = (snapshot.residents / snapshot.capacity) * 100
+  const occupancy = snapshot.capacity ? (snapshot.residents / snapshot.capacity) * 100 : 0
   const pendingTotal = data.pendingTasks.reduce((sum, task) => sum + task.count, 0)
   const revenueChange = percentChange(data.revenue, data.previousRevenue)
 
@@ -20,6 +26,7 @@ export function DashboardKpiRow({ data }: { data: AdminDashboardData }) {
     <StatCard
       key="residents"
       size="sm"
+      loading={loading}
       className="is-elevated h-full"
       tone="blue"
       icon={Users}
@@ -33,6 +40,7 @@ export function DashboardKpiRow({ data }: { data: AdminDashboardData }) {
     <StatCard
       key="vacantBeds"
       size="sm"
+      loading={loading}
       className="is-elevated h-full"
       tone="green"
       icon={BedDouble}
@@ -47,6 +55,7 @@ export function DashboardKpiRow({ data }: { data: AdminDashboardData }) {
     <StatCard
       key="revenue"
       size="sm"
+      loading={loading}
       className="is-elevated h-full"
       tone="violet"
       icon={WalletCards}
@@ -61,6 +70,7 @@ export function DashboardKpiRow({ data }: { data: AdminDashboardData }) {
     <StatCard
       key="overdueDebt"
       size="sm"
+      loading={loading}
       className="is-elevated h-full"
       tone="red"
       icon={TriangleAlert}
@@ -73,6 +83,7 @@ export function DashboardKpiRow({ data }: { data: AdminDashboardData }) {
     <StatCard
       key="pendingTasks"
       size="sm"
+      loading={loading}
       className="is-elevated h-full"
       tone="orange"
       icon={ClipboardList}

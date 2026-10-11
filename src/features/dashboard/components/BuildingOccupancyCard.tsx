@@ -30,7 +30,7 @@ export function BuildingOccupancyCard({ buildings, className }: BuildingOccupanc
   const locale = toIntlLocale(i18n.resolvedLanguage)
   const data = buildings.map((item) => ({
     ...item,
-    rate: Math.round((item.occupied / item.capacity) * 1000) / 10,
+    rate: item.capacity ? Math.round((item.occupied / item.capacity) * 1000) / 10 : 0,
   }))
 
   const renderTooltip = ({

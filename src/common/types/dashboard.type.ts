@@ -72,15 +72,18 @@ export type AdminDashboardSnapshot = {
   overdueStudents: number
 }
 
-/** Một mốc trên biểu đồ xu hướng; `previous*` là mốc tương ứng của kỳ trước. */
+/**
+ * Một mốc trên biểu đồ xu hướng; `previous*` là mốc tương ứng của kỳ trước.
+ * Điện nước là `null` khi IoT service không phản hồi.
+ */
 export type AdminDashboardTrendPoint = {
   timestamp: string
   revenue: number
-  electricity: number
-  water: number
+  electricity: number | null
+  water: number | null
   previousRevenue: number
-  previousElectricity: number
-  previousWater: number
+  previousElectricity: number | null
+  previousWater: number | null
 }
 
 export type AdminDashboardBuilding = {
@@ -113,6 +116,7 @@ export type AdminDashboardIncident = {
 
 export type AdminDashboardCampaign = {
   id: string
+  name?: string
   endsAt: string
 }
 
@@ -123,10 +127,20 @@ export type AdminDashboardData = {
   snapshot: AdminDashboardSnapshot
   revenue: number
   previousRevenue: number
+  /** false khi không lấy được số liệu điện nước từ IoT service. */
+  utilityAvailable: boolean
   trend: AdminDashboardTrendPoint[]
   buildings: AdminDashboardBuilding[]
   pendingTasks: AdminDashboardPendingTask[]
   payments: AdminDashboardPayments
   openIncidentCount: number
   incidents: AdminDashboardIncident[]
+}
+
+/** Response của `POST /management/dashboard/overview`. */
+export type AdminDashboardApiResponse = Omit<AdminDashboardData, 'updatedAt' | 'range'> & {
+  generatedAt: string
+  from: string
+  to: string
+  granularity: AdminDashboardGranularity
 }

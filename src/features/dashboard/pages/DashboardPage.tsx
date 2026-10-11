@@ -1,9 +1,8 @@
 import { Megaphone, RefreshCw } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useSearchParams } from 'react-router'
 import { ROUTE_PATHS } from '../../../app/router/route.constants'
-import { createMockAdminDashboard } from '../../../mocks/dashboard.mock'
 import { BuildingOccupancyCard } from '../components/BuildingOccupancyCard'
 import { DashboardKpiRow } from '../components/DashboardKpiRow'
 import { DashboardPeriodFilter } from '../components/DashboardPeriodFilter'
@@ -11,6 +10,7 @@ import { DashboardTrendCard } from '../components/DashboardTrendCard'
 import { OpenIncidentsCard } from '../components/OpenIncidentsCard'
 import { PaymentStatusCard } from '../components/PaymentStatusCard'
 import { PendingTasksCard } from '../components/PendingTasksCard'
+import { useAdminDashboard } from '../hooks/useAdminDashboard'
 import { toIntlLocale } from '../utils/format'
 import { readDashboardRange } from '../utils/period'
 
@@ -20,14 +20,14 @@ export function DashboardPage() {
   const { t, i18n } = useTranslation()
   const locale = toIntlLocale(i18n.resolvedLanguage)
   const [searchParams, setSearchParams] = useSearchParams()
-  const [refreshedAt, setRefreshedAt] = useState(() => Date.now())
   const range = useMemo(() => readDashboardRange(searchParams), [searchParams])
-  const data = useMemo(
-    () => createMockAdminDashboard(range, new Date(refreshedAt)),
-    [range, refreshedAt],
-  )
+  const { data, loading, reload } = useAdminDashboard(range)
+  const updatedAt = new Date(data.updatedAt)
   const campaignDaysLeft = data.campaign
-    ? Math.max(0, Math.ceil((new Date(data.campaign.endsAt).getTime() - refreshedAt) / DAY_MS))
+    ? Math.max(
+        0,
+        Math.ceil((new Date(data.campaign.endsAt).getTime() - updatedAt.getTime()) / DAY_MS),
+      )
     : 0
 
   return (
@@ -38,6 +38,7 @@ export function DashboardPage() {
           {data.campaign && (
             <Link
               to={ROUTE_PATHS.registrationCampaigns}
+              title={data.campaign.name}
               className="soft-success hidden items-center gap-1.5 rounded-full px-3 py-1 text-[13px] font-medium hover:opacity-80 lg:inline-flex"
             >
               <Megaphone size={14} />
@@ -48,7 +49,7 @@ export function DashboardPage() {
         <div className="flex min-w-0 items-center gap-3">
           <span className="text-app-muted hidden text-[13px] whitespace-nowrap 2xl:inline">
             {t('dashboard.admin.updatedAt', {
-              time: new Intl.DateTimeFormat(locale, { timeStyle: 'short' }).format(refreshedAt),
+              time: new Intl.DateTimeFormat(locale, { timeStyle: 'short' }).format(updatedAt),
             })}
           </span>
           <DashboardPeriodFilter
@@ -60,22 +61,24 @@ export function DashboardPage() {
           />
           <button
             type="button"
-            onClick={() => setRefreshedAt(Date.now())}
+            onClick={() => void reload()}
+            disabled={loading}
             aria-label={t('dashboard.admin.refresh')}
             title={t('dashboard.admin.refresh')}
-            className="bg-surface-muted text-app-muted hover:text-primary group grid h-9 w-9 shrink-0 place-items-center rounded-xl"
+            className="bg-surface-muted text-app-muted hover:text-primary group grid h-9 w-9 shrink-0 place-items-center rounded-xl disabled:opacity-50"
           >
             <RefreshCw size={16} />
           </button>
         </div>
       </header>
 
-      <DashboardKpiRow data={data} />
+      <DashboardKpiRow data={data} loading={loading} />
 
       <div className="mt-4 grid min-h-0 flex-1 !gap-4 md:grid-cols-2 xl:grid-cols-12 xl:grid-rows-[minmax(0,1.15fr)_minmax(0,1fr)]">
         <DashboardTrendCard
           range={range}
           points={data.trend}
+          utilityAvailable={data.utilityAvailable}
           className="md:col-span-2 xl:col-span-8"
         />
         <BuildingOccupancyCard buildings={data.buildings} className="xl:col-span-4" />

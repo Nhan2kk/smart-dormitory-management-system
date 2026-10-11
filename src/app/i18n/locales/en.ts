@@ -1423,6 +1423,7 @@ export const en = {
       vsPreviousPeriod: 'vs previous period',
       updatedAt: 'Updated {{time}}',
       refresh: 'Refresh data',
+      loadFailed: 'Could not load the overview',
       campaignOpen: 'Registration open · {{count}} days left',
       moneyUnits: { billion: 'B', million: 'M', thousand: 'K' },
       periods: {
@@ -1462,6 +1463,7 @@ export const en = {
         previous: 'Previous period',
         metrics: { revenue: 'Revenue', electricity: 'Electricity', water: 'Water' },
         units: { electricity: 'kWh', water: 'm³' },
+        utilityUnavailable: 'Electricity and water data is not available from the IoT service',
       },
       buildings: {
         title: 'Occupancy by building',

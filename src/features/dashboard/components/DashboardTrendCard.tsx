@@ -57,11 +57,18 @@ const METRIC_TONE: Record<AdminDashboardTrendMetric, string> = {
 type DashboardTrendCardProps = {
   range: AdminDashboardRange
   points: AdminDashboardTrendPoint[]
+  /** false khi IoT service không trả được số liệu điện nước. */
+  utilityAvailable?: boolean
   className?: string
 }
 
 /** Biểu đồ xu hướng doanh thu / điện / nước của kỳ đang lọc, kèm đường kỳ trước để so sánh. */
-export function DashboardTrendCard({ range, points, className }: DashboardTrendCardProps) {
+export function DashboardTrendCard({
+  range,
+  points,
+  utilityAvailable = true,
+  className,
+}: DashboardTrendCardProps) {
   const { t, i18n } = useTranslation()
   const locale = toIntlLocale(i18n.resolvedLanguage)
   const [metric, setMetric] = useState<AdminDashboardTrendMetric>('revenue')
@@ -163,7 +170,12 @@ export function DashboardTrendCard({ range, points, className }: DashboardTrendC
       }
       className={className}
     >
-      <div className={`h-full min-h-[220px] xl:min-h-0 ${METRIC_TONE[metric]}`}>
+      <div className={`relative h-full min-h-[220px] xl:min-h-0 ${METRIC_TONE[metric]}`}>
+        {metric !== 'revenue' && !utilityAvailable && (
+          <p className="text-app-muted bg-surface/80 absolute inset-0 z-10 grid place-items-center text-[13px]">
+            {t('dashboard.admin.trend.utilityUnavailable')}
+          </p>
+        )}
         <ResponsiveContainer width="100%" height="100%">
           <ComposedChart data={points} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
             <CartesianGrid vertical={false} strokeDasharray="4 4" className="stroke-app-border" />
