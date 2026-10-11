@@ -3,7 +3,6 @@ import {
   Bar,
   BarChart,
   Cell,
-  LabelList,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -28,10 +27,25 @@ type BuildingOccupancyCardProps = {
 export function BuildingOccupancyCard({ buildings, className }: BuildingOccupancyCardProps) {
   const { t, i18n } = useTranslation()
   const locale = toIntlLocale(i18n.resolvedLanguage)
-  const data = buildings.map((item) => ({
-    ...item,
-    rate: item.capacity ? Math.round((item.occupied / item.capacity) * 1000) / 10 : 0,
-  }))
+  // Tên từ API thường đã có tiền tố ("Tòa A"); chỉ thêm "Tòa" khi tên là mã ngắn như "A".
+  const buildingLabel = (name: string) =>
+    /^(tòa|toà|toa|nhà|building)\s/i.test(name.trim())
+      ? name.trim()
+      : t('dashboard.admin.buildings.building', { name })
+  const data = buildings.map((item) => {
+    const rate = item.capacity ? Math.round((item.occupied / item.capacity) * 1000) / 10 : 0
+    return {
+      ...item,
+      label: buildingLabel(item.building),
+      rate,
+      rateLabel: `${new Intl.NumberFormat(locale).format(rate)}%`,
+    }
+  })
+  // Cột tên co theo nhãn dài nhất (~7px mỗi ký tự ở cỡ 13px), giới hạn để thanh không quá ngắn.
+  const labelWidth = Math.min(
+    120,
+    Math.max(48, Math.max(0, ...data.map((item) => item.label.length)) * 7 + 12),
+  )
 
   const renderTooltip = ({
     active,
@@ -45,7 +59,7 @@ export function BuildingOccupancyCard({ buildings, className }: BuildingOccupanc
           <svg aria-hidden="true" viewBox="0 0 8 8" className="h-2 w-2">
             <circle cx="4" cy="4" r="4" className={occupancyTone(item.rate)} />
           </svg>
-          {t('dashboard.admin.buildings.building', { name: item.building })}
+          {item.label}
         </p>
         <p className="text-app-muted">
           {t('dashboard.admin.buildings.beds', {
@@ -65,24 +79,34 @@ export function BuildingOccupancyCard({ buildings, className }: BuildingOccupanc
     >
       <div className="h-full min-h-[220px] xl:min-h-0">
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart
-            data={data}
-            layout="vertical"
-            margin={{ top: 0, right: 44, left: 0, bottom: 0 }}
-          >
+          <BarChart data={data} layout="vertical" margin={{ top: 0, right: 0, left: 0, bottom: 0 }}>
             <XAxis type="number" domain={[0, 100]} hide />
             <YAxis
+              yAxisId="name"
               type="category"
-              dataKey="building"
-              width={56}
+              dataKey="label"
+              width={labelWidth}
               axisLine={false}
               tickLine={false}
               tick={{ fontSize: 13 }}
               className="fill-app-muted"
-              tickFormatter={(value) => t('dashboard.admin.buildings.building', { name: value })}
+            />
+            {/* Trục phải chỉ để hiện % ở cuối thanh nền, thẳng hàng giữa các tòa. */}
+            <YAxis
+              yAxisId="rate"
+              orientation="right"
+              type="category"
+              dataKey="rateLabel"
+              width={56}
+              axisLine={false}
+              tickLine={false}
+              tickMargin={8}
+              tick={{ fontSize: 13, fontWeight: 600 }}
+              className="fill-app"
             />
             <Tooltip content={renderTooltip} cursor={false} wrapperClassName="outline-none" />
             <Bar
+              yAxisId="name"
               dataKey="rate"
               barSize={12}
               radius={6}
@@ -93,13 +117,6 @@ export function BuildingOccupancyCard({ buildings, className }: BuildingOccupanc
               {data.map((item) => (
                 <Cell key={item.building} className={occupancyTone(item.rate)} />
               ))}
-              <LabelList
-                dataKey="rate"
-                position="right"
-                offset={10}
-                className="fill-app text-[13px] font-semibold"
-                formatter={(value) => `${new Intl.NumberFormat(locale).format(Number(value))}%`}
-              />
             </Bar>
           </BarChart>
         </ResponsiveContainer>
