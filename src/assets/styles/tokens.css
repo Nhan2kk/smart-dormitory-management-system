@@ -39,6 +39,12 @@
   --app-color-warning: var(--palette-amber);
   --app-color-danger: var(--palette-red);
   --app-color-chart-danger: color-mix(in srgb, var(--palette-red) 58%, var(--palette-white));
+  --app-shadow-card:
+    0 1px 2px color-mix(in srgb, var(--palette-navy) 5%, transparent),
+    0 8px 24px -10px color-mix(in srgb, var(--palette-navy) 14%, transparent);
+  --app-shadow-card-hover:
+    0 2px 4px color-mix(in srgb, var(--palette-navy) 6%, transparent),
+    0 18px 36px -14px color-mix(in srgb, var(--palette-navy) 24%, transparent);
   color-scheme: light;
 }
 
@@ -57,6 +63,12 @@
   --app-color-warning: var(--palette-amber);
   --app-color-danger: var(--palette-red);
   --app-color-chart-danger: color-mix(in srgb, var(--palette-red) 68%, var(--palette-white));
+  --app-shadow-card:
+    inset 0 1px 0 color-mix(in srgb, var(--palette-white) 5%, transparent),
+    0 8px 24px -10px color-mix(in srgb, var(--palette-black) 70%, transparent);
+  --app-shadow-card-hover:
+    inset 0 1px 0 color-mix(in srgb, var(--palette-white) 8%, transparent),
+    0 18px 36px -14px color-mix(in srgb, var(--palette-black) 85%, transparent);
   color-scheme: dark;
 }
 
@@ -97,4 +109,7 @@
   --color-warning: var(--app-color-warning);
   --color-danger: var(--app-color-danger);
   --color-chart-danger: var(--app-color-chart-danger);
+
+  --shadow-card: var(--app-shadow-card);
+  --shadow-card-hover: var(--app-shadow-card-hover);
 }

@@ -1,4 +1,10 @@
-import type { AdminDashboardData, DashboardData, UtilityUsagePoint } from '../common/types'
+import type {
+  AdminDashboardData,
+  AdminDashboardRange,
+  AdminDashboardTrendPoint,
+  DashboardData,
+  UtilityUsagePoint,
+} from '../common/types'
 
 const createDailyHistory = (): UtilityUsagePoint[] =>
   Array.from({ length: 93 }, (_, index) => {
@@ -87,102 +93,190 @@ export const MOCK_DASHBOARD: DashboardData = {
   ],
 }
 
-export const MOCK_ADMIN_DASHBOARD: AdminDashboardData = {
-  updatedAt: '2026-08-30T09:30:00+07:00',
-  kpis: [
-    { id: 'residents', value: 2456, change: 2.1 },
-    { id: 'occupancy', value: 76.8, change: 2.1 },
-    { id: 'pendingRegistrations', value: 18, noteKey: 'newApplications' },
-    { id: 'expiringRecords', value: 15, noteKey: 'withinThirtyDays' },
-    { id: 'electricity', value: 12480, unit: 'kWh', change: -4.2 },
-    { id: 'water', value: 1860, unit: 'm³', change: 2.3 },
-  ],
-  buildingUsage: [
-    { building: 'A', occupancy: 68, students: 170 },
-    { building: 'C', occupancy: 79, students: 335 },
-    { building: 'B', occupancy: 60, students: 140 },
-    { building: 'E', occupancy: 98, students: 400 },
-    { building: 'D', occupancy: 50, students: 260 },
-  ],
-  occupancy: { occupied: 2456, vacant: 742, transferRequests: 12 },
-  utilityWeek: [
-    { dayKey: 'tue', electricity: 7200, water: 1100 },
-    { dayKey: 'wed', electricity: 14200, water: 1650 },
-    { dayKey: 'thu', electricity: 7800, water: 1220 },
-    { dayKey: 'fri', electricity: 16800, water: 2200 },
-    { dayKey: 'sat', electricity: 12600, water: 1640 },
-    { dayKey: 'sun', electricity: 10800, water: 900 },
-    { dayKey: 'mon', electricity: 15100, water: 1450 },
-  ],
-  registrations: [
-    { id: 'reg-01', name: 'Trần Thị Mai', facultyKey: 'it', time: '08:30', status: 'new' },
-    {
-      id: 'reg-02',
-      name: 'Lê Văn Hùng',
-      facultyKey: 'electrical',
-      time: '08:15',
-      status: 'pending',
+const DAY_MS = 86_400_000
+const pad = (value: number) => String(value).padStart(2, '0')
+const dateKey = (date: Date) =>
+  `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
+const parseKey = (value: string) => {
+  const [year, month, day] = value.split('-').map(Number)
+  return new Date(year, month - 1, day)
+}
+
+/** Dao động giả lập ổn định theo ngày để mỗi lần lọc cùng khoảng ra cùng số liệu. */
+const noise = (seed: number) => {
+  const value = Math.sin(seed * 12.9898) * 43758.5453
+  return value - Math.floor(value)
+}
+
+type DailyUsage = { revenue: number; electricity: number; water: number }
+
+function dailyUsage(date: Date): DailyUsage {
+  const seed = Math.floor(date.getTime() / DAY_MS)
+  const weekday = date.getDay()
+  const weekend = weekday === 0 || weekday === 6
+  // Tiền phòng dồn vào 10 ngày đầu tháng; các ngày sau chủ yếu thu điện nước.
+  const dueWindow = date.getDate() <= 10
+  return {
+    revenue: Math.round(
+      (dueWindow ? 82_000_000 : 18_000_000) * (0.75 + noise(seed) * 0.5) * (weekend ? 0.45 : 1),
+    ),
+    electricity: Math.round(
+      1750 + Math.sin((seed / 7) * Math.PI * 2) * 180 + noise(seed + 1) * 260,
+    ),
+    water: Math.round(118 + Math.sin((seed / 7) * Math.PI * 2) * 12 + noise(seed + 2) * 22),
+  }
+}
+
+/** Tỷ trọng tiêu thụ theo giờ trong ngày (tổng = 1). */
+const HOURLY_WEIGHTS = Array.from({ length: 24 }, (_, hour) => {
+  const evening = Math.exp(-((hour - 20) ** 2) / 10)
+  const morning = Math.exp(-((hour - 7) ** 2) / 4) * 0.7
+  return 0.15 + evening + morning
+})
+const HOURLY_TOTAL = HOURLY_WEIGHTS.reduce((sum, weight) => sum + weight, 0)
+
+function sumDays(from: Date, days: number): DailyUsage {
+  const total = { revenue: 0, electricity: 0, water: 0 }
+  for (let index = 0; index < days; index += 1) {
+    const usage = dailyUsage(new Date(from.getFullYear(), from.getMonth(), from.getDate() + index))
+    total.revenue += usage.revenue
+    total.electricity += usage.electricity
+    total.water += usage.water
+  }
+  return total
+}
+
+function buildTrend(range: AdminDashboardRange): AdminDashboardTrendPoint[] {
+  const from = parseKey(range.from)
+  const to = parseKey(range.to)
+  const days = Math.round((to.getTime() - from.getTime()) / DAY_MS) + 1
+  const previousOf = (date: Date) =>
+    new Date(date.getFullYear(), date.getMonth(), date.getDate() - days)
+
+  if (range.granularity === 'hour') {
+    const today = dailyUsage(from)
+    const previous = dailyUsage(previousOf(from))
+    return HOURLY_WEIGHTS.map((weight, hour) => {
+      const share = weight / HOURLY_TOTAL
+      return {
+        timestamp: `${range.from}T${pad(hour)}:00`,
+        revenue: Math.round(today.revenue * share),
+        electricity: Math.round(today.electricity * share),
+        water: Math.round(today.water * share * 10) / 10,
+        previousRevenue: Math.round(previous.revenue * share),
+        previousElectricity: Math.round(previous.electricity * share),
+        previousWater: Math.round(previous.water * share * 10) / 10,
+      }
+    })
+  }
+
+  const buckets: Array<{ start: Date; days: number }> = []
+  let cursor = from
+  while (cursor <= to) {
+    const next =
+      range.granularity === 'day'
+        ? new Date(cursor.getFullYear(), cursor.getMonth(), cursor.getDate() + 1)
+        : range.granularity === 'week'
+          ? new Date(cursor.getFullYear(), cursor.getMonth(), cursor.getDate() + 7)
+          : new Date(cursor.getFullYear(), cursor.getMonth() + 1, 1)
+    const end = next > to ? new Date(to.getFullYear(), to.getMonth(), to.getDate() + 1) : next
+    buckets.push({ start: cursor, days: Math.round((end.getTime() - cursor.getTime()) / DAY_MS) })
+    cursor = next
+  }
+
+  return buckets.map(({ start, days: length }) => {
+    const current = sumDays(start, length)
+    const previous = sumDays(previousOf(start), length)
+    return {
+      timestamp: dateKey(start),
+      revenue: current.revenue,
+      electricity: current.electricity,
+      water: current.water,
+      previousRevenue: previous.revenue,
+      previousElectricity: previous.electricity,
+      previousWater: previous.water,
+    }
+  })
+}
+
+/** Dữ liệu mẫu dashboard admin theo khoảng thời gian đang lọc (thay cho API khi chưa có). */
+export function createMockAdminDashboard(
+  range: AdminDashboardRange,
+  now = new Date(),
+): AdminDashboardData {
+  const trend = buildTrend(range)
+  const revenue = trend.reduce((sum, point) => sum + point.revenue, 0)
+  const previousRevenue = trend.reduce((sum, point) => sum + point.previousRevenue, 0)
+  const minutesAgo = (minutes: number) => new Date(now.getTime() - minutes * 60_000).toISOString()
+
+  return {
+    updatedAt: now.toISOString(),
+    range,
+    campaign: {
+      id: 'campaign-hk1-2026',
+      endsAt: new Date(now.getFullYear(), now.getMonth(), now.getDate() + 5).toISOString(),
     },
-    {
-      id: 'reg-03',
-      name: 'Phạm Quang Minh',
-      facultyKey: 'mechanical',
-      time: '07:50',
-      status: 'new',
+    snapshot: {
+      residents: 812,
+      capacity: 900,
+      vacantBeds: 76,
+      maintenanceBeds: 12,
+      overdueAmount: 45_600_000,
+      overdueStudents: 12,
     },
-  ],
-  expiringRecords: [
-    {
-      id: 'record-01',
-      room: 'A2.05',
-      studentCount: 4,
-      contractCode: 'HD2023-A2.05',
-      daysRemaining: 15,
+    revenue,
+    previousRevenue,
+    utilityAvailable: true,
+    trend,
+    buildings: [
+      { building: 'A', occupied: 221, capacity: 240 },
+      { building: 'B', occupied: 142, capacity: 200 },
+      { building: 'C', occupied: 192, capacity: 240 },
+      { building: 'D', occupied: 81, capacity: 100 },
+      { building: 'E', occupied: 176, capacity: 180 },
+    ],
+    pendingTasks: [
+      { id: 'registrations', count: 12 },
+      { id: 'roomTransfers', count: 4 },
+      { id: 'roomCheckouts', count: 3 },
+      { id: 'maintenance', count: 7 },
+      { id: 'expiringRecords', count: 6 },
+    ],
+    payments: {
+      paid: revenue,
+      pending: Math.round(revenue * 0.16),
+      overdue: Math.round(revenue * 0.07),
     },
-    {
-      id: 'record-02',
-      room: 'B1.12',
-      studentCount: 6,
-      contractCode: 'HD2023-B1.12',
-      daysRemaining: 22,
-    },
-    {
-      id: 'record-03',
-      room: 'C3.08',
-      studentCount: 4,
-      contractCode: 'HD2023-C3.08',
-      daysRemaining: 28,
-    },
-  ],
-  payments: { paid: 125_000_000, unpaid: 18_500_000, overdue: 5_200_000 },
-  alerts: [
-    {
-      id: 'alert-01',
-      titleKey: 'overduePayment',
-      detailKey: 'twentyThreeStudents',
-      timeKey: 'tenMinutes',
-      tone: 'danger',
-    },
-    {
-      id: 'alert-02',
-      titleKey: 'recordsExpiring',
-      detailKey: 'fifteenRecords',
-      timeKey: 'twentyFiveMinutes',
-      tone: 'warning',
-    },
-    {
-      id: 'alert-03',
-      titleKey: 'abnormalWater',
-      detailKey: 'buildingBFloor3',
-      timeKey: 'oneHour',
-      tone: 'primary',
-    },
-    {
-      id: 'alert-04',
-      titleKey: 'iotDisconnected',
-      detailKey: 'roomA207',
-      timeKey: 'twoHours',
-      tone: 'secondary',
-    },
-  ],
+    openIncidentCount: 9,
+    incidents: [
+      {
+        id: 'incident-01',
+        type: 'LEAK_SUSPECTED',
+        severity: 'DANGER',
+        roomCode: 'A2.03',
+        detectedAt: minutesAgo(5),
+      },
+      {
+        id: 'incident-02',
+        type: 'OVERLOAD',
+        severity: 'DANGER',
+        roomCode: 'C4.11',
+        detectedAt: minutesAgo(18),
+      },
+      {
+        id: 'incident-03',
+        type: 'DEVICE_OFFLINE',
+        severity: 'WARNING',
+        roomCode: 'B1.07',
+        detectedAt: minutesAgo(42),
+      },
+      {
+        id: 'incident-04',
+        type: 'WATER_ABNORMAL_HIGH',
+        severity: 'WARNING',
+        roomCode: 'D3.02',
+        detectedAt: minutesAgo(130),
+      },
+    ],
+  }
 }
