@@ -1463,6 +1463,13 @@ export const en = {
         previous: 'Previous period',
         metrics: { revenue: 'Revenue', electricity: 'Electricity', water: 'Water' },
         units: { electricity: 'kWh', water: 'm³' },
+        axisUnits: {
+          revenue: 'VND',
+          revenueMillion: 'Million VND',
+          revenueBillion: 'Billion VND',
+          electricity: 'kWh',
+          water: 'm³',
+        },
         utilityUnavailable: 'Electricity and water data is not available from the IoT service',
       },
       buildings: {
@@ -1470,12 +1477,15 @@ export const en = {
         building: 'Building {{name}}',
         beds: '{{occupied}}/{{capacity}} beds',
         viewAll: 'View buildings',
+        overall: 'Whole dormitory',
+        vacant: '{{count}} beds free',
+        empty: 'No building data yet',
+        levels: { full: 'Nearly full (≥ 95%)', normal: 'Normal', low: 'Plenty of space (< 60%)' },
       },
       pendingTasks: {
         title: 'Needs attention',
         empty: 'Nothing pending',
         items: {
-          registrations: 'Registrations awaiting approval',
           roomTransfers: 'Room transfer requests',
           roomCheckouts: 'Room checkout requests',
           maintenance: 'Maintenance and support requests',

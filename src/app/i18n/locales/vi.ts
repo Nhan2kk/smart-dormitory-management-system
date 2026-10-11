@@ -1456,6 +1456,13 @@ export const vi = {
         previous: 'Kỳ trước',
         metrics: { revenue: 'Doanh thu', electricity: 'Điện', water: 'Nước' },
         units: { electricity: 'kWh', water: 'm³' },
+        axisUnits: {
+          revenue: 'Đồng',
+          revenueMillion: 'Triệu đồng',
+          revenueBillion: 'Tỷ đồng',
+          electricity: 'kWh',
+          water: 'm³',
+        },
         utilityUnavailable: 'Chưa lấy được dữ liệu điện nước từ hệ thống IoT',
       },
       buildings: {
@@ -1463,12 +1470,15 @@ export const vi = {
         building: 'Tòa {{name}}',
         beds: '{{occupied}}/{{capacity}} giường',
         viewAll: 'Xem tòa nhà',
+        overall: 'Toàn KTX',
+        vacant: 'Còn {{count}} chỗ trống',
+        empty: 'Chưa có dữ liệu tòa nhà',
+        levels: { full: 'Gần đầy (≥ 95%)', normal: 'Bình thường', low: 'Còn nhiều chỗ (< 60%)' },
       },
       pendingTasks: {
         title: 'Việc cần xử lý',
         empty: 'Không có việc tồn đọng',
         items: {
-          registrations: 'Đơn đăng ký chờ duyệt',
           roomTransfers: 'Yêu cầu chuyển phòng',
           roomCheckouts: 'Yêu cầu trả phòng',
           maintenance: 'Yêu cầu sửa chữa, hỗ trợ',

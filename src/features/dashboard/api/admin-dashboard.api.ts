@@ -2,10 +2,18 @@ import { httpClient } from '../../../common/services/axios'
 import type {
   AdminDashboardApiResponse,
   AdminDashboardData,
+  AdminDashboardPendingTaskId,
   AdminDashboardRange,
 } from '../../../common/types'
 import { appConfig } from '../../../config'
 import { createMockAdminDashboard } from '../../../mocks/dashboard.mock'
+
+const PENDING_TASK_IDS: AdminDashboardPendingTaskId[] = [
+  'roomTransfers',
+  'roomCheckouts',
+  'maintenance',
+  'expiringRecords',
+]
 
 export const adminDashboardApi = {
   /** Tổng quan dashboard admin theo khoảng thời gian đang lọc. */
@@ -23,7 +31,8 @@ export const adminDashboardApi = {
       range: { period: range.period, from, to, granularity },
       trend: data.trend ?? [],
       buildings: data.buildings ?? [],
-      pendingTasks: data.pendingTasks ?? [],
+      // Chỉ giữ các loại việc dashboard hiển thị (BE cũ có thể còn trả thêm loại khác).
+      pendingTasks: (data.pendingTasks ?? []).filter((task) => PENDING_TASK_IDS.includes(task.id)),
       incidents: data.incidents ?? [],
     }
   },

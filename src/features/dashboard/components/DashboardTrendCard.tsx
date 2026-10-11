@@ -17,7 +17,7 @@ import type {
   AdminDashboardTrendMetric,
   AdminDashboardTrendPoint,
 } from '../../../common/types'
-import { formatMoney, formatMoneyShort, formatTrendLabel, toIntlLocale } from '../utils/format'
+import { formatMoney, formatTrendLabel, toIntlLocale } from '../utils/format'
 import { addDays, countDays, parseDateKey } from '../utils/period'
 import { DashboardCard } from './DashboardCard'
 
@@ -84,15 +84,30 @@ export function DashboardTrendCard({
   const currentSpan = formatSpan(rangeStart, parseDateKey(range.to))
   const previousSpan = formatSpan(addDays(rangeStart, -rangeDays), addDays(rangeStart, -1))
 
-  const formatValue = (value: number, short = false) => {
-    if (metric === 'revenue')
-      return short ? formatMoneyShort(value, locale, t) : formatMoney(value, locale, t)
-    const number = new Intl.NumberFormat(locale, {
-      notation: short ? 'compact' : 'standard',
-      maximumFractionDigits: 1,
-    }).format(value)
-    return short ? number : `${number} ${t(`dashboard.admin.trend.units.${metric}`)}`
+  const formatValue = (value: number) => {
+    if (metric === 'revenue') return formatMoney(value, locale, t)
+    const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(value)
+    return `${number} ${t(`dashboard.admin.trend.units.${metric}`)}`
   }
+
+  // Đơn vị trục tung: doanh thu đổi thang (tỷ / triệu / đồng) theo giá trị lớn nhất để số trên trục gọn.
+  const maxRevenue = Math.max(
+    0,
+    ...points.map((point) => Math.max(point.revenue, point.previousRevenue)),
+  )
+  const revenueScale =
+    maxRevenue >= 1e9
+      ? { size: 1e9, unit: 'revenueBillion' }
+      : maxRevenue >= 1e6
+        ? { size: 1e6, unit: 'revenueMillion' }
+        : { size: 1, unit: 'revenue' }
+  const axisUnit = t(
+    `dashboard.admin.trend.axisUnits.${metric === 'revenue' ? revenueScale.unit : metric}`,
+  )
+  const formatTick = (value: number) =>
+    new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(
+      metric === 'revenue' ? value / revenueScale.size : value,
+    )
 
   const renderTooltip = ({
     active,
@@ -176,8 +191,11 @@ export function DashboardTrendCard({
             {t('dashboard.admin.trend.utilityUnavailable')}
           </p>
         )}
+        <span className="text-app-muted absolute top-0 left-0 text-[13px] font-medium">
+          {axisUnit}
+        </span>
         <ResponsiveContainer width="100%" height="100%">
-          <ComposedChart data={points} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+          <ComposedChart data={points} margin={{ top: 28, right: 8, left: 0, bottom: 0 }}>
             <CartesianGrid vertical={false} strokeDasharray="4 4" className="stroke-app-border" />
             <XAxis
               dataKey="timestamp"
@@ -194,7 +212,7 @@ export function DashboardTrendCard({
               tickLine={false}
               tick={{ fontSize: 12 }}
               className="fill-app-muted"
-              tickFormatter={(value) => formatValue(Number(value), true)}
+              tickFormatter={(value) => formatTick(Number(value))}
             />
             <Tooltip
               content={renderTooltip}
