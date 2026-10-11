@@ -1,3 +1,5 @@
+import type { IotIncidentSeverity, IotIncidentType } from './iot-incident.type'
+
 export type DashboardStatId = 'students' | 'occupancy' | 'revenue' | 'incidents'
 export type DashboardTone = 'primary' | 'secondary' | 'success' | 'accent' | 'warning' | 'danger'
 export type DashboardAlertSeverity = 'warning' | 'danger'
@@ -48,61 +50,83 @@ export type DashboardData = {
   events: DashboardEvent[]
 }
 
-export type AdminDashboardKpiId =
-  'residents' | 'occupancy' | 'pendingRegistrations' | 'expiringRecords' | 'electricity' | 'water'
+export type AdminDashboardPeriod = 'today' | 'week' | 'month' | 'semester' | 'year' | 'custom'
+export type AdminDashboardGranularity = 'hour' | 'day' | 'week' | 'month'
+export type AdminDashboardTrendMetric = 'revenue' | 'electricity' | 'water'
 
-export type AdminDashboardKpi = {
-  id: AdminDashboardKpiId
-  value: number
-  unit?: string
-  change?: number
-  noteKey?: string
+/** Khoảng thời gian đang lọc; `from`/`to` dạng `YYYY-MM-DD`, tính cả hai đầu. */
+export type AdminDashboardRange = {
+  period: AdminDashboardPeriod
+  from: string
+  to: string
+  granularity: AdminDashboardGranularity
 }
 
-export type AdminBuildingUsage = {
+/** Số liệu tại thời điểm xem, không phụ thuộc bộ lọc thời gian. */
+export type AdminDashboardSnapshot = {
+  residents: number
+  capacity: number
+  vacantBeds: number
+  maintenanceBeds: number
+  overdueAmount: number
+  overdueStudents: number
+}
+
+/** Một mốc trên biểu đồ xu hướng; `previous*` là mốc tương ứng của kỳ trước. */
+export type AdminDashboardTrendPoint = {
+  timestamp: string
+  revenue: number
+  electricity: number
+  water: number
+  previousRevenue: number
+  previousElectricity: number
+  previousWater: number
+}
+
+export type AdminDashboardBuilding = {
   building: string
-  occupancy: number
-  students: number
+  occupied: number
+  capacity: number
 }
 
-export type AdminDashboardRegistration = {
-  id: string
-  name: string
-  facultyKey: string
-  time: string
-  status: 'new' | 'pending' | 'rejected'
+export type AdminDashboardPendingTaskId =
+  'registrations' | 'roomTransfers' | 'roomCheckouts' | 'maintenance' | 'expiringRecords'
+
+export type AdminDashboardPendingTask = {
+  id: AdminDashboardPendingTaskId
+  count: number
 }
 
-export type AdminDashboardExpiringRecord = {
-  id: string
-  room: string
-  studentCount: number
-  contractCode: string
-  daysRemaining: number
-}
-
-export type AdminDashboardPaymentSummary = {
+export type AdminDashboardPayments = {
   paid: number
-  unpaid: number
+  pending: number
   overdue: number
 }
 
-export type AdminDashboardAlertItem = {
+export type AdminDashboardIncident = {
   id: string
-  titleKey: string
-  detailKey: string
-  timeKey: string
-  tone: 'danger' | 'warning' | 'primary' | 'success' | 'secondary'
+  type: IotIncidentType
+  severity: IotIncidentSeverity
+  roomCode: string
+  detectedAt: string
+}
+
+export type AdminDashboardCampaign = {
+  id: string
+  endsAt: string
 }
 
 export type AdminDashboardData = {
   updatedAt: string
-  kpis: AdminDashboardKpi[]
-  buildingUsage: AdminBuildingUsage[]
-  occupancy: { occupied: number; vacant: number; transferRequests: number }
-  utilityWeek: Array<{ dayKey: string; electricity: number; water: number }>
-  registrations: AdminDashboardRegistration[]
-  expiringRecords: AdminDashboardExpiringRecord[]
-  payments: AdminDashboardPaymentSummary
-  alerts: AdminDashboardAlertItem[]
+  range: AdminDashboardRange
+  campaign: AdminDashboardCampaign | null
+  snapshot: AdminDashboardSnapshot
+  revenue: number
+  previousRevenue: number
+  trend: AdminDashboardTrendPoint[]
+  buildings: AdminDashboardBuilding[]
+  pendingTasks: AdminDashboardPendingTask[]
+  payments: AdminDashboardPayments
+  openIncidentCount: number
+  incidents: AdminDashboardIncident[]
 }

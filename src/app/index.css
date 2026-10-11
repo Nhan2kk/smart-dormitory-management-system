@@ -574,6 +574,22 @@ table tbody td[data-column='status'] * {
   --stat-tone: var(--palette-gray);
 }
 
+/* ---- Dashboard admin: thẻ không viền, tách lớp bằng khoảng trắng + bóng mềm ---- */
+.dashboard-card,
+.stat-card.is-elevated {
+  border-color: transparent;
+  box-shadow: var(--shadow-card);
+}
+
+.stat-card.is-elevated {
+  background: var(--color-surface);
+  transition: none;
+}
+
+.dashboard-segment-indicator {
+  box-shadow: var(--shadow-card);
+}
+
 /* Thanh toán thành công (chạy một lần): vẽ vòng tròn → vẽ dấu check → một vòng sóng lan ra; nội dung trồi lên lần lượt. */
 @keyframes pay-success-draw {
   to {
