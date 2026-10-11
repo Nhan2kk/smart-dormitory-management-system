@@ -1,4 +1,5 @@
 import { httpClient } from '../../../common/services/axios'
+import type { PaginatedResponse } from '../../../common/types/api.type'
 import type {
   RoomTelemetryDetail,
   UtilityManagementAnalyticsData,
@@ -18,10 +19,43 @@ export interface GenerateBillsPayload {
   building?: string
 }
 
+/** Bộ lọc + phân trang (page bắt đầu từ 0) + cột sắp xếp cho bảng danh sách phòng. */
+export interface UtilityRoomPageQuery extends UtilityFilterPayload {
+  page: number
+  size: number
+  sortBy?: string
+  sortDir?: 'asc' | 'desc'
+}
+
 type RawUtilityRoom = Partial<UtilityManagementRoom> & {
   roomCode?: string
   buildingCode?: string
   occupantsCount?: number
+}
+
+const hasRoomCode = (item: RawUtilityRoom) => Boolean(item && (item.roomCode || item.room))
+
+function toUtilityRoom(item: RawUtilityRoom): UtilityManagementRoom {
+  return {
+    id: item.id || `util-${item.roomCode || item.room}`,
+    room: String(item.roomCode || item.room),
+    building: item.buildingCode || item.building || String(item.roomCode || item.room).charAt(0),
+    occupants: item.occupantsCount ?? item.occupants ?? 0,
+    electricityKwh: item.electricityKwh ?? 0,
+    waterM3: item.waterM3 ?? 0,
+    electricityCost: item.electricityCost ?? null,
+    waterCost: item.waterCost ?? null,
+    priceStatus: item.priceStatus,
+    status: item.status || (item.hasAnomaly ? 'anomaly' : 'normal'),
+    startElectricityKwh: item.startElectricityKwh,
+    endElectricityKwh: item.endElectricityKwh,
+    startWaterM3: item.startWaterM3,
+    endWaterM3: item.endWaterM3,
+    floor: item.floor,
+    hasAnomaly: Boolean(item.hasAnomaly),
+    anomalyDescription: item.anomalyDescription,
+    lastReportedAt: item.lastReportedAt,
+  }
 }
 
 export const utilityApi = {
@@ -49,29 +83,18 @@ export const utilityApi = {
       return []
     }
 
-    return response
-      .filter((item) => item && (item.roomCode || item.room))
-      .map((item) => ({
-        id: item.id || `util-${item.roomCode || item.room}`,
-        room: String(item.roomCode || item.room),
-        building:
-          item.buildingCode || item.building || String(item.roomCode || item.room).charAt(0),
-        occupants: item.occupantsCount ?? item.occupants ?? 0,
-        electricityKwh: item.electricityKwh ?? 0,
-        waterM3: item.waterM3 ?? 0,
-        electricityCost: item.electricityCost ?? null,
-        waterCost: item.waterCost ?? null,
-        priceStatus: item.priceStatus,
-        status: item.status || (item.hasAnomaly ? 'anomaly' : 'normal'),
-        startElectricityKwh: item.startElectricityKwh,
-        endElectricityKwh: item.endElectricityKwh,
-        startWaterM3: item.startWaterM3,
-        endWaterM3: item.endWaterM3,
-        floor: item.floor,
-        hasAnomaly: Boolean(item.hasAnomaly),
-        anomalyDescription: item.anomalyDescription,
-        lastReportedAt: item.lastReportedAt,
-      }))
+    return response.filter(hasRoomCode).map(toUtilityRoom)
+  },
+
+  /** Danh sách phòng phân trang + sắp xếp phía server. */
+  async getRoomPage(
+    query: UtilityRoomPageQuery,
+  ): Promise<PaginatedResponse<UtilityManagementRoom>> {
+    const response = await httpClient<PaginatedResponse<RawUtilityRoom>>(
+      '/management/utilities/rooms/page',
+      { method: 'POST', body: JSON.stringify(query) },
+    )
+    return { ...response, content: (response.content ?? []).filter(hasRoomCode).map(toUtilityRoom) }
   },
 
   async getRoomDetail(roomCode: string): Promise<RoomTelemetryDetail> {

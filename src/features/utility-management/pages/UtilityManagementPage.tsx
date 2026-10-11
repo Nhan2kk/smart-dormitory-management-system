@@ -1,6 +1,6 @@
 /*eslint-disable */
 import { CalendarDays, ChevronDown, RefreshCw } from 'lucide-react'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useIotTelemetryRefresh } from '../../../common/hooks/useIotTelemetryRefresh'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
@@ -32,6 +32,7 @@ export function UtilityManagementPage() {
   const [building, setBuilding] = useState('all')
   const [month, setMonth] = useState(String(currentMonth))
   const [loading, setLoading] = useState(false)
+  const [tableReloadKey, setTableReloadKey] = useState(0)
 
   const [rooms, setRooms] = useState<UtilityManagementRoom[]>([])
   const [summary, setSummary] = useState<UtilityManagementSummaryData | null>(null)
@@ -62,6 +63,7 @@ export function UtilityManagementPage() {
         ])
 
         setRooms(roomsRes || [])
+        setTableReloadKey((key) => key + 1)
         setSummary(summaryRes || null)
         setAnalytics(analyticsRes || null)
       } catch {
@@ -81,6 +83,15 @@ export function UtilityManagementPage() {
   useIotTelemetryRefresh(() => {
     if (Number(month) === new Date().getMonth() + 1) void loadData(true)
   })
+
+  const tableFilter = useMemo(
+    () => ({
+      building: building === 'all' ? undefined : building,
+      month: Number(month),
+      year: currentYear,
+    }),
+    [building, month],
+  )
 
   const filteredRooms = rooms.filter((room) => building === 'all' || room.building === building)
 
@@ -160,7 +171,7 @@ export function UtilityManagementPage() {
 
           <UtilityManagementAnalytics rooms={filteredRooms} trends={trends} locale={locale} />
 
-          <UtilityRoomTable rooms={filteredRooms} locale={locale} />
+          <UtilityRoomTable filter={tableFilter} reloadKey={tableReloadKey} locale={locale} />
         </>
       )}
     </section>

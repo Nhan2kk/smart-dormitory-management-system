@@ -1,35 +1,86 @@
 import { Activity, AlertTriangle, Download, Search } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
 import { Button, createActionsColumn, DataTable, Dropdown } from '../../../common/components'
-import type { DataTableColumn, UtilityManagementRoom } from '../../../common/types'
+import { useDebounce } from '../../../common/hooks/useDebounce'
+import type { DataTableColumn, DataTableSort, UtilityManagementRoom } from '../../../common/types'
+import { utilityApi, type UtilityFilterPayload } from '../api/utility.api'
 import { RoomTelemetryDetailModal } from './RoomTelemetryDetailModal'
 
 type UtilityRoomTableProps = {
-  rooms: UtilityManagementRoom[]
+  /** Tòa nhà / tháng / năm đang chọn ở đầu trang. */
+  filter: UtilityFilterPayload
+  /** Tăng lên để tải lại trang hiện tại (nút làm mới, số đo IoT mới). */
+  reloadKey: number
   locale: string
 }
 
-export function UtilityRoomTable({ rooms, locale }: UtilityRoomTableProps) {
+/** Bảng phòng: phân trang, tìm kiếm, lọc trạng thái và sắp xếp theo cột đều xử lý phía server. */
+export function UtilityRoomTable({ filter, reloadKey, locale }: UtilityRoomTableProps) {
   const { t } = useTranslation()
   const { notify } = useAppStore()
   const [keyword, setKeyword] = useState('')
+  const debouncedKeyword = useDebounce(keyword.trim(), 300)
   const [status, setStatus] = useState('all')
+  const [sort, setSort] = useState<DataTableSort>(null)
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(10)
+  const [rows, setRows] = useState<UtilityManagementRoom[]>([])
+  const [totalItems, setTotalItems] = useState(0)
+  const [loading, setLoading] = useState(false)
   const [selectedRoomForDetail, setSelectedRoomForDetail] = useState<string | null>(null)
   const [showDetailModal, setShowDetailModal] = useState(false)
-  const normalizedKeyword = keyword.trim().toLocaleLowerCase(locale)
-  const filteredRooms = rooms.filter(
-    (room) =>
-      (!normalizedKeyword ||
-        room.room.toLocaleLowerCase(locale).includes(normalizedKeyword) ||
-        room.building.toLocaleLowerCase(locale).includes(normalizedKeyword)) &&
-      (status === 'all' || room.status === status),
+
+  const query = useMemo(
+    () => ({
+      ...filter,
+      keyword: debouncedKeyword || undefined,
+      status: status === 'all' ? undefined : status,
+    }),
+    [filter, debouncedKeyword, status],
   )
-  const safePage = Math.min(page, Math.max(1, Math.ceil(filteredRooms.length / pageSize)))
-  const visibleRooms = filteredRooms.slice((safePage - 1) * pageSize, safePage * pageSize)
+
+  // Đổi bộ lọc thì quay về trang đầu.
+  const queryKey = JSON.stringify(query)
+  const [appliedQueryKey, setAppliedQueryKey] = useState(queryKey)
+  if (appliedQueryKey !== queryKey) {
+    setAppliedQueryKey(queryKey)
+    setPage(1)
+  }
+
+  useEffect(() => {
+    let cancelled = false
+    const load = async () => {
+      setLoading(true)
+      try {
+        const result = await utilityApi.getRoomPage({
+          ...query,
+          page: page - 1,
+          size: pageSize,
+          sortBy: sort?.key,
+          sortDir: sort?.order,
+        })
+        if (cancelled) return
+        setRows(result.content)
+        setTotalItems(result.totalElements)
+      } catch {
+        if (!cancelled) notify(t('common.unknownError'), 'error')
+      } finally {
+        if (!cancelled) setLoading(false)
+      }
+    }
+    void load()
+    return () => {
+      cancelled = true
+    }
+  }, [query, page, pageSize, sort, reloadKey, notify, t])
+
+  const totalCost = (room: UtilityManagementRoom) =>
+    room.electricityCost == null || room.waterCost == null
+      ? null
+      : room.electricityCost + room.waterCost
+  const isAnomaly = (room: UtilityManagementRoom) => room.status === 'anomaly' || room.hasAnomaly
   const number = useMemo(() => new Intl.NumberFormat(locale), [locale])
   const currency = (value: number | null) =>
     value == null
@@ -40,7 +91,7 @@ export function UtilityRoomTable({ rooms, locale }: UtilityRoomTableProps) {
     {
       key: 'index',
       header: t('common.sequenceNumber'),
-      render: (_row, index) => (safePage - 1) * pageSize + index + 1,
+      render: (_row, index) => (page - 1) * pageSize + index + 1,
       dataColumn: 'index',
       width: 56,
       align: 'center',
@@ -49,6 +100,7 @@ export function UtilityRoomTable({ rooms, locale }: UtilityRoomTableProps) {
       key: 'room',
       header: t('utilityManagement.table.room'),
       render: (room) => <strong className="text-app font-semibold">{room.room}</strong>,
+      sortKey: 'room',
       minWidth: 90,
       align: 'center',
     },
@@ -56,6 +108,7 @@ export function UtilityRoomTable({ rooms, locale }: UtilityRoomTableProps) {
       key: 'building',
       header: t('utilityManagement.table.building'),
       render: (room) => t('utilityManagement.building', { name: room.building }),
+      sortKey: 'building',
       minWidth: 100,
       align: 'center',
     },
@@ -63,6 +116,7 @@ export function UtilityRoomTable({ rooms, locale }: UtilityRoomTableProps) {
       key: 'occupants',
       header: t('utilityManagement.table.occupants'),
       render: (room) => room.occupants,
+      sortKey: 'occupants',
       minWidth: 105,
       align: 'center',
     },
@@ -70,6 +124,7 @@ export function UtilityRoomTable({ rooms, locale }: UtilityRoomTableProps) {
       key: 'electricity',
       header: t('utilityManagement.table.electricity'),
       render: (room) => `${number.format(room?.electricityKwh ?? 0)} kWh`,
+      sortKey: 'electricity',
       minWidth: 145,
       align: 'right',
     },
@@ -77,6 +132,7 @@ export function UtilityRoomTable({ rooms, locale }: UtilityRoomTableProps) {
       key: 'water',
       header: t('utilityManagement.table.water'),
       render: (room) => `${number.format(room?.waterM3 ?? 0)} m³`,
+      sortKey: 'water',
       minWidth: 135,
       align: 'right',
     },
@@ -84,6 +140,7 @@ export function UtilityRoomTable({ rooms, locale }: UtilityRoomTableProps) {
       key: 'electricityCost',
       header: t('utilityManagement.table.electricityCost'),
       render: (room) => currency(room.electricityCost),
+      sortKey: 'electricityCost',
       minWidth: 155,
       align: 'right',
     },
@@ -91,38 +148,33 @@ export function UtilityRoomTable({ rooms, locale }: UtilityRoomTableProps) {
       key: 'waterCost',
       header: t('utilityManagement.table.waterCost'),
       render: (room) => currency(room.waterCost),
+      sortKey: 'waterCost',
       minWidth: 145,
       align: 'right',
     },
     {
       key: 'total',
       header: t('utilityManagement.table.total'),
-      render: (room) =>
-        currency(
-          room.electricityCost == null || room.waterCost == null
-            ? null
-            : room.electricityCost + room.waterCost,
-        ),
+      render: (room) => currency(totalCost(room)),
+      sortKey: 'total',
       minWidth: 155,
       align: 'right',
     },
     {
       key: 'status',
       header: t('utilityManagement.table.status'),
-      render: (room) => {
-        const isAnomaly = room.status === 'anomaly' || room.hasAnomaly
-        return (
-          <span
-            className={`${isAnomaly ? 'soft-danger' : 'soft-success'} status-badge inline-flex items-center gap-1`}
-            title={room.anomalyDescription || undefined}
-          >
-            {isAnomaly && <AlertTriangle size={12} />}
-            {isAnomaly
-              ? t('utilityManagement.status.anomaly')
-              : t('utilityManagement.status.normal')}
-          </span>
-        )
-      },
+      render: (room) => (
+        <span
+          className={`${isAnomaly(room) ? 'soft-danger' : 'soft-success'} status-badge inline-flex items-center gap-1`}
+          title={room.anomalyDescription || undefined}
+        >
+          {isAnomaly(room) && <AlertTriangle size={12} />}
+          {isAnomaly(room)
+            ? t('utilityManagement.status.anomaly')
+            : t('utilityManagement.status.normal')}
+        </span>
+      ),
+      sortKey: 'status',
       dataColumn: 'status',
       minWidth: 125,
       align: 'center',
@@ -143,7 +195,15 @@ export function UtilityRoomTable({ rooms, locale }: UtilityRoomTableProps) {
     }),
   ]
 
-  const exportRows = () => {
+  // Xuất toàn bộ phòng khớp bộ lọc hiện tại (không chỉ trang đang xem).
+  const exportRows = async () => {
+    let allRooms: UtilityManagementRoom[]
+    try {
+      allRooms = await utilityApi.getRooms(query)
+    } catch {
+      notify(t('common.unknownError'), 'error')
+      return
+    }
     const csv = [
       [
         t('utilityManagement.table.room'),
@@ -152,16 +212,10 @@ export function UtilityRoomTable({ rooms, locale }: UtilityRoomTableProps) {
         t('utilityManagement.table.water'),
         t('utilityManagement.table.total'),
       ].join(','),
-      ...filteredRooms.map((room) =>
-        [
-          room.room,
-          room.building,
-          room.electricityKwh,
-          room.waterM3,
-          room.electricityCost == null || room.waterCost == null
-            ? ''
-            : room.electricityCost + room.waterCost,
-        ].join(','),
+      ...allRooms.map((room) =>
+        [room.room, room.building, room.electricityKwh, room.waterM3, totalCost(room) ?? ''].join(
+          ',',
+        ),
       ),
     ].join('\n')
     const url = URL.createObjectURL(new Blob([`\uFEFF${csv}`], { type: 'text/csv;charset=utf-8' }))
@@ -184,7 +238,6 @@ export function UtilityRoomTable({ rooms, locale }: UtilityRoomTableProps) {
               value={keyword}
               onChange={(event) => {
                 setKeyword(event.target.value)
-                setPage(1)
               }}
               placeholder={t('utilityManagement.filters.search')}
               className="text-app min-w-0 flex-1 bg-transparent px-2 py-2 outline-none"
@@ -195,7 +248,6 @@ export function UtilityRoomTable({ rooms, locale }: UtilityRoomTableProps) {
               value={status}
               onChange={(value) => {
                 setStatus(value)
-                setPage(1)
               }}
               options={[
                 { value: 'all', label: t('utilityManagement.filters.allStatuses') },
@@ -204,7 +256,7 @@ export function UtilityRoomTable({ rooms, locale }: UtilityRoomTableProps) {
               ]}
             />
           </div>
-          <Button variant="secondary" onClick={exportRows}>
+          <Button variant="secondary" onClick={() => void exportRows()}>
             <span className="flex items-center gap-2 whitespace-nowrap">
               <Download size={16} /> {t('utilityManagement.export')}
             </span>
@@ -213,14 +265,26 @@ export function UtilityRoomTable({ rooms, locale }: UtilityRoomTableProps) {
       </div>
       <DataTable
         tableId="utility-management.rooms"
-        rows={visibleRooms}
+        rows={rows}
         columns={columns}
         getRowKey={(room) => room.id}
+        isLoading={loading}
         minWidth={1220}
+        features={{
+          sorting: {
+            enabled: true,
+            mode: 'server',
+            value: sort,
+            onChange: (next) => {
+              setSort(next)
+              setPage(1)
+            },
+          },
+        }}
         pagination={{
-          currentPage: safePage,
+          currentPage: page,
           pageSize,
-          totalItems: filteredRooms.length,
+          totalItems,
           onPageChange: setPage,
           onPageSizeChange: (value) => {
             setPageSize(value)
