@@ -1,3 +1,5 @@
+import { getReportExportSource } from '../../hooks/useReportExportSource'
+import { ReportExportDialog } from './ReportExportDialog'
 import {
   ArrowDown,
   ArrowLeft,
@@ -75,6 +77,7 @@ export function DataTable<T>({
   rowClassName = '',
   className = '',
   tableId,
+  reportExport,
   layoutPersistence,
   features,
   mobileRowActionLabel,
@@ -83,9 +86,23 @@ export function DataTable<T>({
   summaryRow,
   renderCard,
 }: DataTableProps<T>) {
+  const [exportOpen, setExportOpen] = useState(false)
+  const auth = useContext(AuthStoreContext)
   const { t, i18n } = useTranslation()
   // Đọc trực tiếp context (không ném lỗi) để bảng vẫn dùng được ngoài AuthProvider.
   const currentUserId = useContext(AuthStoreContext)?.user?.id
+  useEffect(() => {
+    const open = (event: Event) => {
+      if (
+        (event as CustomEvent<string>).detail === tableId &&
+        reportExport !== false &&
+        (auth?.user?.role === 'ADMIN' || auth?.user?.role === 'EMPLOYEE')
+      )
+        setExportOpen(true)
+    }
+    window.addEventListener('table-export', open)
+    return () => window.removeEventListener('table-export', open)
+  }, [tableId, reportExport, auth?.user?.role])
   const [internalPage, setInternalPage] = useState(1)
   const [internalPageSize, setInternalPageSize] = useState(DEFAULT_PAGE_SIZE)
   const [internalSort, setInternalSort] = useState<DataTableSort>(null)
@@ -418,6 +435,38 @@ export function DataTable<T>({
     <div
       className={`relative flex flex-none flex-col overflow-visible md:min-h-0 md:flex-1 md:overflow-hidden ${className}`}
     >
+      {tableId &&
+        reportExport !== false &&
+        (auth?.user?.role === 'ADMIN' || auth?.user?.role === 'EMPLOYEE') && (
+          <div className="flex shrink-0 justify-end px-3 py-1">
+            <button
+              type="button"
+              disabled={isLoading}
+              className="text-primary text-sm disabled:opacity-50"
+              onClick={() => setExportOpen(true)}
+            >
+              Xuất Excel
+            </button>
+          </div>
+        )}
+      {exportOpen && (
+        <ReportExportDialog
+          columns={ordered.filter(
+            (column) => column.dataColumn !== 'actions' && column.key !== 'actions',
+          )}
+          rows={sortedRows}
+          serverPaginated={serverPaginated}
+          title={
+            (reportExport && reportExport.title) ||
+            document.querySelector('h1')?.textContent ||
+            'BÁO CÁO / DANH SÁCH XUẤT DỮ LIỆU'
+          }
+          loadRows={
+            (reportExport ? reportExport.loadRows : undefined) ?? getReportExportSource<T>(tableId)
+          }
+          onClose={() => setExportOpen(false)}
+        />
+      )}
       {selectionEnabled &&
         features?.selection?.showToolbar !== false &&
         selectedKeys.length > 0 && (

@@ -1,3 +1,5 @@
+import { openTableExport } from '../../../common/hooks/useReportExportSource'
+import { useReportExportSource } from '../../../common/hooks/useReportExportSource'
 import { Download, Loader2, Plus, Trash2, X } from 'lucide-react'
 import type { TFunction } from 'i18next'
 import { useState, useEffect } from 'react'
@@ -735,6 +737,19 @@ export function AssetsPage() {
     sortDirection: assetSort?.order,
   })
 
+  useReportExportSource('facility-assets', (page) =>
+    assetApi.getAll({
+      keyword: search,
+      buildingId: buildingFilter === 'all' ? '' : buildingFilter,
+      condition: conditionFilter === 'all' ? undefined : conditionFilter,
+      status: statusFilter === 'all' ? undefined : statusFilter,
+      sortBy: assetSort?.key,
+      sortDirection: assetSort?.order,
+      page,
+      size: 200,
+    }),
+  )
+
   // Lấy dữ liệu phòng để trích xuất giường
   const { rooms, reload: reloadRooms } = useRooms({
     size: 10,
@@ -756,6 +771,29 @@ export function AssetsPage() {
     })),
   )
 
+  useReportExportSource('facility-beds', async (page) => {
+    const response = await roomApi.getAll({
+      page,
+      size: 200,
+      keyword: search,
+      buildingId: buildingFilter === 'all' ? '' : buildingFilter,
+    })
+    return {
+      ...response,
+      content: response.content.flatMap((room) =>
+        room.beds.map((bed): ManagedBed => ({
+          ...bed,
+          bedCode: `${room.code}-${bed.code}`,
+          roomId: room.id,
+          buildingName: room.buildingName,
+          roomCode: room.code,
+          bedType: room.hasBunkBeds ? 'bunk' : 'single',
+          bedLevel: room.hasBunkBeds ? (parseInt(bed.code) % 2 === 0 ? 'top' : 'bottom') : 'none',
+        })),
+      ),
+    }
+  })
+
   const finalTotalElements = activeTab === 'all' ? totalElements : allBeds.length
   const safePage = Math.min(currentPage, Math.max(1, Math.ceil(finalTotalElements / pageSize)))
 
@@ -765,7 +803,12 @@ export function AssetsPage() {
         <h1 className="text-app text-[22px] font-semibold">{t('facilities.assets.title')}</h1>
         <div className="flex flex-wrap justify-end gap-2">
           <PermissionGate permission={PERMISSIONS.ASSET_MANAGE}>
-            <Button variant="secondary">
+            <Button
+              variant="secondary"
+              onClick={() =>
+                openTableExport(activeTab === 'beds' ? 'facility-beds' : 'facility-assets')
+              }
+            >
               <span className="flex items-center gap-2">
                 <Download size={16} /> {t('facilities.floors.export')}
               </span>

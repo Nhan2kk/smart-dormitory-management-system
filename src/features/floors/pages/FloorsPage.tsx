@@ -1,3 +1,5 @@
+import { useReportExportSource } from '../../../common/hooks/useReportExportSource'
+import { openTableExport } from '../../../common/hooks/useReportExportSource'
 /*eslint-disable */
 import {
   CheckCircle2,
@@ -902,6 +904,19 @@ export function FloorsPage() {
   })
   const { buildings } = useBuildings({ size: 10 })
 
+  useReportExportSource('facility-floors', (page) =>
+    floorApi.getAll({
+      keyword: search,
+      buildingId: buildingFilter === 'all' ? '' : buildingFilter,
+      status: queryStatus,
+      gender: genderFilter === 'all' ? '' : genderFilter,
+      sortBy: sort?.key,
+      sortDirection: sort?.order,
+      page,
+      size: 200,
+    }),
+  )
+
   // ── Stats ──
   const total = totalElements
   const active = floors.filter((f) => f.status === 'active').length
@@ -991,6 +1006,7 @@ export function FloorsPage() {
             <PermissionGate permission={PERMISSIONS.FACILITY_MANAGE}>
               <button
                 type="button"
+                onClick={() => openTableExport('facility-floors')}
                 className="flex items-center gap-2 rounded-xl border border-app-border bg-surface px-4 py-2.5 text-[13px] font-medium text-app-muted transition hover:bg-surface-muted"
               >
                 <Download size={14} />

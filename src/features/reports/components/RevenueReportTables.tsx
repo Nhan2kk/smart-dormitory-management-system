@@ -54,6 +54,7 @@ export function RevenueTopRoomsTable({
 
   return (
     <DataTable
+      tableId="reports.revenue-top-rooms"
       rows={rows}
       columns={columns}
       getRowKey={(item) => item.room}
@@ -112,6 +113,7 @@ export function RevenueCategoryTable({
 
   return (
     <DataTable
+      tableId="reports.revenue-category"
       rows={rows}
       columns={columns}
       getRowKey={(item) => item.category}

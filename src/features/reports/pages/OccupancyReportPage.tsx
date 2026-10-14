@@ -1,3 +1,4 @@
+import { openTableExport } from '../../../common/hooks/useReportExportSource'
 import { BedDouble, Building2, Download, DoorOpen, Gauge, Users } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -13,7 +14,6 @@ import {
   XAxis,
   YAxis,
 } from 'recharts'
-import { useAppStore } from '../../../app/store'
 import {
   Button,
   Dropdown,
@@ -47,7 +47,6 @@ type ReportFilters = { building: string; roomType: string }
 
 export function OccupancyReportPage() {
   const { t, i18n } = useTranslation()
-  const { notify } = useAppStore()
   const [academicYear, setAcademicYear] = useState('2025 - 2026')
   const [semester, setSemester] = useState('semester_2')
   const [building, setBuilding] = useState('all')
@@ -141,36 +140,7 @@ export function OccupancyReportPage() {
     }
   })
 
-  const exportReport = () => {
-    const headers = [
-      t('occupancyReport.table.building'),
-      t('occupancyReport.table.totalRooms'),
-      t('occupancyReport.table.totalBeds'),
-      t('occupancyReport.table.occupied'),
-      t('occupancyReport.table.vacant'),
-      t('occupancyReport.table.occupancy'),
-    ]
-    const csv = [
-      headers.join(','),
-      ...buildingSummary.map((item) =>
-        [
-          displayBuilding(item.building),
-          item.totalRooms,
-          item.totalBeds,
-          item.occupiedBeds,
-          item.vacantBeds,
-          `${item.occupancyRate}%`,
-        ].join(','),
-      ),
-    ].join('\n')
-    const url = URL.createObjectURL(new Blob([`\uFEFF${csv}`], { type: 'text/csv;charset=utf-8' }))
-    const anchor = document.createElement('a')
-    anchor.href = url
-    anchor.download = `occupancy-report-${academicYear.replaceAll(' ', '')}-${month}.csv`
-    anchor.click()
-    URL.revokeObjectURL(url)
-    notify(t('occupancyReport.messages.exported'), 'success')
-  }
+  const exportReport = () => openTableExport('reports.occupancy')
 
   const safePage = Math.min(page, Math.max(1, Math.ceil(buildingSummary.length / pageSize)))
 

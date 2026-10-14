@@ -1,3 +1,4 @@
+import { useReportExportSource } from '../../../common/hooks/useReportExportSource'
 /*eslint-disable */
 import { useCallback, useEffect, useState } from 'react'
 import { getErrorMessage } from '../../../common/services/interceptor'
@@ -10,6 +11,9 @@ import type { SupportMaintenanceRequest } from '../../../common/types'
 const STATUSES = ['pending', 'received', 'repaired', 'completed', 'reopened', 'rejected'] as const
 
 export function useSupportMaintenanceRequestsAdmin(query: SupportMaintenanceSearchQuery) {
+  useReportExportSource('support-maintenance.list', (page) =>
+    supportMaintenanceRequestApi.search({ ...query, page, size: 200 }),
+  )
   const { page, size, keyword, status, priority, issueType, buildingId } = query
   const [items, setItems] = useState<SupportMaintenanceRequest[]>([])
   const [totalElements, setTotalElements] = useState(0)

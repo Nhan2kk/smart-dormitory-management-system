@@ -1,3 +1,5 @@
+import { openTableExport } from '../../../common/hooks/useReportExportSource'
+import { useReportExportSource } from '../../../common/hooks/useReportExportSource'
 import { Activity, AlertTriangle, Download, Search } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -39,6 +41,10 @@ export function UtilityRoomTable({ filter, reloadKey, locale }: UtilityRoomTable
       status: status === 'all' ? undefined : status,
     }),
     [filter, debouncedKeyword, status],
+  )
+
+  useReportExportSource('utility-management.rooms', (page) =>
+    utilityApi.getRoomPage({ ...query, sortBy: sort?.key, sortDir: sort?.order, page, size: 200 }),
   )
 
   // Đổi bộ lọc thì quay về trang đầu.
@@ -196,36 +202,7 @@ export function UtilityRoomTable({ filter, reloadKey, locale }: UtilityRoomTable
   ]
 
   // Xuất toàn bộ phòng khớp bộ lọc hiện tại (không chỉ trang đang xem).
-  const exportRows = async () => {
-    let allRooms: UtilityManagementRoom[]
-    try {
-      allRooms = await utilityApi.getRooms(query)
-    } catch {
-      notify(t('common.unknownError'), 'error')
-      return
-    }
-    const csv = [
-      [
-        t('utilityManagement.table.room'),
-        t('utilityManagement.table.building'),
-        t('utilityManagement.table.electricity'),
-        t('utilityManagement.table.water'),
-        t('utilityManagement.table.total'),
-      ].join(','),
-      ...allRooms.map((room) =>
-        [room.room, room.building, room.electricityKwh, room.waterM3, totalCost(room) ?? ''].join(
-          ',',
-        ),
-      ),
-    ].join('\n')
-    const url = URL.createObjectURL(new Blob([`\uFEFF${csv}`], { type: 'text/csv;charset=utf-8' }))
-    const anchor = document.createElement('a')
-    anchor.href = url
-    anchor.download = 'utility-management.csv'
-    anchor.click()
-    URL.revokeObjectURL(url)
-    notify(t('utilityManagement.messages.exported'), 'success')
-  }
+  const exportRows = () => openTableExport('utility-management.rooms')
 
   return (
     <article className="border-app-border bg-surface flex min-h-80 flex-1 flex-col overflow-hidden rounded-xl border xl:min-h-0">

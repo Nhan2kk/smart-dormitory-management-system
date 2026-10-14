@@ -1,3 +1,4 @@
+import { useReportExportSource } from '../../../common/hooks/useReportExportSource'
 /*eslint-disable */
 import { useCallback, useEffect, useState } from 'react'
 import { getErrorMessage } from '../../../common/services/interceptor'
@@ -5,6 +6,9 @@ import { studentApi } from '../api/student.api'
 import type { Student, StudentQuery } from '../../../common/types'
 
 export function useStudents(query: StudentQuery) {
+  useReportExportSource('management-students', (page) =>
+    studentApi.getAll({ ...query, page, size: 200 }),
+  )
   const { page, size, keyword, faculty, course, room, residencyStatus, sortBy, sortDirection } =
     query
   const [students, setStudents] = useState<Student[]>([])

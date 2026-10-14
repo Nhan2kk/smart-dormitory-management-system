@@ -1,3 +1,4 @@
+import { openTableExport } from '../../../common/hooks/useReportExportSource'
 import {
   AlertTriangle,
   Banknote,
@@ -21,7 +22,6 @@ import {
   XAxis,
   YAxis,
 } from 'recharts'
-import { useAppStore } from '../../../app/store'
 import {
   Button,
   Dropdown,
@@ -45,7 +45,6 @@ type ReportFilters = { building: string; floor: string; room: string; paymentSta
 
 export function UtilityReportPage() {
   const { t, i18n } = useTranslation()
-  const { notify } = useAppStore()
   const [month, setMonth] = useState('6')
   const [building, setBuilding] = useState('all')
   const [floor, setFloor] = useState('all')
@@ -153,37 +152,7 @@ export function UtilityReportPage() {
     { key: 'service', value: serviceTotal, className: 'fill-warning' },
   ]
 
-  const exportReport = () => {
-    const csv = [
-      [
-        t('utilityReport.table.room'),
-        t('utilityReport.table.building'),
-        t('utilityReport.table.floor'),
-        t('utilityReport.table.electricityUsage'),
-        t('utilityReport.table.waterUsage'),
-        t('utilityReport.table.amount'),
-        t('utilityReport.table.status'),
-      ].join(','),
-      ...tableRows.map((row) =>
-        [
-          row.room,
-          displayBuilding(row.building),
-          row.floor,
-          electricityUsage(row),
-          waterUsage(row),
-          totalCost(row),
-          t(`utilityReport.status.${row.paymentStatus}`),
-        ].join(','),
-      ),
-    ].join('\n')
-    const url = URL.createObjectURL(new Blob([`\uFEFF${csv}`], { type: 'text/csv;charset=utf-8' }))
-    const anchor = document.createElement('a')
-    anchor.href = url
-    anchor.download = `utility-report-2026-${month}.csv`
-    anchor.click()
-    URL.revokeObjectURL(url)
-    notify(t('utilityReport.messages.exported'), 'success')
-  }
+  const exportReport = () => openTableExport('reports.utility')
 
   if (reportRows.length === 0) {
     return (

@@ -1,3 +1,4 @@
+import { openTableExport } from '../../../common/hooks/useReportExportSource'
 import { Banknote, BedDouble, Download, Grid2X2, Printer, Zap } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -152,29 +153,7 @@ export function RevenueReportPage() {
     change: changeRate(categoryTotals[category], previousCategoryTotals[category]),
   }))
 
-  const exportCsv = () => {
-    const csv = [
-      [
-        t('revenueReport.table.category'),
-        t('revenueReport.table.amount'),
-        t('revenueReport.table.ratio'),
-      ].join(','),
-      ...REVENUE_CATEGORIES.map((value) =>
-        [
-          t(`revenueReport.categories.${value}`),
-          categoryTotals[value],
-          total === 0 ? 0 : `${((categoryTotals[value] / total) * 100).toFixed(1)}%`,
-        ].join(','),
-      ),
-    ].join('\n')
-    const url = URL.createObjectURL(new Blob([`\uFEFF${csv}`], { type: 'text/csv;charset=utf-8' }))
-    const anchor = document.createElement('a')
-    anchor.href = url
-    anchor.download = `revenue-report-${academicYear.replaceAll(' ', '')}-${startMonth}-${endMonth}.csv`
-    anchor.click()
-    URL.revokeObjectURL(url)
-    notify(t('revenueReport.messages.exported'), 'success')
-  }
+  const exportCsv = () => openTableExport('reports.revenue-category')
 
   const printReport = () => {
     window.print()

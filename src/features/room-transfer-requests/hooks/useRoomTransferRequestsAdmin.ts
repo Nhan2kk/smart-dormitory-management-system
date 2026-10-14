@@ -1,3 +1,4 @@
+import { useReportExportSource } from '../../../common/hooks/useReportExportSource'
 /*eslint-disable */
 import { useCallback, useEffect, useState } from 'react'
 import { getErrorMessage } from '../../../common/services/interceptor'
@@ -31,6 +32,9 @@ const EMPTY_TOTALS: Totals = {
 }
 
 export function useRoomTransferRequestsAdmin(query: RoomTransferSearchQuery) {
+  useReportExportSource('room-transfer-requests.list', (page) =>
+    roomTransferRequestApi.search({ ...query, page, size: 200 }),
+  )
   const { page, size, keyword, status, currentBuilding, desiredBuilding, fromDate, toDate } = query
   const [items, setItems] = useState<RoomTransferRequest[]>([])
   const [totalElements, setTotalElements] = useState(0)

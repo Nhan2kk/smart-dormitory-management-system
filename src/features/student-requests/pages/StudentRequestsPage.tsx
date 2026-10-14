@@ -1,3 +1,4 @@
+import { MultiFileUpload } from '../../../common/components/MultiFileUpload/MultiFileUpload'
 /*eslint-disable */
 import {
   ArrowLeftRight,
@@ -940,6 +941,7 @@ function SupportFields({
       update('attachmentIds', [...draft.attachmentIds, ...uploaded.map((item) => item.id)])
     } catch (e) {
       notify(getErrorMessage(e), 'error')
+      throw e
     } finally {
       setIsUploading(false)
     }
@@ -998,19 +1000,12 @@ function SupportFields({
         value={draft.description}
         onChange={(value) => update('description', value)}
       />
-      <label className="border-primary text-primary flex cursor-pointer items-center gap-2 rounded-lg border border-dashed px-4 py-3 font-semibold">
-        <Upload size={16} />
-        {isUploading
-          ? t('common.loading', { defaultValue: 'Đang tải...' })
-          : t('studentRequests.form.addImages')}
-        <input
-          type="file"
-          accept="image/png,image/jpeg"
-          multiple
-          className="hidden"
-          onChange={(event) => void handleFiles(Array.from(event.target.files ?? []))}
-        />
-      </label>
+      <MultiFileUpload
+        disabled={isUploading}
+        maxFiles={Math.max(0, 5 - draft.attachmentIds.length)}
+        accept="image/jpeg,image/png,image/webp"
+        onUpload={handleFiles}
+      />
       {draft.attachmentIds.length > 0 && (
         <p className="text-app-muted">
           {t('checkIn.imageCount', { count: draft.attachmentIds.length })}

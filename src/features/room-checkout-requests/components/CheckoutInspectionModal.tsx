@@ -1,5 +1,6 @@
+import { MultiFileUpload } from '../../../common/components/MultiFileUpload/MultiFileUpload'
 /*eslint-disable */
-import { AlertTriangle, ImagePlus, Plus, Trash2, X } from 'lucide-react'
+import { AlertTriangle, Plus, Trash2, X } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
@@ -114,6 +115,7 @@ export function CheckoutInspectionModal({
       })
     } catch (e) {
       notify(getErrorMessage(e), 'error')
+      throw e
     } finally {
       setUploadingId(null)
     }
@@ -377,26 +379,11 @@ export function CheckoutInspectionModal({
                             </label>
                           ))}
                         </div>
-                        <label className="border-primary text-primary flex w-fit cursor-pointer items-center gap-2 rounded-lg border border-dashed px-3 py-2 font-semibold">
-                          <ImagePlus size={15} />
-                          {uploadingId === asset.id
-                            ? t('common.loading', { defaultValue: 'Đang tải...' })
-                            : t('checkIn.uploadEvidence')}
-                          <input
-                            type="file"
-                            accept="image/png,image/jpeg"
-                            multiple
-                            disabled={uploadingId === asset.id}
-                            className="hidden"
-                            onChange={(event) => {
-                              void handleEvidenceFiles(
-                                asset.id,
-                                Array.from(event.target.files ?? []),
-                              )
-                              event.target.value = ''
-                            }}
-                          />
-                        </label>
+                        <MultiFileUpload
+                          disabled={uploadingId === asset.id}
+                          accept="image/jpeg,image/png,image/webp"
+                          onUpload={(files) => handleEvidenceFiles(asset.id, files)}
+                        />
                         {draft.evidence.length > 0 && (
                           <div className="grid grid-cols-4 gap-2 sm:grid-cols-6">
                             {draft.evidence.map((item) => (

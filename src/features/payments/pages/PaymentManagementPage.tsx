@@ -1,3 +1,4 @@
+import { useReportExportSource } from '../../../common/hooks/useReportExportSource'
 import { AlertTriangle, CheckCircle2, Clock3, Download, ReceiptText } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -103,6 +104,12 @@ export function PaymentManagementPage() {
     dateFrom: filters.dateFrom || undefined,
     dateTo: filters.dateTo || undefined,
   }
+  useReportExportSource('payments.receivables', (page) =>
+    paymentApi.searchReceivables({ ...ledgerQuery, page, size: 200 }),
+  )
+  useReportExportSource('payments.transactions', (page) =>
+    paymentApi.searchTransactions({ ...ledgerQuery, page, size: 200 }),
+  )
   const ledgerKey = JSON.stringify(ledgerQuery)
   const receivables = usePagedResource(ledgerKey, tab === 'receivables', () =>
     paymentApi.searchReceivables(ledgerQuery),
@@ -116,6 +123,9 @@ export function PaymentManagementPage() {
     keyword: debouncedKeyword.trim() || undefined,
     processingStatus: optional(filters.reconciliationStatus),
   }
+  useReportExportSource('payments.reconciliation', (page) =>
+    paymentApi.searchReconciliation({ ...reconciliationQuery, page, size: 200 }),
+  )
   const reconciliation = usePagedResource(
     JSON.stringify(reconciliationQuery),
     tab === 'reconciliation',

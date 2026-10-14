@@ -1,3 +1,4 @@
+import { openTableExport } from '../../../common/hooks/useReportExportSource'
 import { Download, FileDown, Plus, Upload, X, Users, User, UserCheck } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -116,18 +117,7 @@ export function StudentList() {
   }
 
   /** BE dựng file Excel toàn bộ sinh viên khớp bộ lọc hiện tại. */
-  const handleExport = async () => {
-    setBusy('export')
-    try {
-      const blob = await studentApi.exportExcel(query, getSidebarAccentColor())
-      saveBlob(blob, `danh-sach-sinh-vien-${new Date().toISOString().slice(0, 10)}.xlsx`)
-      notify(t('students.exportSuccess'), 'success')
-    } catch (cause) {
-      reportError(cause)
-    } finally {
-      setBusy(null)
-    }
-  }
+  const handleExport = () => openTableExport('management-students')
 
   const handleDownloadTemplate = async () => {
     setBusy('template')

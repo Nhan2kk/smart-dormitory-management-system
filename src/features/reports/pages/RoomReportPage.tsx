@@ -1,3 +1,4 @@
+import { openTableExport } from '../../../common/hooks/useReportExportSource'
 import { BedDouble, BedSingle, Download, UsersRound, Wrench } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -12,7 +13,6 @@ import {
   XAxis,
   YAxis,
 } from 'recharts'
-import { useAppStore } from '../../../app/store'
 import {
   Button,
   Dropdown,
@@ -44,7 +44,6 @@ type ReportFilters = { building: string; floor: string; roomType: string; status
 
 export function RoomReportPage() {
   const { t, i18n } = useTranslation()
-  const { notify } = useAppStore()
   const [academicYear, setAcademicYear] = useState('2025 - 2026')
   const [semester, setSemester] = useState('semester_2')
   const [building, setBuilding] = useState('all')
@@ -108,37 +107,7 @@ export function RoomReportPage() {
     setPage(1)
   }
 
-  const exportReport = () => {
-    const csv = [
-      [
-        t('roomReport.table.building'),
-        t('roomReport.table.floor'),
-        t('roomReport.table.room'),
-        t('roomReport.table.roomType'),
-        t('roomReport.table.capacity'),
-        t('roomReport.table.occupied'),
-        t('roomReport.table.status'),
-      ].join(','),
-      ...filteredRows.map((row) =>
-        [
-          displayBuilding(row.building),
-          row.floor,
-          row.room,
-          t(`occupancyReport.roomTypes.${row.roomType}`),
-          row.capacity,
-          row.occupants,
-          t(`roomReport.status.${row.status}`),
-        ].join(','),
-      ),
-    ].join('\n')
-    const url = URL.createObjectURL(new Blob([`\uFEFF${csv}`], { type: 'text/csv;charset=utf-8' }))
-    const anchor = document.createElement('a')
-    anchor.href = url
-    anchor.download = `room-report-${academicYear.replaceAll(' ', '')}.csv`
-    anchor.click()
-    URL.revokeObjectURL(url)
-    notify(t('roomReport.messages.exported'), 'success')
-  }
+  const exportReport = () => openTableExport('reports.rooms')
 
   const advancedFilters: ReportFilters = { building, floor, roomType, status }
   const defaultAdvancedFilters: ReportFilters = {

@@ -4,6 +4,8 @@ export type DataTableColumnAlign = 'left' | 'center' | 'right'
 
 export type DataTableColumn<T> = {
   key: string
+  exportValue?: (row: T) => string | number | null
+  exportType?: 'text' | 'number' | 'date'
   header: ReactNode
   render: (row: T, index: number) => ReactNode
   width?: CSSProperties['width']
@@ -87,6 +89,7 @@ export type DataTableProps<T> = {
   isRowSelected?: (row: T) => boolean
   rowClassName?: string | ((row: T) => string)
   className?: string
+  reportExport?: false | { title?: string; loadRows?: () => Promise<T[]> }
   tableId?: string
   layoutPersistence?: { mode: 'local'; scopeKey: string }
   features?: DataTableFeatures<T>

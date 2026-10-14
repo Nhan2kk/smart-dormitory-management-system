@@ -1,3 +1,4 @@
+import { useReportExportSource } from '../../../common/hooks/useReportExportSource'
 /*eslint-disable */
 import { useCallback, useEffect, useState } from 'react'
 import { getErrorMessage } from '../../../common/services/interceptor'
@@ -7,6 +8,9 @@ import type { ResidencyRecordResponse, ResidencyRecordType } from '../../../comm
 const RECORD_TYPES: ResidencyRecordType[] = ['new', 'room_transfer', 'checkout']
 
 export function useResidencyRecordsAdmin(query: ResidencyRecordSearchQuery) {
+  useReportExportSource('records.list', (page) =>
+    residencyRecordApi.search({ ...query, page, size: 200 }),
+  )
   const { page, size, keyword, recordType } = query
   const [items, setItems] = useState<ResidencyRecordResponse[]>([])
   const [totalElements, setTotalElements] = useState(0)

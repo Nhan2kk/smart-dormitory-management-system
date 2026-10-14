@@ -1,3 +1,5 @@
+import { useReportExportSource } from '../../../common/hooks/useReportExportSource'
+import { openTableExport } from '../../../common/hooks/useReportExportSource'
 /*eslint-disable */
 import {
   BedSingle,
@@ -639,6 +641,17 @@ export function BuildingsPage() {
     sortDirection: sort?.order,
   })
 
+  useReportExportSource('facility-buildings', (page) =>
+    buildingApi.getAll({
+      keyword: search,
+      status: queryStatus as 'active' | 'inactive' | '',
+      sortBy: sort?.key,
+      sortDirection: sort?.order,
+      page,
+      size: 200,
+    }),
+  )
+
   // Computing stats based on the current page for visual purposes.
   // In a real app with large data, this should come from a dedicated stats API.
   const stats = computeStats(buildings)
@@ -714,6 +727,7 @@ export function BuildingsPage() {
             <PermissionGate permission={PERMISSIONS.FACILITY_MANAGE}>
               <button
                 type="button"
+                onClick={() => openTableExport('facility-buildings')}
                 className="flex items-center gap-2 rounded-xl border border-app-border bg-surface px-4 py-2.5 text-[13px] font-medium text-app-muted transition hover:bg-surface-muted"
               >
                 <Download size={14} />

@@ -1,3 +1,4 @@
+import { openTableExport } from '../../../common/hooks/useReportExportSource'
 import { Banknote, CheckCircle2, Clock3, Download, FileText } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -12,7 +13,6 @@ import {
   XAxis,
   YAxis,
 } from 'recharts'
-import { useAppStore } from '../../../app/store'
 import {
   Button,
   Dropdown,
@@ -53,7 +53,6 @@ type ReportFilters = {
 
 export function DebtReportPage() {
   const { t, i18n } = useTranslation()
-  const { notify } = useAppStore()
   const [academicYear, setAcademicYear] = useState('2025 - 2026')
   const [semester, setSemester] = useState('semester_2')
   const [building, setBuilding] = useState('all')
@@ -136,35 +135,7 @@ export function DebtReportPage() {
     }
   })
 
-  const exportReport = () => {
-    const csv = [
-      [
-        t('debtReport.table.studentCode'),
-        t('debtReport.table.student'),
-        t('debtReport.table.room'),
-        t('debtReport.table.category'),
-        t('debtReport.table.amount'),
-        t('debtReport.table.status'),
-      ].join(','),
-      ...sortedRows.map((row) =>
-        [
-          row.studentCode,
-          row.studentName,
-          row.room,
-          t(`revenueReport.categories.${row.category}`),
-          row.amount,
-          t(`debtReport.status.${row.status}`),
-        ].join(','),
-      ),
-    ].join('\n')
-    const url = URL.createObjectURL(new Blob([`\uFEFF${csv}`], { type: 'text/csv;charset=utf-8' }))
-    const anchor = document.createElement('a')
-    anchor.href = url
-    anchor.download = `debt-report-${academicYear.replaceAll(' ', '')}-${startMonth}-${endMonth}.csv`
-    anchor.click()
-    URL.revokeObjectURL(url)
-    notify(t('debtReport.messages.exported'), 'success')
-  }
+  const exportReport = () => openTableExport('reports.debt')
 
   const monthOptions = Array.from({ length: 12 }, (_, index) => ({
     value: String(index + 1),

@@ -1,3 +1,5 @@
+import { openTableExport } from '../../../common/hooks/useReportExportSource'
+import { useReportExportSource } from '../../../common/hooks/useReportExportSource'
 /*eslint-disable */
 import {
   BedSingle,
@@ -749,6 +751,19 @@ export function RoomsPage() {
     sortDirection: sort?.order,
   })
 
+  useReportExportSource('facility-rooms', (page) =>
+    roomApi.getAll({
+      keyword: search,
+      buildingId: buildingFilter === 'all' ? '' : buildingFilter,
+      floorId: floorFilter === 'all' ? '' : floorFilter,
+      status: queryStatus as RoomStatus | '',
+      sortBy: sort?.key,
+      sortDirection: sort?.order,
+      page,
+      size: 200,
+    }),
+  )
+
   const { buildings } = useBuildings({ size: 10 })
   const { floors: allFloors } = useFloors({ size: 100, buildingId: '' })
 
@@ -831,6 +846,7 @@ export function RoomsPage() {
             <PermissionGate permission={PERMISSIONS.FACILITY_MANAGE}>
               <button
                 type="button"
+                onClick={() => openTableExport('facility-rooms')}
                 className="flex items-center gap-2 rounded-xl border border-app-border bg-surface px-4 py-2.5 text-[13px] font-medium text-app-muted transition hover:bg-surface-muted"
               >
                 <Download size={14} />

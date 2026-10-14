@@ -1,3 +1,4 @@
+import { useReportExportSource } from '../../../common/hooks/useReportExportSource'
 import { Eye, Pencil, Plus, Trash2, X } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -55,6 +56,17 @@ export function RegistrationCampaignsPage() {
   const [showCreate, setShowCreate] = useState(false)
   const [editing, setEditing] = useState<RegistrationCampaign | null>(null)
   const locale = i18n.resolvedLanguage === 'en' ? 'en-US' : 'vi-VN'
+
+  useReportExportSource('registration-campaigns.list', (page) =>
+    registrationCampaignApi.search({
+      page,
+      size: 200,
+      keyword: keyword.trim() || undefined,
+      status: status === 'all' ? undefined : status.toUpperCase(),
+      fromDate: fromDate || undefined,
+      toDate: toDate || undefined,
+    }),
+  )
 
   useEffect(() => {
     let active = true

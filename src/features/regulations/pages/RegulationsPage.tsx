@@ -1,5 +1,7 @@
-import { Bot, Folder, FolderPlus, Info, LoaderCircle, Plus, UploadCloud, X } from 'lucide-react'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useReportExportSource } from '../../../common/hooks/useReportExportSource'
+import { MultiFileUpload } from '../../../common/components/MultiFileUpload/MultiFileUpload'
+import { Bot, Folder, FolderPlus, Info, LoaderCircle, Plus, X } from 'lucide-react'
+import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
 import {
@@ -18,7 +20,6 @@ import type {
 } from '../../../common/types'
 import { regulationApi } from '../api/regulation.api'
 import { RegulationsTable } from '../components/RegulationsTable'
-import { formatBytes } from '../utils'
 
 const EMPTY_PAGE: PaginatedResponse<RegulationDocument> = {
   content: [],
@@ -45,6 +46,10 @@ export function RegulationsPage() {
   const [editing, setEditing] = useState<RegulationDocument | null>(null)
   const [deleting, setDeleting] = useState<RegulationDocument | null>(null)
   const [categoryOpen, setCategoryOpen] = useState(false)
+
+  useReportExportSource('regulations.list', (page) =>
+    regulationApi.list({ page, size: 200, keyword, categoryId, status }),
+  )
 
   const loadCategories = useCallback(async () => {
     try {
@@ -220,6 +225,7 @@ export function RegulationsPage() {
       {(uploadOpen || editing) && (
         <DocumentModal
           categories={categories}
+          onRefresh={refresh}
           document={editing}
           onClose={() => {
             setUploadOpen(false)
@@ -297,48 +303,32 @@ function DocumentModal({
   document,
   onClose,
   onSaved,
+  onRefresh,
 }: {
   categories: RegulationCategory[]
   document: RegulationDocument | null
   onClose: () => void
+  onRefresh: () => Promise<void>
   onSaved: () => Promise<void>
 }) {
   const { t } = useTranslation()
   const { notify } = useAppStore()
-  const inputRef = useRef<HTMLInputElement>(null)
   const [title, setTitle] = useState(document?.title ?? '')
   const [categoryId, setCategoryId] = useState(document?.categoryId ?? categories[0]?.id ?? '')
   const [status, setStatus] = useState<RegulationStatus>(
     document?.status === 'HIDDEN' ? 'HIDDEN' : 'PUBLISHED',
   )
-  const [file, setFile] = useState<File | null>(null)
   const [saving, setSaving] = useState(false)
   const save = async () => {
-    if (!title.trim() || !categoryId || (!document && !file)) {
+    if (!title.trim() || !categoryId) {
       notify(t('regulations.messages.required'), 'error')
       return
     }
     setSaving(true)
     try {
-      if (document) await regulationApi.update(document.id, title, categoryId, status)
       if (document) {
         await regulationApi.update(document.id, title, categoryId, status)
         notify(t('regulations.messages.updated'), 'success')
-      } else {
-        const uploaded = await regulationApi.upload(
-          file!,
-          title,
-          categoryId,
-          status === 'PUBLISHED',
-        )
-        notify(
-          t(
-            uploaded.status === 'FAILED'
-              ? 'regulations.messages.uploadedAiFailed'
-              : 'regulations.messages.uploaded',
-          ),
-          uploaded.status === 'FAILED' ? 'warning' : 'success',
-        )
       }
       await onSaved()
     } catch (error) {
@@ -354,30 +344,37 @@ function DocumentModal({
     >
       <div className="space-y-4">
         {!document && (
-          <button
-            type="button"
-            onClick={() => inputRef.current?.click()}
-            className="border-app-border bg-surface-muted hover:border-primary flex w-full flex-col items-center rounded-xl border border-dashed p-6"
-          >
-            <UploadCloud className="text-primary mb-2" size={30} />
-            <span className="text-app font-semibold">
-              {file?.name ?? t('regulations.modal.chooseFile')}
-            </span>
-            <span className="text-app-muted mt-1">
-              {file ? formatBytes(file.size) : t('regulations.modal.fileHint')}
-            </span>
-            <input
-              ref={inputRef}
-              type="file"
-              accept=".pdf,.docx,.txt,.md"
-              hidden
-              onChange={(event) => {
-                const selected = event.target.files?.[0] ?? null
-                setFile(selected)
-                if (selected && !title) setTitle(selected.name.replace(/\.[^.]+$/, ''))
-              }}
-            />
-          </button>
+          <MultiFileUpload
+            disabled={saving}
+            accept=".pdf,.docx,.txt,.md"
+            onUpload={async (files) => {
+              if (!title.trim() || !categoryId)
+                throw new Error('Vui lòng nhập tiêu đề và chọn danh mục')
+              setSaving(true)
+              try {
+                const results = await regulationApi.uploadBatch(
+                  files,
+                  title,
+                  categoryId,
+                  status === 'PUBLISHED',
+                )
+                const errors = results.filter((result) => result.error)
+                notify(
+                  `Đã tải ${results.length - errors.length}/${results.length} tài liệu${errors.length ? '. Lỗi: ' + errors.map((result) => result.filename + ': ' + result.error).join('; ') : ''}`,
+                  errors.length ? 'warning' : 'success',
+                )
+                if (results.some((result) => result.document?.status === 'FAILED'))
+                  notify(t('regulations.messages.uploadedAiFailed'), 'warning')
+                if (errors.length) {
+                  await onRefresh()
+                  return files.filter((_, index) => results[index].error)
+                }
+                await onSaved()
+              } finally {
+                setSaving(false)
+              }
+            }}
+          />
         )}
         <Field label={t('regulations.modal.title')}>
           <input
@@ -421,10 +418,12 @@ function DocumentModal({
           <Button variant="secondary" onClick={onClose}>
             {t('common.cancel')}
           </Button>
-          <Button disabled={saving} onClick={() => void save()}>
-            {saving && <LoaderCircle className="mr-2 inline animate-spin" size={15} />}
-            {t('common.save')}
-          </Button>
+          {document && (
+            <Button disabled={saving} onClick={() => void save()}>
+              {saving && <LoaderCircle className="mr-2 inline animate-spin" size={15} />}
+              {t('common.save')}
+            </Button>
+          )}
         </div>
       </div>
     </Modal>
