@@ -42,7 +42,7 @@ export function NotificationManagementPage() {
   const locale = i18n.resolvedLanguage === 'en' ? 'en-US' : 'vi-VN'
 
   useReportExportSource('notifications.management', async (page) => {
-    const result = await announcementApi.getAll(page, 200, status === 'all' ? undefined : status)
+    const result = await announcementApi.getAll(page, 100, status === 'all' ? undefined : status)
     const keyword = search.trim().toLocaleLowerCase(locale)
     return {
       ...result,

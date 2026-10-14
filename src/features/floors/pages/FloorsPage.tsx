@@ -913,7 +913,7 @@ export function FloorsPage() {
       sortBy: sort?.key,
       sortDirection: sort?.order,
       page,
-      size: 200,
+      size: 100,
     }),
   )
 

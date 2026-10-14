@@ -55,16 +55,4 @@ export async function exportTable<T>(
   })
   saveBlob(blob, fileName)
 }
-export async function collectExportRows<T>(
-  loadPage: (page: number) => Promise<{ content: T[]; totalPages: number }>,
-): Promise<T[]> {
-  const first = await loadPage(0)
-  const rows = [...first.content]
-  if (rows.length > 50000 || first.totalPages * first.content.length > 50000)
-    throw new Error('Báo cáo quá lớn, hãy thu hẹp bộ lọc (tối đa 50.000 dòng)')
-  for (let page = 1; page < first.totalPages; page++) {
-    rows.push(...(await loadPage(page)).content)
-    if (rows.length > 50000) throw new Error('Báo cáo tối đa 50.000 dòng, hãy thu hẹp bộ lọc')
-  }
-  return rows
-}
+export { collectExportRows } from '../utils/export-pagination'

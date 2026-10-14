@@ -48,7 +48,7 @@ export function IotDevicesPage() {
   useReportExportSource('iot-devices.list', (page) =>
     iotDeviceApi.getDevices({
       page,
-      size: 200,
+      size: 100,
       keyword: keyword.trim() || undefined,
       buildingCode: building === 'all' ? undefined : building,
       status: status === 'all' ? undefined : status,

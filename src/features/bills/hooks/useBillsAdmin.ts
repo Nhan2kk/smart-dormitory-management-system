@@ -6,7 +6,7 @@ import { billApi, type BillSearchQuery } from '../api/bill.api'
 import type { Bill } from '../../../common/types'
 
 export function useBillsAdmin(query: BillSearchQuery) {
-  useReportExportSource('payments.bills', (page) => billApi.search({ ...query, page, size: 200 }))
+  useReportExportSource('payments.bills', (page) => billApi.search({ ...query, page, size: 100 }))
   const { page, size, keyword, status, billType, studentId } = query
   const [items, setItems] = useState<Bill[]>([])
   const [totalElements, setTotalElements] = useState(0)

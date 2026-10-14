@@ -44,7 +44,7 @@ export function UtilityRoomTable({ filter, reloadKey, locale }: UtilityRoomTable
   )
 
   useReportExportSource('utility-management.rooms', (page) =>
-    utilityApi.getRoomPage({ ...query, sortBy: sort?.key, sortDir: sort?.order, page, size: 200 }),
+    utilityApi.getRoomPage({ ...query, sortBy: sort?.key, sortDir: sort?.order, page, size: 100 }),
   )
 
   // Đổi bộ lọc thì quay về trang đầu.

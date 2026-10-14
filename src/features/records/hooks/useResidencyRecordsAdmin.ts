@@ -9,7 +9,7 @@ const RECORD_TYPES: ResidencyRecordType[] = ['new', 'room_transfer', 'checkout']
 
 export function useResidencyRecordsAdmin(query: ResidencyRecordSearchQuery) {
   useReportExportSource('records.list', (page) =>
-    residencyRecordApi.search({ ...query, page, size: 200 }),
+    residencyRecordApi.search({ ...query, page, size: 100 }),
   )
   const { page, size, keyword, recordType } = query
   const [items, setItems] = useState<ResidencyRecordResponse[]>([])

@@ -11,7 +11,7 @@ import { CHECKOUT_STATUS_VALUES } from '../constants'
 
 export function useRoomCheckoutRequestsAdmin(query: RoomCheckoutSearchQuery) {
   useReportExportSource('room-checkout-requests.list', (page) =>
-    roomCheckoutRequestApi.search({ ...query, page, size: 200 }),
+    roomCheckoutRequestApi.search({ ...query, page, size: 100 }),
   )
   const { page, size, keyword, status, building, room } = query
   const [items, setItems] = useState<RoomCheckoutRequest[]>([])

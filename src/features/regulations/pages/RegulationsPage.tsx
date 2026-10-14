@@ -48,7 +48,7 @@ export function RegulationsPage() {
   const [categoryOpen, setCategoryOpen] = useState(false)
 
   useReportExportSource('regulations.list', (page) =>
-    regulationApi.list({ page, size: 200, keyword, categoryId, status }),
+    regulationApi.list({ page, size: 100, keyword, categoryId, status }),
   )
 
   const loadCategories = useCallback(async () => {

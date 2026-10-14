@@ -12,7 +12,7 @@ const STATUSES = ['pending', 'received', 'repaired', 'completed', 'reopened', 'r
 
 export function useSupportMaintenanceRequestsAdmin(query: SupportMaintenanceSearchQuery) {
   useReportExportSource('support-maintenance.list', (page) =>
-    supportMaintenanceRequestApi.search({ ...query, page, size: 200 }),
+    supportMaintenanceRequestApi.search({ ...query, page, size: 100 }),
   )
   const { page, size, keyword, status, priority, issueType, buildingId } = query
   const [items, setItems] = useState<SupportMaintenanceRequest[]>([])

@@ -105,10 +105,10 @@ export function PaymentManagementPage() {
     dateTo: filters.dateTo || undefined,
   }
   useReportExportSource('payments.receivables', (page) =>
-    paymentApi.searchReceivables({ ...ledgerQuery, page, size: 200 }),
+    paymentApi.searchReceivables({ ...ledgerQuery, page, size: 100 }),
   )
   useReportExportSource('payments.transactions', (page) =>
-    paymentApi.searchTransactions({ ...ledgerQuery, page, size: 200 }),
+    paymentApi.searchTransactions({ ...ledgerQuery, page, size: 100 }),
   )
   const ledgerKey = JSON.stringify(ledgerQuery)
   const receivables = usePagedResource(ledgerKey, tab === 'receivables', () =>
@@ -124,7 +124,7 @@ export function PaymentManagementPage() {
     processingStatus: optional(filters.reconciliationStatus),
   }
   useReportExportSource('payments.reconciliation', (page) =>
-    paymentApi.searchReconciliation({ ...reconciliationQuery, page, size: 200 }),
+    paymentApi.searchReconciliation({ ...reconciliationQuery, page, size: 100 }),
   )
   const reconciliation = usePagedResource(
     JSON.stringify(reconciliationQuery),

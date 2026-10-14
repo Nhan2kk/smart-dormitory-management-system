@@ -746,7 +746,7 @@ export function AssetsPage() {
       sortBy: assetSort?.key,
       sortDirection: assetSort?.order,
       page,
-      size: 200,
+      size: 100,
     }),
   )
 
@@ -774,7 +774,7 @@ export function AssetsPage() {
   useReportExportSource('facility-beds', async (page) => {
     const response = await roomApi.getAll({
       page,
-      size: 200,
+      size: 100,
       keyword: search,
       buildingId: buildingFilter === 'all' ? '' : buildingFilter,
     })

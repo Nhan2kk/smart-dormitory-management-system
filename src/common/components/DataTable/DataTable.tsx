@@ -1,3 +1,4 @@
+import { AppStoreContext } from '../../../app/store'
 import { getReportExportSource } from '../../hooks/useReportExportSource'
 import { exportTable } from '../../services/report-export'
 import { getReportExportConfig } from '../../utils/report-export-config'
@@ -88,8 +89,8 @@ export function DataTable<T>({
   renderCard,
 }: DataTableProps<T>) {
   const [exporting, setExporting] = useState(false)
-  const [exportError, setExportError] = useState('')
   const exportLock = useRef(false)
+  const notify = useContext(AppStoreContext)?.notify
   const auth = useContext(AuthStoreContext)
   const { t, i18n } = useTranslation()
   // Đọc trực tiếp context (không ném lỗi) để bảng vẫn dùng được ngoài AuthProvider.
@@ -241,7 +242,6 @@ export function DataTable<T>({
     if (!canExport || isLoading || exportLock.current) return
     exportLock.current = true
     setExporting(true)
-    setExportError('')
     try {
       // Export every declared data column, including columns hidden in the table layout.
       const exportColumns = columns.filter(
@@ -253,6 +253,10 @@ export function DataTable<T>({
         throw new Error('Chưa kết nối nguồn xuất toàn bộ dữ liệu cho bảng này')
       }
       const data = loadRows ? await loadRows() : sortedRows
+      if (!data.length) {
+        notify?.('Không có dữ liệu để xuất Excel theo bộ lọc hiện tại.', 'warning')
+        return
+      }
       const { fileName, ...metadata } = getReportExportConfig(
         tableId,
         (reportExport && reportExport.title) || undefined,
@@ -261,13 +265,16 @@ export function DataTable<T>({
       )
       await exportTable(data, exportColumns, metadata, fileName)
     } catch (cause) {
-      setExportError(cause instanceof Error ? cause.message : 'Không thể xuất báo cáo')
+      const message = cause instanceof Error ? cause.message : 'Không thể xuất báo cáo'
+      notify?.(t(message, { defaultValue: message }), 'error')
     } finally {
       exportLock.current = false
       setExporting(false)
     }
   }, [
     canExport,
+    notify,
+    t,
     isLoading,
     columns,
     reportExport,
@@ -478,11 +485,6 @@ export function DataTable<T>({
     >
       {tableId && canExport && (
         <div className="flex shrink-0 items-center justify-end gap-3 px-3 py-1" aria-live="polite">
-          {exportError && (
-            <span role="alert" className="text-sm text-red-600">
-              {exportError}
-            </span>
-          )}
           <button
             type="button"
             disabled={isLoading || exporting}

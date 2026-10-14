@@ -68,7 +68,7 @@ export function IotIncidentsPage() {
   useReportExportSource('iot-incidents.list', (page) =>
     iotIncidentApi.getIncidents({
       page,
-      size: 200,
+      size: 100,
       roomCode: roomCode || undefined,
       status: status === 'all' ? undefined : (status as IotIncidentStatus),
       severity: severity === 'all' ? undefined : (severity as IotIncidentSeverity),

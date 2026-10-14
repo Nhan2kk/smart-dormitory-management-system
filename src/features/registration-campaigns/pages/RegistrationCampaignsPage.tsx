@@ -60,7 +60,7 @@ export function RegistrationCampaignsPage() {
   useReportExportSource('registration-campaigns.list', (page) =>
     registrationCampaignApi.search({
       page,
-      size: 200,
+      size: 100,
       keyword: keyword.trim() || undefined,
       status: status === 'all' ? undefined : status.toUpperCase(),
       fromDate: fromDate || undefined,
