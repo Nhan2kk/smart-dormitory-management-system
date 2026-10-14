@@ -1,3 +1,4 @@
+import { useReportExportSource } from '../../../common/hooks/useReportExportSource'
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useParams } from 'react-router'
@@ -63,6 +64,16 @@ export function IotIncidentsPage() {
       ).length,
     }
   }
+
+  useReportExportSource('iot-incidents.list', (page) =>
+    iotIncidentApi.getIncidents({
+      page,
+      size: 200,
+      roomCode: roomCode || undefined,
+      status: status === 'all' ? undefined : (status as IotIncidentStatus),
+      severity: severity === 'all' ? undefined : (severity as IotIncidentSeverity),
+    }),
+  )
 
   const loadIncidents = useCallback(async () => {
     setLoading(true)

@@ -1,3 +1,4 @@
+import { useReportExportSource } from '../../../common/hooks/useReportExportSource'
 /*eslint-disable */
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -43,6 +44,16 @@ export function IotDevicesPage() {
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false)
   const [deviceToDelete, setDeviceToDelete] = useState<IotDevice | null>(null)
   const [deleting, setDeleting] = useState(false)
+
+  useReportExportSource('iot-devices.list', (page) =>
+    iotDeviceApi.getDevices({
+      page,
+      size: 200,
+      keyword: keyword.trim() || undefined,
+      buildingCode: building === 'all' ? undefined : building,
+      status: status === 'all' ? undefined : status,
+    }),
+  )
 
   const loadData = useCallback(async () => {
     setLoading(true)

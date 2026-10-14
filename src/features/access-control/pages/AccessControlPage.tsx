@@ -1,3 +1,4 @@
+import { useReportExportSource } from '../../../common/hooks/useReportExportSource'
 import { History, ShieldCheck, UsersRound } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { useAppStore } from '../../../app/store'
@@ -87,6 +88,11 @@ export function AccessControlPage() {
           user.email?.toLocaleLowerCase('vi-VN').includes(value)),
     )
   }, [keyword, userGroup, users])
+  useReportExportSource('access-control.users', async () => ({
+    content: filteredUsers,
+    totalPages: 1,
+  }))
+
   const pageUsers = filteredUsers.slice((page - 1) * pageSize, page * pageSize)
 
   const refreshAuditLogs = () => {

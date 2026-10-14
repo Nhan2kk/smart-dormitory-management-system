@@ -7,6 +7,7 @@ export async function exportTable<T>(
   rows: T[],
   columns: DataTableColumn<T>[],
   metadata: ReportMetadata,
+  fileName: string,
 ) {
   const { renderToStaticMarkup } = await import('react-dom/server')
   const text = (node: ReactNode): string => {
@@ -52,7 +53,7 @@ export async function exportTable<T>(
       rows: data,
     }),
   })
-  saveBlob(blob, `bao-cao-${new Date().toISOString().slice(0, 10)}.xlsx`)
+  saveBlob(blob, fileName)
 }
 export async function collectExportRows<T>(
   loadPage: (page: number) => Promise<{ content: T[]; totalPages: number }>,

@@ -1,5 +1,6 @@
 import { getReportExportSource } from '../../hooks/useReportExportSource'
-import { ReportExportDialog } from './ReportExportDialog'
+import { exportTable } from '../../services/report-export'
+import { getReportExportConfig } from '../../utils/report-export-config'
 import {
   ArrowDown,
   ArrowLeft,
@@ -86,23 +87,13 @@ export function DataTable<T>({
   summaryRow,
   renderCard,
 }: DataTableProps<T>) {
-  const [exportOpen, setExportOpen] = useState(false)
+  const [exporting, setExporting] = useState(false)
+  const [exportError, setExportError] = useState('')
+  const exportLock = useRef(false)
   const auth = useContext(AuthStoreContext)
   const { t, i18n } = useTranslation()
   // Đọc trực tiếp context (không ném lỗi) để bảng vẫn dùng được ngoài AuthProvider.
   const currentUserId = useContext(AuthStoreContext)?.user?.id
-  useEffect(() => {
-    const open = (event: Event) => {
-      if (
-        (event as CustomEvent<string>).detail === tableId &&
-        reportExport !== false &&
-        (auth?.user?.role === 'ADMIN' || auth?.user?.role === 'EMPLOYEE')
-      )
-        setExportOpen(true)
-    }
-    window.addEventListener('table-export', open)
-    return () => window.removeEventListener('table-export', open)
-  }, [tableId, reportExport, auth?.user?.role])
   const [internalPage, setInternalPage] = useState(1)
   const [internalPageSize, setInternalPageSize] = useState(DEFAULT_PAGE_SIZE)
   const [internalSort, setInternalSort] = useState<DataTableSort>(null)
@@ -244,6 +235,56 @@ export function DataTable<T>({
       })
       .map(({ row }) => row)
   }, [rows, columns, sort, features?.sorting?.mode, i18n.resolvedLanguage])
+  const canExport =
+    reportExport !== false && (auth?.user?.role === 'ADMIN' || auth?.user?.role === 'EMPLOYEE')
+  const runExport = useCallback(async () => {
+    if (!canExport || isLoading || exportLock.current) return
+    exportLock.current = true
+    setExporting(true)
+    setExportError('')
+    try {
+      // Export every declared data column, including columns hidden in the table layout.
+      const exportColumns = columns.filter(
+        (column) => column.dataColumn !== 'actions' && column.key !== 'actions',
+      )
+      const loadRows =
+        (reportExport ? reportExport.loadRows : undefined) ?? getReportExportSource<T>(tableId)
+      if (serverPaginated && !loadRows && (paginationConfig?.totalItems ?? 0) > rows.length) {
+        throw new Error('Chưa kết nối nguồn xuất toàn bộ dữ liệu cho bảng này')
+      }
+      const data = loadRows ? await loadRows() : sortedRows
+      const { fileName, ...metadata } = getReportExportConfig(
+        tableId,
+        (reportExport && reportExport.title) || undefined,
+        new Date(),
+        document.querySelector('h1')?.textContent || undefined,
+      )
+      await exportTable(data, exportColumns, metadata, fileName)
+    } catch (cause) {
+      setExportError(cause instanceof Error ? cause.message : 'Không thể xuất báo cáo')
+    } finally {
+      exportLock.current = false
+      setExporting(false)
+    }
+  }, [
+    canExport,
+    isLoading,
+    columns,
+    reportExport,
+    tableId,
+    serverPaginated,
+    paginationConfig,
+    rows.length,
+    sortedRows,
+  ])
+  useEffect(() => {
+    const exportRequested = (event: Event) => {
+      if ((event as CustomEvent<string>).detail === tableId) void runExport()
+    }
+    window.addEventListener('table-export', exportRequested)
+    return () => window.removeEventListener('table-export', exportRequested)
+  }, [tableId, runExport])
+
   const totalItems = paginationConfig?.totalItems ?? sortedRows.length
   const visibleRows =
     paginationConfig && !serverPaginated
@@ -435,37 +476,22 @@ export function DataTable<T>({
     <div
       className={`relative flex flex-none flex-col overflow-visible md:min-h-0 md:flex-1 md:overflow-hidden ${className}`}
     >
-      {tableId &&
-        reportExport !== false &&
-        (auth?.user?.role === 'ADMIN' || auth?.user?.role === 'EMPLOYEE') && (
-          <div className="flex shrink-0 justify-end px-3 py-1">
-            <button
-              type="button"
-              disabled={isLoading}
-              className="text-primary text-sm disabled:opacity-50"
-              onClick={() => setExportOpen(true)}
-            >
-              Xuất Excel
-            </button>
-          </div>
-        )}
-      {exportOpen && (
-        <ReportExportDialog
-          columns={ordered.filter(
-            (column) => column.dataColumn !== 'actions' && column.key !== 'actions',
+      {tableId && canExport && (
+        <div className="flex shrink-0 items-center justify-end gap-3 px-3 py-1" aria-live="polite">
+          {exportError && (
+            <span role="alert" className="text-sm text-red-600">
+              {exportError}
+            </span>
           )}
-          rows={sortedRows}
-          serverPaginated={serverPaginated}
-          title={
-            (reportExport && reportExport.title) ||
-            document.querySelector('h1')?.textContent ||
-            'BÁO CÁO / DANH SÁCH XUẤT DỮ LIỆU'
-          }
-          loadRows={
-            (reportExport ? reportExport.loadRows : undefined) ?? getReportExportSource<T>(tableId)
-          }
-          onClose={() => setExportOpen(false)}
-        />
+          <button
+            type="button"
+            disabled={isLoading || exporting}
+            className="text-primary text-sm disabled:opacity-50"
+            onClick={() => void runExport()}
+          >
+            {exporting ? 'Đang xuất Excel…' : 'Xuất Excel'}
+          </button>
+        </div>
       )}
       {selectionEnabled &&
         features?.selection?.showToolbar !== false &&

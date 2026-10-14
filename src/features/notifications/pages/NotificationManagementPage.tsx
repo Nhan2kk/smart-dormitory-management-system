@@ -1,3 +1,4 @@
+import { useReportExportSource } from '../../../common/hooks/useReportExportSource'
 import { CheckCheck, RotateCcw, Search, Users, X } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -39,6 +40,21 @@ export function NotificationManagementPage() {
   } | null>(null)
   const [recipientsOf, setRecipientsOf] = useState<Announcement | null>(null)
   const locale = i18n.resolvedLanguage === 'en' ? 'en-US' : 'vi-VN'
+
+  useReportExportSource('notifications.management', async (page) => {
+    const result = await announcementApi.getAll(page, 200, status === 'all' ? undefined : status)
+    const keyword = search.trim().toLocaleLowerCase(locale)
+    return {
+      ...result,
+      content: keyword
+        ? result.content.filter((item) =>
+            [item.title, item.content, item.createdByName].some((value) =>
+              value.toLocaleLowerCase(locale).includes(keyword),
+            ),
+          )
+        : result.content,
+    }
+  })
 
   const load = useCallback(async () => {
     setLoading(true)
