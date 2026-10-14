@@ -1,3 +1,4 @@
+import { ExportButton } from '../../../common/components/ExportButton/ExportButton'
 import { ArrowRight, Building2, CalendarDays, RefreshCcw, Search, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -47,6 +48,7 @@ export function RecordsPage() {
     <div className="flex h-full min-h-0 w-full flex-col gap-3 overflow-hidden text-[13px]">
       <header className="flex h-14 shrink-0 items-center justify-between gap-3 !pb-0">
         <h1 className="text-app text-[22px] font-semibold">{t('records.title')}</h1>
+        <ExportButton tableId="records.list" disabled={isLoading} />
       </header>
 
       <section className="border-app-border bg-surface flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border">

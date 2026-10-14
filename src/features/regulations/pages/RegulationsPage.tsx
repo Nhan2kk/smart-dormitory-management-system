@@ -1,3 +1,4 @@
+import { ExportButton } from '../../../common/components/ExportButton/ExportButton'
 import { useReportExportSource } from '../../../common/hooks/useReportExportSource'
 import { MultiFileUpload } from '../../../common/components/MultiFileUpload/MultiFileUpload'
 import { Bot, Folder, FolderPlus, Info, LoaderCircle, Plus, X } from 'lucide-react'
@@ -96,11 +97,14 @@ export function RegulationsPage() {
     <section className="flex h-full min-h-0 flex-col gap-4">
       <header className="shrink-0 justify-between h-14 flex items-center">
         <h1 className="text-app text-[22px] font-semibold">{t('regulations.title')}</h1>{' '}
-        <PermissionGate permission={PERMISSIONS.REGULATION_MANAGE}>
-          <Button onClick={() => setUploadOpen(true)} className="flex items-center gap-2">
-            <Plus size={16} /> {t('regulations.actions.add')}
-          </Button>
-        </PermissionGate>
+        <div className="flex items-center gap-2">
+          <PermissionGate permission={PERMISSIONS.REGULATION_MANAGE}>
+            <Button onClick={() => setUploadOpen(true)} className="flex items-center gap-2">
+              <Plus size={16} /> {t('regulations.actions.add')}
+            </Button>
+          </PermissionGate>
+          <ExportButton tableId="regulations.list" disabled={loading} />
+        </div>
       </header>
 
       <div className="grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)] gap-4 xl:grid-cols-[260px_minmax(0,1fr)]">

@@ -1,4 +1,4 @@
-import { openTableExport } from '../../../common/hooks/useReportExportSource'
+import { ExportButton } from '../../../common/components/ExportButton/ExportButton'
 import { Download, FileDown, Plus, Upload, X, Users, User, UserCheck } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -117,7 +117,6 @@ export function StudentList() {
   }
 
   /** BE dựng file Excel toàn bộ sinh viên khớp bộ lọc hiện tại. */
-  const handleExport = () => openTableExport('management-students')
 
   const handleDownloadTemplate = async () => {
     setBusy('template')
@@ -179,17 +178,17 @@ export function StudentList() {
               </>
             </PermissionGate>
             <PermissionGate permission={PERMISSIONS.STUDENT_EXPORT}>
-              <Button
+              <ExportButton
+                tableId="management-students"
                 type="button"
                 variant="sidebar"
                 disabled={busy !== null}
-                onClick={() => void handleExport()}
               >
                 <span className="flex items-center gap-2">
                   <Download size={16} />
                   {busy === 'export' ? t('students.exporting') : t('students.export')}
                 </span>
-              </Button>
+              </ExportButton>
             </PermissionGate>
             <PermissionGate permission={PERMISSIONS.STUDENT_UPDATE}>
               <Button type="button" variant="sidebar" onClick={() => setCreating(true)}>

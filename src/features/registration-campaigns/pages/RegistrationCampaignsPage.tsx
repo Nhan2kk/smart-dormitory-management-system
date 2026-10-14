@@ -1,3 +1,4 @@
+import { ExportButton } from '../../../common/components/ExportButton/ExportButton'
 import { useReportExportSource } from '../../../common/hooks/useReportExportSource'
 import { Eye, Pencil, Plus, Trash2, X } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
@@ -165,11 +166,16 @@ export function RegistrationCampaignsPage() {
         <div>
           <h1 className="text-app text-[22px] font-semibold">{t('registrationCampaign.title')}</h1>
         </div>
-        <Button onClick={() => setShowCreate(true)}>
-          <span className="flex items-center gap-2">
-            <Plus size={16} /> {t('registrationCampaign.create')}
-          </span>
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button onClick={() => setShowCreate(true)}>
+            <span className="flex items-center gap-2">
+              <Plus size={16} /> {t('registrationCampaign.create')}
+            </span>
+          </Button>
+          {tab === 'list' && (
+            <ExportButton tableId="registration-campaigns.list" disabled={loading} />
+          )}
+        </div>
       </header>
 
       <div className="border-app-border flex shrink-0 gap-5 border-b">

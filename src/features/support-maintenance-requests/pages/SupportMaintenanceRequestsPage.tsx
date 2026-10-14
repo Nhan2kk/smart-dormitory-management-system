@@ -1,3 +1,4 @@
+import { ExportButton } from '../../../common/components/ExportButton/ExportButton'
 import { Building2, Check, ChevronDown, Clock3, FileText, Wrench, X, Zap } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -172,8 +173,9 @@ export function SupportMaintenanceRequestsPage() {
   ]
   return (
     <div className="app-scrollbar flex h-full min-h-0 flex-col gap-3 overflow-y-auto text-[13px] xl:overflow-hidden">
-      <header className="shrink-0">
+      <header className="flex shrink-0 items-center justify-between gap-3">
         <h1 className="text-app text-[22px] font-semibold">{t('supportMaintenance.title')}</h1>
+        <ExportButton tableId="support-maintenance.list" disabled={isLoading} />
       </header>
 
       <div className="flex min-h-0 flex-1 flex-col">

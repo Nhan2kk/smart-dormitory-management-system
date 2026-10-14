@@ -1,3 +1,4 @@
+import { ExportButton } from '../../../common/components/ExportButton/ExportButton'
 import { useReportExportSource } from '../../../common/hooks/useReportExportSource'
 import { CheckCheck, RotateCcw, Search, Users, X } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
@@ -134,6 +135,7 @@ export function NotificationManagementPage() {
         <div>
           <h1 className="text-app text-[22px] font-semibold">{t('adminNotifications.title')}</h1>
         </div>
+        <ExportButton tableId="notifications.management" disabled={loading} />
       </header>
 
       <section className="border-app-border bg-surface flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border">

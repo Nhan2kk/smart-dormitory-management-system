@@ -1,3 +1,4 @@
+import { ExportButton } from '../../../common/components/ExportButton/ExportButton'
 /*eslint-disable */
 import {
   Building2,
@@ -234,8 +235,9 @@ export function RoomCheckoutRequestsPage() {
 
   return (
     <div className="app-scrollbar flex h-full min-h-0 flex-col gap-3 overflow-y-auto text-[13px] xl:overflow-hidden">
-      <header className="shrink-0">
+      <header className="flex shrink-0 items-center justify-between gap-3">
         <h1 className="text-app text-[22px] font-semibold">{t('roomCheckout.title')}</h1>
+        <ExportButton tableId="room-checkout-requests.list" disabled={isLoading} />
       </header>
 
       <div className="flex min-h-0 flex-1 flex-col">

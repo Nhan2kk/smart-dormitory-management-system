@@ -1,3 +1,4 @@
+import { ExportButton } from '../../../common/components/ExportButton/ExportButton'
 import { useReportExportSource } from '../../../common/hooks/useReportExportSource'
 import { History, ShieldCheck, UsersRound } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
@@ -179,7 +180,14 @@ export function AccessControlPage() {
 
   return (
     <div className="app-scrollbar flex h-full min-h-0 flex-col gap-3 overflow-y-auto text-[13px]">
-      <h1 className="text-app text-[22px] font-semibold">Phân quyền hệ thống</h1>
+      <header className="flex shrink-0 items-center justify-between gap-3">
+        <h1 className="text-app text-[22px] font-semibold">Phân quyền hệ thống</h1>
+        {tab !== 'roles' && (
+          <ExportButton
+            tableId={tab === 'users' ? 'access-control.users' : 'access-control.audit-log'}
+          />
+        )}
+      </header>
       <div className="border-app-border flex shrink-0 gap-4 border-b">
         <AccessControlTabButton
           active={tab === 'roles'}

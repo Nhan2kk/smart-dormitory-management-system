@@ -1,3 +1,4 @@
+import { ExportButton } from '../../../common/components/ExportButton/ExportButton'
 import { useReportExportSource } from '../../../common/hooks/useReportExportSource'
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -222,8 +223,9 @@ export function IotIncidentsPage() {
   return (
     <div className="flex h-full min-h-0 flex-col gap-2">
       {/* Page Title */}
-      <header className="shrink-0 h-14 flex items-center">
+      <header className="shrink-0 h-14 flex items-center justify-between gap-3">
         <h1 className="text-app text-[22px] font-semibold">{t('iotIncidents.title')}</h1>
+        <ExportButton tableId="iot-incidents.list" disabled={loading} />
       </header>
 
       {/* KPI Summary Cards */}

@@ -1,3 +1,4 @@
+import { isTableExporting, setTableExporting } from '../../utils/table-export-state'
 import { AppStoreContext } from '../../../app/store'
 import { getReportExportSource } from '../../hooks/useReportExportSource'
 import { exportTable } from '../../services/report-export'
@@ -88,7 +89,6 @@ export function DataTable<T>({
   summaryRow,
   renderCard,
 }: DataTableProps<T>) {
-  const [exporting, setExporting] = useState(false)
   const exportLock = useRef(false)
   const notify = useContext(AppStoreContext)?.notify
   const auth = useContext(AuthStoreContext)
@@ -239,9 +239,9 @@ export function DataTable<T>({
   const canExport =
     reportExport !== false && (auth?.user?.role === 'ADMIN' || auth?.user?.role === 'EMPLOYEE')
   const runExport = useCallback(async () => {
-    if (!canExport || isLoading || exportLock.current) return
+    if (!canExport || isLoading || exportLock.current || isTableExporting(tableId)) return
     exportLock.current = true
-    setExporting(true)
+    setTableExporting(tableId, true)
     try {
       // Export every declared data column, including columns hidden in the table layout.
       const exportColumns = columns.filter(
@@ -269,7 +269,7 @@ export function DataTable<T>({
       notify?.(t(message, { defaultValue: message }), 'error')
     } finally {
       exportLock.current = false
-      setExporting(false)
+      setTableExporting(tableId, false)
     }
   }, [
     canExport,
@@ -483,18 +483,6 @@ export function DataTable<T>({
     <div
       className={`relative flex flex-none flex-col overflow-visible md:min-h-0 md:flex-1 md:overflow-hidden ${className}`}
     >
-      {tableId && canExport && (
-        <div className="flex shrink-0 items-center justify-end gap-3 px-3 py-1" aria-live="polite">
-          <button
-            type="button"
-            disabled={isLoading || exporting}
-            className="text-primary text-sm disabled:opacity-50"
-            onClick={() => void runExport()}
-          >
-            {exporting ? 'Đang xuất Excel…' : 'Xuất Excel'}
-          </button>
-        </div>
-      )}
       {selectionEnabled &&
         features?.selection?.showToolbar !== false &&
         selectedKeys.length > 0 && (

@@ -1,3 +1,4 @@
+import { ExportButton } from '../../../common/components/ExportButton/ExportButton'
 import { useReportExportSource } from '../../../common/hooks/useReportExportSource'
 /*eslint-disable */
 import { useCallback, useEffect, useState } from 'react'
@@ -149,6 +150,7 @@ export function IotDevicesPage() {
         <h1 className="text-app flex items-center gap-2 text-[22px] font-semibold">
           {t('iotDevices.title')}
         </h1>
+        <ExportButton tableId="iot-devices.list" disabled={loading} />
       </header>
 
       {/* Summary Cards */}

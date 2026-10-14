@@ -1,10 +1,10 @@
-import { openTableExport } from '../../../common/hooks/useReportExportSource'
+import { ExportButton } from '../../../common/components/ExportButton/ExportButton'
 import { useReportExportSource } from '../../../common/hooks/useReportExportSource'
 import { Activity, AlertTriangle, Download, Search } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
-import { Button, createActionsColumn, DataTable, Dropdown } from '../../../common/components'
+import { createActionsColumn, DataTable, Dropdown } from '../../../common/components'
 import { useDebounce } from '../../../common/hooks/useDebounce'
 import type { DataTableColumn, DataTableSort, UtilityManagementRoom } from '../../../common/types'
 import { utilityApi, type UtilityFilterPayload } from '../api/utility.api'
@@ -202,7 +202,6 @@ export function UtilityRoomTable({ filter, reloadKey, locale }: UtilityRoomTable
   ]
 
   // Xuất toàn bộ phòng khớp bộ lọc hiện tại (không chỉ trang đang xem).
-  const exportRows = () => openTableExport('utility-management.rooms')
 
   return (
     <article className="border-app-border bg-surface flex min-h-80 flex-1 flex-col overflow-hidden rounded-xl border xl:min-h-0">
@@ -233,11 +232,11 @@ export function UtilityRoomTable({ filter, reloadKey, locale }: UtilityRoomTable
               ]}
             />
           </div>
-          <Button variant="secondary" onClick={() => void exportRows()}>
+          <ExportButton tableId="utility-management.rooms" variant="secondary">
             <span className="flex items-center gap-2 whitespace-nowrap">
               <Download size={16} /> {t('utilityManagement.export')}
             </span>
-          </Button>
+          </ExportButton>
         </div>
       </div>
       <DataTable

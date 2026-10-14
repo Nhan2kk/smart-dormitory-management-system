@@ -1,4 +1,4 @@
-import { openTableExport } from '../../../common/hooks/useReportExportSource'
+import { ExportButton } from '../../../common/components/ExportButton/ExportButton'
 import { BedDouble, Building2, Download, DoorOpen, Gauge, Users } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -15,7 +15,6 @@ import {
   YAxis,
 } from 'recharts'
 import {
-  Button,
   Dropdown,
   PermissionGate,
   SearchSelect,
@@ -140,8 +139,6 @@ export function OccupancyReportPage() {
     }
   })
 
-  const exportReport = () => openTableExport('reports.occupancy')
-
   const safePage = Math.min(page, Math.max(1, Math.ceil(buildingSummary.length / pageSize)))
 
   const advancedFilters: ReportFilters = { building, roomType }
@@ -168,11 +165,11 @@ export function OccupancyReportPage() {
       <header className="flex shrink-0 flex-wrap items-center justify-between gap-3">
         <h1 className="text-app text-[22px] font-semibold">{t('occupancyReport.title')}</h1>
         <PermissionGate permission={PERMISSIONS.REPORT_EXPORT}>
-          <Button variant="secondary" onClick={exportReport}>
+          <ExportButton tableId="reports.occupancy" variant="secondary">
             <span className="flex items-center gap-2">
               <Download size={16} /> {t('occupancyReport.export')}
             </span>
-          </Button>
+          </ExportButton>
         </PermissionGate>
       </header>
 

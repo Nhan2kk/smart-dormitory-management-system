@@ -1,4 +1,5 @@
-import { useEffect } from 'react'
+import { isTableExporting, subscribeTableExports } from '../utils/table-export-state'
+import { useEffect, useSyncExternalStore } from 'react'
 import { collectExportRows } from '../services/report-export'
 const sources = new Map<string, () => Promise<unknown[]>>()
 export function getReportExportSource<T>(tableId?: string): (() => Promise<T[]>) | undefined {
@@ -18,4 +19,12 @@ export function useReportExportSource<T>(
 }
 export function openTableExport(tableId: string) {
   window.dispatchEvent(new CustomEvent('table-export', { detail: tableId }))
+}
+
+export function useTableExportBusy(tableId?: string) {
+  return useSyncExternalStore(
+    subscribeTableExports,
+    () => isTableExporting(tableId),
+    () => false,
+  )
 }

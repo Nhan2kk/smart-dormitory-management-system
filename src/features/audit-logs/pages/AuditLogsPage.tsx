@@ -1,3 +1,4 @@
+import { ExportButton } from '../../../common/components/ExportButton/ExportButton'
 import { RefreshCcw, Search } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { useAppStore } from '../../../app/store'
@@ -79,6 +80,7 @@ export function AuditLogsPage() {
           <RefreshCcw size={15} className={loading ? 'animate-spin' : ''} />
           Làm mới
         </Button>
+        <ExportButton tableId="audit-logs.list" disabled={loading} />
       </header>
 
       <label className="border-app-border mb-2 bg-surface flex max-w-xl items-center rounded-lg border px-3">

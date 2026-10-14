@@ -1,4 +1,4 @@
-import { openTableExport } from '../../../common/hooks/useReportExportSource'
+import { ExportButton } from '../../../common/components/ExportButton/ExportButton'
 import { useReportExportSource } from '../../../common/hooks/useReportExportSource'
 import { Download, Loader2, Plus, Trash2, X } from 'lucide-react'
 import type { TFunction } from 'i18next'
@@ -803,16 +803,14 @@ export function AssetsPage() {
         <h1 className="text-app text-[22px] font-semibold">{t('facilities.assets.title')}</h1>
         <div className="flex flex-wrap justify-end gap-2">
           <PermissionGate permission={PERMISSIONS.ASSET_MANAGE}>
-            <Button
+            <ExportButton
               variant="secondary"
-              onClick={() =>
-                openTableExport(activeTab === 'beds' ? 'facility-beds' : 'facility-assets')
-              }
+              tableId={activeTab === 'beds' ? 'facility-beds' : 'facility-assets'}
             >
               <span className="flex items-center gap-2">
                 <Download size={16} /> {t('facilities.floors.export')}
               </span>
-            </Button>
+            </ExportButton>
           </PermissionGate>
           <PermissionGate permission={PERMISSIONS.ASSET_MANAGE}>
             <Button onClick={() => setIsAddModalOpen(true)}>

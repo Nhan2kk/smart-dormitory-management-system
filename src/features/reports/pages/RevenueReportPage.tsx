@@ -1,4 +1,4 @@
-import { openTableExport } from '../../../common/hooks/useReportExportSource'
+import { ExportButton } from '../../../common/components/ExportButton/ExportButton'
 import { Banknote, BedDouble, Download, Grid2X2, Printer, Zap } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -153,8 +153,6 @@ export function RevenueReportPage() {
     change: changeRate(categoryTotals[category], previousCategoryTotals[category]),
   }))
 
-  const exportCsv = () => openTableExport('reports.revenue-category')
-
   const printReport = () => {
     window.print()
     notify(t('revenueReport.messages.printOpened'), 'success')
@@ -203,11 +201,11 @@ export function RevenueReportPage() {
                 <Printer size={16} /> {t('revenueReport.exportPdf')}
               </span>
             </Button>
-            <Button variant="secondary" onClick={exportCsv}>
+            <ExportButton tableId="reports.revenue-category" variant="secondary">
               <span className="flex items-center gap-2">
                 <Download size={16} /> {t('revenueReport.exportExcel')}
               </span>
-            </Button>
+            </ExportButton>
           </div>
         </PermissionGate>
       </header>

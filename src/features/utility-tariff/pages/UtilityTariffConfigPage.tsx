@@ -1,3 +1,4 @@
+import { ExportButton } from '../../../common/components/ExportButton/ExportButton'
 import { Droplets, Info, Plus, Zap } from 'lucide-react'
 import { SearchDateRange, SearchSelect, SearchToolbar } from '../../../common/components'
 import { useCallback, useEffect, useState } from 'react'
@@ -91,8 +92,9 @@ export function UtilityTariffConfigPage() {
 
   return (
     <section className="flex h-full min-h-0 flex-col gap-3 text-[13px]">
-      <header className="flex h-14 shrink-0 items-center">
+      <header className="flex h-14 shrink-0 items-center justify-between gap-3">
         <h1 className="text-app text-[22px] font-semibold">{t('utilityTariff.title')}</h1>
+        <ExportButton tableId="management-utility-tariffs" disabled={loading} />
       </header>
 
       <div className="border-app-border bg-secondary/10 flex shrink-0 items-start gap-3 rounded-xl border p-3">

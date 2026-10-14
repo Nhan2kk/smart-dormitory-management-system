@@ -1,4 +1,4 @@
-import { openTableExport } from '../../../common/hooks/useReportExportSource'
+import { ExportButton } from '../../../common/components/ExportButton/ExportButton'
 import { Banknote, CheckCircle2, Clock3, Download, FileText } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -14,7 +14,6 @@ import {
   YAxis,
 } from 'recharts'
 import {
-  Button,
   Dropdown,
   PermissionGate,
   SearchSelect,
@@ -135,8 +134,6 @@ export function DebtReportPage() {
     }
   })
 
-  const exportReport = () => openTableExport('reports.debt')
-
   const monthOptions = Array.from({ length: 12 }, (_, index) => ({
     value: String(index + 1),
     label: t('debtReport.month', { month: index + 1 }),
@@ -187,11 +184,11 @@ export function DebtReportPage() {
       <header className="flex shrink-0 flex-wrap items-center justify-between gap-3">
         <h1 className="text-app text-[22px] font-semibold">{t('debtReport.title')}</h1>
         <PermissionGate permission={PERMISSIONS.REPORT_EXPORT}>
-          <Button variant="secondary" onClick={exportReport}>
+          <ExportButton tableId="reports.debt" variant="secondary">
             <span className="flex items-center gap-2">
               <Download size={16} /> {t('debtReport.export')}
             </span>
-          </Button>
+          </ExportButton>
         </PermissionGate>
       </header>
 

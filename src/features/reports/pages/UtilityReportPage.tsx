@@ -1,4 +1,4 @@
-import { openTableExport } from '../../../common/hooks/useReportExportSource'
+import { ExportButton } from '../../../common/components/ExportButton/ExportButton'
 import {
   AlertTriangle,
   Banknote,
@@ -23,7 +23,6 @@ import {
   YAxis,
 } from 'recharts'
 import {
-  Button,
   Dropdown,
   PermissionGate,
   SearchSelect,
@@ -152,8 +151,6 @@ export function UtilityReportPage() {
     { key: 'service', value: serviceTotal, className: 'fill-warning' },
   ]
 
-  const exportReport = () => openTableExport('reports.utility')
-
   if (reportRows.length === 0) {
     return (
       <section className="flex h-full flex-col gap-3">
@@ -203,11 +200,11 @@ export function UtilityReportPage() {
       <header className="flex shrink-0 flex-wrap items-center justify-between gap-3">
         <h1 className="text-app text-[22px] font-semibold">{t('utilityReport.title')}</h1>
         <PermissionGate permission={PERMISSIONS.REPORT_EXPORT}>
-          <Button variant="secondary" onClick={exportReport}>
+          <ExportButton tableId="reports.utility" variant="secondary">
             <span className="flex items-center gap-2">
               <Download size={16} /> {t('utilityReport.export')}
             </span>
-          </Button>
+          </ExportButton>
         </PermissionGate>
       </header>
 

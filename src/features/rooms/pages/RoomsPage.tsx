@@ -1,4 +1,4 @@
-import { openTableExport } from '../../../common/hooks/useReportExportSource'
+import { ExportButton } from '../../../common/components/ExportButton/ExportButton'
 import { useReportExportSource } from '../../../common/hooks/useReportExportSource'
 /*eslint-disable */
 import {
@@ -844,14 +844,16 @@ export function RoomsPage() {
               </button>
             </PermissionGate>
             <PermissionGate permission={PERMISSIONS.FACILITY_MANAGE}>
-              <button
+              <ExportButton
+                tableId="facility-rooms"
+                disabled={isLoading}
                 type="button"
-                onClick={() => openTableExport('facility-rooms')}
+
                 className="flex items-center gap-2 rounded-xl border border-app-border bg-surface px-4 py-2.5 text-[13px] font-medium text-app-muted transition hover:bg-surface-muted"
               >
                 <Download size={14} />
                 {t('facilities.floors.export')}
-              </button>
+              </ExportButton>
             </PermissionGate>
           </div>
         </div>
