@@ -2,7 +2,7 @@ import { Download, LoaderCircle } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { openTableExport, useTableExportBusy } from '../../hooks/useReportExportSource'
 import type { ButtonProps } from '../../types'
-import { Button } from '../Button/Button'
+import { Button } from '../Button/button'
 
 /** Only the owning toolbar renders the export control; the grid publishes job state. */
 export function ExportButton({
