@@ -1,3 +1,4 @@
+import { StudentRoomUtilityPanel } from '../../room-utilities/StudentRoomUtilityPanel'
 /*eslint-disable */
 import { CalendarDays, ChevronDown, Droplets, Zap } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
@@ -25,6 +26,7 @@ const availableMonths = Array.from({ length: 12 }, (_, index) => {
 
 export function StudentUtilitiesPage() {
   const { t, i18n } = useTranslation()
+  const [roomBilling, setRoomBilling] = useState(false)
   const { notify } = useAppStore()
   const [metric, setMetric] = useState<UtilityMetric>('electricity')
   const [selectedMonth, setSelectedMonth] = useState(availableMonths[0])
@@ -94,6 +96,8 @@ export function StudentUtilitiesPage() {
     setSelectedDate('')
   }
 
+  if (roomBilling) return <StudentRoomUtilityPanel onBack={() => setRoomBilling(false)} />
+
   return (
     <div
       aria-busy={loading}
@@ -103,6 +107,12 @@ export function StudentUtilitiesPage() {
         <h1 className="text-app flex items-center gap-2 text-[22px] font-semibold">
           {t('studentUtilities.title')}
         </h1>
+        <button
+          onClick={() => setRoomBilling(true)}
+          className="border-app-border text-primary rounded-lg border px-3 py-2"
+        >
+          {t('roomUtility.title')}
+        </button>
         <div className="flex gap-3">
           <label className="border-app-border bg-surface focus-group relative flex min-w-52 items-center gap-2 rounded-lg border px-3 py-2">
             <CalendarDays className="text-primary" size={18} />

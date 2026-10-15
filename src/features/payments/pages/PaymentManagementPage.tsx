@@ -1,3 +1,6 @@
+import { useAuthStore as useBillingAuth } from '../../../app/store/auth.store'
+import { hasPermission as hasBillingPermission } from '../../../common/utils/permission'
+import { RoomUtilityManagementPanel } from '../../room-utilities/components/RoomUtilityManagementPanel'
 import { ExportButton } from '../../../common/components/ExportButton/ExportButton'
 import { useReportExportSource } from '../../../common/hooks/useReportExportSource'
 import { AlertTriangle, CheckCircle2, Clock3, ReceiptText } from 'lucide-react'
@@ -85,6 +88,11 @@ const optional = <T extends string>(value: T | 'all' | '') =>
 
 export function PaymentManagementPage() {
   const { t, i18n } = useTranslation()
+  const [roomBilling, setRoomBilling] = useState(false)
+  const billingUser = useBillingAuth().user
+  const canManageBilling =
+    hasBillingPermission(billingUser, 'hoa_don.quan_ly') ||
+    hasBillingPermission(billingUser, 'iot.quan_ly')
   const { notify } = useAppStore()
   const [tab, setTab] = useState<PaymentTab>('receivables')
   const [keyword, setKeyword] = useState('')
@@ -253,10 +261,20 @@ export function PaymentManagementPage() {
     }[status]
   }
 
+  if (roomBilling) return <RoomUtilityManagementPanel onBack={() => setRoomBilling(false)} />
+
   return (
     <div className="app-scrollbar flex h-full min-h-0 flex-col gap-3 overflow-y-auto text-[13px] xl:overflow-hidden">
       <header className="flex shrink-0 items-center justify-between gap-3">
         <h1 className="text-app text-[22px] font-semibold">{t('paymentManagement.title')}</h1>
+        {canManageBilling && (
+          <button
+            onClick={() => setRoomBilling(true)}
+            className="border-app-border text-primary rounded-lg border px-3 py-2"
+          >
+            {t('roomUtility.title')}
+          </button>
+        )}
         <PermissionGate permission={PERMISSIONS.BILL_MANAGE}>
           <ExportButton tableId={`payments.${tab}`} />
         </PermissionGate>

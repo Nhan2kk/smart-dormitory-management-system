@@ -1,3 +1,6 @@
+import { RoomUtilityAccountEditor } from '../../room-utilities/components/RoomUtilityAccountEditor'
+import { PermissionGate } from '../../../common/components'
+import { PERMISSIONS } from '../../../common/constants'
 import { X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -139,6 +142,11 @@ export function RoomResidentsDialog({ room, onClose }: Props) {
           >
             <X size={16} />
           </button>
+        </div>
+        <div className="max-h-64 shrink-0 overflow-auto">
+          <PermissionGate permission={PERMISSIONS.BILL_MANAGE}>
+            <RoomUtilityAccountEditor roomId={room.id} />
+          </PermissionGate>
         </div>
         <div className="flex min-h-0 flex-1 flex-col">
           <DataTable

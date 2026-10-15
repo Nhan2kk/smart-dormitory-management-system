@@ -1,3 +1,4 @@
+import { localizeRoomUtilityText } from './room-utility-system-text'
 import type { TFunction } from 'i18next'
 
 /**
@@ -407,6 +408,8 @@ function localizeLine(line: string, t: TFunction): string {
   if (bullet) return bullet[1] + localizeLine(bullet[2], t)
   const trimmed = line.trim()
   if (!trimmed) return line
+  const utilityText = localizeRoomUtilityText(trimmed, t)
+  if (utilityText) return utilityText
   const fixedKey = FIXED_TEXTS[trimmed]
   if (fixedKey) return t(`systemText.fixed.${fixedKey}`)
   for (const rule of RULES) {

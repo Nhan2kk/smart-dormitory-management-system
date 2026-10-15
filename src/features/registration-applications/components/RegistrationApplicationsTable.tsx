@@ -1,0 +1,125 @@
+import { UserRoundCheck } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
+import { DataTable, createActionsColumn } from '../../../common/components'
+import type { DataTableColumn, RegistrationRepresentativeRow } from '../../../common/types'
+export function RegistrationApplicationsTable({
+  rows,
+  total,
+  page,
+  size,
+  loading,
+  busy,
+  canAssign,
+  onPage,
+  onSize,
+  onAssign,
+}: {
+  rows: RegistrationRepresentativeRow[]
+  total: number
+  page: number
+  size: number
+  loading: boolean
+  busy: boolean
+  canAssign: boolean
+  onPage: (page: number) => void
+  onSize: (size: number) => void
+  onAssign: (row: RegistrationRepresentativeRow) => void
+}) {
+  const { t } = useTranslation()
+  const columns: DataTableColumn<RegistrationRepresentativeRow>[] = [
+    {
+      key: 'index',
+      dataColumn: 'index',
+      header: t('common.sequenceNumber'),
+      render: (_, index) => (page - 1) * size + index + 1,
+    },
+    {
+      key: 'studentCode',
+      header: t('registrationApplications.studentCode'),
+      render: (r) => r.studentCode || '—',
+    },
+    {
+      key: 'studentName',
+      header: t('registrationApplications.studentName'),
+      render: (r) => r.studentName,
+      mobileRole: 'title',
+    },
+    {
+      key: 'campaign',
+      header: t('registrationApplications.campaign'),
+      render: (r) => [r.campaignCode, r.campaignName].filter(Boolean).join(' · ') || '—',
+    },
+    { key: 'room', header: t('roomUtility.room'), render: (r) => r.roomCode },
+    { key: 'bed', header: t('registrationApplications.bed'), render: (r) => r.bedCode },
+    {
+      key: 'status',
+      dataColumn: 'status',
+      header: t('roomUtility.status'),
+      render: (r) => (
+        <span
+          className={`status-badge ${r.status === 'approved' ? 'soft-success' : r.status === 'cancelled' || r.status === 'rejected' || r.status === 'expired' ? 'soft-danger' : 'soft-warning'}`}
+        >
+          {t(`registrationApplications.status.${r.status}`)}
+        </span>
+      ),
+    },
+    {
+      key: 'representative',
+      header: t('roomUtility.representative'),
+      render: (r) => r.representativeName || t('registrationApplications.unassigned'),
+    },
+    {
+      key: 'resident',
+      header: t('registrationApplications.residency'),
+      render: (r) =>
+        t(
+          r.currentResident
+            ? 'registrationApplications.currentResident'
+            : 'registrationApplications.notResident',
+        ),
+    },
+    ...(canAssign
+      ? [
+          createActionsColumn<RegistrationRepresentativeRow>({
+            header: t('registrationApplications.actions'),
+            getActions: (r) => [
+              {
+                key: 'representative',
+                label: t(
+                  r.representativeId === r.studentId
+                    ? 'registrationApplications.isRepresentative'
+                    : 'registrationApplications.chooseRepresentative',
+                ),
+                icon: UserRoundCheck,
+                onClick: () => onAssign(r),
+                disabled: busy || !r.currentResident || r.representativeId === r.studentId,
+                disabledReason: t(
+                  !r.currentResident
+                    ? 'registrationApplications.onlyResidents'
+                    : 'registrationApplications.isRepresentative',
+                ),
+              },
+            ],
+          }),
+        ]
+      : []),
+  ]
+  return (
+    <DataTable
+      rows={rows}
+      columns={columns}
+      tableId="registration-applications.list"
+      getRowKey={(r) => r.id}
+      isLoading={loading}
+      emptyContent={t('common.noData')}
+      pagination={{
+        currentPage: page,
+        pageSize: size,
+        totalItems: total,
+        onPageChange: onPage,
+        onPageSizeChange: onSize,
+        pageSizeOptions: [10, 20, 50, 100],
+      }}
+    />
+  )
+}

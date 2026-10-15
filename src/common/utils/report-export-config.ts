@@ -24,6 +24,10 @@ const reports: Record<string, { title: string; fileName: string }> = {
     title: 'DANH SÁCH GIAO DỊCH THANH TOÁN',
     fileName: 'DanhSachGiaoDichThanhToan',
   },
+  'payments.room-utility-bills': {
+    title: 'DANH SÁCH HÓA ĐƠN ĐIỆN NƯỚC THEO PHÒNG',
+    fileName: 'DanhSachHoaDonDienNuocTheoPhong',
+  },
   'payments.bills': { title: 'DANH SÁCH HÓA ĐƠN', fileName: 'DanhSachHoaDon' },
   'payments.reconciliation': {
     title: 'DANH SÁCH ĐỐI SOÁT THANH TOÁN',

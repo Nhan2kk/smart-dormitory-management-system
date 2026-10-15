@@ -1,3 +1,4 @@
+import { RegistrationApplicationsPage } from '../../features/registration-applications/pages/RegistrationApplicationsPage'
 import { Navigate, type RouteObject } from 'react-router'
 import { DashboardPage } from '../../features/dashboard'
 import { StudentList } from '../../features/students'
@@ -7,7 +8,6 @@ import { StudentLayout } from '../../common/layouts/StudentLayout'
 import { ErrorShell } from '../../common/layouts/ErrorShell'
 import { IndexRedirect } from './index-redirect'
 import { NotFoundPage } from './not-found.page'
-import { ComingSoonPage } from './coming-soon.page'
 import { ROUTE_PATHS, ROUTE_SEGMENTS } from './route.constants'
 import {
   RedirectIfAuth,
@@ -265,7 +265,7 @@ export const appRoutes: RouteObject[] = [
                         children: [
                           {
                             path: ROUTE_SEGMENTS.registrationApplications,
-                            Component: ComingSoonPage,
+                            Component: RegistrationApplicationsPage,
                           },
                         ],
                       },

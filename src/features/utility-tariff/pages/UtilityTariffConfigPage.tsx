@@ -1,3 +1,4 @@
+import { BillingScheduleSettings } from '../../room-utilities/components/BillingScheduleSettings'
 import { ExportButton } from '../../../common/components/ExportButton/ExportButton'
 import { Droplets, Info, Plus, Zap } from 'lucide-react'
 import { SearchDateRange, SearchSelect, SearchToolbar } from '../../../common/components'
@@ -96,6 +97,7 @@ export function UtilityTariffConfigPage() {
         <h1 className="text-app text-[22px] font-semibold">{t('utilityTariff.title')}</h1>
         <ExportButton tableId="management-utility-tariffs" disabled={loading} />
       </header>
+      {canManage && <BillingScheduleSettings />}
 
       <div className="border-app-border bg-secondary/10 flex shrink-0 items-start gap-3 rounded-xl border p-3">
         <Info size={18} className="text-primary mt-0.5 shrink-0" />
