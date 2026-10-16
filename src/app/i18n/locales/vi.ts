@@ -476,6 +476,9 @@ export const vi = {
       allTypes: 'Tất cả loại hồ sơ',
       reset: 'Xóa bộ lọc',
       reload: 'Tải lại',
+      schoolYear: 'Niên khóa {{year}}',
+      currentSchoolYear: 'Niên khóa {{year}} (năm nhất)',
+      allSchoolYears: 'Tất cả niên khóa',
     },
     table: {
       id: 'Mã hồ sơ',
@@ -486,6 +489,11 @@ export const vi = {
       actions: 'Thao tác',
       empty: 'Không tìm thấy hồ sơ phù hợp.',
       bed: 'Giường {{code}}',
+      expectedEnd: 'Dự kiến kết thúc',
+      periods: {
+        '6months': '6 tháng',
+        '1year': '1 năm',
+      },
     },
     detail: {
       title: 'Chi tiết hồ sơ lưu trú',
@@ -498,6 +506,8 @@ export const vi = {
       currentLocation: 'Vị trí hiện tại',
       previousLocation: 'Vị trí trước đó',
       endedReason: 'Lý do trả phòng',
+      stayPeriod: 'Thời hạn đăng ký',
+      expectedEnd: 'Dự kiến kết thúc lưu trú',
       linkedRequest: 'Yêu cầu/đăng ký liên quan',
     },
     student: {
@@ -523,6 +533,11 @@ export const vi = {
       endedBadge: 'Đã kết thúc',
       viewDetails: 'Xem chi tiết',
       detailModalTitle: 'Chi tiết lịch sử lưu trú',
+      expectedEnd: 'Dự kiến kết thúc lưu trú',
+      stayPeriod: 'Thời hạn đăng ký',
+      daysLeft: 'Còn {{count}} ngày',
+      ended: 'Đã quá ngày dự kiến kết thúc',
+      expectedEndHint: 'Tính từ ngày thanh toán đăng ký cộng thời hạn đăng ký.',
     },
   },
   roomReport: {

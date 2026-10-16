@@ -9,6 +9,8 @@ export interface ResidencyRecordSearchQuery {
   /** Tìm theo mã sinh viên hoặc họ tên. */
   keyword?: string
   recordType?: string
+  /** Niên khóa (khóa nhập học của sinh viên) dạng "2023-2024"; bỏ trống = mọi niên khóa. */
+  schoolYear?: string
 }
 
 export const residencyRecordApi = {
@@ -30,6 +32,7 @@ export const residencyRecordApi = {
     if (query.studentId) params.set('studentId', query.studentId)
     if (query.keyword) params.set('keyword', query.keyword)
     if (query.recordType) params.set('recordType', query.recordType)
+    if (query.schoolYear) params.set('schoolYear', query.schoolYear)
     return httpClient<PaginatedResponse<ResidencyRecordResponse>>(
       `/management/residency-records?${params.toString()}`,
     )

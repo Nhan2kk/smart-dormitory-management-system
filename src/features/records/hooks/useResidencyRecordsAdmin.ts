@@ -11,7 +11,7 @@ export function useResidencyRecordsAdmin(query: ResidencyRecordSearchQuery) {
   useReportExportSource('records.list', (page) =>
     residencyRecordApi.search({ ...query, page, size: 100 }),
   )
-  const { page, size, keyword, recordType } = query
+  const { page, size, keyword, recordType, schoolYear } = query
   const [items, setItems] = useState<ResidencyRecordResponse[]>([])
   const [totalElements, setTotalElements] = useState(0)
   const [totalPages, setTotalPages] = useState(0)
@@ -24,10 +24,10 @@ export function useResidencyRecordsAdmin(query: ResidencyRecordSearchQuery) {
     setError(null)
     try {
       const [pageResult, all, ...perType] = await Promise.all([
-        residencyRecordApi.search({ page, size, keyword, recordType }),
-        residencyRecordApi.search({ page: 0, size: 1, keyword }),
+        residencyRecordApi.search({ page, size, keyword, recordType, schoolYear }),
+        residencyRecordApi.search({ page: 0, size: 1, keyword, schoolYear }),
         ...RECORD_TYPES.map((type) =>
-          residencyRecordApi.search({ page: 0, size: 1, keyword, recordType: type }),
+          residencyRecordApi.search({ page: 0, size: 1, keyword, recordType: type, schoolYear }),
         ),
       ])
       setItems(pageResult.content)
@@ -44,7 +44,7 @@ export function useResidencyRecordsAdmin(query: ResidencyRecordSearchQuery) {
     } finally {
       setIsLoading(false)
     }
-  }, [page, size, keyword, recordType])
+  }, [page, size, keyword, recordType, schoolYear])
 
   useEffect(() => {
     void load()

@@ -475,6 +475,9 @@ export const en = {
       allTypes: 'All record types',
       reset: 'Reset filters',
       reload: 'Reload',
+      schoolYear: 'Cohort {{year}}',
+      currentSchoolYear: 'Cohort {{year}} (freshmen)',
+      allSchoolYears: 'All cohorts',
     },
     table: {
       id: 'Record ID',
@@ -485,6 +488,11 @@ export const en = {
       actions: 'Actions',
       empty: 'No matching records found.',
       bed: 'Bed {{code}}',
+      expectedEnd: 'Expected end',
+      periods: {
+        '6months': '6 months',
+        '1year': '1 year',
+      },
     },
     detail: {
       title: 'Residency record details',
@@ -497,6 +505,8 @@ export const en = {
       currentLocation: 'Current location',
       previousLocation: 'Previous location',
       endedReason: 'Checkout reason',
+      stayPeriod: 'Registration term',
+      expectedEnd: 'Expected end of stay',
       linkedRequest: 'Linked request/registration',
     },
     student: {
@@ -522,6 +532,11 @@ export const en = {
       endedBadge: 'Ended',
       viewDetails: 'View Details',
       detailModalTitle: 'Residency History Detail',
+      expectedEnd: 'Expected end of stay',
+      stayPeriod: 'Registration term',
+      daysLeft: '{{count}} days left',
+      ended: 'Past the expected end date',
+      expectedEndHint: 'Payment date of the registration plus the registration term.',
     },
   },
   roomReport: {

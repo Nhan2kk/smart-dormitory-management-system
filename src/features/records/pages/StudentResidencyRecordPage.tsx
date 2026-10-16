@@ -26,6 +26,7 @@ import type {
   ResidencyRecordType,
 } from '../../../common/types'
 import { useStudentResidencyRecord } from '../hooks/useStudentResidencyRecord'
+import { ExpectedEnd } from '../components'
 import { formatDateTime } from '../../../common/utils/date'
 
 const TYPE_CLASS: Record<ResidencyRecordType, string> = {
@@ -321,6 +322,14 @@ export function StudentResidencyRecordPage() {
                   </span>
                 </div>
               </div>
+
+              {/* Ngày kết thúc lưu trú dự kiến = ngày thanh toán đăng ký + thời hạn đăng ký */}
+              {activeRecord.expectedEndDate && (
+                <ExpectedEnd
+                  date={activeRecord.expectedEndDate}
+                  period={activeRecord.pricingPeriod}
+                />
+              )}
 
               {/* Room Transfer Comparison if applicable */}
               {(activeRecord.oldBuildingName ||

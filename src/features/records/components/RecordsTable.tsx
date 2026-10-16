@@ -2,7 +2,7 @@ import { Eye } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { createActionsColumn, DataTable } from '../../../common/components'
 import type { DataTableColumn, ResidencyRecordResponse } from '../../../common/types'
-import { formatDateTime } from '../../../common/utils/date'
+import { formatDate as formatDay, formatDateTime } from '../../../common/utils/date'
 
 const TYPE_CLASS = {
   new: 'soft-primary',
@@ -97,6 +97,27 @@ export function RecordsTable({
       minWidth: 170,
       align: 'center',
       render: (record) => formatDate(record.effectiveDate),
+    },
+    {
+      key: 'expectedEndDate',
+      header: t('records.table.expectedEnd'),
+      minWidth: 150,
+      align: 'center',
+      render: (record) =>
+        record.expectedEndDate ? (
+          <>
+            <p className="text-app font-medium">{formatDay(new Date(record.expectedEndDate))}</p>
+            {record.pricingPeriod && (
+              <p className="text-app-muted mt-0.5">
+                {t(`records.table.periods.${record.pricingPeriod}`)}
+              </p>
+            )}
+          </>
+        ) : (
+          '—'
+        ),
+      exportValue: (record) =>
+        record.expectedEndDate ? formatDay(new Date(record.expectedEndDate)) : '',
     },
     createActionsColumn<ResidencyRecordResponse>({
       header: t('records.table.actions'),

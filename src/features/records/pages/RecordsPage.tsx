@@ -10,7 +10,8 @@ import { getErrorMessage } from '../../../common/services/interceptor'
 import type { ResidencyRecordResponse, ResidencyRecordType } from '../../../common/types'
 import { RecordsTable } from '../components'
 import { useResidencyRecordsAdmin } from '../hooks/useResidencyRecordsAdmin'
-import { formatDateTime } from '../../../common/utils/date'
+import { formatDate as formatDay, formatDateTime } from '../../../common/utils/date'
+import { currentSchoolYear, schoolYearOptions } from '../utils/school-year'
 
 const TYPE_CLASS: Record<ResidencyRecordType, string> = {
   new: 'soft-primary',
@@ -23,6 +24,9 @@ export function RecordsPage() {
   const { notify } = useAppStore()
   const [keyword, setKeyword] = useState('')
   const [recordType, setRecordType] = useState('all')
+  // Mặc định hiển thị tất cả niên khóa; chọn niên khóa cụ thể (vd "2023-2024") để lọc theo khóa nhập học của sinh viên.
+  const thisSchoolYear = currentSchoolYear()
+  const [schoolYear, setSchoolYear] = useState('all')
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(20)
   const [selectedId, setSelectedId] = useState('')
@@ -34,6 +38,7 @@ export function RecordsPage() {
     size: pageSize,
     keyword: debouncedKeyword || undefined,
     recordType: recordType === 'all' ? undefined : recordType,
+    schoolYear: schoolYear === 'all' ? undefined : schoolYear,
   })
 
   useEffect(() => {
@@ -67,6 +72,26 @@ export function RecordsPage() {
               className="text-app min-w-0 flex-1 bg-transparent px-2 py-2 outline-none"
             />
           </label>
+          <Dropdown
+            value={schoolYear}
+            onChange={(val) => {
+              setSchoolYear(val)
+              setPage(1)
+            }}
+            className="h-10 min-w-0 flex-1 sm:w-56 sm:flex-none"
+            options={[
+              { value: 'all', label: t('records.filters.allSchoolYears') },
+              ...schoolYearOptions(thisSchoolYear).map((year) => ({
+                value: year,
+                label: t(
+                  year === thisSchoolYear
+                    ? 'records.filters.currentSchoolYear'
+                    : 'records.filters.schoolYear',
+                  { year },
+                ),
+              })),
+            ]}
+          />
           <Dropdown
             value={recordType}
             onChange={(val) => {
@@ -162,6 +187,16 @@ function RecordDetails({
             <Info label={t('records.detail.studentCode')} value={record.studentCode ?? '—'} />
             <Info label={t('records.detail.studentName')} value={record.studentName ?? '—'} />
             <Info label={t('records.detail.studentId')} value={record.studentId} />
+            <Info
+              label={t('records.detail.stayPeriod')}
+              value={
+                record.pricingPeriod ? t(`records.table.periods.${record.pricingPeriod}`) : '—'
+              }
+            />
+            <Info
+              label={t('records.detail.expectedEnd')}
+              value={record.expectedEndDate ? formatDay(new Date(record.expectedEndDate)) : '—'}
+            />
           </dl>
         </DetailSection>
 
