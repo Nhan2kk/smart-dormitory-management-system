@@ -5,6 +5,9 @@ import type {
   RoomUtilitySchedule,
   RoomUtilityPreview,
   RoomUtilityHandover,
+  RoomUtilityReport,
+  RoomUtilityViolation,
+  RoomUtilityCashPayment,
 } from '../../../common/types'
 import type {
   SepayQr,
@@ -43,6 +46,16 @@ export const roomUtilityApi = {
   configure: (data: Omit<RoomUtilitySchedule, 'id'>) =>
     post<RoomUtilitySchedule>(schedule + '/configure', data),
   payment: (id: string) => post<SepayQr>(student + '/payment', { id }),
+  /** Thành viên báo trưởng phòng đã thu tiền mà chưa đóng (hóa đơn quá hạn, trước mốc ghi lỗi). */
+  report: (billId: string, content: string) =>
+    post<RoomUtilityReport>(student + '/report', { billId, content }),
+  reports: (billId: string, isStudent = false) =>
+    post<RoomUtilityReport[]>((isStudent ? student : admin) + '/reports', { id: billId }),
+  myViolations: () => post<RoomUtilityViolation[]>(student + '/violations'),
+  violations: (roomId?: string) => post<RoomUtilityViolation[]>(admin + '/violations', { roomId }),
+  /** BQL thu tiền mặt tại văn phòng kèm số biên lai và chứng từ đã upload. */
+  cashPayment: (body: RoomUtilityCashPayment) =>
+    post<RoomUtilityBill>(admin + '/cash-payment', body),
   status: async (id: string): Promise<SepayStatusSnapshot> => {
     const s = await post<{ billStatus: string; qrExpiresAt: string | null; serverTime: string }>(
       student + '/payment-status',

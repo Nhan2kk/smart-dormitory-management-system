@@ -16,6 +16,16 @@
       ],
       "port": 5173,
       "url": "http://localhost:5173"
+    },
+    {
+      "name": "mobile-web-local-api",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": [
+        "/c",
+        "cd /d D:\\Nam_4\\DATN\\smart-dormitory-management-system-mobile&& set EXPO_PUBLIC_API_URL=http://localhost:8080/api/sdms/v1&& set CI=1&& npx expo start --web --port 5173"
+      ],
+      "port": 5173,
+      "url": "http://localhost:5173"
     }
   ]
 }

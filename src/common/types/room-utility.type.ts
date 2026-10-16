@@ -26,6 +26,25 @@ export type RoomUtilityBill = {
   paidAt: string | null
   canPay: boolean
   pricingSnapshot: string
+  /** 0 chưa cảnh báo, 1 sắp tới hạn, 2 quá hạn, 3 đề nghị kỷ luật. */
+  warningLevel: 0 | 1 | 2 | 3
+  overdueDays: number
+  level1WarnedAt: string | null
+  level2WarnedAt: string | null
+  violationRecordedAt: string | null
+  violationTarget: 'ROOM' | 'REPRESENTATIVE' | null
+  level3FlaggedAt: string | null
+  /** Mốc hệ thống sẽ ghi lỗi nếu phòng vẫn chưa đóng. */
+  violationAt: string
+  canReport: boolean
+  reported: boolean
+  reportCount: number
+  paymentMethod: 'SEPAY' | 'CASH' | 'ZERO' | null
+  paidBy: string | null
+  paidByName: string
+  cashReceiptNo: string | null
+  cashNote: string | null
+  cashProofs: { id: string; name: string; size: string; kind: string; url: string }[]
 }
 export type RoomUtilitySchedule = {
   id: string
@@ -35,6 +54,11 @@ export type RoomUtilitySchedule = {
   dueHour: number
   automaticIssue: boolean
   effectiveFrom: string
+  warningHours: number
+  level2OverdueDays: number
+  violationOverdueDays: number
+  level3OverdueDays: number
+  level3OverdueCount: number
 }
 export type RoomUtilityPreview = {
   account: RoomUtilityAccount
@@ -53,4 +77,34 @@ export type RoomUtilityHandover = {
   actorId: string
   action: string
   createdAt: string
+}
+export type RoomUtilityReport = {
+  id: string
+  billId: string
+  reporterId: string
+  reporterName: string
+  representativeId: string
+  representativeName: string
+  content: string
+  createdAt: string
+}
+export type RoomUtilityViolation = {
+  id: string
+  billId: string
+  roomId: string
+  roomCode: string
+  studentId: string
+  studentName: string
+  studentCode: string | null
+  reason: 'ROOM_UNPAID' | 'REPRESENTATIVE_COLLECTED'
+  amount: number
+  overdueDays: number
+  createdAt: string
+}
+export type RoomUtilityCashPayment = {
+  billId: string
+  receiptNo: string
+  collectedFrom?: string | null
+  note?: string | null
+  attachmentIds: string[]
 }

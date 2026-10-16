@@ -1,4 +1,5 @@
 import {
+  AlertTriangle,
   CalendarDays,
   Clock3,
   Info,
@@ -15,18 +16,34 @@ import { getErrorMessage } from '../../../common/services/interceptor'
 import { localizeSystemText } from '../../../common/utils/system-text'
 import type { RoomUtilitySchedule } from '../../../common/types'
 import { roomUtilityApi } from '../api/room-utility.api'
+/** Các ngưỡng cảnh báo/xử lý chậm đóng; giới hạn trùng với kiểm tra ở backend. */
+const THRESHOLDS = [
+  { key: 'warningHours', unit: 'hourUnit', max: 1440 },
+  { key: 'level2OverdueDays', unit: 'dayUnit', max: 60 },
+  { key: 'violationOverdueDays', unit: 'dayUnit', max: 90 },
+  { key: 'level3OverdueDays', unit: 'dayUnit', max: 180 },
+  { key: 'level3OverdueCount', unit: 'countUnit', max: 12 },
+] as const
+
 export function BillingScheduleSettings() {
   const { t } = useTranslation()
   const { notify } = useAppStore()
   const [items, setItems] = useState<RoomUtilitySchedule[]>([])
   const [busy, setBusy] = useState(false)
+  // Mặc định theo quy trình KTX: chốt ngày 25, đóng trong 10 ngày; cảnh báo mức 1 trước hạn 72 giờ,
+  // mức 2 khi quá hạn 2 ngày, ghi lỗi khi quá hạn 4 ngày, mức 3 khi quá hạn 15 ngày hoặc 3 kỳ.
   const defaults = {
-    closeDay: 28,
+    closeDay: 25,
     closeHour: 0,
-    paymentDays: 7,
+    paymentDays: 10,
     dueHour: 17,
     automaticIssue: false,
     effectiveFrom: '',
+    warningHours: 72,
+    level2OverdueDays: 2,
+    violationOverdueDays: 4,
+    level3OverdueDays: 15,
+    level3OverdueCount: 3,
   }
   const [form, setForm] = useState(defaults)
   const load = useCallback(
@@ -92,7 +109,7 @@ export function BillingScheduleSettings() {
                     required
                     disabled={busy}
                     min={isDay ? 1 : 0}
-                    max={key === 'closeDay' ? 31 : key === 'paymentDays' ? 60 : 23}
+                    max={key === 'closeDay' ? 28 : key === 'paymentDays' ? 60 : 23}
                     value={form[key]}
                     onChange={(event) => setForm({ ...form, [key]: Number(event.target.value) })}
                     className="bg-surface text-app min-w-0 flex-1 px-3 font-medium outline-none disabled:opacity-60"
@@ -145,6 +162,35 @@ export function BillingScheduleSettings() {
             </div>
           </div>
         </div>
+        <h3 className="text-app mt-5 mb-3 flex items-center gap-2 text-[13px] font-semibold">
+          <AlertTriangle size={16} className="text-warning" aria-hidden="true" />
+          {t('roomUtility.thresholdsTitle')}
+        </h3>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
+          {THRESHOLDS.map(({ key, unit, max }) => (
+            <label key={key} className="text-app flex min-w-0 flex-col gap-2">
+              <span className="font-semibold">
+                {t(`roomUtility.${key}`)} <span className="text-danger">*</span>
+              </span>
+              <span className="border-app-border focus-within:border-primary flex h-10 overflow-hidden rounded-md border">
+                <input
+                  type="number"
+                  required
+                  disabled={busy}
+                  min={1}
+                  max={max}
+                  value={form[key]}
+                  onChange={(event) => setForm({ ...form, [key]: Number(event.target.value) })}
+                  className="bg-surface text-app min-w-0 flex-1 px-3 font-medium outline-none disabled:opacity-60"
+                />
+                <span className="border-app-border bg-surface-muted text-app-muted flex shrink-0 items-center border-l px-3">
+                  {t(`roomUtility.${unit}`)}
+                </span>
+              </span>
+              <span className="text-app-muted">{t(`roomUtility.thresholdHints.${key}`)}</span>
+            </label>
+          ))}
+        </div>
         <div className="border-primary/15 bg-secondary/10 mt-5 flex items-start gap-3 rounded-lg border px-4 py-3">
           <Info size={22} className="text-primary mt-0.5 shrink-0" aria-hidden="true" />
           <div>
@@ -193,6 +239,14 @@ export function BillingScheduleSettings() {
                   }),
                 })}{' '}
                 · {t(item.automaticIssue ? 'roomUtility.autoOn' : 'roomUtility.autoOff')}
+                <br />
+                {t('roomUtility.scheduleThresholds', {
+                  hours: item.warningHours,
+                  level2: item.level2OverdueDays,
+                  violation: item.violationOverdueDays,
+                  level3: item.level3OverdueDays,
+                  count: item.level3OverdueCount,
+                })}
               </p>
             ))}
           </div>

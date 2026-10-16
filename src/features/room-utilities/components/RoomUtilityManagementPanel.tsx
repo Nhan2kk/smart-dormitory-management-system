@@ -4,10 +4,17 @@ import { useAppStore } from '../../../app/store'
 import { ExportButton } from '../../../common/components/ExportButton/ExportButton'
 import { getErrorMessage } from '../../../common/services/interceptor'
 import { localizeSystemText } from '../../../common/utils/system-text'
-import type { RoomUtilityAccount, RoomUtilityBill, RoomUtilityPreview } from '../../../common/types'
+import type {
+  RoomUtilityAccount,
+  RoomUtilityBill,
+  RoomUtilityPreview,
+  RoomUtilityViolation,
+} from '../../../common/types'
 import { roomUtilityApi } from '../api/room-utility.api'
 import { RoomUtilityBills } from './RoomUtilityBills'
 import { RoomUtilityAccountEditor } from './RoomUtilityAccountEditor'
+import { CashPaymentModal, ProofsDialog, ReportsDialog } from './RoomUtilityDialogs'
+import { RoomUtilityViolations } from './RoomUtilityViolations'
 export function RoomUtilityManagementPanel({ onBack }: { onBack: () => void }) {
   const { t } = useTranslation()
   const { notify } = useAppStore()
@@ -19,18 +26,25 @@ export function RoomUtilityManagementPanel({ onBack }: { onBack: () => void }) {
   const [finalSettlement, setFinalSettlement] = useState(false)
   const [preview, setPreview] = useState<RoomUtilityPreview | null>(null)
   const [busy, setBusy] = useState(false)
+  const [tab, setTab] = useState<'bills' | 'violations'>('bills')
+  const [violations, setViolations] = useState<RoomUtilityViolation[]>([])
+  const [cashBill, setCashBill] = useState<RoomUtilityBill | null>(null)
+  const [reportsBill, setReportsBill] = useState<RoomUtilityBill | null>(null)
+  const [proofsBill, setProofsBill] = useState<RoomUtilityBill | null>(null)
   const fail = useCallback(
     (e: unknown) => notify(localizeSystemText(getErrorMessage(e), t), 'error'),
     [notify, t],
   )
   const load = useCallback(async () => {
     try {
-      const [a, b] = await Promise.all([
+      const [a, b, v] = await Promise.all([
         roomUtilityApi.accounts(),
         roomUtilityApi.bills(false, roomId || undefined, debtOnly),
+        roomUtilityApi.violations(roomId || undefined),
       ])
       setAccounts(a)
       setRows(b)
+      setViolations(v)
     } catch (e) {
       fail(e)
     }
@@ -73,7 +87,11 @@ export function RoomUtilityManagementPanel({ onBack }: { onBack: () => void }) {
           </button>
           <h1 className="text-app text-[22px] font-semibold">{t('roomUtility.title')}</h1>
         </div>
-        <ExportButton tableId="payments.room-utility-bills" />
+        <ExportButton
+          tableId={
+            tab === 'bills' ? 'payments.room-utility-bills' : 'payments.room-utility-violations'
+          }
+        />
       </header>
       <div className="flex shrink-0 flex-wrap items-end gap-3">
         <label className="text-app flex flex-col gap-1">
@@ -176,9 +194,44 @@ export function RoomUtilityManagementPanel({ onBack }: { onBack: () => void }) {
           )}
         </div>
       )}
-      <div className="border-app-border bg-surface flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border">
-        <RoomUtilityBills rows={rows} />
+      <div className="border-app-border flex shrink-0 gap-1 border-b" role="tablist">
+        {(['bills', 'violations'] as const).map((item) => (
+          <button
+            key={item}
+            role="tab"
+            aria-selected={tab === item}
+            onClick={() => setTab(item)}
+            className={`${tab === item ? 'border-primary text-primary' : 'text-app-muted border-transparent'} border-b-2 px-4 py-2 font-semibold`}
+          >
+            {t(item === 'bills' ? 'roomUtility.tabBills' : 'roomUtility.tabViolations')}
+            {item === 'violations' && violations.length > 0 && ` (${violations.length})`}
+          </button>
+        ))}
       </div>
+      <div className="border-app-border bg-surface flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border">
+        {tab === 'bills' ? (
+          <RoomUtilityBills
+            rows={rows}
+            onCash={setCashBill}
+            onReports={setReportsBill}
+            onProofs={setProofsBill}
+          />
+        ) : (
+          <RoomUtilityViolations rows={violations} />
+        )}
+      </div>
+      {cashBill && (
+        <CashPaymentModal
+          bill={cashBill}
+          onClose={() => setCashBill(null)}
+          onDone={() => {
+            setCashBill(null)
+            void load()
+          }}
+        />
+      )}
+      {reportsBill && <ReportsDialog bill={reportsBill} onClose={() => setReportsBill(null)} />}
+      {proofsBill && <ProofsDialog bill={proofsBill} onClose={() => setProofsBill(null)} />}
     </section>
   )
 }
