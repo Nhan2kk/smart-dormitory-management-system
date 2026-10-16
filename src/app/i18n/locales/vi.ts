@@ -2229,6 +2229,10 @@ export const vi = {
     bedReservedWarning:
       'Giường này đang được giữ chỗ bởi sinh viên khác. Vui lòng chọn giường khác.',
     bedMaintenanceWarning: 'Giường này đang bảo trì và chưa thể đăng ký.',
+    bedTakenRealtime: 'Giường bạn chọn vừa được sinh viên khác chọn. Vui lòng chọn giường khác.',
+    bedHoldExpired:
+      'Đã hết 10 phút giữ giường mà bạn chưa đăng ký. Giường đã được nhả, vui lòng chọn lại.',
+    holdCountdown: 'Đang giữ giường cho bạn: còn {{time}}',
     registrationStatus: {
       completed: 'Đã trả phòng',
       pending_payment: 'Chờ thanh toán',

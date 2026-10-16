@@ -2,6 +2,7 @@ import { httpClient } from '../../../common/services/axios'
 import { isNotFoundError } from '../../../common/services/interceptor'
 import type { PaymentQr, PaymentStatus } from '../../../common/types/registration-payment.type'
 import type { PricingPeriod, RegistrationRecord, StudentCampaignState } from '../../../common/types'
+import type { BedAvailabilitySnapshot, BedHold } from '../types/bed-availability.type'
 
 export interface RegistrationCreateBody {
   campaignId: string
@@ -58,5 +59,23 @@ export const registrationApi = {
 
   async getById(id: string): Promise<RegistrationRecord> {
     return httpClient<RegistrationRecord>(`/student/registrations/${id}`)
+  },
+
+  async getAvailability(): Promise<BedAvailabilitySnapshot> {
+    return httpClient<BedAvailabilitySnapshot>('/student/registrations/availability', {
+      method: 'POST',
+    })
+  },
+
+  /** `renew`: tự gia hạn lượt đang giữ; lượt đã quá thời gian tối đa thì server báo BED_HOLD_EXPIRED. */
+  async holdBed(bedId: string, renew = false): Promise<BedHold> {
+    return httpClient<BedHold>('/student/registrations/bed-holds', {
+      method: 'POST',
+      body: JSON.stringify({ bedId, renew }),
+    })
+  },
+
+  async releaseBedHold(): Promise<void> {
+    return httpClient<void>('/student/registrations/bed-holds/release', { method: 'POST' })
   },
 }

@@ -33,7 +33,7 @@ export function mapFloor(floor: FloorRecord): DormFloor {
   }
 }
 
-function roomStatus(beds: DormBed[]): 'available' | 'full' | 'maintenance' {
+export function roomStatus(beds: DormBed[]): 'available' | 'full' | 'maintenance' {
   if (beds.length > 0 && beds.every((bed) => bed.status === 'maintenance')) return 'maintenance'
   return beds.some((bed) => bed.status === 'available') ? 'available' : 'full'
 }

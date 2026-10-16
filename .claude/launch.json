@@ -6,6 +6,16 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "dev"],
       "port": 5173
+    },
+    {
+      "name": "web-local-api",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": [
+        "/c",
+        "set VITE_API_URL=http://localhost:8080/api/sdms/v1&& set VITE_WEBSOCKET_URL=ws://localhost:8080/api/sdms/v1/ws&& npm run dev -- --host --port 5173 --strictPort"
+      ],
+      "port": 5173,
+      "url": "http://localhost:5173"
     }
   ]
 }

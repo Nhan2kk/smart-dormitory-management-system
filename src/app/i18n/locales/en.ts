@@ -2228,6 +2228,11 @@ export const en = {
     bedOccupiedWarning: 'This bed is occupied. Please select another bed.',
     bedReservedWarning: 'This bed is being held by another student. Please select another bed.',
     bedMaintenanceWarning: 'This bed is under maintenance and cannot be registered.',
+    bedTakenRealtime:
+      'The bed you picked was just taken by another student. Please choose another bed.',
+    bedHoldExpired:
+      'Your 10-minute bed hold ran out before you registered. The bed was released, please pick again.',
+    holdCountdown: 'Bed held for you: {{time}} left',
     registrationStatus: {
       completed: 'Checked out',
       pending_payment: 'Awaiting payment',

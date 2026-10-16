@@ -1,12 +1,37 @@
-import { BedSingle, Clock3, DoorOpen, UserRound, Wrench } from 'lucide-react'
+import { BedSingle, Clock3, DoorOpen, Timer, UserRound, Wrench } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { BedStatus, DormBed, DormRoom } from '../../../common/types'
 
 interface BedLayoutPanelProps {
   room: DormRoom | null
   selectedBed: DormBed | null
+  /** Mốc hết giữ giường đang chọn (ISO); có thì hiện đồng hồ đếm ngược. */
+  holdDeadline?: string | null
   onSelectBed: (bed: DormBed) => void
   onUnavailableBed: (status: Exclude<BedStatus, 'available'>) => void
+}
+
+function HoldCountdown({ deadline }: { deadline: string }) {
+  const { t } = useTranslation()
+  const [now, setNow] = useState(() => Date.now())
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 1000)
+    return () => window.clearInterval(timer)
+  }, [])
+  const seconds = Math.max(0, Math.floor((new Date(deadline).getTime() - now) / 1000))
+  const time = `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`
+  return (
+    <p
+      role="timer"
+      className={`mt-3 flex shrink-0 items-center gap-2 rounded-md px-3 py-2 text-[13px] font-semibold ${
+        seconds <= 60 ? 'soft-warning' : 'soft-primary'
+      }`}
+    >
+      <Timer size={16} className="shrink-0" />
+      {t('dormRegistration.holdCountdown', { time })}
+    </p>
+  )
 }
 
 const BED_STYLES = {
@@ -79,6 +104,7 @@ function BedPosition({
 export function BedLayoutPanel({
   room,
   selectedBed,
+  holdDeadline = null,
   onSelectBed,
   onUnavailableBed,
 }: BedLayoutPanelProps) {
@@ -109,6 +135,8 @@ export function BedLayoutPanel({
           {t('dormRegistration.roomCapacity', { count: room.capacity })}
         </span>
       </div>
+
+      {holdDeadline && selectedBed && <HoldCountdown key={holdDeadline} deadline={holdDeadline} />}
 
       <div className="border-app-border bg-surface-muted mt-4 flex flex-col rounded-xl border-2 xl:min-h-0 xl:flex-1 xl:overflow-hidden">
         <div className="app-scrollbar overflow-y-auto p-4 xl:min-h-0 xl:flex-1">

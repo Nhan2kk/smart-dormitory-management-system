@@ -22,7 +22,9 @@ import { buildingApi } from '../../buildings/api/building.api'
 import { floorApi } from '../../floors/api/floor.api'
 import { roomApi } from '../../rooms/api/room.api'
 import { registrationApi } from '../api/registration.api'
-import { mapBuilding, mapFloor, mapRoom } from '../utils/mapFacilities'
+import { mapBuilding, mapFloor, mapRoom, roomStatus } from '../utils/mapFacilities'
+import { useBedAvailability } from '../hooks/useBedAvailability'
+import type { BedAvailabilityEvent } from '../types/bed-availability.type'
 import { RegistrationPaymentModal } from '../components/RegistrationPaymentModal'
 import { RegistrationStepper } from '../components/RegistrationStepper'
 import { BuildingFloorSelector } from '../components/BuildingFloorSelector'
@@ -89,7 +91,11 @@ export function DormRegistrationPage() {
   // there is no "register" action left to accidentally trigger while doing so.
   const displayBuilding = selection.building ?? registrationBuilding
   const displayFloor = selection.floor ?? registrationFloor
-  const displayRoom = selection.room ?? registrationRoom
+  // Lấy phòng đang chọn từ danh sách (luôn mới nhất theo realtime) thay vì bản chụp lúc bấm chọn.
+  const displayRoom =
+    (selection.room && roomsForFloor.find((room) => room.id === selection.room?.id)) ??
+    selection.room ??
+    registrationRoom
   const displayBed = selection.bed ?? registrationBed
 
   const registrationSelection: DormRegistrationSelection | null = existingRegistration
@@ -116,22 +122,127 @@ export function DormRegistrationPage() {
   const activeCampaign =
     selectedOption?.campaign ?? (campaignState?.state === 'OPEN' ? campaignState.campaign : null)
 
+  // Tầng đã phân khu nam/nữ chỉ hiện cho sinh viên đúng giới tính.
+  const studentGender = campaignState?.gender ?? null
+
+  // ── Chọn giường realtime ─────────────────────────────────────────────────
+  // Giường người khác vừa đặt/giữ bị khoá ngay; phòng/tầng/tòa hết chỗ bị ẩn khỏi danh sách.
+  const selectionRef = useRef(selection)
+  selectionRef.current = selection
+  const campaignRefreshRef = useRef<number | null>(null)
+  const handleBedEvent = useCallback(
+    (event: BedAvailabilityEvent) => {
+      if (event.status !== 'held') {
+        setRoomsForFloor((prev) =>
+          prev.map((room) => {
+            if (room.id !== event.roomId) return room
+            const beds = room.beds.map((bed) =>
+              bed.id === event.bedId ? { ...bed, status: event.status as DormBed['status'] } : bed,
+            )
+            return { ...room, beds, status: roomStatus(beds) }
+          }),
+        )
+        // Chỉ tiêu theo tòa của đợt thay đổi khi có đăng ký mới/huỷ: hỏi lại đợt (gộp nhiều sự kiện liền nhau).
+        if (campaignRefreshRef.current === null) {
+          campaignRefreshRef.current = window.setTimeout(() => {
+            campaignRefreshRef.current = null
+            registrationApi
+              .getCurrentCampaign()
+              .then(setCampaignState)
+              .catch(() => undefined)
+          }, 1500)
+        }
+      }
+      const picked = selectionRef.current.bed
+      if (picked?.id === event.bedId && event.status !== 'available' && event.status !== 'held') {
+        setSelection((prev) => (prev.bed?.id === event.bedId ? { ...prev, bed: null } : prev))
+        notify(t('dormRegistration.bedTakenRealtime'), 'warning')
+      }
+    },
+    [notify, t],
+  )
+  useEffect(
+    () => () => {
+      if (campaignRefreshRef.current !== null) window.clearTimeout(campaignRefreshRef.current)
+    },
+    [],
+  )
+  const bedAvailability = useBedAvailability({
+    enabled: !isLoading && !existingRegistration && campaignState?.state === 'OPEN',
+    gender: studentGender,
+    onEvent: handleBedEvent,
+    onHoldLost: (bedId, reason) => {
+      setSelection((prev) => (prev.bed?.id === bedId ? { ...prev, bed: null } : prev))
+      notify(
+        t(
+          reason === 'expired'
+            ? 'dormRegistration.bedHoldExpired'
+            : 'dormRegistration.bedTakenRealtime',
+        ),
+        'warning',
+      )
+    },
+  })
+  const availabilityCounts = bedAvailability.counts
+  const { heldBedIds, myHoldBedId } = bedAvailability
+
+  /** Giường người khác đang giữ hiển thị như "đã giữ chỗ" để không chọn được. */
+  const viewRoom = useCallback(
+    (room: DormRoom): DormRoom => {
+      const heldByOther = (bed: DormBed) =>
+        bed.status === 'available' && heldBedIds.has(bed.id) && bed.id !== myHoldBedId
+      if (!room.beds.some(heldByOther)) return room
+      const beds = room.beds.map((bed) =>
+        heldByOther(bed) ? { ...bed, status: 'reserved' as const } : bed,
+      )
+      return { ...room, beds, status: roomStatus(beds) }
+    },
+    [heldBedIds, myHoldBedId],
+  )
+
   // Only buildings within the selected campaign's scope (and with places left) can be picked —
   // the student's existing registration (if any) is looked up from the unfiltered list above.
   const bookableBuildings = useMemo(() => {
-    if (!activeCampaign || activeCampaign.scopeType !== 'SELECTED_BUILDINGS') return buildings
+    const hasBeds = (building: DormBuilding) =>
+      !availabilityCounts ||
+      building.id === selection.building?.id ||
+      (availabilityCounts.buildings[building.id] ?? 0) > 0
+    if (!activeCampaign || activeCampaign.scopeType !== 'SELECTED_BUILDINGS')
+      return buildings.filter(hasBeds)
     const remaining = new Map(
       (selectedOption?.buildings ?? []).map((item) => [item.buildingId, item.remaining]),
     )
     return buildings.filter(
       (building) =>
         activeCampaign.selectedBuildingIds.includes(building.id) &&
-        remaining.get(building.id) !== 0,
+        remaining.get(building.id) !== 0 &&
+        hasBeds(building),
     )
-  }, [activeCampaign, buildings, selectedOption])
+  }, [activeCampaign, availabilityCounts, buildings, selectedOption, selection.building?.id])
 
-  // Tầng đã phân khu nam/nữ chỉ hiện cho sinh viên đúng giới tính.
-  const studentGender = campaignState?.gender ?? null
+  const visibleFloors = useMemo(
+    () =>
+      floorsForBuilding.filter(
+        (floor) =>
+          !availabilityCounts ||
+          floor.id === displayFloor?.id ||
+          (availabilityCounts.floors[floor.id] ?? 0) > 0,
+      ),
+    [availabilityCounts, displayFloor?.id, floorsForBuilding],
+  )
+
+  const visibleRooms = useMemo(
+    () =>
+      roomsForFloor
+        .filter(
+          (room) =>
+            !availabilityCounts ||
+            room.id === displayRoom?.id ||
+            (availabilityCounts.rooms[room.id] ?? 0) > 0,
+        )
+        .map(viewRoom),
+    [availabilityCounts, displayRoom?.id, roomsForFloor, viewRoom],
+  )
   const genderAllowed = useCallback(
     (gender?: 'male' | 'female' | null) => !gender || !studentGender || gender === studentGender,
     [studentGender],
@@ -304,21 +415,49 @@ export function DormRegistrationPage() {
   // browsing other buildings/floors/rooms just to look around, since there is
   // no "register" action left to accidentally trigger while doing so.
 
-  const handleSelectBuilding = useCallback((building: DormBuilding) => {
-    setSelection((prev) => ({ ...prev, building, floor: null, room: null, bed: null }))
-  }, [])
+  const { hold: holdBed, release: releaseBed, forget: forgetHold } = bedAvailability
 
-  const handleSelectFloor = useCallback((floor: DormFloor) => {
-    setSelection((prev) => ({ ...prev, floor, room: null, bed: null }))
-  }, [])
+  const handleSelectBuilding = useCallback(
+    (building: DormBuilding) => {
+      releaseBed()
+      setSelection((prev) => ({ ...prev, building, floor: null, room: null, bed: null }))
+    },
+    [releaseBed],
+  )
 
-  const handleSelectRoom = useCallback((room: DormRoom) => {
-    setSelection((prev) => ({ ...prev, room, bed: null }))
-  }, [])
+  const handleSelectFloor = useCallback(
+    (floor: DormFloor) => {
+      releaseBed()
+      setSelection((prev) => ({ ...prev, floor, room: null, bed: null }))
+    },
+    [releaseBed],
+  )
 
-  const handleSelectBed = useCallback((bed: DormBed) => {
-    setSelection((prev) => ({ ...prev, bed: prev.bed?.id === bed.id ? null : bed }))
-  }, [])
+  const handleSelectRoom = useCallback(
+    (room: DormRoom) => {
+      if (room.id !== selectionRef.current.room?.id) releaseBed()
+      setSelection((prev) => ({ ...prev, room, bed: prev.room?.id === room.id ? prev.bed : null }))
+    },
+    [releaseBed],
+  )
+
+  // Bấm chọn giường là giữ tạm ngay trên server: sinh viên khác thấy giường bị khoá tức thì.
+  const handleSelectBed = useCallback(
+    (bed: DormBed) => {
+      const deselect = selectionRef.current.bed?.id === bed.id
+      setSelection((prev) => ({ ...prev, bed: deselect ? null : bed }))
+      if (existingRegistration) return
+      if (deselect) {
+        releaseBed()
+        return
+      }
+      holdBed(bed.id).catch((e: unknown) => {
+        setSelection((prev) => (prev.bed?.id === bed.id ? { ...prev, bed: null } : prev))
+        notify(getErrorMessage(e), 'warning')
+      })
+    },
+    [existingRegistration, holdBed, notify, releaseBed],
+  )
 
   const handleChangePeriod = useCallback((period: PricingPeriod) => {
     setSelection((prev) => ({ ...prev, pricingPeriod: period }))
@@ -359,7 +498,7 @@ export function DormRegistrationPage() {
       notify(t('dormRegistration.campaign.buildingOutOfScope'), 'error')
       return null
     }
-    return registrationApi.create({
+    const created = await registrationApi.create({
       campaignId: fresh.id,
       buildingId: selection.building.id,
       floorId: selection.floor.id,
@@ -367,7 +506,9 @@ export function DormRegistrationPage() {
       bedId: selection.bed.id,
       pricingPeriod: selection.pricingPeriod,
     })
-  }, [activeCampaign?.id, notify, selection, t])
+    forgetHold()
+    return created
+  }, [activeCampaign?.id, forgetHold, notify, selection, t])
 
   /** 409 DORM_DEBT_UNSETTLED: hiện banner kèm nút tới trang công nợ thay vì chỉ toast. */
   const handleDebtUnsettled = useCallback((error: unknown) => {
@@ -510,6 +651,7 @@ export function DormRegistrationPage() {
           options={eligibleOptions}
           onSelect={(id) => {
             setSelectedCampaignId(id)
+            releaseBed()
             setSelection({
               building: null,
               floor: null,
@@ -536,7 +678,7 @@ export function DormRegistrationPage() {
             <div className="shrink-0">
               <BuildingFloorSelector
                 buildings={bookableBuildings}
-                floors={floorsForBuilding}
+                floors={visibleFloors}
                 selectedBuilding={displayBuilding}
                 selectedFloor={displayFloor}
                 studentGender={studentGender}
@@ -547,7 +689,7 @@ export function DormRegistrationPage() {
             <RoomTable
               key={displayFloor?.id ?? 'no-floor'}
               floor={displayFloor}
-              rooms={roomsForFloor}
+              rooms={visibleRooms}
               selectedRoom={displayRoom}
               onSelectRoom={handleSelectRoom}
               onUnavailableRoom={(status) =>
@@ -566,8 +708,13 @@ export function DormRegistrationPage() {
           {/* Center: Bed layout */}
           <div className="flex min-w-0 flex-col xl:overflow-hidden">
             <BedLayoutPanel
-              room={displayRoom}
+              room={displayRoom ? viewRoom(displayRoom) : null}
               selectedBed={displayBed}
+              holdDeadline={
+                selection.bed?.id === bedAvailability.myHoldBedId
+                  ? bedAvailability.holdDeadline
+                  : null
+              }
               onSelectBed={handleSelectBed}
               onUnavailableBed={(status) =>
                 notify(
