@@ -22,7 +22,15 @@ import { buildingApi } from '../../buildings/api/building.api'
 import { floorApi } from '../../floors/api/floor.api'
 import { roomApi } from '../../rooms/api/room.api'
 import { registrationApi } from '../api/registration.api'
-import { mapBuilding, mapFloor, mapRoom, roomStatus } from '../utils/mapFacilities'
+import {
+  mapBuilding,
+  mapFloor,
+  mapRoom,
+  roomStatus,
+  sortBuildings,
+  sortFloors,
+  sortRooms,
+} from '../utils/mapFacilities'
 import { useBedAvailability } from '../hooks/useBedAvailability'
 import type { BedAvailabilityEvent } from '../types/bed-availability.type'
 import { RegistrationPaymentModal } from '../components/RegistrationPaymentModal'
@@ -274,7 +282,7 @@ export function DormRegistrationPage() {
     ])
       .then(([buildingsRes, registration, campaign]) => {
         if (cancelled) return
-        setBuildings(buildingsRes.content.map(mapBuilding))
+        setBuildings(sortBuildings(buildingsRes.content.map(mapBuilding)))
         // Đăng ký đã COMPLETED (đã trả phòng) không còn chặn đăng ký mới
         setExistingRegistration(
           registration?.status === 'completed' ? null : (registration ?? null),
@@ -353,7 +361,7 @@ export function DormRegistrationPage() {
       .then((res) => {
         if (!cancelled)
           setFloorsForBuilding(
-            res.content.filter((floor) => genderAllowed(floor.gender)).map(mapFloor),
+            sortFloors(res.content.filter((floor) => genderAllowed(floor.gender)).map(mapFloor)),
           )
       })
       .catch((e: unknown) => notify(getErrorMessage(e), 'error'))
@@ -371,7 +379,7 @@ export function DormRegistrationPage() {
     roomApi
       .getAvailableForStudent({ floorId: displayFloor.id, size: 100 })
       .then((res) => {
-        if (!cancelled) setRoomsForFloor(res.content.map(mapRoom))
+        if (!cancelled) setRoomsForFloor(sortRooms(res.content.map(mapRoom)))
       })
       .catch((e: unknown) => notify(getErrorMessage(e), 'error'))
     return () => {

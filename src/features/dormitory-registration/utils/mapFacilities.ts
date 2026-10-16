@@ -60,3 +60,19 @@ export function mapRoom(room: RoomRecord): DormRoom {
     beds,
   }
 }
+
+/** So sánh tự nhiên: A < B, "Tầng 2" < "Tầng 10", "A102" < "A110". */
+const naturalCompare = (a: string, b: string) =>
+  a.localeCompare(b, 'vi', { numeric: true, sensitivity: 'base' })
+
+export function sortBuildings(buildings: DormBuilding[]): DormBuilding[] {
+  return [...buildings].sort((a, b) => naturalCompare(a.name, b.name))
+}
+
+export function sortFloors(floors: DormFloor[]): DormFloor[] {
+  return [...floors].sort((a, b) => a.floorNumber - b.floorNumber || naturalCompare(a.name, b.name))
+}
+
+export function sortRooms(rooms: DormRoom[]): DormRoom[] {
+  return [...rooms].sort((a, b) => naturalCompare(a.code, b.code))
+}
