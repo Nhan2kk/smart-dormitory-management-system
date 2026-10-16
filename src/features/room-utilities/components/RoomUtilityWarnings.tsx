@@ -1,85 +1,81 @@
-import { AlertTriangle, Clock3, ShieldAlert } from 'lucide-react'
-import { useState } from 'react'
+import { PlugZap } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { RoomUtilityBill } from '../../../common/types'
-import { levelLabelKey } from '../utils/warning-level'
+import { STAGE_STYLE, formatMoney, formatVnDateTime } from '../utils/bill-stage'
 
-/** Cảnh báo của các hóa đơn chưa đóng (mức 1/2/3, ghi lỗi) hiển thị trên đầu trang điện nước của sinh viên. */
+/**
+ * Banner trên đầu trang điện nước của sinh viên cho các hóa đơn chưa đóng đã có cảnh báo: tên giai
+ * đoạn, giải thích bằng lời, mốc tiếp theo kèm ngày giờ và hậu quả, trạng thái điện nước của phòng.
+ */
 export function RoomUtilityWarnings({
   bills,
   onReport,
   onPay,
+  onDetail,
 }: {
   bills: RoomUtilityBill[]
   onReport: (bill: RoomUtilityBill) => void
   onPay: (id: string) => void
+  onDetail: (bill: RoomUtilityBill) => void
 }) {
   const { t, i18n } = useTranslation()
-  // Mốc "bây giờ" chụp lúc mở trang; banner được dựng lại mỗi lần tải lại hóa đơn.
-  const [now] = useState(() => Date.now())
-  const time = (v: string) =>
-    new Date(v).toLocaleString(i18n.language, {
-      timeZone: 'Asia/Ho_Chi_Minh',
-      hour: '2-digit',
-      minute: '2-digit',
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric',
-    })
-  const money = (v: number) => new Intl.NumberFormat(i18n.language).format(v) + ' ₫'
   const warned = bills.filter(
-    (bill) => bill.status !== 'PAID' && (bill.warningLevel > 0 || bill.status === 'OVERDUE'),
+    (bill) =>
+      (bill.status !== 'PAID' && bill.stage !== 'IN_TERM') ||
+      bill.serviceState === 'SUSPENDED' ||
+      bill.serviceState === 'RESTORE_REQUIRED',
   )
   if (!warned.length) return null
   return (
     <div className="flex shrink-0 flex-col gap-2" role="alert">
       {warned.map((bill) => {
-        const messages: string[] = []
-        if (bill.status !== 'OVERDUE') {
-          const hours = Math.max(1, Math.round((new Date(bill.dueAt).getTime() - now) / 3_600_000))
-          messages.push(
-            t('roomUtility.banner.level1', {
-              hours,
-              amount: money(bill.amount),
-              due: time(bill.dueAt),
-            }),
-          )
-        } else if (bill.warningLevel >= 2 && !bill.violationRecordedAt) {
-          messages.push(
-            t('roomUtility.banner.level2', {
-              days: bill.overdueDays,
-              deadline: time(bill.violationAt),
-            }),
-          )
-        } else if (!bill.violationRecordedAt) {
-          messages.push(t('roomUtility.banner.overdue', { days: bill.overdueDays }))
-        }
-        if (bill.violationRecordedAt)
-          messages.push(
-            t(
-              bill.violationTarget === 'REPRESENTATIVE'
-                ? 'roomUtility.banner.violationRepresentative'
-                : 'roomUtility.banner.violationRoom',
-              { amount: money(bill.amount) },
-            ),
-          )
-        if (bill.warningLevel >= 3) messages.push(t('roomUtility.banner.level3'))
-        const danger = bill.status === 'OVERDUE'
-        const Icon = bill.warningLevel >= 3 ? ShieldAlert : danger ? AlertTriangle : Clock3
+        const style = STAGE_STYLE[bill.stage]
+        const Icon = style.icon
+        const next = bill.nextMilestone
+        const serviceBanner =
+          bill.serviceState === 'SUSPENDED' || bill.serviceState === 'RESTORE_REQUIRED'
+            ? t(`roomUtility.studentServiceBanner.${bill.serviceState}`)
+            : null
         return (
           <div
             key={bill.id}
-            className={`${danger ? 'soft-danger' : 'soft-warning'} flex flex-wrap items-start justify-between gap-3 rounded-lg p-3 text-[13px]`}
+            className={`${style.tone} flex flex-wrap items-start justify-between gap-3 rounded-lg p-3 text-[13px]`}
           >
             <div className="flex min-w-0 flex-1 items-start gap-2">
               <Icon size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
-              <div className="min-w-0">
+              <div className="min-w-0 space-y-1">
                 <p className="font-semibold">
-                  {t('roomUtility.room')} {bill.roomCode} · {t(levelLabelKey(bill))}
+                  {t('roomUtility.room')} {bill.roomCode} · {t(`roomUtility.stages.${bill.stage}`)}
+                  {bill.overdueDays > 0 &&
+                    ` · ${t('roomUtility.overdueBy', { count: bill.overdueDays })}`}
                 </p>
-                {messages.map((message) => (
-                  <p key={message}>{message}</p>
-                ))}
+                {bill.status !== 'PAID' && (
+                  <p>
+                    {t(`roomUtility.stageHints.${bill.stage}`)} {t('roomUtility.amount')}:{' '}
+                    <strong>{formatMoney(bill.amount, i18n.language)}</strong> (
+                    {t('roomUtility.sharePerMember')}:{' '}
+                    {formatMoney(bill.sharePerMember, i18n.language)}).
+                  </p>
+                )}
+                {next && (
+                  <p>
+                    <strong>{t('roomUtility.nextMilestone')}:</strong>{' '}
+                    {t(`roomUtility.milestones.${next.key}`)} ·{' '}
+                    {formatVnDateTime(next.at, i18n.language)} —{' '}
+                    {next.key === 'GRACE_END' && bill.suspensionEnabled
+                      ? t('roomUtility.milestoneConsequences.GRACE_END_SUSPENSION')
+                      : t(`roomUtility.milestoneConsequences.${next.key}`)}
+                  </p>
+                )}
+                {bill.reportedAgainstMe && bill.status !== 'PAID' && (
+                  <p className="font-semibold">{t('roomUtility.reportedAgainstMe')}</p>
+                )}
+                {serviceBanner && (
+                  <p className="flex items-center gap-1 font-semibold">
+                    <PlugZap size={14} aria-hidden="true" />
+                    {serviceBanner}
+                  </p>
+                )}
               </div>
             </div>
             <div className="flex shrink-0 flex-wrap gap-2">
@@ -99,7 +95,12 @@ export function RoomUtilityWarnings({
                   {t('roomUtility.reportAction')}
                 </button>
               )}
-              {bill.reported && <span className="self-center">{t('roomUtility.reported')}</span>}
+              <button
+                className="bg-surface text-app rounded border px-3 py-1.5"
+                onClick={() => onDetail(bill)}
+              >
+                {t('roomUtility.detail')}
+              </button>
             </div>
           </div>
         )

@@ -1,18 +1,24 @@
 import { useTranslation } from 'react-i18next'
 import { DataTable } from '../../../common/components'
 import type { DataTableColumn, RoomUtilityViolation } from '../../../common/types'
+import { formatMoney, formatVnDateTime } from '../utils/bill-stage'
 
-/** Lỗi vi phạm nội quy tài chính do chậm đóng điện nước (BQL xuất danh sách gửi phòng CTSV). */
+/**
+ * Lỗi vi phạm nội quy tài chính do chậm đóng điện nước. Mỗi dòng là lỗi của MỘT sinh viên (hóa đơn
+ * tính theo phòng nhưng lỗi ghi riêng từng người). BQL thu hồi được lỗi kèm lý do.
+ */
 export function RoomUtilityViolations({
   rows,
   student = false,
+  onRevoke,
 }: {
   rows: RoomUtilityViolation[]
   student?: boolean
+  /** BQL: thu hồi một lỗi còn hiệu lực. */
+  onRevoke?: (violation: RoomUtilityViolation) => void
 }) {
   const { t, i18n } = useTranslation()
-  const date = (v: string) =>
-    new Date(v).toLocaleString(i18n.language, { timeZone: 'Asia/Ho_Chi_Minh' })
+  const date = (v: string) => formatVnDateTime(v, i18n.language)
   const columns: DataTableColumn<RoomUtilityViolation>[] = [
     {
       key: 'index',
@@ -44,9 +50,31 @@ export function RoomUtilityViolations({
       exportValue: (r) => t(`roomUtility.reasons.${r.reason}`),
     },
     {
+      key: 'status',
+      header: t('roomUtility.violationStatus'),
+      render: (r) => (
+        <span className="flex flex-col items-start gap-1">
+          <span
+            className={`status-badge ${r.status === 'ACTIVE' ? 'soft-danger' : 'soft-secondary'}`}
+          >
+            {t(`roomUtility.violationStatuses.${r.status}`)}
+          </span>
+          {r.revokeReason && (
+            <span className="text-app-muted text-[12px]">
+              {t('roomUtility.revokedInfo', {
+                name: r.revokedByName ?? '',
+                reason: r.revokeReason,
+              })}
+            </span>
+          )}
+        </span>
+      ),
+      exportValue: (r) => t(`roomUtility.violationStatuses.${r.status}`),
+    },
+    {
       key: 'amount',
       header: t('roomUtility.amount'),
-      render: (r) => new Intl.NumberFormat(i18n.language).format(r.amount) + ' ₫',
+      render: (r) => formatMoney(r.amount, i18n.language),
       exportValue: (r) => r.amount,
       exportType: 'number',
     },
@@ -58,6 +86,26 @@ export function RoomUtilityViolations({
       exportType: 'number',
     },
     { key: 'createdAt', header: t('roomUtility.recordedAt'), render: (r) => date(r.createdAt) },
+    ...(!student
+      ? [
+          {
+            key: 'actions',
+            dataColumn: 'actions',
+            header: t('roomUtility.actions'),
+            render: (r: RoomUtilityViolation) =>
+              r.status === 'ACTIVE' ? (
+                <button
+                  className="border-app-border text-primary rounded border px-2.5 py-1.5 whitespace-nowrap"
+                  onClick={() => onRevoke?.(r)}
+                >
+                  {t('roomUtility.revoke')}
+                </button>
+              ) : (
+                '—'
+              ),
+          },
+        ]
+      : []),
   ]
   return (
     <DataTable

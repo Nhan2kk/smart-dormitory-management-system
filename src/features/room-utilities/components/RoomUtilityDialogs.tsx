@@ -1,22 +1,18 @@
-import { FileText, ImagePlus, Megaphone, Receipt, X } from 'lucide-react'
+import { FileText, ImagePlus, Receipt, X } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
 import { Button } from '../../../common/components'
 import { getErrorMessage } from '../../../common/services/interceptor'
 import { localizeSystemText } from '../../../common/utils/system-text'
-import type {
-  AttachmentRecord,
-  RoomUtilityAccount,
-  RoomUtilityBill,
-  RoomUtilityReport,
-} from '../../../common/types'
+import type { AttachmentRecord, RoomUtilityAccount, RoomUtilityBill } from '../../../common/types'
 import { attachmentApi } from '../../attachments/api/attachment.api'
 import { roomUtilityApi } from '../api/room-utility.api'
 
 const MAX_PROOFS = 5
 
-function Shell({
+/** Khung hộp thoại dùng chung của điện nước phòng: tiêu đề + icon, nội dung cuộn, chân hộp thoại. */
+export function DialogShell({
   title,
   icon,
   onClose,
@@ -177,7 +173,7 @@ export function CashPaymentModal({
 
   const canSubmit = receiptNo.trim().length > 0 && proofs.length > 0 && !uploading && !busy
   return (
-    <Shell
+    <DialogShell
       title={t('roomUtility.cashTitle', { room: bill.roomCode })}
       icon={<Receipt size={18} />}
       onClose={onClose}
@@ -263,52 +259,7 @@ export function CashPaymentModal({
           className="border-app-border bg-surface-muted text-app focus-token w-full resize-none rounded-lg border p-3"
         />
       </label>
-    </Shell>
-  )
-}
-
-/** BQL xem các báo cáo "trưởng phòng đã thu tiền mà chưa đóng" của một hóa đơn. */
-export function ReportsDialog({ bill, onClose }: { bill: RoomUtilityBill; onClose: () => void }) {
-  const { t, i18n } = useTranslation()
-  const { notify } = useAppStore()
-  const [rows, setRows] = useState<RoomUtilityReport[] | null>(null)
-  useEffect(() => {
-    roomUtilityApi
-      .reports(bill.id)
-      .then(setRows)
-      .catch((e: unknown) => {
-        setRows([])
-        notify(localizeSystemText(getErrorMessage(e), t), 'error')
-      })
-  }, [bill.id, notify, t])
-  return (
-    <Shell
-      title={t('roomUtility.reportsTitle', { room: bill.roomCode })}
-      icon={<Megaphone size={18} />}
-      onClose={onClose}
-    >
-      {rows === null ? (
-        <p className="text-app-muted">{t('roomUtility.loading')}</p>
-      ) : rows.length === 0 ? (
-        <p className="text-app-muted">{t('roomUtility.noReports')}</p>
-      ) : (
-        <ul className="space-y-3">
-          {rows.map((report) => (
-            <li key={report.id} className="border-app-border rounded-lg border p-3">
-              <p className="text-app font-semibold">
-                {report.reporterName} → {report.representativeName}
-              </p>
-              <p className="text-app-muted text-[12px]">
-                {new Date(report.createdAt).toLocaleString(i18n.language, {
-                  timeZone: 'Asia/Ho_Chi_Minh',
-                })}
-              </p>
-              <p className="text-app mt-1 whitespace-pre-line">{report.content}</p>
-            </li>
-          ))}
-        </ul>
-      )}
-    </Shell>
+    </DialogShell>
   )
 }
 
@@ -316,7 +267,7 @@ export function ReportsDialog({ bill, onClose }: { bill: RoomUtilityBill; onClos
 export function ProofsDialog({ bill, onClose }: { bill: RoomUtilityBill; onClose: () => void }) {
   const { t } = useTranslation()
   return (
-    <Shell
+    <DialogShell
       title={t('roomUtility.receipt', { no: bill.cashReceiptNo ?? '' })}
       icon={<Receipt size={18} />}
       onClose={onClose}
@@ -326,65 +277,6 @@ export function ProofsDialog({ bill, onClose }: { bill: RoomUtilityBill; onClose
       )}
       {bill.cashNote && <p className="text-app-muted whitespace-pre-line">{bill.cashNote}</p>}
       <ProofList proofs={bill.cashProofs} />
-    </Shell>
-  )
-}
-
-/** Sinh viên báo trưởng phòng đã thu tiền mà chưa đóng (trước mốc ghi lỗi). */
-export function ReportRepresentativeModal({
-  bill,
-  onClose,
-  onDone,
-}: {
-  bill: RoomUtilityBill
-  onClose: () => void
-  onDone: () => void
-}) {
-  const { t, i18n } = useTranslation()
-  const { notify } = useAppStore()
-  const [content, setContent] = useState('')
-  const [busy, setBusy] = useState(false)
-  const submit = async () => {
-    setBusy(true)
-    try {
-      await roomUtilityApi.report(bill.id, content.trim())
-      notify(t('roomUtility.reportSent'), 'success')
-      onDone()
-    } catch (e) {
-      notify(localizeSystemText(getErrorMessage(e), t), 'error')
-    } finally {
-      setBusy(false)
-    }
-  }
-  const deadline = new Date(bill.violationAt).toLocaleString(i18n.language, {
-    timeZone: 'Asia/Ho_Chi_Minh',
-  })
-  return (
-    <Shell
-      title={t('roomUtility.reportTitle')}
-      icon={<Megaphone size={18} />}
-      onClose={onClose}
-      footer={
-        <>
-          <Button variant="secondary" onClick={onClose} disabled={busy}>
-            {t('common.cancel')}
-          </Button>
-          <Button onClick={() => void submit()} disabled={busy || content.trim().length < 10}>
-            {busy ? t('roomUtility.loading') : t('roomUtility.reportSubmit')}
-          </Button>
-        </>
-      }
-    >
-      <p className="soft-warning rounded-lg p-3">{t('roomUtility.reportHint', { deadline })}</p>
-      <textarea
-        value={content}
-        rows={4}
-        minLength={10}
-        maxLength={1000}
-        onChange={(event) => setContent(event.target.value)}
-        placeholder={t('roomUtility.reportPlaceholder')}
-        className="border-app-border bg-surface-muted text-app focus-token w-full resize-none rounded-lg border p-3"
-      />
-    </Shell>
+    </DialogShell>
   )
 }

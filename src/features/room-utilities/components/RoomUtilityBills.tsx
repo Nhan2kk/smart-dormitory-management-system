@@ -1,10 +1,12 @@
 import { useTranslation } from 'react-i18next'
 import { DataTable } from '../../../common/components'
 import type { RoomUtilityBill, DataTableColumn } from '../../../common/types'
-import { levelLabelKey } from '../utils/warning-level'
+import { SERVICE_TONE, STAGE_STYLE, formatMoney, formatVnDateTime } from '../utils/bill-stage'
 
-const LEVEL_STYLES = ['soft-success', 'soft-warning', 'soft-danger', 'soft-danger'] as const
-
+/**
+ * Bảng hóa đơn điện nước phòng. Cột "Giai đoạn" và "Mốc tiếp theo" cho biết hóa đơn đang ở bước nào
+ * và điều gì sẽ xảy ra tiếp theo, kèm ngày giờ cụ thể.
+ */
 export function RoomUtilityBills({
   rows,
   student = false,
@@ -13,23 +15,25 @@ export function RoomUtilityBills({
   onCash,
   onReports,
   onProofs,
+  onDetail,
 }: {
   rows: RoomUtilityBill[]
   student?: boolean
   onPay?: (id: string) => void
-  /** Sinh viên: báo trưởng phòng đã thu tiền mà chưa đóng. */
+  /** Sinh viên: gửi báo cáo tách trách nhiệm. */
   onReport?: (bill: RoomUtilityBill) => void
   /** BQL: thu tiền mặt tại văn phòng. */
   onCash?: (bill: RoomUtilityBill) => void
-  /** BQL: xem báo cáo của thành viên. */
+  /** BQL: xem và xét báo cáo của thành viên. */
   onReports?: (bill: RoomUtilityBill) => void
   /** Xem chứng từ thu tiền mặt. */
   onProofs?: (bill: RoomUtilityBill) => void
+  /** Xem chi tiết: dòng thời gian, chia tiền, người bị ghi lỗi, dịch vụ. */
+  onDetail?: (bill: RoomUtilityBill) => void
 }) {
   const { t, i18n } = useTranslation()
-  const date = (v: string) =>
-    new Date(v).toLocaleString(i18n.language, { timeZone: 'Asia/Ho_Chi_Minh' })
-  const money = (v: number) => new Intl.NumberFormat(i18n.language).format(v) + ' ₫'
+  const date = (v: string) => formatVnDateTime(v, i18n.language)
+  const money = (v: number) => formatMoney(v, i18n.language)
   const button = 'border-app-border text-primary rounded border px-2.5 py-1.5 whitespace-nowrap'
   const columns: DataTableColumn<RoomUtilityBill>[] = [
     {
@@ -56,7 +60,16 @@ export function RoomUtilityBills({
     {
       key: 'amount',
       header: t('roomUtility.amount'),
-      render: (r) => money(r.amount),
+      render: (r) => (
+        <span className="flex flex-col">
+          {money(r.amount)}
+          {r.status !== 'PAID' && r.memberCount > 1 && (
+            <span className="text-app-muted text-[12px]">
+              {t('roomUtility.sharePerMember')}: {money(r.sharePerMember)}
+            </span>
+          )}
+        </span>
+      ),
       exportValue: (r) => r.amount,
       exportType: 'number',
     },
@@ -67,28 +80,17 @@ export function RoomUtilityBills({
       render: (r) => r.representativeName || '—',
     },
     {
-      key: 'status',
+      key: 'stage',
       dataColumn: 'status',
-      header: t('roomUtility.status'),
-      render: (r) => (
-        <span
-          className={`status-badge ${r.status === 'PAID' ? 'soft-success' : r.status === 'OVERDUE' ? 'soft-danger' : 'soft-warning'}`}
-        >
-          {t(`roomUtility.statuses.${r.status}`)}
-        </span>
-      ),
-      exportValue: (r) => t(`roomUtility.statuses.${r.status}`),
-    },
-    {
-      key: 'warningLevel',
-      header: t('roomUtility.warningLevel'),
-      render: (r) =>
-        r.status === 'PAID' && !r.violationRecordedAt ? (
-          '—'
-        ) : (
+      header: t('roomUtility.stage'),
+      render: (r) => {
+        const style = STAGE_STYLE[r.stage]
+        const Icon = style.icon
+        return (
           <span className="flex flex-col items-start gap-1">
-            <span className={`status-badge ${LEVEL_STYLES[r.warningLevel] ?? 'soft-warning'}`}>
-              {t(levelLabelKey(r))}
+            <span className={`status-badge ${style.tone} inline-flex items-center gap-1`}>
+              <Icon size={13} aria-hidden="true" />
+              {t(`roomUtility.stages.${r.stage}`)}
             </span>
             {r.violationTarget && (
               <span className="text-danger text-[12px]">
@@ -96,8 +98,28 @@ export function RoomUtilityBills({
               </span>
             )}
           </span>
+        )
+      },
+      exportValue: (r) => t(`roomUtility.stages.${r.stage}`),
+    },
+    {
+      key: 'nextMilestone',
+      header: t('roomUtility.nextMilestone'),
+      render: (r) =>
+        r.nextMilestone ? (
+          <span className="flex flex-col">
+            <span className="text-app font-medium">
+              {t(`roomUtility.milestones.${r.nextMilestone.key}`)}
+            </span>
+            <span className="text-app-muted text-[12px]">{date(r.nextMilestone.at)}</span>
+          </span>
+        ) : (
+          '—'
         ),
-      exportValue: (r) => t(levelLabelKey(r)),
+      exportValue: (r) =>
+        r.nextMilestone
+          ? `${t(`roomUtility.milestones.${r.nextMilestone.key}`)} ${date(r.nextMilestone.at)}`
+          : '',
     },
     {
       key: 'overdueDays',
@@ -107,12 +129,37 @@ export function RoomUtilityBills({
       exportValue: (r) => r.overdueDays,
       exportType: 'number',
     },
+    {
+      key: 'serviceState',
+      header: t('roomUtility.serviceState'),
+      render: (r) =>
+        r.serviceState === 'NORMAL' ? (
+          '—'
+        ) : (
+          <span className={`status-badge ${SERVICE_TONE[r.serviceState]}`}>
+            {t(`roomUtility.serviceStates.${r.serviceState}`)}
+          </span>
+        ),
+      exportValue: (r) => t(`roomUtility.serviceStates.${r.serviceState}`),
+    },
     ...(!student
       ? [
           {
             key: 'reportCount',
             header: t('roomUtility.reportsColumn'),
-            render: (r: RoomUtilityBill) => r.reportCount || '—',
+            render: (r: RoomUtilityBill) =>
+              r.reportCount ? (
+                <span className="flex flex-col">
+                  {r.reportCount}
+                  {r.pendingReportCount > 0 && (
+                    <span className="text-warning text-[12px]">
+                      {t('roomUtility.pendingReports')}: {r.pendingReportCount}
+                    </span>
+                  )}
+                </span>
+              ) : (
+                '—'
+              ),
             exportValue: (r: RoomUtilityBill) => r.reportCount,
             exportType: 'number' as const,
           },
@@ -162,11 +209,6 @@ export function RoomUtilityBills({
                   {t('roomUtility.reportAction')}
                 </button>
               ),
-              r.reported && (
-                <span key="reported" className="text-app-muted text-[12px]">
-                  {t('roomUtility.reported')}
-                </span>
-              ),
             ]
           : [
               r.status !== 'PAID' && (
@@ -184,6 +226,11 @@ export function RoomUtilityBills({
                 </button>
               ),
             ]
+        actions.push(
+          <button key="detail" className={button} onClick={() => onDetail?.(r)}>
+            {t('roomUtility.detail')}
+          </button>,
+        )
         if (r.cashProofs.length)
           actions.push(
             <button key="proofs" className={button} onClick={() => onProofs?.(r)}>

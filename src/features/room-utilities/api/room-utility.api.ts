@@ -2,22 +2,35 @@ import { httpClient } from '../../../common/services/axios'
 import type {
   RoomUtilityAccount,
   RoomUtilityBill,
-  RoomUtilitySchedule,
-  RoomUtilityPreview,
-  RoomUtilityHandover,
-  RoomUtilityReport,
-  RoomUtilityViolation,
+  RoomUtilityBillSearch,
   RoomUtilityCashPayment,
+  RoomUtilityDiscipline,
+  RoomUtilityHandover,
+  RoomUtilityPolicy,
+  RoomUtilityPreview,
+  RoomUtilityReport,
+  RoomUtilitySchedule,
+  RoomUtilityScheduleInput,
+  RoomUtilitySchedulePreview,
+  RoomUtilityViolation,
+  DisciplineStatus,
 } from '../../../common/types'
 import type {
   SepayQr,
   SepayStatusSnapshot,
 } from '../../../common/components/SepayPayment/useSepayPayment'
+
+/** Đọc dữ liệu: POST (bộ lọc nằm trong body). Không dùng GET. */
 const post = <T>(path: string, body: object = {}) =>
   httpClient<T>(path, { method: 'POST', body: JSON.stringify(body) })
+/** Đổi trạng thái: PATCH. */
+const patch = <T>(path: string, body: object) =>
+  httpClient<T>(path, { method: 'PATCH', body: JSON.stringify(body) })
+
 const admin = '/management/room-utilities'
 const student = '/student/room-utilities'
 const schedule = '/management/utility-tariffs/billing-schedule'
+
 export const roomUtilityApi = {
   accounts: () => post<RoomUtilityAccount[]>(admin + '/rooms'),
   detail: (roomId: string, isStudent = false) =>
@@ -36,23 +49,31 @@ export const roomUtilityApi = {
     post<RoomUtilityAccount>(student + (accept ? '/accept' : '/reject'), { roomId }),
   history: (roomId: string, isStudent = false) =>
     post<RoomUtilityHandover[]>((isStudent ? student : admin) + '/history', { roomId }),
-  bills: (isStudent = false, roomId?: string, debtOnly = false) =>
-    post<RoomUtilityBill[]>((isStudent ? student : admin) + '/search', { roomId, debtOnly }),
+  /** Tìm hóa đơn; BQL lọc thêm theo giai đoạn, trạng thái dịch vụ, còn báo cáo chờ xét. */
+  bills: (isStudent = false, search: RoomUtilityBillSearch = {}) =>
+    post<RoomUtilityBill[]>((isStudent ? student : admin) + '/search', {
+      debtOnly: false,
+      ...search,
+    }),
+  /** Chi tiết một hóa đơn (BQL). */
+  bill: (id: string) => post<RoomUtilityBill>(admin + '/bill', { id }),
   preview: (roomId: string, to: string, finalSettlement = false) =>
     post<RoomUtilityPreview>(admin + '/preview', { roomId, to, finalSettlement }),
   issue: (roomId: string, to: string, finalSettlement = false) =>
     post<RoomUtilityBill>(admin + '/issue', { roomId, to, finalSettlement }),
+
+  // ── Cấu hình lịch chốt và quy định ──────────────────────────────────────────────
   schedules: () => post<RoomUtilitySchedule[]>(schedule + '/search'),
-  configure: (data: Omit<RoomUtilitySchedule, 'id'>) =>
+  configure: (data: RoomUtilityScheduleInput) =>
     post<RoomUtilitySchedule>(schedule + '/configure', data),
+  /** Tính thử các mốc của cấu hình đang nhập cho một tháng mẫu (yyyy-MM). */
+  previewSchedule: (data: RoomUtilityScheduleInput, month: string) =>
+    post<RoomUtilitySchedulePreview>(schedule + '/preview', { schedule: data, month }),
+  /** Quy định đang áp dụng (sinh viên). */
+  policy: () => post<RoomUtilityPolicy>(student + '/policy'),
+
+  // ── Thanh toán ──────────────────────────────────────────────────────────────────
   payment: (id: string) => post<SepayQr>(student + '/payment', { id }),
-  /** Thành viên báo trưởng phòng đã thu tiền mà chưa đóng (hóa đơn quá hạn, trước mốc ghi lỗi). */
-  report: (billId: string, content: string) =>
-    post<RoomUtilityReport>(student + '/report', { billId, content }),
-  reports: (billId: string, isStudent = false) =>
-    post<RoomUtilityReport[]>((isStudent ? student : admin) + '/reports', { id: billId }),
-  myViolations: () => post<RoomUtilityViolation[]>(student + '/violations'),
-  violations: (roomId?: string) => post<RoomUtilityViolation[]>(admin + '/violations', { roomId }),
   /** BQL thu tiền mặt tại văn phòng kèm số biên lai và chứng từ đã upload. */
   cashPayment: (body: RoomUtilityCashPayment) =>
     post<RoomUtilityBill>(admin + '/cash-payment', body),
@@ -67,4 +88,35 @@ export const roomUtilityApi = {
       serverTime: s.serverTime,
     }
   },
+
+  // ── Báo cáo tách trách nhiệm ────────────────────────────────────────────────────
+  /** Sinh viên báo một người trong phòng (hóa đơn quá hạn, trước khi hết ân hạn). */
+  report: (billId: string, accusedStudentId: string, content: string) =>
+    post<RoomUtilityReport>(student + '/report', { billId, accusedStudentId, content }),
+  withdrawReport: (id: string) => patch<RoomUtilityReport>(student + '/report/withdraw', { id }),
+  reports: (billId: string, isStudent = false) =>
+    post<RoomUtilityReport[]>((isStudent ? student : admin) + '/reports', { id: billId }),
+  pendingReports: () => post<RoomUtilityReport[]>(admin + '/reports/pending'),
+  reviewReport: (id: string, decision: 'ACCEPTED' | 'REJECTED', note: string) =>
+    patch<RoomUtilityReport>(admin + '/reports/review', { id, decision, note }),
+
+  // ── Lỗi vi phạm ─────────────────────────────────────────────────────────────────
+  myViolations: () => post<RoomUtilityViolation[]>(student + '/violations'),
+  violations: (roomId?: string) => post<RoomUtilityViolation[]>(admin + '/violations', { roomId }),
+  revokeViolation: (id: string, reason: string) =>
+    patch<RoomUtilityViolation>(admin + '/violations/revoke', { id, reason }),
+
+  // ── Tạm ngưng dịch vụ: BQL thao tác ngoài thực tế rồi xác nhận ──────────────────
+  confirmSuspended: (billId: string, note: string) =>
+    patch<RoomUtilityBill>(admin + '/service/suspend', { billId, note }),
+  skipSuspension: (billId: string, note: string) =>
+    patch<RoomUtilityBill>(admin + '/service/skip', { billId, note }),
+  confirmRestored: (billId: string, note: string) =>
+    patch<RoomUtilityBill>(admin + '/service/restore', { billId, note }),
+
+  // ── Đề nghị kỷ luật ─────────────────────────────────────────────────────────────
+  disciplines: (status?: DisciplineStatus) =>
+    post<RoomUtilityDiscipline[]>(admin + '/discipline-proposals', { status }),
+  handleDiscipline: (id: string, note: string) =>
+    patch<RoomUtilityDiscipline>(admin + '/discipline-proposals/handle', { id, note }),
 }
