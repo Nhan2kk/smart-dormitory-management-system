@@ -1,8 +1,15 @@
-export type Toast = { id: number; message: string; type: 'success' | 'warning' | 'error' }
+export type ToastLeaveDirection = 1 | -1
+export type Toast = {
+  id: number
+  message: string
+  type: 'success' | 'warning' | 'error'
+  leaving?: boolean
+  leaveDirection?: ToastLeaveDirection
+}
 export type AppStore = {
-  toast: Toast | null
+  toasts: Toast[]
   notify: (message: string, type?: Toast['type']) => void
-  dismissToast: () => void
+  dismissToast: (id: number, direction?: ToastLeaveDirection) => void
 }
 export type Theme = 'light' | 'dark'
 export type Appearance = {
@@ -77,5 +84,6 @@ export type AppRoutePath =
   | '/student/notifications'
   | '/student/residency-record'
   | '/student/utilities'
+  | '/student/room-utility-bills'
   | '/student/assistant'
   | '/management/iot-incidents'

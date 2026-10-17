@@ -1,0 +1,311 @@
+/* Notification bell dropdown (Lucian UX/UI Prompt #074). Colors map to the semantic tokens in tokens.css. */
+.u074 {
+  --u074-shadow: color-mix(in srgb, var(--palette-navy) 30%, transparent);
+  --u074-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --u074-spring: cubic-bezier(0.34, 1.45, 0.64, 1);
+  position: relative;
+}
+
+[data-theme='dark'] .u074 {
+  --u074-shadow: color-mix(in srgb, var(--palette-black) 72%, transparent);
+}
+
+.u074 *,
+.u074 *::before,
+.u074 *::after {
+  box-sizing: border-box;
+}
+
+.u074-bell {
+  display: grid;
+  place-items: center;
+  transition: transform 0.3s var(--u074-spring);
+}
+
+.u074-bell:active {
+  transform: scale(0.9);
+}
+
+.u074-bell:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+.u074-bell svg {
+  transform-origin: 50% 15%;
+}
+
+.u074-bell.ring svg {
+  animation: u074-ring 0.9s var(--u074-ease);
+}
+
+@keyframes u074-ring {
+  10% {
+    transform: rotate(18deg);
+  }
+  25% {
+    transform: rotate(-16deg);
+  }
+  40% {
+    transform: rotate(12deg);
+  }
+  55% {
+    transform: rotate(-8deg);
+  }
+  70% {
+    transform: rotate(4deg);
+  }
+}
+
+.u074-badge {
+  position: absolute;
+  right: -4px;
+  top: -4px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 10px;
+  background: var(--color-danger);
+  color: var(--color-white);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 20px;
+  text-align: center;
+  box-shadow: 0 0 0 2.5px var(--color-surface);
+  font-variant-numeric: tabular-nums;
+  transition: transform 0.4s var(--u074-spring);
+}
+
+.u074-badge.zero {
+  transform: scale(0);
+}
+
+.u074-pan {
+  position: absolute;
+  right: 0;
+  top: 48px;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  width: min(390px, calc(100vw - 2rem));
+  max-height: min(560px, calc(100vh - 80px));
+  border-radius: 24px;
+  background: var(--color-surface);
+  box-shadow:
+    0 0 0 1px var(--color-app-border),
+    0 30px 50px -30px var(--u074-shadow);
+  transform-origin: calc(100% - 17px) -10px;
+  transition:
+    transform 0.45s var(--u074-spring),
+    opacity 0.25s;
+}
+
+.u074-pan::before {
+  content: '';
+  position: absolute;
+  right: 11px;
+  top: -6px;
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  background: var(--color-surface);
+  transform: rotate(45deg);
+  box-shadow: -1px -1px 0 0 var(--color-app-border);
+}
+
+.u074.is-closed .u074-pan {
+  transform: scale(0.4);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform 0.3s var(--u074-ease),
+    opacity 0.2s;
+}
+
+.u074-head {
+  position: relative;
+  padding: 14px 18px 0;
+}
+
+.u074-ph {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 14px 10px;
+}
+
+.u074-tab {
+  height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-app-muted);
+  cursor: pointer;
+  transition:
+    background-color 0.25s,
+    color 0.25s;
+}
+
+.u074-tab[aria-selected='true'] {
+  background: var(--color-app);
+  color: var(--color-canvas);
+}
+
+.u074-tab:focus-visible,
+.u074-all:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.u074-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  border: 0;
+  padding: 4px 6px;
+  border-radius: 8px;
+  background: none;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-primary);
+  cursor: pointer;
+}
+
+.u074-all:disabled {
+  color: var(--color-app-muted);
+  cursor: default;
+}
+
+.u074-list {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 0 8px 10px;
+  list-style: none;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.u074-it {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows 0.45s var(--u074-ease);
+}
+
+.u074-it.new {
+  grid-template-rows: 0fr;
+}
+
+.u074-it.hide {
+  display: none;
+}
+
+.u074-it > div {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.u074-row {
+  position: relative;
+  display: flex;
+  gap: 12px;
+  width: 100%;
+  padding: 11px 26px 11px 10px;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+  transition:
+    background-color 0.2s,
+    transform 0.5s var(--u074-spring),
+    opacity 0.3s;
+}
+
+.u074-row:hover {
+  background: var(--color-surface-muted);
+}
+
+.u074-row:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
+}
+
+.u074-it.new .u074-row {
+  transform: translateY(-30px);
+  opacity: 0;
+}
+
+.u074-av {
+  width: 38px;
+  height: 38px;
+  flex: none;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+
+.u074-tx {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--color-app-muted);
+}
+
+.u074-tx b {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-app);
+}
+
+.u074-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.u074-dot {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  margin-top: -4.5px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  transition:
+    transform 0.35s var(--u074-spring),
+    opacity 0.25s;
+}
+
+.u074-row.read .u074-dot {
+  transform: scale(0);
+  opacity: 0;
+}
+
+.u074-row.read .u074-tx b {
+  font-weight: 500;
+  color: var(--color-app-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .u074,
+  .u074 *,
+  .u074 *::before,
+  .u074 *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
