@@ -1,4 +1,4 @@
-import { RoomUtilityBillsPage } from '../../features/room-utilities'
+import { RoomUtilityBillsPage, StudentRoomUtilityBillsPage } from '../../features/room-utilities'
 import { RegistrationApplicationsPage } from '../../features/registration-applications/pages/RegistrationApplicationsPage'
 import { Navigate, type RouteObject } from 'react-router'
 import { DashboardPage } from '../../features/dashboard'
@@ -356,6 +356,10 @@ export const appRoutes: RouteObject[] = [
                     element: <RequirePermission permission={PERMISSIONS.BILL_READ} />,
                     children: [
                       { path: ROUTE_SEGMENTS.studentDebts, Component: StudentBillsPage },
+                      {
+                        path: ROUTE_SEGMENTS.studentRoomUtilityBills,
+                        Component: StudentRoomUtilityBillsPage,
+                      },
                       {
                         path: ROUTE_SEGMENTS.studentUtilities,
                         Component: StudentUtilitiesPage,

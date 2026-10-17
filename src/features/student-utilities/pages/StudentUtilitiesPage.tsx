@@ -1,21 +1,31 @@
-import { SkeletonCard } from '../../../common/components/Motion'
 import { StudentRoomUtilityPanel } from '../../room-utilities/StudentRoomUtilityPanel'
+import { UtilityDailyDialog } from '../components/UtilityDailyDialog'
+import { RoomUtilityPolicyPanel } from '../../room-utilities/components/RoomUtilityPolicyPanel'
 /*eslint-disable */
-import { CalendarDays, ChevronDown, Droplets, Zap } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import {
+  CalendarDays,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Droplets,
+  Info,
+  RefreshCw,
+  Zap,
+} from 'lucide-react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
-import type { UtilityConsumptionRecord, UtilityMetric } from '../../../common/types'
+import type {
+  RoomUtilityPolicy,
+  UtilityConsumptionRecord,
+  UtilityMetric,
+} from '../../../common/types'
 import type { StudentMonthlyUsage } from '../api/student-utilities.api'
 import { studentUtilitiesApi } from '../api/student-utilities.api'
 import { aggregateUsage } from '../utils/usage'
 import { useIotTelemetryRefresh } from '../../../common/hooks/useIotTelemetryRefresh'
-import {
-  ConsumptionHistoryCard,
-  UtilityCalendar,
-  UtilityDailyDetail,
-  UtilityMonthlyOverview,
-} from '../components'
+import { UtilityCalendar, UtilityMonthlyOverview } from '../components'
+import { StudentUtilitiesSkeleton } from '../components/StudentUtilitiesSkeleton'
 
 const todayInVietnam = new Date(
   new Date().toLocaleString('en-US', { timeZone: 'Asia/Ho_Chi_Minh' }),
@@ -27,13 +37,39 @@ const availableMonths = Array.from({ length: 12 }, (_, index) => {
 
 export function StudentUtilitiesPage() {
   const { t, i18n } = useTranslation()
-  const [roomBilling, setRoomBilling] = useState(false)
+  const page = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const element = page.current
+    const viewport = element?.parentElement
+    if (!element || !viewport) return
+    // Dùng chiều cao thực còn lại sau header và padding, tránh cuộn cả trang.
+    const resize = () => {
+      const style = getComputedStyle(viewport)
+      const height =
+        viewport.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom)
+      element.style.setProperty('--utilities-height', `${Math.max(0, height)}px`)
+    }
+    resize()
+    const observer = new ResizeObserver(resize)
+    observer.observe(viewport)
+    window.addEventListener('resize', resize)
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('resize', resize)
+    }
+  }, [])
+  const [showDaily, setShowDaily] = useState(false)
+  const closeDaily = useCallback(() => setShowDaily(false), [])
   const { notify } = useAppStore()
   const [metric, setMetric] = useState<UtilityMetric>('electricity')
   const [selectedMonth, setSelectedMonth] = useState(availableMonths[0])
   const [selectedDate, setSelectedDate] = useState('')
   const [usage, setUsage] = useState<StudentMonthlyUsage | null>(null)
   const [loading, setLoading] = useState(true)
+  // Quy định đóng tiền do khung hóa đơn tải về, hiển thị ở thẻ dưới lịch.
+  const [policy, setPolicy] = useState<RoomUtilityPolicy | null>(null)
+  // Bấm nút làm mới ở header: tải lại số liệu tháng và khung hóa đơn phòng.
+  const [refreshToken, setRefreshToken] = useState(0)
   const locale = i18n.resolvedLanguage === 'en' ? 'en-US' : 'vi-VN'
   const { records, summary, seriesByDate } = useMemo(
     () =>
@@ -74,7 +110,7 @@ export function StudentUtilitiesPage() {
     return () => {
       cancelled = true
     }
-  }, [notify, selectedMonth])
+  }, [notify, selectedMonth, refreshToken])
 
   // Phòng của sinh viên vừa có số đo giờ mới (WebSocket): tải lại ngầm nếu đang xem tháng hiện tại.
   useIotTelemetryRefresh(() => {
@@ -95,126 +131,181 @@ export function StudentUtilitiesPage() {
   const selectMonth = (month: string) => {
     setSelectedMonth(month)
     setSelectedDate('')
+    setShowDaily(false)
   }
 
-  if (roomBilling) return <StudentRoomUtilityPanel onBack={() => setRoomBilling(false)} />
+  // Chuyển tháng (‹ tháng ›) đặt cùng hàng tiêu đề "Hóa đơn điện nước phòng", bên phải.
+  const monthNav = (
+    <div className="flex items-center gap-1">
+      <button
+        type="button"
+        disabled={selectedMonthIndex >= availableMonths.length - 1}
+        onClick={() => selectMonth(availableMonths[selectedMonthIndex + 1])}
+        aria-label={t('studentUtilities.calendar.previousMonth')}
+        className="border-app-border text-app-muted interactive-muted grid h-8 w-8 place-items-center rounded-lg border disabled:opacity-40"
+      >
+        <ChevronLeft size={17} />
+      </button>
+      <span className="text-app min-w-32 text-center font-medium">
+        {formatMonth(selectedMonth)}
+      </span>
+      <button
+        type="button"
+        disabled={selectedMonthIndex <= 0}
+        onClick={() => selectMonth(availableMonths[selectedMonthIndex - 1])}
+        aria-label={t('studentUtilities.calendar.nextMonth')}
+        className="border-app-border text-app-muted interactive-muted grid h-8 w-8 place-items-center rounded-lg border disabled:opacity-40"
+      >
+        <ChevronRight size={17} />
+      </button>
+    </div>
+  )
 
   return (
     <div
+      ref={page}
       aria-busy={loading}
-      className="flex min-h-full flex-col gap-3 text-[13px] xl:h-full xl:min-h-0 xl:overflow-hidden"
+      className="flex min-h-full flex-col gap-2 text-[13px] lg:h-[var(--utilities-height,100%)] lg:min-h-0 lg:overflow-hidden"
     >
-      <header className="flex h-14 shrink-0 flex-wrap items-center justify-between gap-3">
-        <h1 className="text-app flex items-center gap-2 text-[22px] font-semibold">
-          {t('studentUtilities.title')}
-        </h1>
-        <button
-          onClick={() => setRoomBilling(true)}
-          className="border-app-border text-primary rounded-lg border px-3 py-2"
-        >
-          {t('roomUtility.title')}
-        </button>
-        <div className="flex gap-3">
-          <label className="border-app-border bg-surface focus-group relative flex min-w-52 items-center gap-2 rounded-lg border px-3 py-2">
-            <CalendarDays className="text-primary" size={18} />
-            <span className="sr-only">{t('studentUtilities.selectMonth')}</span>
-            <select
-              value={selectedMonth}
-              onChange={(event) => selectMonth(event.target.value)}
-              className="text-app min-w-0 flex-1 appearance-none border-0 bg-transparent pr-6 font-medium outline-none"
-            >
-              {availableMonths.map((month) => (
-                <option key={month} value={month}>
-                  {formatMonth(month)}
-                </option>
-              ))}
-            </select>
-            <ChevronDown
-              className="text-app-muted pointer-events-none absolute right-3"
-              size={15}
-            />
-          </label>
-          <div
-            className="bg-surface-muted flex w-full shrink-0 rounded-xl p-1 sm:w-fit"
-            role="group"
-            aria-label={t('studentUtilities.resourceType')}
-          >
-            {(['electricity', 'water'] as const).map((item) => {
-              const Icon = item === 'electricity' ? Zap : Droplets
-              return (
-                <button
-                  key={item}
-                  type="button"
-                  onClick={() => setMetric(item)}
-                  aria-pressed={metric === item}
-                  className={`flex flex-1 items-center justify-center gap-2 rounded-lg px-8 py-1.5 font-semibold transition-colors sm:flex-none ${metric === item ? 'bg-primary text-on-primary' : 'text-app-muted interactive-muted'}`}
+      {/* Đang tải số liệu tháng: cả trang hiện khung chờ (wireframe), không giữ lại phần nào. */}
+      {loading && !usage ? (
+        <StudentUtilitiesSkeleton month={selectedMonth} metric={metric} locale={locale} />
+      ) : (
+        <>
+          <header className="flex min-h-11 shrink-0 flex-wrap items-center justify-between gap-2">
+            <h1 className="text-app flex items-center gap-2 text-[22px] font-semibold">
+              {t('studentUtilities.title')}
+            </h1>
+            <div className="flex gap-3">
+              <label className="border-app-border bg-surface focus-group relative flex min-w-52 items-center gap-2 rounded-lg border px-3 py-2">
+                <CalendarDays className="text-primary" size={18} />
+                <span className="sr-only">{t('studentUtilities.selectMonth')}</span>
+                <select
+                  value={selectedMonth}
+                  onChange={(event) => selectMonth(event.target.value)}
+                  className="text-app min-w-0 flex-1 appearance-none border-0 bg-transparent pr-6 font-medium outline-none"
                 >
-                  <Icon size={17} />
-                  {t(`studentUtilities.${item}`)}
-                </button>
-              )
-            })}
+                  {availableMonths.map((month) => (
+                    <option key={month} value={month}>
+                      {formatMonth(month)}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown
+                  className="text-app-muted pointer-events-none absolute right-3"
+                  size={15}
+                />
+              </label>
+              <div
+                className="bg-surface-muted flex w-full shrink-0 rounded-xl p-1 sm:w-fit"
+                role="group"
+                aria-label={t('studentUtilities.resourceType')}
+              >
+                {(['electricity', 'water'] as const).map((item) => {
+                  const Icon = item === 'electricity' ? Zap : Droplets
+                  return (
+                    <button
+                      key={item}
+                      type="button"
+                      onClick={() => setMetric(item)}
+                      aria-pressed={metric === item}
+                      className={`flex flex-1 items-center justify-center gap-2 rounded-lg px-8 py-1.5 font-semibold transition-colors sm:flex-none ${metric === item ? 'bg-primary text-on-primary' : 'text-app-muted interactive-muted'}`}
+                    >
+                      <Icon size={17} />
+                      {t(`studentUtilities.${item}`)}
+                    </button>
+                  )
+                })}
+              </div>
+              <button
+                type="button"
+                disabled={loading}
+                onClick={() => setRefreshToken((value) => value + 1)}
+                aria-label={t('roomUtility.refresh')}
+                title={t('roomUtility.refresh')}
+                className="border-app-border bg-surface text-primary interactive-muted focus-token grid h-10 w-10 shrink-0 place-items-center rounded-lg border disabled:opacity-50"
+              >
+                <RefreshCw
+                  size={18}
+                  className={loading ? 'animate-spin motion-reduce:animate-none' : ''}
+                />
+              </button>
+            </div>
+          </header>
+
+          {/* Đang tải: giữ chỗ dòng thông báo giá bằng skeleton cùng kích thước để trang không nhảy. */}
+          {!usage && loading && (
+            <p
+              aria-hidden="true"
+              className="motion-skeleton flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-transparent select-none"
+            >
+              <Info size={15} className="shrink-0" />…
+            </p>
+          )}
+          {usage && (
+            <p
+              className={`flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 ${usage[`${metric}EstimatedCost`] == null ? 'soft-warning' : 'bg-surface-muted text-app-muted'}`}
+            >
+              <Info size={15} className="shrink-0" aria-hidden="true" />
+              {usage[`${metric}PriceStatus`] === 'HISTORICAL_ROOM_UNVERIFIED'
+                ? t('studentUtilities.historicalRoomUnverified')
+                : usage[`${metric}EstimatedCost`] == null
+                  ? t('studentUtilities.priceUnavailable')
+                  : t('studentUtilities.roomEstimateNote')}
+            </p>
+          )}
+
+          <div className="shrink-0 lg:[&>div]:grid-cols-4">
+            <UtilityMonthlyOverview
+              loading={loading}
+              metric={metric}
+              summary={summary}
+              records={records}
+              locale={locale}
+            />
           </div>
-        </div>
-      </header>
 
-      {usage && (
-        <p className="border-app-border bg-surface-muted text-app-muted rounded-lg border p-2">
-          {usage[`${metric}PriceStatus`] === 'HISTORICAL_ROOM_UNVERIFIED'
-            ? t('studentUtilities.historicalRoomUnverified')
-            : usage[`${metric}EstimatedCost`] == null
-              ? t('studentUtilities.priceUnavailable')
-              : t('studentUtilities.roomEstimateNote')}
-        </p>
+          <div className="grid items-start gap-3 lg:min-h-0 lg:flex-1 lg:items-stretch lg:grid-cols-[minmax(0,1fr)_380px] xl:grid-cols-[minmax(0,1fr)_400px]">
+            {/* Cột phải (màn rộng): lịch (ô vuông, cao theo nội dung) + thẻ Quy định nhỏ lấp phần còn lại. */}
+            <div className="mx-auto flex w-full max-w-[400px] min-w-0 flex-col gap-3 lg:order-2 lg:mx-0 lg:min-h-0 lg:max-w-none">
+              <UtilityCalendar
+                loading={loading}
+                metric={metric}
+                month={selectedMonth}
+                records={records}
+                selectedDate={selectedDate}
+                locale={locale}
+                onSelectDate={(date) => {
+                  setSelectedDate(date)
+                  setShowDaily(true)
+                }}
+              />
+              <RoomUtilityPolicyPanel
+                variant="card"
+                policy={policy}
+                className="shrink-0 lg:min-h-[148px] lg:flex-1"
+              />
+            </div>
+            <div id="room-utility-bills" className="min-w-0 scroll-mt-4 lg:order-1 lg:min-h-0">
+              <StudentRoomUtilityPanel
+                embedded
+                onPolicyChange={setPolicy}
+                headerExtra={monthNav}
+                refreshToken={refreshToken}
+              />
+            </div>
+          </div>
+        </>
       )}
 
-      <UtilityMonthlyOverview
-        loading={loading}
-        metric={metric}
-        summary={summary}
-        records={records}
-        locale={locale}
-      />
-
-      {loading ? (
-        <div className="grid gap-3 xl:grid-cols-2">
-          <SkeletonCard label={t('common.loading')} lines={8} />
-          <SkeletonCard label={t('common.loading')} lines={8} />
-        </div>
-      ) : (
-        <div className="motion-stagger grid shrink-0 gap-3 xl:min-h-0 xl:flex-[1.35] xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-          <UtilityCalendar
-            metric={metric}
-            month={selectedMonth}
-            records={records}
-            selectedDate={selectedDate}
-            locale={locale}
-            onSelectDate={setSelectedDate}
-            onPreviousMonth={() => selectMonth(availableMonths[selectedMonthIndex + 1])}
-            onNextMonth={() => selectMonth(availableMonths[selectedMonthIndex - 1])}
-            canGoPrevious={selectedMonthIndex < availableMonths.length - 1}
-            canGoNext={selectedMonthIndex > 0}
-          />
-          <UtilityDailyDetail
-            metric={metric}
-            record={selectedRecord}
-            series={seriesByDate.get(selectedDate) ?? []}
-            locale={locale}
-          />
-        </div>
-      )}
-
-      {loading ? (
-        <SkeletonCard label={t('common.loading')} lines={4} />
-      ) : (
-        <div className="motion-rise shrink-0 xl:min-h-0 xl:flex-[0.85] xl:overflow-hidden">
-          <ConsumptionHistoryCard
-            metric={metric}
-            records={records}
-            locale={locale}
-            onSelectRecord={(record) => setSelectedDate(record.date)}
-          />
-        </div>
+      {showDaily && selectedRecord && (
+        <UtilityDailyDialog
+          metric={metric}
+          record={selectedRecord}
+          series={seriesByDate.get(selectedDate) ?? []}
+          locale={locale}
+          onClose={closeDaily}
+        />
       )}
     </div>
   )

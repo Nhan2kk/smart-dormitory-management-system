@@ -1,3 +1,5 @@
+import { DateTimePicker } from '../../../common/components/DateTimePicker'
+import { Skeleton } from '../../../common/components/Motion'
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
@@ -9,10 +11,13 @@ import { roomUtilityApi } from '../api/room-utility.api'
 export function RoomUtilityAccountEditor({
   roomId,
   student = false,
+  bare = false,
   onChanged,
 }: {
   roomId: string
   student?: boolean
+  /** Bỏ khung viền riêng (khi đặt trong một thẻ khác, ví dụ trang điện nước sinh viên). */
+  bare?: boolean
   onChanged?: () => void
 }) {
   const { t } = useTranslation()
@@ -28,7 +33,10 @@ export function RoomUtilityAccountEditor({
     try {
       const [account, items] = await Promise.all([
         roomUtilityApi.detail(roomId, student),
-        roomUtilityApi.history(roomId, student),
+        // Sinh viên không xem lịch sử nên không gọi API này.
+        student
+          ? Promise.resolve([] as RoomUtilityHandover[])
+          : roomUtilityApi.history(roomId, student),
       ])
       setA(account)
       setHistory(items)
@@ -53,10 +61,15 @@ export function RoomUtilityAccountEditor({
       setBusy(false)
     }
   }
-  if (!a) return null
+  // Khi nằm trong thẻ khác: giữ chỗ bằng skeleton thay vì để trống rồi nhảy.
+  if (!a) return bare ? <Skeleton className="mt-0.5 h-4 w-44" /> : null
   const canHandover = student && a.representativeId === user?.id
   return (
-    <div className="border-app-border bg-surface rounded-xl border p-3 text-[13px]">
+    <div
+      className={
+        bare ? 'text-[13px]' : 'border-app-border bg-surface rounded-xl border p-3 text-[13px]'
+      }
+    >
       <h2 className="text-app text-[14px] font-semibold">
         {t('roomUtility.representative')}: {a.representativeName || '—'}
       </h2>
@@ -120,11 +133,10 @@ export function RoomUtilityAccountEditor({
           <>
             <label className="text-app flex flex-col gap-1">
               {t('roomUtility.initialFrom')}
-              <input
-                type="datetime-local"
+              <DateTimePicker
                 step="3600"
                 value={from}
-                onChange={(e) => setFrom(e.target.value)}
+                onChange={(value) => setFrom(value)}
                 className="border-app-border bg-surface rounded border p-2"
               />
             </label>
@@ -176,17 +188,22 @@ export function RoomUtilityAccountEditor({
           {t('roomUtility.debtNote')}: {a.debtResolution}
         </p>
       )}
-      <details className="text-app mt-2">
-        <summary className="cursor-pointer">{t('roomUtility.history')}</summary>
-        <div className="max-h-32 overflow-auto">
-          {history.map((h) => (
-            <p key={h.id}>
-              {new Date(h.createdAt).toLocaleString()} · {t(`roomUtility.action.${h.action}`)} ·{' '}
-              {a.members.find((m) => m.id === h.representativeId)?.name || h.representativeId}
-            </p>
-          ))}
-        </div>
-      </details>
+      {/* Lịch sử đại diện và xử lý công nợ chỉ hiện cho BQL, sinh viên không cần xem. */}
+      {!student && (
+        <details className="text-app mt-2">
+          <summary className="text-app-muted hover:text-app cursor-pointer">
+            {t('roomUtility.history')}
+          </summary>
+          <div className="max-h-32 overflow-auto">
+            {history.map((h) => (
+              <p key={h.id}>
+                {new Date(h.createdAt).toLocaleString()} · {t(`roomUtility.action.${h.action}`)} ·{' '}
+                {a.members.find((m) => m.id === h.representativeId)?.name || h.representativeId}
+              </p>
+            ))}
+          </div>
+        </details>
+      )}
     </div>
   )
 }

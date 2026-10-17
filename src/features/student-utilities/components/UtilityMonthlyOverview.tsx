@@ -88,10 +88,11 @@ export function UtilityMonthlyOverview({
               format={(value) => new Intl.NumberFormat(locale).format(value)}
             />
           ) : (
-            t('common.noData')
+            '—'
           )
         }
         unit={cost != null ? t('studentUtilities.currency') : undefined}
+        note={cost == null ? { text: t('common.noData') } : undefined}
       />
       <StatCard
         size="sm"

@@ -69,3 +69,13 @@ export function formatMonth(value: string, locale: string) {
     year: 'numeric',
   })
 }
+
+/** Ngày theo giờ Việt Nam, không kèm giờ: "10/11/2026" (hoặc "10/11" khi `withYear` = false). */
+export function formatVnDate(value: string, locale: string, withYear = true) {
+  return new Date(value).toLocaleDateString(locale, {
+    timeZone: 'Asia/Ho_Chi_Minh',
+    day: '2-digit',
+    month: '2-digit',
+    ...(withYear ? { year: 'numeric' as const } : {}),
+  })
+}

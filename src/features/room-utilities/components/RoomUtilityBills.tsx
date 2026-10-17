@@ -10,6 +10,7 @@ import { SERVICE_TONE, STAGE_STYLE, formatMoney, formatVnDateTime } from '../uti
  */
 export function RoomUtilityBills({
   rows,
+  isLoading = false,
   student = false,
   onPay,
   onReport,
@@ -19,6 +20,8 @@ export function RoomUtilityBills({
   onDetail,
 }: {
   rows: RoomUtilityBill[]
+  /** Đang tải: hiện dòng skeleton thay cho bảng trống. */
+  isLoading?: boolean
   student?: boolean
   onPay?: (id: string) => void
   /** Sinh viên: gửi báo cáo tách trách nhiệm. */
@@ -282,6 +285,8 @@ export function RoomUtilityBills({
       rows={rows}
       columns={columns}
       getRowKey={(r) => r.id}
+      isLoading={isLoading}
+      loadingVariant="skeleton"
       tableId={student ? 'student.room-utility-bills' : 'payments.room-utility-bills'}
       emptyContent={t('roomUtility.empty')}
       reportExport={{ title: t('roomUtility.title') }}

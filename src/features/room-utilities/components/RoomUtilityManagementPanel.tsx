@@ -1,6 +1,7 @@
-import { SearchToolbar, SearchSelect, SearchField } from '../../../common/components'
-import { Gavel, PlugZap, ShieldOff } from 'lucide-react'
-import { useCallback, useEffect, useState } from 'react'
+import { DateTimePicker } from '../../../common/components/DateTimePicker'
+import { SearchSelect } from '../../../common/components'
+import { Gavel, PlugZap, ShieldOff, RefreshCw } from 'lucide-react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
 import { ExportButton } from '../../../common/components/ExportButton/ExportButton'
@@ -11,7 +12,6 @@ import {
   type RoomUtilityAccount,
   type RoomUtilityBill,
   type RoomUtilityBillStage,
-  type RoomUtilityManagementFilters,
   type RoomUtilityDiscipline,
   type RoomUtilityPreview,
   type RoomUtilityReport,
@@ -50,6 +50,8 @@ export function RoomUtilityManagementPanel() {
   const [finalSettlement, setFinalSettlement] = useState(false)
   const [preview, setPreview] = useState<RoomUtilityPreview | null>(null)
   const [busy, setBusy] = useState(false)
+  const [loading, setLoading] = useState(false)
+  const loadVersion = useRef(0)
   const [tab, setTab] = useState<Tab>('bills')
   const [violations, setViolations] = useState<RoomUtilityViolation[]>([])
   const [pendingReports, setPendingReports] = useState<RoomUtilityReport[]>([])
@@ -70,6 +72,8 @@ export function RoomUtilityManagementPanel() {
     [notify, t],
   )
   const load = useCallback(async () => {
+    const version = ++loadVersion.current
+    setLoading(true)
     try {
       const [a, b, v, p, s, d] = await Promise.all([
         roomUtilityApi.accounts(),
@@ -85,6 +89,7 @@ export function RoomUtilityManagementPanel() {
         }),
         roomUtilityApi.disciplines(),
       ])
+      if (version !== loadVersion.current) return
       setAccounts(a)
       setRows(b)
       setViolations(v)
@@ -92,12 +97,18 @@ export function RoomUtilityManagementPanel() {
       setServiceRows(s)
       setDisciplines(d)
     } catch (e) {
-      fail(e)
+      if (version === loadVersion.current) fail(e)
+    } finally {
+      if (version === loadVersion.current) setLoading(false)
     }
   }, [roomId, debtOnly, stage, fail])
   useEffect(() => {
     const timer = window.setTimeout(() => void load(), 0)
-    return () => window.clearTimeout(timer)
+    return () => {
+      window.clearTimeout(timer)
+      // Bỏ phản hồi cũ khi đổi bộ lọc hoặc rời màn hình.
+      loadVersion.current += 1
+    }
   }, [load])
   const calculate = async () => {
     setBusy(true)
@@ -153,67 +164,65 @@ export function RoomUtilityManagementPanel() {
           />
         )}
       </header>
-      <SearchToolbar<RoomUtilityManagementFilters>
-        filters={{ roomId, stage, debtOnly }}
-        defaultFilters={{ roomId: '', stage: '', debtOnly: false }}
-        onApply={(next) => {
-          setRoomId(next.roomId)
-          setStage(next.stage)
-          setDebtOnly(next.debtOnly)
-          setFinalSettlement(false)
-          setPreview(null)
-        }}
-        activeChips={[
-          ...(roomId
-            ? [
-                {
-                  key: 'roomId' as const,
-                  label: accounts.find((account) => account.roomId === roomId)?.roomCode ?? roomId,
-                },
-              ]
-            : []),
-          ...(stage ? [{ key: 'stage' as const, label: t(`roomUtility.stages.${stage}`) }] : []),
-          ...(debtOnly ? [{ key: 'debtOnly' as const, label: t('roomUtility.debtOnly') }] : []),
-        ]}
-        actions={
-          <button type="button" onClick={() => void load()} className="text-primary p-2">
-            {t('roomUtility.refresh')}
-          </button>
-        }
-        renderFields={(draft, setField) => (
-          <>
-            <SearchSelect
-              label={t('roomUtility.room')}
-              value={draft.roomId}
-              onChange={(value) => setField('roomId', value)}
-              options={[
-                { value: '', label: t('roomUtility.allRooms') },
-                ...accounts.map((account) => ({ value: account.roomId, label: account.roomCode })),
-              ]}
-            />
-            <SearchSelect
-              label={t('roomUtility.stage')}
-              value={draft.stage}
-              onChange={(value) => setField('stage', value as RoomUtilityBillStage | '')}
-              options={[
-                { value: '', label: t('roomUtility.allStages') },
-                ...ROOM_UTILITY_STAGES.map((value) => ({
-                  value,
-                  label: t(`roomUtility.stages.${value}`),
-                })),
-              ]}
-            />
-            <SearchField label={t('roomUtility.debtOnly')}>
-              <input
-                type="checkbox"
-                aria-label={t('roomUtility.debtOnly')}
-                checked={draft.debtOnly}
-                onChange={(event) => setField('debtOnly', event.target.checked)}
-              />
-            </SearchField>
-          </>
-        )}
-      />
+      <div className="flex shrink-0 flex-wrap items-end gap-3">
+        <div className="w-full sm:w-56">
+          <SearchSelect
+            label={t('roomUtility.room')}
+            value={roomId}
+            onChange={(value) => {
+              setRoomId(value)
+              setFinalSettlement(false)
+              setPreview(null)
+            }}
+            options={[
+              { value: '', label: t('roomUtility.allRooms') },
+              ...accounts.map((account) => ({ value: account.roomId, label: account.roomCode })),
+            ]}
+          />
+        </div>
+        <div className="w-full sm:w-64">
+          <SearchSelect
+            label={t('roomUtility.stage')}
+            value={stage}
+            onChange={(value) => {
+              setStage(value as RoomUtilityBillStage | '')
+              setPreview(null)
+            }}
+            options={[
+              { value: '', label: t('roomUtility.allStages') },
+              ...ROOM_UTILITY_STAGES.map((value) => ({
+                value,
+                label: t(`roomUtility.stages.${value}`),
+              })),
+            ]}
+          />
+        </div>
+        <label className="text-app flex min-h-10 items-center gap-2 rounded-lg px-1 text-[13px]">
+          <input
+            type="checkbox"
+            checked={debtOnly}
+            onChange={(event) => {
+              setDebtOnly(event.target.checked)
+              setPreview(null)
+            }}
+            className="accent-primary h-4 w-4"
+          />
+          {t('roomUtility.debtOnly')}
+        </label>
+        <button
+          type="button"
+          onClick={() => void load()}
+          disabled={loading}
+          aria-label={t('roomUtility.refresh')}
+          title={t('roomUtility.refresh')}
+          className="border-app-border bg-surface text-primary focus-token ml-auto grid h-10 w-10 shrink-0 place-items-center rounded-lg border disabled:opacity-50"
+        >
+          <RefreshCw
+            size={18}
+            className={loading ? 'animate-spin motion-reduce:animate-none' : ''}
+          />
+        </button>
+      </div>
       {roomId && (
         <div className="max-h-[45vh] shrink-0 overflow-auto">
           <RoomUtilityAccountEditor
@@ -227,13 +236,12 @@ export function RoomUtilityManagementPanel() {
           <div className="mt-2 flex flex-wrap items-end gap-2">
             <label className="text-app flex flex-col gap-1">
               {t('roomUtility.to')}
-              <input
-                type="datetime-local"
+              <DateTimePicker
                 disabled={busy}
                 step="3600"
                 value={to}
-                onChange={(e) => {
-                  setTo(e.target.value)
+                onChange={(value) => {
+                  setTo(value)
                   setPreview(null)
                 }}
                 className="border-app-border bg-surface rounded border p-2"
@@ -308,6 +316,7 @@ export function RoomUtilityManagementPanel() {
         {tab === 'bills' && (
           <RoomUtilityBills
             rows={rows}
+            isLoading={loading}
             onCash={setCashBill}
             onReports={setReportsBill}
             onProofs={setProofsBill}

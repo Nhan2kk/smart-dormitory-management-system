@@ -1,5 +1,6 @@
 import { PlugZap } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { AnimatedNumber } from '../../../common/components'
 import type { RoomUtilityBill } from '../../../common/types'
 import { STAGE_STYLE, formatMoney, formatVnDateTime } from '../utils/bill-stage'
 
@@ -27,7 +28,7 @@ export function RoomUtilityWarnings({
   )
   if (!warned.length) return null
   return (
-    <div className="flex shrink-0 flex-col gap-2" role="alert">
+    <div className="motion-stagger flex shrink-0 flex-col gap-2" role="alert">
       {warned.map((bill) => {
         const style = STAGE_STYLE[bill.stage]
         const Icon = style.icon
@@ -52,8 +53,13 @@ export function RoomUtilityWarnings({
                 {bill.status !== 'PAID' && (
                   <p>
                     {t(`roomUtility.stageHints.${bill.stage}`)} {t('roomUtility.amount')}:{' '}
-                    <strong>{formatMoney(bill.amount, i18n.language)}</strong> (
-                    {t('roomUtility.sharePerMember')}:{' '}
+                    <strong>
+                      <AnimatedNumber
+                        value={bill.amount}
+                        format={(v) => formatMoney(v, i18n.language)}
+                      />
+                    </strong>{' '}
+                    ({t('roomUtility.sharePerMember')}:{' '}
                     {formatMoney(bill.sharePerMember, i18n.language)}).
                   </p>
                 )}

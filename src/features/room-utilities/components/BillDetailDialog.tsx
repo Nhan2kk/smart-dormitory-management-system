@@ -2,7 +2,7 @@ import { FileText, PlugZap, ShieldAlert, Users } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
-import { Button } from '../../../common/components'
+import { AnimatedNumber, Button } from '../../../common/components'
 import { getErrorMessage } from '../../../common/services/interceptor'
 import { localizeSystemText } from '../../../common/utils/system-text'
 import type { RoomUtilityBill } from '../../../common/types'
@@ -84,7 +84,8 @@ export function BillDetailDialog({
         </dd>
         <dt className="text-app-muted">{t('roomUtility.amount')}</dt>
         <dd className="text-app font-semibold">
-          {money(bill.amount)} · {bill.electricityKwh} kWh · {bill.waterM3} m³
+          <AnimatedNumber value={bill.amount} format={money} /> · {bill.electricityKwh} kWh ·{' '}
+          {bill.waterM3} m³
         </dd>
         <dt className="text-app-muted">{t('roomUtility.dueAt')}</dt>
         <dd className="text-app">{date(bill.dueAt)}</dd>

@@ -16,7 +16,7 @@ export function UtilityConsumptionChart({
   locale: string
 }) {
   const { t } = useTranslation()
-  const [range, setRange] = useState<UtilityChartRange>('day')
+  const [range, setRange] = useState<UtilityChartRange>('month')
   const Icon = metric === 'electricity' ? Zap : Droplets
   const dataKey = metric === 'electricity' ? 'electricityKwh' : 'waterLiter'
   const unit = metric === 'electricity' ? 'kWh' : t('studentUtilities.liter')
@@ -28,10 +28,21 @@ export function UtilityConsumptionChart({
         const date = new Date(point.timestamp)
         const label =
           range === 'day'
-            ? new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' }).format(date)
+            ? new Intl.DateTimeFormat(locale, {
+                timeZone: 'Asia/Ho_Chi_Minh',
+                hour: '2-digit',
+                minute: '2-digit',
+              }).format(date)
             : range === 'week'
-              ? new Intl.DateTimeFormat(locale, { weekday: 'short' }).format(date)
-              : new Intl.DateTimeFormat(locale, { day: '2-digit', month: '2-digit' }).format(date)
+              ? new Intl.DateTimeFormat(locale, {
+                  timeZone: 'Asia/Ho_Chi_Minh',
+                  weekday: 'short',
+                }).format(date)
+              : new Intl.DateTimeFormat(locale, {
+                  timeZone: 'Asia/Ho_Chi_Minh',
+                  day: '2-digit',
+                  month: '2-digit',
+                }).format(date)
         return { ...point, label }
       }),
     [locale, range, series],
