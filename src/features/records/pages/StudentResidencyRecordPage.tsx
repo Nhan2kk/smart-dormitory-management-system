@@ -385,6 +385,7 @@ export function StudentResidencyRecordPage() {
               rows={historyRecords}
               getRowKey={(record) => record.id}
               isLoading={isLoading}
+              loadingVariant="skeleton"
               onRowClick={(record) => setSelectedRecord(record)}
               isRowSelected={(record) => selectedRecord?.id === record.id}
               minWidth={700}

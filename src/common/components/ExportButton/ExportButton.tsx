@@ -24,21 +24,24 @@ export function ExportButton({
       {...props}
       disabled={disabled || exporting}
       aria-busy={exporting}
+      aria-label={exporting ? t('students.exporting') : props['aria-label']}
       onClick={() => openTableExport(tableId)}
     >
-      {exporting ? (
-        <span className="flex items-center justify-center gap-2">
-          <LoaderCircle aria-hidden="true" size={16} className="animate-spin" />
-          {t('common.exporting', { defaultValue: 'Đang xuất…' })}
+      <span className="relative inline-grid place-items-center">
+        <span className={exporting ? 'invisible' : undefined} aria-hidden={exporting || undefined}>
+          {children ?? (
+            <span className="flex items-center gap-2">
+              <Download aria-hidden="true" size={16} />
+              {t('students.export', { defaultValue: 'Xuất Excel' })}
+            </span>
+          )}
         </span>
-      ) : (
-        (children ?? (
-          <span className="flex items-center gap-2">
-            <Download aria-hidden="true" size={16} />
-            {t('students.export', { defaultValue: 'Xuất Excel' })}
+        {exporting && (
+          <span className="absolute inset-0 flex items-center justify-center" aria-hidden="true">
+            <LoaderCircle size={16} className="animate-spin" />
           </span>
-        ))
-      )}
+        )}
+      </span>
     </Button>
   )
 }

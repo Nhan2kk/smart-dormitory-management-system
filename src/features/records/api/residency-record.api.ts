@@ -16,7 +16,9 @@ export interface ResidencyRecordSearchQuery {
 export const residencyRecordApi = {
   async getMine(): Promise<ResidencyRecordResponse | null> {
     try {
-      return await httpClient<ResidencyRecordResponse>('/student/residency-records')
+      return await httpClient<ResidencyRecordResponse>('/student/residency-records', {
+        method: 'POST',
+      })
     } catch (error) {
       if (isNotFoundError(error)) return null
       throw error

@@ -19,7 +19,7 @@ import { useNavigate } from 'react-router'
 import { ROUTE_PATHS } from '../../../app/router/route.constants'
 import { useAppStore } from '../../../app/store'
 import { Button, Dropdown, RoomTransferRequestModal } from '../../../common/components'
-import { LoadingOverlay } from '../../../common/components/LoadingOverlay'
+import { SkeletonCard } from '../../../common/components/Motion'
 import { MultiFileUpload } from '../../../common/components/MultiFileUpload/MultiFileUpload'
 import { getErrorMessage } from '../../../common/services/interceptor'
 import type { AttachmentRecord, RoomTransferFormDraft } from '../../../common/types'
@@ -68,7 +68,7 @@ export function CheckInPage() {
       .finally(() => setIsLoading(false))
   }, [notify])
 
-  if (isLoading) return <LoadingOverlay className="h-full" />
+  if (isLoading) return <SkeletonCard label={t('common.loading')} lines={9} />
   if (!record) return <EmptyState />
 
   const locked = Boolean(record.lockedAt)

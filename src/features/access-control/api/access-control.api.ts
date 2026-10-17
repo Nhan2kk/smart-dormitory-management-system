@@ -1,3 +1,4 @@
+import type { AuditLogDto } from '../../audit-logs/api/audit-log.api'
 import { httpClient } from '../../../common/services/axios'
 import type { UserRole } from '../../../common/types'
 
@@ -30,6 +31,8 @@ export type UserAccessDto = {
 const BASE_PATH = '/management/access-control'
 
 export const accessControlApi = {
+  getAuditLogs: () =>
+    httpClient<AuditLogDto[]>(`${BASE_PATH}/audit-logs/search`, { method: 'POST' }),
   getPermissions: () =>
     httpClient<PermissionDto[]>(`${BASE_PATH}/permissions/search`, { method: 'POST' }),
   getRoles: () => httpClient<RoleAccessDto[]>(`${BASE_PATH}/roles/search`, { method: 'POST' }),

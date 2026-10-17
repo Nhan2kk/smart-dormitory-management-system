@@ -1,3 +1,4 @@
+import { FilePreviewLink } from '../../../common/components/FilePreview/FilePreview'
 import { MultiFileUpload } from '../../../common/components/MultiFileUpload/MultiFileUpload'
 /*eslint-disable */
 import {
@@ -50,7 +51,7 @@ import {
   StatCard,
   StatCardGrid,
 } from '../../../common/components'
-import { LoadingOverlay } from '../../../common/components/LoadingOverlay'
+import { SkeletonCard, motionIndex } from '../../../common/components/Motion'
 import { EMPTY_ROOM_TRANSFER_DRAFT } from '../../../common/constants'
 import { PERMISSIONS } from '../../../common/constants/permissions'
 import { getErrorMessage } from '../../../common/services/interceptor'
@@ -148,7 +149,7 @@ export function StudentRequestsPage() {
   const { t, i18n } = useTranslation()
   const { notify } = useAppStore()
   const { user } = useAuthStore()
-  const { requests, reload } = useMyRequests()
+  const { requests, isLoading: requestsLoading, reload } = useMyRequests()
   const [currentLocation, setCurrentLocation] = useState<RoomTransferPlace>(EMPTY_LOCATION)
   /** null = đang kiểm tra / không xác định được; false = chưa có chỗ ở KTX. */
   const [isResident, setIsResident] = useState<boolean | null>(null)
@@ -565,13 +566,14 @@ export function StudentRequestsPage() {
         )}
       </header>
 
-      <StatCardGrid count={4}>
+      <StatCardGrid count={4} className="motion-stagger">
         {statCards.map(({ key, icon, value, tone }) => (
           <StatCard
             key={key}
             size="sm"
             tone={tone}
             icon={icon}
+            loading={requestsLoading}
             label={t(`studentRequests.stats.${key}`)}
             value={value}
           />
@@ -637,6 +639,8 @@ export function StudentRequestsPage() {
         <div className="flex min-h-0 flex-1 flex-col overflow-visible md:overflow-hidden">
           <DataTable
             tableId="student-requests.list"
+            isLoading={requestsLoading}
+            loadingVariant="skeleton"
             columns={columns}
             rows={pageItems}
             getRowKey={(request) => request.id}
@@ -1099,7 +1103,7 @@ function RequestDetailModal({
           </div>
         </div>
         <div className="app-scrollbar min-h-0 flex-1 space-y-4 overflow-y-auto p-5">
-          {isLoading && <LoadingOverlay />}
+          {isLoading && <SkeletonCard label={t('common.loading')} lines={7} />}
           {!isLoading && !data && (
             <p className="text-app-muted py-8 text-center">
               {t('studentRequests.detail.notFound')}
@@ -1171,10 +1175,10 @@ function HistoryTimeline({
   const { t } = useTranslation()
   return (
     <div className="space-y-3">
-      {[...history].reverse().map((item) => (
-        <div key={item.id} className="flex gap-3">
+      {[...history].reverse().map((item, index) => (
+        <div key={item.id} className="motion-rise flex gap-3" style={motionIndex(index)}>
           <span
-            className={`${item.state === 'completed' ? 'bg-primary text-on-primary' : 'border-primary text-primary border'} mt-0.5 grid h-4 w-4 shrink-0 place-items-center rounded-full`}
+            className={`motion-node-pop ${item.state === 'completed' ? 'bg-primary text-on-primary' : 'border-primary text-primary border'} mt-0.5 grid h-4 w-4 shrink-0 place-items-center rounded-full`}
           >
             {item.state === 'completed' && <Check size={10} />}
           </span>
@@ -1225,11 +1229,10 @@ function AttachmentList({
   return (
     <div className="grid gap-2 sm:grid-cols-2">
       {attachments.map((attachment) => (
-        <a
+        <FilePreviewLink
           key={attachment.id}
           href={attachment.url ?? '#'}
-          target="_blank"
-          rel="noreferrer"
+          fileName={attachment.name}
           className="border-app-border interactive-muted flex min-w-0 items-center gap-2 rounded-lg border p-2 text-left"
         >
           <span className={attachment.kind === 'document' ? 'soft-danger' : 'soft-primary'}>
@@ -1238,7 +1241,7 @@ function AttachmentList({
             </span>
           </span>
           <span className="text-app min-w-0 flex-1 truncate font-medium">{attachment.name}</span>
-        </a>
+        </FilePreviewLink>
       ))}
     </div>
   )
@@ -1273,18 +1276,17 @@ function AttachmentGallery({
               />
             </button>
           ) : (
-            <a
+            <FilePreviewLink
               key={attachment.id}
               href={attachment.url ?? '#'}
-              target="_blank"
-              rel="noreferrer"
+              fileName={attachment.name}
               className="border-app-border interactive-muted flex aspect-square flex-col items-center justify-center gap-1 rounded-lg border p-2"
             >
               <FileText className="text-primary" size={20} />
               <span className="text-app w-full truncate text-center text-[11px]">
                 {attachment.name}
               </span>
-            </a>
+            </FilePreviewLink>
           ),
         )}
       </div>

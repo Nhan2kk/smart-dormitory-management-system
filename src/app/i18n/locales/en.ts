@@ -1,4 +1,10 @@
 export const en = {
+  filePreview: {
+    loading: 'Loading file…',
+    download: 'Download',
+    error: 'Unable to load the file. Please try again.',
+    unsupported: 'Preview is unavailable for this format. Download the file to open it.',
+  },
   registrationApplications: {
     allCampaigns: 'All registration campaigns',
     allRooms: 'All rooms',
@@ -560,6 +566,8 @@ export const en = {
     editingDefaults: 'No configuration saved yet. The form uses the dormitory default rules.',
     schedulePreviewTitle: 'Milestone preview',
     schedulePreviewMonth: 'Sample month',
+    schedulePreviewInvalid:
+      'Milestones cannot be calculated for this configuration. Fix the fields as notified and try again.',
     schedulePreviewHint:
       'Milestones below follow the form values, assuming the bill is issued right at closing.',
     schedulePreviewRows: {
@@ -688,6 +696,7 @@ export const en = {
     floors: 'Floors & rooms',
     assets: 'Room assets',
     iot: 'IoT devices',
+    roomUtilityBills: 'Room utility bills',
     utilityManagementGroup: 'Electricity - water',
     utilityManagement: 'Utility management',
     utilityTariff: 'Utility price configuration',
@@ -2716,12 +2725,24 @@ export const en = {
     },
   },
   studentDashboard: {
+    pendingPayments: 'Outstanding payments',
+    overdueCount: '{{count}} overdue items',
+    viewNotifications: 'View notifications',
+    inactive: 'Inactive',
+    effectiveDate: 'Residency effective date',
+    loadFailed: 'Could not load data. Please try again.',
+    unavailable: 'You do not have permission to view this information.',
+    retry: 'Retry',
+    noOutstanding: 'You have no outstanding payments.',
+    morePayments: '{{count}} more items. See all on the Debts page.',
+    debtScope:
+      'Personal debts, from the same source as the Debts page. Room utility bills are shown separately on the Utilities page.',
+    usageScope:
+      'This month’s total consumption for room {{room}}, not your personal meter reading.',
     greeting: 'Hello, {{name}}!',
     studentFallback: 'Student',
     currency: 'VND',
     quickSupport: 'Quick support',
-    supportComingSoon: 'Support requests are under development',
-    recordComingSoon: 'Residence record details are under development',
     studentInfo: 'Student information',
     active: 'Active',
     studentCode: 'Student ID',
@@ -2738,14 +2759,12 @@ export const en = {
     checkInDate: 'Check-in date',
     expiryDate: 'Expiry date',
     expiryWithDays: '{{date}} · {{count}} days remaining',
+    expiredWithDays: '{{date}} · overdue by {{count}} days',
+    floor: 'Floor',
+    noResidence: 'You have no current residence',
     viewResidenceRecord: 'View residence record',
-    currentWeather: 'Current weather',
     notificationsTitle: 'Notifications',
-    newNotificationTitle: 'New notifications',
     unreadNotifications: 'unread',
-    weather: {
-      sunnyEastWind: 'Light sunshine, southeast wind',
-    },
     currentUsage: 'Current electricity and water usage',
     quickActions: 'Quick actions',
     newNotifications: 'New notifications',
@@ -2756,35 +2775,12 @@ export const en = {
     payment: 'Payment',
     currentDebt: 'Current debt',
     paymentHistory: 'Payment history details',
-    values: {
-      informationTechnology: 'Information Technology',
-      softwareEngineering: 'Software Engineering',
-      roomEight: '8-person room',
-    },
     actions: {
       registerDorm: 'Dorm registration',
       checkIn: 'Check-in',
       debts: 'Debts',
       residenceRecord: 'Residence record',
       support: 'Support request',
-    },
-    notifications: {
-      roomPayment: 'Room fee notice for June 2025',
-      powerMaintenance: 'Building A scheduled power maintenance',
-      serviceSurvey: 'Dormitory service satisfaction survey',
-    },
-    payments: {
-      roomFee: 'Room fee for June 2025',
-      serviceFee: 'Service fee for July 2025',
-    },
-    days: {
-      mon: 'Mon',
-      tue: 'Tue',
-      wed: 'Wed',
-      thu: 'Thu',
-      fri: 'Fri',
-      sat: 'Sat',
-      sun: 'Sun',
     },
   },
   studentUtilities: {

@@ -175,6 +175,8 @@ export function BillingScheduleSettings() {
   const [month, setMonth] = useState(currentMonth)
   const [preview, setPreview] = useState<RoomUtilitySchedulePreview | null>(null)
   const [previewing, setPreviewing] = useState(false)
+  // Server từ chối cấu hình đang nhập (lý do báo bằng toast): ẩn bảng mốc cũ cho khỏi hiểu nhầm.
+  const [previewRejected, setPreviewRejected] = useState(false)
   // Mốc "bây giờ" chụp lúc mở form, dùng để kiểm tra thời điểm hiệu lực phải ở tương lai.
   const [openedAt] = useState(() => Date.now())
   const fail = useCallback(
@@ -262,18 +264,34 @@ export function BillingScheduleSettings() {
     [],
   )
 
-  // Xem trước các mốc: gọi lại sau khi ngừng gõ 400 ms, chỉ khi form hợp lệ.
+  // Xem trước các mốc: gọi lại sau khi ngừng gõ 400 ms, chỉ khi form hợp lệ. Bỏ qua kết quả của
+  // lần gọi cũ nếu form đã đổi; server từ chối thì xóa bảng cũ để không hiện mốc sai với form.
   useEffect(() => {
     if (!valid) return
+    let stale = false
     const timer = window.setTimeout(() => {
       setPreviewing(true)
       roomUtilityApi
         .previewSchedule(payload(form), month)
-        .then(setPreview)
-        .catch(fail)
-        .finally(() => setPreviewing(false))
+        .then((result) => {
+          if (stale) return
+          setPreview(result)
+          setPreviewRejected(false)
+        })
+        .catch((e: unknown) => {
+          if (stale) return
+          setPreview(null)
+          setPreviewRejected(true)
+          fail(e)
+        })
+        .finally(() => {
+          if (!stale) setPreviewing(false)
+        })
     }, 400)
-    return () => window.clearTimeout(timer)
+    return () => {
+      stale = true
+      window.clearTimeout(timer)
+    }
   }, [form, month, valid, payload, fail])
 
   const save = async () => {
@@ -534,7 +552,10 @@ export function BillingScheduleSettings() {
             </label>
           </div>
           <p className="text-app-muted mt-1">{t('roomUtility.schedulePreviewHint')}</p>
-          {preview && valid && (
+          {valid && previewRejected && (
+            <p className="text-app-muted mt-2">{t('roomUtility.schedulePreviewInvalid')}</p>
+          )}
+          {preview && valid && !previewRejected && (
             <>
               <table className="mt-2 w-full">
                 <tbody>

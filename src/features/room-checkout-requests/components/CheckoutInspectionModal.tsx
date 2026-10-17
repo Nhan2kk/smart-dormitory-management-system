@@ -1,3 +1,4 @@
+import { FilePreviewLink } from '../../../common/components/FilePreview/FilePreview'
 import { MultiFileUpload } from '../../../common/components/MultiFileUpload/MultiFileUpload'
 /*eslint-disable */
 import { AlertTriangle, Plus, Trash2, X } from 'lucide-react'
@@ -315,11 +316,10 @@ export function CheckoutInspectionModal({
                           {baseline.evidence.length > 0 && (
                             <div className="mt-1.5 flex flex-wrap gap-1.5">
                               {baseline.evidence.map((item) => (
-                                <a
+                                <FilePreviewLink
                                   key={item.id}
                                   href={item.url}
-                                  target="_blank"
-                                  rel="noreferrer"
+                                  fileName={item.name}
                                   title={item.name}
                                 >
                                   <img
@@ -327,7 +327,7 @@ export function CheckoutInspectionModal({
                                     alt={item.name}
                                     className="h-10 w-10 rounded-md object-cover"
                                   />
-                                </a>
+                                </FilePreviewLink>
                               ))}
                             </div>
                           )}

@@ -1,3 +1,4 @@
+import { SearchToolbar, SearchSelect, SearchField } from '../../../common/components'
 import { Gavel, PlugZap, ShieldOff } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -10,6 +11,7 @@ import {
   type RoomUtilityAccount,
   type RoomUtilityBill,
   type RoomUtilityBillStage,
+  type RoomUtilityManagementFilters,
   type RoomUtilityDiscipline,
   type RoomUtilityPreview,
   type RoomUtilityReport,
@@ -36,7 +38,7 @@ const TABS: Tab[] = ['bills', 'reports', 'service', 'discipline', 'violations']
  * Màn hình BQL quản lý hóa đơn điện nước phòng: chốt/phát hành, danh sách hóa đơn theo giai đoạn,
  * xét báo cáo, xác nhận tạm ngưng/khôi phục điện nước, xử lý đề nghị kỷ luật, thu hồi lỗi vi phạm.
  */
-export function RoomUtilityManagementPanel({ onBack }: { onBack: () => void }) {
+export function RoomUtilityManagementPanel() {
   const { t } = useTranslation()
   const { notify } = useAppStore()
   const [accounts, setAccounts] = useState<RoomUtilityAccount[]>([])
@@ -141,9 +143,6 @@ export function RoomUtilityManagementPanel({ onBack }: { onBack: () => void }) {
     <section className="flex h-full min-h-0 flex-col gap-3 text-[13px]">
       <header className="flex shrink-0 items-center justify-between gap-2">
         <div className="flex items-center gap-3">
-          <button className="text-primary" onClick={onBack}>
-            {t('roomUtility.back')}
-          </button>
           <h1 className="text-app text-[22px] font-semibold">{t('roomUtility.title')}</h1>
         </div>
         {(tab === 'bills' || tab === 'violations') && (
@@ -154,54 +153,67 @@ export function RoomUtilityManagementPanel({ onBack }: { onBack: () => void }) {
           />
         )}
       </header>
-      <div className="flex shrink-0 flex-wrap items-end gap-3">
-        <label className="text-app flex flex-col gap-1">
-          {t('roomUtility.room')}
-          <select
-            disabled={busy}
-            value={roomId}
-            onChange={(e) => {
-              setRoomId(e.target.value)
-              setFinalSettlement(false)
-              setPreview(null)
-            }}
-            className="border-app-border bg-surface rounded border p-2"
-          >
-            <option value="">{t('roomUtility.allRooms')}</option>
-            {accounts.map((a) => (
-              <option key={a.roomId} value={a.roomId}>
-                {a.roomCode}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="text-app flex flex-col gap-1">
-          {t('roomUtility.stage')}
-          <select
-            value={stage}
-            onChange={(e) => setStage(e.target.value as RoomUtilityBillStage | '')}
-            className="border-app-border bg-surface rounded border p-2"
-          >
-            <option value="">{t('roomUtility.allStages')}</option>
-            {ROOM_UTILITY_STAGES.map((s) => (
-              <option key={s} value={s}>
-                {t(`roomUtility.stages.${s}`)}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="text-app flex items-center gap-2">
-          <input
-            type="checkbox"
-            checked={debtOnly}
-            onChange={(e) => setDebtOnly(e.target.checked)}
-          />
-          {t('roomUtility.debtOnly')}
-        </label>
-        <button onClick={() => void load()} className="text-primary p-2">
-          {t('roomUtility.refresh')}
-        </button>
-      </div>
+      <SearchToolbar<RoomUtilityManagementFilters>
+        filters={{ roomId, stage, debtOnly }}
+        defaultFilters={{ roomId: '', stage: '', debtOnly: false }}
+        onApply={(next) => {
+          setRoomId(next.roomId)
+          setStage(next.stage)
+          setDebtOnly(next.debtOnly)
+          setFinalSettlement(false)
+          setPreview(null)
+        }}
+        activeChips={[
+          ...(roomId
+            ? [
+                {
+                  key: 'roomId' as const,
+                  label: accounts.find((account) => account.roomId === roomId)?.roomCode ?? roomId,
+                },
+              ]
+            : []),
+          ...(stage ? [{ key: 'stage' as const, label: t(`roomUtility.stages.${stage}`) }] : []),
+          ...(debtOnly ? [{ key: 'debtOnly' as const, label: t('roomUtility.debtOnly') }] : []),
+        ]}
+        actions={
+          <button type="button" onClick={() => void load()} className="text-primary p-2">
+            {t('roomUtility.refresh')}
+          </button>
+        }
+        renderFields={(draft, setField) => (
+          <>
+            <SearchSelect
+              label={t('roomUtility.room')}
+              value={draft.roomId}
+              onChange={(value) => setField('roomId', value)}
+              options={[
+                { value: '', label: t('roomUtility.allRooms') },
+                ...accounts.map((account) => ({ value: account.roomId, label: account.roomCode })),
+              ]}
+            />
+            <SearchSelect
+              label={t('roomUtility.stage')}
+              value={draft.stage}
+              onChange={(value) => setField('stage', value as RoomUtilityBillStage | '')}
+              options={[
+                { value: '', label: t('roomUtility.allStages') },
+                ...ROOM_UTILITY_STAGES.map((value) => ({
+                  value,
+                  label: t(`roomUtility.stages.${value}`),
+                })),
+              ]}
+            />
+            <SearchField label={t('roomUtility.debtOnly')}>
+              <input
+                type="checkbox"
+                aria-label={t('roomUtility.debtOnly')}
+                checked={draft.debtOnly}
+                onChange={(event) => setField('debtOnly', event.target.checked)}
+              />
+            </SearchField>
+          </>
+        )}
+      />
       {roomId && (
         <div className="max-h-[45vh] shrink-0 overflow-auto">
           <RoomUtilityAccountEditor

@@ -622,15 +622,14 @@ function AddBuildingModal({ onClose, onSuccess }: { onClose: () => void; onSucce
 export function BuildingsPage() {
   const { t } = useTranslation()
   const [search, setSearch] = useState('')
-  const [statusFilter, setStatusFilter] = useState('all')
-  const [activeTab, setActiveTab] = useState<'all' | 'active' | 'inactive'>('all')
+  const [statusFilter, setStatusFilter] = useState('active')
   const [selectedBuilding, setSelectedBuilding] = useState<BuildingRecord | null>(null)
   const [showAddModal, setShowAddModal] = useState(false)
   const [currentPage, setCurrentPage] = useState(1)
   const [pageSize, setPageSize] = useState(20)
   const [sort, setSort] = useState<DataTableSort>(null)
 
-  const queryStatus = activeTab === 'all' ? (statusFilter === 'all' ? '' : statusFilter) : activeTab
+  const queryStatus = statusFilter === 'all' ? '' : statusFilter
 
   const { buildings, totalElements, isLoading, reload } = useBuildings({
     page: currentPage - 1,
@@ -811,35 +810,6 @@ export function BuildingsPage() {
                     ]}
                   />
                 </div>
-              </div>
-
-              {/* Tabs */}
-              <div className="flex shrink-0 border-b border-app-border px-2">
-                {(
-                  [
-                    { id: 'all', label: t('facilities.buildings.all') },
-                    {
-                      id: 'active',
-                      label: t('facilities.buildings.active'),
-                    },
-                    {
-                      id: 'inactive',
-                      label: t('facilities.buildings.inactive'),
-                    },
-                  ] as const
-                ).map((tab) => (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => {
-                      setActiveTab(tab.id)
-                      setCurrentPage(1)
-                    }}
-                    className={`px-4 py-3 text-[13px] font-semibold transition ${activeTab === tab.id ? 'border-b-2 border-app-border text-app' : 'text-app-muted hover:text-app-muted'}`}
-                  >
-                    {tab.label}
-                  </button>
-                ))}
               </div>
 
               <BuildingTable

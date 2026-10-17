@@ -1,0 +1,78 @@
+/* Desktop: ba hàng nằm trong vùng nội dung dưới topbar, không cộng chiều cao tối thiểu từng card.
+ * Mobile giữ luồng cuộn tự nhiên. Nội dung dài chỉ cuộn trong card tương ứng. */
+@media (min-width: 1280px) {
+  .student-dashboard {
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .student-dashboard-grid {
+    flex: 1;
+    min-height: 0;
+    grid-template-rows: minmax(0, 1.1fr) clamp(140px, 17vh, 164px) minmax(0, 1fr);
+  }
+
+  .student-dashboard-grid > *,
+  .student-dashboard-summary > * {
+    min-height: 0;
+  }
+
+  .student-dashboard .student-dashboard-card {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    min-width: 0;
+    overflow: hidden;
+    padding: 12px;
+  }
+
+  .student-dashboard-card > h2,
+  .student-dashboard-card > p,
+  .student-dashboard-card > button {
+    flex-shrink: 0;
+  }
+
+  .student-dashboard-card > [data-dashboard-slot] {
+    flex: 1;
+    min-height: 0;
+    height: auto;
+    overflow-y: auto;
+  }
+
+  .student-dashboard-summary {
+    min-height: 0;
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    overflow: hidden;
+  }
+
+  .student-dashboard-summary .text-4xl {
+    font-size: 28px;
+    line-height: 32px;
+  }
+
+  .student-dashboard .student-dashboard-actions {
+    margin-top: 8px;
+  }
+
+  .student-dashboard-actions > button {
+    min-height: 56px;
+    padding: 6px;
+  }
+
+  .student-dashboard-card > .student-dashboard-chart-slot {
+    overflow: hidden;
+  }
+
+  .student-dashboard .student-dashboard-chart-canvas,
+  .student-dashboard .student-dashboard-chart-empty {
+    height: 100%;
+    min-height: 0;
+  }
+
+  .student-dashboard-card > .student-dashboard-total-slot {
+    flex: none;
+    min-height: 44px;
+    overflow: visible;
+  }
+}

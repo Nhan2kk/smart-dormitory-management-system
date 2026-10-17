@@ -1,5 +1,6 @@
+import { Banknote, Eye, Files, MessageSquare } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { DataTable } from '../../../common/components'
+import { createActionsColumn, DataTable } from '../../../common/components'
 import type { RoomUtilityBill, DataTableColumn } from '../../../common/types'
 import { SERVICE_TONE, STAGE_STYLE, formatMoney, formatVnDateTime } from '../utils/bill-stage'
 
@@ -188,59 +189,93 @@ export function RoomUtilityBills({
         ),
       exportValue: (r) => (r.paymentMethod ? t(`roomUtility.methods.${r.paymentMethod}`) : ''),
     },
-    {
-      key: 'actions',
-      dataColumn: 'actions',
-      header: t('roomUtility.actions'),
-      render: (r) => {
-        const actions = student
-          ? [
-              r.canPay && (
-                <button
-                  key="pay"
-                  className="bg-primary text-on-primary rounded px-3 py-1.5 whitespace-nowrap"
-                  onClick={() => onPay?.(r.id)}
-                >
-                  {t('roomUtility.payment')}
-                </button>
-              ),
-              r.canReport && (
-                <button key="report" className={button} onClick={() => onReport?.(r)}>
-                  {t('roomUtility.reportAction')}
-                </button>
-              ),
-            ]
-          : [
-              r.status !== 'PAID' && (
-                <button
-                  key="cash"
-                  className="bg-primary text-on-primary rounded px-3 py-1.5 whitespace-nowrap"
-                  onClick={() => onCash?.(r)}
-                >
-                  {t('roomUtility.cashPay')}
-                </button>
-              ),
-              r.reportCount > 0 && (
-                <button key="reports" className={button} onClick={() => onReports?.(r)}>
-                  {t('roomUtility.reportsColumn')} ({r.reportCount})
-                </button>
-              ),
-            ]
-        actions.push(
-          <button key="detail" className={button} onClick={() => onDetail?.(r)}>
-            {t('roomUtility.detail')}
-          </button>,
-        )
-        if (r.cashProofs.length)
-          actions.push(
-            <button key="proofs" className={button} onClick={() => onProofs?.(r)}>
-              {t('roomUtility.viewProofs')}
-            </button>,
-          )
-        const visible = actions.filter(Boolean)
-        return visible.length ? <span className="flex flex-wrap gap-2">{visible}</span> : '—'
-      },
-    },
+    student
+      ? {
+          key: 'actions',
+          dataColumn: 'actions',
+          header: t('roomUtility.actions'),
+          render: (r) => {
+            const actions = student
+              ? [
+                  r.canPay && (
+                    <button
+                      key="pay"
+                      className="bg-primary text-on-primary rounded px-3 py-1.5 whitespace-nowrap"
+                      onClick={() => onPay?.(r.id)}
+                    >
+                      {t('roomUtility.payment')}
+                    </button>
+                  ),
+                  r.canReport && (
+                    <button key="report" className={button} onClick={() => onReport?.(r)}>
+                      {t('roomUtility.reportAction')}
+                    </button>
+                  ),
+                ]
+              : [
+                  r.status !== 'PAID' && (
+                    <button
+                      key="cash"
+                      className="bg-primary text-on-primary rounded px-3 py-1.5 whitespace-nowrap"
+                      onClick={() => onCash?.(r)}
+                    >
+                      {t('roomUtility.cashPay')}
+                    </button>
+                  ),
+                  r.reportCount > 0 && (
+                    <button key="reports" className={button} onClick={() => onReports?.(r)}>
+                      {t('roomUtility.reportsColumn')} ({r.reportCount})
+                    </button>
+                  ),
+                ]
+            actions.push(
+              <button key="detail" className={button} onClick={() => onDetail?.(r)}>
+                {t('roomUtility.detail')}
+              </button>,
+            )
+            if (r.cashProofs.length)
+              actions.push(
+                <button key="proofs" className={button} onClick={() => onProofs?.(r)}>
+                  {t('roomUtility.viewProofs')}
+                </button>,
+              )
+            const visible = actions.filter(Boolean)
+            return visible.length ? <span className="flex flex-wrap gap-2">{visible}</span> : '—'
+          },
+        }
+      : createActionsColumn<RoomUtilityBill>({
+          header: t('roomUtility.actions'),
+          getActions: (bill) => [
+            {
+              key: 'detail',
+              label: t('roomUtility.detail'),
+              icon: Eye,
+              onClick: () => onDetail?.(bill),
+              hidden: !onDetail,
+            },
+            {
+              key: 'cash',
+              label: t('roomUtility.cashPay'),
+              icon: Banknote,
+              onClick: () => onCash?.(bill),
+              hidden: bill.status === 'PAID' || !onCash,
+            },
+            {
+              key: 'reports',
+              label: `${t('roomUtility.reportsColumn')} (${bill.reportCount})`,
+              icon: MessageSquare,
+              onClick: () => onReports?.(bill),
+              hidden: bill.reportCount === 0 || !onReports,
+            },
+            {
+              key: 'proofs',
+              label: t('roomUtility.viewProofs'),
+              icon: Files,
+              onClick: () => onProofs?.(bill),
+              hidden: bill.cashProofs.length === 0 || !onProofs,
+            },
+          ],
+        }),
   ]
   return (
     <DataTable

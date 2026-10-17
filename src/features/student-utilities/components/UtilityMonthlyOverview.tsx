@@ -1,10 +1,11 @@
 import { ArrowDown, ArrowUp, CalendarDays, Droplets, WalletCards, Zap } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { StatCard, StatCardGrid } from '../../../common/components'
+import { AnimatedNumber, StatCard, StatCardGrid } from '../../../common/components'
 import type { UtilityConsumptionRecord, UtilityMetric, UtilitySummary } from '../../../common/types'
 import { formatDate } from '../../../common/utils/date'
 
 type UtilityMonthlyOverviewProps = {
+  loading?: boolean
   metric: UtilityMetric
   summary: UtilitySummary | null
   records: UtilityConsumptionRecord[]
@@ -13,6 +14,7 @@ type UtilityMonthlyOverviewProps = {
 
 export function UtilityMonthlyOverview({
   metric,
+  loading = false,
   summary,
   records,
   locale,
@@ -48,13 +50,20 @@ export function UtilityMonthlyOverview({
   const label = (key: string) => t(`studentUtilities.overview.${key}`, { resource })
 
   return (
-    <StatCardGrid count={4}>
+    <StatCardGrid count={4} className="motion-stagger">
       <StatCard
         size="sm"
+        loading={loading}
         tone={isElectricity ? 'orange' : 'blue'}
         icon={isElectricity ? Zap : Droplets}
         label={label('total')}
-        value={total != null ? number(total) : t('common.noData')}
+        value={
+          total != null ? (
+            <AnimatedNumber value={total} format={number} fractionDigits={isElectricity ? 2 : 3} />
+          ) : (
+            t('common.noData')
+          )
+        }
         unit={total != null ? unit : undefined}
         note={
           change != null
@@ -68,14 +77,25 @@ export function UtilityMonthlyOverview({
       />
       <StatCard
         size="sm"
+        loading={loading}
         tone="violet"
         icon={WalletCards}
         label={label('cost')}
-        value={cost != null ? new Intl.NumberFormat(locale).format(cost) : t('common.noData')}
+        value={
+          cost != null ? (
+            <AnimatedNumber
+              value={cost}
+              format={(value) => new Intl.NumberFormat(locale).format(value)}
+            />
+          ) : (
+            t('common.noData')
+          )
+        }
         unit={cost != null ? t('studentUtilities.currency') : undefined}
       />
       <StatCard
         size="sm"
+        loading={loading}
         tone="red"
         icon={CalendarDays}
         label={label('highest')}
@@ -84,6 +104,7 @@ export function UtilityMonthlyOverview({
       />
       <StatCard
         size="sm"
+        loading={loading}
         tone="green"
         icon={CalendarDays}
         label={label('lowest')}

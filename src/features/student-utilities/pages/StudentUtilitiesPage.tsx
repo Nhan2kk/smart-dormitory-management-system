@@ -1,3 +1,4 @@
+import { SkeletonCard } from '../../../common/components/Motion'
 import { StudentRoomUtilityPanel } from '../../room-utilities/StudentRoomUtilityPanel'
 /*eslint-disable */
 import { CalendarDays, ChevronDown, Droplets, Zap } from 'lucide-react'
@@ -167,37 +168,54 @@ export function StudentUtilitiesPage() {
         </p>
       )}
 
-      <UtilityMonthlyOverview metric={metric} summary={summary} records={records} locale={locale} />
+      <UtilityMonthlyOverview
+        loading={loading}
+        metric={metric}
+        summary={summary}
+        records={records}
+        locale={locale}
+      />
 
-      <div className="grid shrink-0 gap-3 xl:min-h-0 xl:flex-[1.35] xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-        <UtilityCalendar
-          metric={metric}
-          month={selectedMonth}
-          records={records}
-          selectedDate={selectedDate}
-          locale={locale}
-          onSelectDate={setSelectedDate}
-          onPreviousMonth={() => selectMonth(availableMonths[selectedMonthIndex + 1])}
-          onNextMonth={() => selectMonth(availableMonths[selectedMonthIndex - 1])}
-          canGoPrevious={selectedMonthIndex < availableMonths.length - 1}
-          canGoNext={selectedMonthIndex > 0}
-        />
-        <UtilityDailyDetail
-          metric={metric}
-          record={selectedRecord}
-          series={seriesByDate.get(selectedDate) ?? []}
-          locale={locale}
-        />
-      </div>
+      {loading ? (
+        <div className="grid gap-3 xl:grid-cols-2">
+          <SkeletonCard label={t('common.loading')} lines={8} />
+          <SkeletonCard label={t('common.loading')} lines={8} />
+        </div>
+      ) : (
+        <div className="motion-stagger grid shrink-0 gap-3 xl:min-h-0 xl:flex-[1.35] xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+          <UtilityCalendar
+            metric={metric}
+            month={selectedMonth}
+            records={records}
+            selectedDate={selectedDate}
+            locale={locale}
+            onSelectDate={setSelectedDate}
+            onPreviousMonth={() => selectMonth(availableMonths[selectedMonthIndex + 1])}
+            onNextMonth={() => selectMonth(availableMonths[selectedMonthIndex - 1])}
+            canGoPrevious={selectedMonthIndex < availableMonths.length - 1}
+            canGoNext={selectedMonthIndex > 0}
+          />
+          <UtilityDailyDetail
+            metric={metric}
+            record={selectedRecord}
+            series={seriesByDate.get(selectedDate) ?? []}
+            locale={locale}
+          />
+        </div>
+      )}
 
-      <div className="shrink-0 xl:min-h-0 xl:flex-[0.85] xl:overflow-hidden">
-        <ConsumptionHistoryCard
-          metric={metric}
-          records={records}
-          locale={locale}
-          onSelectRecord={(record) => setSelectedDate(record.date)}
-        />
-      </div>
+      {loading ? (
+        <SkeletonCard label={t('common.loading')} lines={4} />
+      ) : (
+        <div className="motion-rise shrink-0 xl:min-h-0 xl:flex-[0.85] xl:overflow-hidden">
+          <ConsumptionHistoryCard
+            metric={metric}
+            records={records}
+            locale={locale}
+            onSelectRecord={(record) => setSelectedDate(record.date)}
+          />
+        </div>
+      )}
     </div>
   )
 }

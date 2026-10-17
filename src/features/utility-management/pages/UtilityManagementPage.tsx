@@ -1,6 +1,3 @@
-import { useAuthStore as useBillingAuth } from '../../../app/store/auth.store'
-import { hasPermission as hasBillingPermission } from '../../../common/utils/permission'
-import { RoomUtilityManagementPanel } from '../../room-utilities/components/RoomUtilityManagementPanel'
 /*eslint-disable */
 import { CalendarDays, ChevronDown, RefreshCw } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
@@ -31,11 +28,6 @@ const currentMonth = Number(currentPeriod.find((part) => part.type === 'month')?
 
 export function UtilityManagementPage() {
   const { t, i18n } = useTranslation()
-  const [roomBilling, setRoomBilling] = useState(false)
-  const billingUser = useBillingAuth().user
-  const canManageBilling =
-    hasBillingPermission(billingUser, 'hoa_don.quan_ly') ||
-    hasBillingPermission(billingUser, 'iot.quan_ly')
   const { notify } = useAppStore()
   const [building, setBuilding] = useState('all')
   const [month, setMonth] = useState(String(currentMonth))
@@ -112,22 +104,12 @@ export function UtilityManagementPage() {
 
   const totalRoomsCount = summary?.totalRooms ?? filteredRooms.length
 
-  if (roomBilling) return <RoomUtilityManagementPanel onBack={() => setRoomBilling(false)} />
-
   return (
     <section className="flex min-h-full flex-col gap-3 text-[13px] xl:h-full xl:min-h-0 xl:overflow-hidden">
       <header className="flex shrink-0 h-14 flex-wrap items-center justify-between gap-3">
         <h1 className="text-app flex items-center gap-2 text-[22px] font-semibold">
           {t('utilityManagement.title')}
         </h1>
-        {canManageBilling && (
-          <button
-            onClick={() => setRoomBilling(true)}
-            className="border-app-border text-primary rounded-lg border px-3 py-2"
-          >
-            {t('roomUtility.title')}
-          </button>
-        )}
         <div className="flex flex-wrap items-center gap-2">
           <div className="min-w-44">
             <Dropdown

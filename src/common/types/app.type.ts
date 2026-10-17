@@ -39,6 +39,7 @@ export type AppRoutePath =
   | '/facilities/floors'
   | '/facilities/assets'
   | '/utilities'
+  | '/utilities/room-bills'
   | '/utilities/tariffs'
   | '/iot-devices'
   | '/ai-alerts'

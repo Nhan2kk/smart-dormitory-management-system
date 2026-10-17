@@ -82,6 +82,11 @@ export type DataTableProps<T> = {
   getRowKey: (row: T) => string | number
   isLoading?: boolean
   loadingContent?: ReactNode
+  /**
+   * Cách hiển thị lúc tải lần đầu (chưa có dòng nào): `overlay` (mặc định, spinner) hoặc `skeleton`
+   * (các dòng xám có dải sáng, dùng cho màn sinh viên).
+   */
+  loadingVariant?: 'overlay' | 'skeleton'
   emptyContent?: ReactNode
   minWidth?: CSSProperties['minWidth']
   pagination?: DataTablePagination | false

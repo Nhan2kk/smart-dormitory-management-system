@@ -1,3 +1,7 @@
+import {
+  DormRegistrationSkeleton,
+  RegistrationContentLayout,
+} from '../components/DormRegistrationSkeleton'
 /*eslint-disable */
 import { AlertTriangle } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -41,7 +45,6 @@ import { BedLayoutPanel } from '../components/BedLayoutPanel'
 import { SelectionSummary } from '../components/SelectionSummary'
 import { CampaignBanner, CampaignUnavailable } from '../components/CampaignInfo'
 import { Button, ConfirmDialog } from '../../../common/components'
-import { LoadingOverlay } from '../../../common/components/LoadingOverlay'
 
 function computeStep(selection: DormRegistrationSelection): DormRegistrationStep {
   if (!selection.building) return 1
@@ -612,9 +615,7 @@ export function DormRegistrationPage() {
     }
   }, [notify, pendingCancelId, t])
 
-  if (isLoading) {
-    return <LoadingOverlay className="h-full" />
-  }
+  if (isLoading) return <DormRegistrationSkeleton />
 
   const registrationClosed =
     !existingRegistration && campaignState !== null && campaignState.state !== 'OPEN'
@@ -698,7 +699,7 @@ export function DormRegistrationPage() {
 
       {/* ── Main content ── */}
       {!registrationClosed && (
-        <div className="grid min-h-0 flex-1 grid-cols-1 gap-3 overflow-y-auto xl:grid-cols-[minmax(420px,1.08fr)_minmax(360px,0.92fr)_340px] xl:overflow-hidden">
+        <RegistrationContentLayout>
           {/* Left: Building/Floor selector + Room table */}
           <div className="flex min-w-0 flex-col gap-2.5 xl:flex-1 xl:overflow-hidden">
             <div className="shrink-0">
@@ -773,7 +774,7 @@ export function DormRegistrationPage() {
             onGoToCheckIn={() => navigate(ROUTE_PATHS.studentCheckIn)}
             onStartNew={handleStartNew}
           />
-        </div>
+        </RegistrationContentLayout>
       )}
     </div>
   )

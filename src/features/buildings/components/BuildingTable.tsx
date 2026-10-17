@@ -52,14 +52,7 @@ export function BuildingTable({
       sortKey: 'name',
       width: 190,
       mobileRole: 'title',
-      render: (building) => (
-        <div className="flex items-center gap-2.5">
-          <span className="bg-primary text-on-primary flex size-8 shrink-0 items-center justify-center rounded-lg font-bold">
-            {building.name.charAt(0)}
-          </span>
-          <span className="text-app font-semibold">{building.name}</span>
-        </div>
-      ),
+      render: (building) => <span className="text-app font-semibold">{building.name}</span>,
     },
     {
       key: 'floors',
@@ -81,6 +74,7 @@ export function BuildingTable({
     },
     {
       key: 'gender',
+      align: 'center',
       header: t('facilities.buildings.table.gender'),
       sortable: false,
       width: 170,
@@ -96,17 +90,19 @@ export function BuildingTable({
       sortable: false,
       width: 210,
       render: (building) => (
-        <div>
-          <div className="flex items-center gap-2">
-            <div className="bg-surface-muted h-1.5 w-24 overflow-hidden rounded-full">
+        <div className="mx-auto flex w-full max-w-48 flex-col gap-1.5 py-1">
+          <div className="flex items-center justify-between gap-3">
+            <div className="bg-surface-muted h-1.5 min-w-0 flex-1 overflow-hidden rounded-full">
               <div
                 className="bg-primary h-1.5 rounded-full"
                 style={{ width: `${building.occupancyRate}%` }}
               />
             </div>
-            <span className="text-app-muted font-semibold">{building.occupancyRate}%</span>
+            <span className="text-app-muted shrink-0 font-semibold tabular-nums">
+              {building.occupancyRate}%
+            </span>
           </div>
-          <p className="text-app-muted mt-0.5">
+          <p className="text-app-muted text-xs tabular-nums">
             {building.occupiedRooms}/{building.rooms}{' '}
             {t('facilities.buildings.detailPanel.rooms').toLowerCase()}
           </p>
@@ -115,6 +111,7 @@ export function BuildingTable({
     },
     {
       key: 'baseRoomPrice',
+      align: 'right',
       header: t('facilities.buildings.table.basePrice'),
       sortKey: 'baseRoomPrice',
       width: 170,

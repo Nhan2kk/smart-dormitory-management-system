@@ -85,6 +85,7 @@ export function FloorTable({
     },
     {
       key: 'gender',
+      align: 'center',
       header: t('facilities.floors.table.gender'),
       sortable: false,
       width: 140,
@@ -112,6 +113,7 @@ export function FloorTable({
     },
     {
       key: 'baseRoomPrice',
+      align: 'right',
       header: t('facilities.floors.detailPanel.basePrice'),
       sortKey: 'baseRoomPrice',
       width: 170,

@@ -1,6 +1,7 @@
 import { ArrowDown, ArrowRight, ArrowUp } from 'lucide-react'
 import type { ReactNode } from 'react'
 import type { StatCardProps, StatCardTone, StatCardTrend } from '../../types'
+import { Skeleton } from '../Motion'
 
 const TONE_CLASS: Record<StatCardTone, string> = {
   blue: 'stat-tone-blue',
@@ -102,7 +103,7 @@ export function StatCard({
       <div className="flex min-w-0 flex-1 flex-col">
         <span className="text-app-muted truncate text-[13px] font-medium">{label}</span>
         {loading ? (
-          <span className="bg-surface-muted mt-1.5 block h-7 w-24 animate-pulse rounded-md" />
+          <Skeleton className="mt-1.5 h-7 w-24" />
         ) : (
           <span className="mt-1 flex min-w-0 items-baseline gap-1">
             <strong className="text-app truncate text-[22px] leading-tight font-bold tracking-tight">

@@ -577,8 +577,8 @@ function AddRoomModal({ onClose, onSuccess }: { onClose: () => void; onSuccess: 
   const [isSaving, setIsSaving] = useState(false)
   const { notify } = useAppStore()
 
-  const { buildings } = useBuildings({ size: 10 })
-  const { floors } = useFloors({ size: 10, buildingId }) // Fetch floors for selected building
+  const { buildings } = useBuildings({ size: 100, status: 'active' })
+  const { floors } = useFloors({ size: 100, buildingId, status: 'active' }) // Fetch floors for selected building
 
   const handleSave = async () => {
     if (!code || !buildingId || !floorId) {
@@ -730,7 +730,7 @@ export function RoomsPage() {
   const [search, setSearch] = useState('')
   const [buildingFilter, setBuildingFilter] = useState('all')
   const [floorFilter, setFloorFilter] = useState('all')
-  const [activeTab, setActiveTab] = useState<'all' | 'active' | 'empty' | 'maintenance'>('all')
+  const [activeTab, setActiveTab] = useState<'all' | 'active' | 'empty' | 'maintenance'>('active')
   const [selectedRoom, setSelectedRoom] = useState<RoomRecord | null>(null)
   const [residentsRoom, setResidentsRoom] = useState<RoomRecord | null>(null)
   const [showAddModal, setShowAddModal] = useState(false)
@@ -764,8 +764,12 @@ export function RoomsPage() {
     }),
   )
 
-  const { buildings } = useBuildings({ size: 10 })
-  const { floors: allFloors } = useFloors({ size: 100, buildingId: '' })
+  const { buildings } = useBuildings({ size: 100, status: 'active' })
+  const { floors: allFloors } = useFloors({
+    size: 100,
+    buildingId: buildingFilter === 'all' ? '' : buildingFilter,
+    status: 'active',
+  })
 
   // ── Stats ──
   const total = totalElements

@@ -1,3 +1,4 @@
+import { FilePreviewLink } from '../../../common/components/FilePreview/FilePreview'
 import { ExportButton } from '../../../common/components/ExportButton/ExportButton'
 import { Building2, Check, ChevronDown, Clock3, FileText, Wrench, X, Zap } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
@@ -817,18 +818,17 @@ function AttachmentGallery({
               />
             </button>
           ) : (
-            <a
+            <FilePreviewLink
               key={attachment.id}
               href={attachment.url ?? '#'}
-              target="_blank"
-              rel="noreferrer"
+              fileName={attachment.name}
               className="border-app-border interactive-muted flex aspect-square flex-col items-center justify-center gap-1 rounded-lg border p-2"
             >
               <FileText className="text-primary" size={20} />
               <span className="text-app w-full truncate text-center text-[11px]">
                 {attachment.name}
               </span>
-            </a>
+            </FilePreviewLink>
           ),
         )}
       </div>

@@ -91,6 +91,7 @@ export function RoomTable({
     },
     {
       key: 'price',
+      align: 'right',
       header: t('facilities.rooms.table.price'),
       sortKey: 'price',
       width: 170,

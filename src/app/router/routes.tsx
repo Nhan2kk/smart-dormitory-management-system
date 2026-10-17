@@ -1,3 +1,4 @@
+import { RoomUtilityBillsPage } from '../../features/room-utilities'
 import { RegistrationApplicationsPage } from '../../features/registration-applications/pages/RegistrationApplicationsPage'
 import { Navigate, type RouteObject } from 'react-router'
 import { DashboardPage } from '../../features/dashboard'
@@ -155,6 +156,16 @@ export const appRoutes: RouteObject[] = [
                         Component: UtilityManagementPage,
                       },
                       { path: ROUTE_SEGMENTS.iot, Component: IotDevicesPage },
+                    ],
+                  },
+                  {
+                    element: (
+                      <RequireAnyPermission
+                        permissions={[PERMISSIONS.BILL_MANAGE, PERMISSIONS.IOT_MANAGE]}
+                      />
+                    ),
+                    children: [
+                      { path: ROUTE_SEGMENTS.roomUtilityBills, Component: RoomUtilityBillsPage },
                     ],
                   },
                   {

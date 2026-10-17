@@ -12,7 +12,7 @@ import {
   type RoleAccessDto,
   type UserAccessDto,
 } from '../api/access-control.api'
-import { auditLogApi, type AuditLogDto } from '../../audit-logs/api/audit-log.api'
+import type { AuditLogDto } from '../../audit-logs/api/audit-log.api'
 import {
   AccessControlTabButton,
   AccessControlUsersTable,
@@ -47,7 +47,7 @@ export function AccessControlPage() {
       accessControlApi.getRoles(),
       accessControlApi.getStudentUsers(),
       accessControlApi.getEmployeeUsers(),
-      auditLogApi.getLatest(),
+      accessControlApi.getAuditLogs(),
     ])
       .then(([permissionData, roleData, studentData, staffData, auditData]) => {
         setPermissions(permissionData)
@@ -97,8 +97,8 @@ export function AccessControlPage() {
   const pageUsers = filteredUsers.slice((page - 1) * pageSize, page * pageSize)
 
   const refreshAuditLogs = () => {
-    void auditLogApi
-      .getLatest()
+    void accessControlApi
+      .getAuditLogs()
       .then(setAuditLogs)
       .catch(() => undefined)
   }

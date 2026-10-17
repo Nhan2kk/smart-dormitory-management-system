@@ -48,7 +48,7 @@ export function RegistrationCampaignsPage() {
   const [refreshKey, setRefreshKey] = useState(0)
   const [tab, setTab] = useState<'list' | 'timeline'>('list')
   const [keyword, setKeyword] = useState('')
-  const [status, setStatus] = useState('all')
+  const [status, setStatus] = useState('open')
   const [fromDate, setFromDate] = useState('')
   const [toDate, setToDate] = useState('')
   const [page, setPage] = useState(1)
@@ -201,7 +201,7 @@ export function RegistrationCampaignsPage() {
           }}
           placeholder={t('registrationCampaign.filters.search')}
           filters={{ status, fromDate, toDate }}
-          defaultFilters={{ status: 'all', fromDate: '', toDate: '' }}
+          defaultFilters={{ status: 'open', fromDate: '', toDate: '' }}
           onApply={(next) => {
             setStatus(next.status)
             setFromDate(next.fromDate)

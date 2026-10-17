@@ -481,7 +481,7 @@ function AddFloorModal({ onClose, onSuccess }: { onClose: () => void; onSuccess:
   const [step, setStep] = useState(1)
   const [isSaving, setIsSaving] = useState(false)
 
-  const { buildings } = useBuildings({ size: 10 })
+  const { buildings } = useBuildings({ size: 100, status: 'active' })
 
   // Step 1 states
   const [buildingId, setBuildingId] = useState('')
@@ -879,7 +879,7 @@ export function FloorsPage() {
   const { t } = useTranslation()
   const [search, setSearch] = useState('')
   const [buildingFilter, setBuildingFilter] = useState('all')
-  const [statusFilter, setStatusFilter] = useState('all')
+  const [statusFilter, setStatusFilter] = useState('active')
   const [genderFilter, setGenderFilter] = useState('all')
   const [activeTab, setActiveTab] = useState<
     'all' | 'active' | 'empty' | 'maintenance' | 'disabled'
@@ -902,7 +902,7 @@ export function FloorsPage() {
     sortBy: sort?.key,
     sortDirection: sort?.order,
   })
-  const { buildings } = useBuildings({ size: 10 })
+  const { buildings } = useBuildings({ size: 100, status: 'active' })
 
   useReportExportSource('facility-floors', (page) =>
     floorApi.getAll({
@@ -1067,7 +1067,7 @@ export function FloorsPage() {
                 }}
                 placeholder={t('facilities.floors.searchPlaceholder')}
                 filters={{ building: buildingFilter, status: statusFilter, gender: genderFilter }}
-                defaultFilters={{ building: 'all', status: 'all', gender: 'all' }}
+                defaultFilters={{ building: 'all', status: 'active', gender: 'all' }}
                 onApply={(next) => {
                   setBuildingFilter(next.building)
                   setStatusFilter(next.status)

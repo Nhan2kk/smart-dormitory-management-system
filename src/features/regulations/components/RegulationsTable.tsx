@@ -1,3 +1,6 @@
+import { downloadFile } from '../../../common/components/FilePreview/file-preview.utils'
+import { useAppStore } from '../../../app/store'
+import { FilePreviewLink } from '../../../common/components/FilePreview/FilePreview'
 import { CheckCircle2, Download, FileText, LoaderCircle, Pencil, Trash2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { createActionsColumn, DataTable } from '../../../common/components'
@@ -30,6 +33,7 @@ export function RegulationsTable({
   onDelete,
 }: RegulationsTableProps) {
   const { t } = useTranslation()
+  const { notify } = useAppStore()
 
   const columns: DataTableColumn<RegulationDocument>[] = [
     {
@@ -46,14 +50,13 @@ export function RegulationsTable({
       mobileRole: 'title',
       render: (document) => (
         <>
-          <a
+          <FilePreviewLink
             href={document.fileUrl}
-            target="_blank"
-            rel="noreferrer"
+            fileName={document.originalFilename}
             className="text-app font-semibold hover:underline"
           >
             {document.title}
-          </a>
+          </FilePreviewLink>
           <div className="text-app-muted mt-1 flex items-center gap-2 text-[13px]">
             <span className="max-w-48 truncate">{document.originalFilename}</span>
             <span>·</span>
@@ -107,7 +110,11 @@ export function RegulationsTable({
           key: 'download',
           label: t('regulations.actions.download'),
           icon: Download,
-          onClick: () => window.open(document.fileUrl, '_blank', 'noopener,noreferrer'),
+          onClick: () => {
+            void downloadFile(document.fileUrl, document.originalFilename).catch(() =>
+              notify(t('filePreview.error'), 'error'),
+            )
+          },
         },
         {
           key: 'edit',

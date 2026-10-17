@@ -1,3 +1,4 @@
+import { FilePreviewLink } from '../../../common/components/FilePreview/FilePreview'
 import { Download, FileText, Image } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { RefundRecipientCard } from '../../../common/components'
@@ -84,11 +85,10 @@ export function CheckoutRefundSummary({
             <div className="space-y-2">
               <p className="text-app-muted">{t('roomCheckout.details.refundProofs')}</p>
               {request.refundProofs.map((proof) => (
-                <a
+                <FilePreviewLink
                   key={proof.id}
                   href={proof.url ?? '#'}
-                  target="_blank"
-                  rel="noreferrer"
+                  fileName={proof.name}
                   className="border-app-border interactive-muted flex min-w-0 items-center gap-2 rounded-lg border p-2"
                 >
                   <span className={proof.kind === 'document' ? 'soft-danger' : 'soft-primary'}>
@@ -98,7 +98,7 @@ export function CheckoutRefundSummary({
                   </span>
                   <span className="text-app min-w-0 flex-1 truncate font-medium">{proof.name}</span>
                   <Download className="text-primary shrink-0" size={15} />
-                </a>
+                </FilePreviewLink>
               ))}
             </div>
           )}

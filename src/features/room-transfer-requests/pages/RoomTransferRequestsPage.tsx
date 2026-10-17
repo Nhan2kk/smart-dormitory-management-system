@@ -1,3 +1,4 @@
+import { FilePreviewLink } from '../../../common/components/FilePreview/FilePreview'
 import { ExportButton } from '../../../common/components/ExportButton/ExportButton'
 /*eslint-disable */
 import {
@@ -396,7 +397,6 @@ export function RoomTransferRequestsPage() {
               onInspect={() => setStepModal('inspect')}
               onReject={() => void handleReject()}
               onMarkRefunded={() => setRefundModal('markRefunded')}
-              onDownload={() => notify(t('roomTransfer.messages.downloaded'), 'success')}
             />
           </div>
         </div>
@@ -456,7 +456,6 @@ function RequestDetails({
   onInspect,
   onReject,
   onMarkRefunded,
-  onDownload,
 }: {
   request: RoomTransferRequest | null
   note: string
@@ -472,7 +471,6 @@ function RequestDetails({
   onInspect: () => void
   onReject: () => void
   onMarkRefunded: () => void
-  onDownload: () => void
 }) {
   const { t } = useTranslation()
   if (!request) {
@@ -631,12 +629,10 @@ function RequestDetails({
           {request.attachments.length ? (
             <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-1 2xl:grid-cols-2">
               {request.attachments.map((attachment) => (
-                <a
+                <FilePreviewLink
                   key={attachment.id}
                   href={attachment.url ?? '#'}
-                  target="_blank"
-                  rel="noreferrer"
-                  onClick={onDownload}
+                  fileName={attachment.name}
                   className="border-app-border interactive-muted flex min-w-0 items-center gap-2 rounded-lg border p-2 text-left"
                 >
                   <span className={attachment.kind === 'document' ? 'soft-danger' : 'soft-primary'}>
@@ -653,7 +649,7 @@ function RequestDetails({
                     <span className="text-app-muted block">{attachment.size}</span>
                   </span>
                   <Download className="text-primary shrink-0" size={15} />
-                </a>
+                </FilePreviewLink>
               ))}
             </div>
           ) : (
@@ -826,11 +822,10 @@ function RequestDetails({
               <div className="border-app-border mt-2.5 space-y-2 border-t pt-2.5">
                 <p className="text-app-muted">{t('roomTransfer.details.refundProofs')}</p>
                 {request.refundProofs.map((proof) => (
-                  <a
+                  <FilePreviewLink
                     key={proof.id}
                     href={proof.url ?? '#'}
-                    target="_blank"
-                    rel="noreferrer"
+                    fileName={proof.name}
                     className="border-app-border interactive-muted flex min-w-0 items-center gap-2 rounded-lg border p-2"
                   >
                     <span className={proof.kind === 'document' ? 'soft-danger' : 'soft-primary'}>
@@ -842,7 +837,7 @@ function RequestDetails({
                       {proof.name}
                     </span>
                     <Download className="text-primary shrink-0" size={15} />
-                  </a>
+                  </FilePreviewLink>
                 ))}
               </div>
             )}

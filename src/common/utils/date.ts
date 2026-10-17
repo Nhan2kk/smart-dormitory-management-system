@@ -43,3 +43,16 @@ export function formatTime(value: DateInput) {
   const parts = toParts(value)
   return parts ? `${parts.hour}:${parts.minute}` : '—'
 }
+
+/**
+ * Số ngày lịch (theo giờ Việt Nam) từ `now` đến `value`: dương = còn lại, 0 = hôm nay, âm = đã quá
+ * hạn. `null` khi không có giá trị. `now` mặc định là thời điểm thật lúc gọi.
+ */
+export function daysUntil(value: DateInput, now: DateInput = Date.now()) {
+  const target = toParts(value)
+  const today = toParts(now)
+  if (!target || !today) return null
+  const dayNumber = (parts: Record<string, string>) =>
+    Date.UTC(Number(parts.year), Number(parts.month) - 1, Number(parts.day)) / 86_400_000
+  return dayNumber(target) - dayNumber(today)
+}

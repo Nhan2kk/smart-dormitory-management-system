@@ -1,3 +1,4 @@
+import { FilePreviewLink } from '../../../common/components/FilePreview/FilePreview'
 import { FileText, ImagePlus, Receipt, X } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -90,10 +91,10 @@ function ProofList({
               <FileText size={16} />
             </span>
           )}
-          <a href={proof.url} target="_blank" rel="noreferrer" className="min-w-0 flex-1">
+          <FilePreviewLink href={proof.url} fileName={proof.name} className="min-w-0 flex-1">
             <span className="text-app block truncate font-medium">{proof.name}</span>
             <span className="text-app-muted block">{proof.size}</span>
-          </a>
+          </FilePreviewLink>
           {onRemove && (
             <button
               type="button"

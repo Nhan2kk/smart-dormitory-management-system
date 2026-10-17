@@ -183,7 +183,7 @@ export function StudentList() {
               >
                 <span className="flex items-center gap-2">
                   <Download size={16} />
-                  {busy === 'export' ? t('students.exporting') : t('students.export')}
+                  {t('students.export')}
                 </span>
               </ExportButton>
             </PermissionGate>

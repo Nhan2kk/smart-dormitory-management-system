@@ -1,4 +1,10 @@
 export const vi = {
+  filePreview: {
+    loading: 'Đang tải tệp…',
+    download: 'Tải xuống',
+    error: 'Không thể tải tệp. Vui lòng thử lại.',
+    unsupported: 'Định dạng này chưa hỗ trợ xem trước. Hãy tải xuống để mở.',
+  },
   registrationApplications: {
     allCampaigns: 'Tất cả đợt đăng ký',
     allRooms: 'Tất cả phòng',
@@ -481,7 +487,7 @@ export const vi = {
     allStages: 'Tất cả giai đoạn',
     policyTitle: 'Quy định đóng tiền điện nước',
     policyNoSchedule: 'BQL chưa cấu hình lịch riêng, đang áp dụng mặc định theo quy định KTX.',
-    policyExample: 'Ví dụ kỳ chốt tháng {{month}}:',
+    policyExample: 'Ví dụ kỳ chốt {{month}}:',
     policyRules: {
       close: 'Hệ thống chốt chỉ số lúc {{time}} và phát hành một hóa đơn tổng cho cả phòng.',
       due: 'Hạn đóng: {{time}}. Trước hạn chỉ trưởng phòng được đóng toàn bộ.',
@@ -562,6 +568,8 @@ export const vi = {
       'Chưa có cấu hình nào được lưu. Form đang dùng giá trị mặc định theo quy định KTX.',
     schedulePreviewTitle: 'Xem trước các mốc',
     schedulePreviewMonth: 'Tháng mẫu',
+    schedulePreviewInvalid:
+      'Chưa tính được các mốc cho cấu hình này. Sửa lại các ô theo thông báo rồi xem lại.',
     schedulePreviewHint:
       'Các mốc dưới đây tính theo cấu hình đang nhập, giả sử hóa đơn phát hành đúng lúc chốt.',
     schedulePreviewRows: {
@@ -690,6 +698,7 @@ export const vi = {
     floors: 'Quản lý tầng',
     assets: 'Tài sản phòng',
     iot: 'Thiết bị IoT',
+    roomUtilityBills: 'Hóa đơn điện nước phòng',
     utilityManagementGroup: 'Điện - nước',
     utilityManagement: 'Quản lý điện nước',
     utilityTariff: 'Cấu hình giá điện nước',
@@ -2718,12 +2727,23 @@ export const vi = {
     },
   },
   studentDashboard: {
+    pendingPayments: 'Khoản đang chờ thanh toán',
+    overdueCount: '{{count}} khoản đã quá hạn',
+    viewNotifications: 'Xem thông báo',
+    inactive: 'Ngừng hoạt động',
+    effectiveDate: 'Ngày hiệu lực lưu trú',
+    loadFailed: 'Chưa tải được dữ liệu. Vui lòng thử lại.',
+    unavailable: 'Bạn chưa có quyền xem thông tin này.',
+    retry: 'Thử lại',
+    noOutstanding: 'Bạn không có khoản phải trả nào.',
+    morePayments: 'Còn {{count}} khoản khác. Xem toàn bộ ở màn công nợ.',
+    debtScope:
+      'Công nợ cá nhân, cùng nguồn với màn Công nợ. Hóa đơn điện nước phòng được xem riêng ở màn Điện nước.',
+    usageScope: 'Tổng tiêu thụ tháng này của cả phòng {{room}}, không phải chỉ số riêng của bạn.',
     greeting: 'Chào bạn, {{name}}!',
     studentFallback: 'Sinh viên',
     currency: 'đ',
     quickSupport: 'Hỗ trợ nhanh',
-    supportComingSoon: 'Chức năng yêu cầu hỗ trợ đang được phát triển',
-    recordComingSoon: 'Chi tiết hồ sơ lưu trú đang được phát triển',
     studentInfo: 'Thông tin sinh viên',
     active: 'Đang hoạt động',
     studentCode: 'MSSV',
@@ -2740,15 +2760,13 @@ export const vi = {
     checkInDate: 'Ngày nhận phòng',
     expiryDate: 'Ngày hết hạn',
     expiryWithDays: '{{date}} · còn {{count}} ngày',
+    expiredWithDays: '{{date}} · đã quá hạn {{count}} ngày',
+    floor: 'Tầng',
+    noResidence: 'Bạn chưa có nơi ở hiện tại',
     viewResidenceRecord: 'Xem hồ sơ lưu trú',
-    currentWeather: 'Thời tiết hiện tại',
     notificationsTitle: 'Thông báo',
-    newNotificationTitle: 'Thông báo mới',
     unreadNotifications: 'chưa xem',
-    weather: {
-      sunnyEastWind: 'Nắng nhẹ, gió đông nam',
-    },
-    currentUsage: 'Mức tiêu thụ điện nước hiện tại',
+    currentUsage: 'Tiêu thụ điện nước tháng này',
     quickActions: 'Tiện ích nhanh',
     newNotifications: 'Thông báo mới',
     usageChart: 'Biểu đồ tiêu thụ tài nguyên',
@@ -2758,35 +2776,12 @@ export const vi = {
     payment: 'Thanh toán',
     currentDebt: 'Công nợ hiện tại',
     paymentHistory: 'Chi tiết lịch sử thanh toán',
-    values: {
-      informationTechnology: 'Công nghệ thông tin',
-      softwareEngineering: 'Kỹ thuật phần mềm',
-      roomEight: 'Phòng 8 người',
-    },
     actions: {
       registerDorm: 'Đăng ký KTX',
       checkIn: 'Nhận phòng',
       debts: 'Công nợ',
       residenceRecord: 'Hồ sơ lưu trú',
       support: 'Yêu cầu hỗ trợ',
-    },
-    notifications: {
-      roomPayment: 'Thông báo đóng tiền phòng tháng 06/2025',
-      powerMaintenance: 'Lịch cắt điện bảo trì tòa A',
-      serviceSurvey: 'Khảo sát mức độ hài lòng dịch vụ KTX',
-    },
-    payments: {
-      roomFee: 'Tiền phòng tháng 06/2025',
-      serviceFee: 'Phí dịch vụ tháng 07/2025',
-    },
-    days: {
-      mon: 'T2',
-      tue: 'T3',
-      wed: 'T4',
-      thu: 'T5',
-      fri: 'T6',
-      sat: 'T7',
-      sun: 'CN',
     },
   },
   studentUtilities: {

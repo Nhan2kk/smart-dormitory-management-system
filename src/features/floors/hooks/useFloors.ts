@@ -40,7 +40,16 @@ export function useFloors(query: FloorQuery = {}) {
     let cancelled = false
     setIsLoading(true)
     floorApi
-      .getAll({ page, size, keyword, buildingId, status, sortBy, sortDirection })
+      .getAll({
+        page,
+        size,
+        keyword,
+        buildingId,
+        status,
+        gender: gender || undefined,
+        sortBy,
+        sortDirection,
+      })
       .then((res) => {
         if (cancelled) return
         setFloors(res.content)
@@ -57,7 +66,7 @@ export function useFloors(query: FloorQuery = {}) {
     return () => {
       cancelled = true
     }
-  }, [page, size, keyword, buildingId, status, sortBy, sortDirection])
+  }, [page, size, keyword, buildingId, status, gender, sortBy, sortDirection])
 
   return { floors, totalElements, totalPages, isLoading, error, reload: load }
 }

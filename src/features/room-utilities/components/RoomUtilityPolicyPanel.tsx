@@ -1,7 +1,7 @@
 import { BookOpenText } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { RoomUtilityPolicy } from '../../../common/types'
-import { formatVnDateTime } from '../utils/bill-stage'
+import { formatMonth, formatVnDateTime } from '../utils/bill-stage'
 
 /**
  * Quy định đóng tiền điện nước đang áp dụng, viết thành câu với ngày giờ cụ thể của kỳ hiện tại.
@@ -45,7 +45,9 @@ export function RoomUtilityPolicyPanel({ policy }: { policy: RoomUtilityPolicy }
         {t('roomUtility.policyTitle')}
       </summary>
       {!s && <p className="text-app-muted mt-2">{t('roomUtility.policyNoSchedule')}</p>}
-      <p className="text-app-muted mt-2">{t('roomUtility.policyExample', { month: e.month })}</p>
+      <p className="text-app-muted mt-2">
+        {t('roomUtility.policyExample', { month: formatMonth(e.month, i18n.language) })}
+      </p>
       <ol className="text-app mt-1 list-decimal space-y-1 pl-5">
         {items.map((item) => (
           <li key={item}>{item}</li>

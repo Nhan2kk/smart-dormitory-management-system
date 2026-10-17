@@ -13,7 +13,7 @@ import { useTranslation } from 'react-i18next'
 import type { StudentAccountProfile } from '../../../common/types'
 import { getStudentProfile } from '../api/profile.api'
 import { ProfileAvatar, ProfileField, ProfileSection } from '../components/ProfileUi'
-import { LoadingOverlay } from '../../../common/components/LoadingOverlay'
+import { SkeletonCard } from '../../../common/components/Motion'
 
 function ProfileValue({ children }: { children: string }) {
   return <p className="text-app break-words font-medium leading-5">{children || '—'}</p>
@@ -47,7 +47,12 @@ export function ProfileEditPage() {
   }
 
   if (!profile) {
-    return <LoadingOverlay className="h-full" />
+    return (
+      <div className="motion-stagger grid gap-3 md:grid-cols-2">
+        <SkeletonCard label={t('common.loading')} lines={8} />
+        <SkeletonCard label={t('common.loading')} lines={8} />
+      </div>
+    )
   }
 
   const educationDetails = [

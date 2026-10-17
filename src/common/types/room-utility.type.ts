@@ -242,3 +242,9 @@ export type RoomUtilityBillSearch = {
   serviceStates?: RoomServiceState[]
   pendingReportsOnly?: boolean
 }
+
+export type RoomUtilityManagementFilters = {
+  roomId: string
+  stage: RoomUtilityBillStage | ''
+  debtOnly: boolean
+}

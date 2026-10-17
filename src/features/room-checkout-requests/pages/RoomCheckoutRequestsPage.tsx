@@ -1,3 +1,4 @@
+import { FilePreviewLink } from '../../../common/components/FilePreview/FilePreview'
 import { ExportButton } from '../../../common/components/ExportButton/ExportButton'
 /*eslint-disable */
 import {
@@ -355,7 +356,6 @@ export function RoomCheckoutRequestsPage() {
               onApprove={() => setRefundOpen(true)}
               onReject={() => void handleReject()}
               onForceComplete={() => setForceCompleteOpen(true)}
-              onDownload={() => notify(t('roomCheckout.messages.downloaded'), 'success')}
             />
           </div>
         </div>
@@ -413,7 +413,6 @@ function CheckoutDetails({
   onApprove,
   onReject,
   onForceComplete,
-  onDownload,
 }: {
   request: RoomCheckoutRequest | null
   locale: string
@@ -427,7 +426,6 @@ function CheckoutDetails({
   onApprove: () => void
   onReject: () => void
   onForceComplete: () => void
-  onDownload: () => void
 }) {
   const { t } = useTranslation()
   if (!request) {
@@ -582,12 +580,10 @@ function CheckoutDetails({
           {request.attachments.length ? (
             <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-1 2xl:grid-cols-2">
               {request.attachments.map((attachment) => (
-                <a
+                <FilePreviewLink
                   key={attachment.id}
                   href={attachment.url ?? '#'}
-                  target="_blank"
-                  rel="noreferrer"
-                  onClick={onDownload}
+                  fileName={attachment.name}
                   className="border-app-border interactive-muted flex min-w-0 items-center gap-2 rounded-lg border p-2 text-left"
                 >
                   <span
@@ -600,7 +596,7 @@ function CheckoutDetails({
                     <span className="text-app-muted block">{attachment.size}</span>
                   </span>
                   <Download className="text-primary shrink-0" size={15} />
-                </a>
+                </FilePreviewLink>
               ))}
             </div>
           ) : (

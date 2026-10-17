@@ -1,4 +1,5 @@
 import { isTableExporting, setTableExporting } from '../../utils/table-export-state'
+import { SkeletonMobileCards, SkeletonTableRows } from '../Motion'
 import { AppStoreContext } from '../../../app/store'
 import { getReportExportSource } from '../../hooks/useReportExportSource'
 import { exportTable } from '../../services/report-export'
@@ -28,7 +29,7 @@ import { DataTableSelectionToolbar } from './DataTableSelectionToolbar'
 
 const DEFAULT_PAGE_SIZE = 20
 const SELECTION_WIDTH = 48
-/** Cột STT luôn rộng cố định 50px trên mọi bảng, bỏ qua `width` riêng và độ rộng đã lưu. */
+/** Độ rộng cơ sở của cột STT; tiêu đề dài hơn vẫn được hiển thị đầy đủ. */
 const INDEX_WIDTH = 50
 type PinSide = 'left' | 'right' | false
 // `hidden` thêm sau nên không bắt buộc: bố cục đã lưu trước đây vẫn đọc được.
@@ -72,6 +73,7 @@ export function DataTable<T>({
   getRowKey,
   isLoading = false,
   loadingContent,
+  loadingVariant = 'overlay',
   emptyContent,
   minWidth,
   pagination = {},
@@ -108,6 +110,7 @@ export function DataTable<T>({
   const [layout, setLayout] = useState(() => savedLayout(storageKey))
   const [viewportWidth, setViewportWidth] = useState(0)
   const [measuredWidths, setMeasuredWidths] = useState<Record<string, number>>({})
+  const [headerMinWidths, setHeaderMinWidths] = useState<Record<string, number>>({})
   const viewportRef = useRef<HTMLDivElement>(null)
   const headerRefs = useRef<Record<string, HTMLTableCellElement | null>>({})
   const paginationForTools = pagination === false ? null : pagination
@@ -149,11 +152,14 @@ export function DataTable<T>({
   const hiddenCount = columns.length - visibleColumns.length
   const isIndexColumn = (column: DataTableColumn<T>) => column.dataColumn === 'index'
   const widthFor = (column: DataTableColumn<T>) => {
-    if (isIndexColumn(column)) return INDEX_WIDTH
+    const minimum = Math.max(headerMinWidths[column.key] ?? 0, px(column.minWidth) ?? 0)
+    if (isIndexColumn(column)) return Math.max(INDEX_WIDTH, minimum)
     const saved = layout.widths[column.key]
-    return Number.isFinite(saved) && saved >= 48 && saved <= 1200
-      ? saved
-      : (px(column.width) ?? px(column.minWidth) ?? 140)
+    const requested =
+      Number.isFinite(saved) && saved >= 48 && saved <= 1200
+        ? saved
+        : (px(column.width) ?? px(column.minWidth) ?? 140)
+    return Math.max(minimum, requested)
   }
   const ordered = useMemo(() => {
     const index: DataTableColumn<T>[] = []
@@ -310,6 +316,28 @@ export function DataTable<T>({
     const viewport = viewportRef.current
     const observer = new ResizeObserver(() => {
       setViewportWidth(viewport.clientWidth)
+      setHeaderMinWidths((previous) => {
+        const next: Record<string, number> = {}
+        for (const column of ordered) {
+          const cell = headerRefs.current[column.key]
+          const label = cell?.querySelector<HTMLElement>('[data-table-header-label]')
+          if (!cell || !label) continue
+          const style = getComputedStyle(cell)
+          const padding = parseFloat(style.paddingLeft) + parseFloat(style.paddingRight)
+          // Reserve both sides of the centered label for the menu, plus sorting space.
+          next[column.key] = Math.ceil(
+            label.getBoundingClientRect().width +
+              padding +
+              (cell.dataset.headerMenu === 'true' ? 48 : 0) +
+              (cell.dataset.headerSortable === 'true' ? 18 : 0) +
+              2,
+          )
+        }
+        return Object.keys(next).length === Object.keys(previous).length &&
+          Object.entries(next).every(([key, width]) => previous[key] === width)
+          ? previous
+          : next
+      })
       setMeasuredWidths((previous) => {
         const next = { ...previous }
         let changed = false
@@ -325,9 +353,14 @@ export function DataTable<T>({
       })
     })
     observer.observe(viewport)
-    for (const cell of Object.values(headerRefs.current)) if (cell) observer.observe(cell)
+    for (const cell of Object.values(headerRefs.current)) {
+      if (!cell) continue
+      observer.observe(cell)
+      const label = cell.querySelector('[data-table-header-label]')
+      if (label) observer.observe(label)
+    }
     return () => observer.disconnect()
-  }, [enabledLayout, ordered])
+  }, [enabledLayout, ordered, sort, sortingEnabled, serverPaginatedTable, columnTools])
   useEffect(() => {
     if (!storageKey) return
     try {
@@ -339,8 +372,8 @@ export function DataTable<T>({
   const closeMenu = useCallback(() => setOpenMenu(null), [])
 
   const setWidth = (column: DataTableColumn<T>, width: number) => {
-    const minimum = px(column.minWidth) ?? 64
-    const maximum = column.maxWidth ?? 800
+    const minimum = Math.max(px(column.minWidth) ?? 64, headerMinWidths[column.key] ?? 0)
+    const maximum = Math.max(minimum, column.maxWidth ?? 800)
     setLayout((previous) => ({
       ...previous,
       widths: {
@@ -483,6 +516,11 @@ export function DataTable<T>({
     <div
       className={`relative flex flex-none flex-col overflow-visible md:min-h-0 md:flex-1 md:overflow-hidden ${className}`}
     >
+      {showLoadingPlaceholder && loadingVariant === 'skeleton' && (
+        <span role="status" className="sr-only">
+          {loadingContent ?? t('common.loading')}
+        </span>
+      )}
       {selectionEnabled &&
         features?.selection?.showToolbar !== false &&
         selectedKeys.length > 0 && (
@@ -518,13 +556,12 @@ export function DataTable<T>({
               <col
                 key={column.key}
                 style={{
-                  width: isIndexColumn(column)
-                    ? INDEX_WIDTH
-                    : enabledLayout
-                      ? displayWidth(column)
+                  width: enabledLayout
+                    ? displayWidth(column)
+                    : isIndexColumn(column)
+                      ? widthFor(column)
                       : column.width,
-                  minWidth: isIndexColumn(column) ? INDEX_WIDTH : column.minWidth,
-                  maxWidth: isIndexColumn(column) ? INDEX_WIDTH : undefined,
+                  minWidth: enabledLayout ? widthFor(column) : column.minWidth,
                 }}
               />
             ))}
@@ -561,6 +598,8 @@ export function DataTable<T>({
                     headerRefs.current[column.key] = node
                   }}
                   style={pinStyle(column)}
+                  data-header-menu={hasColumnMenu(column)}
+                  data-header-sortable={canSort(column)}
                   aria-sort={
                     canSort(column) &&
                     sort?.key ===
@@ -572,15 +611,19 @@ export function DataTable<T>({
                   }
                   className={`group ${isIndexColumn(column) ? 'px-1' : 'px-3'} py-2.5 font-semibold text-center ${pinClass(column)} ${column.headerClassName ?? ''}`}
                 >
-                  <div className="relative flex min-w-0 items-center justify-center">
+                  <div
+                    className={`relative flex items-center justify-center ${hasColumnMenu(column) ? 'px-6' : ''}`}
+                  >
                     {canSort(column) ? (
                       <button
                         type="button"
-                        className={`inline-flex min-w-0 items-center justify-center gap-1 text-inherit hover:text-primary ${hasColumnMenu(column) ? 'max-w-[calc(100%-1.5rem)]' : ''}`}
+                        className="inline-flex shrink-0 items-center justify-center gap-1 text-inherit hover:text-primary"
                         onClick={() => changeSort(column)}
                         title={t('dataTable.sort')}
                       >
-                        <span className="truncate">{column.header}</span>
+                        <span data-table-header-label className="w-max shrink-0 whitespace-nowrap">
+                          {column.header}
+                        </span>
                         {sort?.key ===
                         (features?.sorting?.mode === 'server' ? column.sortKey : column.key) ? (
                           sort?.order === 'asc' ? (
@@ -591,11 +634,7 @@ export function DataTable<T>({
                         ) : null}
                       </button>
                     ) : (
-                      <span
-                        className={
-                          hasColumnMenu(column) ? 'max-w-[calc(100%-1.5rem)] truncate' : 'truncate'
-                        }
-                      >
+                      <span data-table-header-label className="w-max shrink-0 whitespace-nowrap">
                         {column.header}
                       </span>
                     )}
@@ -751,7 +790,9 @@ export function DataTable<T>({
             </tr>
           </thead>
           <tbody>
-            {showLoadingPlaceholder ? (
+            {showLoadingPlaceholder && loadingVariant === 'skeleton' ? (
+              <SkeletonTableRows columns={ordered.length + Number(selectionEnabled)} />
+            ) : showLoadingPlaceholder ? (
               <tr>
                 <td colSpan={ordered.length + Number(selectionEnabled)} className="p-0">
                   <LoadingOverlay title={loadingContent} />
@@ -908,7 +949,9 @@ export function DataTable<T>({
               )}
             </div>
           )}
-          {showLoadingPlaceholder ? (
+          {showLoadingPlaceholder && loadingVariant === 'skeleton' ? (
+            <SkeletonMobileCards />
+          ) : showLoadingPlaceholder ? (
             <LoadingOverlay title={loadingContent} />
           ) : visibleRows.length === 0 ? (
             <div className="text-app-muted py-10 text-center">

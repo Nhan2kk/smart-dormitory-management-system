@@ -1,7 +1,13 @@
 import { AlertTriangle, CalendarClock, CircleDollarSign, WalletCards } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Button, DataTable } from '../../../common/components'
+import {
+  AnimatedNumber,
+  Button,
+  DataTable,
+  StatCard,
+  StatCardGrid,
+} from '../../../common/components'
 import { usePagedResource, useRemoteResource } from '../../../common/hooks/useRemoteResource'
 import type { DataTableColumn, StudentDebt, StudentDebtGroup } from '../../../common/types'
 import { RegistrationPaymentModal } from '../../dormitory-registration/components/RegistrationPaymentModal'
@@ -152,28 +158,33 @@ export function StudentBillsPage() {
     },
     {
       key: 'item',
+      width: 360,
+      mobileRole: 'title',
       header: t('studentDebts.table.item'),
-      cellClassName: 'max-w-80',
       render: itemCell,
     },
     {
       key: 'amount',
+      width: 180,
       header: t('studentDebts.table.amount'),
       align: 'right',
       cellClassName: 'text-app font-semibold whitespace-nowrap',
       render: (debt) => money(debt.amount),
     },
-    { key: 'dueDate', header: t('studentDebts.table.dueDate'), render: dueCell },
+    { key: 'dueDate', width: 200, header: t('studentDebts.table.dueDate'), render: dueCell },
     {
       key: 'status',
+      width: 160,
       header: t('studentDebts.table.status'),
       dataColumn: 'status',
       align: 'center',
       render: statusBadge,
     },
-    { key: 'paidAt', header: t('studentDebts.table.paidAt'), render: paidCell },
+    { key: 'paidAt', width: 200, header: t('studentDebts.table.paidAt'), render: paidCell },
     {
       key: 'actions',
+      dataColumn: 'actions',
+      width: 160,
       header: t('studentDebts.table.actions'),
       align: 'center',
       render: (debt) => action(debt) ?? <span className="text-app-muted">—</span>,
@@ -203,7 +214,7 @@ export function StudentBillsPage() {
       amount: summary?.outstandingAmount ?? 0,
       count: summary?.outstandingCount ?? 0,
       icon: WalletCards,
-      style: 'soft-primary',
+      tone: 'blue',
     },
     {
       key: 'overdue',
@@ -211,7 +222,7 @@ export function StudentBillsPage() {
       amount: summary?.overdueAmount ?? 0,
       count: summary?.overdueCount ?? 0,
       icon: AlertTriangle,
-      style: 'soft-danger',
+      tone: 'red',
     },
     {
       key: 'dueSoon',
@@ -219,7 +230,7 @@ export function StudentBillsPage() {
       amount: summary?.dueSoonAmount ?? 0,
       count: summary?.dueSoonCount ?? 0,
       icon: CalendarClock,
-      style: 'soft-warning',
+      tone: 'orange',
     },
     {
       key: 'paidThisYear',
@@ -227,7 +238,7 @@ export function StudentBillsPage() {
       amount: summary?.paidThisYearAmount ?? 0,
       count: null,
       icon: CircleDollarSign,
-      style: 'soft-success',
+      tone: 'green',
     },
   ] as const
 
@@ -243,7 +254,7 @@ export function StudentBillsPage() {
       : null
 
   return (
-    <div className="flex min-h-full flex-col gap-3 text-[13px] xl:h-full xl:min-h-0 xl:overflow-hidden">
+    <div className="flex min-h-full flex-col gap-3 text-[13px] md:h-full md:min-h-0 md:overflow-hidden">
       {paying?.sourceType === 'BILL' && (
         <BillPaymentModal
           billId={paying.id}
@@ -262,7 +273,6 @@ export function StudentBillsPage() {
 
       <header className="shrink-0">
         <h1 className="text-app text-[22px] font-semibold">{t('studentDebts.title')}</h1>
-        <p className="text-app-muted mt-0.5">{t('studentDebts.subtitle')}</p>
       </header>
 
       {summary && summary.overdueCount > 0 && (
@@ -277,37 +287,27 @@ export function StudentBillsPage() {
         </div>
       )}
 
-      <section className="grid shrink-0 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <StatCardGrid count={4} className="motion-stagger">
         {cards.map((card) => (
-          <button
+          <StatCard
             key={card.key}
-            type="button"
-            onClick={() => changeGroup(card.group)}
-            className={`border-app-border bg-surface flex items-center gap-3 rounded-xl border p-4 text-left shadow-sm transition hover:shadow-md ${group === card.group ? 'ring-2 ring-[var(--color-primary)]' : ''}`}
-          >
-            <span
-              className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${card.style}`}
-            >
-              <card.icon size={22} />
-            </span>
-            <span className="min-w-0">
-              <span className="text-app-muted block">
-                {t(`studentDebts.cards.${card.key}`, { year })}
-              </span>
-              <span className="text-app mt-0.5 block text-base font-semibold">
-                {money(card.amount)}
-              </span>
-              {card.count !== null && (
-                <span className="text-app-muted block text-xs">
-                  {t('studentDebts.cardCount', { count: card.count })}
-                </span>
-              )}
-            </span>
-          </button>
+            label={t(`studentDebts.cards.${card.key}`, { year })}
+            value={<AnimatedNumber value={card.amount} format={money} />}
+            loading={summaryResource.isLoading && !summary}
+            icon={card.icon}
+            tone={card.tone}
+            active={group === card.group}
+            onClick={() => changeGroup(group === card.group ? 'all' : card.group)}
+            note={
+              card.count !== null
+                ? { text: t('studentDebts.cardCount', { count: card.count }) }
+                : undefined
+            }
+          />
         ))}
-      </section>
+      </StatCardGrid>
 
-      <div className="border-app-border bg-surface flex min-h-[490px] min-w-0 flex-1 flex-col overflow-hidden rounded-xl border xl:min-h-0">
+      <div className="border-app-border bg-surface flex min-h-[490px] min-w-0 flex-1 flex-col overflow-hidden rounded-xl border md:min-h-0">
         <div className="border-app-border flex shrink-0 gap-1 overflow-x-auto border-b px-3">
           {TABS.map((tab) => {
             const count = tabCount(tab)
@@ -331,14 +331,14 @@ export function StudentBillsPage() {
           })}
         </div>
 
-        <div className="app-scrollbar min-h-0 flex-1 overflow-auto p-2.5 md:p-0">
+        <div className="flex min-h-0 flex-1 flex-col overflow-visible p-2.5 md:overflow-hidden md:p-0">
           <DataTable
             tableId="student.debts"
-            columnTools={false}
             columns={columns}
             rows={debts.items}
             getRowKey={(debt) => `${debt.sourceType}-${debt.id}`}
             isLoading={debts.isLoading}
+            loadingVariant="skeleton"
             minWidth={900}
             renderCard={renderCard}
             emptyContent={t('studentDebts.empty')}

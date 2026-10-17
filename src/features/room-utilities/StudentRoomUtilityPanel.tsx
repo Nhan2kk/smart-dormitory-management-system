@@ -135,6 +135,7 @@ export function StudentRoomUtilityPanel({ onBack }: { onBack: () => void }) {
       {proofsBill && <ProofsDialog bill={proofsBill} onClose={() => setProofsBill(null)} />}
       {detailBill && (
         <BillDetailDialog
+          animate
           bill={detailBill}
           onClose={() => setDetailBill(null)}
           onChanged={() => void load()}

@@ -58,3 +58,14 @@ export function formatVnDateTime(value: string, locale: string) {
 export function formatMoney(value: number, locale: string) {
   return new Intl.NumberFormat(locale).format(value) + ' ₫'
 }
+
+/** Tháng dạng yyyy-MM (server trả về) theo ngôn ngữ: "tháng 10 năm 2026" / "October 2026". */
+export function formatMonth(value: string, locale: string) {
+  const [year, month] = value.split('-').map(Number)
+  if (!year || !month) return value
+  return new Date(Date.UTC(year, month - 1, 1)).toLocaleDateString(locale, {
+    timeZone: 'UTC',
+    month: 'long',
+    year: 'numeric',
+  })
+}

@@ -26,10 +26,13 @@ export function BillDetailDialog({
   bill,
   onClose,
   onChanged,
+  animate = false,
 }: {
   bill: RoomUtilityBill
   onClose: () => void
   onChanged?: () => void
+  /** Chỉ bật chuyển động ở giao diện sinh viên. */
+  animate?: boolean
 }) {
   const { t, i18n } = useTranslation()
   const { notify } = useAppStore()
@@ -116,7 +119,7 @@ export function BillDetailDialog({
       {bill.milestones.length > 0 && (
         <section>
           <h3 className="text-app mb-2 font-semibold">{t('roomUtility.milestonesTitle')}</h3>
-          <BillTimeline bill={bill} />
+          <BillTimeline bill={bill} animate={animate} />
         </section>
       )}
 

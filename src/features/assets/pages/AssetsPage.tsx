@@ -516,8 +516,8 @@ function AddAssetModal({ onClose, onSuccess }: { onClose: () => void; onSuccess:
 
   const [isSaving, setIsSaving] = useState(false)
 
-  const { buildings } = useBuildings({ size: 10 })
-  const { floors } = useFloors({ size: 10, buildingId })
+  const { buildings } = useBuildings({ size: 100, status: 'active' })
+  const { floors } = useFloors({ size: 100, buildingId, status: 'active' })
   const { rooms } = useRooms({ size: 10, buildingId, floorId })
 
   const handleSave = async () => {
@@ -757,7 +757,7 @@ export function AssetsPage() {
     buildingId: buildingFilter === 'all' ? '' : buildingFilter,
   })
 
-  const { buildings } = useBuildings({ size: 10 })
+  const { buildings } = useBuildings({ size: 100, status: 'active' })
 
   const allBeds = rooms.flatMap((room) =>
     room.beds.map((bed): ManagedBed => ({

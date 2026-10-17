@@ -181,6 +181,13 @@ export const MAIN_NAVIGATION: (SidebarNavigationItem & { path: AppRoutePath })[]
         permission: PERMISSIONS.IOT_READ,
       },
       {
+        id: 'room-utility-bills',
+        labelKey: 'common.roomUtilityBills',
+        path: ROUTE_PATHS.roomUtilityBills,
+        icon: ReceiptText,
+        anyPermissions: [PERMISSIONS.BILL_MANAGE, PERMISSIONS.IOT_MANAGE],
+      },
+      {
         id: 'iot',
         labelKey: 'common.iot',
         path: ROUTE_PATHS.iot,
