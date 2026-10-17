@@ -11,6 +11,8 @@ export function useRemoteResource<T>(key: string, enabled: boolean, fetch: () =>
   const { notify } = useAppStore()
   const [data, setData] = useState<T | null>(null)
   const [isLoading, setIsLoading] = useState(false)
+  // Lần gọi đầu đã xong (thành công hoặc lỗi): trước đó màn hình hiện khung chờ toàn trang.
+  const [settled, setSettled] = useState(false)
   const [version, setVersion] = useState(0)
 
   // `fetch` là hàm mới mỗi lần render; chỉ gọi lại khi key/enabled/version đổi.
@@ -33,7 +35,10 @@ export function useRemoteResource<T>(key: string, enabled: boolean, fetch: () =>
           if (!cancelled) notify(getErrorMessage(error), 'error')
         })
         .finally(() => {
-          if (!cancelled) setIsLoading(false)
+          if (!cancelled) {
+            setIsLoading(false)
+            setSettled(true)
+          }
         })
     }, 0)
     return () => {
@@ -43,7 +48,7 @@ export function useRemoteResource<T>(key: string, enabled: boolean, fetch: () =>
   }, [key, enabled, version, notify])
 
   const reload = useCallback(() => setVersion((value) => value + 1), [])
-  return { data, isLoading, reload }
+  return { data, isLoading, settled, reload }
 }
 
 /** Một trang dữ liệu phân trang trên server. */
@@ -52,8 +57,9 @@ export function usePagedResource<T>(
   enabled: boolean,
   fetchPage: () => Promise<PaginatedResponse<T>>,
 ) {
-  const { data, isLoading, reload } = useRemoteResource(key, enabled, fetchPage)
+  const { data, isLoading, settled, reload } = useRemoteResource(key, enabled, fetchPage)
   return {
+    settled,
     items: data?.content ?? [],
     totalElements: data?.totalElements ?? 0,
     isLoading,

@@ -5,6 +5,10 @@ import {
   AnimatedNumber,
   Button,
   DataTable,
+  PageSkeleton,
+  SkeletonPageHeader,
+  SkeletonStatCards,
+  SkeletonTablePanel,
   StatCard,
   StatCardGrid,
 } from '../../../common/components'
@@ -252,6 +256,16 @@ export function StudentBillsPage() {
           all: summary.outstandingCount + summary.paidCount,
         }[tab]
       : null
+
+  // Lần tải đầu: cả trang là khung chờ (tiêu đề, 4 thẻ số liệu, tab, bảng, phân trang).
+  if (!summaryResource.settled || !debts.settled)
+    return (
+      <PageSkeleton className="flex min-h-full flex-col gap-3 text-[13px] md:h-full md:min-h-0 md:overflow-hidden">
+        <SkeletonPageHeader title={t('studentDebts.title')} />
+        <SkeletonStatCards count={4} />
+        <SkeletonTablePanel tabs={5} columns={7} className="flex-1" />
+      </PageSkeleton>
+    )
 
   return (
     <div className="flex min-h-full flex-col gap-3 text-[13px] md:h-full md:min-h-0 md:overflow-hidden">

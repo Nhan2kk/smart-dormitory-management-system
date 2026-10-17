@@ -1,3 +1,4 @@
+import { Skeleton } from '../../../common/components/Motion'
 import {
   ArrowRight,
   BedDouble,
@@ -41,6 +42,7 @@ export function StudentResidencyRecordPage() {
   const { user } = useAuthStore()
   const [copied, setCopied] = useState(false)
   const [selectedRecord, setSelectedRecord] = useState<ResidencyRecordResponse | null>(null)
+  // Lần tải đầu đã xong; sau đó không hiện lại khung chờ toàn trang.
 
   const {
     activeRecord,
@@ -51,6 +53,7 @@ export function StudentResidencyRecordPage() {
     setPage,
     setPageSize,
     isLoading,
+    hasLoaded,
     reload,
   } = useStudentResidencyRecord()
 
@@ -189,7 +192,10 @@ export function StudentResidencyRecordPage() {
   ]
 
   return (
-    <div className="flex h-full min-h-0 w-full flex-col gap-3 overflow-hidden text-[13px]">
+    <div
+      aria-busy={isLoading}
+      className="flex h-full min-h-0 w-full flex-col gap-3 overflow-hidden text-[13px]"
+    >
       {/* Header */}
       <header className="flex shrink-0 flex-wrap items-center justify-between gap-2">
         <h1 className="text-app text-[22px] font-semibold">{t('records.student.title')}</h1>
@@ -229,15 +235,20 @@ export function StudentResidencyRecordPage() {
       {/* Content Container */}
       <div className="app-scrollbar flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto pr-1">
         {/* Active Residency Card */}
-        <section className="border-app-border bg-surface flex shrink-0 flex-col rounded-xl border p-3 sm:p-4">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-app-border pb-2.5 sm:pb-3">
+        <section
+          aria-busy={!hasLoaded}
+          className="border-app-border bg-surface flex h-[360px] shrink-0 flex-col overflow-hidden rounded-xl border p-3 sm:p-4"
+        >
+          <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-app-border pb-2.5 sm:pb-3">
             <div className="flex items-center gap-2">
               <FileBadge className="text-primary" size={18} />
               <h2 className="text-app text-sm font-semibold">
                 {t('records.student.currentLocationCard')}
               </h2>
             </div>
-            {activeRecord ? (
+            {!hasLoaded ? (
+              <Skeleton className="h-6 w-28 rounded-full" />
+            ) : activeRecord ? (
               <span className="soft-success status-badge text-[13px] flex items-center gap-1">
                 <CheckCircle2 size={13} />
                 {t('records.student.statusActive')}
@@ -250,8 +261,47 @@ export function StudentResidencyRecordPage() {
             )}
           </div>
 
-          {activeRecord ? (
-            <div className="mt-3 flex flex-col gap-2.5 sm:gap-4">
+          {!hasLoaded ? (
+            <div
+              className="mt-3 min-h-0 flex-1 space-y-3 overflow-hidden"
+              aria-label={t('common.loading')}
+            >
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
+                {Array.from({ length: 4 }, (_, index) => (
+                  <div
+                    key={index}
+                    className="border-app-border bg-surface-muted flex min-w-0 flex-col rounded-lg border px-3 py-2 sm:py-3"
+                  >
+                    <Skeleton className="h-4 w-2/3" />
+                    <div className="mt-0.5 flex items-center gap-2 sm:mt-1">
+                      <Skeleton className="h-4 w-4" />
+                      <Skeleton className="h-5 w-3/5" />
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <div className="border-app-border grid grid-cols-2 gap-x-3 gap-y-2 rounded-lg border p-3 sm:grid-cols-3">
+                {Array.from({ length: 3 }, (_, index) => (
+                  <div
+                    key={index}
+                    className={`space-y-1 ${index === 0 ? 'col-span-2 sm:col-span-1' : ''}`}
+                  >
+                    <Skeleton className="h-4 w-3/4" />
+                    <Skeleton className="h-5 w-4/5" />
+                  </div>
+                ))}
+              </div>
+              <div className="border-app-border flex items-center justify-between gap-3 rounded-lg border p-3">
+                <div className="w-2/3 space-y-2">
+                  <Skeleton className="h-3 w-1/2" />
+                  <Skeleton className="h-5 w-2/3" />
+                  <Skeleton className="h-3 w-full" />
+                </div>
+                <Skeleton className="h-5 w-16" />
+              </div>
+            </div>
+          ) : activeRecord ? (
+            <div className="mt-3 flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto sm:gap-4">
               {/* Location Grid Cards */}
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
                 <div className="border-app-border bg-surface-muted flex min-w-0 flex-col rounded-lg border px-3 py-2 sm:py-3">
@@ -366,7 +416,7 @@ export function StudentResidencyRecordPage() {
               )}
             </div>
           ) : (
-            <div className="text-app-muted py-8 text-center">
+            <div className="text-app-muted grid min-h-0 flex-1 place-items-center py-8 text-center">
               {t('records.student.noActiveRecord')}
             </div>
           )}

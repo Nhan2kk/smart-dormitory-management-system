@@ -12,6 +12,7 @@ export function useStudentResidencyRecord() {
   const [pageSize, setPageSize] = useState(20)
   const [totalElements, setTotalElements] = useState(0)
   const [isLoading, setIsLoading] = useState(true)
+  const [hasLoaded, setHasLoaded] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [reloadKey, setReloadKey] = useState(0)
 
@@ -68,6 +69,7 @@ export function useStudentResidencyRecord() {
       } finally {
         if (!isCancelled) {
           setIsLoading(false)
+          setHasLoaded(true)
         }
       }
     }
@@ -88,6 +90,7 @@ export function useStudentResidencyRecord() {
     setPage,
     setPageSize,
     isLoading,
+    hasLoaded,
     error,
     reload,
   }

@@ -13,7 +13,7 @@ import {
   Wrench,
   Zap,
 } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
@@ -106,6 +106,12 @@ export function StudentDashboardPage() {
     new Intl.NumberFormat(locale, { maximumFractionDigits: 3 }).format(value)
   const text = (value?: string | null) => value?.trim() || '—'
   const chartData = usage.data?.chart ?? []
+  // Lần tải đầu: cả trang dạng wireframe (tiêu đề thẻ, nút, liên kết cũng thành khối xám).
+  const anyPending =
+    [profile, residenceResource, debts, payments, usage].some((r) => r.pending) ||
+    notifications.loading
+  const [ready, setReady] = useState(false)
+  if (!ready && !anyPending) setReady(true)
   const notificationState: ResourceState = {
     pending: notifications.loading,
     error: Boolean(notifications.error),
@@ -154,7 +160,10 @@ export function StudentDashboardPage() {
           })}
         </h1>
       </header>
-      <div className="student-dashboard-grid motion-stagger grid gap-3 xl:grid-cols-12 xl:grid-rows-[minmax(340px,auto)_minmax(180px,auto)_minmax(360px,auto)]">
+      <div
+        aria-busy={!ready}
+        className={`student-dashboard-grid motion-stagger ${ready ? '' : 'motion-wireframe'} grid gap-3 xl:grid-cols-12 xl:grid-rows-[minmax(340px,auto)_minmax(180px,auto)_minmax(360px,auto)]`}
+      >
         <section className="student-dashboard-card border-app-border bg-surface min-h-[324px] min-w-0 rounded-xl border p-4 xl:col-span-4">
           <div className="flex min-h-6 items-center justify-between gap-2">
             <h2 className="text-app text-sm font-semibold">{t('studentDashboard.studentInfo')}</h2>

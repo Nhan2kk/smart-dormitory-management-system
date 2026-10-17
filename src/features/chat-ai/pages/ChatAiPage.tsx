@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
 import { useAuthStore } from '../../../app/store/auth.store'
-import { LoadingOverlay } from '../../../common/components/LoadingOverlay'
+import { PageSkeleton, Skeleton, SkeletonList } from '../../../common/components'
 import { getErrorMessage } from '../../../common/services/interceptor'
 import { ChatConversationList } from '../components/ChatConversationList'
 import { ChatWorkspace } from '../components/ChatWorkspace'
@@ -30,8 +30,35 @@ export function ChatAiPage() {
     if (chat.loadError) notify(getErrorMessage(chat.loadError), 'error')
   }, [chat.loadError, notify])
 
+  // Đang tải: cả trang là khung chờ (danh sách hội thoại bên trái, khung chat và ô nhập bên phải).
   if (chat.isLoadingBootstrap) {
-    return <LoadingOverlay className="h-full" title={t('chatAssistant.loading')} />
+    return (
+      <PageSkeleton className="relative flex h-full min-h-0 flex-col gap-3 text-[13px]">
+        <header className="flex h-14 shrink-0 items-center">
+          <h1 className="text-app text-[22px] font-semibold">{t('chatAssistant.title')}</h1>
+        </header>
+        <div className="relative flex min-h-0 flex-1 gap-3">
+          <SkeletonList items={7} className="hidden shrink-0 lg:flex lg:w-[320px] xl:w-[360px]" />
+          <section className="border-app-border bg-surface flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-xl border">
+            <div className="border-app-border flex h-14 shrink-0 items-center gap-3 border-b px-4">
+              <Skeleton className="h-9 w-9 rounded-full" />
+              <Skeleton className="h-4 w-48" />
+            </div>
+            <div className="flex flex-1 flex-col gap-4 overflow-hidden p-4">
+              {[0, 1, 2, 3].map((i) => (
+                <div key={i} className={`flex gap-2 ${i % 2 ? 'justify-end' : ''}`}>
+                  {i % 2 === 0 && <Skeleton className="h-8 w-8 shrink-0 rounded-full" />}
+                  <Skeleton className={`h-16 rounded-2xl ${i % 2 ? 'w-1/3' : 'w-1/2'}`} />
+                </div>
+              ))}
+            </div>
+            <div className="border-app-border shrink-0 border-t p-3">
+              <Skeleton className="h-12 w-full rounded-xl" />
+            </div>
+          </section>
+        </div>
+      </PageSkeleton>
+    )
   }
 
   if (!chat.bootstrap) {

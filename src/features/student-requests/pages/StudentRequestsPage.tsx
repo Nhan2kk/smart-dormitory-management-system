@@ -1,3 +1,4 @@
+import { DatePicker } from '../../../common/components/DateTimePicker'
 import { FilePreviewLink } from '../../../common/components/FilePreview/FilePreview'
 import { MultiFileUpload } from '../../../common/components/MultiFileUpload/MultiFileUpload'
 /*eslint-disable */
@@ -51,7 +52,14 @@ import {
   StatCard,
   StatCardGrid,
 } from '../../../common/components'
-import { SkeletonCard, motionIndex } from '../../../common/components/Motion'
+import {
+  PageSkeleton,
+  SkeletonCard,
+  SkeletonPageHeader,
+  SkeletonStatCards,
+  SkeletonTablePanel,
+  motionIndex,
+} from '../../../common/components/Motion'
 import { EMPTY_ROOM_TRANSFER_DRAFT } from '../../../common/constants'
 import { PERMISSIONS } from '../../../common/constants/permissions'
 import { getErrorMessage } from '../../../common/services/interceptor'
@@ -150,6 +158,9 @@ export function StudentRequestsPage() {
   const { notify } = useAppStore()
   const { user } = useAuthStore()
   const { requests, isLoading: requestsLoading, reload } = useMyRequests()
+  // Lần tải đầu đã xong; trước đó cả trang là khung chờ.
+  const [ready, setReady] = useState(false)
+  if (!ready && !requestsLoading) setReady(true)
   const [currentLocation, setCurrentLocation] = useState<RoomTransferPlace>(EMPTY_LOCATION)
   /** null = đang kiểm tra / không xác định được; false = chưa có chỗ ở KTX. */
   const [isResident, setIsResident] = useState<boolean | null>(null)
@@ -551,6 +562,15 @@ export function StudentRequestsPage() {
     ...allowedKinds.map((kind) => ({ key: kind, count: kindCount(kind) })),
   ]
 
+  if (!ready)
+    return (
+      <PageSkeleton className="flex h-full min-h-0 flex-col gap-3 overflow-hidden text-[13px]">
+        <SkeletonPageHeader title={t('studentRequests.title')} actions={['w-36']} />
+        <SkeletonStatCards count={4} />
+        <SkeletonTablePanel toolbar tabs={4} columns={7} className="flex-1" />
+      </PageSkeleton>
+    )
+
   return (
     <section className="flex h-full min-h-0 flex-col gap-3 overflow-hidden text-[13px]">
       <header className="flex h-14 shrink-0 items-center justify-between gap-3">
@@ -886,12 +906,11 @@ function RoomCheckoutFields({
         <span className="text-app mb-1 block font-semibold">
           {t('studentRequests.form.checkoutDate')} *
         </span>
-        <input
+        <DatePicker
           required
-          type="date"
           min={todayIso()}
           value={draft.checkoutDate}
-          onChange={(event) => update('checkoutDate', event.target.value)}
+          onChange={(value) => update('checkoutDate', value)}
           className="border-app-border bg-surface-muted text-app focus-token w-full rounded-lg border p-2.5"
         />
       </label>
@@ -899,13 +918,12 @@ function RoomCheckoutFields({
         <span className="text-app mb-1 block font-semibold">
           {t('studentRequests.form.preferredInspectionDate')} *
         </span>
-        <input
+        <DatePicker
           required
-          type="date"
           min={todayIso()}
           max={draft.checkoutDate ? dayBefore(draft.checkoutDate) : undefined}
           value={draft.preferredInspectionDate}
-          onChange={(event) => update('preferredInspectionDate', event.target.value)}
+          onChange={(value) => update('preferredInspectionDate', value)}
           className="border-app-border bg-surface-muted text-app focus-token w-full rounded-lg border p-2.5"
         />
         <span className="text-app-muted mt-1 block">

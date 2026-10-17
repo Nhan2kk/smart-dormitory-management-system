@@ -126,6 +126,23 @@
   }
 }
 
+/*
+ * Wireframe khi tải lần đầu: đặt lên khung chứa để tiêu đề, liên kết và nút bên trong hiện thành
+ * khối xám (giữ nguyên kích thước nên khi có dữ liệu không bị nhảy). Không bấm được trong lúc này.
+ */
+.motion-wireframe :is(h2, h3, a, button) {
+  color: transparent !important;
+  background: var(--color-surface-muted) !important;
+  border-color: transparent !important;
+  border-radius: 0.375rem;
+  box-shadow: none !important;
+  pointer-events: none;
+  user-select: none;
+}
+.motion-wireframe :is(h2, h3, a, button) * {
+  visibility: hidden;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .motion-skeleton::after,
   .motion-rise,

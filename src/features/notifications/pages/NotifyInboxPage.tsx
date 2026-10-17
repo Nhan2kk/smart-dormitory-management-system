@@ -20,8 +20,13 @@ import { useNavigate } from 'react-router'
 import { useNotificationStore } from '../../../app/store/notification.store'
 import { useAuthStore } from '../../../app/store/auth.store'
 import { useAppStore } from '../../../app/store'
-import { Button, Pagination } from '../../../common/components'
-import { LoadingOverlay } from '../../../common/components/LoadingOverlay'
+import {
+  Button,
+  PageSkeleton,
+  Pagination,
+  Skeleton,
+  SkeletonList,
+} from '../../../common/components'
 import type { NotificationKind, SystemNotification } from '../../../common/types'
 import { formatDateTime } from '../../../common/utils/date'
 
@@ -111,6 +116,35 @@ export function NotifyInboxPage() {
   const formatDate = (value: string, includeSeconds = false) =>
     formatDateTime(value, { seconds: includeSeconds })
 
+  // Chưa có thông báo nào và đang tải: cả trang là khung chờ (ô tìm kiếm, bộ lọc, danh sách, phân trang).
+  if (loading && notifications.length === 0)
+    return (
+      <PageSkeleton className="flex h-full min-h-0 flex-col gap-3 overflow-hidden text-[13px]">
+        <header className="flex h-14 shrink-0 items-center">
+          <h1 className="text-app text-[24px] font-semibold">{t('notifyInbox.title')}</h1>
+        </header>
+        <div className="flex shrink-0 flex-wrap gap-3 lg:flex-nowrap">
+          <Skeleton className="h-10 min-w-0 flex-1 basis-full rounded-xl lg:max-w-md lg:basis-auto" />
+          <div className="flex gap-2">
+            {[0, 1, 2, 3].map((i) => (
+              <Skeleton key={i} className="h-10 w-24 rounded-lg" />
+            ))}
+          </div>
+        </div>
+        <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+          <SkeletonList items={8} className="min-h-0 flex-1 rounded-b-none" />
+          <div className="border-app-border bg-surface flex shrink-0 items-center justify-between rounded-b-xl border border-t-0 p-3">
+            <div className="flex gap-2">
+              <Skeleton className="h-8 w-8 rounded-lg" />
+              <Skeleton className="h-8 w-8 rounded-lg" />
+              <Skeleton className="h-8 w-16 rounded-lg" />
+            </div>
+            <Skeleton className="h-3.5 w-32" />
+          </div>
+        </div>
+      </PageSkeleton>
+    )
+
   return (
     <div className="flex h-full min-h-0 flex-col gap-3 overflow-hidden text-[13px]">
       <header className="flex h-14 shrink-0 items-center gap-4">
@@ -162,9 +196,7 @@ export function NotifyInboxPage() {
 
       <section className="border-app-border bg-surface flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border shadow-sm">
         <div className="app-scrollbar min-h-0 flex-1 overflow-y-auto">
-          {loading && notifications.length === 0 ? (
-            <LoadingOverlay title={t('notifications.loading')} />
-          ) : visibleItems.length === 0 ? (
+          {visibleItems.length === 0 ? (
             <div className="py-16 text-center">
               <BellRing className="text-app-muted mx-auto" size={34} />
               <p className="text-app mt-3 font-semibold">{t('notifyInbox.emptyTitle')}</p>

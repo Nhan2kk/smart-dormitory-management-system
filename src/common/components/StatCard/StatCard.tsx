@@ -1,7 +1,7 @@
 import { ArrowDown, ArrowRight, ArrowUp } from 'lucide-react'
 import type { ReactNode } from 'react'
 import type { StatCardProps, StatCardTone, StatCardTrend } from '../../types'
-import { Skeleton } from '../Motion'
+import '../Motion/motion.css'
 
 const TONE_CLASS: Record<StatCardTone, string> = {
   blue: 'stat-tone-blue',
@@ -103,7 +103,12 @@ export function StatCard({
       <div className="flex min-w-0 flex-1 flex-col">
         <span className="text-app-muted truncate text-[13px] font-medium">{label}</span>
         {loading ? (
-          <Skeleton className="mt-1.5 h-7 w-24" />
+          // Skeleton dùng cùng cỡ chữ/khoảng cách với giá trị thật để khi có dữ liệu không bị nhảy.
+          <span className="mt-1 flex" aria-hidden="true">
+            <span className="motion-skeleton text-[22px] leading-tight font-bold text-transparent select-none">
+              000.000
+            </span>
+          </span>
         ) : (
           <span className="mt-1 flex min-w-0 items-baseline gap-1">
             <strong className="text-app truncate text-[22px] leading-tight font-bold tracking-tight">
@@ -112,7 +117,20 @@ export function StatCard({
             {unit && <span className="text-app-muted text-[13px] font-medium">{unit}</span>}
           </span>
         )}
-        {extra && !loading && <div className="mt-1.5 flex min-w-0">{extra}</div>}
+        {extra && (
+          <div className="mt-1.5 flex min-w-0">
+            {loading ? (
+              <span
+                aria-hidden="true"
+                className="motion-skeleton inline-flex rounded-full px-2.5 py-0.5 text-[13px] font-medium text-transparent select-none"
+              >
+                00,00 kWh
+              </span>
+            ) : (
+              extra
+            )}
+          </div>
+        )}
         {meta && meta.length > 0 && !loading && (
           <dl className="text-app-muted mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-[13px]">
             {meta.slice(0, 2).map((item, index) => (

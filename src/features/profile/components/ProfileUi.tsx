@@ -1,3 +1,4 @@
+import { Skeleton } from '../../../common/components/Motion'
 import type { LucideIcon } from 'lucide-react'
 import { CircleUserRound } from 'lucide-react'
 import type { ReactNode } from 'react'
@@ -10,6 +11,7 @@ export function ProfileSection({
   className = '',
   contentClassName = '',
   embedded = false,
+  loading = false,
 }: {
   title: string
   icon: LucideIcon
@@ -17,6 +19,7 @@ export function ProfileSection({
   className?: string
   contentClassName?: string
   embedded?: boolean
+  loading?: boolean
 }) {
   return (
     <section
@@ -28,9 +31,12 @@ export function ProfileSection({
     >
       <h2 className="text-app mb-2.5 flex items-center gap-2 text-sm font-semibold">
         <span className="soft-primary grid h-6 w-6 place-items-center rounded-lg">
-          <Icon size={15} />
+          {loading ? <Skeleton className="h-6 w-6 rounded-lg" /> : <Icon size={15} />}
         </span>
-        {title}
+        <span className="relative">
+          <span className={loading ? 'invisible' : ''}>{title}</span>
+          {loading && <Skeleton className="absolute inset-0" />}
+        </span>
       </h2>
       <div className={contentClassName}>{children}</div>
     </section>
@@ -42,11 +48,12 @@ export function ProfileAvatar({
   previewUrl,
   className = 'h-28 w-28',
 }: {
-  profile: StudentAccountProfile
+  profile: StudentAccountProfile | null
   previewUrl?: string
   /** Kích thước avatar (class Tailwind h-/w-), mặc định 112px. */
   className?: string
 }) {
+  if (!profile) return <Skeleton className={`ring-surface rounded-full ring-4 ${className}`} />
   return (
     <div
       className={`soft-secondary ring-surface grid place-items-center overflow-hidden rounded-full ring-4 ${className}`}
@@ -64,10 +71,21 @@ export function ProfileAvatar({
   )
 }
 
-export function ProfileField({ label, children }: { label: string; children: ReactNode }) {
+export function ProfileField({
+  label,
+  children,
+  loading = false,
+}: {
+  label: string
+  children: ReactNode
+  loading?: boolean
+}) {
   return (
     <div className="bg-surface-muted/60 min-w-0 rounded-lg px-2.5 py-1.5 xl:bg-transparent xl:p-0">
-      <span className="text-app-muted block text-xs xl:text-[13px]">{label}</span>
+      <span className="text-app-muted relative block text-xs xl:text-[13px]">
+        <span className={loading ? 'invisible' : ''}>{label}</span>
+        {loading && <Skeleton className="absolute inset-y-0 left-0 w-3/4" />}
+      </span>
       {children}
     </div>
   )
