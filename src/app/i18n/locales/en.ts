@@ -3551,7 +3551,6 @@ export const en = {
   },
   checkIn: {
     overview: {
-      subtitle: 'Your check-in information and dormitory stay status',
       currentPlaceHint: 'Current accommodation',
       chosenPlaceHint: 'From your registration',
       stepHints: {

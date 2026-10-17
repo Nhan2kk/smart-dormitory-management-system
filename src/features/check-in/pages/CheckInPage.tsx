@@ -42,7 +42,9 @@ import {
   updateAssetEvaluation,
 } from '../api/check-in.api'
 import { AssetChecklist } from '../components/AssetChecklist'
+import { CheckInOverviewSkeleton } from '../components/CheckInOverviewSkeleton'
 import { CheckInStatusOverview } from '../components/CheckInStatusOverview'
+import { overviewStateOf, readLastCheckInView, saveLastCheckInView } from '../utils/check-in-view'
 import { registrationApi } from '../../dormitory-registration/api/registration.api'
 import { residencyRecordApi } from '../../records/api/residency-record.api'
 import { formatDate, formatDateTime } from '../../../common/utils/date'
@@ -73,12 +75,15 @@ export function CheckInPage() {
   const [residency, setResidency] = useState<ResidencyRecordResponse | null>(null)
   const [registration, setRegistration] = useState<RegistrationRecord | null>(null)
 
+  const [lastView] = useState(readLastCheckInView)
+
   useEffect(() => {
     const load = async () => {
       try {
         const pending = await getPendingCheckIn()
         setRecord(pending)
-        if (!pending) {
+        if (pending) saveLastCheckInView('pending')
+        else {
           // Thiếu quyền xem một trong hai thì coi như không có, không chặn màn hình.
           const [active, mine] = await Promise.all([
             residencyRecordApi.getMine().catch(() => null),
@@ -86,6 +91,7 @@ export function CheckInPage() {
           ])
           setResidency(active)
           setRegistration(mine)
+          saveLastCheckInView(overviewStateOf(active, mine))
         }
       } catch (e) {
         notify(getErrorMessage(e), 'error')
@@ -96,7 +102,13 @@ export function CheckInPage() {
     void load()
   }, [notify])
 
-  if (isLoading) return <CheckInSkeleton />
+  // Khung chờ theo màn đã hiện ở lần trước để khớp giao diện sắp hiện (không biết trước khi có dữ liệu).
+  if (isLoading)
+    return lastView === 'pending' ? (
+      <CheckInSkeleton />
+    ) : (
+      <CheckInOverviewSkeleton view={lastView} />
+    )
   if (!record) return <CheckInStatusOverview residency={residency} registration={registration} />
 
   const locked = Boolean(record.lockedAt)

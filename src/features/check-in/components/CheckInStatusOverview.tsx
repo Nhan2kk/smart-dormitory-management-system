@@ -11,7 +11,6 @@ import {
   Hourglass,
   KeyRound,
   Layers,
-  ReceiptText,
   Wrench,
   Zap,
   type LucideIcon,
@@ -22,11 +21,10 @@ import { useNavigate } from 'react-router'
 import { ROUTE_PATHS } from '../../../app/router/route.constants'
 import type { RegistrationRecord, ResidencyRecordResponse } from '../../../common/types'
 import { formatDate } from '../../../common/utils/date'
+import { overviewStateOf } from '../utils/check-in-view'
 import './check-in-overview.css'
 
-/** Đơn đăng ký còn đang đi tới bước nhận phòng (chưa bị từ chối / hủy / hết hạn / trả phòng). */
-const IN_PROGRESS = ['pending_payment', 'paid', 'approved'] as const
-const CARD = 'border-app-border bg-surface rounded-2xl border shadow-sm'
+const CARD = 'border-app-border bg-surface rounded-xl border'
 
 /** Số bước đã xong trên tiến trình Đăng ký → Thanh toán → Nhận phòng. */
 function stepOf(
@@ -39,14 +37,14 @@ function stepOf(
   return 0
 }
 
-/** Các chấm "pháo giấy" quanh biểu tượng trạng thái: vị trí (%), góc xoay và màu theo tone. */
+/** Các chấm "pháo giấy" quanh biểu tượng: vị trí (%), góc xoay, màu theo token hệ thống. */
 const CONFETTI = [
-  { top: 8, left: 12, rotate: -35, tone: 'stat-tone-red' },
-  { top: 34, left: 2, rotate: 20, tone: 'stat-tone-green' },
-  { top: 66, left: 8, rotate: -15, tone: 'stat-tone-orange' },
-  { top: 6, left: 82, rotate: 40, tone: 'stat-tone-orange' },
-  { top: 36, left: 96, rotate: -25, tone: 'stat-tone-red' },
-  { top: 68, left: 90, rotate: 30, tone: 'stat-tone-blue' },
+  { top: 8, left: 12, rotate: -35, tone: 'ci-tone-primary' },
+  { top: 34, left: 2, rotate: 20, tone: 'ci-tone-success' },
+  { top: 66, left: 8, rotate: -15, tone: 'ci-tone-warning' },
+  { top: 6, left: 82, rotate: 40, tone: 'ci-tone-warning' },
+  { top: 36, left: 96, rotate: -25, tone: 'ci-tone-primary' },
+  { top: 68, left: 90, rotate: 30, tone: 'ci-tone-success' },
 ] as const
 
 /** Hình tòa nhà + cây mờ trang trí hai bên thẻ chính (vẽ bằng currentColor). */
@@ -103,16 +101,15 @@ export function CheckInStatusOverview({
 }) {
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const inProgress =
-    !residency && registration && (IN_PROGRESS as readonly string[]).includes(registration.status)
-  const state = residency ? 'checkedIn' : inProgress ? 'processing' : 'notRegistered'
+  const state = overviewStateOf(residency, registration)
+  const inProgress = state === 'processing'
   const step = stepOf(inProgress ? registration : null, residency)
   const date = (value?: string | null) => (value ? formatDate(new Date(value)) : '—')
 
   const hero: Record<typeof state, { icon: LucideIcon; tone: string }> = {
-    checkedIn: { icon: Check, tone: 'stat-tone-green' },
-    processing: { icon: Hourglass, tone: 'stat-tone-orange' },
-    notRegistered: { icon: ClipboardList, tone: 'stat-tone-violet' },
+    checkedIn: { icon: Check, tone: 'ci-tone-success' },
+    processing: { icon: Hourglass, tone: 'ci-tone-warning' },
+    notRegistered: { icon: ClipboardList, tone: 'ci-tone-primary' },
   }
   const Hero = hero[state].icon
 
@@ -133,9 +130,9 @@ export function CheckInStatusOverview({
       : null
 
   const steps = [
-    { key: 'register', icon: ClipboardList, tone: 'stat-tone-red' },
-    { key: 'payment', icon: CreditCard, tone: 'stat-tone-blue' },
-    { key: 'checkIn', icon: KeyRound, tone: 'stat-tone-green' },
+    { key: 'register', icon: ClipboardList, tone: 'ci-tone-primary' },
+    { key: 'payment', icon: CreditCard, tone: 'ci-tone-primary' },
+    { key: 'checkIn', icon: KeyRound, tone: 'ci-tone-primary' },
   ] as const
 
   const description =
@@ -156,19 +153,19 @@ export function CheckInStatusOverview({
           {
             key: 'record',
             icon: FileText,
-            tone: 'stat-tone-red',
+            tone: 'ci-tone-primary',
             path: ROUTE_PATHS.studentResidencyRecord,
           },
           {
             key: 'utilities',
             icon: Zap,
-            tone: 'stat-tone-blue',
+            tone: 'ci-tone-primary',
             path: ROUTE_PATHS.studentUtilities,
           },
           {
             key: 'requests',
             icon: Wrench,
-            tone: 'stat-tone-green',
+            tone: 'ci-tone-primary',
             path: ROUTE_PATHS.studentRequests,
           },
         ].map((item) => ({
@@ -184,16 +181,11 @@ export function CheckInStatusOverview({
         }))
 
   return (
-    <div className="app-scrollbar flex h-full min-h-0 flex-col gap-4 overflow-y-auto text-[13px]">
+    <div className="app-scrollbar flex h-full min-h-0 flex-col gap-3 overflow-y-auto text-[13px]">
       {/* Header: ô biểu tượng + tiêu đề + mô tả ngắn */}
-      <header className="flex shrink-0 items-center gap-4">
-        <span className="soft-primary grid h-14 w-14 shrink-0 place-items-center rounded-2xl">
-          <Building2 size={26} aria-hidden="true" />
-        </span>
-        <div className="min-w-0">
-          <h1 className="text-app text-[24px] leading-tight font-bold">{t('checkIn.title')}</h1>
-          <p className="text-app-muted mt-0.5">{t('checkIn.overview.subtitle')}</p>
-        </div>
+      {/* Header cùng kiểu các màn sinh viên khác: chỉ tiêu đề, cao h-14. */}
+      <header className="flex h-14 shrink-0 items-center">
+        <h1 className="text-app text-[22px] font-semibold">{t('checkIn.title')}</h1>
       </header>
 
       {/* Thẻ trạng thái: biểu tượng có pháo giấy, tiêu đề, mô tả, tiến trình 3 bước, nút chính */}
@@ -223,11 +215,11 @@ export function CheckInStatusOverview({
             ))}
           <span className="ci-badge">
             <span className="ci-badge-core">
-              <Hero size={30} strokeWidth={3} aria-hidden="true" />
+              <Hero size={30} strokeWidth={2.5} aria-hidden="true" />
             </span>
           </span>
         </div>
-        <h2 className={`${hero[state].tone} ci-title mt-4 text-[22px] font-bold`}>
+        <h2 className="text-app mt-4 text-lg font-semibold">
           {t(`checkIn.overview.${state}.title`)}
         </h2>
         <p className="text-app-muted mt-1.5 max-w-xl text-[14px] leading-relaxed">{description}</p>
@@ -281,10 +273,7 @@ export function CheckInStatusOverview({
       {place && (
         <section className={`${CARD} motion-rise shrink-0 p-4 sm:p-5`}>
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-app flex items-center gap-2.5 text-[16px] font-bold">
-              <span className="soft-primary grid h-8 w-8 place-items-center rounded-lg">
-                <ReceiptText size={17} aria-hidden="true" />
-              </span>
+            <h3 className="text-app text-sm font-semibold">
               {t(
                 state === 'checkedIn'
                   ? 'checkIn.overview.yourPlace'
@@ -304,10 +293,10 @@ export function CheckInStatusOverview({
           <dl className="motion-stagger mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
             {(
               [
-                ['building', Building2, place.building, 'stat-tone-red'],
-                ['floor', Layers, place.floor, 'stat-tone-blue'],
-                ['room', KeyRound, place.room, 'stat-tone-orange'],
-                ['bed', BedDouble, place.bed, 'stat-tone-green'],
+                ['building', Building2, place.building, 'ci-tone-primary'],
+                ['floor', Layers, place.floor, 'ci-tone-primary'],
+                ['room', KeyRound, place.room, 'ci-tone-primary'],
+                ['bed', BedDouble, place.bed, 'ci-tone-primary'],
               ] as const
             ).map(([key, Icon, value, tone]) => (
               <div
@@ -358,7 +347,7 @@ export function CheckInStatusOverview({
                 {done ? <Check size={20} strokeWidth={3} /> : <Icon size={21} aria-hidden="true" />}
               </span>
               <span className="min-w-0 flex-1">
-                <span className="text-app block text-[15px] font-bold">{title}</span>
+                <span className="text-app block text-sm font-semibold">{title}</span>
                 <span className="text-app-muted mt-0.5 block">{hint}</span>
               </span>
             </>

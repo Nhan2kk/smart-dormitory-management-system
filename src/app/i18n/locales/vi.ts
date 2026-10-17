@@ -3543,7 +3543,6 @@ export const vi = {
   },
   checkIn: {
     overview: {
-      subtitle: 'Thông tin nhận phòng và tình trạng lưu trú của bạn tại ký túc xá',
       currentPlaceHint: 'Thông tin phòng ở hiện tại',
       chosenPlaceHint: 'Theo đơn đăng ký của bạn',
       stepHints: {
@@ -3590,7 +3589,7 @@ export const vi = {
         requests: { title: 'Yêu cầu', hint: 'Sửa chữa, chuyển phòng, trả phòng' },
       },
     },
-    title: 'Nhận phòng KTX',
+    title: 'Nhận phòng ký túc xá',
     subtitle: 'Kiểm tra tài sản được bàn giao và xác nhận nhận phòng',
     steps: {
       inspect: 'Kiểm tra tài sản',
