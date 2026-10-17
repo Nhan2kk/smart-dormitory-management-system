@@ -102,6 +102,22 @@ export const en = {
     },
   },
   roomUtility: {
+    policyCard: {
+      title: 'Payment rules',
+      viewAll: 'View all',
+      close: 'Meter close',
+      due: 'Due',
+      dueSoon: 'Reminder',
+      dueSoonValue: '{{hours}} hours before, from {{time}}',
+      daily: 'Overdue notice',
+      dailyValue: 'Daily at {{hour}}:00 after due, until paid',
+      afterDue: 'After due',
+      afterDueValue: '{{days}} days, until {{time}}',
+    },
+    periodRange: 'Period {{from}} – {{to}}',
+    emptyHint:
+      'Bills are issued after each meter closing of your room. When one is issued, it appears here with its payment deadline.',
+    policyButton: 'Rules',
     configurationInfo: 'Configuration details',
     dayUnit: 'Days',
     hourUnit: 'Hours',
@@ -660,6 +676,26 @@ export const en = {
     english: 'English',
   },
   dateTimePicker: {
+    chooseRange: 'Choose a date range',
+    datePlaceholder: 'Choose a date',
+    today: 'Today',
+    month: 'Month',
+    year: 'Year',
+    rangePlaceholder: 'Choose a date or date range',
+    range: 'Date range',
+    single: 'Single day',
+    day: 'Day',
+    from: 'From date',
+    to: 'To date',
+    chooseDay: 'Choose a date',
+    chooseStart: 'Choose a start date',
+    chooseEnd: 'Choose an end date',
+    chooseSingle: 'Choose one day',
+    days_one: '{{count}} day',
+    days_other: '{{count}} days',
+    fromDate: 'From {{date}}',
+    toDate: 'To {{date}}',
+
     placeholder: 'dd/mm/yyyy --:--',
     prevMonth: 'Previous month',
     nextMonth: 'Next month',
@@ -681,6 +717,12 @@ export const en = {
     logout: 'Logout',
     accountMenu: 'Open account menu',
     notificationTitle: 'Notification',
+    toastTitles: {
+      success: 'Success',
+      warning: 'Warning',
+      error: 'Something went wrong',
+    },
+    dismissToast: 'Dismiss notification',
     requestForbidden: 'You do not have permission to access this resource.',
     sessionExpired: 'Your session has expired. Please sign in again.',
     logoutConfirmTitle: 'Confirm logout',
@@ -1904,6 +1946,10 @@ export const en = {
     title: 'Notifications',
     unread: '{{count}} unread notifications',
     markAll: 'Mark all read',
+    tabAll: 'All',
+    tabUnread: 'Unread',
+    tabsLabel: 'Filter notifications',
+    bellLabel: 'Notifications, {{count}} unread',
     empty: 'You have no notifications.',
     open: 'Open related page',
     loading: 'Loading notifications...',
@@ -2736,7 +2782,7 @@ export const en = {
     noOutstanding: 'You have no outstanding payments.',
     morePayments: '{{count}} more items. See all on the Debts page.',
     debtScope:
-      'Personal debts, from the same source as the Debts page. Room utility bills are shown separately on the Utilities page.',
+      'Personal debts, from the same source as the Debts page. Room utility bills are shown alongside consumption on the Utilities page.',
     usageScope:
       'This month’s total consumption for room {{room}}, not your personal meter reading.',
     greeting: 'Hello, {{name}}!',
@@ -3504,6 +3550,54 @@ export const en = {
     },
   },
   checkIn: {
+    overview: {
+      subtitle: 'Your check-in information and dormitory stay status',
+      currentPlaceHint: 'Current accommodation',
+      chosenPlaceHint: 'From your registration',
+      stepHints: {
+        register: 'Pick a building, room and bed while a campaign is open.',
+        payment: 'Pay before the deadline to keep your bed; the office reviews it.',
+        checkIn: 'Check the room assets and sign the handover record here.',
+      },
+      checkedIn: {
+        title: 'You have checked in',
+        description: 'Your handover is complete. You have been staying here since {{date}}.',
+        action: 'View residency record',
+      },
+      processing: {
+        title: 'Your registration is being processed',
+        pending_payment:
+          'Your bed is on hold but not paid yet. Pay before the deadline so the office can create your check-in record.',
+        paid: 'Payment received. The office is reviewing your registration; the check-in record will appear here once created.',
+        approved:
+          'Your registration is approved. The office will create your check-in record; then you check the assets and sign here.',
+        action: 'View registration',
+      },
+      notRegistered: {
+        title: 'You have not registered for the dormitory',
+        description:
+          'Register and pay first. After the office approves it, your check-in record will appear here.',
+        previous:
+          'Latest registration: {{status}}. You can register again while a campaign is open.',
+        action: 'Register',
+      },
+      steps: { register: 'Register', payment: 'Payment', checkIn: 'Check-in' },
+      yourPlace: 'Your accommodation',
+      chosenPlace: 'Bed chosen at registration',
+      fields: {
+        building: 'Building',
+        floor: 'Floor',
+        room: 'Room',
+        bed: 'Bed',
+        startDate: 'Stay started',
+        endDate: 'Expected end',
+      },
+      shortcuts: {
+        record: { title: 'Residency record', hint: 'Accommodation info and history' },
+        utilities: { title: 'Utilities', hint: 'Usage and room bills' },
+        requests: { title: 'Requests', hint: 'Repairs, transfers, check-out' },
+      },
+    },
     title: 'Dorm Check-in',
     subtitle: 'Inspect handed-over assets and confirm room check-in',
     steps: {

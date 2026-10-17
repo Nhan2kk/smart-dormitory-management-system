@@ -102,6 +102,22 @@ export const vi = {
     },
   },
   roomUtility: {
+    policyCard: {
+      title: 'Quy định đóng tiền',
+      viewAll: 'Xem đầy đủ',
+      close: 'Chốt số',
+      due: 'Hạn đóng',
+      dueSoon: 'Nhắc trước hạn',
+      dueSoonValue: 'Trước {{hours}} giờ, từ {{time}}',
+      daily: 'Nhắc nợ',
+      dailyValue: '{{hour}}:00 mỗi ngày sau hạn, đến khi đóng',
+      afterDue: 'Sau quá hạn',
+      afterDueValue: '{{days}} ngày, đến {{time}}',
+    },
+    periodRange: 'Kỳ {{from}} – {{to}}',
+    emptyHint:
+      'Hóa đơn được phát hành sau mỗi kỳ chốt số điện nước của phòng. Khi có, hóa đơn sẽ hiện ở đây kèm hạn thanh toán.',
+    policyButton: 'Quy định',
     configurationInfo: 'Thông tin cấu hình',
     dayUnit: 'Ngày',
     hourUnit: 'Giờ',
@@ -172,11 +188,11 @@ export const vi = {
       m58: 'Phòng đã đóng tiền điện nước',
       m59: 'Chọn thời điểm cấu hình bắt đầu có hiệu lực',
       m60: 'Hạn đóng phải sau thời điểm chốt ít nhất 1 ngày ở mọi tháng',
-      m61: 'Cảnh báo cuối phải nằm trong thời gian ân hạn (ít hơn ân hạn × 24 giờ)',
-      m62: 'Mốc đề nghị kỷ luật phải sau khi hết ân hạn',
+      m61: 'Cảnh báo cuối phải nằm trong thời gian sau quá hạn (ít hơn số ngày sau quá hạn × 24 giờ)',
+      m62: 'Mốc đề nghị kỷ luật phải sau khi hết thời gian sau quá hạn',
       m63: 'Bạn không thuộc kỳ hóa đơn này',
       m64: 'Chỉ gửi báo cáo khi hóa đơn đã quá hạn mà phòng chưa đóng',
-      m65: 'Đã hết ân hạn, không thể gửi báo cáo cho kỳ này',
+      m65: 'Đã hết thời gian sau quá hạn, không thể gửi báo cáo cho kỳ này',
       m66: 'Không thể tự báo cáo chính mình',
       m67: 'Người bị báo không thuộc kỳ hóa đơn này',
       m68: 'Bạn đã gửi báo cáo cho hóa đơn này',
@@ -309,7 +325,7 @@ export const vi = {
     stages: {
       IN_TERM: 'Trong hạn',
       DUE_SOON: 'Sắp hết hạn',
-      OVERDUE_IN_GRACE: 'Quá hạn · đang trong ân hạn',
+      OVERDUE_IN_GRACE: 'Quá hạn · trong thời gian sau quá hạn',
       GRACE_FINAL_WARNING: 'Cảnh báo cuối',
       VIOLATION_PENDING_REVIEW: 'Chờ BQL xét báo cáo',
       VIOLATION_RECORDED: 'Đã ghi lỗi vi phạm',
@@ -320,10 +336,11 @@ export const vi = {
       IN_TERM: 'Hóa đơn mới phát hành. Trưởng phòng đóng toàn bộ trước hạn.',
       DUE_SOON: 'Sắp hết hạn đóng tiền. Hãy góp tiền cho trưởng phòng và đóng ngay.',
       OVERDUE_IN_GRACE:
-        'Đã quá hạn, phòng đang trong thời gian ân hạn. Mọi thành viên được đóng thay. Hệ thống nhắc mỗi ngày.',
+        'Đã quá hạn, phòng đang trong thời gian sau quá hạn. Mọi thành viên được đóng thay. Hệ thống nhắc mỗi ngày.',
       GRACE_FINAL_WARNING:
-        'Sắp hết ân hạn. Nếu chưa đóng, hệ thống sẽ ghi lỗi vi phạm. Nếu có người không góp tiền hoặc trưởng phòng đã thu mà chưa đóng, hãy gửi báo cáo ngay.',
-      VIOLATION_PENDING_REVIEW: 'Đã hết ân hạn. BQL đang xét báo cáo của phòng trước khi ghi lỗi.',
+        'Sắp hết thời gian sau quá hạn. Nếu chưa đóng, hệ thống sẽ ghi lỗi vi phạm. Nếu có người không góp tiền hoặc trưởng phòng đã thu mà chưa đóng, hãy gửi báo cáo ngay.',
+      VIOLATION_PENDING_REVIEW:
+        'Đã hết thời gian sau quá hạn. BQL đang xét báo cáo của phòng trước khi ghi lỗi.',
       VIOLATION_RECORDED:
         'Đã ghi lỗi vi phạm vào hồ sơ (ảnh hưởng điểm rèn luyện). Phòng vẫn phải đóng tiền.',
       DISCIPLINE_PROPOSED:
@@ -340,7 +357,7 @@ export const vi = {
     serviceHints: {
       NORMAL: 'Điện nước hoạt động bình thường.',
       SUSPENSION_PROPOSED:
-        'Hệ thống đề nghị tạm ngưng vì phòng hết ân hạn mà chưa đóng. BQL tạm ngưng ngoài thực tế rồi bấm "Xác nhận đã tạm ngưng", hoặc chọn "Không tạm ngưng".',
+        'Hệ thống đề nghị tạm ngưng vì phòng hết thời gian sau quá hạn mà chưa đóng. BQL tạm ngưng ngoài thực tế rồi bấm "Xác nhận đã tạm ngưng", hoặc chọn "Không tạm ngưng".',
       SUSPENDED: 'Điện nước của phòng đang bị tạm ngưng do quá hạn đóng tiền.',
       RESTORE_REQUIRED:
         'Phòng đã đóng đủ tiền. BQL khôi phục điện nước ngoài thực tế rồi bấm "Xác nhận đã khôi phục".',
@@ -358,14 +375,14 @@ export const vi = {
       DUE_SOON: 'Nhắc sắp hết hạn',
       DUE: 'Hạn đóng',
       FINAL_WARNING: 'Cảnh báo cuối',
-      GRACE_END: 'Hết ân hạn',
+      GRACE_END: 'Hết thời gian sau quá hạn',
       DISCIPLINE: 'Đề nghị kỷ luật',
     },
     milestoneConsequences: {
       DUE_SOON: 'Hệ thống nhắc cả phòng sắp hết hạn.',
       DUE: 'Từ đây mọi thành viên được đóng thay. Mỗi ngày hệ thống nhắc nợ một lần.',
       FINAL_WARNING:
-        'Nhắc lần cuối trước khi ghi lỗi. Báo cáo tách trách nhiệm phải gửi trước mốc hết ân hạn.',
+        'Nhắc lần cuối trước khi ghi lỗi. Báo cáo tách trách nhiệm phải gửi trước mốc hết thời gian sau quá hạn.',
       GRACE_END: 'Ghi lỗi vi phạm cho cả phòng (hoặc người bị báo cáo được BQL chấp nhận).',
       GRACE_END_SUSPENSION:
         'Ghi lỗi vi phạm cho cả phòng (hoặc người bị báo cáo được BQL chấp nhận) và đề nghị tạm ngưng điện nước.',
@@ -421,7 +438,7 @@ export const vi = {
     reportAction: 'Báo cáo tách trách nhiệm',
     reportTitle: 'Báo cáo người chưa góp / chưa đóng tiền',
     reportHint:
-      'Gửi trước {{deadline}} (hết ân hạn). Nếu BQL chấp nhận, chỉ người bị báo bị ghi lỗi thay vì cả phòng. Người bị báo không thấy tên bạn.',
+      'Gửi trước {{deadline}} (hết thời gian sau quá hạn). Nếu BQL chấp nhận, chỉ người bị báo bị ghi lỗi thay vì cả phòng. Người bị báo không thấy tên bạn.',
     reportAccused: 'Người bị báo',
     reportAccusedPlaceholder: 'Chọn thành viên trong phòng',
     reportTypeAuto: 'Loại báo cáo: {{type}}',
@@ -433,7 +450,7 @@ export const vi = {
     withdrawReport: 'Rút báo cáo',
     reportWithdrawn: 'Đã rút báo cáo',
     reportedAgainstMe:
-      'Bạn đang bị một thành viên báo cáo. Nếu BQL chấp nhận, chỉ bạn bị ghi lỗi khi hết ân hạn.',
+      'Bạn đang bị một thành viên báo cáo. Nếu BQL chấp nhận, chỉ bạn bị ghi lỗi khi hết thời gian sau quá hạn.',
     reportsTitle: 'Báo cáo · phòng {{room}}',
     noReports: 'Chưa có báo cáo',
     reporter: 'Người báo',
@@ -495,10 +512,11 @@ export const vi = {
       dueSoon: 'Từ {{time}} (trước hạn {{hours}} giờ) hệ thống nhắc cả phòng.',
       daily: 'Sau hạn, mỗi ngày lúc {{hour}}:00 hệ thống nhắc nợ cho đến khi phòng đóng.',
       grace:
-        'Ân hạn {{days}} ngày, tới {{time}}. Trong ân hạn mọi thành viên được đóng thay và được gửi báo cáo tách trách nhiệm.',
+        'Sau quá hạn {{days}} ngày, tới {{time}}. Trong thời gian này mọi thành viên được đóng thay và được gửi báo cáo tách trách nhiệm.',
       violation:
-        'Hết ân hạn mà chưa đóng: ghi lỗi vi phạm cho cả phòng (hoặc chỉ người bị báo cáo được BQL chấp nhận).',
-      suspension: 'Hết ân hạn mà chưa đóng còn bị đề nghị tạm ngưng điện nước cho tới khi đóng đủ.',
+        'Hết {{days}} ngày sau quá hạn mà chưa đóng: ghi lỗi vi phạm cho cả phòng (hoặc chỉ người bị báo cáo được BQL chấp nhận).',
+      suspension:
+        'Hết thời gian sau quá hạn mà chưa đóng còn bị đề nghị tạm ngưng điện nước cho tới khi đóng đủ.',
       discipline:
         'Quá hạn {{days}} ngày ({{time}}), hoặc sinh viên có {{count}} lỗi trong {{months}} tháng: đề nghị kỷ luật.',
     },
@@ -507,7 +525,7 @@ export const vi = {
       close: 'Chốt chỉ số',
       due: 'Hạn đóng',
       reminder: 'Nhắc nhở',
-      grace: 'Ân hạn và ghi lỗi',
+      grace: 'Sau quá hạn và ghi lỗi',
       discipline: 'Kỷ luật',
     },
     scheduleFields: {
@@ -518,9 +536,9 @@ export const vi = {
       minPaymentDays: 'Thời gian đóng tối thiểu',
       dueSoonWarningHours: 'Nhắc trước hạn',
       dailyReminderHour: 'Giờ nhắc nợ hằng ngày',
-      gracePeriodDays: 'Ân hạn sau hạn đóng',
-      finalWarningHoursBeforeGraceEnd: 'Cảnh báo cuối trước khi hết ân hạn',
-      suspensionEnabled: 'Đề nghị tạm ngưng điện nước khi hết ân hạn',
+      gracePeriodDays: 'Số ngày sau quá hạn',
+      finalWarningHoursBeforeGraceEnd: 'Cảnh báo cuối trước khi hết thời gian sau quá hạn',
+      suspensionEnabled: 'Đề nghị tạm ngưng điện nước khi hết thời gian sau quá hạn',
       disciplineOverdueDays: 'Đề nghị kỷ luật cả phòng khi quá hạn',
       disciplineViolationCount: 'Đề nghị kỷ luật sinh viên khi có',
       disciplineWindowMonths: 'Trong vòng',
@@ -538,9 +556,9 @@ export const vi = {
       dailyReminderHour:
         'Từ ngày sau hạn, mỗi ngày gửi một lần nhắc nợ vào giờ này tới khi phòng đóng.',
       gracePeriodDays:
-        'Số ngày sau hạn đóng trước khi ghi lỗi. Trong ân hạn mọi thành viên được đóng thay và gửi báo cáo. Hạn ngày 10 + ân hạn 5 ngày = ghi lỗi hết ngày 15.',
+        'Số ngày sau hạn đóng trước khi ghi lỗi. Trong thời gian này mọi thành viên được đóng thay và gửi báo cáo. Hạn ngày 10 + 5 ngày sau quá hạn = ghi lỗi hết ngày 15.',
       finalWarningHoursBeforeGraceEnd:
-        'Gửi cảnh báo cuối trước khi hết ân hạn bao nhiêu giờ. Phải nhỏ hơn ân hạn × 24.',
+        'Gửi cảnh báo cuối trước khi hết thời gian sau quá hạn bao nhiêu giờ. Phải nhỏ hơn số ngày sau quá hạn × 24.',
       suspensionEnabled:
         'Bật thì hệ thống đề nghị BQL tạm ngưng điện nước khi ghi lỗi. Hệ thống không tự ngắt thiết bị.',
       disciplineOverdueDays:
@@ -578,17 +596,17 @@ export const vi = {
       dueAt: 'Hạn đóng',
       firstDailyReminderAt: 'Nhắc nợ hằng ngày đầu tiên',
       finalWarningAt: 'Cảnh báo cuối',
-      graceEndsAt: 'Hết ân hạn: ghi lỗi',
+      graceEndsAt: 'Hết thời gian sau quá hạn: ghi lỗi',
       disciplineAt: 'Đề nghị kỷ luật cả phòng',
     },
     schedulePaymentWindow: 'Phòng có {{days}} ngày để đóng trong tháng mẫu.',
     scheduleErrors: {
-      finalWarning: 'Cảnh báo cuối phải ít hơn {{max}} giờ (ân hạn × 24).',
-      discipline: 'Mốc kỷ luật phải lớn hơn số ngày ân hạn ({{grace}}).',
+      finalWarning: 'Cảnh báo cuối phải ít hơn {{max}} giờ (số ngày sau quá hạn × 24).',
+      discipline: 'Mốc kỷ luật phải lớn hơn số ngày sau quá hạn ({{grace}}).',
       effectiveFrom: 'Chọn thời điểm có hiệu lực ở tương lai.',
     },
     scheduleSummary:
-      'Chốt ngày {{day}} lúc {{hour}}:00 · hạn {{due}} · ân hạn {{grace}} ngày · hiệu lực {{from}}',
+      'Chốt ngày {{day}} lúc {{hour}}:00 · hạn {{due}} · sau quá hạn {{grace}} ngày · hiệu lực {{from}}',
     scheduleSummaryLegacy:
       'Chốt ngày {{day}} lúc {{hour}}:00 · hạn sau {{days}} ngày lúc {{dueHour}}:00 · hiệu lực {{from}}',
     scheduleSummaryRules:
@@ -662,6 +680,25 @@ export const vi = {
     english: 'Tiếng Anh',
   },
   dateTimePicker: {
+    chooseRange: 'Chọn khoảng ngày',
+    datePlaceholder: 'Chọn ngày',
+    today: 'Hôm nay',
+    month: 'Tháng',
+    year: 'Năm',
+    rangePlaceholder: 'Chọn ngày hoặc khoảng ngày',
+    range: 'Khoảng ngày',
+    single: 'Một ngày',
+    day: 'Ngày',
+    from: 'Từ ngày',
+    to: 'Đến ngày',
+    chooseDay: 'Chọn ngày',
+    chooseStart: 'Chọn ngày bắt đầu',
+    chooseEnd: 'Chọn ngày kết thúc',
+    chooseSingle: 'Chọn một ngày',
+    days: '{{count}} ngày',
+    fromDate: 'Từ {{date}}',
+    toDate: 'Đến {{date}}',
+
     placeholder: 'dd/mm/yyyy --:--',
     prevMonth: 'Tháng trước',
     nextMonth: 'Tháng sau',
@@ -683,6 +720,12 @@ export const vi = {
     logout: 'Đăng xuất',
     accountMenu: 'Mở menu tài khoản',
     notificationTitle: 'Thông báo',
+    toastTitles: {
+      success: 'Thành công',
+      warning: 'Cảnh báo',
+      error: 'Có lỗi xảy ra',
+    },
+    dismissToast: 'Đóng thông báo',
     requestForbidden: 'Không có quyền truy cập.',
     sessionExpired: 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.',
     logoutConfirmTitle: 'Xác nhận đăng xuất',
@@ -1901,6 +1944,10 @@ export const vi = {
     title: 'Thông báo',
     unread: '{{count}} thông báo chưa đọc',
     markAll: 'Đọc tất cả',
+    tabAll: 'Tất cả',
+    tabUnread: 'Chưa đọc',
+    tabsLabel: 'Lọc thông báo',
+    bellLabel: 'Thông báo, {{count}} chưa đọc',
     empty: 'Bạn chưa có thông báo nào.',
     open: 'Mở trang liên quan',
     loading: 'Đang tải thông báo...',
@@ -2738,7 +2785,7 @@ export const vi = {
     noOutstanding: 'Bạn không có khoản phải trả nào.',
     morePayments: 'Còn {{count}} khoản khác. Xem toàn bộ ở màn công nợ.',
     debtScope:
-      'Công nợ cá nhân, cùng nguồn với màn Công nợ. Hóa đơn điện nước phòng được xem riêng ở màn Điện nước.',
+      'Công nợ cá nhân, cùng nguồn với màn Công nợ. Hóa đơn điện nước phòng được xem chung trên màn Điện nước.',
     usageScope: 'Tổng tiêu thụ tháng này của cả phòng {{room}}, không phải chỉ số riêng của bạn.',
     greeting: 'Chào bạn, {{name}}!',
     studentFallback: 'Sinh viên',
@@ -3495,6 +3542,54 @@ export const vi = {
     },
   },
   checkIn: {
+    overview: {
+      subtitle: 'Thông tin nhận phòng và tình trạng lưu trú của bạn tại ký túc xá',
+      currentPlaceHint: 'Thông tin phòng ở hiện tại',
+      chosenPlaceHint: 'Theo đơn đăng ký của bạn',
+      stepHints: {
+        register: 'Chọn tòa, phòng, giường trong đợt đăng ký đang mở.',
+        payment: 'Thanh toán trước hạn để giữ chỗ; BQL xét duyệt đơn.',
+        checkIn: 'Kiểm tra tài sản trong phòng và ký biên bản bàn giao tại đây.',
+      },
+      checkedIn: {
+        title: 'Bạn đã nhận phòng',
+        description: 'Biên bản bàn giao đã hoàn tất, bạn đang lưu trú từ ngày {{date}}.',
+        action: 'Xem hồ sơ lưu trú',
+      },
+      processing: {
+        title: 'Đơn đăng ký đang được xử lý',
+        pending_payment:
+          'Bạn đã giữ chỗ nhưng chưa thanh toán. Hãy thanh toán trước hạn để BQL tạo biên bản nhận phòng.',
+        paid: 'Bạn đã thanh toán. BQL đang xét duyệt đơn, biên bản nhận phòng sẽ hiện ở đây khi được tạo.',
+        approved:
+          'Đơn đã được duyệt. BQL sẽ tạo biên bản nhận phòng; khi có, bạn kiểm tra tài sản và ký xác nhận tại đây.',
+        action: 'Xem đơn đăng ký',
+      },
+      notRegistered: {
+        title: 'Bạn chưa đăng ký ký túc xá',
+        description:
+          'Đăng ký chỗ ở và thanh toán trước. Sau khi BQL duyệt, biên bản nhận phòng sẽ xuất hiện tại đây.',
+        previous:
+          'Đơn đăng ký gần nhất: {{status}}. Bạn có thể đăng ký lại khi đợt đăng ký đang mở.',
+        action: 'Đăng ký KTX',
+      },
+      steps: { register: 'Đăng ký', payment: 'Thanh toán', checkIn: 'Nhận phòng' },
+      yourPlace: 'Chỗ ở của bạn',
+      chosenPlace: 'Chỗ đã chọn khi đăng ký',
+      fields: {
+        building: 'Tòa nhà',
+        floor: 'Tầng',
+        room: 'Phòng',
+        bed: 'Giường',
+        startDate: 'Bắt đầu lưu trú',
+        endDate: 'Dự kiến kết thúc',
+      },
+      shortcuts: {
+        record: { title: 'Hồ sơ lưu trú', hint: 'Thông tin chỗ ở và lịch sử' },
+        utilities: { title: 'Điện nước', hint: 'Tiêu thụ và hóa đơn phòng' },
+        requests: { title: 'Yêu cầu', hint: 'Sửa chữa, chuyển phòng, trả phòng' },
+      },
+    },
     title: 'Nhận phòng KTX',
     subtitle: 'Kiểm tra tài sản được bàn giao và xác nhận nhận phòng',
     steps: {
