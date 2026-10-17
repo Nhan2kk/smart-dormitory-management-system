@@ -138,6 +138,9 @@ export function DormRegistrationPage() {
   const selectionRef = useRef(selection)
   selectionRef.current = selection
   const campaignRefreshRef = useRef<number | null>(null)
+  // Giường chính sinh viên này đang đặt: server phát "reserved" cho giường đó ngay khi tạo đăng ký,
+  // không được hiểu nhầm là người khác vừa lấy mất giường.
+  const ownBookingBedRef = useRef<string | null>(null)
   const handleBedEvent = useCallback(
     (event: BedAvailabilityEvent) => {
       if (event.status !== 'held') {
@@ -162,7 +165,12 @@ export function DormRegistrationPage() {
         }
       }
       const picked = selectionRef.current.bed
-      if (picked?.id === event.bedId && event.status !== 'available' && event.status !== 'held') {
+      if (
+        picked?.id === event.bedId &&
+        event.bedId !== ownBookingBedRef.current &&
+        event.status !== 'available' &&
+        event.status !== 'held'
+      ) {
         setSelection((prev) => (prev.bed?.id === event.bedId ? { ...prev, bed: null } : prev))
         notify(t('dormRegistration.bedTakenRealtime'), 'warning')
       }
@@ -455,6 +463,8 @@ export function DormRegistrationPage() {
       const deselect = selectionRef.current.bed?.id === bed.id
       setSelection((prev) => ({ ...prev, bed: deselect ? null : bed }))
       if (existingRegistration) return
+      // Lượt chọn mới: giường đặt lần trước (nếu đã hủy) không còn là "giường của mình".
+      ownBookingBedRef.current = null
       if (deselect) {
         releaseBed()
         return
@@ -506,14 +516,22 @@ export function DormRegistrationPage() {
       notify(t('dormRegistration.campaign.buildingOutOfScope'), 'error')
       return null
     }
-    const created = await registrationApi.create({
-      campaignId: fresh.id,
-      buildingId: selection.building.id,
-      floorId: selection.floor.id,
-      roomId: selection.room.id,
-      bedId: selection.bed.id,
-      pricingPeriod: selection.pricingPeriod,
-    })
+    // Đánh dấu trước khi gọi API: sự kiện "reserved" có thể tới trước cả phản hồi tạo đăng ký.
+    ownBookingBedRef.current = selection.bed.id
+    let created: RegistrationRecord
+    try {
+      created = await registrationApi.create({
+        campaignId: fresh.id,
+        buildingId: selection.building.id,
+        floorId: selection.floor.id,
+        roomId: selection.room.id,
+        bedId: selection.bed.id,
+        pricingPeriod: selection.pricingPeriod,
+      })
+    } catch (error) {
+      ownBookingBedRef.current = null
+      throw error
+    }
     forgetHold()
     return created
   }, [activeCampaign?.id, forgetHold, notify, selection, t])

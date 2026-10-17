@@ -20,6 +20,7 @@ import { ROUTE_PATHS } from '../../../app/router/route.constants'
 import { useAppStore } from '../../../app/store'
 import { Button, Dropdown, RoomTransferRequestModal } from '../../../common/components'
 import { LoadingOverlay } from '../../../common/components/LoadingOverlay'
+import { MultiFileUpload } from '../../../common/components/MultiFileUpload/MultiFileUpload'
 import { getErrorMessage } from '../../../common/services/interceptor'
 import type { AttachmentRecord, RoomTransferFormDraft } from '../../../common/types'
 import type {
@@ -37,6 +38,9 @@ import {
 } from '../api/check-in.api'
 import { AssetChecklist } from '../components/AssetChecklist'
 import { formatDate, formatDateTime } from '../../../common/utils/date'
+
+/** Số ảnh minh chứng tối đa cho một tài sản báo sự cố (= giới hạn 1 lần tải batch). */
+const MAX_EVIDENCE = 10
 
 export function CheckInPage() {
   const { t, i18n } = useTranslation()
@@ -89,15 +93,17 @@ export function CheckInPage() {
     setReportNote(asset.note ?? '')
     setReportEvidence(asset.evidence ?? [])
   }
+  // Tải nhiều ảnh một lần qua /attachments/batch (xử lý bất đồng bộ ở server). Lỗi thì ném ra để
+  // MultiFileUpload giữ nguyên các tệp đã chọn cho lần thử lại, ảnh đã tải xong không tải lại.
   const handleEvidenceFiles = async (files: File[]) => {
-    const remaining = 5 - reportEvidence.length
+    const remaining = MAX_EVIDENCE - reportEvidence.length
     if (remaining <= 0 || !files.length) return
     setIsUploadingEvidence(true)
     try {
       const uploaded = await attachmentApi.uploadAll(files.slice(0, remaining))
       setReportEvidence((current) => [...current, ...uploaded])
     } catch (e) {
-      notify(getErrorMessage(e), 'error')
+      throw new Error(getErrorMessage(e), { cause: e })
     } finally {
       setIsUploadingEvidence(false)
     }
@@ -300,7 +306,7 @@ export function CheckInPage() {
           isSaving={savingAssetId === selectedAsset.id}
           onTypeChange={setReportType}
           onNoteChange={setReportNote}
-          onFilesSelected={(files) => void handleEvidenceFiles(files)}
+          onFilesSelected={handleEvidenceFiles}
           onRemoveEvidence={handleRemoveEvidence}
           onClose={() => setReportAssetId(null)}
           onSubmit={(event) => void saveReport(event)}
@@ -480,7 +486,7 @@ function IssueModal({
   isSaving: boolean
   onTypeChange: (value: string) => void
   onNoteChange: (value: string) => void
-  onFilesSelected: (files: File[]) => void
+  onFilesSelected: (files: File[]) => Promise<void>
   onRemoveEvidence: (id: string) => void
   onClose: () => void
   onSubmit: (event: FormEvent) => void
@@ -531,23 +537,18 @@ function IssueModal({
             />
             <span className="text-app-muted mt-1 block text-right">{note.length}/500</span>
           </label>
-          <label className="border-primary text-primary flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-dashed p-3 font-semibold">
-            <ImagePlus size={17} />
-            {isUploading
-              ? t('common.loading', { defaultValue: 'Đang tải...' })
-              : t('checkIn.uploadEvidence')}
-            <input
-              type="file"
-              accept="image/png,image/jpeg"
-              multiple
-              disabled={isUploading || evidence.length >= 5}
-              className="hidden"
-              onChange={(event) => {
-                onFilesSelected(Array.from(event.target.files ?? []))
-                event.target.value = ''
-              }}
+          <div>
+            <span className="text-app mb-1 flex items-center gap-1.5 font-semibold">
+              <ImagePlus size={15} />
+              {t('checkIn.uploadEvidence')} ({evidence.length}/{MAX_EVIDENCE})
+            </span>
+            <MultiFileUpload
+              disabled={isUploading || evidence.length >= MAX_EVIDENCE}
+              maxFiles={MAX_EVIDENCE - evidence.length}
+              accept="image/jpeg,image/png,image/webp"
+              onUpload={onFilesSelected}
             />
-          </label>
+          </div>
           {evidence.length > 0 && (
             <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
               {evidence.map((item) => (
@@ -596,7 +597,7 @@ function IssueModal({
           <Button type="button" variant="secondary" onClick={onClose}>
             {t('common.cancel')}
           </Button>
-          <Button type="submit" disabled={isSaving}>
+          <Button type="submit" disabled={isSaving || isUploading}>
             {asset.status === 'issue' ? t('checkIn.updateReport') : t('checkIn.saveReport')}
           </Button>
         </div>
