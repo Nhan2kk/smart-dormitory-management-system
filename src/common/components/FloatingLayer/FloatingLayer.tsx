@@ -68,7 +68,7 @@ export function FloatingLayer({
     <div
       ref={setFloating}
       style={FLOATING_INITIAL_STYLE}
-      className={`border-app-border bg-surface text-app z-[90] overflow-y-auto rounded-lg border shadow-lg ${className}`}
+      className={`app-floating border-app-border bg-surface text-app z-[90] overflow-y-auto rounded-lg border shadow-lg ${className}`}
       {...rest}
     >
       {children}

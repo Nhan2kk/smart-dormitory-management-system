@@ -12,6 +12,8 @@ export type AppStore = {
   dismissToast: (id: number, direction?: ToastLeaveDirection) => void
 }
 export type Theme = 'light' | 'dark'
+export type FontFamilyOption = 'inter' | 'be-vietnam' | 'roboto'
+export type FontSizeOption = 'small' | 'medium' | 'large'
 export type Appearance = {
   sidebarColor: string
   sidebarGradient: boolean
@@ -21,6 +23,19 @@ export type Appearance = {
   darkCanvas: string | null
   lightText: string | null
   darkText: string | null
+  /** Phông chữ và cỡ chữ toàn trang. */
+  fontFamily: FontFamilyOption
+  fontSize: FontSizeOption
+  /** Hiệu ứng giao diện: chuyển cảnh, mờ nền (glass), dải màu, hover. */
+  animations: boolean
+  glass: boolean
+  gradients: boolean
+  hoverEffects: boolean
+  /** Khả năng truy cập: tương phản cao, giảm chuyển động, phông dễ đọc, viền focus rõ. */
+  highContrast: boolean
+  reduceMotion: boolean
+  readableFont: boolean
+  strongFocus: boolean
 }
 export type ThemeContextValue = {
   theme: Theme

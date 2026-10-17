@@ -208,7 +208,7 @@ function AdvancedSearchDialog({
 
   return (
     <div
-      className="fixed inset-0 z-[80] flex items-center justify-center bg-black/40 p-3"
+      className="mobile-overlay fixed inset-0 z-[80] flex items-center justify-center p-3"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose()
       }}

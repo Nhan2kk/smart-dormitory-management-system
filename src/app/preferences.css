@@ -1,0 +1,93 @@
+/*
+ * Tuỳ chọn hiển thị trong trang Cài đặt (ThemeProvider gắn thuộc tính data-* lên <html>):
+ * phông chữ, cỡ chữ, hiệu ứng giao diện và khả năng truy cập. Mặc định không thuộc tính nào tắt gì.
+ */
+
+/* ── Phông chữ ─────────────────────────────────────────────────────────── */
+:root[data-font='be-vietnam'] body {
+  font-family: 'Be Vietnam Pro', Inter, ui-sans-serif, system-ui, sans-serif;
+}
+:root[data-font='roboto'] body {
+  font-family: Roboto, Inter, ui-sans-serif, system-ui, sans-serif;
+}
+
+/* ── Cỡ chữ: thu phóng vùng nội dung trang (giữ bố cục, không tràn) ─────── */
+.app-content-scale {
+  zoom: var(--ui-scale, 1);
+}
+
+/* ── Hiệu ứng giao diện ────────────────────────────────────────────────── */
+/* Tắt hiệu ứng chuyển cảnh: bỏ các animation (xuất hiện, so le, skeleton chạy sáng…). */
+/* Giữ vòng xoay "đang tải" (animate-spin) để người dùng vẫn biết hệ thống đang xử lý. */
+:root[data-animations='false'] *:not(.animate-spin),
+:root[data-animations='false'] *::before,
+:root[data-animations='false'] *::after {
+  animation: none !important;
+}
+
+/*
+ * Mờ nền (glass), mặc định bật: lớp phủ sau hộp thoại mờ rõ phía sau; menu thả xuống, lịch chọn ngày
+ * và bảng thông báo có nền trong mờ (kính) thay vì nền đặc.
+ */
+:root:not([data-glass='false']) .mobile-overlay {
+  background: color-mix(in srgb, var(--palette-black) 38%, transparent);
+  backdrop-filter: blur(8px) saturate(1.1);
+}
+:root:not([data-glass='false']) .app-floating,
+:root:not([data-glass='false']) .u074-pan {
+  background: color-mix(in srgb, var(--color-surface) 78%, transparent) !important;
+  backdrop-filter: blur(16px) saturate(1.5);
+}
+
+/* Tắt mờ nền: lớp phủ và hộp thoại dùng nền đặc. */
+:root[data-glass='false'] * {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Tắt gradient: dùng màu nền phẳng. */
+:root[data-gradients='false'] [class*='bg-gradient-'],
+:root[data-gradients='false'] [class*='bg-linear-'],
+:root[data-gradients='false'] .ci-hero {
+  background-image: none !important;
+}
+:root[data-gradients='false'] .sidebar-surface {
+  background: var(--sidebar-deep) !important;
+}
+
+/* Tắt hover tương tác: không phóng to / dịch chuyển khi rê chuột. */
+:root[data-hover='false'] *:hover,
+:root[data-hover='false'] .group:hover * {
+  transform: none !important;
+}
+
+/* ── Khả năng truy cập ─────────────────────────────────────────────────── */
+/* Tương phản cao: chữ phụ đậm hơn, viền rõ hơn. */
+:root[data-contrast='high'] {
+  --color-app-muted: color-mix(in srgb, var(--app-color-text) 88%, var(--color-canvas));
+  --color-app-border: color-mix(in srgb, var(--app-color-text) 42%, var(--color-canvas));
+}
+
+/* Giảm chuyển động: tắt cả animation lẫn transition và cuộn mượt. */
+:root[data-reduce-motion='true'] *:not(.animate-spin),
+:root[data-reduce-motion='true'] *::before,
+:root[data-reduce-motion='true'] *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+
+/* Phông chữ dễ đọc: Atkinson Hyperlegible, giãn chữ và giãn dòng. */
+:root[data-readable-font='true'] body {
+  font-family: 'Atkinson Hyperlegible', Inter, ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: 0.012em;
+  word-spacing: 0.06em;
+  line-height: 1.6;
+}
+
+/* Viền focus rõ ràng khi dùng bàn phím. */
+:root[data-strong-focus='true'] :focus-visible {
+  outline: 3px solid var(--color-primary) !important;
+  outline-offset: 3px !important;
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--color-primary) 22%, transparent) !important;
+}

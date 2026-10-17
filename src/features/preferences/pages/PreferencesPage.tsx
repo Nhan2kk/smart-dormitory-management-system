@@ -1,14 +1,25 @@
 import {
+  Accessibility,
   ArrowLeftRight,
+  Blend,
+  CaseSensitive,
   Check,
+  Contrast,
+  EyeOff,
   Languages,
   LayoutDashboard,
   Moon,
   Palette,
-  RotateCcw,
+  Play,
+  Pointer,
+  ScanEye,
+  Sparkles,
+  SquareDashed,
   Sun,
   Type,
+  type LucideIcon,
 } from 'lucide-react'
+import type { FontFamilyOption, FontSizeOption } from '../../../common/types'
 import { useTranslation } from 'react-i18next'
 import { useTheme } from '../../../app/store/theme.store'
 import { getAutomaticCanvasColor, getSidebarShades } from '../../../app/store/appearance.utils'
@@ -44,9 +55,91 @@ const LIGHT_TEXT_COLORS = [
 ]
 const DARK_TEXT_COLORS = ['#ffffff', '#e2e8f0', '#bfdbfe', '#a7f3d0', '#ddd6fe', '#fecdd3']
 
+const FONT_FAMILIES: { value: FontFamilyOption; label: string; family: string }[] = [
+  { value: 'inter', label: 'Inter', family: 'Inter, sans-serif' },
+  { value: 'be-vietnam', label: 'Be Vietnam Pro', family: "'Be Vietnam Pro', sans-serif" },
+  { value: 'roboto', label: 'Roboto', family: 'Roboto, sans-serif' },
+]
+const FONT_SIZES: FontSizeOption[] = ['small', 'medium', 'large']
+const EFFECT_OPTIONS: {
+  key: 'animations' | 'glass' | 'gradients' | 'hoverEffects'
+  icon: LucideIcon
+}[] = [
+  { key: 'animations', icon: Play },
+  { key: 'glass', icon: SquareDashed },
+  { key: 'gradients', icon: Blend },
+  { key: 'hoverEffects', icon: Pointer },
+]
+const ACCESSIBILITY_OPTIONS: {
+  key: 'highContrast' | 'reduceMotion' | 'readableFont' | 'strongFocus'
+  icon: LucideIcon
+}[] = [
+  { key: 'highContrast', icon: Contrast },
+  { key: 'reduceMotion', icon: EyeOff },
+  { key: 'readableFont', icon: CaseSensitive },
+  { key: 'strongFocus', icon: ScanEye },
+]
+
+/** Tiêu đề thẻ: ô biểu tượng + tên + mô tả ngắn (cùng kiểu các thẻ khác trong trang). */
+function CardTitle({
+  icon: Icon,
+  title,
+  description,
+}: {
+  icon: LucideIcon
+  title: string
+  description: string
+}) {
+  return (
+    <div className="mb-3 flex items-center gap-2">
+      <span className="soft-primary grid size-8 place-items-center rounded-lg">
+        <Icon size={17} aria-hidden="true" />
+      </span>
+      <div>
+        <h3 className="text-app text-sm font-bold">{title}</h3>
+        <p className="text-app-muted text-xs">{description}</p>
+      </div>
+    </div>
+  )
+}
+
+/** Một dòng bật/tắt: biểu tượng + nhãn + công tắc (role="switch", bấm cả dòng được). */
+function SwitchRow({
+  icon: Icon,
+  label,
+  checked,
+  onChange,
+}: {
+  icon: LucideIcon
+  label: string
+  checked: boolean
+  onChange: (checked: boolean) => void
+}) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      onClick={() => onChange(!checked)}
+      className="text-app interactive-muted flex items-center gap-3 rounded-lg px-1.5 py-1.5 text-left text-[13px] focus-visible:outline-2 focus-visible:outline-primary"
+    >
+      <Icon size={17} className="text-app-muted shrink-0" aria-hidden="true" />
+      <span className="min-w-0 flex-1">{label}</span>
+      <span
+        aria-hidden="true"
+        className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${checked ? 'bg-primary' : 'bg-app-border'}`}
+      >
+        <span
+          className={`bg-surface absolute top-0.5 left-0.5 size-5 rounded-full shadow transition-transform ${checked ? 'translate-x-5' : ''}`}
+        />
+      </span>
+    </button>
+  )
+}
+
 export function PreferencesPage() {
   const { t, i18n } = useTranslation()
-  const { theme, setTheme, appearance, setAppearance, resetAppearance } = useTheme()
+  const { theme, setTheme, appearance, setAppearance } = useTheme()
   const language = i18n.resolvedLanguage === 'en' ? 'en' : 'vi'
   const backgrounds = theme === 'light' ? LIGHT_BACKGROUNDS : DARK_BACKGROUNDS
   const automaticBackground = getAutomaticCanvasColor(appearance.sidebarColor, theme)
@@ -86,39 +179,12 @@ export function PreferencesPage() {
         <h1 className="text-app text-[22px] font-semibold"> {t('preferences.title')}</h1>
       </header>
 
-      <div className="grid gap-2 lg:min-h-0 lg:flex-1 lg:grid-cols-[210px_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)]">
-        <nav
-          aria-label={t('preferences.title')}
-          className="border-app-border bg-surface flex h-fit gap-1 rounded-2xl border p-2 shadow-sm lg:flex-col"
-        >
-          <a
-            href="#appearance"
-            className="text-primary flex flex-1 items-center gap-2 rounded-xl bg-primary/10 px-3 py-3 text-sm font-semibold lg:flex-none"
-          >
-            <Palette size={17} aria-hidden="true" />
-            {t('preferences.appearance')}
-          </a>
-          <a
-            href="#language"
-            className="text-app-muted interactive-muted flex flex-1 items-center gap-2 rounded-xl px-3 py-3 text-sm font-medium lg:flex-none"
-          >
-            <Languages size={17} aria-hidden="true" />
-            {t('common.language')}
-          </a>
-        </nav>
-
-        <div className="border-app-border bg-surface flex min-h-0 min-w-0 flex-col rounded-2xl border shadow-sm">
-          <div className="border-app-border shrink-0 border-b px-4 py-3 sm:px-5">
-            <h2 id="appearance" className="text-app text-lg font-bold">
-              {t('preferences.appearance')}
-            </h2>
-            <p className="text-app-muted mt-1 text-[13px]">
-              {t('preferences.appearanceDescription')}
-            </p>
-          </div>
-
-          <div className="app-scrollbar grid min-h-0 flex-1 content-start gap-3 overflow-y-auto p-3 md:grid-cols-2 xl:grid-cols-3">
-            <section className="border-app-border rounded-2xl border p-3 sm:p-4">
+      {/* Không còn menu bên trái: toàn bộ tuỳ chọn nằm trong một khung, chia thẻ theo lưới. */}
+      <div className="flex min-h-0 flex-1 flex-col">
+        <div>
+          {/* Màn rộng: lưới 3×3 vừa khít chiều cao, không cuộn; màn nhỏ vẫn cuộn cả trang. */}
+          <div className="grid min-h-0 flex-1 gap-2 p-2 md:grid-cols-2 lg:grid-cols-3 lg:grid-rows-3">
+            <section className="border-app-border bg-surface min-h-0 rounded-2xl border p-3">
               <div className="mb-3 flex items-center gap-2">
                 <span className="soft-primary grid size-8 place-items-center rounded-lg">
                   <Sun size={17} />
@@ -152,7 +218,7 @@ export function PreferencesPage() {
               </div>
             </section>
 
-            <section className="border-app-border rounded-2xl border p-3 sm:p-4">
+            <section className="border-app-border bg-surface min-h-0 rounded-2xl border p-3">
               <h3 className="text-app text-sm font-bold">{t('preferences.sidebarColor')}</h3>
               <p className="text-app-muted mt-1 text-xs">
                 {t('preferences.sidebarColorDescription')}
@@ -264,7 +330,7 @@ export function PreferencesPage() {
               )}
             </section>
 
-            <section className="border-app-border rounded-2xl border p-3 sm:p-4">
+            <section className="border-app-border bg-surface min-h-0 rounded-2xl border p-3">
               <h3 className="text-app text-sm font-bold">{t('preferences.backgroundColor')}</h3>
               <p className="text-app-muted mt-1 text-xs">
                 {t('preferences.backgroundColorDescription')}
@@ -343,7 +409,7 @@ export function PreferencesPage() {
               </p>
             </section>
 
-            <section className="border-app-border rounded-2xl border p-3 sm:p-4">
+            <section className="border-app-border bg-surface min-h-0 rounded-2xl border p-3">
               <div className="flex items-center gap-2">
                 <span className="soft-primary grid size-8 place-items-center rounded-lg">
                   <Type size={17} aria-hidden="true" />
@@ -400,7 +466,10 @@ export function PreferencesPage() {
               </p>
             </section>
 
-            <section id="language" className="border-app-border rounded-2xl border p-3 sm:p-4">
+            <section
+              id="language"
+              className="border-app-border bg-surface min-h-0 rounded-2xl border p-3"
+            >
               <div className="mb-3 flex items-center gap-2">
                 <span className="soft-primary grid size-8 place-items-center rounded-lg">
                   <Languages size={17} />
@@ -430,7 +499,83 @@ export function PreferencesPage() {
               </div>
             </section>
 
-            <section className="border-app-border rounded-2xl border p-3 sm:p-4">
+            <section className="border-app-border bg-surface min-h-0 rounded-2xl border p-3">
+              <CardTitle
+                icon={Type}
+                title={t('preferences.typography')}
+                description={t('preferences.typographyDescription')}
+              />
+              <div className="grid grid-cols-3 gap-2">
+                {FONT_FAMILIES.map(({ value, label, family }) => (
+                  <button
+                    key={value}
+                    type="button"
+                    aria-pressed={appearance.fontFamily === value}
+                    className={choiceClass(appearance.fontFamily === value)}
+                    style={{ fontFamily: family }}
+                    onClick={() => setAppearance({ ...appearance, fontFamily: value })}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+              <p className="text-app mt-3 mb-2 text-[13px] font-semibold">
+                {t('preferences.fontSize')}
+              </p>
+              <div className="grid grid-cols-3 gap-2">
+                {FONT_SIZES.map((size) => (
+                  <button
+                    key={size}
+                    type="button"
+                    aria-pressed={appearance.fontSize === size}
+                    className={choiceClass(appearance.fontSize === size)}
+                    onClick={() => setAppearance({ ...appearance, fontSize: size })}
+                  >
+                    {t(`preferences.fontSizes.${size}`)}
+                  </button>
+                ))}
+              </div>
+            </section>
+
+            <section className="border-app-border bg-surface min-h-0 rounded-2xl border p-3">
+              <CardTitle
+                icon={Sparkles}
+                title={t('preferences.effects')}
+                description={t('preferences.effectsDescription')}
+              />
+              <div className="flex flex-col">
+                {EFFECT_OPTIONS.map(({ key, icon }) => (
+                  <SwitchRow
+                    key={key}
+                    icon={icon}
+                    label={t(`preferences.effectOptions.${key}`)}
+                    checked={appearance[key]}
+                    onChange={(checked) => setAppearance({ ...appearance, [key]: checked })}
+                  />
+                ))}
+              </div>
+            </section>
+
+            <section className="border-app-border bg-surface min-h-0 rounded-2xl border p-3">
+              <CardTitle
+                icon={Accessibility}
+                title={t('preferences.accessibility')}
+                description={t('preferences.accessibilityDescription')}
+              />
+              <div className="flex flex-col">
+                {ACCESSIBILITY_OPTIONS.map(({ key, icon }) => (
+                  <SwitchRow
+                    key={key}
+                    icon={icon}
+                    label={t(`preferences.accessibilityOptions.${key}`)}
+                    checked={appearance[key]}
+                    onChange={(checked) => setAppearance({ ...appearance, [key]: checked })}
+                  />
+                ))}
+              </div>
+            </section>
+
+            <section className="border-app-border bg-surface min-h-0 rounded-2xl border p-3">
               <div className="mb-3 flex items-center gap-2">
                 <span className="soft-primary grid size-8 place-items-center rounded-lg">
                   <LayoutDashboard size={17} />
@@ -476,18 +621,6 @@ export function PreferencesPage() {
                 </div>
               </div>
             </section>
-          </div>
-
-          <div className="border-app-border flex shrink-0 flex-wrap items-center justify-between gap-3 border-t px-4 py-3 sm:px-5">
-            <p className="text-app-muted text-xs">{t('preferences.savedAutomatically')}</p>
-            <button
-              type="button"
-              onClick={resetAppearance}
-              className="border-app-border text-app interactive-muted inline-flex items-center gap-2 rounded-xl border bg-surface px-4 py-2.5 text-[13px] font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-            >
-              <RotateCcw size={15} aria-hidden="true" />
-              {t('preferences.resetDefault')}
-            </button>
           </div>
         </div>
       </div>

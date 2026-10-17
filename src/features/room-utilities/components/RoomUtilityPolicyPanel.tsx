@@ -104,7 +104,7 @@ export function RoomUtilityPolicyPanel({
     e &&
     createPortal(
       <div
-        className="fixed inset-0 z-[80] grid place-items-center bg-black/40 p-3 sm:p-5"
+        className="mobile-overlay fixed inset-0 z-[80] grid place-items-center p-3 sm:p-5"
         onMouseDown={(event) => {
           if (event.target === event.currentTarget) setOpen(false)
         }}

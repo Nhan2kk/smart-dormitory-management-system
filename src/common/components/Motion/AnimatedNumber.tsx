@@ -55,12 +55,26 @@ export function AnimatedNumber({
 }
 
 /** Đăng ký một lần theo vòng đời component, hủy khi unmount. */
+// Giảm chuyển động theo hệ điều hành hoặc theo Cài đặt (tắt hiệu ứng / giảm chuyển động trên <html>).
 function subscribeReducedMotion(onChange: () => void) {
   const query = window.matchMedia('(prefers-reduced-motion: reduce)')
   query.addEventListener('change', onChange)
-  return () => query.removeEventListener('change', onChange)
+  const observer = new MutationObserver(onChange)
+  observer.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['data-animations', 'data-reduce-motion'],
+  })
+  return () => {
+    query.removeEventListener('change', onChange)
+    observer.disconnect()
+  }
 }
 
 function getReducedMotion() {
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  const root = document.documentElement.dataset
+  return (
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+    root.animations === 'false' ||
+    root.reduceMotion === 'true'
+  )
 }
