@@ -242,31 +242,30 @@ export function CheckoutInspectionModal({
                   value={`− ${money(compensation + extraTotal)}`}
                 />
               )}
-              <div className="border-app-border border-t pt-1.5">
-                {settlement.remainingDebt > 0 ? (
-                  <SummaryRow
-                    strong
-                    label={t('roomCheckout.approveModal.studentStillOwes')}
-                    value={money(settlement.remainingDebt)}
-                  />
-                ) : (
-                  <SummaryRow
-                    strong
-                    label={t('roomCheckout.approveModal.dormitoryPays')}
-                    value={money(settlement.payout)}
-                  />
+              <div className="space-y-2 rounded-lg border border-amber-300 bg-amber-50 p-3 text-amber-900">
+                <div className="flex items-center justify-between gap-3 font-semibold">
+                  <span>
+                    {t(
+                      settlement.remainingDebt > 0
+                        ? 'roomCheckout.approveModal.studentStillOwes'
+                        : 'roomCheckout.approveModal.dormitoryPays',
+                    )}
+                  </span>
+                  <span className="text-base">
+                    {money(
+                      settlement.remainingDebt > 0 ? settlement.remainingDebt : settlement.payout,
+                    )}
+                  </span>
+                </div>
+                {settlement.remainingDebt === 0 && (
+                  <p className="leading-5">{t('roomCheckout.inspectModal.readyForRefundHint')}</p>
+                )}
+                {settlement.remainingDebt > 0 && (
+                  <p className="leading-5">
+                    {t('roomCheckout.inspectModal.awaitingSettlementHint')}
+                  </p>
                 )}
               </div>
-              {settlement.remainingDebt === 0 && (
-                <p className="text-app-muted leading-5">
-                  {t('roomCheckout.inspectModal.readyForRefundHint')}
-                </p>
-              )}
-              {settlement.remainingDebt > 0 && (
-                <p className="text-app-muted leading-5">
-                  {t('roomCheckout.inspectModal.awaitingSettlementHint')}
-                </p>
-              )}
             </section>
           )}
 

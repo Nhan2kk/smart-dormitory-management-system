@@ -60,7 +60,7 @@ type TransferFilters = {
 }
 
 const DEFAULT_TRANSFER_FILTERS: TransferFilters = {
-  status: 'all',
+  status: 'pending',
   currentBuilding: 'all',
   desiredBuilding: 'all',
   fromDate: '',
@@ -76,7 +76,7 @@ export function RoomTransferRequestsPage() {
   const [selectedId, setSelectedId] = useState('')
   const [linkedRequest, setLinkedRequest] = useState<RoomTransferRequest | null>(null)
   const [keyword, setKeyword] = useState('')
-  const [status, setStatus] = useState('all')
+  const [status, setStatus] = useState('pending')
   const [currentBuilding, setCurrentBuilding] = useState('all')
   const [desiredBuilding, setDesiredBuilding] = useState('all')
   const [fromDate, setFromDate] = useState('')
@@ -275,6 +275,7 @@ export function RoomTransferRequestsPage() {
               setKeyword(value)
               setPage(1)
             }}
+            hideActiveChips
             placeholder={t('roomTransfer.filters.search')}
             filters={{ status, currentBuilding, desiredBuilding, fromDate, toDate }}
             defaultFilters={DEFAULT_TRANSFER_FILTERS}

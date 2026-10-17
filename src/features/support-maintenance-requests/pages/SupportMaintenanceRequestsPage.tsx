@@ -53,7 +53,7 @@ export function SupportMaintenanceRequestsPage() {
   const [selectedId, setSelectedId] = useState(() => searchParams.get('id') ?? '')
   const [linkedRequest, setLinkedRequest] = useState<SupportMaintenanceRequest | null>(null)
   const [keyword, setKeyword] = useState('')
-  const [status, setStatus] = useState('all')
+  const [status, setStatus] = useState('pending')
   const [issueType, setIssueType] = useState('all')
   const [priority, setPriority] = useState('all')
   const [building, setBuilding] = useState('all')
@@ -181,6 +181,7 @@ export function SupportMaintenanceRequestsPage() {
       <div className="flex min-h-0 flex-1 flex-col">
         <section className="border-app-border bg-surface flex min-h-[560px] flex-1 flex-col overflow-hidden rounded-xl border xl:min-h-0">
           <SearchToolbar<MaintenanceFilters>
+            hideActiveChips
             className="border-app-border shrink-0 border-b p-3"
             keyword={keyword}
             onSearch={(value) => {
@@ -189,7 +190,12 @@ export function SupportMaintenanceRequestsPage() {
             }}
             placeholder={t('supportMaintenance.filters.search')}
             filters={{ status, issueType, priority, building }}
-            defaultFilters={{ status: 'all', issueType: 'all', priority: 'all', building: 'all' }}
+            defaultFilters={{
+              status: 'pending',
+              issueType: 'all',
+              priority: 'all',
+              building: 'all',
+            }}
             onApply={(next) => {
               setStatus(next.status)
               setIssueType(next.issueType)

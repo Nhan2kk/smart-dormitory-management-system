@@ -57,7 +57,7 @@ export function RoomCheckoutRequestsPage() {
   const [selectedId, setSelectedId] = useState('')
   const [linkedRequest, setLinkedRequest] = useState<RoomCheckoutRequest | null>(null)
   const [keyword, setKeyword] = useState('')
-  const [status, setStatus] = useState('all')
+  const [status, setStatus] = useState('pending')
   const [building, setBuilding] = useState('all')
   const [room, setRoom] = useState('all')
   const [page, setPage] = useState(1)
@@ -249,9 +249,10 @@ export function RoomCheckoutRequestsPage() {
               setKeyword(value)
               setPage(1)
             }}
+            hideActiveChips
             placeholder={t('roomCheckout.filters.search')}
             filters={{ status, building, room }}
-            defaultFilters={{ status: 'all', building: 'all', room: 'all' }}
+            defaultFilters={{ status: 'pending', building: 'all', room: 'all' }}
             onApply={(next) => {
               setStatus(next.status)
               setBuilding(next.building)
