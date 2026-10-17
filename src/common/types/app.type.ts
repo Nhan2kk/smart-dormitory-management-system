@@ -54,6 +54,7 @@ export type AppRoutePath =
   | '/requests'
   | '/requests/room-transfers'
   | '/requests/room-checkouts'
+  | '/requests/refund-logs'
   | '/requests/support-maintenance'
   | '/registrations/campaigns'
   | '/registrations/applications'
