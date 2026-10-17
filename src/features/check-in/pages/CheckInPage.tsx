@@ -19,10 +19,15 @@ import { useNavigate } from 'react-router'
 import { ROUTE_PATHS } from '../../../app/router/route.constants'
 import { useAppStore } from '../../../app/store'
 import { Button, Dropdown, RoomTransferRequestModal } from '../../../common/components'
-import { SkeletonCard } from '../../../common/components/Motion'
+import { PageSkeleton, Skeleton, SkeletonPanel } from '../../../common/components/Motion'
 import { MultiFileUpload } from '../../../common/components/MultiFileUpload/MultiFileUpload'
 import { getErrorMessage } from '../../../common/services/interceptor'
-import type { AttachmentRecord, RoomTransferFormDraft } from '../../../common/types'
+import type {
+  AttachmentRecord,
+  RegistrationRecord,
+  ResidencyRecordResponse,
+  RoomTransferFormDraft,
+} from '../../../common/types'
 import type {
   CheckInPreviousLocation,
   CheckInRecord,
@@ -37,6 +42,9 @@ import {
   updateAssetEvaluation,
 } from '../api/check-in.api'
 import { AssetChecklist } from '../components/AssetChecklist'
+import { CheckInStatusOverview } from '../components/CheckInStatusOverview'
+import { registrationApi } from '../../dormitory-registration/api/registration.api'
+import { residencyRecordApi } from '../../records/api/residency-record.api'
 import { formatDate, formatDateTime } from '../../../common/utils/date'
 
 /** Số ảnh minh chứng tối đa cho một tài sản báo sự cố (= giới hạn 1 lần tải batch). */
@@ -61,15 +69,35 @@ export function CheckInPage() {
   const [isTransferring, setIsTransferring] = useState(false)
   const locale = i18n.resolvedLanguage === 'en' ? 'en-US' : 'vi-VN'
 
+  // Không có biên bản chờ: dùng hồ sơ lưu trú và đơn đăng ký để biết đã nhận phòng hay chưa đăng ký.
+  const [residency, setResidency] = useState<ResidencyRecordResponse | null>(null)
+  const [registration, setRegistration] = useState<RegistrationRecord | null>(null)
+
   useEffect(() => {
-    getPendingCheckIn()
-      .then(setRecord)
-      .catch((e: unknown) => notify(getErrorMessage(e), 'error'))
-      .finally(() => setIsLoading(false))
+    const load = async () => {
+      try {
+        const pending = await getPendingCheckIn()
+        setRecord(pending)
+        if (!pending) {
+          // Thiếu quyền xem một trong hai thì coi như không có, không chặn màn hình.
+          const [active, mine] = await Promise.all([
+            residencyRecordApi.getMine().catch(() => null),
+            registrationApi.getMine().catch(() => null),
+          ])
+          setResidency(active)
+          setRegistration(mine)
+        }
+      } catch (e) {
+        notify(getErrorMessage(e), 'error')
+      } finally {
+        setIsLoading(false)
+      }
+    }
+    void load()
   }, [notify])
 
-  if (isLoading) return <SkeletonCard label={t('common.loading')} lines={9} />
-  if (!record) return <EmptyState />
+  if (isLoading) return <CheckInSkeleton />
+  if (!record) return <CheckInStatusOverview residency={residency} registration={registration} />
 
   const locked = Boolean(record.lockedAt)
   const selectedAsset = record.assets.find((asset) => asset.id === reportAssetId) ?? null
@@ -362,6 +390,60 @@ function TransferOriginBanner({
         </p>
       </div>
     </div>
+  )
+}
+
+/** Khung chờ toàn trang nhận phòng: bước, danh sách tài sản, thông tin phòng, chỉ số và ký xác nhận. */
+function CheckInSkeleton() {
+  const { t } = useTranslation()
+  return (
+    <PageSkeleton className="app-scrollbar flex h-full min-h-0 flex-col gap-3 overflow-y-auto text-[13px] xl:overflow-hidden">
+      <header className="shrink-0">
+        <h1 className="text-app text-[22px] font-semibold">{t('checkIn.title')}</h1>
+      </header>
+      <div className="border-app-border bg-surface hidden shrink-0 items-center rounded-xl border px-32 py-3 md:flex">
+        {[0, 1, 2].map((index) => (
+          <div key={index} className="contents">
+            <div className="flex shrink-0 items-center gap-2">
+              <Skeleton className="h-7 w-7 rounded-full" />
+              <div className="space-y-1.5">
+                <Skeleton className="h-3.5 w-24" />
+                <Skeleton className="h-3 w-32" />
+              </div>
+            </div>
+            {index < 2 && <span className="bg-app-border mx-4 h-px min-w-5 flex-1" />}
+          </div>
+        ))}
+      </div>
+      <div className="grid min-h-0 flex-1 gap-3 xl:grid-cols-[minmax(650px,1fr)_370px]">
+        <div className="border-app-border bg-surface flex min-h-[540px] flex-col overflow-hidden rounded-xl border xl:min-h-0">
+          <div className="border-app-border flex h-12 shrink-0 items-center justify-between border-b px-4">
+            <Skeleton className="h-4 w-40" />
+            <Skeleton className="h-3.5 w-20" />
+          </div>
+          {Array.from({ length: 7 }, (_, i) => (
+            <div key={i} className="border-app-border flex items-center gap-3 border-b px-4 py-3">
+              <Skeleton className="h-10 w-10 shrink-0 rounded-lg" />
+              <div className="flex-1 space-y-2">
+                <Skeleton className="h-4 w-1/3" />
+                <Skeleton className="h-3 w-1/2" />
+              </div>
+              <Skeleton className="h-8 w-20 rounded-lg" />
+              <Skeleton className="h-8 w-24 rounded-lg" />
+            </div>
+          ))}
+        </div>
+        <aside className="min-h-[480px] space-y-3 xl:min-h-0">
+          <SkeletonPanel lines={4} />
+          <SkeletonPanel lines={2} />
+          <div className="border-app-border bg-surface space-y-3 rounded-xl border p-4">
+            <Skeleton className="h-4 w-36" />
+            <Skeleton className="h-32 w-full rounded-lg" />
+            <Skeleton className="h-10 w-full rounded-lg" />
+          </div>
+        </aside>
+      </div>
+    </PageSkeleton>
   )
 }
 
@@ -751,20 +833,6 @@ function ReadOnly({ label, value }: { label: string; value: string }) {
       <span className="text-app-muted mb-1 block">{label}</span>
       <div className="border-app-border bg-surface-muted text-app rounded-lg border p-2.5 font-medium">
         {value}
-      </div>
-    </div>
-  )
-}
-function EmptyState() {
-  const { t } = useTranslation()
-  return (
-    <div className="flex h-full flex-col items-center justify-center gap-4">
-      <span className="soft-success grid h-16 w-16 place-items-center rounded-full">
-        <CheckCircle2 size={32} />
-      </span>
-      <div className="text-center">
-        <h2 className="text-app text-sm font-semibold">{t('checkIn.noPendingCheckIn')}</h2>
-        <p className="text-app-muted mt-1">{t('checkIn.noPendingCheckInDesc')}</p>
       </div>
     </div>
   )
