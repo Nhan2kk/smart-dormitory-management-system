@@ -56,6 +56,7 @@ const reports: Record<string, { title: string; fileName: string }> = {
     fileName: 'DanhSachPhanQuyenNguoiDung',
   },
   'access-control.audit-log': { title: 'LỊCH SỬ PHÂN QUYỀN', fileName: 'LichSuPhanQuyen' },
+  'refund-logs.list': { title: 'NHẬT KÝ HOÀN TIỀN', fileName: 'NhatKyHoanTien' },
   'audit-logs.list': { title: 'NHẬT KÝ HỆ THỐNG', fileName: 'NhatKyHeThong' },
   'anomaly-model.training-history': {
     title: 'LỊCH SỬ HUẤN LUYỆN MÔ HÌNH',

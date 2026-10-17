@@ -73,6 +73,32 @@ const LIMITS: Record<NumberKey, [number, number]> = {
   disciplineWindowMonths: [1, 24],
 }
 
+/**
+ * Đưa một phiên bản đã lưu vào form để BQL sửa tiếp, tránh các ô không sửa bị quay về mặc định.
+ * Thời điểm hiệu lực để trống vì phiên bản mới phải có hiệu lực ở tương lai. Cấu hình cũ chưa có
+ * "hạn theo ngày" thì tạm lấy ngày mặc định và báo BQL kiểm tra lại.
+ */
+function formOf(s: RoomUtilitySchedule): Form {
+  return {
+    closeDay: s.closeDay,
+    closeHour: s.closeHour,
+    dueDayOfMonth: s.dueDayOfMonth ?? DEFAULTS.dueDayOfMonth,
+    dueHour: s.dueHour,
+    dueMinute: s.dueMinute,
+    minPaymentDays: s.minPaymentDays,
+    dueSoonWarningHours: s.dueSoonWarningHours,
+    dailyReminderHour: s.dailyReminderHour,
+    gracePeriodDays: s.gracePeriodDays,
+    finalWarningHoursBeforeGraceEnd: s.finalWarningHoursBeforeGraceEnd,
+    suspensionEnabled: s.suspensionEnabled,
+    disciplineOverdueDays: s.disciplineOverdueDays,
+    disciplineViolationCount: s.disciplineViolationCount,
+    disciplineWindowMonths: s.disciplineWindowMonths,
+    automaticIssue: s.automaticIssue,
+    effectiveFrom: '',
+  }
+}
+
 const currentMonth = () => {
   const now = new Date()
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`
@@ -155,7 +181,22 @@ export function BillingScheduleSettings() {
     (e: unknown) => notify(localizeSystemText(getErrorMessage(e), t), 'error'),
     [notify, t],
   )
-  const load = useCallback(() => roomUtilityApi.schedules().then(setItems).catch(fail), [fail])
+  // Phiên bản mới nhất (đang áp dụng hoặc sắp áp dụng) làm gốc của form.
+  const [base, setBase] = useState<RoomUtilitySchedule | null>(null)
+  const load = useCallback(
+    () =>
+      roomUtilityApi
+        .schedules()
+        .then((list) => {
+          // Backend trả về mới nhất trước.
+          const latest = list[0] ?? null
+          setItems(list)
+          setBase(latest)
+          setForm(latest ? formOf(latest) : DEFAULTS)
+        })
+        .catch(fail),
+    [fail],
+  )
   useEffect(() => {
     void load()
   }, [load])
@@ -274,6 +315,30 @@ export function BillingScheduleSettings() {
           void save()
         }}
       >
+        {/* Cho biết form đang sửa từ phiên bản nào */}
+        <div
+          className={`${base?.dueDayOfMonth === null ? 'soft-warning' : 'soft-secondary'} rounded-lg px-3 py-2`}
+        >
+          {base ? (
+            <>
+              <p className="font-semibold">
+                {t('roomUtility.editingFrom', {
+                  from: date(base.effectiveFrom),
+                  state: t(
+                    new Date(base.effectiveFrom).getTime() > openedAt
+                      ? 'roomUtility.editingStates.upcoming'
+                      : 'roomUtility.editingStates.current',
+                  ),
+                })}
+              </p>
+              <p>{t('roomUtility.editingHint')}</p>
+              {base.dueDayOfMonth === null && <p>{t('roomUtility.editingLegacyDue')}</p>}
+            </>
+          ) : (
+            <p>{t('roomUtility.editingDefaults')}</p>
+          )}
+        </div>
+
         <Group icon={CalendarDays} title={t('roomUtility.scheduleGroups.close')}>
           <Field label={field('closeDay')} hint={hint('closeDay')}>
             {daySelect('closeDay')}
@@ -514,7 +579,7 @@ export function BillingScheduleSettings() {
             type="button"
             variant="secondary"
             disabled={busy}
-            onClick={() => setForm({ ...DEFAULTS })}
+            onClick={() => setForm(base ? formOf(base) : { ...DEFAULTS })}
             className="inline-flex items-center justify-center gap-2"
           >
             <RotateCcw size={16} aria-hidden="true" />

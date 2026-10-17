@@ -40,6 +40,7 @@ import { StudentRequestsPage } from '../../features/student-requests'
 import { RegistrationCampaignsPage } from '../../features/registration-campaigns'
 import { AccessControlPage } from '../../features/access-control'
 import { AuditLogsPage } from '../../features/audit-logs'
+import { RefundLogsPage } from '../../features/refund-logs'
 import { AnomalyModelPage } from '../../features/anomaly-model'
 import { RegulationsPage } from '../../features/regulations'
 import { ChatAiConfigPage } from '../../features/chat-ai-config'
@@ -232,6 +233,11 @@ export const appRoutes: RouteObject[] = [
                             Component: RoomCheckoutRequestsPage,
                           },
                         ],
+                      },
+                      {
+                        // Nhật ký hoàn tiền phát sinh từ yêu cầu trả phòng / chuyển phòng.
+                        element: <RequirePermission permission={PERMISSIONS.AUDIT_LOG_READ} />,
+                        children: [{ path: ROUTE_SEGMENTS.refundLogs, Component: RefundLogsPage }],
                       },
                       {
                         element: <RequirePermission permission={PERMISSIONS.MAINTENANCE_READ} />,

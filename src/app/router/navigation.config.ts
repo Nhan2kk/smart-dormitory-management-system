@@ -18,7 +18,6 @@ import {
   LogOut,
   Wrench,
   CalendarCog,
-  CalendarDays,
   ListChecks,
   Settings,
   Settings2,
@@ -31,6 +30,7 @@ import {
   ScrollText,
   Code2,
   MessageCircle,
+  HandCoins,
 } from 'lucide-react'
 import type { AppRoutePath, SidebarNavigationItem } from '../../common/types'
 import { PERMISSIONS } from '../../common/constants'
@@ -116,6 +116,13 @@ export const MAIN_NAVIGATION: (SidebarNavigationItem & { path: AppRoutePath })[]
         permission: PERMISSIONS.ROOM_CHECKOUT_READ,
       },
       {
+        id: 'refund-logs',
+        labelKey: 'common.refundLogs',
+        path: ROUTE_PATHS.refundLogs,
+        icon: HandCoins,
+        permission: PERMISSIONS.AUDIT_LOG_READ,
+      },
+      {
         id: 'support-maintenance-requests',
         labelKey: 'common.supportMaintenanceRequests',
         path: ROUTE_PATHS.supportMaintenanceRequests,
@@ -154,26 +161,11 @@ export const MAIN_NAVIGATION: (SidebarNavigationItem & { path: AppRoutePath })[]
     ],
   },
   {
-    id: 'registrations',
-    labelKey: 'common.registrationManagement',
-    path: ROUTE_PATHS.registrationCampaigns,
-    icon: CalendarDays,
-    children: [
-      {
-        id: 'registration-campaigns',
-        labelKey: 'common.registrationCampaigns',
-        path: ROUTE_PATHS.registrationCampaigns,
-        icon: CalendarCog,
-        permission: PERMISSIONS.REGISTRATION_CAMPAIGN_MANAGE,
-      },
-      {
-        id: 'registration-applications',
-        labelKey: 'common.registrationApplications',
-        path: ROUTE_PATHS.registrationApplications,
-        icon: ListChecks,
-        permission: PERMISSIONS.REGISTRATION_READ,
-      },
-    ],
+    id: 'registration-applications',
+    labelKey: 'common.registrationApplications',
+    path: ROUTE_PATHS.registrationApplications,
+    icon: ListChecks,
+    permission: PERMISSIONS.REGISTRATION_READ,
   },
   {
     id: 'utilities-management',
@@ -187,13 +179,6 @@ export const MAIN_NAVIGATION: (SidebarNavigationItem & { path: AppRoutePath })[]
         path: ROUTE_PATHS.utilityManagement,
         icon: Gauge,
         permission: PERMISSIONS.IOT_READ,
-      },
-      {
-        id: 'utility-tariff',
-        labelKey: 'common.utilityTariff',
-        path: ROUTE_PATHS.utilityTariff,
-        icon: Settings2,
-        permission: PERMISSIONS.UTILITY_TARIFF_READ,
       },
       {
         id: 'iot',
@@ -236,6 +221,20 @@ export const MAIN_NAVIGATION: (SidebarNavigationItem & { path: AppRoutePath })[]
         path: ROUTE_PATHS.accessControl,
         icon: ShieldCheck,
         permission: PERMISSIONS.ACCESS_CONTROL_MANAGE,
+      },
+      {
+        id: 'registration-campaigns',
+        labelKey: 'common.registrationCampaigns',
+        path: ROUTE_PATHS.registrationCampaigns,
+        icon: CalendarCog,
+        permission: PERMISSIONS.REGISTRATION_CAMPAIGN_MANAGE,
+      },
+      {
+        id: 'utility-tariff',
+        labelKey: 'common.utilityTariff',
+        path: ROUTE_PATHS.utilityTariff,
+        icon: Droplets,
+        permission: PERMISSIONS.UTILITY_TARIFF_READ,
       },
       {
         id: 'regulations',
