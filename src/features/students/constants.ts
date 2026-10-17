@@ -1,4 +1,13 @@
-import type { ResidencyStatus, StudentStatus } from '../../common/types'
+import type { ResidencyStatus, StudentFilters, StudentStatus } from '../../common/types'
+import { currentSchoolYear } from '../records/utils/school-year'
+
+/** Mặc định chỉ hiển thị sinh viên khóa hiện tại (niên khóa nhập học năm nay). */
+export const DEFAULT_STUDENT_FILTERS: Omit<StudentFilters, 'keyword'> = {
+  faculty: '',
+  course: currentSchoolYear(),
+  room: '',
+  residencyStatus: 'all',
+}
 
 export const STUDENT_STATUS = {
   ACTIVE: 'active',

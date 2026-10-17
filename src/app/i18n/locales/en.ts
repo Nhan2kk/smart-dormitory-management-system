@@ -2328,6 +2328,8 @@ export const en = {
       title: 'Filters',
       allFaculties: 'All faculties',
       allCourses: 'All cohorts',
+      allRooms: 'All rooms',
+      course: 'Cohort {{year}}',
       allResidencyStatuses: 'All residency statuses',
       clear: 'Clear filters',
     },

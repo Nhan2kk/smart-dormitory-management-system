@@ -2327,6 +2327,8 @@ export const vi = {
       title: 'Bộ lọc',
       allFaculties: 'Tất cả khoa',
       allCourses: 'Tất cả khóa',
+      allRooms: 'Tất cả phòng',
+      course: 'Khóa {{year}}',
       allResidencyStatuses: 'Tất cả trạng thái ở',
       clear: 'Xóa bộ lọc',
     },

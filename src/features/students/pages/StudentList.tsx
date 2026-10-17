@@ -15,7 +15,7 @@ import { StudentDetails } from '../components/StudentDetails'
 import { StudentFilters } from '../components/StudentFilters'
 import { StudentImportDialog } from '../components/StudentImportDialog'
 import { StudentTable } from '../components/StudentTable'
-import { RESIDENCY_CLASSES, RESIDENCY_STATUSES } from '../constants'
+import { DEFAULT_STUDENT_FILTERS, RESIDENCY_CLASSES, RESIDENCY_STATUSES } from '../constants'
 import { useStudents, useStudentStats } from '../hooks/useStudents'
 import { StudentImportFileError, StudentImportParser } from '../utils/student-import'
 
@@ -33,10 +33,7 @@ export function StudentList() {
   const importInputRef = useRef<HTMLInputElement>(null)
   const [filters, setFilters] = useState<Filters>({
     keyword: '',
-    faculty: '',
-    course: '',
-    room: '',
-    residencyStatus: 'all',
+    ...DEFAULT_STUDENT_FILTERS,
   })
   const [panel, setPanel] = useState<StudentPanel>(null)
   const [currentPage, setCurrentPage] = useState(1)

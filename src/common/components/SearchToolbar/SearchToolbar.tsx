@@ -20,6 +20,8 @@ type SearchToolbarProps<F> = {
   renderFields?: (draft: F, setField: <K extends keyof F>(key: K, value: F[K]) => void) => ReactNode
   /** Chip mô tả các bộ lọc đang bật (khác mặc định). */
   activeChips: ActiveFilterChip<F>[]
+  /** Ẩn dãy chip "Đang lọc" (vẫn giữ số bộ lọc trên nút nâng cao). */
+  hideActiveChips?: boolean
   /** Nội dung luôn hiển thị cạnh ô tìm kiếm (ví dụ bộ chọn kỳ báo cáo). */
   leading?: ReactNode
   /** Nút bên phải (xuất file, thêm mới...). */
@@ -41,6 +43,7 @@ export function SearchToolbar<F>({
   onApply,
   renderFields,
   activeChips,
+  hideActiveChips = false,
   leading,
   actions,
   advancedTitle,
@@ -124,7 +127,7 @@ export function SearchToolbar<F>({
         {actions && <div className="ml-auto flex flex-wrap items-center gap-2">{actions}</div>}
       </div>
 
-      {activeChips.length > 0 && (
+      {!hideActiveChips && activeChips.length > 0 && (
         <div className="flex flex-wrap items-center gap-1.5">
           <span className="text-app-muted text-[13px]">{t('searchToolbar.activeFilters')}</span>
           {activeChips.map((chip) => (
