@@ -1,3 +1,4 @@
+import { DatePicker } from '../../../common/components/DateTimePicker'
 import { Calculator, Info, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -159,12 +160,11 @@ export function TariffConfigModal({ commodity, initial, onClose, onCreated }: Pr
             </label>
             <label className="text-app-muted grid gap-1">
               {t('utilityTariff.effectiveFrom')}
-              <input
-                type="date"
+              <DatePicker
                 value={effectiveFrom}
                 disabled={readonly}
-                onChange={(event) => {
-                  setEffectiveFrom(event.target.value)
+                onChange={(value) => {
+                  setEffectiveFrom(value)
                   setPreview(null)
                 }}
                 className="border-app-border bg-surface text-app rounded-lg border px-3 py-2"

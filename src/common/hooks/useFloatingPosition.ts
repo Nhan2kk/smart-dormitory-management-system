@@ -6,6 +6,8 @@ type Options = {
   placement?: FloatingPlacement
   offset?: number
   matchAnchorWidth?: boolean
+  /** Dịch cả khối trong viewport thay vì ép chiều cao theo khoảng trống quanh ô nhập. */
+  fitContent?: boolean
 }
 
 const VIEWPORT_PADDING = 8
@@ -21,7 +23,7 @@ export const FLOATING_INITIAL_STYLE = {
 function placeFloating(
   anchor: HTMLElement,
   floating: HTMLElement,
-  { placement, offset, matchAnchorWidth }: Required<Options>,
+  { placement, offset, matchAnchorWidth, fitContent }: Required<Options>,
 ) {
   const rect = anchor.getBoundingClientRect()
   // Neo bị ẩn (display: none) hoặc đã cuộn hẳn ra khỏi màn hình thì giấu lớp nổi.
@@ -36,6 +38,7 @@ function placeFloating(
     return
   }
   if (matchAnchorWidth) floating.style.minWidth = `${rect.width}px`
+  if (fitContent) floating.style.maxHeight = `${window.innerHeight - VIEWPORT_PADDING * 2}px`
   const width = floating.offsetWidth
   const height = floating.offsetHeight
   const spaceBelow = window.innerHeight - rect.bottom - VIEWPORT_PADDING
@@ -59,7 +62,9 @@ function placeFloating(
   )
   floating.style.top = `${top}px`
   floating.style.left = `${left}px`
-  floating.style.maxHeight = `${Math.max(160, (placeTop ? spaceAbove : spaceBelow) - offset)}px`
+  if (!fitContent) {
+    floating.style.maxHeight = `${Math.max(160, (placeTop ? spaceAbove : spaceBelow) - offset)}px`
+  }
   floating.style.visibility = 'visible'
 }
 
@@ -72,12 +77,18 @@ export function useFloatingPosition(
   anchor: HTMLElement | null,
   floating: HTMLElement | null,
   open: boolean,
-  { placement = 'bottom-end', offset = 4, matchAnchorWidth = false }: Options = {},
+  {
+    placement = 'bottom-end',
+    offset = 4,
+    matchAnchorWidth = false,
+    fitContent = false,
+  }: Options = {},
 ) {
   useLayoutEffect(() => {
     if (!open || !anchor || !floating) return
 
-    const update = () => placeFloating(anchor, floating, { placement, offset, matchAnchorWidth })
+    const update = () =>
+      placeFloating(anchor, floating, { placement, offset, matchAnchorWidth, fitContent })
 
     update()
     let frame = 0
@@ -96,5 +107,5 @@ export function useFloatingPosition(
       window.removeEventListener('resize', schedule)
       observer?.disconnect()
     }
-  }, [anchor, floating, matchAnchorWidth, offset, open, placement])
+  }, [anchor, floating, matchAnchorWidth, fitContent, offset, open, placement])
 }

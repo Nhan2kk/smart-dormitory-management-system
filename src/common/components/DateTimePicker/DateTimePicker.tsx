@@ -1,50 +1,35 @@
-import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+// Lucian UX/UI Prompt #030 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#030
+import { CalendarDays } from 'lucide-react'
+import { useCallback, useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { FloatingLayer } from '../FloatingLayer/FloatingLayer'
+import { CalendarPanel } from './CalendarPanel'
+import { clampDateTime, dayAllowed, displayDay, parseDay, todayInVietnam } from './calendar-utils'
 
 export interface DateTimePickerProps {
-  /** Giá trị dạng `YYYY-MM-DDTHH:mm` (giống `datetime-local`); chuỗi rỗng là chưa chọn. */
+  /** Chuỗi local YYYY-MM-DDTHH:mm; DatePicker dùng YYYY-MM-DD. Không tự đổi múi giờ. */
   value: string
   onChange: (value: string) => void
-  /** Giá trị nhỏ nhất / lớn nhất cho phép, cùng định dạng với `value`. */
   min?: string
   max?: string
   placeholder?: string
   disabled?: boolean
   required?: boolean
   className?: string
+  id?: string
+  name?: string
+  'aria-label'?: string
+  /** Đơn vị giây; 3600 = tròn giờ như input cũ. */
+  step?: number | string
+}
+export function DatePicker(props: DateTimePickerProps) {
+  return <DateField {...props} dateOnly />
+}
+export function DateTimePicker(props: DateTimePickerProps) {
+  return <DateField {...props} />
 }
 
-const pad = (n: number) => String(n).padStart(2, '0')
-const HOURS = Array.from({ length: 24 }, (_, i) => i)
-const MINUTES = Array.from({ length: 60 }, (_, i) => i)
-
-type Parts = { y: number; m: number; d: number; h: number; mi: number }
-type DayParts = Pick<Parts, 'y' | 'm' | 'd'>
-
-function parse(value: string): Parts | null {
-  const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(value)
-  if (!match) return null
-  return { y: +match[1], m: +match[2] - 1, d: +match[3], h: +match[4], mi: +match[5] }
-}
-
-const format = ({ y, m, d, h, mi }: Parts) => `${y}-${pad(m + 1)}-${pad(d)}T${pad(h)}:${pad(mi)}`
-const dayKey = (p: DayParts) => `${p.y}-${pad(p.m + 1)}-${pad(p.d)}`
-
-function nowParts(): Parts {
-  const now = new Date()
-  return {
-    y: now.getFullYear(),
-    m: now.getMonth(),
-    d: now.getDate(),
-    h: now.getHours(),
-    mi: now.getMinutes(),
-  }
-}
-
-/** Ô chọn ngày giờ: lịch tháng + cột giờ/phút, thay cho `input[type=datetime-local]`. */
-export function DateTimePicker({
+function DateField({
   value,
   onChange,
   min,
@@ -53,262 +38,157 @@ export function DateTimePicker({
   disabled,
   required,
   className = '',
-}: DateTimePickerProps) {
-  const { t, i18n } = useTranslation()
-  const locale = i18n.language === 'en' ? 'en-GB' : 'vi-VN'
-  const [open, setOpen] = useState(false)
+  id,
+  name,
+  step = 60,
+  'aria-label': label,
+  dateOnly = false,
+}: DateTimePickerProps & { dateOnly?: boolean }) {
+  const { t } = useTranslation()
+  const generatedId = useId()
   const [anchor, setAnchor] = useState<HTMLButtonElement | null>(null)
-  const close = useCallback(() => setOpen(false), [])
-
-  const selected = parse(value)
-  const [view, setView] = useState(() => {
-    const base = selected ?? nowParts()
-    return { y: base.y, m: base.m }
-  })
-
-  const clamp = (parts: Parts) => {
-    let result = format(parts)
-    if (min && result < min) result = min
-    if (max && result > max) result = max
-    return result
+  const [open, setOpen] = useState(false)
+  const close = useCallback(() => {
+    setOpen(false)
+    anchor?.focus()
+  }, [anchor])
+  const selectedDay = parseDay(value.slice(0, 10)) ? value.slice(0, 10) : ''
+  const hour =
+    selectedDay && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value) ? Number(value.slice(11, 13)) : 0
+  const minute = selectedDay && value.includes('T') ? Number(value.slice(14, 16)) : 0
+  const commit = (day: string, h = hour, m = minute) => {
+    if (!dayAllowed(day, min, max)) return
+    onChange(
+      dateOnly
+        ? day
+        : clampDateTime(
+            `${day}T${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`,
+            min,
+            max,
+            Number(step),
+          ),
+    )
+    if (dateOnly) close()
   }
-
-  const commit = (patch: Partial<Parts>) => {
-    const base = selected ?? { ...nowParts(), h: 0, mi: 0 }
-    onChange(clamp({ ...base, ...patch }))
-  }
-
-  const toggle = () => {
-    if (disabled) return
-    if (!open) {
-      const base = selected ?? nowParts()
-      setView({ y: base.y, m: base.m })
-    }
-    setOpen(!open)
-  }
-
-  const monthLabel = useMemo(
-    () =>
-      new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' }).format(
-        new Date(view.y, view.m, 1),
-      ),
-    [locale, view],
-  )
-  const weekdays = useMemo(() => {
-    // 2024-01-01 là thứ Hai → tuần bắt đầu từ thứ Hai.
-    const fmt = new Intl.DateTimeFormat(locale, { weekday: 'short' })
-    return Array.from({ length: 7 }, (_, i) => fmt.format(new Date(2024, 0, 1 + i)))
-  }, [locale])
-
-  const cells = useMemo(() => {
-    const offset = (new Date(view.y, view.m, 1).getDay() + 6) % 7
-    return Array.from({ length: 42 }, (_, i): DayParts => {
-      const date = new Date(view.y, view.m, 1 - offset + i)
-      return { y: date.getFullYear(), m: date.getMonth(), d: date.getDate() }
-    })
-  }, [view])
-
-  const todayKey = dayKey(nowParts())
-  const selectedKey = selected ? dayKey(selected) : ''
-  const isDayDisabled = (p: DayParts) => {
-    const key = dayKey(p)
-    return Boolean((min && key < min.slice(0, 10)) || (max && key > max.slice(0, 10)))
-  }
-  const isHourDisabled = (h: number) => {
-    if (!selected) return false
-    const prefix = `${dayKey(selected)}T${pad(h)}:`
-    return Boolean((min && `${prefix}59` < min) || (max && `${prefix}00` > max))
-  }
-  const isMinuteDisabled = (mi: number) => {
-    if (!selected) return false
-    const key = `${dayKey(selected)}T${pad(selected.h)}:${pad(mi)}`
-    return Boolean((min && key < min) || (max && key > max))
-  }
-
-  const shiftMonth = (delta: number) => {
-    const date = new Date(view.y, view.m + delta, 1)
-    setView({ y: date.getFullYear(), m: date.getMonth() })
-  }
-
-  const display = selected
-    ? `${pad(selected.d)}/${pad(selected.m + 1)}/${selected.y} ${pad(selected.h)}:${pad(selected.mi)}`
+  const display = selectedDay
+    ? `${displayDay(selectedDay)}${dateOnly ? '' : ` ${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`}`
     : ''
-
+  const accessibleLabel =
+    label ||
+    placeholder ||
+    t(dateOnly ? 'dateTimePicker.datePlaceholder' : 'dateTimePicker.placeholder')
   return (
-    <div className={`relative ${className}`}>
+    <div className="relative min-w-0">
       <button
         ref={setAnchor}
+        id={id ?? generatedId}
         type="button"
         disabled={disabled}
+        aria-label={accessibleLabel}
         aria-haspopup="dialog"
         aria-expanded={open}
+        aria-controls={`${generatedId}-dialog`}
         aria-required={required}
-        onClick={toggle}
-        className="form-input flex items-center justify-between gap-2 text-left disabled:cursor-not-allowed disabled:opacity-60"
+        onClick={() => setOpen((current) => !current)}
+        className={`border-app-border bg-surface text-app focus-token flex w-full min-w-0 items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left disabled:cursor-not-allowed disabled:opacity-60 ${className}`}
       >
-        <span className={display ? 'text-app' : 'text-app-muted'}>
-          {display || placeholder || t('dateTimePicker.placeholder')}
+        <span className={`min-w-0 truncate ${display ? '' : 'text-app-muted'}`}>
+          {display || accessibleLabel}
         </span>
         <CalendarDays size={16} className="text-app-muted shrink-0" />
       </button>
-
+      {/* Proxy kiểm tra required thật của form; không dùng input type=hidden vì không được validate. */}
+      <input
+        aria-hidden="true"
+        tabIndex={-1}
+        className="pointer-events-none absolute bottom-0 left-0 h-px w-px opacity-0"
+        name={name}
+        value={value}
+        onChange={() => {}}
+        disabled={disabled}
+        required={required}
+        onInvalid={(event) => {
+          event.preventDefault()
+          anchor?.focus()
+          setOpen(true)
+        }}
+      />
       <FloatingLayer
+        id={`${generatedId}-dialog`}
         anchor={anchor}
-        open={open}
+        open={open && !disabled}
         onClose={close}
-        placement="bottom-start"
         role="dialog"
-        className="w-max max-w-[calc(100vw-16px)]"
+        aria-label={accessibleLabel}
+        placement="bottom-start"
+        fitContent
+        className="date-range-popover"
       >
-        <div className="flex">
-          <div className="w-[260px] p-3">
-            <div className="mb-2 flex items-center justify-between">
-              <span className="text-[13px] font-semibold capitalize">{monthLabel}</span>
-              <div className="flex gap-1">
-                <button
-                  type="button"
-                  aria-label={t('dateTimePicker.prevMonth')}
-                  onClick={() => shiftMonth(-1)}
-                  className="interactive-muted text-app-muted rounded-md p-1"
-                >
-                  <ChevronLeft size={16} />
-                </button>
-                <button
-                  type="button"
-                  aria-label={t('dateTimePicker.nextMonth')}
-                  onClick={() => shiftMonth(1)}
-                  className="interactive-muted text-app-muted rounded-md p-1"
-                >
-                  <ChevronRight size={16} />
-                </button>
-              </div>
-            </div>
-            <div className="grid grid-cols-7 text-center text-[13px]">
-              {weekdays.map((label) => (
-                <span key={label} className="text-app-muted py-1 font-medium">
-                  {label}
-                </span>
-              ))}
-              {cells.map((cell) => {
-                const key = dayKey(cell)
-                const isSelected = key === selectedKey
-                const tone = isSelected
-                  ? 'bg-primary text-on-primary font-semibold'
-                  : `hover:bg-secondary/20 ${
-                      key === todayKey ? 'border-secondary border ' : ''
-                    }${cell.m === view.m ? 'text-app' : 'text-app-muted/60'}`
-                return (
-                  <button
-                    key={key}
-                    type="button"
-                    disabled={isDayDisabled(cell)}
-                    onClick={() => commit(cell)}
-                    className={`mx-auto my-0.5 flex h-8 w-8 items-center justify-center rounded-md disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent ${tone}`}
-                  >
-                    {cell.d}
-                  </button>
-                )
-              })}
-            </div>
-          </div>
-
-          <TimeColumn
-            label={t('dateTimePicker.hour')}
-            items={HOURS}
-            active={selected?.h}
-            isDisabled={isHourDisabled}
-            onPick={(h) => commit({ h })}
-          />
-          <TimeColumn
-            label={t('dateTimePicker.minute')}
-            items={MINUTES}
-            active={selected?.mi}
-            isDisabled={isMinuteDisabled}
-            onPick={(mi) => commit({ mi })}
-          />
+        <div className="date-range-content">
+          <CalendarPanel value={selectedDay} min={min} max={max} onPick={commit} />
         </div>
-
-        <div className="border-app-border flex items-center justify-between border-t px-3 py-2 text-[13px]">
-          <button
-            type="button"
-            onClick={() => {
-              onChange('')
-              close()
-            }}
-            className="text-secondary hover:underline"
-          >
-            {t('dateTimePicker.clear')}
-          </button>
-          <div className="flex items-center gap-3">
+        {!dateOnly && (
+          <div className="border-app-border flex items-center justify-between gap-4 border-t px-3 py-2">
+            {(['hour', 'minute'] as const).map((part) => (
+              <label key={part} className="text-app-muted flex items-center gap-2 text-[13px]">
+                {t(`dateTimePicker.${part}`)}
+                <select
+                  className="border-app-border text-app rounded-md border px-2 py-1"
+                  aria-label={t(`dateTimePicker.${part}`)}
+                  value={part === 'hour' ? hour : minute}
+                  onChange={(e) =>
+                    commit(
+                      selectedDay || todayInVietnam(),
+                      part === 'hour' ? Number(e.target.value) : hour,
+                      part === 'minute' ? Number(e.target.value) : minute,
+                    )
+                  }
+                >
+                  {Array.from(
+                    { length: part === 'hour' ? 24 : Number(step) >= 3600 ? 1 : 60 },
+                    (_, i) => (
+                      <option key={i} value={i}>
+                        {String(i).padStart(2, '0')}
+                      </option>
+                    ),
+                  )}
+                </select>
+              </label>
+            ))}
+          </div>
+        )}
+        {!dateOnly && (
+          <div className="border-app-border flex items-center justify-between gap-3 border-t px-3 py-2 text-[13px]">
             <button
               type="button"
+              className="text-app-muted rounded-md px-2 py-1 hover:bg-surface-muted"
               onClick={() => {
-                const now = nowParts()
-                onChange(clamp(now))
-                setView({ y: now.y, m: now.m })
+                onChange('')
+                close()
               }}
-              className="text-secondary hover:underline"
             >
-              {t('dateTimePicker.now')}
+              {t('dateTimePicker.clear')}
             </button>
-            <button
-              type="button"
-              onClick={close}
-              className="bg-primary text-on-primary rounded-md px-3 py-1 font-medium"
-            >
-              {t('dateTimePicker.done')}
-            </button>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                disabled={!dayAllowed(todayInVietnam(), min, max)}
+                className="text-primary rounded-md px-2 py-1 disabled:opacity-30"
+                onClick={() => commit(todayInVietnam())}
+              >
+                {t('dateTimePicker.today')}
+              </button>
+              <button
+                type="button"
+                className="bg-primary text-on-primary rounded-lg px-3 py-1.5"
+                onClick={close}
+              >
+                {t('dateTimePicker.done')}
+              </button>
+            </div>
           </div>
-        </div>
+        )}
       </FloatingLayer>
-    </div>
-  )
-}
-
-function TimeColumn({
-  label,
-  items,
-  active,
-  isDisabled,
-  onPick,
-}: {
-  label: string
-  items: number[]
-  active: number | undefined
-  isDisabled: (value: number) => boolean
-  onPick: (value: number) => void
-}) {
-  const activeRef = useRef<HTMLButtonElement | null>(null)
-  useEffect(() => {
-    activeRef.current?.scrollIntoView({ block: 'center' })
-  }, [])
-  return (
-    <div className="border-app-border flex w-[60px] flex-col border-l">
-      <span className="text-app-muted py-2 text-center text-[13px] font-medium">{label}</span>
-      <div
-        className="max-h-[260px] flex-1 overflow-y-auto px-1 pb-2"
-        role="listbox"
-        aria-label={label}
-      >
-        {items.map((item) => (
-          <button
-            key={item}
-            ref={item === active ? activeRef : undefined}
-            type="button"
-            role="option"
-            aria-selected={item === active}
-            disabled={isDisabled(item)}
-            onClick={() => onPick(item)}
-            className={`my-0.5 flex h-8 w-full items-center justify-center rounded-md text-[13px] disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent ${
-              item === active
-                ? 'bg-primary text-on-primary font-semibold'
-                : 'text-app hover:bg-secondary/20'
-            }`}
-          >
-            {pad(item)}
-          </button>
-        ))}
-      </div>
     </div>
   )
 }

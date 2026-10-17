@@ -12,6 +12,7 @@ type FloatingLayerProps = Omit<HTMLAttributes<HTMLDivElement>, 'style'> & {
   onClose: () => void
   placement?: FloatingPlacement
   offset?: number
+  fitContent?: boolean
   matchAnchorWidth?: boolean
   children: ReactNode
 }
@@ -27,6 +28,7 @@ export function FloatingLayer({
   placement,
   offset,
   matchAnchorWidth,
+  fitContent,
   children,
   className = '',
   ...rest
@@ -36,6 +38,7 @@ export function FloatingLayer({
     placement,
     offset,
     matchAnchorWidth,
+    fitContent,
   })
 
   useEffect(() => {

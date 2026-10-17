@@ -1,3 +1,4 @@
+import { DatePicker } from '../DateTimePicker'
 /*eslint-disable */
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -207,12 +208,11 @@ export function RoomTransferFields({
         <span className="text-app mb-1 block font-semibold">
           {t('studentRequests.form.preferredInspectionDate')} *
         </span>
-        <input
+        <DatePicker
           required
-          type="date"
           min={todayIso()}
           value={draft.preferredInspectionDate}
-          onChange={(event) => update('preferredInspectionDate', event.target.value)}
+          onChange={(value) => update('preferredInspectionDate', value)}
           className="border-app-border bg-surface-muted text-app focus-token w-full rounded-lg border p-2.5"
         />
         <span className="text-app-muted mt-1 block">

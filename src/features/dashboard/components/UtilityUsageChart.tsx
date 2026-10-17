@@ -1,3 +1,4 @@
+import { DateRangePicker } from '../../../common/components/DateTimePicker'
 import { Droplets, Zap } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -102,26 +103,16 @@ export function UtilityUsageChart({ data }: UtilityUsageChartProps) {
 
       {timeRange === 'custom' && (
         <div className="mt-2 flex flex-wrap justify-end gap-2">
-          <label className="text-app-muted flex items-center gap-2 text-[13px]">
-            {t('dashboard.fromDate')}
-            <input
-              type="date"
-              value={startDate}
-              max={endDate}
-              onChange={(event) => setStartDate(event.target.value)}
-              className="focus-token border-app-border bg-surface text-app rounded-md border px-2 py-1"
+          <div className="w-full max-w-xs">
+            <DateRangePicker
+              from={startDate}
+              to={endDate}
+              onFromChange={setStartDate}
+              onToChange={setEndDate}
+              selectionMode="range"
+              ariaLabel={t('dashboard.timeRange')}
             />
-          </label>
-          <label className="text-app-muted flex items-center gap-2 text-[13px]">
-            {t('dashboard.toDate')}
-            <input
-              type="date"
-              value={endDate}
-              min={startDate}
-              onChange={(event) => setEndDate(event.target.value)}
-              className="focus-token border-app-border bg-surface text-app rounded-md border px-2 py-1"
-            />
-          </label>
+          </div>
         </div>
       )}
 

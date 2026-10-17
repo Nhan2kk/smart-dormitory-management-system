@@ -2,6 +2,7 @@ import { CalendarDays } from 'lucide-react'
 import { useState, type CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
+import { DateRangeCalendar } from '../../../common/components/DateTimePicker'
 import { FloatingLayer } from '../../../common/components'
 import type { AdminDashboardRange } from '../../../common/types'
 import { toIntlLocale } from '../utils/format'
@@ -18,9 +19,6 @@ type DashboardPeriodFilterProps = {
   onPresetChange: (period: (typeof DASHBOARD_PRESET_PERIODS)[number]) => void
   onCustomChange: (from: string, to: string) => void
 }
-
-const inputClass =
-  'bg-surface-muted text-app min-w-0 rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-primary/30'
 
 /** Bộ lọc thời gian: segmented control có thanh trượt cho các kỳ cố định + khoảng tùy chọn. */
 export function DashboardPeriodFilter({
@@ -46,7 +44,8 @@ export function DashboardPeriodFilter({
     setOpen((value) => !value)
   }
 
-  const applyCustom = () => {
+  const applyCustom = (from: string, to: string) => {
+    const draft = { from, to }
     if (!draft.from || !draft.to || draft.from > draft.to) {
       notify(t('dashboard.admin.customRange.invalid'), 'error')
       return
@@ -109,54 +108,18 @@ export function DashboardPeriodFilter({
         onClose={() => setOpen(false)}
         placement="bottom-end"
         offset={8}
-        className="bg-surface z-[90] w-72 rounded-2xl p-4 shadow-card-hover"
+        fitContent
+        className="date-range-popover"
       >
-        <p className="text-app mb-3 text-sm font-semibold">
-          {t('dashboard.admin.customRange.title')}
-        </p>
-        <div className="grid gap-3">
-          <label className="grid gap-1">
-            <span className="text-app-muted text-[13px]">
-              {t('dashboard.admin.customRange.from')}
-            </span>
-            <input
-              type="date"
-              value={draft.from}
-              max={draft.to || toDateKey(new Date())}
-              onChange={(event) => setDraft((value) => ({ ...value, from: event.target.value }))}
-              className={inputClass}
-            />
-          </label>
-          <label className="grid gap-1">
-            <span className="text-app-muted text-[13px]">
-              {t('dashboard.admin.customRange.to')}
-            </span>
-            <input
-              type="date"
-              value={draft.to}
-              min={draft.from || undefined}
-              max={toDateKey(new Date())}
-              onChange={(event) => setDraft((value) => ({ ...value, to: event.target.value }))}
-              className={inputClass}
-            />
-          </label>
-        </div>
-        <div className="mt-4 flex justify-end gap-2">
-          <button
-            type="button"
-            onClick={() => setOpen(false)}
-            className="text-app-muted hover:text-app rounded-lg px-3 py-1.5 text-[13px] font-medium"
-          >
-            {t('dashboard.admin.customRange.cancel')}
-          </button>
-          <button
-            type="button"
-            onClick={applyCustom}
-            className="bg-primary text-on-primary rounded-lg px-3 py-1.5 text-[13px] font-medium hover:opacity-90"
-          >
-            {t('dashboard.admin.customRange.apply')}
-          </button>
-        </div>
+        {open && (
+          <DateRangeCalendar
+            from={draft.from}
+            to={draft.to}
+            max={toDateKey(new Date())}
+            selectionMode="range"
+            onSelect={applyCustom}
+          />
+        )}
       </FloatingLayer>
     </div>
   )

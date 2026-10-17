@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Dropdown, type DropdownOption } from '../Dropdown/Dropdown'
+import { DateRangePicker } from '../DateTimePicker'
 
 /** Nhãn + ô nhập trong hộp thoại tìm kiếm nâng cao. */
 export function SearchField({
@@ -47,6 +48,7 @@ export function SearchDateRange({
   onFromChange,
   onToChange,
   type = 'date',
+  selectionMode = 'range',
 }: {
   label: ReactNode
   from: string
@@ -54,31 +56,43 @@ export function SearchDateRange({
   onFromChange: (value: string) => void
   onToChange: (value: string) => void
   type?: 'date' | 'month'
+  selectionMode?: 'range' | 'single'
 }) {
   const { t } = useTranslation()
   const inputClass =
     'border-app-border bg-surface text-app min-w-0 flex-1 rounded-lg border px-2 py-2 outline-none focus:ring-2 focus:ring-primary/30'
   return (
     <SearchField label={label} wide>
-      <div className="flex items-center gap-2">
-        <input
-          type={type}
-          value={from}
-          max={to || undefined}
-          onChange={(event) => onFromChange(event.target.value)}
-          aria-label={t('searchToolbar.from')}
-          className={inputClass}
+      {type === 'date' ? (
+        <DateRangePicker
+          from={from}
+          to={to}
+          onFromChange={onFromChange}
+          onToChange={onToChange}
+          selectionMode={selectionMode}
+          ariaLabel={typeof label === 'string' ? label : undefined}
         />
-        <span className="text-app-muted">→</span>
-        <input
-          type={type}
-          value={to}
-          min={from || undefined}
-          onChange={(event) => onToChange(event.target.value)}
-          aria-label={t('searchToolbar.to')}
-          className={inputClass}
-        />
-      </div>
+      ) : (
+        <div className="flex items-center gap-2">
+          <input
+            type={type}
+            value={from}
+            max={to || undefined}
+            onChange={(event) => onFromChange(event.target.value)}
+            aria-label={t('searchToolbar.from')}
+            className={inputClass}
+          />
+          <span className="text-app-muted">→</span>
+          <input
+            type={type}
+            value={to}
+            min={from || undefined}
+            onChange={(event) => onToChange(event.target.value)}
+            aria-label={t('searchToolbar.to')}
+            className={inputClass}
+          />
+        </div>
+      )}
     </SearchField>
   )
 }

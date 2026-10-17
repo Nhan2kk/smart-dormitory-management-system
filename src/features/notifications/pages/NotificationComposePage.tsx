@@ -1,3 +1,4 @@
+import { DateTimePicker } from '../../../common/components/DateTimePicker'
 import {
   BellRing,
   BriefcaseBusiness,
@@ -455,21 +456,19 @@ export function NotificationComposePage() {
             {isAnnouncement && (
               // Luôn giữ chỗ cho ô thời gian để bố cục không nhảy khi đổi "Gửi ngay" / "Hẹn giờ".
               <Field label={t('adminNotifications.compose.sendAt')}>
-                <input
-                  type="datetime-local"
+                <DateTimePicker
                   value={sendAt}
                   disabled={!scheduled}
-                  onChange={(event) => setSendAt(event.target.value)}
+                  onChange={(value) => setSendAt(value)}
                   className={`${INPUT} disabled:opacity-50`}
                 />
               </Field>
             )}
             {isAnnouncement && (
               <Field label={t('adminNotifications.compose.expiresAt')}>
-                <input
-                  type="datetime-local"
+                <DateTimePicker
                   value={expiresAt}
-                  onChange={(event) => setExpiresAt(event.target.value)}
+                  onChange={(value) => setExpiresAt(value)}
                   className={INPUT}
                 />
               </Field>

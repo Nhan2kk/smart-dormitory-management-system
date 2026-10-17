@@ -1,3 +1,4 @@
+import { DatePicker } from '../../../common/components/DateTimePicker'
 import { CalendarDays, X } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -80,12 +81,11 @@ export function CheckoutScheduleModal({
               <span className="text-app mb-1 flex items-center gap-1.5 font-semibold">
                 <CalendarDays size={15} /> {t('roomCheckout.details.inspectionDate')} *
               </span>
-              <input
-                type="date"
+              <DatePicker
                 min={min}
                 max={max}
                 value={date}
-                onChange={(event) => setDate(event.target.value)}
+                onChange={(value) => setDate(value)}
                 className="border-app-border bg-surface-muted text-app focus-token w-full rounded-lg border p-2.5"
               />
               <span className="text-app-muted mt-1 block">
