@@ -1,5 +1,5 @@
 import { ExportButton } from '../../../common/components/ExportButton/ExportButton'
-import { BedDouble, Building2, Download, DoorOpen, Gauge, Users } from 'lucide-react'
+import { BedDouble, Building2, DoorOpen, Gauge, Users } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -165,11 +165,7 @@ export function OccupancyReportPage() {
       <header className="flex shrink-0 flex-wrap items-center justify-between gap-3">
         <h1 className="text-app text-[22px] font-semibold">{t('occupancyReport.title')}</h1>
         <PermissionGate permission={PERMISSIONS.REPORT_EXPORT}>
-          <ExportButton tableId="reports.occupancy" variant="secondary">
-            <span className="flex items-center gap-2">
-              <Download size={16} /> {t('occupancyReport.export')}
-            </span>
-          </ExportButton>
+          <ExportButton tableId="reports.occupancy" variant="secondary" />
         </PermissionGate>
       </header>
 

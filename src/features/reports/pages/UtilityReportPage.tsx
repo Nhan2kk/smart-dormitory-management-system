@@ -1,13 +1,5 @@
 import { ExportButton } from '../../../common/components/ExportButton/ExportButton'
-import {
-  AlertTriangle,
-  Banknote,
-  Download,
-  Droplets,
-  ReceiptText,
-  WalletCards,
-  Zap,
-} from 'lucide-react'
+import { AlertTriangle, Banknote, Droplets, ReceiptText, WalletCards, Zap } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -200,11 +192,7 @@ export function UtilityReportPage() {
       <header className="flex shrink-0 flex-wrap items-center justify-between gap-3">
         <h1 className="text-app text-[22px] font-semibold">{t('utilityReport.title')}</h1>
         <PermissionGate permission={PERMISSIONS.REPORT_EXPORT}>
-          <ExportButton tableId="reports.utility" variant="secondary">
-            <span className="flex items-center gap-2">
-              <Download size={16} /> {t('utilityReport.export')}
-            </span>
-          </ExportButton>
+          <ExportButton tableId="reports.utility" variant="secondary" />
         </PermissionGate>
       </header>
 

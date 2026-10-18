@@ -1,5 +1,5 @@
 import { ExportButton } from '../../../common/components/ExportButton/ExportButton'
-import { Banknote, CheckCircle2, Clock3, Download, FileText } from 'lucide-react'
+import { Banknote, CheckCircle2, Clock3, FileText } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -184,11 +184,7 @@ export function DebtReportPage() {
       <header className="flex shrink-0 flex-wrap items-center justify-between gap-3">
         <h1 className="text-app text-[22px] font-semibold">{t('debtReport.title')}</h1>
         <PermissionGate permission={PERMISSIONS.REPORT_EXPORT}>
-          <ExportButton tableId="reports.debt" variant="secondary">
-            <span className="flex items-center gap-2">
-              <Download size={16} /> {t('debtReport.export')}
-            </span>
-          </ExportButton>
+          <ExportButton tableId="reports.debt" variant="secondary" />
         </PermissionGate>
       </header>
 

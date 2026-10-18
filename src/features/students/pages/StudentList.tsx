@@ -1,5 +1,5 @@
 import { ExportButton } from '../../../common/components/ExportButton/ExportButton'
-import { Download, FileDown, Plus, Upload, X, Users, User, UserCheck } from 'lucide-react'
+import { FileDown, Plus, Upload, X, Users, User, UserCheck } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
@@ -211,12 +211,7 @@ export function StudentList() {
                 type="button"
                 variant="sidebar"
                 disabled={busy !== null}
-              >
-                <span className="flex items-center gap-2">
-                  <Download size={16} />
-                  {t('students.export')}
-                </span>
-              </ExportButton>
+              />
             </PermissionGate>
             <PermissionGate permission={PERMISSIONS.STUDENT_UPDATE}>
               <Button type="button" variant="sidebar" onClick={() => setCreating(true)}>

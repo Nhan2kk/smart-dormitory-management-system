@@ -4,16 +4,18 @@ import { openTableExport, useTableExportBusy } from '../../hooks/useReportExport
 import type { ButtonProps } from '../../types'
 import { Button } from '../Button/button'
 
-/** Only the owning toolbar renders the export control; the grid publishes job state. */
+/**
+ * Nút xuất dữ liệu dùng chung: luôn hiện biểu tượng + "Xuất dữ liệu" / "Export" trên một hàng.
+ * Chỉ thanh công cụ sở hữu bảng mới hiện nút; bảng phát trạng thái đang xuất.
+ */
 export function ExportButton({
   tableId,
-  children,
   disabled,
   variant = 'secondary',
+  className = '',
   ...props
 }: Omit<ButtonProps, 'children' | 'onClick'> & {
   tableId: string
-  children?: ButtonProps['children']
 }) {
   const exporting = useTableExportBusy(tableId)
   const { t } = useTranslation()
@@ -22,19 +24,19 @@ export function ExportButton({
       type="button"
       variant={variant}
       {...props}
+      className={`shrink-0 whitespace-nowrap ${className}`}
       disabled={disabled || exporting}
       aria-busy={exporting}
       aria-label={exporting ? t('students.exporting') : props['aria-label']}
       onClick={() => openTableExport(tableId)}
     >
       <span className="relative inline-grid place-items-center">
-        <span className={exporting ? 'invisible' : undefined} aria-hidden={exporting || undefined}>
-          {children ?? (
-            <span className="flex items-center gap-2">
-              <Download aria-hidden="true" size={16} />
-              {t('students.export', { defaultValue: 'Xuất Excel' })}
-            </span>
-          )}
+        <span
+          className={`inline-flex items-center gap-2 ${exporting ? 'invisible' : ''}`}
+          aria-hidden={exporting || undefined}
+        >
+          <Download aria-hidden="true" size={16} className="shrink-0" />
+          {t('common.exportData')}
         </span>
         {exporting && (
           <span className="absolute inset-0 flex items-center justify-center" aria-hidden="true">

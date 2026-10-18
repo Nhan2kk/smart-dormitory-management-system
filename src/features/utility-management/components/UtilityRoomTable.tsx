@@ -1,6 +1,6 @@
 import { ExportButton } from '../../../common/components/ExportButton/ExportButton'
 import { useReportExportSource } from '../../../common/hooks/useReportExportSource'
-import { Activity, AlertTriangle, Download, Search } from 'lucide-react'
+import { Activity, AlertTriangle, Search } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
@@ -232,11 +232,7 @@ export function UtilityRoomTable({ filter, reloadKey, locale }: UtilityRoomTable
               ]}
             />
           </div>
-          <ExportButton tableId="utility-management.rooms" variant="secondary">
-            <span className="flex items-center gap-2 whitespace-nowrap">
-              <Download size={16} /> {t('utilityManagement.export')}
-            </span>
-          </ExportButton>
+          <ExportButton tableId="utility-management.rooms" variant="secondary" />
         </div>
       </div>
       <DataTable
