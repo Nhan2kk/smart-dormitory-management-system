@@ -716,3 +716,18 @@ a.bg-primary:hover {
     stroke-dashoffset: 0;
   }
 }
+
+/* Lựa chọn đang chọn trong trang Cài đặt: viền + nền nhạt màu chính; chế độ tối dùng tông sáng hơn để đọc rõ. */
+.option-selected {
+  border-color: var(--color-primary);
+  background: color-mix(in srgb, var(--color-primary) 10%, var(--color-surface));
+  color: var(--color-primary);
+  box-shadow: 0 0 0 1px var(--color-primary);
+}
+[data-theme='dark'] .option-selected {
+  --option-accent: color-mix(in srgb, var(--app-sidebar-color, var(--color-primary)) 20%, #bcd6ff);
+  border-color: var(--option-accent);
+  background: color-mix(in srgb, var(--option-accent) 14%, var(--color-surface));
+  color: var(--option-accent);
+  box-shadow: 0 0 0 1px var(--option-accent);
+}

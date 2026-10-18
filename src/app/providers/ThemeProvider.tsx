@@ -1,10 +1,21 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { ThemeContext } from '../store/theme.store'
 import { getAutomaticCanvasColor, getSidebarShades } from '../store/appearance.utils'
-import type { Appearance, FontFamilyOption, FontSizeOption, Theme } from '../../common/types'
+import type {
+  Appearance,
+  FontFamilyOption,
+  FontSizeOption,
+  SidebarPosition,
+  Theme,
+  TransparencyLevel,
+} from '../../common/types'
+import { WALLPAPERS, wallpaperUrl } from '../../common/constants/wallpapers'
 import '../preferences.css'
+import '../transparent-mode.css'
 const STORAGE_KEY = 'smart-dorm.theme'
 const APPEARANCE_STORAGE_KEY = 'smart-dorm.appearance'
+/** Khóa cũ lưu trạng thái thu gọn sidebar trước khi gộp vào cấu hình giao diện. */
+const LEGACY_SIDEBAR_COLLAPSED_KEY = 'smart-dorm.sidebar-collapsed'
 const DEFAULT_APPEARANCE: Appearance = {
   sidebarColor: '#0d1e4c',
   sidebarGradient: false,
@@ -16,15 +27,14 @@ const DEFAULT_APPEARANCE: Appearance = {
   darkText: null,
   fontFamily: 'inter',
   fontSize: 'medium',
-  animations: true,
-  glass: true,
-  gradients: true,
-  hoverEffects: true,
-  highContrast: false,
-  reduceMotion: false,
-  readableFont: false,
-  strongFocus: false,
+  transparentMode: false,
+  transparencyLevel: 'medium',
+  wallpaper: 'lobby',
+  sidebarCollapsed: false,
+  sidebarPosition: 'left',
 }
+const SIDEBAR_POSITIONS: SidebarPosition[] = ['left', 'right', 'top', 'bottom']
+const TRANSPARENCY_LEVELS: TransparencyLevel[] = ['soft', 'medium', 'clear']
 const FONT_FAMILIES: FontFamilyOption[] = ['inter', 'be-vietnam', 'roboto']
 const FONT_SIZES: FontSizeOption[] = ['small', 'medium', 'large']
 /** Tỉ lệ thu phóng nội dung trang theo cỡ chữ đã chọn. */
@@ -38,7 +48,9 @@ function getInitialAppearance(): Appearance {
     const saved = JSON.parse(
       localStorage.getItem(APPEARANCE_STORAGE_KEY) ?? 'null',
     ) as Partial<Appearance> | null
-    if (!saved || typeof saved !== 'object') return DEFAULT_APPEARANCE
+    const legacyCollapsed = localStorage.getItem(LEGACY_SIDEBAR_COLLAPSED_KEY) === 'true'
+    if (!saved || typeof saved !== 'object')
+      return { ...DEFAULT_APPEARANCE, sidebarCollapsed: legacyCollapsed }
     return {
       sidebarColor: isHexColor(saved.sidebarColor)
         ? saved.sidebarColor
@@ -58,14 +70,18 @@ function getInitialAppearance(): Appearance {
       fontSize: FONT_SIZES.includes(saved.fontSize as FontSizeOption)
         ? (saved.fontSize as FontSizeOption)
         : DEFAULT_APPEARANCE.fontSize,
-      animations: flag(saved.animations, true),
-      glass: flag(saved.glass, true),
-      gradients: flag(saved.gradients, true),
-      hoverEffects: flag(saved.hoverEffects, true),
-      highContrast: flag(saved.highContrast, false),
-      reduceMotion: flag(saved.reduceMotion, false),
-      readableFont: flag(saved.readableFont, false),
-      strongFocus: flag(saved.strongFocus, false),
+      transparentMode: flag(saved.transparentMode, false),
+      transparencyLevel: TRANSPARENCY_LEVELS.includes(saved.transparencyLevel as TransparencyLevel)
+        ? (saved.transparencyLevel as TransparencyLevel)
+        : DEFAULT_APPEARANCE.transparencyLevel,
+      wallpaper:
+        typeof saved.wallpaper === 'string' && saved.wallpaper in WALLPAPERS
+          ? saved.wallpaper
+          : DEFAULT_APPEARANCE.wallpaper,
+      sidebarCollapsed: flag(saved.sidebarCollapsed, legacyCollapsed),
+      sidebarPosition: SIDEBAR_POSITIONS.includes(saved.sidebarPosition as SidebarPosition)
+        ? (saved.sidebarPosition as SidebarPosition)
+        : DEFAULT_APPEARANCE.sidebarPosition,
     }
   } catch {
     return DEFAULT_APPEARANCE
@@ -99,18 +115,13 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       appearance.sidebarGradientEnd ?? sidebarShades.end,
     )
     root.dataset.sidebarGradient = String(appearance.sidebarGradient)
-    // Typography, hiệu ứng và khả năng truy cập: CSS trong preferences.css đọc các thuộc tính này.
+    // Typography và chế độ trong suốt: preferences.css / transparent-mode.css đọc các thuộc tính này.
     root.dataset.font = appearance.fontFamily
     root.dataset.fontSize = appearance.fontSize
     root.style.setProperty('--ui-scale', String(FONT_SCALE[appearance.fontSize]))
-    root.dataset.animations = String(appearance.animations)
-    root.dataset.glass = String(appearance.glass)
-    root.dataset.gradients = String(appearance.gradients)
-    root.dataset.hover = String(appearance.hoverEffects)
-    root.dataset.contrast = appearance.highContrast ? 'high' : 'normal'
-    root.dataset.reduceMotion = String(appearance.reduceMotion)
-    root.dataset.readableFont = String(appearance.readableFont)
-    root.dataset.strongFocus = String(appearance.strongFocus)
+    root.dataset.transparent = String(appearance.transparentMode)
+    root.dataset.transparency = appearance.transparencyLevel
+    root.dataset.sidebarPosition = appearance.sidebarPosition
     const canvas =
       (theme === 'light' ? appearance.lightCanvas : appearance.darkCanvas) ??
       getAutomaticCanvasColor(appearance.sidebarColor, theme)
@@ -142,5 +153,17 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     }),
     [theme, appearance],
   )
-  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>
+  return (
+    <ThemeContext.Provider value={value}>
+      {/* Ảnh nền mờ toàn màn hình của chế độ trong suốt, nằm sau mọi nội dung. */}
+      {appearance.transparentMode && (
+        <div
+          aria-hidden="true"
+          className="app-wallpaper"
+          style={{ backgroundImage: `url("${wallpaperUrl(appearance.wallpaper, 1920)}")` }}
+        />
+      )}
+      {children}
+    </ThemeContext.Provider>
+  )
 }

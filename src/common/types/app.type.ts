@@ -14,6 +14,12 @@ export type AppStore = {
 export type Theme = 'light' | 'dark'
 export type FontFamilyOption = 'inter' | 'be-vietnam' | 'roboto'
 export type FontSizeOption = 'small' | 'medium' | 'large'
+/** Độ trong của chế độ trong suốt (càng "clear" nền ảnh càng lộ rõ). */
+export type TransparencyLevel = 'soft' | 'medium' | 'clear'
+/** Ảnh nền của chế độ trong suốt (giống ứng dụng mobile). */
+export type WallpaperName = 'lobby' | 'campus' | 'dorm' | 'room'
+/** Vị trí thanh điều hướng trên màn rộng (màn nhỏ luôn là ngăn kéo trượt từ cạnh bên). */
+export type SidebarPosition = 'left' | 'right' | 'top' | 'bottom'
 export type Appearance = {
   sidebarColor: string
   sidebarGradient: boolean
@@ -26,16 +32,13 @@ export type Appearance = {
   /** Phông chữ và cỡ chữ toàn trang. */
   fontFamily: FontFamilyOption
   fontSize: FontSizeOption
-  /** Hiệu ứng giao diện: chuyển cảnh, mờ nền (glass), dải màu, hover. */
-  animations: boolean
-  glass: boolean
-  gradients: boolean
-  hoverEffects: boolean
-  /** Khả năng truy cập: tương phản cao, giảm chuyển động, phông dễ đọc, viền focus rõ. */
-  highContrast: boolean
-  reduceMotion: boolean
-  readableFont: boolean
-  strongFocus: boolean
+  /** Chế độ trong suốt (như mobile): ảnh nền mờ toàn màn hình, thẻ và thanh điều hướng bán trong suốt. */
+  transparentMode: boolean
+  transparencyLevel: TransparencyLevel
+  wallpaper: WallpaperName
+  /** Thanh điều hướng: thu gọn (chỉ biểu tượng) và vị trí trên màn rộng. */
+  sidebarCollapsed: boolean
+  sidebarPosition: SidebarPosition
 }
 export type ThemeContextValue = {
   theme: Theme
