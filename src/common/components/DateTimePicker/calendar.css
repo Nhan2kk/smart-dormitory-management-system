@@ -53,6 +53,11 @@
   opacity: 0.25;
   cursor: not-allowed;
 }
+/* Đang tải: ô ngày bị khóa nhưng vẫn rõ để thấy skeleton. */
+.calendar-panel[aria-busy='true'] .calendar-day:disabled {
+  opacity: 1;
+  cursor: progress;
+}
 .calendar-day:focus-visible,
 .calendar-nav:focus-visible {
   outline: 2px solid var(--color-primary);

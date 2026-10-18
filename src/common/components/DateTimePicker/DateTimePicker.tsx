@@ -3,6 +3,7 @@ import { CalendarDays } from 'lucide-react'
 import { useCallback, useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { FloatingLayer } from '../FloatingLayer/FloatingLayer'
+import { Skeleton } from '../Motion/Skeleton'
 import { CalendarPanel } from './CalendarPanel'
 import { clampDateTime, dayAllowed, displayDay, parseDay, todayInVietnam } from './calendar-utils'
 
@@ -21,6 +22,8 @@ export interface DateTimePickerProps {
   'aria-label'?: string
   /** Đơn vị giây; 3600 = tròn giờ như input cũ. */
   step?: number | string
+  /** Giá trị đang được tải (ví dụ form sửa): ô hiện skeleton, không mở lịch. */
+  loading?: boolean
 }
 export function DatePicker(props: DateTimePickerProps) {
   return <DateField {...props} dateOnly />
@@ -42,6 +45,7 @@ function DateField({
   name,
   step = 60,
   'aria-label': label,
+  loading = false,
   dateOnly = false,
 }: DateTimePickerProps & { dateOnly?: boolean }) {
   const { t } = useTranslation()
@@ -83,17 +87,19 @@ function DateField({
         ref={setAnchor}
         id={id ?? generatedId}
         type="button"
-        disabled={disabled}
+        disabled={disabled || loading}
+        aria-busy={loading}
         aria-label={accessibleLabel}
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-controls={`${generatedId}-dialog`}
         aria-required={required}
         onClick={() => setOpen((current) => !current)}
-        className={`border-app-border bg-surface text-app focus-token flex w-full min-w-0 items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left disabled:cursor-not-allowed disabled:opacity-60 ${className}`}
+        className={`border-app-border bg-surface text-app focus-token flex w-full min-w-0 items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left disabled:cursor-not-allowed ${loading ? 'cursor-progress' : 'disabled:opacity-60'} ${className}`}
       >
-        <span className={`min-w-0 truncate ${display ? '' : 'text-app-muted'}`}>
-          {display || accessibleLabel}
+        <span className={`relative min-w-0 truncate ${display ? '' : 'text-app-muted'}`}>
+          <span className={loading ? 'invisible' : ''}>{display || accessibleLabel}</span>
+          {loading && <Skeleton className="absolute inset-x-0 top-1/2 h-3.5 -translate-y-1/2" />}
         </span>
         <CalendarDays size={16} className="text-app-muted shrink-0" />
       </button>
@@ -116,7 +122,7 @@ function DateField({
       <FloatingLayer
         id={`${generatedId}-dialog`}
         anchor={anchor}
-        open={open && !disabled}
+        open={open && !disabled && !loading}
         onClose={close}
         role="dialog"
         aria-label={accessibleLabel}

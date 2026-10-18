@@ -4,6 +4,7 @@ import { CalendarDays } from 'lucide-react'
 import { useCallback, useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { FloatingLayer } from '../FloatingLayer/FloatingLayer'
+import { Skeleton } from '../Motion/Skeleton'
 import { CalendarPanel } from './CalendarPanel'
 import { dayAllowed, displayDay, orderRange, pickRange } from './calendar-utils'
 
@@ -18,6 +19,8 @@ export interface DateRangePickerProps {
   max?: string
   ariaLabel?: string
   placeholder?: string
+  /** Đang tải: ô chọn hiện skeleton và không mở lịch; lịch nhúng thì ô ngày hiện skeleton. */
+  loading?: boolean
 }
 
 export function DateRangePicker(props: DateRangePickerProps) {
@@ -56,11 +59,18 @@ export function DateRangePicker(props: DateRangePickerProps) {
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-controls={id}
+        aria-busy={props.loading}
+        disabled={props.loading}
         onClick={() => setOpen(!open)}
-        className="border-app-border bg-surface text-app focus-token flex w-full min-w-0 items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left"
+        className="border-app-border bg-surface text-app focus-token flex w-full min-w-0 items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left disabled:cursor-progress"
       >
-        <span className={`truncate ${display ? '' : 'text-app-muted'}`}>
-          {display || props.placeholder || label}
+        <span className={`relative truncate ${display ? '' : 'text-app-muted'}`}>
+          <span className={props.loading ? 'invisible' : ''}>
+            {display || props.placeholder || label}
+          </span>
+          {props.loading && (
+            <Skeleton className="absolute inset-x-0 top-1/2 h-3.5 -translate-y-1/2" />
+          )}
         </span>
         <CalendarDays size={16} className="shrink-0" />
       </button>
@@ -69,7 +79,7 @@ export function DateRangePicker(props: DateRangePickerProps) {
         role="dialog"
         aria-label={label}
         anchor={anchor}
-        open={open}
+        open={open && !props.loading}
         onClose={close}
         placement="bottom-start"
         fitContent
@@ -97,6 +107,7 @@ export function DateRangeCalendar({
   selectionMode: mode = 'range',
   min,
   max,
+  loading = false,
 }: Omit<DateRangePickerProps, 'onFromChange' | 'onToChange'> & {
   onSelect: (from: string, to: string) => void
 }) {
@@ -136,6 +147,7 @@ export function DateRangeCalendar({
         to={mode === 'range' ? preview.to : ''}
         min={min}
         max={max}
+        loading={loading}
         onHover={mode === 'range' ? setHover : undefined}
         onPick={(day) => {
           if (!dayAllowed(day, min, max)) return

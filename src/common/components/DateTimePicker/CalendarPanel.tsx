@@ -11,6 +11,7 @@ import {
   shiftMonth,
   todayInVietnam,
 } from './calendar-utils'
+import { Skeleton } from '../Motion/Skeleton'
 import './calendar.css'
 
 export function CalendarPanel({
@@ -21,6 +22,7 @@ export function CalendarPanel({
   max,
   onPick,
   onHover,
+  loading = false,
 }: {
   value: string
   from?: string
@@ -29,6 +31,8 @@ export function CalendarPanel({
   max?: string
   onPick: (value: string) => void
   onHover?: (value: string) => void
+  /** Đang tải dữ liệu cho lịch: giữ nguyên khung tháng, tiêu đề và ô ngày hiện skeleton, không chọn được. */
+  loading?: boolean
 }) {
   const { t, i18n } = useTranslation()
   const locale = i18n.language.startsWith('en') ? 'en-GB' : 'vi-VN'
@@ -84,12 +88,17 @@ export function CalendarPanel({
       new Date(Date.UTC(2024, m - 1, 1)),
     )
   return (
-    <div className="calendar-panel p-3">
+    <div
+      className="calendar-panel p-3"
+      aria-busy={loading}
+      aria-label={loading ? t('common.loading') : undefined}
+    >
       <div className="mb-3 flex items-center justify-between gap-2">
-        <h3 className="calendar-month-title text-app">
-          <span key={month}>
+        <h3 className="calendar-month-title text-app relative">
+          <span key={month} className={loading ? 'invisible' : ''}>
             {monthName(monthNumber)} {year}
           </span>
+          {loading && <Skeleton className="absolute inset-x-0 top-1/2 h-4 -translate-y-1/2" />}
         </h3>
         <div className="flex shrink-0 gap-1">
           {[-1, 1].map((delta) => (
@@ -98,9 +107,10 @@ export function CalendarPanel({
               type="button"
               aria-label={t(delta < 0 ? 'dateTimePicker.prevMonth' : 'dateTimePicker.nextMonth')}
               disabled={
-                delta < 0
+                loading ||
+                (delta < 0
                   ? Boolean(min && month <= min.slice(0, 7))
-                  : Boolean(max && month >= max.slice(0, 7))
+                  : Boolean(max && month >= max.slice(0, 7)))
               }
               onClick={() => navigate(shiftMonth(`${month}-01`, delta))}
               className="calendar-nav bg-surface-muted text-app grid h-8 w-8 place-items-center rounded-full disabled:opacity-30"
@@ -132,15 +142,16 @@ export function CalendarPanel({
         onMouseLeave={() => onHover?.('')}
       >
         {cells.map((day) => {
-          const selected = day === value || (from && day === from) || (to && day === to)
+          const selected =
+            !loading && (day === value || (from && day === from) || (to && day === to))
           const lower = from && to ? (from < to ? from : to) : ''
           const upper = from && to ? (from < to ? to : from) : ''
-          const inRange = lower && day >= lower && day <= upper
-          const disabled = !dayAllowed(day, min, max)
+          const inRange = !loading && lower && day >= lower && day <= upper
+          const disabled = loading || !dayAllowed(day, min, max)
           return (
             <div
               key={day}
-              className={`calendar-cell ${inRange ? 'calendar-in-range' : ''} ${day === lower ? 'calendar-range-start' : ''} ${day === upper ? 'calendar-range-end' : ''}`}
+              className={`calendar-cell ${inRange ? 'calendar-in-range' : ''} ${inRange && day === lower ? 'calendar-range-start' : ''} ${inRange && day === upper ? 'calendar-range-end' : ''}`}
             >
               <button
                 ref={(node) => {
@@ -170,8 +181,12 @@ export function CalendarPanel({
                 }}
                 className={`calendar-day ${selected ? 'calendar-selected bg-primary text-on-primary font-semibold' : day.slice(0, 7) === month ? 'text-app' : 'text-app-muted opacity-50'}`}
               >
-                {Number(day.slice(8))}
-                {day === today && <span className="calendar-today" />}
+                <span className={loading ? 'invisible' : ''}>{Number(day.slice(8))}</span>
+                {loading ? (
+                  <Skeleton className="absolute inset-1.5 rounded-full" />
+                ) : (
+                  day === today && <span className="calendar-today" />
+                )}
               </button>
             </div>
           )
