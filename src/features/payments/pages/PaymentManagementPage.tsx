@@ -5,10 +5,15 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
 import {
+  PageSkeleton,
   PermissionGate,
   SearchDateRange,
   SearchSelect,
   SearchToolbar,
+  Skeleton,
+  SkeletonPageHeader,
+  SkeletonStatCards,
+  SkeletonTablePanel,
   StatCard,
   StatCardGrid,
 } from '../../../common/components'
@@ -32,6 +37,7 @@ import { BillsTable, ReceivablesTable, TransactionsTable } from '../components/P
 import { SepayReconciliationPanel } from '../components/SepayReconciliationPanel'
 import { usePagedResource, useRemoteResource } from '../../../common/hooks/useRemoteResource'
 import { formatDateTime } from '../../../common/utils/date'
+import { useFirstLoad } from '../../../common/hooks/useFirstLoad'
 
 type PaymentFilters = {
   billStatus: 'all' | BillStatus
@@ -252,6 +258,26 @@ export function PaymentManagementPage() {
       RESOLVED: reconciliationSummary.resolved,
     }[status]
   }
+
+  // Lần tải đầu đã xong; trước đó cả trang là khung chờ.
+  const ready = useFirstLoad(receivables.isLoading)
+  if (!ready)
+    return (
+      <PageSkeleton className="app-scrollbar flex h-full min-h-0 flex-col gap-3 overflow-y-auto text-[13px] xl:overflow-hidden">
+        <SkeletonPageHeader title={t('paymentManagement.title')} actions={['w-28']} />
+        <div className="border-app-border flex shrink-0 gap-6 border-b px-4 py-3">
+          {TABS.map((item) => (
+            <Skeleton key={item} className="h-4 w-24" />
+          ))}
+        </div>
+        <div className="border-app-border bg-surface flex shrink-0 gap-2 rounded-xl border p-3">
+          <Skeleton className="h-10 min-w-48 flex-1 rounded-lg" />
+          <Skeleton className="h-10 w-28 rounded-lg" />
+        </div>
+        <SkeletonStatCards count={4} size="sm" />
+        <SkeletonTablePanel tabs={4} columns={8} className="min-h-[520px] xl:min-h-0 xl:flex-1" />
+      </PageSkeleton>
+    )
 
   return (
     <div className="app-scrollbar flex h-full min-h-0 flex-col gap-3 overflow-y-auto text-[13px] xl:overflow-hidden">

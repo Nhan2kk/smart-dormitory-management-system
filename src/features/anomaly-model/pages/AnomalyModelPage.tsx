@@ -11,7 +11,13 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
 import { useAuthStore } from '../../../app/store/auth.store'
-import { Button } from '../../../common/components'
+import {
+  Button,
+  PageSkeleton,
+  SkeletonPageHeader,
+  SkeletonPanel,
+  SkeletonTablePanel,
+} from '../../../common/components'
 import { PERMISSIONS } from '../../../common/constants'
 import type {
   AnomalyMethodology,
@@ -32,6 +38,7 @@ import { TestSetViewer } from '../components/TestSetViewer'
 import { TrainingHistoryTable } from '../components/TrainingHistoryTable'
 import { TrainingJobDetail } from '../components/TrainingJobDetail'
 import { formatDateTime, formatNumber, formatPercent, localeOf } from '../utils/format'
+import { useFirstLoad } from '../../../common/hooks/useFirstLoad'
 
 const POLL_INTERVAL_MS = 3000
 const DEFAULT_THRESHOLD = 0.7
@@ -209,6 +216,25 @@ export function AnomalyModelPage() {
     methodology?.scoring.threshold ?? evaluation?.report.threshold ?? DEFAULT_THRESHOLD
   const firstTestSet = testSets ? (Object.keys(testSets.sets)[0] ?? null) : null
   const sources = status?.dataset?.samples_by_source
+
+  // Lần tải đầu đã xong; trước đó cả trang là khung chờ.
+  const ready = useFirstLoad(loading)
+  if (!ready)
+    return (
+      <PageSkeleton className="app-scrollbar flex h-full min-h-0 flex-col gap-3 overflow-y-auto text-[13px]">
+        <SkeletonPageHeader
+          title={t('anomalyModel.title')}
+          actions={['w-32', 'w-28', 'w-32']}
+          className="h-14"
+        />
+        <div className="grid shrink-0 gap-3 lg:grid-cols-2">
+          <SkeletonPanel lines={5} />
+          <SkeletonPanel lines={4} />
+        </div>
+        <SkeletonPanel lines={4} className="shrink-0" />
+        <SkeletonTablePanel columns={7} rows={5} className="min-h-[420px] shrink-0" />
+      </PageSkeleton>
+    )
 
   return (
     <div className="app-scrollbar flex h-full min-h-0 flex-col gap-3 overflow-y-auto text-[13px]">

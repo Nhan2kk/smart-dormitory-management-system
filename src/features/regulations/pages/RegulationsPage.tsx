@@ -8,9 +8,13 @@ import { useAppStore } from '../../../app/store'
 import {
   Button,
   ConfirmDialog,
+  PageSkeleton,
   PermissionGate,
   SearchSelect,
   SearchToolbar,
+  Skeleton,
+  SkeletonPageHeader,
+  SkeletonTablePanel,
 } from '../../../common/components'
 import { PERMISSIONS } from '../../../common/constants'
 import type {
@@ -21,6 +25,7 @@ import type {
 } from '../../../common/types'
 import { regulationApi } from '../api/regulation.api'
 import { RegulationsTable } from '../components/RegulationsTable'
+import { useFirstLoad } from '../../../common/hooks/useFirstLoad'
 
 const EMPTY_PAGE: PaginatedResponse<RegulationDocument> = {
   content: [],
@@ -92,6 +97,28 @@ export function RegulationsPage() {
   const refresh = async () => {
     await Promise.all([loadDocuments(), loadCategories()])
   }
+
+  // Lần tải đầu đã xong; trước đó cả trang là khung chờ.
+  const ready = useFirstLoad(loading)
+  if (!ready)
+    return (
+      <PageSkeleton className="flex h-full min-h-0 flex-col gap-4">
+        <SkeletonPageHeader
+          title={t('regulations.title')}
+          actions={['w-32', 'w-28']}
+          className="h-14"
+        />
+        <div className="grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)] gap-4 xl:grid-cols-[260px_minmax(0,1fr)]">
+          <div className="border-app-border bg-surface hidden min-h-0 flex-col gap-2 rounded-xl border p-3 xl:flex">
+            <Skeleton className="mb-2 h-4 w-32" />
+            {Array.from({ length: 6 }, (_, i) => (
+              <Skeleton key={i} className="h-9 w-full rounded-lg" />
+            ))}
+          </div>
+          <SkeletonTablePanel toolbar columns={7} />
+        </div>
+      </PageSkeleton>
+    )
 
   return (
     <section className="flex h-full min-h-0 flex-col gap-4">

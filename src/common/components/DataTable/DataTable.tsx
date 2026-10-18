@@ -73,7 +73,7 @@ export function DataTable<T>({
   getRowKey,
   isLoading = false,
   loadingContent,
-  loadingVariant = 'overlay',
+  loadingVariant = 'skeleton',
   emptyContent,
   minWidth,
   pagination = {},

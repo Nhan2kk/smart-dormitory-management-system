@@ -21,9 +21,13 @@ import type { DataTableSort } from '../../../common/types'
 import {
   ConfirmDialog,
   Dropdown,
+  PageSkeleton,
   PermissionGate,
   SearchSelect,
   SearchToolbar,
+  SkeletonPageHeader,
+  SkeletonStatCards,
+  SkeletonTablePanel,
   StatCard,
   StatCardGrid,
 } from '../../../common/components'
@@ -37,6 +41,7 @@ import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
 import { RoomResidentsDialog } from '../components/RoomResidentsDialog'
 import { RoomTable } from '../components/RoomTable'
+import { useFirstLoad } from '../../../common/hooks/useFirstLoad'
 
 const STATUS_MAP = (
   t: any,
@@ -815,6 +820,17 @@ export function RoomsPage() {
       tone: 'violet' as const,
     },
   ]
+
+  // Lần tải đầu đã xong; trước đó cả trang là khung chờ.
+  const ready = useFirstLoad(isLoading)
+  if (!ready)
+    return (
+      <PageSkeleton className="flex h-full flex-col gap-3 overflow-hidden">
+        <SkeletonPageHeader title={t('facilities.rooms.title')} actions={['w-32', 'w-28']} />
+        <SkeletonStatCards count={4} size="sm" />
+        <SkeletonTablePanel toolbar tabs={4} columns={8} className="flex-1" />
+      </PageSkeleton>
+    )
 
   return (
     <>

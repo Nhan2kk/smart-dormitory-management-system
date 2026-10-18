@@ -21,7 +21,7 @@ import { useNavigate } from 'react-router'
 import { ROUTE_PATHS } from '../../../app/router/route.constants'
 import { useAppStore } from '../../../app/store'
 import { useAuthStore } from '../../../app/store/auth.store'
-import { Button, Dropdown } from '../../../common/components'
+import { Button, Dropdown, Skeleton } from '../../../common/components'
 import { PERMISSIONS } from '../../../common/constants'
 import type {
   AudiencePreview,
@@ -494,7 +494,7 @@ export function NotificationComposePage() {
             </h2>
             <div className="mt-2 flex items-baseline gap-2">
               {previewLoading ? (
-                <Loader2 size={20} className="text-primary animate-spin" />
+                <Skeleton className="h-7 w-14" />
               ) : (
                 <strong
                   className={`text-[28px] leading-none ${recipientCount === 0 ? 'text-danger' : 'text-app'}`}

@@ -19,7 +19,15 @@ import { useNotifyRefresh } from '../../../common/hooks/useNotifyRefresh'
 import { useSearchParams } from 'react-router'
 import { useAuthStore } from '../../../app/store/auth.store'
 import { useAppStore } from '../../../app/store'
-import { Button, PermissionGate, SearchSelect, SearchToolbar } from '../../../common/components'
+import {
+  Button,
+  PageSkeleton,
+  PermissionGate,
+  SearchSelect,
+  SearchToolbar,
+  SkeletonPageHeader,
+  SkeletonTablePanel,
+} from '../../../common/components'
 import { PERMISSIONS } from '../../../common/constants/permissions'
 import { useDebounce } from '../../../common/hooks/useDebounce'
 import { getErrorMessage } from '../../../common/services/interceptor'
@@ -45,6 +53,7 @@ import { RoomCheckoutRequestsTable } from '../components/RoomCheckoutRequestsTab
 import { CHECKOUT_STATUS_CLASS as STATUS_CLASS, CHECKOUT_STATUS_VALUES } from '../constants'
 import { useRoomCheckoutRequestsAdmin } from '../hooks/useRoomCheckoutRequestsAdmin'
 import { formatDate, formatDateTime } from '../../../common/utils/date'
+import { useFirstLoad } from '../../../common/hooks/useFirstLoad'
 
 const STATUS_VALUES = CHECKOUT_STATUS_VALUES
 
@@ -233,6 +242,16 @@ export function RoomCheckoutRequestsPage() {
     { value: 'all', label: t('roomCheckout.filters.allRooms') },
     ...rooms.map((item) => ({ value: item.id, label: item.code })),
   ]
+
+  // Lần tải đầu đã xong; trước đó cả trang là khung chờ.
+  const ready = useFirstLoad(isLoading)
+  if (!ready)
+    return (
+      <PageSkeleton className="app-scrollbar flex h-full min-h-0 flex-col gap-3 overflow-y-auto text-[13px] xl:overflow-hidden">
+        <SkeletonPageHeader title={t('roomCheckout.title')} actions={['w-28']} />
+        <SkeletonTablePanel toolbar columns={8} className="min-h-[560px] flex-1 xl:min-h-0" />
+      </PageSkeleton>
+    )
 
   return (
     <div className="app-scrollbar flex h-full min-h-0 flex-col gap-3 overflow-y-auto text-[13px] xl:overflow-hidden">

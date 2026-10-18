@@ -4,7 +4,18 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
 import { useAuthStore } from '../../../app/store/auth.store'
-import { Button, PermissionGate, StatCard, StatCardGrid } from '../../../common/components'
+import {
+  Button,
+  PageSkeleton,
+  PermissionGate,
+  Skeleton,
+  SkeletonPageHeader,
+  SkeletonStatCards,
+  SkeletonTablePanel,
+  StatCard,
+  StatCardGrid,
+} from '../../../common/components'
+import { useFirstLoad } from '../../../common/hooks/useFirstLoad'
 import { PERMISSIONS } from '../../../common/constants'
 import { saveBlob } from '../../../common/utils/file-download'
 import { getSidebarAccentColor } from '../../../common/utils/sidebar-accent'
@@ -78,6 +89,8 @@ export function StudentList() {
   }, [error, notify, t])
 
   const stats = useStudentStats()
+  // Lần tải đầu đã xong; trước đó cả trang là khung chờ.
+  const ready = useFirstLoad(isLoading)
 
   const safePage = Math.min(currentPage, Math.max(1, totalPages))
 
@@ -128,6 +141,24 @@ export function StudentList() {
       setBusy(null)
     }
   }
+
+  if (!ready)
+    return (
+      <PageSkeleton className="flex min-h-full w-full flex-col md:h-full md:min-h-0 md:overflow-hidden">
+        <SkeletonPageHeader
+          title={t('students.title')}
+          actions={['w-32', 'w-28', 'w-28', 'w-32']}
+          className="h-14"
+        />
+        <SkeletonStatCards count={3} className="mb-2" />
+        <div className="mb-3 flex flex-wrap gap-2">
+          {Array.from({ length: 4 }, (_, i) => (
+            <Skeleton key={i} className="h-7 w-28 rounded-full" />
+          ))}
+        </div>
+        <SkeletonTablePanel toolbar columns={7} className="md:flex-1" />
+      </PageSkeleton>
+    )
 
   return (
     <section className="flex min-h-full w-full flex-col md:h-full md:min-h-0 md:overflow-hidden">

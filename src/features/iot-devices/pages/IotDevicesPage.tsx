@@ -4,7 +4,13 @@ import { useReportExportSource } from '../../../common/hooks/useReportExportSour
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
-import { ConfirmDialog } from '../../../common/components'
+import {
+  ConfirmDialog,
+  PageSkeleton,
+  SkeletonPageHeader,
+  SkeletonStatCards,
+  SkeletonTablePanel,
+} from '../../../common/components'
 import type {
   IotDevice,
   IotDeviceFormInput,
@@ -14,6 +20,7 @@ import { iotDeviceApi } from '../api/iot-device.api'
 import { IotDeviceModal } from '../components/IotDeviceModal'
 import { IotDeviceSummary } from '../components/IotDeviceSummary'
 import { IotDeviceTable } from '../components/IotDeviceTable'
+import { useFirstLoad } from '../../../common/hooks/useFirstLoad'
 
 export function IotDevicesPage() {
   const { t, i18n } = useTranslation()
@@ -143,6 +150,17 @@ export function IotDevicesPage() {
       notify(t('iotDevices.messages.pingFailed', { id: dev.deviceId }), 'error')
     }
   }
+
+  // Lần tải đầu đã xong; trước đó cả trang là khung chờ.
+  const ready = useFirstLoad(loading)
+  if (!ready)
+    return (
+      <PageSkeleton className="flex min-h-full flex-col gap-3 text-[13px] xl:h-full xl:min-h-0 xl:overflow-hidden">
+        <SkeletonPageHeader title={t('iotDevices.title')} actions={['w-28']} className="h-14" />
+        <SkeletonStatCards count={4} />
+        <SkeletonTablePanel toolbar columns={8} className="xl:flex-1" />
+      </PageSkeleton>
+    )
 
   return (
     <section className="flex min-h-full flex-col gap-3 text-[13px] xl:h-full xl:min-h-0 xl:overflow-hidden">

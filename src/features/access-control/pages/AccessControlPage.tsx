@@ -3,8 +3,7 @@ import { useReportExportSource } from '../../../common/hooks/useReportExportSour
 import { History, ShieldCheck, UsersRound } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { useAppStore } from '../../../app/store'
-import { Button } from '../../../common/components'
-import { LoadingOverlay } from '../../../common/components/LoadingOverlay'
+import { Button, PageSkeleton, Skeleton, SkeletonTablePanel } from '../../../common/components'
 import type { UserRole } from '../../../common/types'
 import {
   accessControlApi,
@@ -213,9 +212,48 @@ export function AccessControlPage() {
       </div>
 
       {loading ? (
-        <div className="border-app-border bg-surface min-h-64 rounded-xl border">
-          <LoadingOverlay className="min-h-64" />
-        </div>
+        // Khung chờ theo bố cục của tab đang mở (vai trò: danh sách + lưới quyền; còn lại: bảng).
+        <PageSkeleton
+          className={
+            tab === 'roles'
+              ? 'grid min-h-0 flex-1 gap-3 lg:grid-cols-[260px_1fr]'
+              : 'flex min-h-0 flex-1'
+          }
+        >
+          {tab === 'roles' ? (
+            <>
+              <div className="border-app-border bg-surface space-y-2 rounded-xl border p-3">
+                <Skeleton className="mb-3 h-4 w-36" />
+                {Array.from({ length: 3 }, (_, i) => (
+                  <Skeleton key={i} className="h-12 w-full rounded-lg" />
+                ))}
+              </div>
+              <div className="border-app-border bg-surface min-h-0 rounded-xl border">
+                <div className="border-app-border flex items-center justify-between gap-3 border-b p-4">
+                  <div className="flex-1 space-y-2">
+                    <Skeleton className="h-4 w-40" />
+                    <Skeleton className="h-3.5 w-2/3" />
+                  </div>
+                  <Skeleton className="h-10 w-28 rounded-lg" />
+                </div>
+                <div className="space-y-4 p-4">
+                  {Array.from({ length: 2 }, (_, group) => (
+                    <div key={group} className="border-app-border rounded-lg border p-3">
+                      <Skeleton className="mb-3 h-4 w-32" />
+                      <div className="grid gap-2 md:grid-cols-2 xl:grid-cols-3">
+                        {Array.from({ length: 6 }, (_, i) => (
+                          <Skeleton key={i} className="h-16 w-full rounded-lg" />
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </>
+          ) : (
+            <SkeletonTablePanel toolbar columns={7} className="flex-1" />
+          )}
+        </PageSkeleton>
       ) : tab === 'roles' ? (
         <div className="grid min-h-0 flex-1 gap-3 lg:grid-cols-[260px_1fr]">
           <section className="border-app-border bg-surface rounded-xl border p-3">

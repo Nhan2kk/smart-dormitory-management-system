@@ -4,9 +4,13 @@ import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
 import {
   Button,
+  PageSkeleton,
   SearchDateRange,
   SearchSelect,
   SearchToolbar,
+  SkeletonPageHeader,
+  SkeletonStatCards,
+  SkeletonTablePanel,
   StatCard,
   StatCardGrid,
 } from '../../../common/components'
@@ -22,6 +26,7 @@ import {
 import { RefundLogDetailDialog } from '../components/RefundLogDetailDialog'
 import { RefundLogsTable } from '../components/RefundLogsTable'
 import { formatRefundMoney } from '../utils/refund-format'
+import { useFirstLoad } from '../../../common/hooks/useFirstLoad'
 
 const DEFAULT_PAGE_SIZE = 20
 
@@ -73,6 +78,21 @@ export function RefundLogsPage() {
   const money = (value: number) => formatRefundMoney(value, i18n.language)
   const checkout = bySource('ROOM_CHECKOUT')
   const transfer = bySource('ROOM_TRANSFER')
+
+  // Lần tải đầu đã xong; trước đó cả trang là khung chờ.
+  const ready = useFirstLoad(loading)
+  if (!ready)
+    return (
+      <PageSkeleton className="app-scrollbar flex h-full min-h-0 flex-col gap-3 overflow-y-auto text-[13px]">
+        <SkeletonPageHeader
+          title={t('refundLogs.title')}
+          actions={['w-28', 'w-28']}
+          className="h-14"
+        />
+        <SkeletonStatCards count={4} size="sm" />
+        <SkeletonTablePanel toolbar columns={8} className="min-h-[520px] flex-1 xl:min-h-0" />
+      </PageSkeleton>
+    )
 
   return (
     <div className="app-scrollbar flex h-full min-h-0 flex-col gap-3 overflow-y-auto text-[13px]">

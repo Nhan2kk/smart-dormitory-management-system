@@ -22,7 +22,11 @@ import type { BuildingRecord, DataTableSort, FloorRecord } from '../../../common
 import {
   ConfirmDialog,
   Dropdown,
+  PageSkeleton,
   PermissionGate,
+  SkeletonPageHeader,
+  SkeletonStatCards,
+  SkeletonTablePanel,
   StatCard,
   StatCardGrid,
 } from '../../../common/components'
@@ -32,6 +36,7 @@ import { useBuildings } from '../hooks/useBuildings'
 import { buildingApi, type BuildingGenderValue, type FloorGenderValue } from '../api/building.api'
 import { floorApi } from '../../floors/api/floor.api'
 import { BuildingTable } from '../components/BuildingTable'
+import { useFirstLoad } from '../../../common/hooks/useFirstLoad'
 
 // ─── Helpers ───────────────────────────────────────────────────────────────
 const GENDER_BADGE: Record<string, string> = {
@@ -692,6 +697,17 @@ export function BuildingsPage() {
       tone: 'green' as const,
     },
   ]
+
+  // Lần tải đầu đã xong; trước đó cả trang là khung chờ.
+  const ready = useFirstLoad(isLoading)
+  if (!ready)
+    return (
+      <PageSkeleton className="flex h-full flex-col gap-3 overflow-hidden">
+        <SkeletonPageHeader title={t('facilities.buildings.title')} actions={['w-32', 'w-28']} />
+        <SkeletonStatCards count={5} size="sm" />
+        <SkeletonTablePanel toolbar columns={7} className="flex-1" />
+      </PageSkeleton>
+    )
 
   return (
     <>

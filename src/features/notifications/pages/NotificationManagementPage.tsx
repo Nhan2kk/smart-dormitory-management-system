@@ -4,12 +4,19 @@ import { CheckCheck, RotateCcw, Search, Users, X } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
-import { Dropdown } from '../../../common/components'
+import {
+  Dropdown,
+  PageSkeleton,
+  Skeleton,
+  SkeletonPageHeader,
+  SkeletonTablePanel,
+} from '../../../common/components'
 import type { Announcement, AnnouncementRecipient, AnnouncementStatus } from '../../../common/types'
 import { announcementApi } from '../api/notification.api'
 import { AnnouncementRecipientsDialog } from '../components/AnnouncementRecipientsDialog'
 import { NotificationManagementTable } from '../components/NotificationManagementTable'
 import { formatDateTime } from '../../../common/utils/date'
+import { useFirstLoad } from '../../../common/hooks/useFirstLoad'
 
 type DeliveryStats = {
   recipientCount: number
@@ -129,6 +136,20 @@ export function NotificationManagementPage() {
 
   const formatDate = (value: string | null) => (value ? formatDateTime(new Date(value)) : '—')
 
+  // Lần tải đầu đã xong; trước đó cả trang là khung chờ.
+  const ready = useFirstLoad(loading)
+  if (!ready)
+    return (
+      <PageSkeleton className="flex h-full min-h-0 flex-col gap-3 overflow-hidden text-[13px]">
+        <SkeletonPageHeader
+          title={t('adminNotifications.title')}
+          actions={['w-28']}
+          className="h-14"
+        />
+        <SkeletonTablePanel toolbar columns={7} className="flex-1" />
+      </PageSkeleton>
+    )
+
   return (
     <div className="flex h-full min-h-0 flex-col gap-3 overflow-hidden text-[13px]">
       <header className="flex h-14 shrink-0 items-center justify-between gap-4">
@@ -244,7 +265,7 @@ export function NotificationManagementPage() {
                       {t(`adminNotifications.details.${key}`)}
                     </p>
                     <p className="text-app mt-1 text-xl font-semibold">
-                      {detailLoading ? '…' : value}
+                      {detailLoading ? <Skeleton className="h-7 w-12" /> : value}
                     </p>
                   </div>
                 ))}
@@ -308,8 +329,10 @@ export function NotificationManagementPage() {
                         </button>
                       )}
                     </div>
+                  ) : detailLoading ? (
+                    <Skeleton className="mt-1.5 h-4 w-2/3" />
                   ) : (
-                    <p className="text-app mt-1">{detailLoading ? '…' : '—'}</p>
+                    <p className="text-app mt-1">—</p>
                   )}
                 </div>
               )}

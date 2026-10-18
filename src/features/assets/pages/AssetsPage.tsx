@@ -7,12 +7,16 @@ import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
 
 import {
-  ConfirmDialog,
   Button,
+  ConfirmDialog,
   Dropdown,
+  PageSkeleton,
   PermissionGate,
   SearchSelect,
   SearchToolbar,
+  Skeleton,
+  SkeletonPageHeader,
+  SkeletonTablePanel,
 } from '../../../common/components'
 import { PERMISSIONS } from '../../../common/constants/permissions'
 import { getErrorMessage } from '../../../common/services/interceptor'
@@ -26,6 +30,7 @@ import type { AssetRecord, AssetStatus, AssetCondition } from '../../../common/t
 import type { DataTableSort } from '../../../common/types'
 import { AssetTable, BedTable, type ManagedBed } from '../components/AssetTables'
 import { formatDate } from '../../../common/utils/date'
+import { useFirstLoad } from '../../../common/hooks/useFirstLoad'
 
 const BED_STATUS_MAP = (t: TFunction): Record<string, { label: string; cls: string }> => ({
   empty: {
@@ -796,6 +801,20 @@ export function AssetsPage() {
 
   const finalTotalElements = activeTab === 'all' ? totalElements : allBeds.length
   const safePage = Math.min(currentPage, Math.max(1, Math.ceil(finalTotalElements / pageSize)))
+
+  // Lần tải đầu đã xong; trước đó cả trang là khung chờ.
+  const ready = useFirstLoad(isLoading)
+  if (!ready)
+    return (
+      <PageSkeleton className="flex h-full min-h-0 w-full flex-col gap-3 overflow-hidden text-[13px]">
+        <SkeletonPageHeader title={t('facilities.assets.title')} actions={['w-28', 'w-36']} />
+        <div className="border-app-border flex shrink-0 gap-5 border-b py-3">
+          <Skeleton className="h-4 w-24" />
+          <Skeleton className="h-4 w-28" />
+        </div>
+        <SkeletonTablePanel toolbar columns={8} className="flex-1" />
+      </PageSkeleton>
+    )
 
   return (
     <div className="flex h-full min-h-0 w-full flex-col gap-3 overflow-hidden text-[13px]">

@@ -83,8 +83,8 @@ export type DataTableProps<T> = {
   isLoading?: boolean
   loadingContent?: ReactNode
   /**
-   * Cách hiển thị lúc tải lần đầu (chưa có dòng nào): `overlay` (mặc định, spinner) hoặc `skeleton`
-   * (các dòng xám có dải sáng, dùng cho màn sinh viên).
+   * Cách hiển thị lúc tải lần đầu (chưa có dòng nào): `skeleton` (mặc định, các dòng xám có dải
+   * sáng) hoặc `overlay` (spinner).
    */
   loadingVariant?: 'overlay' | 'skeleton'
   emptyContent?: ReactNode

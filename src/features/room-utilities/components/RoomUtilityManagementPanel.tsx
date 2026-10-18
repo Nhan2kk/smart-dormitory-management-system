@@ -1,5 +1,11 @@
 import { DateTimePicker } from '../../../common/components/DateTimePicker'
-import { SearchSelect } from '../../../common/components'
+import {
+  PageSkeleton,
+  SearchSelect,
+  Skeleton,
+  SkeletonPageHeader,
+  SkeletonTablePanel,
+} from '../../../common/components'
 import { Gavel, PlugZap, ShieldOff, RefreshCw } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -30,6 +36,7 @@ import {
   type ServiceAction,
 } from './RoomUtilityStaffQueues'
 import { RoomUtilityViolations } from './RoomUtilityViolations'
+import { useFirstLoad } from '../../../common/hooks/useFirstLoad'
 
 type Tab = 'bills' | 'reports' | 'service' | 'discipline' | 'violations'
 const TABS: Tab[] = ['bills', 'reports', 'service', 'discipline', 'violations']
@@ -150,6 +157,27 @@ export function RoomUtilityManagementPanel() {
     discipline: disciplines.filter((d) => d.status === 'OPEN').length,
     violations: violations.length,
   }
+  // Lần tải đầu đã xong; trước đó cả trang là khung chờ.
+  const ready = useFirstLoad(loading)
+  if (!ready)
+    return (
+      <PageSkeleton className="flex h-full min-h-0 flex-col gap-3 text-[13px]">
+        <SkeletonPageHeader title={t('roomUtility.title')} actions={['w-28']} />
+        <div className="flex shrink-0 flex-wrap items-end gap-3">
+          <Skeleton className="h-10 w-full rounded-lg sm:w-56" />
+          <Skeleton className="h-10 w-full rounded-lg sm:w-64" />
+          <Skeleton className="h-5 w-32" />
+          <Skeleton className="ml-auto h-10 w-10 rounded-lg" />
+        </div>
+        <div className="border-app-border flex shrink-0 gap-6 border-b px-4 py-2.5">
+          {TABS.map((item) => (
+            <Skeleton key={item} className="h-4 w-20" />
+          ))}
+        </div>
+        <SkeletonTablePanel columns={8} className="flex-1" />
+      </PageSkeleton>
+    )
+
   return (
     <section className="flex h-full min-h-0 flex-col gap-3 text-[13px]">
       <header className="flex shrink-0 items-center justify-between gap-2">

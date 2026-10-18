@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { STAT_CARD_COLUMNS } from '../StatCard/stat-card-columns'
 import { Skeleton } from './Skeleton'
 
 /*
@@ -35,14 +36,19 @@ export function SkeletonPageHeader({
   title,
   actions = [],
   subtitle = false,
+  className = '',
 }: {
   title: ReactNode
   /** Bề rộng từng nút bên phải, ví dụ ['w-24', 'w-10']. */
   actions?: string[]
   subtitle?: boolean
+  /** Ví dụ `h-14` để khớp chiều cao header của trang thật. */
+  className?: string
 }) {
   return (
-    <header className="flex min-h-11 shrink-0 flex-wrap items-center justify-between gap-2">
+    <header
+      className={`flex min-h-11 shrink-0 flex-wrap items-center justify-between gap-2 ${className}`}
+    >
       <div className="min-w-0">
         <h1 className="text-app text-[22px] font-semibold">{title}</h1>
         {subtitle && <Skeleton className="mt-1 h-3.5 w-64" />}
@@ -68,28 +74,31 @@ export function SkeletonBanner({ className = '' }: { className?: string }) {
   )
 }
 
-/** Lưới thẻ số liệu, cùng số cột với `StatCardGrid`. */
+/** Lưới thẻ số liệu, cùng số cột và cỡ (`md`/`sm`) với `StatCardGrid` + `StatCard`. */
 export function SkeletonStatCards({
   count = 4,
+  size = 'md',
   className = '',
 }: {
   count?: number
+  size?: 'md' | 'sm'
   className?: string
 }) {
-  const columns: Record<number, string> = {
-    2: 'grid-cols-1 sm:grid-cols-2',
-    3: 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3',
-    4: 'grid-cols-1 sm:grid-cols-2 xl:grid-cols-4',
-  }
+  const compact = size === 'sm'
   return (
-    <div className={`grid shrink-0 gap-3 ${columns[count] ?? columns[4]} ${className}`}>
+    <div
+      className={`grid shrink-0 gap-3 ${STAT_CARD_COLUMNS[Math.min(Math.max(count, 1), 6)]} ${className}`}
+    >
       {Array.from({ length: count }, (_, i) => (
-        <div key={i} className={`${CARD} flex items-center gap-3 px-4 py-3.5`}>
-          <Skeleton className="h-12 w-12 shrink-0 rounded-xl" />
+        <div
+          key={i}
+          className={`${CARD} flex items-center gap-3 ${compact ? 'p-3' : 'px-4 py-3.5'}`}
+        >
+          <Skeleton className={`shrink-0 rounded-xl ${compact ? 'h-10 w-10' : 'h-12 w-12'}`} />
           <div className="flex min-w-0 flex-1 flex-col gap-2">
-            <Skeleton className="h-3.5 w-24" />
-            <Skeleton className="h-6 w-32" />
-            <Skeleton className="h-5 w-20 rounded-full" />
+            <Skeleton className="h-3.5 w-3/4 max-w-24" />
+            <Skeleton className="h-6 w-4/5 max-w-32" />
+            <Skeleton className="h-5 w-1/2 max-w-20 rounded-full" />
           </div>
         </div>
       ))}
@@ -132,7 +141,7 @@ export function SkeletonTablePanel({
           <Skeleton className="h-10 w-24 rounded-lg" />
         </div>
       )}
-      <div className="hidden min-h-0 flex-1 flex-col md:flex">
+      <div className="hidden min-h-0 flex-1 flex-col overflow-hidden md:flex">
         <div className="bg-surface-muted border-app-border flex h-11 shrink-0 items-center gap-4 border-b px-4">
           {Array.from({ length: columns }, (_, i) => (
             <Skeleton key={i} className={`h-3.5 ${i === 0 ? 'w-8 flex-none' : 'flex-1'}`} />

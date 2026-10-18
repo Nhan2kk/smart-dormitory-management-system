@@ -2,7 +2,14 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
 import { useAuthStore } from '../../../app/store/auth.store'
-import { ConfirmDialog, SearchToolbar, SearchSelect } from '../../../common/components'
+import {
+  ConfirmDialog,
+  PageSkeleton,
+  SearchSelect,
+  SearchToolbar,
+  SkeletonPageHeader,
+  SkeletonTablePanel,
+} from '../../../common/components'
 import { PERMISSIONS } from '../../../common/constants'
 import { hasPermission } from '../../../common/utils/permission'
 import { getErrorMessage } from '../../../common/services/interceptor'
@@ -13,6 +20,7 @@ import type {
 } from '../../../common/types'
 import { registrationApplicationsApi } from '../api/registration-applications.api'
 import { RegistrationApplicationsTable } from '../components/RegistrationApplicationsTable'
+import { useFirstLoad } from '../../../common/hooks/useFirstLoad'
 export function RegistrationApplicationsPage() {
   const { t } = useTranslation()
   const { notify } = useAppStore()
@@ -107,6 +115,16 @@ export function RegistrationApplicationsPage() {
       setBusy(false)
     }
   }
+  // Lần tải đầu đã xong; trước đó cả trang là khung chờ.
+  const ready = useFirstLoad(loading)
+  if (!ready)
+    return (
+      <PageSkeleton className="flex h-full min-h-0 flex-col gap-3 text-[13px]">
+        <SkeletonPageHeader title={t('registrationApplications.title')} className="h-14" />
+        <SkeletonTablePanel toolbar columns={8} className="flex-1" />
+      </PageSkeleton>
+    )
+
   return (
     <section className="flex h-full min-h-0 flex-col gap-3 text-[13px]">
       <header className="flex h-14 shrink-0 items-center">

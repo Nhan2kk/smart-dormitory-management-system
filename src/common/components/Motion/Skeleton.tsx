@@ -1,8 +1,18 @@
+import type { CSSProperties } from 'react'
 import './motion.css'
 
-/** Một khối skeleton (xám, có dải sáng chạy ngang). Kích thước đặt bằng `className`. */
-export function Skeleton({ className = 'h-4 w-full' }: { className?: string }) {
-  return <span aria-hidden="true" className={`motion-skeleton block ${className}`} />
+/**
+ * Một khối skeleton (xám, có dải sáng chạy ngang). Kích thước đặt bằng `className`; `style` cho
+ * kích thước động (ví dụ chiều cao cột biểu đồ).
+ */
+export function Skeleton({
+  className = 'h-4 w-full',
+  style,
+}: {
+  className?: string
+  style?: CSSProperties
+}) {
+  return <span aria-hidden="true" style={style} className={`motion-skeleton block ${className}`} />
 }
 
 /**

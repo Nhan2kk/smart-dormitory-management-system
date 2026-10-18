@@ -3,7 +3,12 @@ import { ArrowRight, Building2, CalendarDays, RefreshCcw, Search, X } from 'luci
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
-import { Dropdown } from '../../../common/components'
+import {
+  Dropdown,
+  PageSkeleton,
+  SkeletonPageHeader,
+  SkeletonTablePanel,
+} from '../../../common/components'
 import { DetailDialog } from '../../../common/components/DetailDialog'
 import { useDebounce } from '../../../common/hooks/useDebounce'
 import { getErrorMessage } from '../../../common/services/interceptor'
@@ -12,6 +17,7 @@ import { RecordsTable } from '../components'
 import { useResidencyRecordsAdmin } from '../hooks/useResidencyRecordsAdmin'
 import { formatDate as formatDay, formatDateTime } from '../../../common/utils/date'
 import { currentSchoolYear, schoolYearOptions } from '../utils/school-year'
+import { useFirstLoad } from '../../../common/hooks/useFirstLoad'
 
 const TYPE_CLASS: Record<ResidencyRecordType, string> = {
   new: 'soft-primary',
@@ -48,6 +54,16 @@ export function RecordsPage() {
   // Chỉ mở popup chi tiết khi người dùng chọn một hồ sơ (bấm dòng hoặc nút xem).
   const selected = items.find((record) => record.id === selectedId) ?? null
   const closeDetails = () => setSelectedId('')
+
+  // Lần tải đầu đã xong; trước đó cả trang là khung chờ.
+  const ready = useFirstLoad(isLoading)
+  if (!ready)
+    return (
+      <PageSkeleton className="flex h-full min-h-0 w-full flex-col gap-3 overflow-hidden text-[13px]">
+        <SkeletonPageHeader title={t('records.title')} actions={['w-28']} className="h-14" />
+        <SkeletonTablePanel toolbar columns={8} className="flex-1" />
+      </PageSkeleton>
+    )
 
   return (
     <div className="flex h-full min-h-0 w-full flex-col gap-3 overflow-hidden text-[13px]">

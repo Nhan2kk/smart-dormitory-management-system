@@ -22,12 +22,15 @@ import { useAuthStore } from '../../../app/store/auth.store'
 import { useAppStore } from '../../../app/store'
 import {
   Button,
+  PageSkeleton,
   PermissionGate,
   PriceDifferencePreview,
   RefundRecipientCard,
   SearchDateRange,
   SearchSelect,
   SearchToolbar,
+  SkeletonPageHeader,
+  SkeletonTablePanel,
 } from '../../../common/components'
 import { PERMISSIONS } from '../../../common/constants/permissions'
 import { useDebounce } from '../../../common/hooks/useDebounce'
@@ -51,6 +54,7 @@ import {
   useRoomTransferRequestsAdmin,
 } from '../hooks/useRoomTransferRequestsAdmin'
 import { formatDate, formatDateTime } from '../../../common/utils/date'
+import { useFirstLoad } from '../../../common/hooks/useFirstLoad'
 
 type TransferFilters = {
   status: string
@@ -260,6 +264,16 @@ export function RoomTransferRequestsPage() {
     { value: 'all', label: t('roomTransfer.filters.all') },
     ...buildings.map((building) => ({ value: building.id, label: building.name })),
   ]
+  // Lần tải đầu đã xong; trước đó cả trang là khung chờ.
+  const ready = useFirstLoad(isLoading)
+  if (!ready)
+    return (
+      <PageSkeleton className="flex h-full min-h-0 flex-col gap-3 overflow-hidden text-[13px]">
+        <SkeletonPageHeader title={t('roomTransfer.title')} actions={['w-28']} />
+        <SkeletonTablePanel toolbar columns={8} className="flex-1" />
+      </PageSkeleton>
+    )
+
   return (
     <div className="flex h-full min-h-0 flex-col gap-3 overflow-hidden text-[13px]">
       <header className="flex shrink-0 items-center justify-between gap-3">

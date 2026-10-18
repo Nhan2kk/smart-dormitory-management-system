@@ -5,14 +5,19 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
 import {
-  ConfirmDialog,
   Button,
+  ConfirmDialog,
   DateTimePicker,
   Dropdown,
+  PageSkeleton,
   Pagination,
   SearchDateRange,
   SearchSelect,
   SearchToolbar,
+  Skeleton,
+  SkeletonList,
+  SkeletonPageHeader,
+  SkeletonTablePanel,
 } from '../../../common/components'
 import type { BuildingRecord, RegistrationCampaign } from '../../../common/types'
 import { buildingApi } from '../../buildings/api/building.api'
@@ -26,6 +31,7 @@ import { RegistrationCampaignTable } from '../components/RegistrationCampaignTab
 import { CAMPAIGN_STATUS_CLASS } from '../constants'
 import { ALL_AUDIENCE_CODE, cohortLabel, cohortOptions } from '../utils/cohort'
 import { formatDateTime } from '../../../common/utils/date'
+import { useFirstLoad } from '../../../common/hooks/useFirstLoad'
 
 const checkInRange = (campaign: RegistrationCampaign) => {
   const starts = campaign.audiences
@@ -149,6 +155,20 @@ export function RegistrationCampaignsPage() {
     }
   }
 
+  // Lần tải đầu đã xong; trước đó cả trang là khung chờ.
+  const ready = useFirstLoad(loading)
+  if (!ready)
+    return (
+      <PageSkeleton className="app-scrollbar flex h-full min-h-0 flex-col gap-3 overflow-y-auto text-[13px] xl:overflow-hidden">
+        <SkeletonPageHeader title={t('registrationCampaign.title')} actions={['w-36', 'w-28']} />
+        <div className="border-app-border flex shrink-0 gap-5 border-b py-3">
+          <Skeleton className="h-4 w-24" />
+          <Skeleton className="h-4 w-24" />
+        </div>
+        <SkeletonTablePanel toolbar columns={8} className="min-h-[560px] flex-1 xl:min-h-0" />
+      </PageSkeleton>
+    )
+
   return (
     <div className="app-scrollbar flex h-full min-h-0 flex-col gap-3 overflow-y-auto text-[13px] xl:overflow-hidden">
       <ConfirmDialog
@@ -254,9 +274,7 @@ export function RegistrationCampaignsPage() {
           )}
         />
 
-        {loading && tab === 'timeline' && (
-          <div className="text-app-muted p-3">{t('registrationCampaign.loading')}</div>
-        )}
+        {loading && tab === 'timeline' && <SkeletonList items={4} className="m-3 border-0" />}
         {tab === 'list' ? (
           <RegistrationCampaignTable
             campaigns={campaigns}

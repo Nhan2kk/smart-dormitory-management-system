@@ -24,9 +24,13 @@ import { useAppStore } from '../../../app/store'
 import {
   ConfirmDialog,
   Dropdown,
+  PageSkeleton,
   PermissionGate,
   SearchSelect,
   SearchToolbar,
+  SkeletonPageHeader,
+  SkeletonStatCards,
+  SkeletonTablePanel,
   StatCard,
   StatCardGrid,
 } from '../../../common/components'
@@ -39,6 +43,7 @@ import { roomApi } from '../../rooms/api/room.api'
 import { useBuildings } from '../../buildings/hooks/useBuildings'
 import { FloorTable } from '../components/FloorTable'
 import { FloorRoomDraftTable, type DraftRoom } from '../components/FloorRoomDraftTable'
+import { useFirstLoad } from '../../../common/hooks/useFirstLoad'
 
 // Room codes displayed in the floor grid
 const ROOM_CODES = [
@@ -971,6 +976,17 @@ export function FloorsPage() {
       tone: 'violet' as const,
     },
   ]
+
+  // Lần tải đầu đã xong; trước đó cả trang là khung chờ.
+  const ready = useFirstLoad(isLoading)
+  if (!ready)
+    return (
+      <PageSkeleton className="flex h-full flex-col gap-3 overflow-hidden">
+        <SkeletonPageHeader title={t('facilities.floors.title')} actions={['w-32', 'w-28']} />
+        <SkeletonStatCards count={5} size="sm" />
+        <SkeletonTablePanel toolbar tabs={5} columns={7} className="flex-1" />
+      </PageSkeleton>
+    )
 
   return (
     <>

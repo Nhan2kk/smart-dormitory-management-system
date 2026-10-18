@@ -1,7 +1,17 @@
 import { BillingScheduleSettings } from '../../room-utilities/components/BillingScheduleSettings'
 import { ExportButton } from '../../../common/components/ExportButton/ExportButton'
 import { Droplets, Info, Plus, Zap } from 'lucide-react'
-import { SearchDateRange, SearchSelect, SearchToolbar } from '../../../common/components'
+import {
+  PageSkeleton,
+  SearchDateRange,
+  SearchSelect,
+  SearchToolbar,
+  Skeleton,
+  SkeletonBanner,
+  SkeletonPageHeader,
+  SkeletonPanel,
+  SkeletonTablePanel,
+} from '../../../common/components'
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
@@ -13,6 +23,7 @@ import { hasPermission } from '../../../common/utils/permission'
 import { utilityTariffApi } from '../api/utility-tariff.api'
 import { TariffConfigModal } from '../components/TariffConfigModal'
 import { TariffListTable } from '../components/TariffListTable'
+import { useFirstLoad } from '../../../common/hooks/useFirstLoad'
 
 type ModalState = { kind: 'create' } | { kind: 'view'; tariff: UtilityTariff } | null
 type StatusFilter = 'ALL' | 'ACTIVE' | 'SCHEDULED' | 'SUPERSEDED'
@@ -90,6 +101,25 @@ export function UtilityTariffConfigPage() {
       (!effectiveUntil || tariff.effectiveFrom <= effectiveUntil)
     )
   })
+
+  // Lần tải đầu đã xong; trước đó cả trang là khung chờ.
+  const ready = useFirstLoad(loading)
+  if (!ready)
+    return (
+      <PageSkeleton className="flex h-full min-h-0 flex-col gap-3 text-[13px]">
+        <SkeletonPageHeader title={t('utilityTariff.title')} actions={['w-28']} className="h-14" />
+        {canManage && <SkeletonPanel form lines={2} className="shrink-0" />}
+        <SkeletonBanner className="h-16" />
+        <div className="flex shrink-0 items-end justify-between gap-3">
+          <div className="border-app-border flex gap-4 border-b px-4 py-2.5">
+            <Skeleton className="h-4 w-20" />
+            <Skeleton className="h-4 w-20" />
+          </div>
+          {canManage && <Skeleton className="h-9 w-40 rounded-lg" />}
+        </div>
+        <SkeletonTablePanel toolbar columns={7} className="flex-1" />
+      </PageSkeleton>
+    )
 
   return (
     <section className="flex h-full min-h-0 flex-col gap-3 text-[13px]">

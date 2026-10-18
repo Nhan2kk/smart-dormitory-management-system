@@ -2,9 +2,16 @@ import { ExportButton } from '../../../common/components/ExportButton/ExportButt
 import { RefreshCcw, Search } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { useAppStore } from '../../../app/store'
-import { Button } from '../../../common/components'
+import {
+  Button,
+  PageSkeleton,
+  Skeleton,
+  SkeletonPageHeader,
+  SkeletonTablePanel,
+} from '../../../common/components'
 import { auditLogApi, type AuditLogDto } from '../api/audit-log.api'
 import { AuditLogsTable } from '../components/AuditLogsTable'
+import { useFirstLoad } from '../../../common/hooks/useFirstLoad'
 
 const DEFAULT_PAGE_SIZE = 20
 
@@ -66,6 +73,17 @@ export function AuditLogsPage() {
   }, [keyword, logs])
 
   const safePage = Math.min(page, Math.max(1, Math.ceil(filteredLogs.length / pageSize)))
+
+  // Lần tải đầu đã xong; trước đó cả trang là khung chờ.
+  const ready = useFirstLoad(loading)
+  if (!ready)
+    return (
+      <PageSkeleton className="app-scrollbar flex h-full min-h-0 flex-col gap-3 overflow-y-auto text-[13px]">
+        <SkeletonPageHeader title="Nhật ký hệ thống" actions={['w-28', 'w-28']} className="h-14" />
+        <Skeleton className="mb-2 h-11 w-full max-w-xl rounded-lg" />
+        <SkeletonTablePanel columns={7} className="flex-1" />
+      </PageSkeleton>
+    )
 
   return (
     <div className="app-scrollbar flex h-full min-h-0 flex-col gap-3 overflow-y-auto text-[13px]">

@@ -15,8 +15,13 @@ import {
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
-import { Button } from '../../../common/components'
-import { LoadingOverlay } from '../../../common/components/LoadingOverlay'
+import {
+  Button,
+  PageSkeleton,
+  SkeletonList,
+  SkeletonPageHeader,
+  SkeletonPanel,
+} from '../../../common/components'
 import { getErrorMessage } from '../../../common/services/interceptor'
 import type { ChatAiConfiguration } from '../../../common/types'
 import { MOCK_CHAT_AI_CONFIGURATION } from '../../../mocks/chat-ai-config.mock'
@@ -124,7 +129,19 @@ export function ChatAiConfigPage() {
   }
 
   if (isLoadingConfiguration) {
-    return <LoadingOverlay className="h-full" title={t('chatAi.messages.loading')} />
+    return (
+      <PageSkeleton className="app-scrollbar flex h-full min-h-0 flex-col gap-3 overflow-y-auto text-[13px] xl:overflow-hidden">
+        <SkeletonPageHeader title={t('chatAi.title')} className="h-14" />
+        <div className="grid min-h-0 shrink-0 gap-3 xl:flex-1 xl:grid-cols-[minmax(560px,1.18fr)_minmax(400px,0.82fr)]">
+          <div className="flex min-h-0 flex-col gap-3 xl:overflow-hidden">
+            <SkeletonPanel lines={3} className="shrink-0" />
+            <SkeletonPanel lines={3} className="shrink-0" />
+            <SkeletonPanel form lines={2} className="shrink-0" />
+          </div>
+          <SkeletonList items={5} className="min-h-[420px] xl:min-h-0" />
+        </div>
+      </PageSkeleton>
+    )
   }
 
   return (

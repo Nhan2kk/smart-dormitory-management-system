@@ -20,6 +20,13 @@ import { connectIotIncidentSocket } from '../api/iot-incident.socket'
 import { IotIncidentDetailModal } from '../components/IotIncidentDetailModal'
 import { IotIncidentSummary } from '../components/IotIncidentSummary'
 import { IotIncidentTable } from '../components/IotIncidentTable'
+import {
+  PageSkeleton,
+  SkeletonPageHeader,
+  SkeletonStatCards,
+  SkeletonTablePanel,
+} from '../../../common/components'
+import { useFirstLoad } from '../../../common/hooks/useFirstLoad'
 
 export function IotIncidentsPage() {
   const { id: routeIncidentId } = useParams<{ id?: string }>()
@@ -219,6 +226,17 @@ export function IotIncidentsPage() {
     setSelectedIncident(incident)
     setModalOpen(true)
   }
+
+  // Lần tải đầu đã xong; trước đó cả trang là khung chờ.
+  const ready = useFirstLoad(loading)
+  if (!ready)
+    return (
+      <PageSkeleton className="flex h-full min-h-0 flex-col gap-2">
+        <SkeletonPageHeader title={t('iotIncidents.title')} actions={['w-28']} className="h-14" />
+        <SkeletonStatCards count={4} />
+        <SkeletonTablePanel toolbar columns={8} className="flex-1" />
+      </PageSkeleton>
+    )
 
   return (
     <div className="flex h-full min-h-0 flex-col gap-2">

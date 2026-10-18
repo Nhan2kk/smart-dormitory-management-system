@@ -7,7 +7,15 @@ import { ROUTE_PATHS } from '../../../app/router/route.constants'
 import { useNotifyRefresh } from '../../../common/hooks/useNotifyRefresh'
 import { useSearchParams } from 'react-router'
 import { useAppStore } from '../../../app/store'
-import { Button, PermissionGate, SearchSelect, SearchToolbar } from '../../../common/components'
+import {
+  Button,
+  PageSkeleton,
+  PermissionGate,
+  SearchSelect,
+  SearchToolbar,
+  SkeletonPageHeader,
+  SkeletonTablePanel,
+} from '../../../common/components'
 import { PERMISSIONS } from '../../../common/constants/permissions'
 import { useDebounce } from '../../../common/hooks/useDebounce'
 import { getErrorMessage } from '../../../common/services/interceptor'
@@ -24,6 +32,7 @@ import { SupportMaintenanceTable } from '../components/SupportMaintenanceTable'
 import { BILL_STATUS_CLASS, STATUS_CLASS } from '../constants'
 import { useSupportMaintenanceRequestsAdmin } from '../hooks/useSupportMaintenanceRequestsAdmin'
 import { formatDateTime } from '../../../common/utils/date'
+import { useFirstLoad } from '../../../common/hooks/useFirstLoad'
 
 const STATUS_VALUES: SupportMaintenanceStatus[] = [
   'pending',
@@ -172,6 +181,16 @@ export function SupportMaintenanceRequestsPage() {
     { value: 'all', label: t('supportMaintenance.filters.allBuildings') },
     ...buildings.map((item) => ({ value: item.id, label: item.name })),
   ]
+  // Lần tải đầu đã xong; trước đó cả trang là khung chờ.
+  const ready = useFirstLoad(isLoading)
+  if (!ready)
+    return (
+      <PageSkeleton className="app-scrollbar flex h-full min-h-0 flex-col gap-3 overflow-y-auto text-[13px] xl:overflow-hidden">
+        <SkeletonPageHeader title={t('supportMaintenance.title')} actions={['w-28']} />
+        <SkeletonTablePanel toolbar columns={8} className="min-h-[560px] flex-1 xl:min-h-0" />
+      </PageSkeleton>
+    )
+
   return (
     <div className="app-scrollbar flex h-full min-h-0 flex-col gap-3 overflow-y-auto text-[13px] xl:overflow-hidden">
       <header className="flex shrink-0 items-center justify-between gap-3">
