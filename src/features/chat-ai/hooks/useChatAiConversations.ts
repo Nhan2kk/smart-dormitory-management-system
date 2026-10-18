@@ -187,6 +187,9 @@ export function useChatAiConversations(userId: string) {
         interactionId: response.interactionId,
         citations: response.citations,
         grounded: response.grounded,
+        dataAnswer: response.dataAnswer,
+        dataScope: response.dataScope,
+        dataBlocks: response.dataBlocks,
       }
       // Cuộc mới: đổi mã tạm sang `conversationId` của server để web và mobile cùng một mã.
       const serverId = response.conversationId || localConversationId

@@ -6,6 +6,27 @@ export interface ChatAiBootstrap {
   fallbackMessage: string
   language: 'vi' | 'en'
   quickQuestions: ChatAiQuickQuestion[]
+  /** `personal` (sinh viên) | `management` (quản lý) khi tài khoản tra cứu được dữ liệu qua chat. */
+  dataScope?: ChatAiDataScope | null
+  /** Câu hỏi gợi ý theo đúng các công cụ dữ liệu tài khoản được dùng. */
+  dataQuickQuestions?: ChatAiQuickQuestion[]
+}
+
+export type ChatAiDataScope = 'personal' | 'management'
+
+export type ChatAiDataFormat =
+  'money' | 'number' | 'percent' | 'date' | 'datetime' | 'status' | 'text'
+
+/** Số liệu backend dựng thẳng từ dữ liệu hệ thống (không qua AI), hiển thị dưới câu trả lời. */
+export interface ChatAiDataBlock {
+  type: 'stats' | 'table'
+  titleKey: string
+  scope: ChatAiDataScope
+  stats: { key: string; value: string | number | null; format: ChatAiDataFormat }[]
+  columns: { key: string; format: ChatAiDataFormat }[]
+  rows: Record<string, string | number | null>[]
+  totalRows: number
+  generatedAt: string
 }
 
 export interface ChatAiCitation {
@@ -26,6 +47,10 @@ export interface ChatAiAnswer {
   citations: ChatAiCitation[]
   grounded: boolean
   outOfScopeAnswer: boolean
+  /** Câu trả lời dựa trên dữ liệu hệ thống của tài khoản đang hỏi. */
+  dataAnswer?: boolean
+  dataScope?: ChatAiDataScope | null
+  dataBlocks?: ChatAiDataBlock[]
 }
 
 export interface ChatAiMessage {
@@ -36,6 +61,9 @@ export interface ChatAiMessage {
   interactionId?: string | null
   citations?: ChatAiCitation[]
   grounded?: boolean
+  dataAnswer?: boolean
+  dataScope?: ChatAiDataScope | null
+  dataBlocks?: ChatAiDataBlock[]
   feedbackRating?: 1 | 5
 }
 

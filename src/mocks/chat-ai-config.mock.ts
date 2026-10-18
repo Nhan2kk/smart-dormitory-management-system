@@ -11,6 +11,8 @@ export const MOCK_CHAT_AI_CONFIGURATION: ChatAiConfiguration = {
     { id: 'utilities', labelKey: 'chatAi.dataSources.utilities', enabled: false },
     { id: 'faq', labelKey: 'chatAi.dataSources.faq', enabled: true },
     { id: 'services', labelKey: 'chatAi.dataSources.services', enabled: false },
+    { id: 'personal_data', labelKey: 'chatAi.dataSources.personal_data', enabled: true },
+    { id: 'management_data', labelKey: 'chatAi.dataSources.management_data', enabled: true },
   ],
   welcomeMessage: '',
   fallbackMessage: '',

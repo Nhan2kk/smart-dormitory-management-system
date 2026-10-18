@@ -1,5 +1,12 @@
 export type ChatAiDataSourceId =
-  'regulations' | 'guides' | 'faq' | 'rooms' | 'utilities' | 'services'
+  | 'regulations'
+  | 'guides'
+  | 'faq'
+  | 'rooms'
+  | 'utilities'
+  | 'services'
+  | 'personal_data'
+  | 'management_data'
 
 export interface ChatAiDataSource {
   id: ChatAiDataSourceId

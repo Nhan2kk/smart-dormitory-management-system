@@ -1,7 +1,18 @@
-import { Bot, FileText, Loader2, Menu, Send, ThumbsDown, ThumbsUp } from 'lucide-react'
+import {
+  Bot,
+  Database,
+  FileText,
+  Loader2,
+  Menu,
+  Send,
+  ShieldCheck,
+  ThumbsDown,
+  ThumbsUp,
+} from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ChatAiBootstrap, ChatAiConversation } from '../../../common/types'
+import { ChatDataBlockView } from './ChatDataBlockView'
 
 interface ChatWorkspaceProps {
   bootstrap: ChatAiBootstrap
@@ -67,6 +78,15 @@ export function ChatWorkspace({
             {t(bootstrap.enabled ? 'chatAssistant.online' : 'chatAssistant.offline')}
           </p>
         </div>
+        {bootstrap.dataScope && (
+          <span
+            className="soft-primary ml-auto hidden items-center gap-1.5 rounded-full px-2.5 py-1 font-medium sm:flex"
+            title={t(`chatAssistant.data.scopeHint.${bootstrap.dataScope}`)}
+          >
+            <ShieldCheck size={14} />
+            {t(`chatAssistant.data.scope.${bootstrap.dataScope}`)}
+          </span>
+        )}
       </header>
 
       <div className="app-scrollbar min-h-0 flex-1 overflow-y-auto p-4 sm:p-5">
@@ -99,6 +119,27 @@ export function ChatWorkspace({
                   </button>
                 ))}
               </div>
+              {!!bootstrap.dataQuickQuestions?.length && bootstrap.dataScope && (
+                <div className="mt-5 w-full max-w-2xl">
+                  <p className="text-app-muted mb-2 flex items-center justify-center gap-1.5 font-medium">
+                    <Database size={14} />
+                    {t(`chatAssistant.data.suggestionsTitle.${bootstrap.dataScope}`)}
+                  </p>
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    {bootstrap.dataQuickQuestions.map((quickQuestion) => (
+                      <button
+                        key={quickQuestion.id}
+                        type="button"
+                        disabled={!bootstrap.enabled}
+                        className="border-app-border bg-surface text-app interactive-muted rounded-lg border border-dashed px-3 py-3 text-left font-medium disabled:cursor-not-allowed disabled:opacity-50"
+                        onClick={() => void sendCurrentQuestion(t(quickQuestion.textKey))}
+                      >
+                        {t(quickQuestion.textKey)}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           )}
 
@@ -127,7 +168,20 @@ export function ChatWorkspace({
                 </span>
                 <div className="min-w-0">
                   <div className="bg-surface-muted text-app whitespace-pre-wrap rounded-xl rounded-tl-sm px-3 py-2.5 leading-5">
+                    {message.dataAnswer && message.dataScope && (
+                      <span className="soft-primary mb-2 flex w-fit items-center gap-1.5 rounded-full px-2 py-0.5 font-medium">
+                        <ShieldCheck size={13} />
+                        {t(`chatAssistant.data.scope.${message.dataScope}`)}
+                      </span>
+                    )}
                     {message.content}
+                    {!!message.dataBlocks?.length && (
+                      <div className="border-app-border mt-3 space-y-2 whitespace-normal border-t pt-3">
+                        {message.dataBlocks.map((block, index) => (
+                          <ChatDataBlockView key={`${message.id}-block-${index}`} block={block} />
+                        ))}
+                      </div>
+                    )}
                     {!!message.citations?.length && (
                       <div className="border-app-border mt-3 space-y-2 border-t pt-3">
                         {message.citations.map((citation) => (
