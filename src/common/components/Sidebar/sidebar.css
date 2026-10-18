@@ -1,0 +1,391 @@
+/*
+ * Hiệu ứng đóng/mở sidebar: thu gọn/mở rộng (độ rộng + trượt trên mobile), nhãn hiện dần, menu con
+ * trượt mở/đóng, mũi tên xoay, menu tài khoản và menu bay khi thu gọn bật ra mượt.
+ * Tắt theo "giảm chuyển động" của hệ điều hành.
+ */
+.sidebar-shell {
+  transition:
+    width 380ms cubic-bezier(0.32, 0.72, 0, 1),
+    transform 420ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* Nhãn hiện lại khi mở rộng sidebar: chờ độ rộng giãn ra một chút rồi mới hiện. */
+.sidebar-label {
+  animation: sidebar-label-in 320ms cubic-bezier(0.32, 0.72, 0, 1) 120ms both;
+}
+@keyframes sidebar-label-in {
+  from {
+    opacity: 0;
+    transform: translateX(-8px);
+  }
+}
+
+/* Menu con: dùng grid 0fr → 1fr để trượt theo đúng chiều cao nội dung. */
+.sidebar-submenu {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 360ms cubic-bezier(0.32, 0.72, 0, 1),
+    opacity 260ms ease;
+}
+.sidebar-submenu > * {
+  min-height: 0;
+  overflow: hidden;
+}
+.sidebar-submenu.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.sidebar-chevron {
+  transition: rotate 320ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* Menu tài khoản bật lên từ nút tài khoản; menu bay trượt ra từ mép sidebar thu gọn. */
+.sidebar-account-menu {
+  transform-origin: bottom center;
+  animation: sidebar-pop-up 300ms cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+.sidebar-account-menu.is-leaving {
+  animation: sidebar-pop-down 160ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+.sidebar-flyout {
+  transform-origin: left top;
+  animation: sidebar-fly-in 280ms cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+.sidebar-flyout.is-leaving {
+  animation: sidebar-fly-out 150ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+@keyframes sidebar-pop-up {
+  from {
+    opacity: 0;
+    transform: var(--sidebar-pop-from, translateY(10px) scale(0.96));
+  }
+}
+@keyframes sidebar-pop-down {
+  to {
+    opacity: 0;
+    transform: var(--sidebar-pop-to, translateY(6px) scale(0.98));
+  }
+}
+@keyframes sidebar-fly-in {
+  from {
+    opacity: 0;
+    transform: var(--sidebar-fly-from, translateX(-10px) scale(0.97));
+  }
+}
+@keyframes sidebar-fly-out {
+  to {
+    opacity: 0;
+    transform: var(--sidebar-fly-to, translateX(-6px) scale(0.98));
+  }
+}
+
+/* Sidebar bên phải: nút thu gọn nằm ở mép trái. */
+.sidebar-shell[data-position='right'] .collapse-trigger {
+  right: auto;
+  left: -15px;
+}
+
+/* Thanh ngang (trên/dưới): mờ hai đầu khi còn mục bị khuất để báo có thể cuộn ngang. */
+.sidebar-scroll-x {
+  mask-image: linear-gradient(90deg, transparent, #000 16px, #000 calc(100% - 16px), transparent);
+  padding-inline: 8px;
+}
+
+/* Hướng trượt ra của menu bay và menu tài khoản theo vị trí thanh điều hướng. */
+.sidebar-flyout[data-direction='left'] {
+  transform-origin: right top;
+  --sidebar-fly-from: translateX(10px) scale(0.97);
+  --sidebar-fly-to: translateX(6px) scale(0.98);
+}
+.sidebar-flyout[data-direction='down'] {
+  --sidebar-fly-from: translateY(-8px) scale(0.97);
+  --sidebar-fly-to: translateY(-6px) scale(0.98);
+}
+.sidebar-flyout[data-direction='up'] {
+  transform-origin: left bottom;
+  --sidebar-fly-from: translateY(8px) scale(0.97);
+  --sidebar-fly-to: translateY(6px) scale(0.98);
+}
+.sidebar-account-menu[data-direction='down'] {
+  transform-origin: top right;
+  --sidebar-pop-from: translateY(-10px) scale(0.96);
+  --sidebar-pop-to: translateY(-6px) scale(0.98);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar-shell,
+  .sidebar-submenu,
+  .sidebar-chevron {
+    transition: none;
+  }
+  .sidebar-label,
+  .sidebar-account-menu,
+  .sidebar-flyout {
+    animation: none;
+  }
+}
+
+/* Dock dưới: nổi lên khi xuất hiện; viền mảnh sáng để tách khỏi nội dung phía sau. */
+.sidebar-dock {
+  border-color: rgb(255 255 255 / 14%);
+  box-shadow: 0 18px 40px -12px rgb(10 6 30 / 45%);
+  animation: sidebar-dock-in 420ms cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+@keyframes sidebar-dock-in {
+  from {
+    opacity: 0;
+    /* Dùng transform (không phải translate) để không đè class canh giữa -translate-x-1/2. */
+    transform: translateY(16px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sidebar-dock {
+    animation: none;
+  }
+}
+
+/* ── Menu bay (sidebar thu gọn / thanh ngang) ─────────────────────────── */
+.sidebar-flyout {
+  /* Màu nhấn theo màu sidebar; chế độ tối dùng tông sáng để đọc rõ trên nền tối. */
+  --flyout-accent: var(--app-sidebar-dark, var(--color-primary));
+  --flyout-accent-text: var(--app-sidebar-dark, var(--color-primary));
+  box-shadow:
+    0 1px 2px rgb(10 6 30 / 6%),
+    0 18px 44px -14px rgb(10 6 30 / 32%);
+}
+[data-theme='dark'] .sidebar-flyout {
+  --flyout-accent: color-mix(in srgb, var(--app-sidebar-color, var(--color-primary)) 55%, #8fb3ff);
+  --flyout-accent-text: color-mix(
+    in srgb,
+    var(--app-sidebar-color, var(--color-primary)) 20%,
+    #bcd6ff
+  );
+  box-shadow: 0 20px 48px -12px rgb(0 0 0 / 70%);
+}
+
+/* Cầu nối vô hình phủ khoảng hở giữa sidebar và menu: rê chuột qua không làm menu đóng. */
+.sidebar-flyout::before {
+  content: '';
+  position: absolute;
+}
+.sidebar-flyout[data-direction='right']::before {
+  inset: 0 100% 0 -12px;
+}
+.sidebar-flyout[data-direction='left']::before {
+  inset: 0 -12px 0 100%;
+}
+.sidebar-flyout[data-direction='down']::before {
+  inset: -12px 0 100% 0;
+}
+.sidebar-flyout[data-direction='up']::before {
+  inset: 100% 0 -12px 0;
+}
+
+/* Mũi tên nhỏ chỉ vào mục đang hover (vị trí truyền qua --flyout-arrow). */
+.sidebar-flyout::after {
+  content: '';
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-app-border);
+  rotate: 45deg;
+}
+.sidebar-flyout[data-direction='right']::after {
+  left: -6px;
+  top: calc(var(--flyout-arrow, 22px) - 5px);
+  border-top-color: transparent;
+  border-right-color: transparent;
+}
+.sidebar-flyout[data-direction='left']::after {
+  right: -6px;
+  top: calc(var(--flyout-arrow, 22px) - 5px);
+  border-bottom-color: transparent;
+  border-left-color: transparent;
+}
+.sidebar-flyout[data-direction='down']::after {
+  top: -6px;
+  left: calc(var(--flyout-arrow, 22px) - 5px);
+  border-right-color: transparent;
+  border-bottom-color: transparent;
+}
+.sidebar-flyout[data-direction='up']::after {
+  bottom: -6px;
+  left: calc(var(--flyout-arrow, 22px) - 5px);
+  border-top-color: transparent;
+  border-left-color: transparent;
+}
+
+.sidebar-flyout-head {
+  border-bottom: 1px solid var(--color-app-border);
+  margin-bottom: 6px;
+}
+.sidebar-flyout-badge {
+  background: color-mix(in srgb, var(--flyout-accent) 14%, transparent);
+  color: var(--flyout-accent-text);
+}
+
+.sidebar-flyout-item {
+  position: relative;
+  color: var(--color-app-muted);
+  transition:
+    background-color 200ms ease,
+    color 200ms ease,
+    transform 260ms cubic-bezier(0.32, 0.72, 0, 1);
+  animation: sidebar-flyout-item-in 320ms cubic-bezier(0.32, 0.72, 0, 1) both;
+  animation-delay: calc(var(--item-index, 0) * 35ms + 40ms);
+}
+.sidebar-flyout-icon {
+  background: var(--color-surface-muted);
+  color: var(--color-app-muted);
+  transition:
+    background-color 200ms ease,
+    color 200ms ease,
+    transform 260ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+.sidebar-flyout-item:hover,
+.sidebar-flyout-item:focus-visible {
+  background: color-mix(in srgb, var(--flyout-accent) 8%, transparent);
+  color: var(--color-app);
+  transform: translateX(2px);
+  outline: none;
+}
+.sidebar-flyout-item:hover .sidebar-flyout-icon,
+.sidebar-flyout-item:focus-visible .sidebar-flyout-icon {
+  background: var(--flyout-accent);
+  color: #ffffff;
+  transform: scale(1.06);
+}
+[data-theme='dark'] .sidebar-flyout-item:hover .sidebar-flyout-icon,
+[data-theme='dark'] .sidebar-flyout-item:focus-visible .sidebar-flyout-icon {
+  color: var(--palette-ink);
+}
+
+/* Trang đang mở: nền nhấn + vạch màu bên trái. */
+.sidebar-flyout-item.is-active {
+  background: color-mix(in srgb, var(--flyout-accent) 12%, transparent);
+  color: var(--flyout-accent-text);
+  font-weight: 600;
+}
+.sidebar-flyout-item.is-active::before {
+  content: '';
+  position: absolute;
+  left: -6px;
+  top: 8px;
+  bottom: 8px;
+  width: 3px;
+  border-radius: 9999px;
+  background: var(--flyout-accent);
+}
+.sidebar-flyout-item.is-active .sidebar-flyout-icon {
+  background: var(--flyout-accent);
+  color: #ffffff;
+}
+[data-theme='dark'] .sidebar-flyout-item.is-active .sidebar-flyout-icon {
+  color: var(--palette-ink);
+}
+@keyframes sidebar-flyout-item-in {
+  from {
+    opacity: 0;
+    translate: -6px 0;
+  }
+}
+
+/* Nút nhóm trên sidebar giữ trạng thái sáng khi menu bay của nó đang mở. */
+.sidebar-surface .sidebar-nav .is-flyout-open:not(.sidebar-active) {
+  background: rgb(255 255 255 / 14%);
+  color: #ffffff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar-flyout-item,
+  .sidebar-flyout-icon {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* ── Tooltip tên mục khi chỉ còn biểu tượng ───────────────────────────── */
+.sidebar-tooltip {
+  --tooltip-bg: var(--app-sidebar-dark, var(--palette-navy));
+  pointer-events: none;
+  background: var(--tooltip-bg);
+  color: #ffffff;
+  box-shadow: 0 10px 24px -8px rgb(10 6 30 / 45%);
+  animation: sidebar-tooltip-in 220ms cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+[data-theme='dark'] .sidebar-tooltip {
+  --tooltip-bg: color-mix(in srgb, var(--app-sidebar-color, var(--palette-navy)) 35%, #2b3550);
+  box-shadow: 0 10px 28px -6px rgb(0 0 0 / 75%);
+}
+/* Canh giữa theo mục bằng `translate` (tách khỏi `transform` của hiệu ứng). */
+.sidebar-tooltip[data-direction='right'],
+.sidebar-tooltip[data-direction='left'] {
+  translate: 0 -50%;
+}
+.sidebar-tooltip[data-direction='down'],
+.sidebar-tooltip[data-direction='up'] {
+  translate: -50% 0;
+}
+.sidebar-tooltip[data-direction='right'] {
+  --tooltip-from: translateX(-6px) scale(0.96);
+}
+.sidebar-tooltip[data-direction='left'] {
+  --tooltip-from: translateX(6px) scale(0.96);
+}
+.sidebar-tooltip[data-direction='down'] {
+  --tooltip-from: translateY(-4px) scale(0.96);
+}
+.sidebar-tooltip[data-direction='up'] {
+  --tooltip-from: translateY(4px) scale(0.96);
+}
+.sidebar-tooltip.is-leaving {
+  animation: sidebar-tooltip-out 120ms ease-in both;
+}
+@keyframes sidebar-tooltip-in {
+  from {
+    opacity: 0;
+    transform: var(--tooltip-from, scale(0.96));
+  }
+}
+@keyframes sidebar-tooltip-out {
+  to {
+    opacity: 0;
+    transform: var(--tooltip-from, scale(0.96));
+  }
+}
+
+/* Mũi tên cùng màu tooltip, chỉ vào mục. */
+.sidebar-tooltip::after {
+  content: '';
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  background: var(--tooltip-bg);
+  rotate: 45deg;
+}
+.sidebar-tooltip[data-direction='right']::after {
+  left: -3px;
+  top: calc(50% - 4px);
+}
+.sidebar-tooltip[data-direction='left']::after {
+  right: -3px;
+  top: calc(50% - 4px);
+}
+.sidebar-tooltip[data-direction='down']::after {
+  top: -3px;
+  left: calc(50% - 4px);
+}
+.sidebar-tooltip[data-direction='up']::after {
+  bottom: -3px;
+  left: calc(50% - 4px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar-tooltip {
+    animation: none;
+  }
+}

@@ -1,6 +1,7 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
 import type { LucideIcon } from 'lucide-react'
 import type { SystemNotification } from './notification.type'
+import type { SidebarPosition } from './app.type'
 
 import type { UtilityUsageData } from './dashboard.type'
 
@@ -23,6 +24,8 @@ export type SidebarProps = {
   items: SidebarNavigationItem[]
   mobileOpen: boolean
   collapsed: boolean
+  /** Vị trí trên màn rộng; màn nhỏ luôn là ngăn kéo (trái, hoặc phải nếu chọn bên phải). */
+  position: SidebarPosition
   onMobileClose: () => void
   onToggleCollapse: () => void
   onChangePasswordRequest: () => void

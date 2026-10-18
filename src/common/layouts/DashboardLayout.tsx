@@ -1,5 +1,5 @@
 import { HelpCircle, Languages, Menu, Moon, Search, Sun } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Outlet, useLocation, useNavigate } from 'react-router'
 import { ROUTE_PATHS } from '../../app/router/route.constants'
@@ -14,9 +14,8 @@ import type { SidebarNavigationItem } from '../components/Sidebar'
 import { ConfirmDialog } from '../components/ConfirmDialog'
 import { filterNavigationByPermission } from '../utils/permission'
 import { ChangePasswordDialog } from '../../features/auth/components/ChangePasswordDialog'
+import { useSidebarLayout } from '../hooks/useSidebarLayout'
 import { PageLayout } from './PageLayout'
-
-const SIDEBAR_STORAGE_KEY = 'smart-dorm.sidebar-collapsed'
 
 export function DashboardLayout({
   navigationItems,
@@ -43,15 +42,10 @@ export function DashboardLayout({
   const [changePasswordOpen, setChangePasswordOpen] = useState(false)
   const [logoutDialogOpen, setLogoutDialogOpen] = useState(false)
   const [loggingOut, setLoggingOut] = useState(false)
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(
-    () => localStorage.getItem(SIDEBAR_STORAGE_KEY) === 'true',
-  )
+  const sidebar = useSidebarLayout()
   const navigation = navigationItems ?? filterNavigationByPermission(ADMIN_NAVIGATION, user)
   const currentPage = navigation.find((item) => pathname === item.path)
 
-  useEffect(() => {
-    localStorage.setItem(SIDEBAR_STORAGE_KEY, String(sidebarCollapsed))
-  }, [sidebarCollapsed])
   const switchLanguage = () =>
     void i18n.changeLanguage(i18n.resolvedLanguage === 'en' ? 'vi' : 'en')
 
@@ -60,15 +54,14 @@ export function DashboardLayout({
       <Sidebar
         items={navigation}
         mobileOpen={mobileOpen}
-        collapsed={sidebarCollapsed}
+        collapsed={sidebar.collapsed}
+        position={sidebar.position}
         onMobileClose={() => setMobileOpen(false)}
-        onToggleCollapse={() => setSidebarCollapsed((current) => !current)}
+        onToggleCollapse={sidebar.toggleCollapsed}
         onChangePasswordRequest={() => setChangePasswordOpen(true)}
         onLogoutRequest={() => setLogoutDialogOpen(true)}
       />
-      <div
-        className={`flex h-screen min-w-0 flex-col overflow-hidden transition-[padding] duration-300 ${sidebarCollapsed ? 'lg:pl-[88px]' : 'lg:pl-[272px]'}`}
-      >
+      <div className={`flex h-screen min-w-0 flex-col overflow-hidden ${sidebar.contentClassName}`}>
         <header className="app-topbar border-app-border z-30 h-16 shrink-0 border-b">
           <div className="flex h-full items-center gap-3 px-5">
             <button
