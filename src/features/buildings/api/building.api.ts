@@ -1,4 +1,5 @@
 import { httpClient } from '../../../common/services/axios'
+import { searchBody } from '../../../common/utils/search-body'
 import type { PaginatedResponse } from '../../../common/types'
 import type { BuildingRecord } from '../../../common/types'
 
@@ -36,7 +37,7 @@ export const buildingApi = {
   async getAll(query: BuildingQuery = {}): Promise<PaginatedResponse<BuildingRecord>> {
     return httpClient<PaginatedResponse<BuildingRecord>>('/management/buildings/searchRequest', {
       method: 'POST',
-      body: JSON.stringify({ page: 0, size: 10, ...query }),
+      body: searchBody(query),
     })
   },
 
@@ -86,7 +87,7 @@ export const buildingApi = {
       '/student/facilities/buildings/searchRequest',
       {
         method: 'POST',
-        body: JSON.stringify({ page: 0, size: 100, ...query }),
+        body: searchBody(query, 100),
       },
     )
   },

@@ -1,4 +1,5 @@
 import { httpClient } from '../../../common/services/axios'
+import { searchBody } from '../../../common/utils/search-body'
 import type { PaginatedResponse } from '../../../common/types'
 import type { AssetRecord, AssetCondition, AssetStatus } from '../../../common/types/asset.type'
 
@@ -63,7 +64,7 @@ export const assetApi = {
   async getAll(query: AssetQuery = {}): Promise<PaginatedResponse<AssetRecord>> {
     return httpClient<PaginatedResponse<AssetRecord>>('/management/assets/searchRequest', {
       method: 'POST',
-      body: JSON.stringify({ page: 0, size: 10, ...query }),
+      body: searchBody(query),
     })
   },
 

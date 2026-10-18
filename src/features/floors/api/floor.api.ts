@@ -1,4 +1,5 @@
 import { httpClient } from '../../../common/services/axios'
+import { searchBody } from '../../../common/utils/search-body'
 import type { PaginatedResponse } from '../../../common/types'
 import type { FloorRecord } from '../../../common/types'
 
@@ -36,7 +37,7 @@ export const floorApi = {
   async getAll(query: FloorQuery = {}): Promise<PaginatedResponse<FloorRecord>> {
     return httpClient<PaginatedResponse<FloorRecord>>('/management/floors/searchRequest', {
       method: 'POST',
-      body: JSON.stringify({ page: 0, size: 10, ...query }),
+      body: searchBody(query),
     })
   },
 
@@ -71,7 +72,7 @@ export const floorApi = {
   async getAvailableForStudent(query: FloorQuery = {}): Promise<PaginatedResponse<FloorRecord>> {
     return httpClient<PaginatedResponse<FloorRecord>>('/student/facilities/floors/searchRequest', {
       method: 'POST',
-      body: JSON.stringify({ page: 0, size: 100, ...query }),
+      body: searchBody(query, 100),
     })
   },
 }
