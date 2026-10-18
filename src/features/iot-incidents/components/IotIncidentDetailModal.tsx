@@ -74,7 +74,7 @@ export function IotIncidentDetailModal({
   const reasons = (incident.reasons ?? []).map((reason) => localizeSystemText(reason, t))
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
+    <div className="popup-overlay fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-[2px]">
       <div className="border-app-border bg-surface relative flex max-h-[90vh] w-full max-w-2xl flex-col rounded-2xl border shadow-2xl">
         {/* Header */}
         <div className="border-app-border flex items-center justify-between border-b px-6 py-4">

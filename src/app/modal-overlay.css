@@ -1,4 +1,93 @@
 .mobile-overlay {
   background: color-mix(in srgb, var(--palette-black) 48%, transparent);
-  backdrop-filter: blur(3px);
+  backdrop-filter: blur(2px);
+}
+
+/*
+ * Hiệu ứng popup toàn hệ thống: lớp phủ hiện dần, hộp thoại (con trực tiếp) trượt lên và phóng nhẹ;
+ * khi đóng chạy ngược lại (bản sao `is-leaving` do PopupExitAnimator gắn tạm). `.popup-overlay` dành
+ * cho lớp phủ có màu nền riêng. Tự tắt khi hệ điều hành bật "giảm chuyển động".
+ */
+:root {
+  /* Đường cong "trượt rồi dừng êm": nhanh lúc đầu, chậm dần rất lâu ở cuối. */
+  --ease-popup: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-popup-exit: cubic-bezier(0.4, 0, 1, 1);
+}
+
+.mobile-overlay,
+.popup-overlay {
+  animation: popup-overlay-in 280ms ease-out both;
+}
+.mobile-overlay > *,
+.popup-overlay > * {
+  animation: popup-dialog-in 420ms var(--ease-popup) both;
+  will-change: transform, opacity;
+}
+.mobile-overlay.is-leaving,
+.popup-overlay.is-leaving {
+  pointer-events: none;
+  animation: popup-overlay-out 220ms ease-in 40ms both;
+}
+.mobile-overlay.is-leaving > *,
+.popup-overlay.is-leaving > * {
+  animation: popup-dialog-out 200ms var(--ease-popup-exit) both;
+}
+@keyframes popup-overlay-in {
+  from {
+    opacity: 0;
+    backdrop-filter: blur(0) saturate(1);
+  }
+}
+@keyframes popup-overlay-out {
+  to {
+    opacity: 0;
+    backdrop-filter: blur(0) saturate(1);
+  }
+}
+@keyframes popup-dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.94);
+  }
+  40% {
+    opacity: 1;
+  }
+}
+@keyframes popup-dialog-out {
+  to {
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
+  }
+}
+
+/* Lớp nổi (dropdown, lịch chọn ngày, bảng thông báo…): hiện dần, trượt nhẹ từ phía nút mở. */
+.app-floating {
+  animation: popup-float-in 260ms var(--ease-popup) both;
+  will-change: transform, opacity;
+}
+.app-floating.is-leaving {
+  pointer-events: none;
+  animation: popup-float-out 150ms var(--ease-popup-exit) both;
+}
+@keyframes popup-float-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.97);
+  }
+}
+@keyframes popup-float-out {
+  to {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mobile-overlay,
+  .popup-overlay,
+  .mobile-overlay > *,
+  .popup-overlay > *,
+  .app-floating {
+    animation: none;
+  }
 }
