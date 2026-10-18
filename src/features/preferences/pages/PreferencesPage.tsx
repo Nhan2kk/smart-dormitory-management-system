@@ -27,21 +27,16 @@ export function PreferencesPage() {
   const language = i18n.resolvedLanguage === 'en' ? 'en' : 'vi'
 
   return (
-    <div className="app-scrollbar flex h-full min-h-0 w-full flex-col overflow-y-auto">
-      <header className="flex min-h-14 shrink-0 flex-wrap items-center justify-between gap-3 py-2">
-        <div className="min-w-0">
-          <h1 className="text-app text-[22px] font-semibold">{t('preferences.title')}</h1>
-          <p className="text-app-muted text-[13px]">{t('preferences.description')}</p>
-        </div>
-        <Button
-          variant="secondary"
-          onClick={() => setConfirmReset(true)}
-          className="flex items-center gap-2"
-        >
+    <div className="preferences-page app-scrollbar flex h-full min-h-0 w-full flex-col overflow-y-auto">
+      <header className="flex h-14 shrink-0 items-center justify-between gap-3">
+        <h1 className="text-app text-[22px] font-semibold">{t('preferences.title')}</h1>
+        <Button onClick={() => setConfirmReset(true)} className="flex items-center gap-2">
           <RotateCcw size={15} aria-hidden="true" />
           {t('preferences.resetDefault')}
         </Button>
       </header>
+
+      <p className="text-app-muted text-[13px]">{t('preferences.description')}</p>
 
       <div className="grid gap-4 pt-2 pb-4 xl:grid-cols-[minmax(0,1fr)_340px] xl:items-start">
         <div className="motion-stagger flex min-w-0 flex-col gap-4">

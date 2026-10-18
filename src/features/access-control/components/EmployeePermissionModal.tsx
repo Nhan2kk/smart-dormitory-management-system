@@ -23,13 +23,12 @@ export function EmployeePermissionModal({
   onSave,
 }: EmployeePermissionModalProps) {
   const { t } = useTranslation()
-  const groupedPermissions = permissions.reduce<Record<string, PermissionDto[]>>(
-    (groups, permission) => {
+  const groupedPermissions = permissions
+    .filter((permission) => permission.code !== 'ai.cau_hinh')
+    .reduce<Record<string, PermissionDto[]>>((groups, permission) => {
       ;(groups[permission.group] ??= []).push(permission)
       return groups
-    },
-    {},
-  )
+    }, {})
 
   return (
     <div
@@ -77,18 +76,17 @@ export function EmployeePermissionModal({
                 {items.map((permission) => (
                   <label
                     key={permission.code}
-                    className="border-app-border bg-surface-muted flex items-start gap-3 rounded-lg border p-3"
+                    className="border-app-border bg-surface-muted flex items-center gap-3 rounded-lg border p-3 text-left"
                   >
                     <input
                       type="checkbox"
                       checked={selectedCodes.includes(permission.code)}
                       disabled={saving}
                       onChange={() => onToggle(permission.code)}
-                      className="mt-0.5"
+                      className="shrink-0"
                     />
                     <span>
                       <span className="text-app block font-medium">{permission.name}</span>
-                      <code className="text-app-muted mt-1 block text-xs">{permission.code}</code>
                     </span>
                   </label>
                 ))}

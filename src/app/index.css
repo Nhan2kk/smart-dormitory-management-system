@@ -34,6 +34,11 @@ textarea {
   font: inherit;
 }
 
+/* All native checkboxes follow the same dark sidebar accent, including new screens. */
+input[type='checkbox'] {
+  accent-color: var(--app-sidebar-dark, var(--app-color-primary));
+}
+
 input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='color']),
 select,
 textarea {
@@ -718,6 +723,17 @@ a.bg-primary:hover {
 }
 
 /* Lựa chọn đang chọn trong trang Cài đặt: viền + nền nhạt màu chính; chế độ tối dùng tông sáng hơn để đọc rõ. */
+.preferences-page {
+  --app-color-primary: var(--app-sidebar-dark, var(--palette-navy));
+  --color-primary: var(--app-sidebar-dark, var(--palette-navy));
+  --app-color-on-primary: #ffffff;
+  --color-on-primary: #ffffff;
+}
+
+.preferences-page button:focus-visible {
+  outline-color: var(--app-sidebar-dark, var(--palette-navy));
+}
+
 .option-selected {
   border-color: var(--color-primary);
   background: color-mix(in srgb, var(--color-primary) 10%, var(--color-surface));
@@ -730,4 +746,11 @@ a.bg-primary:hover {
   background: color-mix(in srgb, var(--option-accent) 14%, var(--color-surface));
   color: var(--option-accent);
   box-shadow: 0 0 0 1px var(--option-accent);
+}
+
+.preferences-page .option-selected {
+  border-color: var(--app-sidebar-dark, var(--palette-navy));
+  background: var(--app-sidebar-dark, var(--palette-navy));
+  color: #ffffff;
+  box-shadow: 0 0 0 1px var(--app-sidebar-dark, var(--palette-navy));
 }

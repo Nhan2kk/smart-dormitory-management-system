@@ -70,7 +70,11 @@ export function AccessControlPage() {
   const groupedPermissions = useMemo(
     () =>
       permissions
-        .filter((permission) => role?.availablePermissionCodes.includes(permission.code))
+        .filter(
+          (permission) =>
+            permission.code !== 'ai.cau_hinh' &&
+            role?.availablePermissionCodes.includes(permission.code),
+        )
         .reduce<Record<string, PermissionDto[]>>((groups, permission) => {
           ;(groups[permission.group] ??= []).push(permission)
           return groups
@@ -302,20 +306,17 @@ export function AccessControlPage() {
                       {items.map((permission) => (
                         <label
                           key={permission.code}
-                          className="border-app-border bg-surface-muted flex items-start gap-2 rounded-lg border p-3"
+                          className="border-app-border bg-surface-muted flex items-center gap-2 rounded-lg border p-3 text-left"
                         >
                           <input
                             type="checkbox"
                             checked={effectiveCodes.includes(permission.code)}
                             disabled={!role?.editable}
                             onChange={() => togglePermission(permission.code)}
-                            className="mt-0.5"
+                            className="shrink-0"
                           />
                           <span>
                             <span className="text-app block font-medium">{permission.name}</span>
-                            <code className="text-app-muted mt-1 block text-xs">
-                              {permission.code}
-                            </code>
                           </span>
                         </label>
                       ))}
