@@ -282,6 +282,7 @@ export function UtilityTariffConfigPage() {
           key={modal.kind === 'view' ? modal.tariff.id : `create-${commodity}`}
           commodity={commodity}
           initial={modal.kind === 'view' ? modal.tariff : undefined}
+          priceInUse={tariffs.some((x) => x.status === 'ACTIVE' || x.status === 'SUPERSEDED')}
           onClose={() => setModal(null)}
           onCreated={() => {
             setModal(null)

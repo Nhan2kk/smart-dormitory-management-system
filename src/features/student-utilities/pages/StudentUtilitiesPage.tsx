@@ -250,7 +250,13 @@ export function StudentUtilitiesPage() {
               {usage[`${metric}PriceStatus`] === 'HISTORICAL_ROOM_UNVERIFIED'
                 ? t('studentUtilities.historicalRoomUnverified')
                 : usage[`${metric}EstimatedCost`] == null
-                  ? t('studentUtilities.priceUnavailable')
+                  ? // Ghi rõ lý do: tháng này chưa có giá của loại này, hay phòng chưa đủ số đo.
+                    t(
+                      usage[`${metric}PriceStatus`] === 'MISSING'
+                        ? 'studentUtilities.priceMissing'
+                        : 'studentUtilities.readingsMissing',
+                      { resource: t(`studentUtilities.resources.${metric}`) },
+                    )
                   : t('studentUtilities.roomEstimateNote')}
             </p>
           )}

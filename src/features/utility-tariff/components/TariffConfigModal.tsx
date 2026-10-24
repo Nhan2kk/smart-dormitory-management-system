@@ -1,4 +1,3 @@
-import { DatePicker } from '../../../common/components/DateTimePicker'
 import { Calculator, Info, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -18,6 +17,8 @@ import { TariffTierEditor } from './TariffTierEditor'
 type Props = {
   commodity: UtilityCommodity
   initial?: UtilityTariff
+  /** Đã có giá đang/đã áp dụng: giá mới chỉ được bắt đầu từ tháng sau. */
+  priceInUse?: boolean
   onClose: () => void
   onCreated: (tariff: UtilityTariff) => void
 }
@@ -34,14 +35,29 @@ const today = () => {
   return `${value('year')}-${value('month')}-${value('day')}`
 }
 
-export function TariffConfigModal({ commodity, initial, onClose, onCreated }: Props) {
+/** Tháng sớm nhất được chọn (yyyy-MM): tháng sau khi đang có giá, tháng này nếu chưa từng có giá. */
+const earliestMonth = (priceInUse: boolean) => {
+  const [year, month] = today().split('-').map(Number)
+  const next = new Date(Date.UTC(year, month - 1 + (priceInUse ? 1 : 0), 1))
+  return `${next.getUTCFullYear()}-${String(next.getUTCMonth() + 1).padStart(2, '0')}`
+}
+
+export function TariffConfigModal({
+  commodity,
+  initial,
+  priceInUse = true,
+  onClose,
+  onCreated,
+}: Props) {
   const { t, i18n } = useTranslation()
   const { notify } = useAppStore()
   const readonly = !!initial
   const [mode, setMode] = useState<UtilityPricingMode>(
     initial?.pricingMode ?? (commodity === 'WATER' ? 'FLAT_PER_UNIT' : 'PROGRESSIVE'),
   )
-  const [effectiveFrom, setEffectiveFrom] = useState(initial?.effectiveFrom ?? today())
+  const minMonth = earliestMonth(priceInUse)
+  // Giá chỉ đổi theo tháng: luôn hiệu lực từ ngày 01 (yyyy-MM-01).
+  const [effectiveFrom, setEffectiveFrom] = useState(initial?.effectiveFrom ?? `${minMonth}-01`)
   const [tiers, setTiers] = useState<UtilityTariffTier[]>(
     initial?.tiers.map((tier) => ({ ...tier })) ?? [
       { lowerInclusive: 0, upperExclusive: null, unitPrice: null },
@@ -52,7 +68,10 @@ export function TariffConfigModal({ commodity, initial, onClose, onCreated }: Pr
   const [saving, setSaving] = useState(false)
   const [previewBusy, setPreviewBusy] = useState(false)
   const locale = i18n.resolvedLanguage === 'en' ? 'en-US' : 'vi-VN'
-  const valid = !!effectiveFrom && validTiers(tiers, mode)
+  const valid =
+    !!effectiveFrom &&
+    (readonly || effectiveFrom.slice(0, 7) >= minMonth) &&
+    validTiers(tiers, mode)
   const money = (value: number | null) =>
     value == null
       ? t('utilityTariff.unavailable')
@@ -159,18 +178,28 @@ export function TariffConfigModal({ commodity, initial, onClose, onCreated }: Pr
               </select>
             </label>
             <label className="text-app-muted grid gap-1">
-              {t('utilityTariff.effectiveFrom')}
-              <DatePicker
-                value={effectiveFrom}
+              {t('utilityTariff.effectiveMonth')}
+              <input
+                type="month"
+                value={effectiveFrom.slice(0, 7)}
+                min={readonly ? undefined : minMonth}
                 disabled={readonly}
-                onChange={(value) => {
-                  setEffectiveFrom(value)
+                onChange={(event) => {
+                  if (!event.target.value) return
+                  setEffectiveFrom(`${event.target.value}-01`)
                   setPreview(null)
                 }}
                 className="border-app-border bg-surface text-app rounded-lg border px-3 py-2"
               />
             </label>
           </div>
+          {!readonly && (
+            <p className="text-app-muted -mt-2">
+              {t('utilityTariff.effectiveMonthHint', {
+                date: `01/${effectiveFrom.slice(5, 7)}/${effectiveFrom.slice(0, 4)}`,
+              })}
+            </p>
+          )}
 
           <TariffTierEditor
             tiers={tiers}

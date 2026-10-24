@@ -2867,6 +2867,9 @@ export const vi = {
     },
   },
   studentUtilities: {
+    priceMissing: 'Chưa có giá {{resource}} áp dụng cho tháng này nên chưa tính được chi phí.',
+    readingsMissing: 'Phòng chưa đủ số đo {{resource}} trong tháng này nên chưa tính được chi phí.',
+    resources: { electricity: 'điện', water: 'nước' },
     title: 'Điện nước',
     selectMonth: 'Chọn tháng',
     currency: 'VNĐ',
@@ -4482,6 +4485,17 @@ export const vi = {
       label: 'Nhóm cấu hình',
       tariffs: 'Biểu giá điện nước',
       schedule: 'Lịch chốt & thanh toán',
+    },
+    effectiveMonth: 'Áp dụng từ tháng',
+    effectiveMonthHint:
+      'Giá mới có hiệu lực từ {{date}}. Giá chỉ đổi theo tháng: tạo giữa tháng thì tháng (và kỳ hóa đơn) đang chạy vẫn tính giá cũ, giá mới áp dụng từ tháng sau. Sinh viên đang ở KTX sẽ nhận thông báo.',
+    priceStatus: {
+      CONFIGURED: 'Đã có giá',
+      MISSING_TARIFF: 'Chưa có giá điện và nước',
+      MISSING_ELECTRICITY_TARIFF: 'Chưa có giá điện',
+      MISSING_WATER_TARIFF: 'Chưa có giá nước',
+      MISSING_READINGS: 'Thiếu số đo',
+      MISSING_PRICE: 'Chưa có giá',
     },
     globalScope: 'Giá áp dụng cho toàn bộ KTX',
     estimateNotice:

@@ -27,6 +27,10 @@ export function UtilityManagementSummary({
     (sum, room) => sum + (room.electricityCost ?? 0) + (room.waterCost ?? 0),
     0,
   )
+  // Lý do chưa ra tổng: thiếu giá (giống nhau cho mọi phòng trong tháng) được ưu tiên báo trước thiếu số đo.
+  const missingReason =
+    safeRooms.find((room) => room.priceStatus?.endsWith('_TARIFF'))?.priceStatus ??
+    (safeRooms.length > 0 ? 'MISSING_READINGS' : 'MISSING_TARIFF')
   const occupancyRate = totalRooms > 0 ? Math.round((occupiedRooms / totalRooms) * 100) : 0
 
   return (
@@ -49,7 +53,13 @@ export function UtilityManagementSummary({
         tone="violet"
         icon={WalletCards}
         label={t('utilityManagement.summary.revenue')}
-        value={hasPrices ? estimatedTotal.toLocaleString(locale) : t('utilityTariff.unavailable')}
+        value={
+          hasPrices
+            ? estimatedTotal.toLocaleString(locale)
+            : t(`utilityTariff.priceStatus.${missingReason}`, {
+                defaultValue: t('utilityTariff.unavailable'),
+              })
+        }
         unit={hasPrices ? t('utilityManagement.currency') : undefined}
       />
       <StatCard

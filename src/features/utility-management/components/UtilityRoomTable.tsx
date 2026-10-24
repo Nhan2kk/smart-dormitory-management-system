@@ -88,10 +88,26 @@ export function UtilityRoomTable({ filter, reloadKey, locale }: UtilityRoomTable
       : room.electricityCost + room.waterCost
   const isAnomaly = (room: UtilityManagementRoom) => room.status === 'anomaly' || room.hasAnomaly
   const number = useMemo(() => new Intl.NumberFormat(locale), [locale])
-  const currency = (value: number | null) =>
-    value == null
-      ? t('utilityTariff.unavailable')
-      : `${number.format(value)} ${t('utilityManagement.currency')}`
+  /**
+   * Chi phí của một cột; không tính được thì ghi rõ lý do: thiếu giá của đúng loại (điện/nước) hay
+   * thiếu số đo của phòng. `commodity` bỏ trống cho cột tổng (dùng lý do chung của phòng).
+   */
+  const currency = (
+    value: number | null,
+    room: UtilityManagementRoom,
+    commodity?: 'ELECTRICITY' | 'WATER',
+  ) => {
+    if (value != null) return `${number.format(value)} ${t('utilityManagement.currency')}`
+    const status = room.priceStatus ?? 'MISSING_TARIFF'
+    const tariffMissing =
+      status === 'MISSING_TARIFF' || (commodity && status === `MISSING_${commodity}_TARIFF`)
+    const reason = !commodity ? status : tariffMissing ? 'MISSING_PRICE' : 'MISSING_READINGS'
+    return (
+      <span className="text-app-muted">
+        {t(`utilityTariff.priceStatus.${reason}`, { defaultValue: t('utilityTariff.unavailable') })}
+      </span>
+    )
+  }
 
   const columns: DataTableColumn<UtilityManagementRoom>[] = [
     {
@@ -145,7 +161,8 @@ export function UtilityRoomTable({ filter, reloadKey, locale }: UtilityRoomTable
     {
       key: 'electricityCost',
       header: t('utilityManagement.table.electricityCost'),
-      render: (room) => currency(room.electricityCost),
+      render: (room) => currency(room.electricityCost, room, 'ELECTRICITY'),
+      exportValue: (room) => room.electricityCost ?? '',
       sortKey: 'electricityCost',
       minWidth: 155,
       align: 'right',
@@ -153,7 +170,8 @@ export function UtilityRoomTable({ filter, reloadKey, locale }: UtilityRoomTable
     {
       key: 'waterCost',
       header: t('utilityManagement.table.waterCost'),
-      render: (room) => currency(room.waterCost),
+      render: (room) => currency(room.waterCost, room, 'WATER'),
+      exportValue: (room) => room.waterCost ?? '',
       sortKey: 'waterCost',
       minWidth: 145,
       align: 'right',
@@ -161,7 +179,8 @@ export function UtilityRoomTable({ filter, reloadKey, locale }: UtilityRoomTable
     {
       key: 'total',
       header: t('utilityManagement.table.total'),
-      render: (room) => currency(totalCost(room)),
+      render: (room) => currency(totalCost(room), room),
+      exportValue: (room) => totalCost(room) ?? '',
       sortKey: 'total',
       minWidth: 155,
       align: 'right',

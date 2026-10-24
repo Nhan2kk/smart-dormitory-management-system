@@ -2866,6 +2866,11 @@ export const en = {
     },
   },
   studentUtilities: {
+    priceMissing:
+      'No {{resource}} price applies to this month yet, so the cost cannot be estimated.',
+    readingsMissing:
+      'The room does not have complete {{resource}} readings this month, so the cost cannot be estimated.',
+    resources: { electricity: 'electricity', water: 'water' },
     title: 'Utilities',
     selectMonth: 'Select month',
     currency: 'VND',
@@ -4490,6 +4495,17 @@ export const en = {
       label: 'Configuration group',
       tariffs: 'Utility tariffs',
       schedule: 'Closing & payment schedule',
+    },
+    effectiveMonth: 'Effective from month',
+    effectiveMonthHint:
+      'The new price takes effect on {{date}}. Prices change monthly: a price created mid-month leaves the running month (and billing period) on the old price; the new price applies from next month. Residents will be notified.',
+    priceStatus: {
+      CONFIGURED: 'Priced',
+      MISSING_TARIFF: 'No electricity or water price',
+      MISSING_ELECTRICITY_TARIFF: 'No electricity price',
+      MISSING_WATER_TARIFF: 'No water price',
+      MISSING_READINGS: 'Missing readings',
+      MISSING_PRICE: 'No price',
     },
     globalScope: 'Prices apply to the entire dormitory',
     estimateNotice: 'Used for reference costs from IoT data; not a bill or an amount owed.',
