@@ -10,6 +10,39 @@ export type RoomUtilityAccount = {
   debtResolution: string | null
 }
 
+/** Mã lý do phòng chốt được hay chưa (backend: RoomClosingIssue). */
+export type RoomUtilityClosingIssue =
+  | 'ROOM_UTILITY_READY'
+  | 'ROOM_UTILITY_NO_MEMBERS'
+  | 'ROOM_UTILITY_NOT_CHECKED_IN'
+  | 'ROOM_UTILITY_NO_START'
+  | 'ROOM_UTILITY_NO_REPRESENTATIVE'
+  | 'ROOM_UTILITY_NO_SCHEDULE'
+  | 'ROOM_UTILITY_AUTO_ISSUE_OFF'
+  | 'ROOM_UTILITY_MISSING_TARIFF'
+  | 'ROOM_UTILITY_MISSING_ELECTRICITY_TARIFF'
+  | 'ROOM_UTILITY_MISSING_WATER_TARIFF'
+  | 'ROOM_UTILITY_MISSING_READINGS'
+
+/** Trạng thái chốt của một phòng (màn BQL). */
+export type RoomUtilityClosingStatus = {
+  roomId: string
+  roomCode: string
+  memberCount: number
+  checkedInCount: number
+  representativeId: string | null
+  representativeName: string
+  /** Mốc đầu kỳ đang chạy (null nếu chưa có). */
+  lastClosedAt: string | null
+  /** Gợi ý mốc đầu kỳ = giờ nhận phòng sớm nhất, chỉ có khi phòng chưa có mốc. */
+  suggestedStart: string | null
+  /** Kỳ chốt kế tiếp tính từ mốc đầu kỳ. */
+  nextCutoff: string | null
+  issue: RoomUtilityClosingIssue
+  /** Câu mô tả từ backend (tiếng Việt, có ngày cụ thể khi thiếu giá). */
+  message: string
+}
+
 /** Giai đoạn xử lý của hóa đơn; chỉ tiến lên theo thứ tự khai báo. */
 export const ROOM_UTILITY_STAGES = [
   'IN_TERM',

@@ -18,6 +18,7 @@ import {
   type RoomUtilityAccount,
   type RoomUtilityBill,
   type RoomUtilityBillStage,
+  type RoomUtilityClosingStatus as ClosingStatus,
   type RoomUtilityDiscipline,
   type RoomUtilityPreview,
   type RoomUtilityReport,
@@ -29,6 +30,7 @@ import { NoteActionDialog } from './NoteActionDialog'
 import { BillReportsDialog, PendingReportsTable } from './ReportDialogs'
 import { RoomUtilityAccountEditor } from './RoomUtilityAccountEditor'
 import { RoomUtilityBills } from './RoomUtilityBills'
+import { RoomUtilityClosingStatus } from './RoomUtilityClosingStatus'
 import { CashPaymentModal, ProofsDialog } from './RoomUtilityDialogs'
 import {
   RoomUtilityDisciplines,
@@ -38,8 +40,11 @@ import {
 import { RoomUtilityViolations } from './RoomUtilityViolations'
 import { useFirstLoad } from '../../../common/hooks/useFirstLoad'
 
-type Tab = 'bills' | 'reports' | 'service' | 'discipline' | 'violations'
-const TABS: Tab[] = ['bills', 'reports', 'service', 'discipline', 'violations']
+type Tab = 'closing' | 'bills' | 'reports' | 'service' | 'discipline' | 'violations'
+const TABS: Tab[] = ['closing', 'bills', 'reports', 'service', 'discipline', 'violations']
+
+/** Trạng thái không cần BQL xử lý trước kỳ chốt (không tính vào số đếm trên tab). */
+const CLOSING_OK = ['ROOM_UTILITY_READY', 'ROOM_UTILITY_NO_MEMBERS', 'ROOM_UTILITY_NOT_CHECKED_IN']
 
 /**
  * Màn hình BQL quản lý hóa đơn điện nước phòng: chốt/phát hành, danh sách hóa đơn theo giai đoạn,
@@ -60,6 +65,7 @@ export function RoomUtilityManagementPanel() {
   const [loading, setLoading] = useState(false)
   const loadVersion = useRef(0)
   const [tab, setTab] = useState<Tab>('bills')
+  const [closing, setClosing] = useState<ClosingStatus[]>([])
   const [violations, setViolations] = useState<RoomUtilityViolation[]>([])
   const [pendingReports, setPendingReports] = useState<RoomUtilityReport[]>([])
   const [serviceRows, setServiceRows] = useState<RoomUtilityBill[]>([])
@@ -82,7 +88,7 @@ export function RoomUtilityManagementPanel() {
     const version = ++loadVersion.current
     setLoading(true)
     try {
-      const [a, b, v, p, s, d] = await Promise.all([
+      const [a, b, v, p, s, d, c] = await Promise.all([
         roomUtilityApi.accounts(),
         roomUtilityApi.bills(false, {
           roomId: roomId || undefined,
@@ -95,6 +101,7 @@ export function RoomUtilityManagementPanel() {
           serviceStates: ['SUSPENSION_PROPOSED', 'SUSPENDED', 'RESTORE_REQUIRED'],
         }),
         roomUtilityApi.disciplines(),
+        roomUtilityApi.closingStatus(),
       ])
       if (version !== loadVersion.current) return
       setAccounts(a)
@@ -103,6 +110,7 @@ export function RoomUtilityManagementPanel() {
       setPendingReports(p)
       setServiceRows(s)
       setDisciplines(d)
+      setClosing(c)
     } catch (e) {
       if (version === loadVersion.current) fail(e)
     } finally {
@@ -151,6 +159,7 @@ export function RoomUtilityManagementPanel() {
     }
   }
   const counts: Record<Tab, number> = {
+    closing: closing.filter((r) => !CLOSING_OK.includes(r.issue)).length,
     bills: 0,
     reports: pendingReports.length,
     service: serviceRows.filter((r) => r.serviceState !== 'SUSPENDED').length,
@@ -332,7 +341,7 @@ export function RoomUtilityManagementPanel() {
             {t(`roomUtility.tabs.${item}`)}
             {counts[item] > 0 && (
               <span
-                className={`ml-1.5 rounded-full px-1.5 text-[12px] ${item === 'violations' ? 'soft-secondary' : 'soft-danger'}`}
+                className={`ml-1.5 rounded-full px-1.5 text-[12px] ${item === 'violations' ? 'soft-secondary' : item === 'closing' ? 'soft-warning' : 'soft-danger'}`}
               >
                 {counts[item]}
               </span>
@@ -341,6 +350,13 @@ export function RoomUtilityManagementPanel() {
         ))}
       </div>
       <div className="border-app-border bg-surface flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border">
+        {tab === 'closing' && (
+          <RoomUtilityClosingStatus
+            rows={closing}
+            isLoading={loading}
+            onChanged={() => void load()}
+          />
+        )}
         {tab === 'bills' && (
           <RoomUtilityBills
             rows={rows}

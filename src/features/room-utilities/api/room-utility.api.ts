@@ -4,6 +4,7 @@ import type {
   RoomUtilityBill,
   RoomUtilityBillSearch,
   RoomUtilityCashPayment,
+  RoomUtilityClosingStatus,
   RoomUtilityDiscipline,
   RoomUtilityHandover,
   RoomUtilityPolicy,
@@ -40,6 +41,11 @@ export const roomUtilityApi = {
     post<RoomUtilityAccount>(admin + '/assign', { roomId, studentId }),
   initialize: (roomId: string, from: string) =>
     post<RoomUtilityAccount>(admin + '/initialize', { roomId, from }),
+  /** Khởi tạo mốc đầu kỳ cho nhiều phòng một lần (cùng một transaction ở backend). */
+  initializeMany: (rooms: { roomId: string; from: string }[]) =>
+    post<RoomUtilityAccount[]>(admin + '/initialize-many', { rooms }),
+  /** Trạng thái chốt của từng phòng: sẵn sàng hay còn thiếu điều kiện gì. */
+  closingStatus: () => post<RoomUtilityClosingStatus[]>(admin + '/closing-status'),
   confirmDebt: (roomId: string, note: string) =>
     post<RoomUtilityAccount>(admin + '/confirm-debt', { roomId, note }),
   propose: (roomId: string, studentId: string) =>
