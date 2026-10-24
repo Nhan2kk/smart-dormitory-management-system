@@ -124,6 +124,7 @@ export const en = {
     resetConfiguration: 'Reset',
     saveConfiguration: 'Save configuration',
     configurationHistory: 'Configuration history',
+    latestVersion: 'Latest',
     notificationSummary:
       'Room {{room}}; period {{from}} to {{to}}; total {{amount}} VND; due {{due}}; representative: {{name}}; {{status}}',
     messages: {
@@ -526,6 +527,7 @@ export const en = {
       reminder: 'Reminders',
       grace: 'Grace period and violations',
       discipline: 'Discipline',
+      apply: 'Apply',
     },
     scheduleFields: {
       closeDay: 'Monthly closing day',

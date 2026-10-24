@@ -124,6 +124,7 @@ export const vi = {
     resetConfiguration: 'Đặt lại',
     saveConfiguration: 'Lưu cấu hình',
     configurationHistory: 'Lịch sử cấu hình',
+    latestVersion: 'Mới nhất',
     notificationSummary:
       'Phòng {{room}}; kỳ {{from}} đến {{to}}; tổng {{amount}} VNĐ; hạn {{due}}; đại diện: {{name}}; {{status}}',
     messages: {
@@ -527,6 +528,7 @@ export const vi = {
       reminder: 'Nhắc nhở',
       grace: 'Sau quá hạn và ghi lỗi',
       discipline: 'Kỷ luật',
+      apply: 'Áp dụng',
     },
     scheduleFields: {
       closeDay: 'Ngày chốt mỗi tháng',
