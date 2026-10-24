@@ -127,6 +127,9 @@ export function DataTable<T>({
     features?.resizing?.enabled ||
     columns.some((column) => column.pinnable === true || column.resizable === true)
   const selectionEnabled = features?.selection?.enabled === true
+  const selectOnRowClick =
+    selectionEnabled &&
+    (features?.selection?.type === 'checkbox' || features?.selection?.selectOnRowClick === true)
   const selectedKeys = features?.selection?.selectedKeys ?? internalSelected
   const sort = features?.sorting?.value !== undefined ? features.sorting.value : internalSort
   const paginationConfig = pagination === false ? null : pagination
@@ -828,10 +831,10 @@ export function DataTable<T>({
                         )
                       )
                         return
-                      if (features?.selection?.selectOnRowClick) toggleRow(row)
+                      if (selectOnRowClick) toggleRow(row)
                       else onRowClick?.(row)
                     }}
-                    className={`${onRowClick || features?.selection?.selectOnRowClick ? 'cursor-pointer' : ''} ${customRowClass}`}
+                    className={`${onRowClick || (selectOnRowClick && features?.selection?.isRowSelectable?.(row) !== false) ? 'cursor-pointer' : ''} ${customRowClass}`}
                   >
                     {selectionEnabled && (
                       <td
@@ -969,14 +972,14 @@ export function DataTable<T>({
                 <article
                   key={key}
                   data-selected={selected || undefined}
-                  className={`border-app-border bg-surface w-full min-w-0 rounded-xl border ${renderCard ? 'p-3' : 'p-2'} ${selected ? `bg-secondary/20 ${renderCard ? 'border-primary' : ''}` : ''} ${onRowClick || features?.selection?.selectOnRowClick ? 'cursor-pointer' : ''} ${customRowClass}`}
+                  className={`border-app-border bg-surface w-full min-w-0 rounded-xl border ${renderCard ? 'p-3' : 'p-2'} ${selected ? `bg-secondary/20 ${renderCard ? 'border-primary' : ''}` : ''} ${onRowClick || (selectOnRowClick && features?.selection?.isRowSelectable?.(row) !== false) ? 'cursor-pointer' : ''} ${customRowClass}`}
                   onClick={(event) => {
                     if (
                       event.target instanceof Element &&
-                      event.target.closest('button, a, input, select, textarea')
+                      event.target.closest('button, a, input, select, textarea, [role="menuitem"]')
                     )
                       return
-                    if (features?.selection?.selectOnRowClick) toggleRow(row)
+                    if (selectOnRowClick) toggleRow(row)
                     else onRowClick?.(row)
                   }}
                 >

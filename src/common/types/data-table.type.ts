@@ -72,6 +72,7 @@ export type DataTableFeatures<T> = {
     showToolbar?: boolean
     isRowSelectable?: (row: T) => boolean
     preserveOnPageChange?: boolean
+    /** Bật chọn bằng dòng cho radio; checkbox luôn hỗ trợ bấm dòng để bật/tắt chọn. */
     selectOnRowClick?: boolean
   }
 }

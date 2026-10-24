@@ -155,14 +155,23 @@
   color: var(--color-app);
 }
 
-/* Sticky cells overlap other text. Use solid local tokens so horizontal and
-   vertical scrolling cannot reveal rows through headers or pinned columns.
-   Apply to all rows too: hover/selection backgrounds must match pinned cells. */
-:root[data-transparent='true'] :is(table thead, table tbody tr, table .pinned-cell) {
-  --app-color-surface: var(--glass-surface-base);
-  --app-color-surface-muted: var(--glass-muted-base);
-  --color-surface: var(--app-color-surface);
-  --color-surface-muted: var(--app-color-surface-muted);
+/* Pinned actions and selection cells use the same glass as the other cells.
+   Blur overlapping content while retaining the configured surface opacity. */
+:root[data-transparent='true'] table .pinned-cell {
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+}
+
+/* The table container already paints the glass surface. Painting surface a
+   second time on sticky cells produces opaque-looking white columns. Inherit
+   the row background instead, including its hover and selection state. */
+:root[data-transparent='true'] table tbody td.pinned-cell {
+  background-color: inherit;
+}
+
+:root[data-transparent='true'] table thead th {
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
 }
 
 /* Readable fallback on browsers that cannot blur the content behind glass. */

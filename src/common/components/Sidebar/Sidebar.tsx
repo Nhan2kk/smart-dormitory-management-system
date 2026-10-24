@@ -58,6 +58,15 @@ export function Sidebar({
   const { t } = useTranslation()
   const { user } = useAuthStore()
   const location = useLocation()
+  // A nested route may match several links; only the most specific leaf wins.
+  const activeItem = items
+    .flatMap((item) => (item.children?.length ? item.children : [item]))
+    .filter(
+      (item) =>
+        location.pathname === item.path ||
+        (!item.end && location.pathname.startsWith(`${item.path}/`)),
+    )
+    .sort((a, b) => b.path.length - a.path.length)[0]
   const isDesktop = useMediaQuery('(min-width: 1024px)')
   // Trên/dưới chỉ là thanh ngang ở màn rộng; màn nhỏ vẫn dùng ngăn kéo dọc.
   const horizontal = isDesktop && (position === 'top' || position === 'bottom')
@@ -278,7 +287,7 @@ export function Sidebar({
                       <NavLink
                         key={child.id}
                         to={child.path}
-                        end={child.end}
+                        end={child.end || activeItem?.id !== child.id}
                         title={collapsed ? t(child.labelKey) : undefined}
                         onClick={onMobileClose}
                         className={({ isActive }) =>
@@ -303,7 +312,7 @@ export function Sidebar({
       <NavLink
         key={item.id}
         to={item.path}
-        end={item.end}
+        end={item.end || activeItem?.id !== item.id}
         aria-label={iconOnly ? t(item.labelKey) : undefined}
         onMouseEnter={(event) => showTooltip(t(item.labelKey), event.currentTarget)}
         onMouseLeave={hideTooltip}
@@ -544,7 +553,7 @@ export function Sidebar({
                     key={child.id}
                     role="menuitem"
                     to={child.path}
-                    end={child.end}
+                    end={child.end || activeItem?.id !== child.id}
                     style={{ '--item-index': index } as CSSProperties}
                     onClick={() => {
                       setExpandedItem(flyout.item.id)
