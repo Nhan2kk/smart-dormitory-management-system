@@ -113,6 +113,35 @@
   box-shadow: -1px -1px 0 0 var(--color-app-border);
 }
 
+/* The topbar is already a backdrop-filter boundary. A second blur inside it
+   cannot reliably blur page content, so readability comes from this surface. */
+:root[data-transparent='true'] .u074-pan {
+  --notification-surface: color-mix(in srgb, var(--glass-surface-base) 98%, transparent);
+  --app-color-surface: var(--glass-surface-base);
+  --app-color-surface-muted: var(--glass-muted-base);
+  --color-surface: var(--app-color-surface);
+  --color-surface-muted: var(--app-color-surface-muted);
+  background: var(--notification-surface);
+  color: var(--color-app);
+}
+
+:root[data-transparent='true'] .u074-pan::before {
+  background: var(--notification-surface);
+}
+
+.u074-ph {
+  border-bottom: 1px solid var(--color-app-border);
+  margin-bottom: 6px;
+}
+
+.u074-row:not(.read) {
+  background: color-mix(in srgb, var(--color-secondary) 10%, transparent);
+}
+
+.u074-it + .u074-it {
+  margin-top: 4px;
+}
+
 .u074.is-closed .u074-pan {
   transform: scale(0.4);
   opacity: 0;
@@ -228,7 +257,8 @@
     opacity 0.3s;
 }
 
-.u074-row:hover {
+.u074-row:hover,
+.u074-row:not(.read):hover {
   background: var(--color-surface-muted);
 }
 

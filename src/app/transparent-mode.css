@@ -22,7 +22,7 @@
     var(--glass-muted-base) calc(var(--glass-alpha) - 8%),
     transparent
   );
-  --app-color-border: color-mix(in srgb, var(--palette-white) 55%, transparent);
+  --app-color-border: color-mix(in srgb, var(--palette-steel) 22%, transparent);
 }
 :root[data-transparent='true'][data-transparency='soft'] {
   --glass-alpha: 78%;
@@ -75,6 +75,7 @@
 
 /* Nền trang và html trong suốt để thấy ảnh. */
 :root[data-transparent='true'],
+:root[data-transparent='true'] body,
 :root[data-transparent='true'] .bg-canvas {
   background: transparent;
 }
@@ -107,8 +108,9 @@
 :root[data-transparent='true'] .u074-pan,
 :root[data-transparent='true'] .sidebar-account-menu,
 :root[data-transparent='true'] .sidebar-flyout,
-:root[data-transparent='true'] table.sticky-head thead,
-:root[data-transparent='true'] table .pinned-cell {
+:root[data-transparent='true'] .sidebar-tooltip,
+:root[data-transparent='true'] .u070-t,
+:root[data-transparent='true'] .recharts-default-tooltip {
   --app-color-surface: color-mix(
     in srgb,
     var(--glass-surface-base) var(--glass-strong-alpha),
@@ -122,6 +124,59 @@
   /* `--color-*` tính sẵn ở :root nên phải gán lại để CSS viết tay (var(--color-surface)) cũng đổi theo. */
   --color-surface: var(--app-color-surface);
   --color-surface-muted: var(--app-color-surface-muted);
+}
+
+/* Blur belongs on independent panels, not every nested bg-surface: nested
+   backdrop filters flatten the wallpaper and create extra stacking contexts. */
+:root[data-transparent='true']
+  :is(
+    .surface-card,
+    .app-floating,
+    .u074-pan,
+    .sidebar-account-menu,
+    .sidebar-flyout,
+    .sidebar-tooltip,
+    .u070-t,
+    .mobile-overlay > .bg-surface,
+    .popup-overlay > .bg-surface
+  ) {
+  -webkit-backdrop-filter: blur(18px) saturate(1.15);
+  backdrop-filter: blur(18px) saturate(1.15);
+}
+
+:root[data-transparent='true'] :is(input, textarea):not(.login-input)::placeholder {
+  color: var(--color-app-muted);
+  opacity: 0.8;
+}
+
+:root[data-transparent='true'] select option,
+:root[data-transparent='true'] select optgroup {
+  background: var(--glass-surface-base);
+  color: var(--color-app);
+}
+
+/* Sticky cells overlap other text. Use solid local tokens so horizontal and
+   vertical scrolling cannot reveal rows through headers or pinned columns.
+   Apply to all rows too: hover/selection backgrounds must match pinned cells. */
+:root[data-transparent='true'] :is(table thead, table tbody tr, table .pinned-cell) {
+  --app-color-surface: var(--glass-surface-base);
+  --app-color-surface-muted: var(--glass-muted-base);
+  --color-surface: var(--app-color-surface);
+  --color-surface-muted: var(--app-color-surface-muted);
+}
+
+/* Readable fallback on browsers that cannot blur the content behind glass. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root[data-transparent='true'] {
+    --glass-alpha: 94%;
+    --glass-strong-alpha: 98%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-wallpaper {
+    animation: none;
+  }
 }
 
 /* Bản xem trước trong trang Cài đặt: cùng ảnh nền nhưng nằm gọn trong khung, độ mờ nhỏ hơn. */

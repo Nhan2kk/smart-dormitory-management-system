@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
-import { DataTable } from '../../../common/components'
+import { Eye } from 'lucide-react'
+import { createActionsColumn, DataTable } from '../../../common/components'
 import type { DataTableColumn, SupportMaintenanceRequest } from '../../../common/types'
 import { BILL_STATUS_CLASS, PRIORITY_CLASS, STATUS_CLASS } from '../constants'
 import { formatDateTime } from '../../../common/utils/date'
@@ -126,6 +127,12 @@ export function SupportMaintenanceTable({
           <span className="text-app-muted">—</span>
         ),
     },
+    createActionsColumn<SupportMaintenanceRequest>({
+      header: t('common.actions'),
+      getActions: (request) => [
+        { key: 'view', label: t('common.view'), icon: Eye, onClick: () => onSelect(request.id) },
+      ],
+    }),
   ]
 
   return (
@@ -137,7 +144,6 @@ export function SupportMaintenanceTable({
       isLoading={isLoading}
       emptyContent={t('supportMaintenance.table.noResults')}
       minWidth={1280}
-      onRowClick={(request) => onSelect(request.id)}
       isRowSelected={(request) => selectedId === request.id}
       pagination={{
         currentPage: page,

@@ -125,8 +125,6 @@ export function RoomCheckoutRequestsTable({
         pinning: { enabled: true },
         resizing: { enabled: true },
       }}
-      onRowClick={(request) => onSelect(request.id)}
-      mobileRowActionLabel={t('common.view')}
       mobileGridColumns={3}
       pagination={{
         currentPage: page,

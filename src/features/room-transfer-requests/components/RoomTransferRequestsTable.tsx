@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
-import { DataTable } from '../../../common/components'
+import { Eye } from 'lucide-react'
+import { createActionsColumn, DataTable } from '../../../common/components'
 import type { DataTableColumn, RoomTransferRequest } from '../../../common/types'
 import { STATUS_CLASS } from '../constants'
 import { formatDateTime } from '../../../common/utils/date'
@@ -108,6 +109,12 @@ export function RoomTransferRequestsTable({
         </span>
       ),
     },
+    createActionsColumn<RoomTransferRequest>({
+      header: t('common.actions'),
+      getActions: (request) => [
+        { key: 'view', label: t('common.view'), icon: Eye, onClick: () => onSelect(request.id) },
+      ],
+    }),
   ]
 
   return (
@@ -124,7 +131,6 @@ export function RoomTransferRequestsTable({
         pinning: { enabled: true },
         resizing: { enabled: true },
       }}
-      onRowClick={(request) => onSelect(request.id)}
       mobileGridColumns={3}
       pagination={{ currentPage: page, pageSize, totalItems, onPageChange, onPageSizeChange }}
     />

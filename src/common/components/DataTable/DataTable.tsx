@@ -26,6 +26,7 @@ import { FloatingLayer } from '../FloatingLayer/FloatingLayer'
 import { LoadingOverlay } from '../LoadingOverlay'
 import { Pagination } from '../Pagination'
 import { DataTableSelectionToolbar } from './DataTableSelectionToolbar'
+import './column-menu.css'
 
 const DEFAULT_PAGE_SIZE = 20
 const SELECTION_WIDTH = 48
@@ -642,7 +643,7 @@ export function DataTable<T>({
                       <div className="absolute top-1/2 right-0 -translate-y-1/2">
                         <button
                           type="button"
-                          className={`text-app-muted rounded p-0.5 hover:bg-secondary/20 focus:opacity-100 group-hover:opacity-100 group-focus-within:opacity-100 ${openMenu === column.key ? 'opacity-100' : 'opacity-0'}`}
+                          className={`column-menu-trigger text-app-muted rounded p-0.5 hover:bg-secondary/20 focus:opacity-100 group-hover:opacity-100 group-focus-within:opacity-100 ${openMenu === column.key ? 'opacity-100' : 'opacity-0'}`}
                           aria-label={t('dataTable.columnMenu', { column: String(column.header) })}
                           aria-expanded={openMenu === column.key}
                           onClick={(event) => {
@@ -657,7 +658,7 @@ export function DataTable<T>({
                           open={openMenu === column.key}
                           onClose={closeMenu}
                           role="menu"
-                          className="w-48 p-1 text-[13px] font-normal"
+                          className="column-menu w-56 p-1.5 text-[13px] font-normal"
                         >
                           {canPin(column) &&
                             (['left', 'right', false] as const).map((side) => {

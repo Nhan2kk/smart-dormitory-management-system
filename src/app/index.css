@@ -39,9 +39,11 @@ input[type='checkbox'] {
   accent-color: var(--app-sidebar-dark, var(--app-color-primary));
 }
 
-input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='color']),
-select,
-textarea {
+input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='color']):not(
+    .bg-transparent
+  ):not(.login-input),
+select:not(.bg-transparent),
+textarea:not(.bg-transparent) {
   background-color: var(--color-surface) !important;
 }
 

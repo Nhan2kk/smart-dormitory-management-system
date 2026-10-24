@@ -1,0 +1,80 @@
+/* FloatingLayer supplies the shared popup entrance and exit animations. */
+.column-menu {
+  border-radius: 14px;
+  border-color: var(--color-app-border);
+  background: var(--color-surface);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--palette-white) 20%, transparent),
+    var(--app-shadow-card-hover);
+}
+
+.column-menu > button {
+  position: relative;
+  min-height: 38px;
+  gap: 10px;
+  padding: 6px 10px;
+  border-radius: 9px;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.column-menu > button > span:first-child {
+  width: 27px;
+  height: 27px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--color-secondary) 12%, transparent);
+  transition:
+    background-color 160ms ease,
+    transform 200ms var(--ease-popup);
+}
+
+.column-menu > button:is(:hover, :focus-visible):not(:disabled),
+.column-menu > button[aria-pressed='true'] {
+  color: var(--color-primary);
+  background: color-mix(in srgb, var(--color-secondary) 20%, transparent);
+}
+
+.column-menu > button:focus-visible {
+  outline: 2px solid var(--color-secondary);
+  outline-offset: -2px;
+}
+
+.column-menu > button[aria-pressed='true'] {
+  box-shadow: inset 3px 0 0 var(--color-primary);
+}
+
+.column-menu > button:is(:hover, :focus-visible):not(:disabled) > span:first-child {
+  background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+  transform: translateX(2px);
+}
+
+.column-menu > .border-t {
+  margin: 5px 8px;
+  border-color: var(--color-app-border);
+}
+
+.column-menu-trigger {
+  transition:
+    opacity 160ms ease,
+    background-color 160ms ease,
+    color 160ms ease;
+}
+
+.column-menu-trigger[aria-expanded='true'] {
+  color: var(--color-primary);
+  background: color-mix(in srgb, var(--color-secondary) 24%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .column-menu > button,
+  .column-menu > button > span:first-child,
+  .column-menu-trigger {
+    transition: none;
+  }
+
+  .column-menu > button:is(:hover, :focus-visible):not(:disabled) > span:first-child {
+    transform: none;
+  }
+}

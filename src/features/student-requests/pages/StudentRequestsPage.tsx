@@ -12,6 +12,7 @@ import {
   ChevronDown,
   Clock3,
   DoorOpen,
+  Eye,
   FileText,
   Image,
   Inbox,
@@ -42,10 +43,12 @@ import { useAuthStore } from '../../../app/store/auth.store'
 import {
   Button,
   CurrentLocationFields,
+  createActionsColumn,
   DataTable,
   DescriptionField,
   PriceDifferencePreview,
   RoomTransferFields,
+  RowActionMenu,
   SearchDateRange,
   SearchToolbar,
   SelectField,
@@ -463,6 +466,16 @@ export function StudentRequestsPage() {
           <span className={`${STATUS_CLASS[request.status]} status-badge shrink-0`}>
             {t(`studentRequests.status.${request.status}`)}
           </span>
+          <RowActionMenu
+            actions={[
+              {
+                key: 'view',
+                label: t('common.view'),
+                icon: Eye,
+                onClick: () => openDetail(request.kind, request.id),
+              },
+            ]}
+          />
         </div>
         <p className="text-app line-clamp-2 leading-5">{request.summary}</p>
         <div className="border-app-border flex items-center justify-between gap-2 border-t pt-2">
@@ -551,6 +564,19 @@ export function StudentRequestsPage() {
         ),
     },
   ]
+  columns.push(
+    createActionsColumn<StudentRequest>({
+      header: t('common.actions'),
+      getActions: (request) => [
+        {
+          key: 'view',
+          label: t('common.view'),
+          icon: Eye,
+          onClick: () => openDetail(request.kind, request.id),
+        },
+      ],
+    }),
+  )
   const statCards = [
     { key: 'total', icon: Inbox, value: totals.total, tone: 'blue' },
     { key: 'pending', icon: Clock3, value: totals.pending, tone: 'orange' },
@@ -664,7 +690,6 @@ export function StudentRequestsPage() {
             columns={columns}
             rows={pageItems}
             getRowKey={(request) => request.id}
-            onRowClick={(request) => openDetail(request.kind, request.id)}
             minWidth={880}
             layoutPersistence={{ mode: 'local', scopeKey: user?.id ?? '' }}
             features={{
