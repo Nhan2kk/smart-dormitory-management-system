@@ -4476,6 +4476,11 @@ export const vi = {
   },
   utilityTariff: {
     title: 'Cấu hình giá điện nước',
+    views: {
+      label: 'Nhóm cấu hình',
+      tariffs: 'Biểu giá điện nước',
+      schedule: 'Lịch chốt & thanh toán',
+    },
     globalScope: 'Giá áp dụng cho toàn bộ KTX',
     estimateNotice:
       'Dùng để tính chi phí tham khảo từ số liệu IoT; chưa phải hóa đơn hoặc khoản phải thu.',

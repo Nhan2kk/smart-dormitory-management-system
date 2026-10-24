@@ -4294,7 +4294,8 @@ export const en = {
       utilities: 'Electricity and water information',
       services: 'Service information (laundry, parking, etc.)',
       personal_data: "Students' own data (profile, bills, utilities, requests...)",
-      management_data: 'Management figures by permission (revenue, receivables, occupancy, incidents...)',
+      management_data:
+        'Management figures by permission (revenue, receivables, occupancy, incidents...)',
     },
     response: {
       title: 'Response settings',
@@ -4483,6 +4484,11 @@ export const en = {
   },
   utilityTariff: {
     title: 'Utility price configuration',
+    views: {
+      label: 'Configuration group',
+      tariffs: 'Utility tariffs',
+      schedule: 'Closing & payment schedule',
+    },
     globalScope: 'Prices apply to the entire dormitory',
     estimateNotice: 'Used for reference costs from IoT data; not a bill or an amount owed.',
     commodity: 'Utility type',
