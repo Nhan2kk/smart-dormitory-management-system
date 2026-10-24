@@ -8,7 +8,5 @@ export function currentSchoolYear(now = new Date()): string {
 /** Niên khóa hiện tại và 5 niên khóa trước đó (từ năm 1 đến năm 6). */
 export function schoolYearOptions(current = currentSchoolYear()): string[] {
   const start = Number(current.slice(0, 4))
-  return Array.from({ length: 6 }, (_, index) => start - index).map(
-    (year) => `${year}-${year + 1}`,
-  )
+  return Array.from({ length: 6 }, (_, index) => start - index).map((year) => `${year}-${year + 1}`)
 }

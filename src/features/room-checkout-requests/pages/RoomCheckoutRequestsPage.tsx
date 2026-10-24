@@ -70,6 +70,8 @@ export function RoomCheckoutRequestsPage() {
   const [status, setStatus] = useState('pending')
   const [building, setBuilding] = useState('all')
   const [room, setRoom] = useState('all')
+  // Loại yêu cầu: tất cả / sinh viên tự gửi / Hết kỳ (thẻ bảng điều khiển mở với ?requestType=term_end).
+  const [requestType, setRequestType] = useState(() => searchParams.get('requestType') ?? 'all')
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(20)
   const [note, setNote] = useState('')
@@ -106,6 +108,7 @@ export function RoomCheckoutRequestsPage() {
     status: status === 'all' ? undefined : status,
     building: building === 'all' ? undefined : building,
     room: room === 'all' ? undefined : room,
+    requestType: requestType === 'all' ? undefined : requestType,
   })
 
   useEffect(() => {
@@ -262,7 +265,7 @@ export function RoomCheckoutRequestsPage() {
 
       <div className="flex min-h-0 flex-1 flex-col">
         <section className="border-app-border bg-surface flex min-h-[560px] flex-1 flex-col overflow-hidden rounded-xl border xl:min-h-0">
-          <SearchToolbar<{ status: string; building: string; room: string }>
+          <SearchToolbar<{ status: string; building: string; room: string; requestType: string }>
             className="border-app-border shrink-0 border-b p-3"
             keyword={keyword}
             onSearch={(value) => {
@@ -271,10 +274,11 @@ export function RoomCheckoutRequestsPage() {
             }}
             hideActiveChips
             placeholder={t('roomCheckout.filters.search')}
-            filters={{ status, building, room }}
-            defaultFilters={{ status: 'pending', building: 'all', room: 'all' }}
+            filters={{ status, building, room, requestType }}
+            defaultFilters={{ status: 'pending', building: 'all', room: 'all', requestType: 'all' }}
             onApply={(next) => {
               setStatus(next.status)
+              setRequestType(next.requestType)
               setBuilding(next.building)
               setRoom(next.building === building ? next.room : 'all')
               setPage(1)
@@ -282,6 +286,14 @@ export function RoomCheckoutRequestsPage() {
             activeChips={[
               ...(status !== 'all'
                 ? [{ key: 'status' as const, label: t(`roomCheckout.status.${status}`) }]
+                : []),
+              ...(requestType !== 'all'
+                ? [
+                    {
+                      key: 'requestType' as const,
+                      label: t(`roomCheckout.requestType.${requestType}`),
+                    },
+                  ]
                 : []),
               ...(building !== 'all'
                 ? [
@@ -315,6 +327,16 @@ export function RoomCheckoutRequestsPage() {
                       value,
                       label: `${t(`roomCheckout.status.${value}`)} (${totals[value]})`,
                     })),
+                  ]}
+                />
+                <SearchSelect
+                  label={t('roomCheckout.requestType.label')}
+                  value={draft.requestType}
+                  onChange={(value) => setField('requestType', value)}
+                  options={[
+                    { value: 'all', label: t('roomCheckout.requestType.all') },
+                    { value: 'normal', label: t('roomCheckout.requestType.normal') },
+                    { value: 'term_end', label: t('roomCheckout.requestType.term_end') },
                   ]}
                 />
                 <SearchSelect

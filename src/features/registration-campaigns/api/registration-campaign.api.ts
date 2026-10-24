@@ -15,14 +15,27 @@ export type CampaignSaveBody = {
     audienceCode: string
     registrationStart: string
     registrationEnd: string
-    checkInStart: string
-    checkInEnd: string
+    /** Đợt theo kỳ lưu trú không còn thời gian nhận phòng của khóa. */
+    checkInStart?: string | null
+    checkInEnd?: string | null
     quota: number
   }>
   description: string
   version?: number
   /** Chỉ tiêu theo tòa — bắt buộc cho từng tòa khi scopeType = SELECTED_BUILDINGS. */
   buildingQuotas: Array<{ buildingId: string; quota: number }>
+  /** Kỳ lưu trú cố định (yyyy-MM-dd); ngày kết thúc kỳ tính là ngày ở. */
+  stayStartDate: string
+  stayEndDate: string
+}
+
+/** Tham số gợi ý cho đợt kỳ sau (POST /{id}/next-suggestion). */
+export type NextCampaignSuggestion = {
+  sourceCampaignId: string
+  sourceCampaignCode: string
+  suggestion: Omit<CampaignSaveBody, 'version'> & { version?: number | null }
+  bedCapacity: number
+  currentRegisteredCount: number
 }
 
 /** Lượt đã dùng/còn lại. used = chờ thanh toán + đã thanh toán + đã duyệt; remaining null = không giới hạn. */
@@ -72,6 +85,9 @@ type CampaignDto = Omit<
   createdAt: string
   updatedAt: string
   version: number
+  stayMonths: number | null
+  stayStatus: RegistrationCampaign['stayStatus']
+  warnings: string[] | null
   audiences: Array<
     Omit<CampaignSaveBody['audiences'][number], 'checkInStart' | 'checkInEnd'> & {
       checkInStart: string | null
@@ -119,6 +135,11 @@ export function toCampaign(dto: CampaignDto): RegistrationCampaign {
     selectedBuildingIds: dto.selectedBuildingIds,
     buildingQuotas: dto.buildingQuotas ?? [],
     version: dto.version,
+    stayStartDate: dto.stayStartDate ?? null,
+    stayEndDate: dto.stayEndDate ?? null,
+    stayMonths: dto.stayMonths ?? null,
+    stayStatus: dto.stayStatus ?? null,
+    warnings: dto.warnings ?? [],
   }
 }
 
@@ -157,6 +178,10 @@ export const registrationCampaignApi = {
   /** Lượt đã dùng/còn lại theo đợt, khóa và tòa (kèm giường trống theo tầng). */
   async stats(id: string) {
     return httpClient<CampaignStats>(`${path}/${id}/stats`, { method: 'POST' })
+  },
+  /** Gợi ý tham số đợt kỳ sau để điền sẵn form "Tạo đợt kỳ sau" (không lưu). */
+  async nextSuggestion(id: string) {
+    return httpClient<NextCampaignSuggestion>(`${path}/${id}/next-suggestion`, { method: 'POST' })
   },
   async close(id: string) {
     return toCampaign(await httpClient<CampaignDto>(`${path}/${id}/close`, { method: 'POST' }))

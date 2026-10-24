@@ -3,10 +3,12 @@ import { useReportExportSource } from '../../../common/hooks/useReportExportSour
 import { Eye, Pencil, Plus, Trash2, X } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useSearchParams } from 'react-router'
 import { useAppStore } from '../../../app/store'
 import {
   Button,
   ConfirmDialog,
+  DatePicker,
   DateTimePicker,
   Dropdown,
   PageSkeleton,
@@ -25,6 +27,7 @@ import {
   registrationCampaignApi,
   type CampaignSaveBody,
   type CampaignStats,
+  type NextCampaignSuggestion,
   type QuotaUsage,
 } from '../api/registration-campaign.api'
 import { RegistrationCampaignTable } from '../components/RegistrationCampaignTable'
@@ -32,17 +35,29 @@ import { CAMPAIGN_STATUS_CLASS } from '../constants'
 import { ALL_AUDIENCE_CODE, cohortLabel, cohortOptions } from '../utils/cohort'
 import { formatDateTime } from '../../../common/utils/date'
 import { useFirstLoad } from '../../../common/hooks/useFirstLoad'
+import {
+  addDaysYmd,
+  formatMonths,
+  formatYmd,
+  monthsInclusive,
+} from '../../../common/utils/stayTerm'
 
-const checkInRange = (campaign: RegistrationCampaign) => {
-  const starts = campaign.audiences
-    .map((item) => item.checkInStart)
-    .filter(Boolean)
-    .sort()
-  const ends = campaign.audiences
-    .map((item) => item.checkInEnd)
-    .filter(Boolean)
-    .sort()
-  return starts.length && ends.length ? { start: starts[0], end: ends[ends.length - 1] } : null
+/** "01/09/2026 – 31/01/2027 · 5 tháng"; "—" với đợt cũ không có kỳ lưu trú. */
+const stayTermText = (
+  campaign: Pick<RegistrationCampaign, 'stayStartDate' | 'stayEndDate' | 'stayMonths'>,
+  monthsLabel: (count: string) => string,
+  locale: string,
+) =>
+  campaign.stayStartDate && campaign.stayEndDate
+    ? `${formatYmd(campaign.stayStartDate)} – ${formatYmd(campaign.stayEndDate)} · ${monthsLabel(
+        formatMonths(campaign.stayMonths, locale),
+      )}`
+    : '—'
+
+const STAY_STATUS_CLASS: Record<string, string> = {
+  NOT_STARTED: 'soft-warning',
+  IN_TERM: 'soft-success',
+  ENDED: 'bg-surface-muted text-app-muted',
 }
 
 export function RegistrationCampaignsPage() {
@@ -62,7 +77,55 @@ export function RegistrationCampaignsPage() {
   const [selected, setSelected] = useState<RegistrationCampaign | null>(null)
   const [showCreate, setShowCreate] = useState(false)
   const [editing, setEditing] = useState<RegistrationCampaign | null>(null)
+  // "Tạo đợt kỳ sau": form tạo đợt điền sẵn tham số gợi ý của đợt nguồn.
+  const [nextPrefill, setNextPrefill] = useState<NextCampaignSuggestion | null>(null)
+  const [searchParams, setSearchParams] = useSearchParams()
   const locale = i18n.resolvedLanguage === 'en' ? 'en-US' : 'vi-VN'
+  const openNextTerm = async (campaignId: string) => {
+    try {
+      setSelected(null)
+      setNextPrefill(await registrationCampaignApi.nextSuggestion(campaignId))
+    } catch (cause) {
+      notify(
+        cause instanceof Error ? cause.message : t('registrationCampaign.messages.loadError'),
+        'error',
+      )
+    }
+  }
+  // Đi từ thông báo nhắc / thẻ bảng điều khiển: ?nextOf=<id> mở ngay form tạo đợt kỳ sau.
+  const nextOf = searchParams.get('nextOf')
+  useEffect(() => {
+    if (!nextOf) return
+    // Bỏ ?nextOf sau khi tải xong (bỏ trước thì effect bị huỷ do nextOf đổi).
+    const clearParam = () =>
+      setSearchParams(
+        (current) => {
+          const next = new URLSearchParams(current)
+          next.delete('nextOf')
+          return next
+        },
+        { replace: true },
+      )
+    let active = true
+    registrationCampaignApi
+      .nextSuggestion(nextOf)
+      .then((result) => {
+        if (!active) return
+        setNextPrefill(result)
+        clearParam()
+      })
+      .catch((cause: unknown) => {
+        if (!active) return
+        clearParam()
+        notify(
+          cause instanceof Error ? cause.message : t('registrationCampaign.messages.loadError'),
+          'error',
+        )
+      })
+    return () => {
+      active = false
+    }
+  }, [nextOf, notify, setSearchParams, t])
 
   useReportExportSource('registration-campaigns.list', (page) =>
     registrationCampaignApi.search({
@@ -220,6 +283,7 @@ export function RegistrationCampaignsPage() {
             setPage(1)
           }}
           placeholder={t('registrationCampaign.filters.search')}
+          hideActiveChips
           filters={{ status, fromDate, toDate }}
           defaultFilters={{ status: 'open', fromDate: '', toDate: '' }}
           onApply={(next) => {
@@ -323,6 +387,20 @@ export function RegistrationCampaignsPage() {
           }}
           onCloseEarly={() => void changeState(selected, 'close')}
           onCancel={() => void changeState(selected, 'cancel')}
+          onCreateNext={() => void openNextTerm(selected.id)}
+        />
+      )}
+      {nextPrefill && (
+        <CreateCampaignModal
+          prefill={nextPrefill}
+          onClose={() => setNextPrefill(null)}
+          onSave={async (body) => {
+            await registrationCampaignApi.create(body)
+            setNextPrefill(null)
+            setPage(1)
+            reload()
+            notify(t('registrationCampaign.messages.created'), 'success')
+          }}
         />
       )}
       {showCreate && (
@@ -386,7 +464,7 @@ function TimelineView({
                       'registrationTime',
                       'quota',
                       'registered',
-                      'checkInTime',
+                      'stayTerm',
                       'status',
                       'actions',
                     ].map((key) => (
@@ -400,7 +478,6 @@ function TimelineView({
                   {campaigns
                     .filter((item) => yearOf(item) === year)
                     .map((item, index) => {
-                      const checkIn = checkInRange(item)
                       return (
                         <tr key={item.id} className="cursor-pointer" onClick={() => onView(item)}>
                           <td data-column="index" className="text-app-muted px-3 py-2.5">
@@ -421,9 +498,11 @@ function TimelineView({
                             {item.registered.toLocaleString(locale)}
                           </td>
                           <td className="text-app px-3 py-2.5">
-                            {checkIn
-                              ? `${formatDateTime(checkIn.start)} – ${formatDateTime(checkIn.end)}`
-                              : '—'}
+                            {stayTermText(
+                              item,
+                              (count) => t('registrationCampaign.stayTerm.months', { count }),
+                              locale,
+                            )}
                           </td>
                           <td data-column="status" className="px-3 py-2.5">
                             <span className={`${CAMPAIGN_STATUS_CLASS[item.status]} status-badge`}>
@@ -453,6 +532,7 @@ function DetailsModal({
   onEdit,
   onCloseEarly,
   onCancel,
+  onCreateNext,
 }: {
   campaign: RegistrationCampaign
   locale: string
@@ -460,6 +540,7 @@ function DetailsModal({
   onEdit: () => void
   onCloseEarly: () => void
   onCancel: () => void
+  onCreateNext: () => void
 }) {
   const { t } = useTranslation()
   const [stats, setStats] = useState<CampaignStats | null>(null)
@@ -514,6 +595,13 @@ function DetailsModal({
               </div>
               <p className="text-app mt-1 font-semibold">{campaign.name}</p>
             </div>
+            {campaign.stayStartDate && campaign.status !== 'cancelled' && (
+              <Button variant="secondary" onClick={onCreateNext}>
+                <span className="flex items-center gap-2">
+                  <Plus size={15} /> {t('registrationCampaign.stayTerm.createNext')}
+                </span>
+              </Button>
+            )}
             {campaign.status === 'upcoming' && !campaign.hasRegistrations && (
               <Button variant="secondary" onClick={onEdit}>
                 <span className="flex items-center gap-2">
@@ -528,6 +616,23 @@ function DetailsModal({
                 label={t('registrationCampaign.table.registrationTime')}
                 value={range(campaign.registrationStart, campaign.registrationEnd)}
               />
+              <div>
+                <Detail
+                  label={t('registrationCampaign.stayTerm.label')}
+                  value={stayTermText(
+                    campaign,
+                    (count) => t('registrationCampaign.stayTerm.months', { count }),
+                    locale,
+                  )}
+                />
+                {campaign.stayStatus && (
+                  <span
+                    className={`${STAY_STATUS_CLASS[campaign.stayStatus] ?? ''} status-badge mt-1 inline-block`}
+                  >
+                    {t(`registrationCampaign.stayTerm.status.${campaign.stayStatus}`)}
+                  </span>
+                )}
+              </div>
               <Detail label={t('registrationCampaign.form.scope')} value={scope} />
               <Detail
                 label={t('registrationCampaign.details.createdBy')}
@@ -570,7 +675,7 @@ function DetailsModal({
             <table className="w-full min-w-[760px] border-collapse">
               <thead className="table-head text-app-muted">
                 <tr>
-                  {['index', 'audience', 'registrationTime', 'checkInTime', 'quota'].map((key) => (
+                  {['index', 'audience', 'registrationTime', 'quota'].map((key) => (
                     <th key={key} className="px-3 py-2 font-semibold">
                       {t(`registrationCampaign.table.${key}`)}
                     </th>
@@ -596,9 +701,6 @@ function DetailsModal({
                       </td>
                       <td className="px-3 py-2.5">
                         {range(audience.registrationStart, audience.registrationEnd)}
-                      </td>
-                      <td className="px-3 py-2.5">
-                        {range(audience.checkInStart, audience.checkInEnd)}
                       </td>
                       <td className="px-3 py-2.5 text-center">
                         {audience.quota.toLocaleString(locale)}
@@ -685,13 +787,53 @@ function DetailsModal({
 function CreateCampaignModal({
   onClose,
   onSave,
-  initial,
+  initial: initialCampaign,
+  prefill,
 }: {
   onClose: () => void
   onSave: (body: CampaignSaveBody) => Promise<void>
   initial?: RegistrationCampaign
+  /** Tạo đợt kỳ sau: điền sẵn tham số gợi ý (vẫn là tạo mới). */
+  prefill?: NextCampaignSuggestion
 }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const locale = i18n.resolvedLanguage === 'en' ? 'en-US' : 'vi-VN'
+  // Gợi ý đợt kỳ sau dùng cùng dạng dữ liệu với đợt đang sửa để khởi tạo form.
+  const suggestion = prefill?.suggestion
+  const initial: RegistrationCampaign | undefined =
+    initialCampaign ??
+    (suggestion
+      ? {
+          id: '',
+          code: '',
+          name: suggestion.name,
+          registrationStart: suggestion.registrationStart,
+          registrationEnd: suggestion.registrationEnd,
+          quota: suggestion.totalQuota,
+          registered: 0,
+          status: 'upcoming',
+          description: suggestion.description ?? '',
+          createdBy: '',
+          createdAt: '',
+          checkInInstructions: suggestion.checkInInstructions ?? '',
+          scopeType: suggestion.scopeType,
+          selectedBuildingIds: suggestion.selectedBuildingIds,
+          buildingQuotas: suggestion.buildingQuotas.map((item) => ({ ...item, buildingName: '' })),
+          stayStartDate: suggestion.stayStartDate,
+          stayEndDate: suggestion.stayEndDate,
+          audiences: suggestion.audiences.map((audience) => ({
+            id: audience.audienceCode,
+            code: audience.audienceCode,
+            name: audience.audienceCode,
+            registrationStart: audience.registrationStart,
+            registrationEnd: audience.registrationEnd,
+            checkInStart: '',
+            checkInEnd: '',
+            quota: audience.quota,
+          })),
+        }
+      : undefined)
+  const isEdit = Boolean(initialCampaign)
   const { notify } = useAppStore()
   const toInput = (value?: string) =>
     value
@@ -718,14 +860,17 @@ function CreateCampaignModal({
   const [quota, setQuota] = useState(initial?.quota ?? 0)
   const [description, setDescription] = useState(initial?.description ?? '')
   const [checkInInstructions, setCheckInInstructions] = useState(initial?.checkInInstructions ?? '')
-  // Mỗi dòng là 1 khóa (năm học nhập học) được đăng ký, có khung giờ đăng ký/nhận phòng và chỉ tiêu
-  // riêng; hoặc 1 dòng "ALL" cho mọi khóa.
+  // Kỳ lưu trú cố định của đợt; số tháng N do hệ thống tính (ngày kết thúc kỳ tính là ngày ở).
+  const [stayStartDate, setStayStartDate] = useState(initial?.stayStartDate ?? '')
+  const [stayEndDate, setStayEndDate] = useState(initial?.stayEndDate ?? '')
+  const stayMonths =
+    stayStartDate && stayEndDate ? monthsInclusive(stayStartDate, stayEndDate) : null
+  // Mỗi dòng là 1 khóa (năm học nhập học) được đăng ký, có khung giờ đăng ký và chỉ tiêu riêng; hoặc 1 dòng
+  // "ALL" cho mọi khóa. Đợt theo kỳ không còn thời gian nhận phòng của khóa.
   type AudienceDraft = {
     code: string
     registrationStart: string
     registrationEnd: string
-    checkInStart: string
-    checkInEnd: string
     quota: number
   }
   const [audiences, setAudiences] = useState<AudienceDraft[]>(() =>
@@ -734,8 +879,6 @@ function CreateCampaignModal({
           code: audience.code ?? audience.id,
           registrationStart: toInput(audience.registrationStart),
           registrationEnd: toInput(audience.registrationEnd),
-          checkInStart: toInput(audience.checkInStart),
-          checkInEnd: toInput(audience.checkInEnd),
           quota: audience.quota,
         }))
       : [
@@ -743,8 +886,6 @@ function CreateCampaignModal({
             code: cohortOptions()[0].code,
             registrationStart: '',
             registrationEnd: '',
-            checkInStart: '',
-            checkInEnd: '',
             quota: 0,
           },
         ],
@@ -801,18 +942,26 @@ function CreateCampaignModal({
         : registrationEnd && item.registrationEnd > registrationEnd
           ? t('registrationCampaign.messages.cohortEndAfterCampaign')
           : '',
-    checkInStart:
-      item.checkInStart && item.checkInEnd && item.checkInEnd <= item.checkInStart
-        ? t('registrationCampaign.messages.checkInEndBeforeStart')
-        : '',
-    checkInEnd:
-      item.checkInEnd && item.registrationEnd && item.checkInEnd <= item.registrationEnd
-        ? t('registrationCampaign.messages.checkInEndBeforeRegistration')
-        : '',
   }))
+  // RB01–RB03 kiểm tra ngay trên form; CB01 chỉ cảnh báo.
+  const stayEndError =
+    stayStartDate && stayEndDate && stayEndDate <= stayStartDate
+      ? t('registrationCampaign.stayTerm.errors.endBeforeStart')
+      : stayMonths !== null && stayMonths < 1
+        ? t('registrationCampaign.stayTerm.errors.tooShort')
+        : ''
+  const latestRegistrationEnd = stayEndDate ? `${addDaysYmd(stayEndDate, -1)}T00:00` : ''
+  const registrationEndTermError =
+    registrationEnd && latestRegistrationEnd && registrationEnd > latestRegistrationEnd
+      ? t('registrationCampaign.stayTerm.errors.registrationTooLate')
+      : ''
+  const stayStartWarning =
+    stayStartDate && Number(stayStartDate.slice(8, 10)) > 28
+      ? t('registrationCampaign.stayTerm.warnings.lateDay')
+      : ''
   const hasDateError =
-    Boolean(startError || endError) ||
-    audienceErrors.some((item) => item.start || item.end || item.checkInStart || item.checkInEnd)
+    Boolean(startError || endError || stayEndError || registrationEndTermError) ||
+    audienceErrors.some((item) => item.start || item.end)
   const [scopeType, setScopeType] = useState<CampaignSaveBody['scopeType']>(
     initial?.scopeType ?? 'ALL_BUILDINGS',
   )
@@ -857,17 +1006,13 @@ function CreateCampaignModal({
   }, [t])
   const submit = async () => {
     const audiencesComplete = audiences.every(
-      (item) =>
-        item.code &&
-        item.registrationStart &&
-        item.registrationEnd &&
-        item.checkInStart &&
-        item.checkInEnd &&
-        item.quota >= 1,
+      (item) => item.code && item.registrationStart && item.registrationEnd && item.quota >= 1,
     )
     if (
       !registrationStart ||
       !registrationEnd ||
+      !stayStartDate ||
+      !stayEndDate ||
       !audiences.length ||
       !audiencesComplete ||
       (scopeType === 'SELECTED_BUILDINGS' && !selectedBuildingIds.length)
@@ -898,20 +1043,6 @@ function CreateCampaignModal({
         setFormError(t('registrationCampaign.messages.invalidBuildingQuota'))
         return
       }
-      const overBuilding = buildings.find(
-        (building) =>
-          building.id in buildingQuotas &&
-          buildingQuotas[building.id] > (building.freeBeds ?? Infinity),
-      )
-      if (overBuilding) {
-        setFormError(
-          t('registrationCampaign.messages.buildingQuotaOverFree', {
-            building: overBuilding.name,
-            count: overBuilding.freeBeds ?? 0,
-          }),
-        )
-        return
-      }
       if (quotas.reduce((sum, value) => sum + value, 0) < quota) {
         setFormError(t('registrationCampaign.messages.buildingQuotaTooSmall'))
         return
@@ -936,11 +1067,11 @@ function CreateCampaignModal({
         audienceCode: item.code,
         registrationStart: toOffset(item.registrationStart),
         registrationEnd: toOffset(item.registrationEnd),
-        checkInStart: toOffset(item.checkInStart),
-        checkInEnd: toOffset(item.checkInEnd),
         quota: item.quota,
       })),
       description,
+      stayStartDate,
+      stayEndDate,
     }
     setSaving(true)
     setFormError('')
@@ -970,13 +1101,25 @@ function CreateCampaignModal({
       >
         <ModalHeader
           title={
-            initial
+            isEdit
               ? t('registrationCampaign.form.editTitle')
-              : t('registrationCampaign.form.title')
+              : prefill
+                ? t('registrationCampaign.stayTerm.createNextTitle', {
+                    code: prefill.sourceCampaignCode,
+                  })
+                : t('registrationCampaign.form.title')
           }
           onClose={onClose}
         />
         <div className="app-scrollbar min-h-0 flex-1 space-y-4 overflow-y-auto p-5">
+          {prefill && (
+            <p className="bg-surface-muted text-app-muted rounded-lg px-3 py-2">
+              {t('registrationCampaign.stayTerm.prefillNote', {
+                capacity: prefill.bedCapacity.toLocaleString(locale),
+                registered: prefill.currentRegisteredCount.toLocaleString(locale),
+              })}
+            </p>
+          )}
           <h3 className="text-app text-sm font-semibold">
             {t('registrationCampaign.form.general')}
           </h3>
@@ -993,6 +1136,37 @@ function CreateCampaignModal({
                 />
               </Field>
             </div>
+            <Field label={t('registrationCampaign.stayTerm.start')} required>
+              <DatePicker
+                required
+                value={stayStartDate}
+                onChange={setStayStartDate}
+                aria-label={t('registrationCampaign.stayTerm.start')}
+              />
+            </Field>
+            <Field label={t('registrationCampaign.stayTerm.end')} required error={stayEndError}>
+              <DatePicker
+                required
+                min={stayStartDate || undefined}
+                value={stayEndDate}
+                onChange={setStayEndDate}
+                aria-label={t('registrationCampaign.stayTerm.end')}
+              />
+            </Field>
+            <div className="sm:col-span-2 -mt-1 space-y-1">
+              <p className="text-app">
+                {t('registrationCampaign.stayTerm.monthsLabel')}:{' '}
+                <span className="font-semibold">
+                  {stayMonths !== null && stayMonths >= 0
+                    ? t('registrationCampaign.stayTerm.months', {
+                        count: formatMonths(stayMonths, locale),
+                      })
+                    : '—'}
+                </span>
+                <span className="text-app-muted"> · {t('registrationCampaign.stayTerm.rule')}</span>
+              </p>
+              {stayStartWarning && <p className="text-warning text-xs">{stayStartWarning}</p>}
+            </div>
             <Field label={t('registrationCampaign.table.fromDate')} required error={startError}>
               <DateTimePicker
                 required
@@ -1001,7 +1175,11 @@ function CreateCampaignModal({
                 onChange={(v) => setRegistrationStart(v)}
               />
             </Field>
-            <Field label={t('registrationCampaign.table.toDate')} required error={endError}>
+            <Field
+              label={t('registrationCampaign.table.toDate')}
+              required
+              error={endError || registrationEndTermError}
+            >
               <DateTimePicker
                 required
                 min={registrationStart || nowInput}
@@ -1047,21 +1225,19 @@ function CreateCampaignModal({
                 <div className="grid gap-2 sm:grid-cols-2">
                   {buildings.map((building) => {
                     const checked = building.id in buildingQuotas
-                    // Gợi ý = số giường còn trống của tòa; người dùng chỉnh được nhưng không vượt số này
+                    // Kỳ sau mở đăng ký khi sinh viên kỳ này còn ở nên giường trống chỉ để tham khảo; server
+                    // kiểm tra chỉ tiêu theo số giường dùng được của tòa.
                     const freeBeds = building.freeBeds ?? null
                     const value = buildingQuotas[building.id] ?? 0
-                    const overFree = checked && freeBeds !== null && value > freeBeds
-                    const noBeds = freeBeds === 0 && !checked
                     return (
                       <div
                         key={building.id}
-                        className={`${checked ? 'border-primary' : 'border-app-border'} space-y-2 rounded-lg border p-2.5 ${noBeds ? 'opacity-60' : ''}`}
+                        className={`${checked ? 'border-primary' : 'border-app-border'} space-y-2 rounded-lg border p-2.5`}
                       >
                         <label className="flex min-w-0 items-center gap-2">
                           <input
                             type="checkbox"
                             checked={checked}
-                            disabled={noBeds}
                             onChange={(event) =>
                               setBuildingQuotas((current) => {
                                 const next = { ...current }
@@ -1099,7 +1275,6 @@ function CreateCampaignModal({
                                 <input
                                   type="number"
                                   min={1}
-                                  max={freeBeds ?? undefined}
                                   value={value || ''}
                                   onChange={(event) =>
                                     setBuildingQuotas((current) => ({
@@ -1112,13 +1287,6 @@ function CreateCampaignModal({
                                 />
                               </div>
                             </div>
-                            {overFree && (
-                              <p className="text-danger mt-1 text-xs">
-                                {t('registrationCampaign.messages.buildingQuotaMax', {
-                                  count: freeBeds,
-                                })}
-                              </p>
-                            )}
                           </div>
                         )}
                       </div>
@@ -1221,30 +1389,6 @@ function CreateCampaignModal({
                       onChange={(v) => updateAudience(index, { registrationEnd: v })}
                     />
                   </Field>
-                  <Field
-                    label={t('registrationCampaign.form.checkInStart')}
-                    required
-                    error={audienceErrors[index]?.checkInStart}
-                  >
-                    <DateTimePicker
-                      required
-                      min={nowInput}
-                      value={audience.checkInStart}
-                      onChange={(v) => updateAudience(index, { checkInStart: v })}
-                    />
-                  </Field>
-                  <Field
-                    label={t('registrationCampaign.form.checkInEnd')}
-                    required
-                    error={audienceErrors[index]?.checkInEnd}
-                  >
-                    <DateTimePicker
-                      required
-                      min={audience.registrationEnd || audience.checkInStart || nowInput}
-                      value={audience.checkInEnd}
-                      onChange={(v) => updateAudience(index, { checkInEnd: v })}
-                    />
-                  </Field>
                 </div>
               </div>
             ))}
@@ -1260,8 +1404,6 @@ function CreateCampaignModal({
                       code: next?.code ?? cohortChoices[0].code,
                       registrationStart,
                       registrationEnd,
-                      checkInStart: current[current.length - 1]?.checkInStart ?? '',
-                      checkInEnd: current[current.length - 1]?.checkInEnd ?? '',
                       quota: 0,
                     },
                   ])
@@ -1284,7 +1426,7 @@ function CreateCampaignModal({
             <Button type="submit" disabled={saving || !name || quota < 1}>
               {saving
                 ? t('registrationCampaign.form.saving')
-                : initial
+                : isEdit
                   ? t('registrationCampaign.form.save')
                   : t('registrationCampaign.create')}
             </Button>

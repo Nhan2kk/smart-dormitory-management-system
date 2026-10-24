@@ -37,6 +37,9 @@ interface CheckInRecordDto {
   checkInType: CheckInType | null
   roomTransferRequestId: string | null
   previousLocation: CheckInPreviousLocation | null
+  availableFrom?: string | null
+  canSubmit?: boolean | null
+  bedHandoverPending?: boolean | null
 }
 
 function mapRecord(dto: CheckInRecordDto): CheckInRecord {
@@ -64,6 +67,9 @@ function mapRecord(dto: CheckInRecordDto): CheckInRecord {
     checkInType: dto.checkInType ?? 'registration',
     roomTransferRequestId: dto.roomTransferRequestId ?? undefined,
     previousLocation: dto.previousLocation ?? undefined,
+    availableFrom: dto.availableFrom ?? undefined,
+    canSubmit: dto.canSubmit ?? true,
+    bedHandoverPending: dto.bedHandoverPending ?? false,
   }
 }
 

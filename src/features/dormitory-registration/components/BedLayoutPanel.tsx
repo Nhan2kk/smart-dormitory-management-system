@@ -1,6 +1,7 @@
 import { BedSingle, Clock3, DoorOpen, Timer, UserRound, Wrench } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { formatYmd } from '../../../common/utils/stayTerm'
 import type { BedStatus, DormBed, DormRoom } from '../../../common/types'
 
 interface BedLayoutPanelProps {
@@ -89,6 +90,11 @@ function BedPosition({
         <span className="block truncate text-sm font-semibold">
           {t('dormRegistration.summary.bed')} {bed.code}
         </span>
+        {bed.availableFrom && (
+          <span className="block truncate text-xs opacity-80">
+            {t('dormRegistration.stayTerm.availableFrom', { date: formatYmd(bed.availableFrom) })}
+          </span>
+        )}
       </span>
       <span
         className={`grid h-4 w-4 shrink-0 place-items-center rounded-full border ${

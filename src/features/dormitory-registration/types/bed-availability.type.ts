@@ -20,6 +20,8 @@ export interface BedAvailabilitySnapshot {
   floors: Record<string, number>
   buildings: Record<string, number>
   at: string
+  /** Giường đang có người nhưng đặt trước được cho kỳ của đợt: bedId → ngày trống (yyyy-MM-dd). */
+  preBookableBeds?: Record<string, string>
 }
 
 /** Sự kiện `/topic/registration/beds`. */

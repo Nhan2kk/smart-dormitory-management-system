@@ -69,6 +69,11 @@ export interface CheckInRecord {
   previousLocation?: CheckInPreviousLocation
   maintenanceRequests?: CheckInMaintenanceRequest[]
   roomTransferRequest?: CheckInRoomTransferRequest
+  /** Đơn theo kỳ lưu trú: nhận phòng từ ngày này (= ngày bắt đầu ở). */
+  availableFrom?: string
+  /** false khi chưa tới ngày bắt đầu ở hoặc giường chưa bàn giao — khóa nút gửi. */
+  canSubmit?: boolean
+  bedHandoverPending?: boolean
 }
 
 export interface CheckInSubmissionResult {

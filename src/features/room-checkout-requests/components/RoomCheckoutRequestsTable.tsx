@@ -48,7 +48,16 @@ export function RoomCheckoutRequestsTable({
       width: 150,
       mobileRole: 'subtitle',
       cellClassName: 'text-app font-semibold',
-      render: (request) => request.id,
+      render: (request) => (
+        <span className="flex flex-wrap items-center gap-1.5">
+          {request.id}
+          {request.requestType === 'term_end' && (
+            <span className="soft-warning status-badge">
+              {t('roomCheckout.requestType.term_end')}
+            </span>
+          )}
+        </span>
+      ),
     },
     {
       key: 'student',

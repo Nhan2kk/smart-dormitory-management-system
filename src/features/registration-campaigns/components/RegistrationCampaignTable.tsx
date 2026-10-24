@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { createActionsColumn, DataTable } from '../../../common/components'
 import type { DataTableColumn, RegistrationCampaign } from '../../../common/types'
 import { CAMPAIGN_STATUS_CLASS } from '../constants'
+import { formatMonths, formatYmd } from '../../../common/utils/stayTerm'
 
 type RegistrationCampaignTableProps = {
   campaigns: RegistrationCampaign[]
@@ -66,6 +67,28 @@ export function RegistrationCampaignTable({
       width: 300,
       render: (item) =>
         `${formatDateTime(item.registrationStart)} – ${formatDateTime(item.registrationEnd)}`,
+    },
+    {
+      key: 'stayTerm',
+      header: t('registrationCampaign.table.stayTerm'),
+      align: 'center',
+      width: 230,
+      render: (item) =>
+        item.stayStartDate && item.stayEndDate ? (
+          <span>
+            {formatYmd(item.stayStartDate)} – {formatYmd(item.stayEndDate)}
+            <span className="text-app-muted block text-xs">
+              {t('registrationCampaign.stayTerm.months', {
+                count: formatMonths(item.stayMonths, locale),
+              })}
+              {item.stayStatus
+                ? ` · ${t(`registrationCampaign.stayTerm.status.${item.stayStatus}`)}`
+                : ''}
+            </span>
+          </span>
+        ) : (
+          '—'
+        ),
     },
     {
       key: 'quota',

@@ -19,6 +19,7 @@ import type {
   DormRegistrationStep,
   DormRoom,
   PricingPeriod,
+  RegistrationPricePreview,
   RegistrationRecord,
   StudentCampaignState,
 } from '../../../common/types'
@@ -115,7 +116,7 @@ export function DormRegistrationPage() {
         floor: registrationFloor,
         room: registrationRoom,
         bed: registrationBed,
-        pricingPeriod: existingRegistration.pricingPeriod,
+        pricingPeriod: existingRegistration.pricingPeriod ?? '6months',
       }
     : null
 
@@ -132,6 +133,20 @@ export function DormRegistrationPage() {
   // BE cũ chưa trả `campaigns` → dùng `campaign` như trước.
   const activeCampaign =
     selectedOption?.campaign ?? (campaignState?.state === 'OPEN' ? campaignState.campaign : null)
+
+  // Đợt có kỳ lưu trú cố định: không chọn 6 tháng / 1 năm, số tiền theo kỳ (server tính).
+  const stayTermMode = Boolean(activeCampaign?.stayStartDate)
+
+  // Đơn đã duyệt + có đợt kế tiếp đang mở (kỳ bắt đầu từ ngày hết hạn ở hiện tại trở đi): cho đăng ký kỳ sau.
+  const canRenew =
+    existingRegistration?.status === 'approved' &&
+    eligibleOptions.some(
+      (option) =>
+        option.campaign.id !== existingRegistration.campaignId &&
+        Boolean(option.campaign.stayStartDate) &&
+        (!existingRegistration.stayEndDate ||
+          (option.campaign.stayStartDate ?? '') >= existingRegistration.stayEndDate),
+    )
 
   // Tầng đã phân khu nam/nữ chỉ hiện cho sinh viên đúng giới tính.
   const studentGender = campaignState?.gender ?? null
@@ -171,6 +186,7 @@ export function DormRegistrationPage() {
       if (
         picked?.id === event.bedId &&
         event.bedId !== ownBookingBedRef.current &&
+        !preBookableRef.current[event.bedId] &&
         event.status !== 'available' &&
         event.status !== 'held'
       ) {
@@ -186,9 +202,13 @@ export function DormRegistrationPage() {
     },
     [],
   )
+  // Giường đặt trước được (đang có người, sẽ trống trước kỳ): sự kiện "occupied/reserved" của chúng không có nghĩa
+  // là người khác vừa lấy mất.
+  const preBookableRef = useRef<Record<string, string>>({})
   const bedAvailability = useBedAvailability({
     enabled: !isLoading && !existingRegistration && campaignState?.state === 'OPEN',
     gender: studentGender,
+    campaignId: activeCampaign?.id ?? null,
     onEvent: handleBedEvent,
     onHoldLost: (bedId, reason) => {
       setSelection((prev) => (prev.bed?.id === bedId ? { ...prev, bed: null } : prev))
@@ -203,21 +223,54 @@ export function DormRegistrationPage() {
     },
   })
   const availabilityCounts = bedAvailability.counts
-  const { heldBedIds, myHoldBedId } = bedAvailability
+  const { heldBedIds, myHoldBedId, preBookable } = bedAvailability
+  preBookableRef.current = preBookable
 
-  /** Giường người khác đang giữ hiển thị như "đã giữ chỗ" để không chọn được. */
+  /** Giường người khác đang giữ hiển thị như "đã giữ chỗ"; giường đặt trước được hiện "Trống từ ngày …". */
   const viewRoom = useCallback(
     (room: DormRoom): DormRoom => {
       const heldByOther = (bed: DormBed) =>
-        bed.status === 'available' && heldBedIds.has(bed.id) && bed.id !== myHoldBedId
-      if (!room.beds.some(heldByOther)) return room
+        (bed.status === 'available' || Boolean(preBookable[bed.id])) &&
+        heldBedIds.has(bed.id) &&
+        bed.id !== myHoldBedId
+      if (!room.beds.some((bed) => heldByOther(bed) || preBookable[bed.id])) return room
       const beds = room.beds.map((bed) =>
-        heldByOther(bed) ? { ...bed, status: 'reserved' as const } : bed,
+        heldByOther(bed)
+          ? { ...bed, status: 'reserved' as const, availableFrom: undefined }
+          : preBookable[bed.id]
+            ? { ...bed, status: 'available' as const, availableFrom: preBookable[bed.id] }
+            : bed,
       )
       return { ...room, beds, status: roomStatus(beds) }
     },
-    [heldBedIds, myHoldBedId],
+    [heldBedIds, myHoldBedId, preBookable],
   )
+
+  // Xem trước kỳ lưu trú, số tháng phải đóng, cách tính và số tiền khi đã chọn phòng (đợt theo kỳ).
+  const [pricePreview, setPricePreview] = useState<RegistrationPricePreview | null>(null)
+  const [pricePreviewLoading, setPricePreviewLoading] = useState(false)
+  const previewRoomId = selection.room?.id ?? null
+  const previewCampaignId = stayTermMode ? (activeCampaign?.id ?? null) : null
+  useEffect(() => {
+    setPricePreview(null)
+    if (!previewCampaignId || !previewRoomId || existingRegistration) return
+    let cancelled = false
+    setPricePreviewLoading(true)
+    registrationApi
+      .pricePreview(previewCampaignId, previewRoomId)
+      .then((result) => {
+        if (!cancelled) setPricePreview(result)
+      })
+      .catch((e: unknown) => {
+        if (!cancelled) notify(getErrorMessage(e), 'error')
+      })
+      .finally(() => {
+        if (!cancelled) setPricePreviewLoading(false)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [existingRegistration, notify, previewCampaignId, previewRoomId])
 
   // Only buildings within the selected campaign's scope (and with places left) can be picked —
   // the student's existing registration (if any) is looked up from the unfiltered list above.
@@ -529,7 +582,7 @@ export function DormRegistrationPage() {
         floorId: selection.floor.id,
         roomId: selection.room.id,
         bedId: selection.bed.id,
-        pricingPeriod: selection.pricingPeriod,
+        ...(fresh.stayStartDate ? {} : { pricingPeriod: selection.pricingPeriod }),
       })
     } catch (error) {
       ownBookingBedRef.current = null
@@ -773,6 +826,10 @@ export function DormRegistrationPage() {
             }
             onGoToCheckIn={() => navigate(ROUTE_PATHS.studentCheckIn)}
             onStartNew={handleStartNew}
+            stayTermMode={stayTermMode}
+            pricePreview={pricePreview}
+            pricePreviewLoading={pricePreviewLoading}
+            canRenew={canRenew}
           />
         </RegistrationContentLayout>
       )}

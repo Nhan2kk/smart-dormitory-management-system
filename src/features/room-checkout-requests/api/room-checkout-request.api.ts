@@ -70,6 +70,7 @@ interface RoomCheckoutRequestDto {
   settlementMessage: string | null
   settlementActionPath: string | null
   refundRecipient: RefundRecipient | null
+  requestType?: 'normal' | 'term_end' | null
 }
 
 function mapResponse(dto: RoomCheckoutRequestDto): RoomCheckoutRequest {
@@ -126,6 +127,7 @@ function mapResponse(dto: RoomCheckoutRequestDto): RoomCheckoutRequest {
     settlementMessage: dto.settlementMessage ?? null,
     settlementActionPath: dto.settlementActionPath ?? null,
     refundRecipient: dto.refundRecipient ?? null,
+    requestType: dto.requestType ?? 'normal',
   }
 }
 
@@ -145,6 +147,8 @@ export interface RoomCheckoutSearchQuery {
   status?: string
   building?: string
   room?: string
+  /** normal | term_end (Hết kỳ) */
+  requestType?: string
 }
 
 /** Chứng từ BQL đính kèm khi KTX còn phải chi trả tiền hoàn cho sinh viên sau cấn trừ nợ. */
@@ -196,6 +200,7 @@ export const roomCheckoutRequestApi = {
     if (query.status) params.set('status', query.status)
     if (query.building) params.set('building', query.building)
     if (query.room) params.set('room', query.room)
+    if (query.requestType) params.set('requestType', query.requestType)
     const res = await httpClient<PaginatedResponse<RoomCheckoutRequestDto>>(
       `/management/room-checkout-requests?${params.toString()}`,
     )

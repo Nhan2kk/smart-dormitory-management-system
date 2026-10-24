@@ -125,6 +125,20 @@ export type AdminDashboardCampaign = {
   endsAt: string
 }
 
+/** Cảnh báo kỳ lưu trú cố định trên bảng điều khiển. */
+export type AdminDashboardTermAlerts = {
+  endingWithoutNextCampaign: Array<{
+    campaignId: string
+    code: string
+    name: string
+    /** yyyy-MM-dd */
+    stayEndDate: string
+    daysLeft: number
+  }>
+  uninspectedTermEndCount: number
+  overdueTermEndCount: number
+}
+
 export type AdminDashboardData = {
   updatedAt: string
   range: AdminDashboardRange
@@ -140,6 +154,7 @@ export type AdminDashboardData = {
   payments: AdminDashboardPayments
   openIncidentCount: number
   incidents: AdminDashboardIncident[]
+  termAlerts?: AdminDashboardTermAlerts | null
 }
 
 /** Response của `POST /management/dashboard/overview`. */

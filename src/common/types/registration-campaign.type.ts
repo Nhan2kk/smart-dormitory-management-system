@@ -11,6 +11,9 @@ export type RegistrationAudience = {
   quota: number
 }
 
+/** Trạng thái kỳ lưu trú của đợt (độc lập với trạng thái thời gian đăng ký). */
+export type StayTermStatus = 'NOT_STARTED' | 'IN_TERM' | 'ENDED'
+
 export type RegistrationCampaign = {
   id: string
   code: string
@@ -31,6 +34,14 @@ export type RegistrationCampaign = {
   /** Chỉ tiêu chỗ theo tòa (rỗng khi phạm vi toàn KTX). */
   buildingQuotas?: Array<{ buildingId: string; buildingName: string; quota: number }>
   version?: number
+  /** Kỳ lưu trú cố định của đợt (yyyy-MM-dd); null với đợt cũ chọn 6 tháng / 1 năm. */
+  stayStartDate?: string | null
+  stayEndDate?: string | null
+  /** Số tháng của kỳ (N) do hệ thống tính theo quy tắc 15 ngày. */
+  stayMonths?: number | null
+  stayStatus?: StayTermStatus | null
+  /** Cảnh báo không chặn lưu (vd ngày bắt đầu kỳ 29–31). */
+  warnings?: string[]
 }
 
 export type StudentCampaignAudience = {
@@ -55,6 +66,9 @@ export type StudentCampaign = {
   audiences: StudentCampaignAudience[]
   description: string | null
   totalQuota?: number
+  stayStartDate?: string | null
+  stayEndDate?: string | null
+  stayMonths?: number | null
 }
 
 /** Một đợt đang mở/sắp mở đối với sinh viên đang đăng nhập (nhiều đợt có thể chạy song song). */

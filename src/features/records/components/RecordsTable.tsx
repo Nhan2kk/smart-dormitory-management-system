@@ -107,9 +107,9 @@ export function RecordsTable({
         record.expectedEndDate ? (
           <>
             <p className="text-app font-medium">{formatDay(new Date(record.expectedEndDate))}</p>
-            {record.pricingPeriod && (
+            {(record.pricingPeriod || record.stayStartDate) && (
               <p className="text-app-muted mt-0.5">
-                {t(`records.table.periods.${record.pricingPeriod}`)}
+                {t(`records.table.periods.${record.pricingPeriod ?? 'term'}`)}
               </p>
             )}
           </>

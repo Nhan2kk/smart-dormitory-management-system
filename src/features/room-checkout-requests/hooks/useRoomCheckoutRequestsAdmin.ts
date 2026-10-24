@@ -13,7 +13,7 @@ export function useRoomCheckoutRequestsAdmin(query: RoomCheckoutSearchQuery) {
   useReportExportSource('room-checkout-requests.list', (page) =>
     roomCheckoutRequestApi.search({ ...query, page, size: 100 }),
   )
-  const { page, size, keyword, status, building, room } = query
+  const { page, size, keyword, status, building, room, requestType } = query
   const [items, setItems] = useState<RoomCheckoutRequest[]>([])
   const [totalElements, setTotalElements] = useState(0)
   const [totalPages, setTotalPages] = useState(0)
@@ -26,7 +26,7 @@ export function useRoomCheckoutRequestsAdmin(query: RoomCheckoutSearchQuery) {
     setError(null)
     try {
       const [pageResult, ...counts] = await Promise.all([
-        roomCheckoutRequestApi.search({ page, size, keyword, status, building, room }),
+        roomCheckoutRequestApi.search({ page, size, keyword, status, building, room, requestType }),
         roomCheckoutRequestApi.search({ page: 0, size: 1 }),
         ...CHECKOUT_STATUS_VALUES.map((value) =>
           roomCheckoutRequestApi.search({ page: 0, size: 1, status: value }),
@@ -47,7 +47,7 @@ export function useRoomCheckoutRequestsAdmin(query: RoomCheckoutSearchQuery) {
     } finally {
       setIsLoading(false)
     }
-  }, [page, size, keyword, status, building, room])
+  }, [page, size, keyword, status, building, room, requestType])
 
   useEffect(() => {
     void load()
