@@ -65,7 +65,7 @@ export function SupportMaintenanceRequestsPage() {
   const [keyword, setKeyword] = useState('')
   const [status, setStatus] = useState('pending')
   const [issueType, setIssueType] = useState('all')
-  const [priority, setPriority] = useState('all')
+  const [priority, setPriority] = useState('high')
   const [building, setBuilding] = useState('all')
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(20)
@@ -213,7 +213,7 @@ export function SupportMaintenanceRequestsPage() {
             defaultFilters={{
               status: 'pending',
               issueType: 'all',
-              priority: 'all',
+              priority: 'high',
               building: 'all',
             }}
             onApply={(next) => {
