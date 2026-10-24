@@ -378,6 +378,7 @@ export function StudentResidencyRecordPage() {
                 <ExpectedEnd
                   date={activeRecord.expectedEndDate}
                   period={activeRecord.pricingPeriod}
+                  stayStartDate={activeRecord.stayStartDate}
                 />
               )}
 

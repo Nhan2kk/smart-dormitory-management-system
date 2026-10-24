@@ -1,6 +1,7 @@
 import { CalendarClock, ChevronDown, ChevronUp, Megaphone } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { formatMonths, formatYmd } from '../../../common/utils/stayTerm'
 import type { StudentCampaignOption, StudentCampaignState } from '../../../common/types'
 import { cohortLabel } from '../../registration-campaigns/utils/cohort'
 import { formatDateTime } from '../../../common/utils/date'
@@ -60,6 +61,15 @@ export function CampaignBanner({
               date: dateTime(option?.audience?.registrationEnd ?? campaign.registrationEnd),
             })}
           </span>
+          {campaign.stayStartDate && campaign.stayEndDate && (
+            <span className="soft-success status-badge ml-2">
+              {t('dormRegistration.stayTerm.term', {
+                start: formatYmd(campaign.stayStartDate),
+                end: formatYmd(campaign.stayEndDate),
+                months: formatMonths(campaign.stayMonths),
+              })}
+            </span>
+          )}
           {option?.audience && option.cohortRemaining !== null && (
             <span className="soft-primary status-badge ml-2">
               {t('dormRegistration.campaign.cohortRemaining', {
@@ -81,7 +91,10 @@ export function CampaignBanner({
             <table className="w-full min-w-[640px] border-collapse">
               <thead className="table-head text-app-muted">
                 <tr>
-                  {['audience', 'registration', 'checkIn'].map((key) => (
+                  {(campaign.stayStartDate
+                    ? ['audience', 'registration']
+                    : ['audience', 'registration', 'checkIn']
+                  ).map((key) => (
                     <th key={key} className="px-3 py-2 font-semibold">
                       {t(`dormRegistration.campaign.${key}`)}
                     </th>
@@ -95,9 +108,11 @@ export function CampaignBanner({
                     <td className="text-app px-3 py-2">
                       {dateTime(audience.registrationStart)} – {dateTime(audience.registrationEnd)}
                     </td>
-                    <td className="text-app px-3 py-2">
-                      {dateTime(audience.checkInStart)} – {dateTime(audience.checkInEnd)}
-                    </td>
+                    {!campaign.stayStartDate && (
+                      <td className="text-app px-3 py-2">
+                        {dateTime(audience.checkInStart)} – {dateTime(audience.checkInEnd)}
+                      </td>
+                    )}
                   </tr>
                 ))}
               </tbody>

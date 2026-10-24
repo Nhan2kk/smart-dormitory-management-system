@@ -12,6 +12,7 @@ import { DashboardTrendCard } from '../components/DashboardTrendCard'
 import { OpenIncidentsCard } from '../components/OpenIncidentsCard'
 import { PaymentStatusCard } from '../components/PaymentStatusCard'
 import { PendingTasksCard } from '../components/PendingTasksCard'
+import { StayTermAlerts } from '../components/StayTermAlerts'
 import { useAdminDashboard } from '../hooks/useAdminDashboard'
 import { toIntlLocale } from '../utils/format'
 import { readDashboardRange } from '../utils/period'
@@ -77,6 +78,7 @@ export function DashboardPage() {
       </header>
 
       <DashboardKpiRow data={data} loading={loading} />
+      {ready && <StayTermAlerts alerts={data.termAlerts} />}
 
       {!ready ? (
         <DashboardGridSkeleton />

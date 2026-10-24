@@ -48,6 +48,7 @@ import { overviewStateOf, readLastCheckInView, saveLastCheckInView } from '../ut
 import { registrationApi } from '../../dormitory-registration/api/registration.api'
 import { residencyRecordApi } from '../../records/api/residency-record.api'
 import { formatDate, formatDateTime } from '../../../common/utils/date'
+import { formatYmd } from '../../../common/utils/stayTerm'
 
 /** Số ảnh minh chứng tối đa cho một tài sản báo sự cố (= giới hạn 1 lần tải batch). */
 const MAX_EVIDENCE = 10
@@ -112,6 +113,8 @@ export function CheckInPage() {
   if (!record) return <CheckInStatusOverview residency={residency} registration={registration} />
 
   const locked = Boolean(record.lockedAt)
+  // Đơn theo kỳ: chỉ được kiểm tra tài sản và gửi biên bản từ ngày bắt đầu ở (khi giường đã bàn giao).
+  const notStarted = !locked && record.canSubmit === false
   const selectedAsset = record.assets.find((asset) => asset.id === reportAssetId) ?? null
   const allChecked = record.assets.every((asset) => asset.status !== 'unchecked')
   const issueCount = record.assets.filter((asset) => asset.status === 'issue').length
@@ -247,7 +250,7 @@ export function CheckInPage() {
         <div className="app-scrollbar min-h-[540px] overflow-y-auto xl:min-h-0">
           <AssetChecklist
             assets={record.assets}
-            locked={locked}
+            locked={locked || notStarted}
             savingAssetId={savingAssetId}
             onMarkOk={(id) => void markOk(id)}
             onReport={openReport}
@@ -289,6 +292,17 @@ export function CheckInPage() {
                     </ul>
                   </div>
                 ) : null}
+              </div>
+            ) : notStarted ? (
+              <div className="soft-warning mt-3 flex items-start gap-2 rounded-lg p-3">
+                <Info className="mt-0.5 shrink-0" size={16} />
+                <p>
+                  {record.bedHandoverPending
+                    ? t('checkIn.handoverPending')
+                    : t('checkIn.notStarted', {
+                        date: formatYmd(record.availableFrom ?? record.expectedCheckInDate),
+                      })}
+                </p>
               </div>
             ) : (
               <>

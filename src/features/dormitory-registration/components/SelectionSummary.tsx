@@ -14,9 +14,11 @@ import { useTranslation } from 'react-i18next'
 import type {
   DormRegistrationSelection,
   PricingPeriod,
+  RegistrationPricePreview,
   RegistrationRecord,
 } from '../../../common/types'
 import { PRICING_CONFIG } from '../../../common/constants'
+import { formatMonths, formatYmd, todayVn } from '../../../common/utils/stayTerm'
 import { Button } from '../../../common/components'
 import { formatRegistrationCountdown, isRegistrationPaid } from '../utils/registrationStatus'
 
@@ -32,6 +34,12 @@ interface SelectionSummaryProps {
   onCancelExisting?: () => void
   onGoToCheckIn?: () => void
   onStartNew?: () => void
+  /** Đợt đang chọn có kỳ lưu trú cố định: bỏ chọn 6 tháng / 1 năm, hiển thị cách tính. */
+  stayTermMode?: boolean
+  pricePreview?: RegistrationPricePreview | null
+  pricePreviewLoading?: boolean
+  /** Đơn hiện tại đã duyệt và có đợt kế tiếp đang mở: cho đăng ký kỳ sau (gia hạn). */
+  canRenew?: boolean
 }
 
 export function SelectionSummary({
@@ -46,18 +54,31 @@ export function SelectionSummary({
   onCancelExisting,
   onGoToCheckIn,
   onStartNew,
+  stayTermMode = false,
+  pricePreview = null,
+  pricePreviewLoading = false,
+  canRenew = false,
 }: SelectionSummaryProps) {
   const { t, i18n } = useTranslation()
   const { building, floor, room, bed, pricingPeriod } = selection
+  const locale = i18n.resolvedLanguage === 'en' ? 'en-US' : 'vi-VN'
 
-  const months = PRICING_CONFIG[pricingPeriod].months
+  // Đơn theo kỳ (đã gửi) hoặc đợt đang chọn có kỳ: tính tiền theo kỳ, không còn chọn 6 tháng / 1 năm.
+  const termRegistration = activeRegistration?.stayEndDate ? activeRegistration : null
+  const termMode = activeRegistration ? Boolean(termRegistration) : stayTermMode
+  const months = PRICING_CONFIG[pricingPeriod]?.months ?? 0
   const totalAmount = activeRegistration
     ? activeRegistration.totalAmount
-    : room
-      ? room.pricePerMonth * months
-      : 0
-  const formatMoney = (value: number) =>
-    new Intl.NumberFormat(i18n.resolvedLanguage === 'en' ? 'en-US' : 'vi-VN').format(value)
+    : termMode
+      ? (pricePreview?.totalAmount ?? 0)
+      : room
+        ? room.pricePerMonth * months
+        : 0
+  const formatMoney = (value: number) => new Intl.NumberFormat(locale).format(value)
+  const termStart = termRegistration?.termStartDate ?? pricePreview?.termStartDate
+  const termEnd = termRegistration?.termEndDate ?? pricePreview?.termEndDate
+  const billed = termRegistration?.billedMonths ?? pricePreview?.billedMonths
+  const total = termRegistration?.totalMonths ?? pricePreview?.totalMonths
 
   const summaryRows = [
     {
@@ -126,29 +147,62 @@ export function SelectionSummary({
 
         {/* Pricing section */}
         <div className="border-t border-app-border p-3 shadow-inner">
-          {/* Period selector */}
-          <div className="flex items-center justify-between border-b border-app-border px-3 py-2.5">
-            <span className="text-sm font-bold text-app">
-              {t('dormRegistration.summary.pricePeriod')}
-            </span>
-            {activeRegistration ? (
-              <span className="text-sm font-semibold text-app">
-                {t(PRICING_CONFIG[pricingPeriod].labelKey)}
+          {termMode ? (
+            <div className="space-y-2 border-b border-app-border px-3 py-2.5 text-sm">
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-app-muted">{t('dormRegistration.stayTerm.label')}</span>
+                <span className="text-app text-right font-semibold">
+                  {termStart && termEnd ? `${formatYmd(termStart)} – ${formatYmd(termEnd)}` : '—'}
+                </span>
+              </div>
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-app-muted">
+                  {t('dormRegistration.stayTerm.billedMonths')}
+                </span>
+                <span className="text-app font-semibold">
+                  {billed !== undefined && billed !== null
+                    ? t('dormRegistration.stayTerm.billedOf', {
+                        billed: formatMonths(billed, locale),
+                        total: formatMonths(total, locale),
+                      })
+                    : '—'}
+                </span>
+              </div>
+              {!activeRegistration && (
+                <p className="text-app-muted text-[13px]">
+                  <span className="font-semibold">{t('dormRegistration.stayTerm.how')}: </span>
+                  {pricePreviewLoading
+                    ? t('dormRegistration.stayTerm.calculating')
+                    : pricePreview
+                      ? `${pricePreview.explanation} × ${formatMoney(pricePreview.monthlyPrice)} ${t('dormRegistration.currency')}/${t('dormRegistration.stayTerm.month')}`
+                      : t('dormRegistration.stayTerm.pickRoom')}
+                </p>
+              )}
+            </div>
+          ) : (
+            <div className="flex items-center justify-between border-b border-app-border px-3 py-2.5">
+              <span className="text-sm font-bold text-app">
+                {t('dormRegistration.summary.pricePeriod')}
               </span>
-            ) : (
-              <select
-                value={pricingPeriod}
-                onChange={(e) => onChangePeriod(e.target.value as PricingPeriod)}
-                className="rounded-md border border-app-border bg-surface px-2 py-1 text-sm text-app-muted outline-none"
-              >
-                {(Object.keys(PRICING_CONFIG) as PricingPeriod[]).map((key) => (
-                  <option key={key} value={key}>
-                    {t(PRICING_CONFIG[key].labelKey)}
-                  </option>
-                ))}
-              </select>
-            )}
-          </div>
+              {activeRegistration ? (
+                <span className="text-sm font-semibold text-app">
+                  {t(PRICING_CONFIG[pricingPeriod].labelKey)}
+                </span>
+              ) : (
+                <select
+                  value={pricingPeriod}
+                  onChange={(e) => onChangePeriod(e.target.value as PricingPeriod)}
+                  className="rounded-md border border-app-border bg-surface px-2 py-1 text-sm text-app-muted outline-none"
+                >
+                  {(Object.keys(PRICING_CONFIG) as PricingPeriod[]).map((key) => (
+                    <option key={key} value={key}>
+                      {t(PRICING_CONFIG[key].labelKey)}
+                    </option>
+                  ))}
+                </select>
+              )}
+            </div>
+          )}
 
           {/* Total / Payment status */}
           {activeRegistration ? (
@@ -170,7 +224,9 @@ export function SelectionSummary({
                 {t('dormRegistration.summary.total')}
               </span>
               <span className="text-sm font-bold text-primary">
-                {room ? `${formatMoney(totalAmount)} ${t('dormRegistration.currency')}` : '—'}
+                {room && (!termMode || pricePreview)
+                  ? `${formatMoney(totalAmount)} ${t('dormRegistration.currency')}`
+                  : '—'}
               </span>
             </div>
           )}
@@ -186,6 +242,7 @@ export function SelectionSummary({
           onCancelExisting={onCancelExisting}
           onGoToCheckIn={onGoToCheckIn}
           onStartNew={onStartNew}
+          canRenew={canRenew}
         />
       ) : (
         <>
@@ -193,7 +250,7 @@ export function SelectionSummary({
           <button
             type="button"
             onClick={onPayNow}
-            disabled={isSubmitting}
+            disabled={isSubmitting || (termMode && !pricePreview)}
             className="bg-primary text-on-primary flex h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg px-8 text-sm font-semibold shadow-sm transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <CreditCard size={16} />
@@ -202,7 +259,7 @@ export function SelectionSummary({
           <button
             type="button"
             onClick={onPayLater}
-            disabled={isSubmitting}
+            disabled={isSubmitting || (termMode && !pricePreview)}
             className="border-primary bg-surface text-primary hover:bg-surface-muted flex h-11 shrink-0 cursor-pointer items-center justify-center rounded-lg border px-8 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50"
           >
             {t('dormRegistration.payLater')}
@@ -227,6 +284,7 @@ function ActiveRegistrationPanel({
   onCancelExisting,
   onGoToCheckIn,
   onStartNew,
+  canRenew = false,
 }: {
   registration: RegistrationRecord
   remainingMs: number | null
@@ -235,6 +293,7 @@ function ActiveRegistrationPanel({
   onCancelExisting?: () => void
   onGoToCheckIn?: () => void
   onStartNew?: () => void
+  canRenew?: boolean
 }) {
   const { t, i18n } = useTranslation()
   const { status } = registration
@@ -247,9 +306,25 @@ function ActiveRegistrationPanel({
   const totalAmount = new Intl.NumberFormat(
     i18n.resolvedLanguage === 'en' ? 'en-US' : 'vi-VN',
   ).format(registration.totalAmount)
+  // Đơn theo kỳ đã duyệt nhưng chưa tới ngày bắt đầu ở: nhận phòng từ ngày đó.
+  const notStarted =
+    status === 'approved' && registration.stayStartDate && registration.stayStartDate > todayVn()
 
   return (
     <div className="flex shrink-0 flex-col gap-3">
+      {notStarted && (
+        <div className="soft-primary rounded-lg p-3 text-left text-[13px]">
+          {t('dormRegistration.stayTerm.checkInFrom', {
+            date: formatYmd(registration.stayStartDate),
+          })}
+        </div>
+      )}
+      {registration.bedHandoverPending && (
+        <div className="soft-warning flex items-start gap-2 rounded-lg p-3 text-left text-[13px]">
+          <AlertTriangle size={16} className="mt-0.5 shrink-0" />
+          <p>{t('dormRegistration.stayTerm.handoverPending')}</p>
+        </div>
+      )}
       {isPendingPayment && (
         <div className="border-app-border bg-surface rounded-lg border p-4">
           <div className="flex items-center justify-between">
@@ -328,6 +403,17 @@ function ActiveRegistrationPanel({
         >
           {t('dormRegistration.existing.goToCheckIn')}
         </button>
+      )}
+
+      {canRenew && (
+        <Button
+          variant="secondary"
+          onClick={onStartNew}
+          className="flex cursor-pointer items-center justify-center gap-2"
+        >
+          <RotateCcw size={16} />
+          {t('dormRegistration.stayTerm.renew')}
+        </Button>
       )}
 
       {isExpired && (

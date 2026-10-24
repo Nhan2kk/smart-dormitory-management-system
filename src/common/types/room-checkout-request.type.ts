@@ -31,6 +31,8 @@ export type RoomCheckoutExtraCharge = {
 
 export type RoomCheckoutRequest = {
   id: string
+  /** normal: sinh viên tự gửi; term_end: hệ thống tạo trước khi hết kỳ 14 ngày (không tự hết hạn). */
+  requestType?: 'normal' | 'term_end'
   studentCode: string
   studentName: string
   faculty: string

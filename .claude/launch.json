@@ -26,6 +26,16 @@
       ],
       "port": 5173,
       "url": "http://localhost:5173"
+    },
+    {
+      "name": "vietrunner-marketplace",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": [
+        "/c",
+        "cd /d D:\\KNG_VietRunner\\vietrunner-marketplace&& npx vite --port 8090 --strictPort"
+      ],
+      "port": 8090,
+      "url": "http://localhost:8090"
     }
   ]
 }

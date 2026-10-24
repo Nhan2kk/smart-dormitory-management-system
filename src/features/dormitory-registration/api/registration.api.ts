@@ -1,7 +1,12 @@
 import { httpClient } from '../../../common/services/axios'
 import { isNotFoundError } from '../../../common/services/interceptor'
 import type { PaymentQr, PaymentStatus } from '../../../common/types/registration-payment.type'
-import type { PricingPeriod, RegistrationRecord, StudentCampaignState } from '../../../common/types'
+import type {
+  PricingPeriod,
+  RegistrationPricePreview,
+  RegistrationRecord,
+  StudentCampaignState,
+} from '../../../common/types'
 import type { BedAvailabilitySnapshot, BedHold } from '../types/bed-availability.type'
 
 export interface RegistrationCreateBody {
@@ -10,7 +15,8 @@ export interface RegistrationCreateBody {
   floorId: string
   roomId: string
   bedId: string
-  pricingPeriod: PricingPeriod
+  /** Chỉ dùng cho đợt cũ; đợt theo kỳ lưu trú bỏ trống. */
+  pricingPeriod?: PricingPeriod
 }
 
 export const registrationApi = {
@@ -61,17 +67,27 @@ export const registrationApi = {
     return httpClient<RegistrationRecord>(`/student/registrations/${id}`)
   },
 
-  async getAvailability(): Promise<BedAvailabilitySnapshot> {
+  /** `campaignId`: đợt theo kỳ lưu trú trả thêm giường đặt trước được. */
+  async getAvailability(campaignId?: string | null): Promise<BedAvailabilitySnapshot> {
     return httpClient<BedAvailabilitySnapshot>('/student/registrations/availability', {
       method: 'POST',
+      body: JSON.stringify({ campaignId: campaignId ?? null }),
     })
   },
 
   /** `renew`: tự gia hạn lượt đang giữ; lượt đã quá thời gian tối đa thì server báo BED_HOLD_EXPIRED. */
-  async holdBed(bedId: string, renew = false): Promise<BedHold> {
+  async holdBed(bedId: string, renew = false, campaignId?: string | null): Promise<BedHold> {
     return httpClient<BedHold>('/student/registrations/bed-holds', {
       method: 'POST',
-      body: JSON.stringify({ bedId, renew }),
+      body: JSON.stringify({ bedId, renew, campaignId: campaignId ?? null }),
+    })
+  },
+
+  /** Kỳ lưu trú, số tháng phải đóng, cách tính và số tiền trước khi gửi đăng ký (không lưu). */
+  async pricePreview(campaignId: string, roomId: string): Promise<RegistrationPricePreview> {
+    return httpClient<RegistrationPricePreview>('/student/registrations/price-preview', {
+      method: 'POST',
+      body: JSON.stringify({ campaignId, roomId }),
     })
   },
 

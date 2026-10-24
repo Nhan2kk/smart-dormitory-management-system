@@ -6,6 +6,9 @@ export const vi = {
     unsupported: 'Định dạng này chưa hỗ trợ xem trước. Hãy tải xuống để mở.',
   },
   registrationApplications: {
+    stayTerm: 'Kỳ lưu trú',
+    billedMonths: 'Đóng {{billed}}/{{total}} tháng',
+    bedHandoverPending: 'Chờ bàn giao giường',
     allCampaigns: 'Tất cả đợt đăng ký',
     allRooms: 'Tất cả phòng',
 
@@ -932,6 +935,7 @@ export const vi = {
       periods: {
         '6months': '6 tháng',
         '1year': '1 năm',
+        term: 'Theo kỳ lưu trú',
       },
     },
     detail: {
@@ -977,6 +981,8 @@ export const vi = {
       daysLeft: 'Còn {{count}} ngày',
       ended: 'Đã quá ngày dự kiến kết thúc',
       expectedEndHint: 'Tính từ ngày thanh toán đăng ký cộng thời hạn đăng ký.',
+      termEndHint: 'Ngày kết thúc kỳ lưu trú của đợt, chung cho mọi sinh viên trong đợt.',
+      stayTerm: 'Kỳ lưu trú',
     },
   },
   roomReport: {
@@ -1428,6 +1434,12 @@ export const vi = {
   },
   roomCheckout: {
     title: 'Yêu cầu trả phòng',
+    requestType: {
+      label: 'Loại yêu cầu',
+      all: 'Tất cả loại',
+      normal: 'Sinh viên gửi',
+      term_end: 'Hết kỳ',
+    },
     moreActions: 'Thao tác khác',
     stats: {
       total: 'Tổng yêu cầu',
@@ -2206,6 +2218,11 @@ export const vi = {
         empty: 'Chưa có dữ liệu tòa nhà',
         levels: { full: 'Gần đầy (≥ 95%)', normal: 'Bình thường', low: 'Còn nhiều chỗ (< 60%)' },
       },
+      termAlerts: {
+        endingWithoutNext:
+          'Kỳ {{name}} kết thúc ngày {{date}} (còn {{days}} ngày) nhưng chưa có đợt đăng ký kỳ sau',
+        uninspected: '{{count}} yêu cầu trả phòng Hết kỳ chưa kiểm tra ({{overdue}} đã quá ngày trả phòng)',
+      },
       pendingTasks: {
         title: 'Việc cần xử lý',
         empty: 'Không có việc tồn đọng',
@@ -2377,6 +2394,27 @@ export const vi = {
       SPECIFIC_DEADLINE: 'Hạn thanh toán cố định',
     },
     scopes: { ALL_BUILDINGS: 'Toàn KTX', SELECTED_BUILDINGS: 'Chọn tòa nhà' },
+    stayTerm: {
+      label: 'Kỳ lưu trú',
+      start: 'Ngày bắt đầu kỳ',
+      end: 'Ngày kết thúc kỳ',
+      monthsLabel: 'Số tháng của kỳ',
+      months: '{{count}} tháng',
+      rule: 'tự tính theo quy tắc 15 ngày, ngày kết thúc kỳ tính là ngày ở',
+      createNext: 'Tạo đợt kỳ sau',
+      createNextTitle: 'Tạo đợt kỳ sau của {{code}}',
+      prefillNote:
+        'Đã điền sẵn theo đợt hiện tại, bạn có thể sửa mọi giá trị. Gợi ý chỉ tiêu = {{capacity}} giường không bảo trì; đợt hiện tại có {{registered}} lượt đăng ký.',
+      status: { NOT_STARTED: 'Chưa bắt đầu kỳ', IN_TERM: 'Đang trong kỳ', ENDED: 'Đã kết thúc kỳ' },
+      errors: {
+        endBeforeStart: 'Ngày kết thúc kỳ phải sau ngày bắt đầu kỳ',
+        tooShort: 'Kỳ lưu trú phải dài ít nhất 1 tháng',
+        registrationTooLate: 'Phải kết thúc đăng ký trước ngày kết thúc kỳ ít nhất 24 giờ',
+      },
+      warnings: {
+        lateDay: 'Nên chọn ngày bắt đầu kỳ từ ngày 1 đến 28 để số tháng tính chính xác',
+      },
+    },
     table: {
       index: 'STT',
       code: 'Mã đợt',
@@ -2385,6 +2423,7 @@ export const vi = {
       quota: 'Tổng chỉ tiêu',
       registered: 'Đã đăng ký',
       checkInTime: 'Thời gian nhận phòng',
+      stayTerm: 'Kỳ lưu trú',
       audienceQuota: 'Chỉ tiêu',
       status: 'Trạng thái',
       actions: 'Thao tác',
@@ -2432,7 +2471,7 @@ export const vi = {
       allocationNote:
         'Đợt hiện chỉ áp dụng cho một nhóm "Tất cả sinh viên", dùng chung thời gian đăng ký và chỉ tiêu của đợt. Chỉ cần chọn thêm thời gian nhận phòng.',
       cohortNote:
-        'Mỗi khóa (năm học nhập học) có khung giờ đăng ký, thời gian nhận phòng và số lượt riêng. Sinh viên khóa khác sẽ được báo đợt này chỉ dành cho các khóa đã chọn.',
+        'Mỗi khóa (năm học nhập học) có khung giờ đăng ký và số lượt riêng. Sinh viên nhận phòng từ ngày bắt đầu ở, không còn thời gian nhận phòng của khóa. Sinh viên khóa khác sẽ được báo đợt này chỉ dành cho các khóa đã chọn.',
       cohort: 'Khóa',
       cohortQuota: 'Số lượt',
       cohortRegistrationStart: 'Ngày mở đăng ký',
@@ -2467,7 +2506,7 @@ export const vi = {
       loadError: 'Không tải được đợt đăng ký.',
       buildingsError: 'Không tải được danh sách tòa nhà.',
       invalidForm:
-        'Vui lòng nhập đủ thông tin cho từng khóa (khung giờ, nhận phòng, số lượt) và chọn phạm vi tòa nhà.',
+        'Vui lòng nhập kỳ lưu trú, đủ thông tin cho từng khóa (khung giờ, số lượt) và chọn phạm vi tòa nhà.',
       invalidTime: 'Thời gian không hợp lệ, vui lòng sửa các ô ngày đang báo lỗi.',
       duplicateCohort: 'Mỗi khóa chỉ được cấu hình một lần.',
       allCohortAlone: '"Tất cả các khóa" không dùng chung với các khóa cụ thể.',
@@ -2654,6 +2693,21 @@ export const vi = {
   },
   dormRegistration: {
     debtUnsettled: { action: 'Thanh toán công nợ' },
+    stayTerm: {
+      label: 'Kỳ lưu trú',
+      term: 'Kỳ {{start}} – {{end}} ({{months}} tháng)',
+      billedMonths: 'Số tháng phải đóng',
+      billedOf: '{{billed}} / {{total}} tháng',
+      how: 'Cách tính',
+      month: 'tháng',
+      calculating: 'Đang tính...',
+      pickRoom: 'Chọn phòng để xem số tiền',
+      availableFrom: 'Trống từ {{date}}',
+      checkInFrom: 'Nhận phòng từ ngày {{date}}.',
+      handoverPending:
+        'Giường chưa được bàn giao do người ở kỳ trước chưa hoàn tất trả phòng. BQL sẽ thông báo khi giường sẵn sàng.',
+      renew: 'Đăng ký kỳ sau',
+    },
     campaign: {
       until: 'Đăng ký đến {{date}}',
       show: 'Xem lịch nhận phòng',
@@ -3610,6 +3664,9 @@ export const vi = {
     },
   },
   checkIn: {
+    notStarted: 'Nhận phòng từ ngày {{date}}. Bạn có thể xem trước tài sản phòng, biên bản mở từ ngày bắt đầu ở.',
+    handoverPending:
+      'Giường chưa được bàn giao do người ở kỳ trước chưa hoàn tất trả phòng. BQL sẽ thông báo khi giường sẵn sàng.',
     overview: {
       currentPlaceHint: 'Thông tin phòng ở hiện tại',
       chosenPlaceHint: 'Theo đơn đăng ký của bạn',

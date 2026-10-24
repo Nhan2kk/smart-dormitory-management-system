@@ -206,7 +206,11 @@ function RecordDetails({
             <Info
               label={t('records.detail.stayPeriod')}
               value={
-                record.pricingPeriod ? t(`records.table.periods.${record.pricingPeriod}`) : '—'
+                record.pricingPeriod
+                  ? t(`records.table.periods.${record.pricingPeriod}`)
+                  : record.stayStartDate
+                    ? t('records.table.periods.term')
+                    : '—'
               }
             />
             <Info

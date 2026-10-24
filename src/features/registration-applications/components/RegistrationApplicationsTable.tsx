@@ -2,6 +2,7 @@ import { UserRoundCheck } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { DataTable, createActionsColumn } from '../../../common/components'
 import type { DataTableColumn, RegistrationRepresentativeRow } from '../../../common/types'
+import { formatMonths, formatYmd } from '../../../common/utils/stayTerm'
 export function RegistrationApplicationsTable({
   rows,
   total,
@@ -49,8 +50,39 @@ export function RegistrationApplicationsTable({
       header: t('registrationApplications.campaign'),
       render: (r) => [r.campaignCode, r.campaignName].filter(Boolean).join(' · ') || '—',
     },
+    {
+      key: 'stayTerm',
+      header: t('registrationApplications.stayTerm'),
+      render: (r) =>
+        r.stayStartDate && r.stayEndDate ? (
+          <span>
+            {formatYmd(r.stayStartDate)} – {formatYmd(r.stayEndDate)}
+            <span className="text-app-muted block text-xs">
+              {t('registrationApplications.billedMonths', {
+                billed: formatMonths(r.billedMonths),
+                total: formatMonths(r.totalMonths),
+              })}
+            </span>
+          </span>
+        ) : (
+          '—'
+        ),
+    },
     { key: 'room', header: t('roomUtility.room'), render: (r) => r.roomCode },
-    { key: 'bed', header: t('registrationApplications.bed'), render: (r) => r.bedCode },
+    {
+      key: 'bed',
+      header: t('registrationApplications.bed'),
+      render: (r) => (
+        <span className="flex flex-wrap items-center gap-1.5">
+          {r.bedCode}
+          {r.bedHandoverPending && (
+            <span className="soft-danger status-badge">
+              {t('registrationApplications.bedHandoverPending')}
+            </span>
+          )}
+        </span>
+      ),
+    },
     {
       key: 'status',
       dataColumn: 'status',

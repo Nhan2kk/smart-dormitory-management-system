@@ -25,6 +25,10 @@ export interface ResidencyRecordResponse {
   endedReason: string | null
   /** Thời hạn đăng ký của lần ở. */
   pricingPeriod: '6months' | '1year' | null
-  /** Ngày kết thúc lưu trú dự kiến = ngày thanh toán đăng ký + thời hạn đăng ký. */
+  /** Ngày hết hạn ở: ngày kết thúc kỳ (đơn theo kỳ) hoặc ngày thanh toán + thời hạn đăng ký (đơn cũ). */
   expectedEndDate: string | null
+  /** Ngày bắt đầu ở của lần ở theo kỳ lưu trú (yyyy-MM-dd). */
+  stayStartDate?: string | null
+  /** Giá tháng đang áp dụng. */
+  monthlyPrice?: number | null
 }

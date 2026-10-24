@@ -20,6 +20,8 @@ export interface BedAvailabilityCounts {
 interface Options {
   enabled: boolean
   gender: 'male' | 'female' | null
+  /** Đợt đang đăng ký: đợt theo kỳ lưu trú cho chọn cả giường đặt trước được. */
+  campaignId?: string | null
   /** Mỗi sự kiện giường (sau khi đã cập nhật số chỗ). */
   onEvent?: (event: BedAvailabilityEvent) => void
   /** Mất giường đang giữ: hết thời gian giữ tối đa, hoặc không gia hạn được (đã bị người khác lấy). */
@@ -30,8 +32,18 @@ interface Options {
  * Chọn giường realtime: tải số chỗ còn lại theo phòng/tầng/tòa, nghe `/topic/registration/beds` để cập nhật ngay,
  * và giữ tạm giường sinh viên đang chọn (tự gia hạn, tự nhả khi rời trang).
  */
-export function useBedAvailability({ enabled, gender, onEvent, onHoldLost }: Options) {
+export function useBedAvailability({
+  enabled,
+  gender,
+  campaignId = null,
+  onEvent,
+  onHoldLost,
+}: Options) {
   const [counts, setCounts] = useState<BedAvailabilityCounts | null>(null)
+  const [preBookable, setPreBookable] = useState<Record<string, string>>({})
+  const preBookableRef = useRef<Record<string, string>>({})
+  const campaignIdRef = useRef(campaignId)
+  const snapshotTimerRef = useRef<number | null>(null)
   const [heldBedIds, setHeldBedIds] = useState<Set<string>>(() => new Set())
   const [myHold, setMyHold] = useState<BedHold | null>(null)
   const myHoldRef = useRef<BedHold | null>(null)
@@ -41,6 +53,7 @@ export function useBedAvailability({ enabled, gender, onEvent, onHoldLost }: Opt
   const onEventRef = useRef(onEvent)
   const onHoldLostRef = useRef(onHoldLost)
   useEffect(() => {
+    campaignIdRef.current = campaignId
     genderRef.current = gender
     onEventRef.current = onEvent
     onHoldLostRef.current = onHoldLost
@@ -52,8 +65,10 @@ export function useBedAvailability({ enabled, gender, onEvent, onHoldLost }: Opt
   }, [])
 
   const reload = useCallback(async () => {
-    const snapshot = await registrationApi.getAvailability()
+    const snapshot = await registrationApi.getAvailability(campaignIdRef.current)
     setCounts({ rooms: snapshot.rooms, floors: snapshot.floors, buildings: snapshot.buildings })
+    preBookableRef.current = snapshot.preBookableBeds ?? {}
+    setPreBookable(preBookableRef.current)
     setHeldBedIds(new Set(snapshot.heldBedIds))
     if (lastOpRef.current === 'hold') updateHold(snapshot.myHold)
     // Lượt giữ còn sót từ lần mở trang trước (vd. tải lại trang) mà giờ không chọn giường nào: nhả luôn.
@@ -90,8 +105,27 @@ export function useBedAvailability({ enabled, gender, onEvent, onHoldLost }: Opt
         updateHold(null)
       }
       onEventRef.current?.(event)
+      // Số chỗ trong sự kiện không gồm giường đặt trước: tải lại ảnh chụp (gộp nhiều sự kiện liền nhau).
+      if (Object.keys(preBookableRef.current).length && snapshotTimerRef.current === null) {
+        snapshotTimerRef.current = window.setTimeout(() => {
+          snapshotTimerRef.current = null
+          void reload().catch(() => undefined)
+        }, 1500)
+      }
     },
-    [updateHold],
+    [reload, updateHold],
+  )
+
+  // Đổi đợt đang đăng ký: giường đặt trước được khác nhau theo kỳ của đợt.
+  useEffect(() => {
+    if (!enabled) return
+    void reload().catch(() => undefined)
+  }, [campaignId, enabled, reload])
+  useEffect(
+    () => () => {
+      if (snapshotTimerRef.current !== null) window.clearTimeout(snapshotTimerRef.current)
+    },
+    [],
   )
 
   useEffect(() => {
@@ -110,7 +144,7 @@ export function useBedAvailability({ enabled, gender, onEvent, onHoldLost }: Opt
     async (bedId: string) => {
       const seq = ++seqRef.current
       lastOpRef.current = 'hold'
-      const result = await registrationApi.holdBed(bedId, false)
+      const result = await registrationApi.holdBed(bedId, false, campaignIdRef.current)
       if (seq !== seqRef.current) {
         // Đã bấm giường khác/nhả trong lúc chờ: nhả lại phòng khi server xử lý lệnh nhả trước lệnh giữ này.
         if ((lastOpRef.current as string) === 'release')
@@ -145,7 +179,7 @@ export function useBedAvailability({ enabled, gender, onEvent, onHoldLost }: Opt
     const timer = window.setInterval(() => {
       const seq = seqRef.current
       registrationApi
-        .holdBed(heldBedId, true)
+        .holdBed(heldBedId, true, campaignIdRef.current)
         .then((result) => {
           if (seq === seqRef.current) updateHold(result)
         })
@@ -203,6 +237,7 @@ export function useBedAvailability({ enabled, gender, onEvent, onHoldLost }: Opt
 
   return {
     counts: enabled ? counts : null,
+    preBookable: enabled ? preBookable : {},
     heldBedIds,
     myHoldBedId: heldBedId,
     holdDeadline,

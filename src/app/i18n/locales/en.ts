@@ -6,6 +6,9 @@ export const en = {
     unsupported: 'Preview is unavailable for this format. Download the file to open it.',
   },
   registrationApplications: {
+    stayTerm: 'Stay term',
+    billedMonths: 'Paid {{billed}}/{{total}} months',
+    bedHandoverPending: 'Bed handover pending',
     allCampaigns: 'All registration campaigns',
     allRooms: 'All rooms',
 
@@ -929,6 +932,7 @@ export const en = {
       expectedEnd: 'Expected end',
       periods: {
         '6months': '6 months',
+        term: 'By stay term',
         '1year': '1 year',
       },
     },
@@ -975,6 +979,8 @@ export const en = {
       daysLeft: '{{count}} days left',
       ended: 'Past the expected end date',
       expectedEndHint: 'Payment date of the registration plus the registration term.',
+      termEndHint: 'The end date of the campaign stay term, shared by every student of the campaign.',
+      stayTerm: 'Stay term',
     },
   },
   roomReport: {
@@ -1429,6 +1435,12 @@ export const en = {
   },
   roomCheckout: {
     title: 'Room checkout requests',
+    requestType: {
+      label: 'Request type',
+      all: 'All types',
+      normal: 'Submitted by student',
+      term_end: 'Term end',
+    },
     moreActions: 'More actions',
     stats: {
       total: 'Total requests',
@@ -2211,6 +2223,11 @@ export const en = {
         empty: 'No building data yet',
         levels: { full: 'Nearly full (≥ 95%)', normal: 'Normal', low: 'Plenty of space (< 60%)' },
       },
+      termAlerts: {
+        endingWithoutNext:
+          'Term {{name}} ends on {{date}} ({{days}} days left) but has no next-term registration campaign',
+        uninspected: '{{count}} term-end checkout requests not inspected yet ({{overdue}} past checkout date)',
+      },
       pendingTasks: {
         title: 'Needs attention',
         empty: 'Nothing pending',
@@ -2377,6 +2394,27 @@ export const en = {
       SPECIFIC_DEADLINE: 'Fixed payment deadline',
     },
     scopes: { ALL_BUILDINGS: 'All buildings', SELECTED_BUILDINGS: 'Selected buildings' },
+    stayTerm: {
+      label: 'Stay term',
+      start: 'Term start date',
+      end: 'Term end date',
+      monthsLabel: 'Months in term',
+      months: '{{count}} months',
+      rule: 'computed with the 15-day rule, the end date counts as a stay day',
+      createNext: 'Create next-term campaign',
+      createNextTitle: 'Next-term campaign of {{code}}',
+      prefillNote:
+        'Prefilled from the current campaign; every value can be edited. Suggested quota = {{capacity}} usable beds; the current campaign has {{registered}} registrations.',
+      status: { NOT_STARTED: 'Term not started', IN_TERM: 'In term', ENDED: 'Term ended' },
+      errors: {
+        endBeforeStart: 'The term end date must be after the term start date',
+        tooShort: 'The stay term must be at least 1 month long',
+        registrationTooLate: 'Registration must close at least 24 hours before the term end date',
+      },
+      warnings: {
+        lateDay: 'Pick a term start day from 1 to 28 so months are counted accurately',
+      },
+    },
     table: {
       index: 'No.',
       code: 'Campaign code',
@@ -2385,6 +2423,7 @@ export const en = {
       quota: 'Total quota',
       registered: 'Registered',
       checkInTime: 'Check-in period',
+      stayTerm: 'Stay term',
       audienceQuota: 'Quota',
       status: 'Status',
       actions: 'Actions',
@@ -2432,7 +2471,7 @@ export const en = {
       allocationNote:
         'The campaign now applies to a single "All students" group, sharing the campaign\'s registration schedule and quota. Only the check-in schedule needs to be set.',
       cohortNote:
-        'Each cohort (enrollment academic year) has its own registration window, check-in period and quota. Students of other cohorts are told this campaign is only for the selected cohorts.',
+        'Each cohort (enrollment academic year) has its own registration window and quota. Students check in from their stay start date; there is no per-cohort check-in period. Students of other cohorts are told this campaign is only for the selected cohorts.',
       cohort: 'Cohort',
       cohortQuota: 'Quota',
       cohortRegistrationStart: 'Registration opens',
@@ -2654,6 +2693,21 @@ export const en = {
   },
   dormRegistration: {
     debtUnsettled: { action: 'Pay outstanding debt' },
+    stayTerm: {
+      label: 'Stay term',
+      term: 'Term {{start}} – {{end}} ({{months}} months)',
+      billedMonths: 'Months to pay',
+      billedOf: '{{billed}} / {{total}} months',
+      how: 'How it is calculated',
+      month: 'month',
+      calculating: 'Calculating...',
+      pickRoom: 'Pick a room to see the amount',
+      availableFrom: 'Free from {{date}}',
+      checkInFrom: 'Check-in opens on {{date}}.',
+      handoverPending:
+        'The bed has not been handed over yet because the previous resident has not finished checking out. You will be notified when it is ready.',
+      renew: 'Register for next term',
+    },
     campaign: {
       until: 'Registration until {{date}}',
       show: 'View check-in schedule',
@@ -3621,6 +3675,9 @@ export const en = {
     },
   },
   checkIn: {
+    notStarted: 'Check-in opens on {{date}}. You can preview the room assets; the handover form opens on your stay start date.',
+    handoverPending:
+      'The bed has not been handed over yet because the previous resident has not finished checking out. You will be notified when it is ready.',
     overview: {
       currentPlaceHint: 'Current accommodation',
       chosenPlaceHint: 'From your registration',

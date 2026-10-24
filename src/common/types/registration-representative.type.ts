@@ -13,6 +13,13 @@ export type RegistrationRepresentativeRow = {
   representativeId: string | null
   representativeName: string | null
   currentResident: boolean
+  /** Kỳ lưu trú của đơn (yyyy-MM-dd); null với đơn cũ 6/12 tháng. */
+  stayStartDate?: string | null
+  stayEndDate?: string | null
+  billedMonths?: number | null
+  totalMonths?: number | null
+  /** Tới ngày bắt đầu ở nhưng giường còn người cũ. */
+  bedHandoverPending?: boolean
 }
 export type RegistrationRepresentativeQuery = {
   page: number

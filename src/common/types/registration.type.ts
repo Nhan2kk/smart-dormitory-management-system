@@ -47,6 +47,8 @@ export interface DormBed {
   status: BedStatus
   bunkLevel?: 1 | 2 // 1 = bottom, 2 = top (for bunk beds)
   studentName?: string
+  /** Giường đang có người nhưng đặt trước được cho kỳ của đợt: trống từ ngày này (yyyy-MM-dd). */
+  availableFrom?: string
 }
 
 export interface DormRegistrationSelection {
@@ -73,7 +75,8 @@ export interface RegistrationRecord {
   roomCode: string
   bedId: string
   bedCode: string
-  pricingPeriod: PricingPeriod
+  /** null với đơn của đợt theo kỳ lưu trú cố định. */
+  pricingPeriod: PricingPeriod | null
   totalAmount: number
   status: RegistrationStatus
   paymentDeadline: string | null
@@ -83,4 +86,31 @@ export interface RegistrationRecord {
   processedAt: string | null
   createdAt: string
   updatedAt: string
+  /** Kỳ lưu trú của đợt (yyyy-MM-dd); null với đơn cũ 6/12 tháng. */
+  termStartDate?: string | null
+  termEndDate?: string | null
+  /** Ngày bắt đầu ở = max(ngày bắt đầu kỳ, ngày đăng ký); ngày hết hạn ở = ngày kết thúc kỳ. */
+  stayStartDate?: string | null
+  stayEndDate?: string | null
+  totalMonths?: number | null
+  billedMonths?: number | null
+  monthlyPrice?: number | null
+  bedHandoverPending?: boolean
+  bedHandedOverAt?: string | null
+}
+
+/** Xem trước số tiền đăng ký theo kỳ lưu trú (POST /student/registrations/price-preview). */
+export interface RegistrationPricePreview {
+  campaignId: string
+  roomId: string
+  termStartDate: string
+  termEndDate: string
+  stayStartDate: string
+  totalMonths: number
+  billedMonths: number
+  monthlyPrice: number
+  totalAmount: number
+  beforeTerm: boolean
+  explanation: string
+  registrationDate: string
 }
