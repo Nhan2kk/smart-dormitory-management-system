@@ -28,6 +28,8 @@ type SearchToolbarProps<F> = {
   actions?: ReactNode
   advancedTitle?: string
   className?: string
+  /** Stretch the keyword field across its available container. */
+  fullWidth?: boolean
 }
 
 /**
@@ -48,6 +50,7 @@ export function SearchToolbar<F>({
   actions,
   advancedTitle,
   className = '',
+  fullWidth = false,
 }: SearchToolbarProps<F>) {
   const { t } = useTranslation()
   const [text, setText] = useState(keyword)
@@ -75,8 +78,13 @@ export function SearchToolbar<F>({
     <div className={`flex flex-col gap-2 ${className}`}>
       <div className="flex flex-wrap items-center gap-2">
         {onSearch && (
-          <form onSubmit={submit} className="flex w-full min-w-0 items-center gap-2 sm:w-auto">
-            <div className="border-app-border bg-surface focus-within:ring-primary/30 flex min-w-0 flex-1 items-center gap-2 rounded-lg border px-3 focus-within:ring-2 sm:w-[300px] sm:flex-none">
+          <form
+            onSubmit={submit}
+            className={`flex w-full min-w-0 items-center gap-2 ${fullWidth ? 'sm:flex-1' : 'sm:w-auto'}`}
+          >
+            <div
+              className={`border-app-border bg-surface focus-within:ring-primary/30 flex min-w-0 flex-1 items-center gap-2 rounded-lg border px-3 focus-within:ring-2 ${fullWidth ? '' : 'sm:w-[300px] sm:flex-none'}`}
+            >
               <Search className="text-app-muted shrink-0" size={16} />
               <input
                 value={text}

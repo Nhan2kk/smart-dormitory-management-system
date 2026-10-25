@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { BookOpen } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router'
 import { useAppStore } from '../../../app/store'
@@ -11,6 +12,9 @@ import { HelpOverview } from '../components/HelpOverview'
 import { HelpArticleView } from '../components/HelpArticleView'
 import { HelpSupportCard } from '../components/HelpSupportCard'
 import { HELP_ARTICLES } from '../data/articles'
+import { HelpIcon } from '../components/HelpIcon'
+import { HelpIllustration } from '../components/HelpIllustration'
+import '../help.css'
 
 /** Shared screen composition; content and actions are scoped to the authenticated role. */
 export function HelpPage() {
@@ -37,16 +41,23 @@ export function HelpPage() {
       return next
     })
   return (
-    <div className="flex h-full min-h-0 flex-col gap-4 text-[13px]">
-      <header className="flex shrink-0 items-center justify-between gap-3">
-        <h1 className="text-app text-[22px] font-semibold">{t(`help.roles.${user.role}`)}</h1>
+    <div className="help-page flex h-full min-h-0 flex-col gap-4 text-[13px]">
+      {!selected && <HelpIllustration />}
+      <header className="help-heading flex shrink-0 items-center gap-4">
+        <span className="help-title-icon help-icon">
+          <HelpIcon icon={BookOpen} />
+        </span>
+        <div className="min-w-0">
+          <h1 className="text-app text-[22px] font-semibold">{t(`help.roles.${user.role}`)}</h1>
+          <p className="text-app-muted mt-2 text-[13px]">{t(`help.intro.${user.role}`)}</p>
+        </div>
       </header>
       <div
         key={`${user.id}:${selected?.id ?? 'overview'}`}
-        className="app-scrollbar min-h-0 flex-1 overflow-y-auto pb-2"
+        className="[scrollbar-width:none] [&::-webkit-scrollbar]:hidden min-h-0 flex-1 overflow-y-auto pb-2 lg:overflow-hidden"
       >
-        <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_280px]">
-          <div className="flex min-w-0 flex-col gap-4">
+        <div className="grid items-start gap-3 lg:h-full lg:min-h-0 lg:grid-cols-[minmax(0,1fr)_280px] lg:items-stretch 2xl:grid-cols-[minmax(0,1fr)_320px]">
+          <div className="[scrollbar-width:none] [&::-webkit-scrollbar]:hidden flex min-h-0 min-w-0 flex-col gap-3 lg:overflow-y-auto">
             {selected ? (
               <HelpArticleView
                 key={selected.id}
@@ -70,10 +81,6 @@ export function HelpPage() {
               </section>
             ) : (
               <>
-                <section {...rise(0, 'border-app-border bg-surface rounded-xl border p-4')}>
-                  <p className="text-app">{t(`help.intro.${user.role}`)}</p>
-                  <p className="text-app-muted mt-2">{t('help.permissionNote')}</p>
-                </section>
                 <HelpOverview
                   articles={articles}
                   keyword={keyword}

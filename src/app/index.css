@@ -4,6 +4,28 @@
   box-sizing: border-box;
 }
 
+@layer base {
+  :where(
+      button,
+      a[href],
+      summary,
+      select,
+      [role='button'],
+      input[type='checkbox'],
+      input[type='radio'],
+      input[type='button'],
+      input[type='submit'],
+      input[type='reset']
+    ):not(:disabled):not([aria-disabled='true']) {
+    cursor: pointer;
+  }
+
+  :where(button, select, input, textarea):disabled,
+  :where(button, a, [role='button'])[aria-disabled='true'] {
+    cursor: not-allowed;
+  }
+}
+
 html {
   background: var(--color-canvas);
 }

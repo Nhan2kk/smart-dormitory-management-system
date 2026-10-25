@@ -12,6 +12,12 @@ export type HelpArticle = {
 }
 
 export type HelpFeedback = Record<string, 'helpful' | 'more'>
+export type HelpIconProps = {
+  icon: LucideIcon
+  articleId?: string
+  tone?: number
+  compact?: boolean
+}
 
 export type HelpOverviewProps = {
   articles: HelpArticle[]
