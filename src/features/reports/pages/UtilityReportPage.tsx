@@ -24,19 +24,30 @@ import {
 } from '../../../common/components'
 import { PERMISSIONS } from '../../../common/constants'
 import { UtilityReportTable } from '../components/UtilityReportTable'
-import { electricityUsage, totalCost, waterUsage } from '../utils'
+import { useUtilityReport } from '../hooks/useUtilityReport'
+import { electricityChange, electricityUsage, totalCost, waterUsage } from '../utils'
 import type { UtilityRoomReading } from '../../../common/types'
 
-// No utility report API is connected yet; never display generated client-side readings.
-const reportRows: UtilityRoomReading[] = []
-const UTILITY_BUILDINGS: string[] = []
-const UTILITY_FLOORS: number[] = []
+/** Mức thay đổi điện tiêu thụ (%) so với kỳ trước được coi là bất thường. */
+const ANOMALY_THRESHOLD = 30
+const TREND_MONTHS = 6
+
+const isAnomaly = (row: UtilityRoomReading) => {
+  const change = electricityChange(row)
+  return change !== null && Math.abs(change) >= ANOMALY_THRESHOLD
+}
+const uniqueSorted = (values: string[]) =>
+  Array.from(new Set(values.filter(Boolean))).sort((a, b) =>
+    a.localeCompare(b, undefined, { numeric: true }),
+  )
 
 type ReportFilters = { building: string; floor: string; room: string; paymentStatus: string }
 
 export function UtilityReportPage() {
   const { t, i18n } = useTranslation()
-  const [month, setMonth] = useState('6')
+  const today = new Date()
+  const [year, setYear] = useState(today.getFullYear())
+  const [month, setMonth] = useState(String(today.getMonth() + 1))
   const [building, setBuilding] = useState('all')
   const [floor, setFloor] = useState('all')
   const [room, setRoom] = useState('all')
@@ -48,7 +59,22 @@ export function UtilityReportPage() {
   const locale = i18n.resolvedLanguage === 'en' ? 'en-US' : 'vi-VN'
   const formatNumber = useMemo(() => new Intl.NumberFormat(locale), [locale])
   const displayBuilding = (value: string) =>
-    t('utilityReport.buildingLabel', { name: value.replace('Tòa ', '') })
+    value ? t('utilityReport.buildingLabel', { name: value.replace(/^Tòa\s+/i, '') }) : '—'
+  const { data, loading } = useUtilityReport(year)
+  const reportRows = data.rows
+  const yearOptions = data.availableYears.includes(year)
+    ? data.availableYears
+    : [year, ...data.availableYears].sort((a, b) => b - a)
+  const buildings = useMemo(() => uniqueSorted(reportRows.map((row) => row.building)), [reportRows])
+  const floors = useMemo(
+    () =>
+      uniqueSorted(
+        reportRows
+          .filter((row) => building === 'all' || row.building === building)
+          .map((row) => row.floor),
+      ),
+    [building, reportRows],
+  )
 
   const availableRooms = useMemo(
     () =>
@@ -58,50 +84,28 @@ export function UtilityReportPage() {
             .filter(
               (row) =>
                 (building === 'all' || row.building === building) &&
-                (floor === 'all' || row.floor === Number(floor)),
+                (floor === 'all' || row.floor === floor),
             )
             .map((row) => row.room),
         ),
-      ).sort(),
-    [building, floor],
+      ).sort((a, b) => a.localeCompare(b, undefined, { numeric: true })),
+    [building, floor, reportRows],
   )
 
-  const getPreviousUsage = (row: UtilityRoomReading) => {
-    const previous = reportRows.find(
-      (item) =>
-        item.room === row.room &&
-        item.month === Math.max(1, row.month - 1) &&
-        item.year === row.year,
-    )
-    return previous ? electricityUsage(previous) : electricityUsage(row)
-  }
+  const matchesScope = (row: UtilityRoomReading) =>
+    (building === 'all' || row.building === building) &&
+    (floor === 'all' || row.floor === floor) &&
+    (room === 'all' || row.room === room) &&
+    (paymentStatus === 'all' || row.paymentStatus === paymentStatus)
 
-  const getChange = (row: UtilityRoomReading) => {
-    const previous = getPreviousUsage(row)
-    return previous === 0
-      ? 0
-      : Number((((electricityUsage(row) - previous) / previous) * 100).toFixed(1))
-  }
+  const scopeRows = reportRows.filter((row) => row.month === Number(month) && matchesScope(row))
 
-  const scopeRows = useMemo(
-    () =>
-      reportRows.filter(
-        (row) =>
-          row.month === Number(month) &&
-          (building === 'all' || row.building === building) &&
-          (floor === 'all' || row.floor === Number(floor)) &&
-          (room === 'all' || row.room === room) &&
-          (paymentStatus === 'all' || row.paymentStatus === paymentStatus),
-      ),
-    [building, floor, month, paymentStatus, room],
-  )
-
-  const anomalyCount = scopeRows.filter((row) => Math.abs(getChange(row)) >= 30).length
+  const anomalyCount = scopeRows.filter(isAnomaly).length
   const normalizedKeyword = keyword.trim().toLocaleLowerCase(locale)
   const tableRows = scopeRows.filter(
     (row) =>
       (!normalizedKeyword || row.room.toLocaleLowerCase(locale).includes(normalizedKeyword)) &&
-      (!onlyAnomalies || Math.abs(getChange(row)) >= 30),
+      (!onlyAnomalies || isAnomaly(row)),
   )
   const safePage = Math.min(page, Math.max(1, Math.ceil(tableRows.length / pageSize)))
 
@@ -114,19 +118,13 @@ export function UtilityReportPage() {
   const outstanding = grandTotal - collected
   const collectedRate = grandTotal === 0 ? 0 : Number(((collected / grandTotal) * 100).toFixed(1))
 
+  const trendLength = Math.min(TREND_MONTHS, Number(month))
   const trendMonths = Array.from(
-    { length: Math.min(6, Number(month)) },
-    (_, index) => Number(month) - Math.min(6, Number(month)) + index + 1,
+    { length: trendLength },
+    (_, index) => Number(month) - trendLength + index + 1,
   )
   const trendData = trendMonths.map((itemMonth) => {
-    const rows = reportRows.filter(
-      (row) =>
-        row.month === itemMonth &&
-        (building === 'all' || row.building === building) &&
-        (floor === 'all' || row.floor === Number(floor)) &&
-        (room === 'all' || row.room === room) &&
-        (paymentStatus === 'all' || row.paymentStatus === paymentStatus),
-    )
+    const rows = reportRows.filter((row) => row.month === itemMonth && matchesScope(row))
     return {
       month: t('utilityReport.shortMonth', { month: itemMonth }),
       electricity: rows.reduce((total, row) => total + electricityUsage(row), 0),
@@ -140,19 +138,11 @@ export function UtilityReportPage() {
   const expenseData = [
     { key: 'electricity', value: electricityTotal, className: 'fill-primary' },
     { key: 'water', value: waterTotal, className: 'fill-secondary' },
-    { key: 'service', value: serviceTotal, className: 'fill-warning' },
+    // Hóa đơn điện nước phòng hiện chưa có phí dịch vụ; chỉ hiện khi có phát sinh.
+    ...(serviceTotal > 0
+      ? [{ key: 'service', value: serviceTotal, className: 'fill-warning' }]
+      : []),
   ]
-
-  if (reportRows.length === 0) {
-    return (
-      <section className="flex h-full flex-col gap-3">
-        <h1 className="text-app text-[22px] font-semibold">{t('utilityReport.title')}</h1>
-        <div className="border-app-border bg-surface text-app-muted rounded-xl border p-8 text-center">
-          {t('common.noData')}
-        </div>
-      </section>
-    )
-  }
 
   const advancedFilters: ReportFilters = { building, floor, room, paymentStatus }
   const defaultAdvancedFilters: ReportFilters = {
@@ -167,14 +157,11 @@ export function UtilityReportPage() {
   > = {
     building: [
       { value: 'all', label: t('utilityReport.filters.allBuildings') },
-      ...UTILITY_BUILDINGS.map((value) => ({ value, label: displayBuilding(value) })),
+      ...buildings.map((value) => ({ value, label: displayBuilding(value) })),
     ],
     floor: [
       { value: 'all', label: t('utilityReport.filters.allFloors') },
-      ...UTILITY_FLOORS.map((value) => ({
-        value: String(value),
-        label: t('utilityReport.floorLabel', { floor: value }),
-      })),
+      ...floors.map((value) => ({ value, label: value })),
     ],
     room: [
       { value: 'all', label: t('utilityReport.filters.allRooms') },
@@ -184,6 +171,7 @@ export function UtilityReportPage() {
       { value: 'all', label: t('utilityReport.filters.allStatuses') },
       { value: 'paid', label: t('utilityReport.status.paid') },
       { value: 'unpaid', label: t('utilityReport.status.unpaid') },
+      { value: 'overdue', label: t('utilityReport.status.overdue') },
     ],
   }
 
@@ -207,6 +195,20 @@ export function UtilityReportPage() {
           leading={
             <div className="flex flex-wrap items-center gap-2">
               <Dropdown
+                value={String(year)}
+                onChange={(value) => {
+                  setYear(Number(value))
+                  setBuilding('all')
+                  setFloor('all')
+                  setRoom('all')
+                  setPage(1)
+                }}
+                options={yearOptions.map((value) => ({
+                  value: String(value),
+                  label: t('utilityReport.year', { year: value }),
+                }))}
+              />
+              <Dropdown
                 value={month}
                 onChange={(value) => {
                   setMonth(value)
@@ -214,7 +216,7 @@ export function UtilityReportPage() {
                 }}
                 options={Array.from({ length: 12 }, (_, index) => ({
                   value: String(index + 1),
-                  label: t('utilityReport.month', { month: index + 1, year: 2026 }),
+                  label: t('utilityReport.month', { month: index + 1, year }),
                 }))}
               />
             </div>
@@ -306,7 +308,9 @@ export function UtilityReportPage() {
           icon={ReceiptText}
           label={t('utilityReport.metrics.outstanding')}
           value={`${formatNumber.format(outstanding)} ${t('utilityReport.currency')}`}
-          note={{ text: `${Number((100 - collectedRate).toFixed(1))}%` }}
+          note={{
+            text: `${grandTotal === 0 ? 0 : Number((100 - collectedRate).toFixed(1))}%`,
+          }}
           tone="red"
         />
       </StatCardGrid>
@@ -483,9 +487,9 @@ export function UtilityReportPage() {
 
         <UtilityReportTable
           rows={tableRows}
+          loading={loading}
           formatNumber={(value) => formatNumber.format(value)}
           displayBuilding={displayBuilding}
-          getChange={getChange}
           pagination={{
             currentPage: safePage,
             pageSize,

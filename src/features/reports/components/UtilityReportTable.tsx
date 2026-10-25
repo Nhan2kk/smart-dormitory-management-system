@@ -5,24 +5,31 @@ import type {
   DataTablePagination,
   UtilityRoomReading,
 } from '../../../common/types'
-import { electricityUsage, totalCost, waterUsage } from '../utils'
+import { electricityChange, electricityUsage, totalCost, waterUsage } from '../utils'
 
 type UtilityReportTableProps = {
   rows: UtilityRoomReading[]
+  loading: boolean
   pagination: DataTablePagination
   formatNumber: (value: number) => string
   displayBuilding: (value: string) => string
-  getChange: (row: UtilityRoomReading) => number
+}
+
+const STATUS_CLASS: Record<UtilityRoomReading['paymentStatus'], string> = {
+  paid: 'soft-success',
+  unpaid: 'soft-warning',
+  overdue: 'soft-danger',
 }
 
 export function UtilityReportTable({
   rows,
+  loading,
   pagination,
   formatNumber,
   displayBuilding,
-  getChange,
 }: UtilityReportTableProps) {
   const { t } = useTranslation()
+  const formatReading = (value: number | null) => (value === null ? '—' : formatNumber(value))
   const sum = (pick: (row: UtilityRoomReading) => number) =>
     formatNumber(rows.reduce((total, row) => total + pick(row), 0))
 
@@ -57,23 +64,23 @@ export function UtilityReportTable({
       align: 'center',
       width: 80,
       sortValue: (row) => row.floor,
-      render: (row) => row.floor,
+      render: (row) => row.floor || '—',
     },
     {
       key: 'previousElectricity',
       header: t('utilityReport.table.previousElectricity'),
       align: 'center',
       width: 140,
-      sortValue: (row) => row.previousElectricity,
-      render: (row) => formatNumber(row.previousElectricity),
+      sortValue: (row) => row.previousElectricity ?? -1,
+      render: (row) => formatReading(row.previousElectricity),
     },
     {
       key: 'currentElectricity',
       header: t('utilityReport.table.currentElectricity'),
       align: 'center',
       width: 140,
-      sortValue: (row) => row.currentElectricity,
-      render: (row) => formatNumber(row.currentElectricity),
+      sortValue: (row) => row.currentElectricity ?? -1,
+      render: (row) => formatReading(row.currentElectricity),
     },
     {
       key: 'electricityUsage',
@@ -89,9 +96,10 @@ export function UtilityReportTable({
       header: t('utilityReport.table.compared'),
       align: 'center',
       width: 140,
-      sortValue: getChange,
+      sortValue: (row) => electricityChange(row) ?? Number.NEGATIVE_INFINITY,
       render: (row) => {
-        const change = getChange(row)
+        const change = electricityChange(row)
+        if (change === null) return <span className="text-app-muted">—</span>
         return (
           <span
             className={
@@ -112,16 +120,16 @@ export function UtilityReportTable({
       header: t('utilityReport.table.previousWater'),
       align: 'center',
       width: 140,
-      sortValue: (row) => row.previousWater,
-      render: (row) => formatNumber(row.previousWater),
+      sortValue: (row) => row.previousWater ?? -1,
+      render: (row) => formatReading(row.previousWater),
     },
     {
       key: 'currentWater',
       header: t('utilityReport.table.currentWater'),
       align: 'center',
       width: 125,
-      sortValue: (row) => row.currentWater,
-      render: (row) => formatNumber(row.currentWater),
+      sortValue: (row) => row.currentWater ?? -1,
+      render: (row) => formatReading(row.currentWater),
     },
     {
       key: 'waterUsage',
@@ -148,9 +156,7 @@ export function UtilityReportTable({
       align: 'center',
       width: 140,
       render: (row) => (
-        <span
-          className={`${row.paymentStatus === 'paid' ? 'soft-success' : 'soft-danger'} status-badge`}
-        >
+        <span className={`${STATUS_CLASS[row.paymentStatus]} status-badge`}>
           {t(`utilityReport.status.${row.paymentStatus}`)}
         </span>
       ),
@@ -163,6 +169,7 @@ export function UtilityReportTable({
       rows={rows}
       columns={columns}
       getRowKey={(row) => row.id}
+      isLoading={loading}
       emptyContent={t('utilityReport.table.empty')}
       pagination={pagination}
       summaryRow={{

@@ -1095,6 +1095,7 @@ export const en = {
     buildingLabel: 'Building {{name}}',
     floorLabel: 'Floor {{floor}}',
     month: 'Month {{month}}/{{year}}',
+    year: 'Year {{year}}',
     shortMonth: 'M{{month}}',
     filters: {
       allBuildings: 'All buildings',
@@ -1112,7 +1113,7 @@ export const en = {
       collected: 'Collected',
       outstanding: 'Outstanding',
       selectedPeriod: 'Within the selected scope',
-      electricityWaterService: 'Electricity, water and service fees',
+      electricityWaterService: 'Electricity and water charges',
     },
     expenses: {
       electricity: 'Electricity',
@@ -1126,18 +1127,19 @@ export const en = {
     status: {
       paid: 'Collected',
       unpaid: 'Outstanding',
+      overdue: 'Overdue',
     },
     table: {
       title: 'Room details',
       room: 'Room',
       building: 'Building',
       floor: 'Floor',
-      previousElectricity: 'Previous electricity (kWh)',
-      currentElectricity: 'Current electricity (kWh)',
+      previousElectricity: 'Electricity start reading (kWh)',
+      currentElectricity: 'Electricity end reading (kWh)',
       electricityUsage: 'Electricity usage (kWh)',
-      compared: 'Compared with last month',
-      previousWater: 'Previous water (m³)',
-      currentWater: 'Current water (m³)',
+      compared: 'Compared with previous period',
+      previousWater: 'Water start reading (m³)',
+      currentWater: 'Water end reading (m³)',
       waterUsage: 'Water usage (m³)',
       amount: 'Amount',
       status: 'Status',
@@ -1145,6 +1147,7 @@ export const en = {
     },
     messages: {
       exported: 'Electricity and water report exported.',
+      loadFailed: 'Could not load electricity and water statistics.',
     },
   },
   debtReport: {

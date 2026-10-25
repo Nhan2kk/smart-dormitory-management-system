@@ -1097,6 +1097,7 @@ export const vi = {
     buildingLabel: 'Tòa {{name}}',
     floorLabel: 'Tầng {{floor}}',
     month: 'Tháng {{month}}/{{year}}',
+    year: 'Năm {{year}}',
     shortMonth: 'T{{month}}',
     filters: {
       allBuildings: 'Tất cả tòa nhà',
@@ -1114,7 +1115,7 @@ export const vi = {
       collected: 'Đã thu',
       outstanding: 'Chưa thu',
       selectedPeriod: 'Trong phạm vi đã chọn',
-      electricityWaterService: 'Điện, nước và phí dịch vụ',
+      electricityWaterService: 'Tiền điện và tiền nước',
     },
     expenses: {
       electricity: 'Tiền điện',
@@ -1128,18 +1129,19 @@ export const vi = {
     status: {
       paid: 'Đã thu',
       unpaid: 'Chưa thu',
+      overdue: 'Quá hạn',
     },
     table: {
       title: 'Chi tiết theo phòng',
       room: 'Phòng',
       building: 'Tòa nhà',
       floor: 'Tầng',
-      previousElectricity: 'Điện kỳ trước (kWh)',
-      currentElectricity: 'Điện kỳ này (kWh)',
+      previousElectricity: 'Chỉ số điện đầu kỳ (kWh)',
+      currentElectricity: 'Chỉ số điện cuối kỳ (kWh)',
       electricityUsage: 'Tiêu thụ điện (kWh)',
-      compared: 'So với tháng trước',
-      previousWater: 'Nước kỳ trước (m³)',
-      currentWater: 'Nước kỳ này (m³)',
+      compared: 'So với kỳ trước',
+      previousWater: 'Chỉ số nước đầu kỳ (m³)',
+      currentWater: 'Chỉ số nước cuối kỳ (m³)',
       waterUsage: 'Tiêu thụ nước (m³)',
       amount: 'Thành tiền',
       status: 'Trạng thái',
@@ -1147,6 +1149,7 @@ export const vi = {
     },
     messages: {
       exported: 'Đã xuất báo cáo điện nước.',
+      loadFailed: 'Không tải được thống kê điện nước.',
     },
   },
   debtReport: {
