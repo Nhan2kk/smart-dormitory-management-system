@@ -328,7 +328,7 @@ export function RoomUtilityManagementPanel() {
         </div>
       )}
       <div
-        className="border-app-border flex shrink-0 gap-1 overflow-x-auto border-b"
+        className="border-app-border flex shrink-0 overflow-x-auto border-b"
         role="tablist"
       >
         {TABS.map((item) => (

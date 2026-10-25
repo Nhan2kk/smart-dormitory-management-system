@@ -179,7 +179,7 @@ export function UtilityTariffConfigPage() {
 
           <div className="flex shrink-0 flex-wrap items-end justify-between gap-3">
             <div
-              className="border-app-border flex gap-1 border-b"
+              className="border-app-border flex border-b"
               role="tablist"
               aria-label={t('utilityTariff.commodity')}
             >

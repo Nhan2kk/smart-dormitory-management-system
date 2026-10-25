@@ -291,7 +291,7 @@ export function PaymentManagementPage() {
 
       <nav
         role="tablist"
-        className="border-app-border flex shrink-0 gap-2 overflow-x-auto border-b"
+        className="border-app-border flex shrink-0 overflow-x-auto border-b"
         aria-label={t('paymentManagement.title')}
       >
         {TABS.map((item) => (

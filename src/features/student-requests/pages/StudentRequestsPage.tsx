@@ -666,7 +666,7 @@ export function StudentRequestsPage() {
               />
             )}
           />
-          <div role="tablist" className="app-scrollbar flex gap-2 overflow-x-auto">
+          <div role="tablist" className="app-scrollbar flex overflow-x-auto">
             {tabs.map((tab) => (
               <TabButton
                 key={tab.key}

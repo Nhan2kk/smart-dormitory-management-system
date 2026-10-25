@@ -17,8 +17,6 @@ import { useAdminDashboard } from '../hooks/useAdminDashboard'
 import { toIntlLocale } from '../utils/format'
 import { readDashboardRange } from '../utils/period'
 
-const DAY_MS = 86_400_000
-
 export function DashboardPage() {
   const { t, i18n } = useTranslation()
   const locale = toIntlLocale(i18n.resolvedLanguage)
@@ -28,12 +26,6 @@ export function DashboardPage() {
   // Lần tải đầu: các thẻ hiện khung chờ; các lần lọc sau giữ thẻ thật (thẻ số liệu tự hiện skeleton).
   const ready = useFirstLoad(loading)
   const updatedAt = new Date(data.updatedAt)
-  const campaignDaysLeft = data.campaign
-    ? Math.max(
-        0,
-        Math.ceil((new Date(data.campaign.endsAt).getTime() - updatedAt.getTime()) / DAY_MS),
-      )
-    : 0
 
   return (
     <section className="app-scrollbar flex min-h-full flex-col overflow-x-hidden overflow-y-auto px-1.5 text-[13px] xl:h-full xl:min-h-0 xl:overflow-y-hidden">
@@ -47,7 +39,7 @@ export function DashboardPage() {
               className="soft-success hidden items-center gap-1.5 rounded-full px-3 py-1 text-[13px] font-medium hover:opacity-80 lg:inline-flex"
             >
               <Megaphone size={14} />
-              {t('dashboard.admin.campaignOpen', { count: campaignDaysLeft })}
+              {t('dashboard.admin.campaignOpen')}
             </Link>
           )}
         </div>

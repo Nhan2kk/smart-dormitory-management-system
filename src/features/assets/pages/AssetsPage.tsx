@@ -197,7 +197,7 @@ function AssetModal({
 
         <div
           role="tablist"
-          className="flex px-5 border-b border-app-border bg-surface-muted shrink-0 gap-4"
+          className="flex px-5 border-b border-app-border bg-surface-muted shrink-0"
         >
           <TabButton onClick={() => setTab('info')} active={tab === 'info'}>
             {t('facilities.assets.detailModal.generalInfoTab')}
@@ -384,7 +384,7 @@ function BedModal({
 
         <div
           role="tablist"
-          className="flex px-5 border-b border-app-border bg-surface-muted shrink-0 gap-4"
+          className="flex px-5 border-b border-app-border bg-surface-muted shrink-0"
         >
           <TabButton onClick={() => setTab('info')} active={tab === 'info'}>
             {t('facilities.assets.detailModal.generalInfoTab')}
@@ -836,7 +836,7 @@ export function AssetsPage() {
       </header>
 
       <div className="border-app-border flex shrink-0 border-b">
-        <div role="tablist" className="flex gap-5">
+        <div role="tablist" className="flex">
           <TabButton
             type="button"
             onClick={() => {

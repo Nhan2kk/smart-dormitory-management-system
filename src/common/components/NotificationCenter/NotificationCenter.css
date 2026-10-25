@@ -159,7 +159,7 @@
 .u074-ph {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 0;
   padding: 12px 14px 10px;
 }
 

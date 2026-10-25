@@ -145,6 +145,17 @@ export function toCampaign(dto: CampaignDto): RegistrationCampaign {
 
 const path = '/management/registration-campaigns'
 export const registrationCampaignApi = {
+  async reminderConfiguration() {
+    return httpClient<{ daysBefore: number[] }>(`${path}/reminder-configuration`, {
+      method: 'POST',
+    })
+  },
+  async saveReminderConfiguration(daysBefore: number[]) {
+    return httpClient<{ daysBefore: number[] }>(`${path}/reminder-configuration/update`, {
+      method: 'POST',
+      body: JSON.stringify({ daysBefore }),
+    })
+  },
   async search(query: CampaignSearch) {
     const result = await httpClient<PaginatedResponse<CampaignDto>>(`${path}/search`, {
       method: 'POST',

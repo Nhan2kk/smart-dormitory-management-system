@@ -325,7 +325,7 @@ export function StudentBillsPage() {
       <div className="border-app-border bg-surface flex min-h-[490px] min-w-0 flex-1 flex-col overflow-hidden rounded-xl border md:min-h-0">
         <div
           role="tablist"
-          className="border-app-border flex shrink-0 gap-1 overflow-x-auto border-b px-3"
+          className="border-app-border flex shrink-0 overflow-x-auto border-b px-3"
         >
           {TABS.map((tab) => {
             const count = tabCount(tab)
