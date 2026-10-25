@@ -1,4 +1,6 @@
+import { helpVi } from './help.vi'
 export const vi = {
+  help: helpVi,
   filePreview: {
     loading: 'Đang tải tệp…',
     download: 'Tải xuống',
@@ -2224,7 +2226,8 @@ export const vi = {
       termAlerts: {
         endingWithoutNext:
           'Kỳ {{name}} kết thúc ngày {{date}} (còn {{days}} ngày) nhưng chưa có đợt đăng ký kỳ sau',
-        uninspected: '{{count}} yêu cầu trả phòng Hết kỳ chưa kiểm tra ({{overdue}} đã quá ngày trả phòng)',
+        uninspected:
+          '{{count}} yêu cầu trả phòng Hết kỳ chưa kiểm tra ({{overdue}} đã quá ngày trả phòng)',
       },
       pendingTasks: {
         title: 'Việc cần xử lý',
@@ -3667,7 +3670,8 @@ export const vi = {
     },
   },
   checkIn: {
-    notStarted: 'Nhận phòng từ ngày {{date}}. Bạn có thể xem trước tài sản phòng, biên bản mở từ ngày bắt đầu ở.',
+    notStarted:
+      'Nhận phòng từ ngày {{date}}. Bạn có thể xem trước tài sản phòng, biên bản mở từ ngày bắt đầu ở.',
     handoverPending:
       'Giường chưa được bàn giao do người ở kỳ trước chưa hoàn tất trả phòng. BQL sẽ thông báo khi giường sẵn sàng.',
     overview: {

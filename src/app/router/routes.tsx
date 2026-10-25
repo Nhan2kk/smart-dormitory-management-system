@@ -2,6 +2,7 @@ import { RoomUtilityBillsPage, StudentRoomUtilityBillsPage } from '../../feature
 import { RegistrationApplicationsPage } from '../../features/registration-applications/pages/RegistrationApplicationsPage'
 import { Navigate, type RouteObject } from 'react-router'
 import { DashboardPage } from '../../features/dashboard'
+import { HelpPage } from '../../features/help'
 import { StudentList } from '../../features/students'
 import { ForgotPasswordPage, LoginPage } from '../../features/auth'
 import { DashboardLayout } from '../../common/layouts/DashboardLayout'
@@ -122,6 +123,7 @@ export const appRoutes: RouteObject[] = [
                 Component: DashboardLayout,
                 children: [
                   { path: ROUTE_SEGMENTS.preferences, Component: PreferencesPage },
+                  { path: ROUTE_SEGMENTS.help, Component: HelpPage },
                   { path: ROUTE_SEGMENTS.chatAssistant, Component: ChatAiPage },
                   {
                     element: <RequirePermission permission={PERMISSIONS.DASHBOARD_READ} />,
@@ -336,6 +338,7 @@ export const appRoutes: RouteObject[] = [
                 Component: StudentLayout,
                 children: [
                   { index: true, Component: StudentDashboardPage },
+                  { path: ROUTE_SEGMENTS.help, Component: HelpPage },
                   { path: 'iot-incidents/:id', Component: StudentIotIncidentPage },
                   { path: ROUTE_SEGMENTS.preferences, Component: PreferencesPage },
                   { path: ROUTE_SEGMENTS.studentChatAssistant, Component: ChatAiPage },

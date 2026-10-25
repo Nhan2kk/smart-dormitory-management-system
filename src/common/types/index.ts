@@ -1,4 +1,5 @@
 export type * from './api.type'
+export type * from './help.type'
 export type * from './auth.type'
 export type * from './app.type'
 export type * from './dashboard.type'

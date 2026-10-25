@@ -1,4 +1,5 @@
 import {
+  CircleHelp,
   BarChart3,
   BellRing,
   Bot,
@@ -332,5 +333,9 @@ export const REPORT_NAVIGATION: SidebarNavigationItem & { path: AppRoutePath } =
     },
   ],
 }
-export const ADMIN_NAVIGATION = [...MAIN_NAVIGATION, REPORT_NAVIGATION]
+export const ADMIN_NAVIGATION = [
+  ...MAIN_NAVIGATION,
+  REPORT_NAVIGATION,
+  { id: 'help', labelKey: 'common.help', path: ROUTE_PATHS.help, icon: CircleHelp },
+]
 export const HEADER_ACTIONS = { notifications: BellRing } as const

@@ -1,4 +1,6 @@
+import { helpEn } from './help.en'
 export const en = {
+  help: helpEn,
   filePreview: {
     loading: 'Loading file…',
     download: 'Download',
@@ -979,7 +981,8 @@ export const en = {
       daysLeft: '{{count}} days left',
       ended: 'Past the expected end date',
       expectedEndHint: 'Payment date of the registration plus the registration term.',
-      termEndHint: 'The end date of the campaign stay term, shared by every student of the campaign.',
+      termEndHint:
+        'The end date of the campaign stay term, shared by every student of the campaign.',
       stayTerm: 'Stay term',
     },
   },
@@ -2229,7 +2232,8 @@ export const en = {
       termAlerts: {
         endingWithoutNext:
           'Term {{name}} ends on {{date}} ({{days}} days left) but has no next-term registration campaign',
-        uninspected: '{{count}} term-end checkout requests not inspected yet ({{overdue}} past checkout date)',
+        uninspected:
+          '{{count}} term-end checkout requests not inspected yet ({{overdue}} past checkout date)',
       },
       pendingTasks: {
         title: 'Needs attention',
@@ -3678,7 +3682,8 @@ export const en = {
     },
   },
   checkIn: {
-    notStarted: 'Check-in opens on {{date}}. You can preview the room assets; the handover form opens on your stay start date.',
+    notStarted:
+      'Check-in opens on {{date}}. You can preview the room assets; the handover form opens on your stay start date.',
     handoverPending:
       'The bed has not been handed over yet because the previous resident has not finished checking out. You will be notified when it is ready.',
     overview: {

@@ -121,7 +121,9 @@ export function DashboardLayout({
               <button
                 type="button"
                 title={t('common.help')}
-                className="text-app-muted interactive-muted hidden rounded-lg p-2 sm:block"
+                aria-label={t('common.help')}
+                onClick={() => void navigate(ROUTE_PATHS.help)}
+                className="text-app-muted interactive-muted rounded-lg p-2"
               >
                 <HelpCircle size={19} />
               </button>

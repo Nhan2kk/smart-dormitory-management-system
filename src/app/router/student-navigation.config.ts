@@ -1,4 +1,5 @@
 import {
+  CircleHelp,
   ClipboardList,
   DoorOpen,
   FileBadge,
@@ -94,5 +95,11 @@ export const STUDENT_NAVIGATION: (SidebarNavigationItem & { path: AppRoutePath }
     labelKey: 'common.settings',
     path: ROUTE_PATHS.studentPreferences,
     icon: Settings2,
+  },
+  {
+    id: 'student-help',
+    labelKey: 'common.help',
+    path: ROUTE_PATHS.studentHelp,
+    icon: CircleHelp,
   },
 ]
