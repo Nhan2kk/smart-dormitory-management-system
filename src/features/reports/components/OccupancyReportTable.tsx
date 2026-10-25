@@ -8,16 +8,18 @@ import type {
 
 type OccupancyReportTableProps = {
   rows: OccupancyBuildingSummary[]
+  loading: boolean
   pagination: DataTablePagination
   formatNumber: (value: number) => string
   displayBuilding: (value: string) => string
 }
 
 const changeOf = (item: OccupancyBuildingSummary) =>
-  Number((item.occupancyRate - item.previousRate).toFixed(1))
+  item.previousRate === null ? null : Number((item.occupancyRate - item.previousRate).toFixed(1))
 
 export function OccupancyReportTable({
   rows,
+  loading,
   pagination,
   formatNumber,
   displayBuilding,
@@ -92,6 +94,7 @@ export function OccupancyReportTable({
       sortValue: changeOf,
       render: (item) => {
         const change = changeOf(item)
+        if (change === null) return <span className="text-app-muted">—</span>
         return (
           <span className={change >= 0 ? 'text-success' : 'text-danger'}>
             {change >= 0 ? '↑' : '↓'} {Math.abs(change)}%
@@ -122,6 +125,7 @@ export function OccupancyReportTable({
       rows={rows}
       columns={columns}
       getRowKey={(item) => item.building}
+      isLoading={loading}
       pagination={pagination}
       summaryRow={{
         building: t('common.total'),

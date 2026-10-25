@@ -1,15 +1,17 @@
 import { useTranslation } from 'react-i18next'
 import { DataTable } from '../../../common/components'
 import type { DataTableColumn, DataTablePagination, DebtReportEntry } from '../../../common/types'
+import { formatDate } from '../../../common/utils/date'
 import { DEBT_STATUS_CLASS } from '../constants'
 
 type DebtReportTableProps = {
   rows: DebtReportEntry[]
+  loading: boolean
   pagination: DataTablePagination
   currency: (value: number) => string
 }
 
-export function DebtReportTable({ rows, pagination, currency }: DebtReportTableProps) {
+export function DebtReportTable({ rows, loading, pagination, currency }: DebtReportTableProps) {
   const { t } = useTranslation()
 
   const columns: DataTableColumn<DebtReportEntry>[] = [
@@ -65,14 +67,16 @@ export function DebtReportTable({ rows, pagination, currency }: DebtReportTableP
       header: t('debtReport.table.issuedDate'),
       align: 'center',
       width: 130,
-      render: (row) => row.issuedDate,
+      sortValue: (row) => row.issuedDate,
+      render: (row) => formatDate(row.issuedDate),
     },
     {
       key: 'dueDate',
       header: t('debtReport.table.dueDate'),
       align: 'center',
       width: 130,
-      render: (row) => row.dueDate,
+      sortValue: (row) => row.dueDate ?? '',
+      render: (row) => formatDate(row.dueDate),
     },
     {
       key: 'overdue',
@@ -106,6 +110,7 @@ export function DebtReportTable({ rows, pagination, currency }: DebtReportTableP
       rows={rows}
       columns={columns}
       getRowKey={(row) => row.id}
+      isLoading={loading}
       emptyContent={t('debtReport.table.empty')}
       pagination={pagination}
       summaryRow={{

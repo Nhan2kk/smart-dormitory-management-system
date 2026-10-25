@@ -1,4 +1,6 @@
-import type { DebtReportStatus, RoomReportStatus } from '../../common/types'
+import type { DebtReportStatus, RevenueCategory, RoomReportStatus } from '../../common/types'
+
+export const REVENUE_CATEGORIES: RevenueCategory[] = ['room', 'utilities', 'services', 'penalties']
 
 export const DEBT_STATUS_CLASS: Record<DebtReportStatus, string> = {
   overdue: 'soft-danger',

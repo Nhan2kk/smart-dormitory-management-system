@@ -28,13 +28,19 @@ import {
 } from '../../../common/components'
 import { PERMISSIONS } from '../../../common/constants'
 import { RevenueCategoryTable, RevenueTopRoomsTable } from '../components/RevenueReportTables'
-import type { RevenueCategory, RevenueSnapshot } from '../../../common/types'
-import {
-  MOCK_REVENUE_REPORT,
-  REVENUE_ACADEMIC_YEARS,
-  REVENUE_BUILDINGS,
-  REVENUE_CATEGORIES,
-} from '../../../mocks/revenue-report.mock'
+import type { RevenueCategory, RevenueReportData, RevenueSnapshot } from '../../../common/types'
+import { reportApi } from '../api/report.api'
+import { REVENUE_CATEGORIES } from '../constants'
+import { useAcademicYearReport } from '../hooks/useAcademicYearReport'
+import { SEMESTERS, currentSemester, monthsInRange, semesterMonths, uniqueValues } from '../utils'
+
+const EMPTY_REPORT: RevenueReportData = {
+  academicYear: '',
+  previousAcademicYear: '',
+  academicYears: [],
+  rows: [],
+  previousRows: [],
+}
 
 const CATEGORY_STYLE: Record<RevenueCategory, { fill: string; marker: string }> = {
   room: { fill: 'fill-primary', marker: 'bg-primary' },
@@ -50,48 +56,39 @@ type ReportFilters = { fromMonth: string; toMonth: string; building: string; cat
 export function RevenueReportPage() {
   const { t, i18n } = useTranslation()
   const { notify } = useAppStore()
-  const [academicYear, setAcademicYear] = useState('2025 - 2026')
-  const [semester, setSemester] = useState('semester_2')
-  const [fromMonth, setFromMonth] = useState('4')
-  const [toMonth, setToMonth] = useState('6')
+  const [academicYear, setAcademicYear] = useState('')
+  const [semester, setSemester] = useState<string>(currentSemester())
+  const [fromMonth, setFromMonth] = useState('')
+  const [toMonth, setToMonth] = useState('')
   const [building, setBuilding] = useState('all')
   const [category, setCategory] = useState('all')
   const locale = i18n.resolvedLanguage === 'en' ? 'en-US' : 'vi-VN'
   const formatter = useMemo(() => new Intl.NumberFormat(locale), [locale])
   const currency = (value: number) => `${formatter.format(value)} ${t('revenueReport.currency')}`
   const displayBuilding = (value: string) =>
-    t('revenueReport.buildingLabel', { name: value.replace('Tòa ', '') })
-  const startMonth = Math.min(Number(fromMonth), Number(toMonth))
-  const endMonth = Math.max(Number(fromMonth), Number(toMonth))
-  const previousAcademicYear = academicYear === '2025 - 2026' ? '2024 - 2025' : '2023 - 2024'
-
-  const scopeRows = useMemo(
-    () =>
-      MOCK_REVENUE_REPORT.filter(
-        (row) =>
-          row.academicYear === academicYear &&
-          row.semester === semester &&
-          row.month >= startMonth &&
-          row.month <= endMonth &&
-          (building === 'all' || row.building === building) &&
-          (category === 'all' || row.category === category),
-      ),
-    [academicYear, building, category, endMonth, semester, startMonth],
+    value ? t('revenueReport.buildingLabel', { name: value.replace(/^Tòa\s+/i, '') }) : '—'
+  const { data } = useAcademicYearReport(
+    reportApi.revenue,
+    academicYear,
+    EMPTY_REPORT,
+    'revenueReport.messages.loadFailed',
   )
+  const selectedYear = academicYear || data.academicYear
+  const buildings = useMemo(() => uniqueValues(data.rows.map((row) => row.building)), [data.rows])
+  const months = semesterMonths(semester)
+  const firstMonth = String(months[0])
+  const lastMonth = String(months[months.length - 1])
+  const selectedFromMonth = fromMonth || firstMonth
+  const selectedToMonth = toMonth || lastMonth
+  const rangeMonths = monthsInRange(semester, Number(selectedFromMonth), Number(selectedToMonth))
+  const inScope = (row: RevenueSnapshot) =>
+    row.semester === semester &&
+    rangeMonths.includes(row.month) &&
+    (building === 'all' || row.building === building) &&
+    (category === 'all' || row.category === category)
 
-  const previousScopeRows = useMemo(
-    () =>
-      MOCK_REVENUE_REPORT.filter(
-        (row) =>
-          row.academicYear === previousAcademicYear &&
-          row.semester === semester &&
-          row.month >= startMonth &&
-          row.month <= endMonth &&
-          (building === 'all' || row.building === building) &&
-          (category === 'all' || row.category === category),
-      ),
-    [building, category, endMonth, previousAcademicYear, semester, startMonth],
-  )
+  const scopeRows = data.rows.filter(inScope)
+  const previousScopeRows = data.previousRows.filter(inScope)
 
   const categoryTotal = (rows: RevenueSnapshot[], value: RevenueCategory) =>
     sumAmount(rows.filter((row) => row.category === value))
@@ -107,8 +104,7 @@ export function RevenueReportPage() {
     REVENUE_CATEGORIES.map((value) => [value, categoryTotal(previousScopeRows, value)]),
   ) as Record<RevenueCategory, number>
 
-  const monthlyData = Array.from({ length: endMonth - startMonth + 1 }, (_, index) => {
-    const month = startMonth + index
+  const monthlyData = rangeMonths.map((month) => {
     const rows = scopeRows.filter((row) => row.month === month)
     return {
       month: t('revenueReport.shortMonth', { month }),
@@ -126,18 +122,18 @@ export function RevenueReportPage() {
     fill: CATEGORY_STYLE[value].fill,
   })).filter((item) => item.value > 0)
 
-  const buildingData = REVENUE_BUILDINGS.filter(
-    (value) => building === 'all' || value === building,
-  ).map((value) => {
-    const rows = scopeRows.filter((row) => row.building === value)
-    return {
-      building: displayBuilding(value),
-      room: categoryTotal(rows, 'room'),
-      utilities: categoryTotal(rows, 'utilities'),
-      services: categoryTotal(rows, 'services'),
-      penalties: categoryTotal(rows, 'penalties'),
-    }
-  })
+  const buildingData = buildings
+    .filter((value) => building === 'all' || value === building)
+    .map((value) => {
+      const rows = scopeRows.filter((row) => row.building === value)
+      return {
+        building: displayBuilding(value),
+        room: categoryTotal(rows, 'room'),
+        utilities: categoryTotal(rows, 'utilities'),
+        services: categoryTotal(rows, 'services'),
+        penalties: categoryTotal(rows, 'penalties'),
+      }
+    })
 
   const topRooms = Array.from(new Set(scopeRows.map((row) => row.room)))
     .map((room) => {
@@ -158,10 +154,15 @@ export function RevenueReportPage() {
     notify(t('revenueReport.messages.printOpened'), 'success')
   }
 
-  const advancedFilters: ReportFilters = { fromMonth, toMonth, building, category }
+  const advancedFilters: ReportFilters = {
+    fromMonth: selectedFromMonth,
+    toMonth: selectedToMonth,
+    building,
+    category,
+  }
   const defaultAdvancedFilters: ReportFilters = {
-    fromMonth: '1',
-    toMonth: '6',
+    fromMonth: firstMonth,
+    toMonth: lastMonth,
     building: 'all',
     category: 'all',
   }
@@ -169,17 +170,17 @@ export function RevenueReportPage() {
     keyof ReportFilters,
     Array<{ value: string; label: string }>
   > = {
-    fromMonth: Array.from({ length: 12 }, (_, index) => ({
-      value: String(index + 1),
-      label: t('revenueReport.filters.fromMonth', { month: index + 1 }),
+    fromMonth: months.map((month) => ({
+      value: String(month),
+      label: t('revenueReport.filters.fromMonth', { month }),
     })),
-    toMonth: Array.from({ length: 12 }, (_, index) => ({
-      value: String(index + 1),
-      label: t('revenueReport.filters.toMonth', { month: index + 1 }),
+    toMonth: months.map((month) => ({
+      value: String(month),
+      label: t('revenueReport.filters.toMonth', { month }),
     })),
     building: [
       { value: 'all', label: t('revenueReport.filters.allBuildings') },
-      ...REVENUE_BUILDINGS.map((value) => ({ value, label: displayBuilding(value) })),
+      ...buildings.map((value) => ({ value, label: displayBuilding(value) })),
     ],
     category: [
       { value: 'all', label: t('revenueReport.filters.allCategories') },
@@ -211,17 +212,24 @@ export function RevenueReportPage() {
           leading={
             <div className="flex flex-wrap items-center gap-2">
               <Dropdown
-                value={academicYear}
-                onChange={setAcademicYear}
-                options={REVENUE_ACADEMIC_YEARS.map((value) => ({
+                value={selectedYear}
+                onChange={(value) => {
+                  setAcademicYear(value)
+                  setBuilding('all')
+                }}
+                options={data.academicYears.map((value) => ({
                   value,
                   label: `${t('revenueReport.filters.academicYear')}: ${value}`,
                 }))}
               />
               <Dropdown
                 value={semester}
-                onChange={setSemester}
-                options={['semester_1', 'semester_2'].map((value) => ({
+                onChange={(value) => {
+                  setSemester(value)
+                  setFromMonth('')
+                  setToMonth('')
+                }}
+                options={SEMESTERS.map((value) => ({
                   value,
                   label: t(`revenueReport.semesters.${value}`),
                 }))}

@@ -23,14 +23,12 @@ import {
 } from '../../../common/components'
 import { PERMISSIONS } from '../../../common/constants'
 import { RoomReportTable } from '../components/RoomReportTable'
-import type { RoomReportStatus } from '../../../common/types'
-import {
-  MOCK_ROOM_REPORT,
-  ROOM_REPORT_ACADEMIC_YEARS,
-  ROOM_REPORT_BUILDINGS,
-  ROOM_REPORT_FLOORS,
-  ROOM_REPORT_TYPES,
-} from '../../../mocks/room-report.mock'
+import type { RoomReportData, RoomReportStatus } from '../../../common/types'
+import { reportApi } from '../api/report.api'
+import { useAcademicYearReport } from '../hooks/useAcademicYearReport'
+import { SEMESTERS, currentSemester, roomTypeLabel, semesterMonths, uniqueValues } from '../utils'
+
+const EMPTY_REPORT: RoomReportData = { academicYear: '', academicYears: [], rows: [] }
 
 const ROOM_STATUSES: RoomReportStatus[] = ['occupied', 'vacant', 'maintenance']
 const CHART_STYLE = {
@@ -43,8 +41,8 @@ type ReportFilters = { building: string; floor: string; roomType: string; status
 
 export function RoomReportPage() {
   const { t, i18n } = useTranslation()
-  const [academicYear, setAcademicYear] = useState('2025 - 2026')
-  const [semester, setSemester] = useState('semester_2')
+  const [academicYear, setAcademicYear] = useState('')
+  const [semester, setSemester] = useState<string>(currentSemester())
   const [building, setBuilding] = useState('all')
   const [floor, setFloor] = useState('all')
   const [roomType, setRoomType] = useState('all')
@@ -55,19 +53,45 @@ export function RoomReportPage() {
   const locale = i18n.resolvedLanguage === 'en' ? 'en-US' : 'vi-VN'
   const numberFormatter = useMemo(() => new Intl.NumberFormat(locale), [locale])
   const displayBuilding = (value: string) =>
-    t('roomReport.buildingLabel', { name: value.replace('Tòa ', '') })
+    value ? t('roomReport.buildingLabel', { name: value.replace(/^Tòa\s+/i, '') }) : '—'
+  const { data, loading } = useAcademicYearReport(
+    reportApi.rooms,
+    academicYear,
+    EMPTY_REPORT,
+    'roomReport.messages.loadFailed',
+  )
+  const selectedYear = academicYear || data.academicYear
+  const semesterRows = useMemo(
+    () => data.rows.filter((row) => row.semester === semester),
+    [data.rows, semester],
+  )
+  const buildings = useMemo(
+    () => uniqueValues(semesterRows.map((row) => row.building)),
+    [semesterRows],
+  )
+  const floors = useMemo(
+    () =>
+      uniqueValues(
+        semesterRows
+          .filter((row) => building === 'all' || row.building === building)
+          .map((row) => row.floor),
+      ),
+    [building, semesterRows],
+  )
+  const roomTypes = useMemo(
+    () => uniqueValues(semesterRows.map((row) => row.roomType)),
+    [semesterRows],
+  )
 
   const baseRows = useMemo(
     () =>
-      MOCK_ROOM_REPORT.filter(
+      semesterRows.filter(
         (row) =>
-          row.academicYear === academicYear &&
-          row.semester === semester &&
           (building === 'all' || row.building === building) &&
-          (floor === 'all' || row.floor === Number(floor)) &&
+          (floor === 'all' || row.floor === floor) &&
           (roomType === 'all' || row.roomType === roomType),
       ),
-    [academicYear, building, floor, roomType, semester],
+    [building, floor, roomType, semesterRows],
   )
   const statusCounts = Object.fromEntries(
     ROOM_STATUSES.map((value) => [value, baseRows.filter((row) => row.status === value).length]),
@@ -84,22 +108,31 @@ export function RoomReportPage() {
   const occupancyRate = totalCapacity === 0 ? 0 : (totalOccupants / totalCapacity) * 100
   const availableBeds = Math.max(0, totalCapacity - totalOccupants)
 
-  const buildingData = ROOM_REPORT_BUILDINGS.filter(
-    (value) => building === 'all' || value === building,
-  ).map((value) => {
-    const rows = scopeRows.filter((row) => row.building === value)
-    return {
-      building: displayBuilding(value),
-      occupied: rows.filter((row) => row.status === 'occupied').length,
-      vacant: rows.filter((row) => row.status === 'vacant').length,
-      maintenance: rows.filter((row) => row.status === 'maintenance').length,
-    }
-  })
+  const buildingData = buildings
+    .filter((value) => building === 'all' || value === building)
+    .map((value) => {
+      const rows = scopeRows.filter((row) => row.building === value)
+      return {
+        building: displayBuilding(value),
+        occupied: rows.filter((row) => row.status === 'occupied').length,
+        vacant: rows.filter((row) => row.status === 'vacant').length,
+        maintenance: rows.filter((row) => row.status === 'maintenance').length,
+      }
+    })
 
-  const trendData = [-4.1, -2.6, -1.2, 0.7, -0.4, 1.1].map((change, index) => ({
-    month: t('occupancyReport.shortMonth', { month: index + 1 }),
-    rate: Number(Math.min(100, Math.max(0, occupancyRate + change)).toFixed(1)),
-  }))
+  // Tỷ lệ lấp đầy cuối từng tháng đã diễn ra của học kỳ, theo phạm vi đang lọc.
+  const trendData = semesterMonths(semester)
+    .filter((month) => baseRows.some((row) => row.monthly.some((item) => item.month === month)))
+    .map((month) => {
+      const occupants = baseRows.reduce(
+        (sum, row) => sum + (row.monthly.find((item) => item.month === month)?.occupants ?? 0),
+        0,
+      )
+      return {
+        month: t('occupancyReport.shortMonth', { month }),
+        rate: totalCapacity === 0 ? 0 : Number(((occupants / totalCapacity) * 100).toFixed(1)),
+      }
+    })
 
   const updateFilter = (setter: (value: string) => void, value: string) => {
     setter(value)
@@ -119,21 +152,15 @@ export function RoomReportPage() {
   > = {
     building: [
       { value: 'all', label: t('roomReport.filters.allBuildings') },
-      ...ROOM_REPORT_BUILDINGS.map((value) => ({ value, label: displayBuilding(value) })),
+      ...buildings.map((value) => ({ value, label: displayBuilding(value) })),
     ],
     floor: [
       { value: 'all', label: t('roomReport.filters.allFloors') },
-      ...ROOM_REPORT_FLOORS.map((value) => ({
-        value: String(value),
-        label: t('roomReport.floorLabel', { floor: value }),
-      })),
+      ...floors.map((value) => ({ value, label: value })),
     ],
     roomType: [
       { value: 'all', label: t('roomReport.filters.allRoomTypes') },
-      ...ROOM_REPORT_TYPES.map((value) => ({
-        value,
-        label: t(`occupancyReport.roomTypes.${value}`),
-      })),
+      ...roomTypes.map((value) => ({ value, label: roomTypeLabel(t, value) })),
     ],
     status: [
       { value: 'all', label: t('roomReport.filters.allStatuses') },
@@ -161,14 +188,19 @@ export function RoomReportPage() {
           leading={
             <div className="flex flex-wrap items-center gap-2">
               <Dropdown
-                value={academicYear}
-                onChange={(value) => updateFilter(setAcademicYear, value)}
-                options={ROOM_REPORT_ACADEMIC_YEARS.map((value) => ({ value, label: value }))}
+                value={selectedYear}
+                onChange={(value) => {
+                  setBuilding('all')
+                  setFloor('all')
+                  setRoomType('all')
+                  updateFilter(setAcademicYear, value)
+                }}
+                options={data.academicYears.map((value) => ({ value, label: value }))}
               />
               <Dropdown
                 value={semester}
                 onChange={(value) => updateFilter(setSemester, value)}
-                options={['semester_1', 'semester_2'].map((value) => ({
+                options={SEMESTERS.map((value) => ({
                   value,
                   label: t(`occupancyReport.semesters.${value}`),
                 }))}
@@ -355,6 +387,7 @@ export function RoomReportPage() {
         </div>
         <RoomReportTable
           rows={filteredRows}
+          loading={loading}
           displayBuilding={displayBuilding}
           pagination={{
             currentPage: safePage,

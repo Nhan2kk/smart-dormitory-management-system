@@ -26,118 +26,113 @@ import { PERMISSIONS } from '../../../common/constants'
 import { OccupancyReportTable } from '../components/OccupancyReportTable'
 import type {
   OccupancyBuildingSummary,
-  OccupancyRoomType,
+  OccupancyReportData,
   OccupancySnapshot,
 } from '../../../common/types'
-import {
-  MOCK_OCCUPANCY_REPORT,
-  OCCUPANCY_ACADEMIC_YEARS,
-  OCCUPANCY_BUILDINGS,
-  OCCUPANCY_ROOM_TYPES,
-} from '../../../mocks/occupancy-report.mock'
+import { reportApi } from '../api/report.api'
+import { useAcademicYearReport } from '../hooks/useAcademicYearReport'
+import { SEMESTERS, currentSemester, roomTypeLabel, semesterMonths, uniqueValues } from '../utils'
+
+const EMPTY_REPORT: OccupancyReportData = {
+  academicYear: '',
+  previousAcademicYear: '',
+  academicYears: [],
+  rows: [],
+  previousRows: [],
+}
+const BUILDING_FILLS = ['fill-primary', 'fill-secondary', 'fill-warning', 'fill-accent']
+const BUILDING_MARKERS = ['bg-primary', 'bg-secondary', 'bg-warning', 'bg-accent']
 
 const sum = (rows: OccupancySnapshot[], key: 'totalRooms' | 'totalBeds' | 'occupiedBeds') =>
   rows.reduce((total, row) => total + row[key], 0)
 
 const getRate = (occupied: number, total: number) =>
   total === 0 ? 0 : Number(((occupied / total) * 100).toFixed(1))
+/** Tỷ lệ của một nhóm bản ghi; null khi không có dữ liệu (tháng chưa tới, năm trước trống). */
+const rateOf = (rows: OccupancySnapshot[]) =>
+  rows.length === 0 ? null : getRate(sum(rows, 'occupiedBeds'), sum(rows, 'totalBeds'))
 
 type ReportFilters = { building: string; roomType: string }
 
 export function OccupancyReportPage() {
   const { t, i18n } = useTranslation()
-  const [academicYear, setAcademicYear] = useState('2025 - 2026')
-  const [semester, setSemester] = useState('semester_2')
+  const [academicYear, setAcademicYear] = useState('')
+  const [semester, setSemester] = useState<string>(currentSemester())
   const [building, setBuilding] = useState('all')
   const [roomType, setRoomType] = useState('all')
-  const [month, setMonth] = useState('6')
+  const [month, setMonth] = useState('')
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(20)
   const locale = i18n.resolvedLanguage === 'en' ? 'en-US' : 'vi-VN'
   const numberFormatter = useMemo(() => new Intl.NumberFormat(locale), [locale])
 
   const displayBuilding = (value: string) =>
-    t('occupancyReport.buildingLabel', { name: value.replace('Tòa ', '') })
-  const displayRoomType = (value: OccupancyRoomType) => t(`occupancyReport.roomTypes.${value}`)
-
-  const trendScope = useMemo(
-    () =>
-      MOCK_OCCUPANCY_REPORT.filter(
-        (row) =>
-          row.academicYear === academicYear &&
-          row.semester === semester &&
-          (building === 'all' || row.building === building) &&
-          (roomType === 'all' || row.roomType === roomType),
-      ),
-    [academicYear, building, roomType, semester],
+    value ? t('occupancyReport.buildingLabel', { name: value.replace(/^Tòa\s+/i, '') }) : '—'
+  const { data, loading } = useAcademicYearReport(
+    reportApi.occupancy,
+    academicYear,
+    EMPTY_REPORT,
+    'occupancyReport.messages.loadFailed',
   )
+  const selectedYear = academicYear || data.academicYear
+  const previousYear = data.previousAcademicYear
+  const buildings = useMemo(() => uniqueValues(data.rows.map((row) => row.building)), [data.rows])
+  const roomTypes = useMemo(() => uniqueValues(data.rows.map((row) => row.roomType)), [data.rows])
+  const months = semesterMonths(semester)
+  const inScope = (row: OccupancySnapshot) =>
+    row.semester === semester &&
+    (building === 'all' || row.building === building) &&
+    (roomType === 'all' || row.roomType === roomType)
 
-  const currentRows = useMemo(
-    () => trendScope.filter((row) => row.month === Number(month)),
-    [month, trendScope],
-  )
+  const trendScope = data.rows.filter(inScope)
+  const previousScope = data.previousRows.filter(inScope)
+  // Mặc định là tháng gần nhất có dữ liệu trong học kỳ.
+  const latestMonth = months.filter((value) => trendScope.some((row) => row.month === value)).at(-1)
+  const selectedMonth =
+    month && months.includes(Number(month)) ? Number(month) : (latestMonth ?? months[0])
 
-  const previousYear = academicYear === '2025 - 2026' ? '2024 - 2025' : '2023 - 2024'
-  const previousRows = useMemo(
-    () =>
-      MOCK_OCCUPANCY_REPORT.filter(
-        (row) =>
-          row.academicYear === previousYear &&
-          row.semester === semester &&
-          row.month === Number(month) &&
-          (building === 'all' || row.building === building) &&
-          (roomType === 'all' || row.roomType === roomType),
-      ),
-    [building, month, previousYear, roomType, semester],
-  )
+  const currentRows = trendScope.filter((row) => row.month === selectedMonth)
+  const previousRows = previousScope.filter((row) => row.month === selectedMonth)
 
   const totalRooms = sum(currentRows, 'totalRooms')
   const totalBeds = sum(currentRows, 'totalBeds')
   const occupiedBeds = sum(currentRows, 'occupiedBeds')
   const vacantBeds = totalBeds - occupiedBeds
   const occupancyRate = getRate(occupiedBeds, totalBeds)
-  const previousRate = getRate(sum(previousRows, 'occupiedBeds'), sum(previousRows, 'totalBeds'))
-  const rateChange = Number((occupancyRate - previousRate).toFixed(1))
+  const previousRate = rateOf(previousRows)
+  const rateChange =
+    previousRate === null ? null : Number((occupancyRate - previousRate).toFixed(1))
 
-  const trendData = Array.from({ length: 12 }, (_, index) => {
-    const currentMonth = index + 1
+  const trendData = months.map((currentMonth) => {
     const rows = trendScope.filter((row) => row.month === currentMonth)
-    const previous = MOCK_OCCUPANCY_REPORT.filter(
-      (row) =>
-        row.academicYear === previousYear &&
-        row.semester === semester &&
-        row.month === currentMonth &&
-        (building === 'all' || row.building === building) &&
-        (roomType === 'all' || row.roomType === roomType),
-    )
+    const previous = previousScope.filter((row) => row.month === currentMonth)
     return {
       month: t('occupancyReport.shortMonth', { month: currentMonth }),
-      current: getRate(sum(rows, 'occupiedBeds'), sum(rows, 'totalBeds')),
-      previous: getRate(sum(previous, 'occupiedBeds'), sum(previous, 'totalBeds')),
+      current: rateOf(rows),
+      previous: rateOf(previous),
     }
   })
 
   const previousByBuilding = (buildingName: string) => {
-    const rows = previousRows.filter((row) => row.building === buildingName)
-    return getRate(sum(rows, 'occupiedBeds'), sum(rows, 'totalBeds'))
+    return rateOf(previousRows.filter((row) => row.building === buildingName))
   }
 
-  const buildingSummary: OccupancyBuildingSummary[] = OCCUPANCY_BUILDINGS.filter(
-    (item) => building === 'all' || item === building,
-  ).map((item) => {
-    const rows = currentRows.filter((row) => row.building === item)
-    const beds = sum(rows, 'totalBeds')
-    const occupied = sum(rows, 'occupiedBeds')
-    return {
-      building: item,
-      totalRooms: sum(rows, 'totalRooms'),
-      totalBeds: beds,
-      occupiedBeds: occupied,
-      vacantBeds: beds - occupied,
-      occupancyRate: getRate(occupied, beds),
-      previousRate: previousByBuilding(item),
-    }
-  })
+  const buildingSummary: OccupancyBuildingSummary[] = buildings
+    .filter((item) => building === 'all' || item === building)
+    .map((item) => {
+      const rows = currentRows.filter((row) => row.building === item)
+      const beds = sum(rows, 'totalBeds')
+      const occupied = sum(rows, 'occupiedBeds')
+      return {
+        building: item,
+        totalRooms: sum(rows, 'totalRooms'),
+        totalBeds: beds,
+        occupiedBeds: occupied,
+        vacantBeds: beds - occupied,
+        occupancyRate: getRate(occupied, beds),
+        previousRate: previousByBuilding(item),
+      }
+    })
 
   const safePage = Math.min(page, Math.max(1, Math.ceil(buildingSummary.length / pageSize)))
 
@@ -149,14 +144,11 @@ export function OccupancyReportPage() {
   > = {
     building: [
       { value: 'all', label: t('occupancyReport.filters.allBuildings') },
-      ...OCCUPANCY_BUILDINGS.map((value) => ({ value, label: displayBuilding(value) })),
+      ...buildings.map((value) => ({ value, label: displayBuilding(value) })),
     ],
     roomType: [
       { value: 'all', label: t('occupancyReport.filters.allRoomTypes') },
-      ...OCCUPANCY_ROOM_TYPES.map((value) => ({
-        value,
-        label: displayRoomType(value),
-      })),
+      ...roomTypes.map((value) => ({ value, label: roomTypeLabel(t, value) })),
     ],
   }
 
@@ -174,12 +166,15 @@ export function OccupancyReportPage() {
           leading={
             <div className="flex flex-wrap items-center gap-2">
               <Dropdown
-                value={academicYear}
+                value={selectedYear}
                 onChange={(value) => {
                   setAcademicYear(value)
+                  setBuilding('all')
+                  setRoomType('all')
+                  setMonth('')
                   setPage(1)
                 }}
-                options={OCCUPANCY_ACADEMIC_YEARS.map((value) => ({
+                options={data.academicYears.map((value) => ({
                   value,
                   label: `${t('occupancyReport.filters.academicYear')}: ${value}`,
                 }))}
@@ -188,22 +183,23 @@ export function OccupancyReportPage() {
                 value={semester}
                 onChange={(value) => {
                   setSemester(value)
+                  setMonth('')
                   setPage(1)
                 }}
-                options={['semester_1', 'semester_2'].map((value) => ({
+                options={SEMESTERS.map((value) => ({
                   value,
                   label: t(`occupancyReport.semesters.${value}`),
                 }))}
               />
               <Dropdown
-                value={month}
+                value={String(selectedMonth)}
                 onChange={(value) => {
                   setMonth(value)
                   setPage(1)
                 }}
-                options={Array.from({ length: 12 }, (_, index) => ({
-                  value: String(index + 1),
-                  label: t('occupancyReport.month', { month: index + 1 }),
+                options={months.map((value) => ({
+                  value: String(value),
+                  label: t('occupancyReport.month', { month: value }),
                 }))}
               />
             </div>
@@ -250,9 +246,12 @@ export function OccupancyReportPage() {
           label={t('occupancyReport.metrics.currentOccupancy')}
           value={`${occupancyRate}%`}
           note={{
-            text: t('occupancyReport.metrics.comparedWithPrevious', {
-              value: `${rateChange >= 0 ? '+' : ''}${rateChange}%`,
-            }),
+            text:
+              rateChange === null
+                ? t('occupancyReport.metrics.noPreviousData')
+                : t('occupancyReport.metrics.comparedWithPrevious', {
+                    value: `${rateChange >= 0 ? '+' : ''}${rateChange}%`,
+                  }),
           }}
           tone="green"
         />
@@ -319,7 +318,7 @@ export function OccupancyReportPage() {
                         <div className="space-y-1.5">
                           {[
                             { key: 'previous', label: previousYear, marker: 'bg-accent' },
-                            { key: 'current', label: academicYear, marker: 'bg-primary' },
+                            { key: 'current', label: selectedYear, marker: 'bg-primary' },
                           ].map((series) => {
                             const item = payload.find((entry) => entry.dataKey === series.key)
                             return (
@@ -334,7 +333,9 @@ export function OccupancyReportPage() {
                                   {series.label}
                                 </span>
                                 <strong className="text-app font-semibold">
-                                  {Number(item?.value ?? 0).toFixed(1)}%
+                                  {item?.value === null || item?.value === undefined
+                                    ? '—'
+                                    : `${Number(item.value).toFixed(1)}%`}
                                 </strong>
                               </div>
                             )
@@ -355,7 +356,7 @@ export function OccupancyReportPage() {
                 <Line
                   type="monotone"
                   dataKey="current"
-                  name={academicYear}
+                  name={selectedYear}
                   className="!stroke-primary"
                   strokeWidth={2.5}
                   dot={{ r: 3, className: 'fill-surface stroke-primary', strokeWidth: 2 }}
@@ -370,7 +371,7 @@ export function OccupancyReportPage() {
             </span>
             <span className="text-app flex items-center gap-1.5">
               <span className="bg-primary h-0.5 w-4 rounded-full" />
-              {academicYear}
+              {selectedYear}
             </span>
           </div>
         </article>
@@ -393,9 +394,7 @@ export function OccupancyReportPage() {
                     {buildingSummary.map((item, index) => (
                       <Cell
                         key={item.building}
-                        className={
-                          ['fill-primary', 'fill-secondary', 'fill-warning', 'fill-accent'][index]
-                        }
+                        className={BUILDING_FILLS[index % BUILDING_FILLS.length]}
                       />
                     ))}
                   </Pie>
@@ -412,7 +411,7 @@ export function OccupancyReportPage() {
                 <div key={item.building} className="flex items-center justify-between gap-4">
                   <span className="text-app flex items-center gap-2">
                     <span
-                      className={`h-2.5 w-2.5 rounded-full ${['bg-primary', 'bg-secondary', 'bg-warning', 'bg-accent'][index]}`}
+                      className={`h-2.5 w-2.5 rounded-full ${BUILDING_MARKERS[index % BUILDING_MARKERS.length]}`}
                     />
                     {displayBuilding(item.building)}
                   </span>
@@ -430,6 +429,7 @@ export function OccupancyReportPage() {
         </h2>
         <OccupancyReportTable
           rows={buildingSummary}
+          loading={loading}
           formatNumber={(value) => numberFormatter.format(value)}
           displayBuilding={displayBuilding}
           pagination={{

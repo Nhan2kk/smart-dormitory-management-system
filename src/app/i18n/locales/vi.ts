@@ -1029,6 +1029,7 @@ export const vi = {
       empty: 'Không tìm thấy phòng phù hợp.',
     },
     messages: {
+      loadFailed: 'Không tải được thống kê phòng ở.',
       exported: 'Đã xuất báo cáo phòng ở.',
     },
   },
@@ -1062,6 +1063,7 @@ export const vi = {
       vacant: 'Còn trống',
       totalRooms: 'Số phòng',
       comparedWithPrevious: '{{value}} so với năm trước',
+      noPreviousData: 'Chưa có dữ liệu năm học trước',
       inSelectedScope: 'Trong phạm vi đã chọn',
       roomsInScope: 'Phòng thuộc phạm vi lọc',
     },
@@ -1089,6 +1091,7 @@ export const vi = {
       attention: 'Cần theo dõi',
     },
     messages: {
+      loadFailed: 'Không tải được thống kê công suất phòng.',
       exported: 'Đã xuất báo cáo công suất phòng.',
     },
   },
@@ -1210,6 +1213,7 @@ export const vi = {
       empty: 'Không tìm thấy khoản công nợ phù hợp.',
     },
     messages: {
+      loadFailed: 'Không tải được thống kê công nợ.',
       exported: 'Đã xuất báo cáo công nợ.',
     },
   },
@@ -1259,6 +1263,7 @@ export const vi = {
       change: 'So với kỳ trước',
     },
     messages: {
+      loadFailed: 'Không tải được thống kê doanh thu.',
       exported: 'Đã xuất báo cáo doanh thu.',
       printOpened: 'Đã mở hộp thoại in báo cáo.',
     },

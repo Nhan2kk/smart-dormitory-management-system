@@ -1028,6 +1028,7 @@ export const en = {
       empty: 'No matching rooms found.',
     },
     messages: {
+      loadFailed: 'Could not load room statistics.',
       exported: 'Room report exported.',
     },
   },
@@ -1061,6 +1062,7 @@ export const en = {
       vacant: 'Vacant',
       totalRooms: 'Rooms',
       comparedWithPrevious: '{{value}} compared with last year',
+      noPreviousData: 'No data for the previous year',
       inSelectedScope: 'Within the selected scope',
       roomsInScope: 'Rooms within the filters',
     },
@@ -1088,6 +1090,7 @@ export const en = {
       attention: 'Needs attention',
     },
     messages: {
+      loadFailed: 'Could not load occupancy statistics.',
       exported: 'Room occupancy report exported.',
     },
   },
@@ -1209,6 +1212,7 @@ export const en = {
       empty: 'No matching debts found.',
     },
     messages: {
+      loadFailed: 'Could not load debt statistics.',
       exported: 'Debt report exported.',
     },
   },
@@ -1258,6 +1262,7 @@ export const en = {
       change: 'Compared with previous period',
     },
     messages: {
+      loadFailed: 'Could not load revenue statistics.',
       exported: 'Revenue report exported.',
       printOpened: 'The report print dialog was opened.',
     },

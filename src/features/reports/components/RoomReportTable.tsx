@@ -2,9 +2,11 @@ import { useTranslation } from 'react-i18next'
 import { DataTable } from '../../../common/components'
 import type { DataTableColumn, DataTablePagination, RoomReportEntry } from '../../../common/types'
 import { ROOM_STATUS_CLASS } from '../constants'
+import { roomTypeLabel } from '../utils'
 
 type RoomReportTableProps = {
   rows: RoomReportEntry[]
+  loading: boolean
   pagination: DataTablePagination
   displayBuilding: (value: string) => string
 }
@@ -12,7 +14,12 @@ type RoomReportTableProps = {
 const occupancyRate = (row: RoomReportEntry) =>
   row.capacity === 0 ? 0 : (row.occupants / row.capacity) * 100
 
-export function RoomReportTable({ rows, pagination, displayBuilding }: RoomReportTableProps) {
+export function RoomReportTable({
+  rows,
+  loading,
+  pagination,
+  displayBuilding,
+}: RoomReportTableProps) {
   const { t } = useTranslation()
   const sum = (pick: (row: RoomReportEntry) => number) =>
     rows.reduce((total, row) => total + pick(row), 0)
@@ -39,7 +46,7 @@ export function RoomReportTable({ rows, pagination, displayBuilding }: RoomRepor
       align: 'center',
       width: 85,
       sortValue: (row) => row.floor,
-      render: (row) => row.floor,
+      render: (row) => row.floor || '—',
     },
     {
       key: 'room',
@@ -54,7 +61,7 @@ export function RoomReportTable({ rows, pagination, displayBuilding }: RoomRepor
       key: 'roomType',
       header: t('roomReport.table.roomType'),
       width: 150,
-      render: (row) => t(`occupancyReport.roomTypes.${row.roomType}`),
+      render: (row) => roomTypeLabel(t, row.roomType),
     },
     {
       key: 'capacity',
@@ -77,8 +84,8 @@ export function RoomReportTable({ rows, pagination, displayBuilding }: RoomRepor
       header: t('roomReport.table.vacant'),
       align: 'center',
       width: 105,
-      sortValue: (row) => row.capacity - row.occupants,
-      render: (row) => row.capacity - row.occupants,
+      sortValue: (row) => Math.max(0, row.capacity - row.occupants),
+      render: (row) => Math.max(0, row.capacity - row.occupants),
     },
     {
       key: 'occupancy',
@@ -117,13 +124,14 @@ export function RoomReportTable({ rows, pagination, displayBuilding }: RoomRepor
       rows={rows}
       columns={columns}
       getRowKey={(row) => row.id}
+      isLoading={loading}
       emptyContent={t('roomReport.table.empty')}
       pagination={pagination}
       summaryRow={{
         building: t('common.total'),
         capacity: sum((row) => row.capacity),
         occupied: sum((row) => row.occupants),
-        vacant: sum((row) => row.capacity - row.occupants),
+        vacant: sum((row) => Math.max(0, row.capacity - row.occupants)),
       }}
     />
   )

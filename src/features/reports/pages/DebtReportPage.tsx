@@ -23,13 +23,13 @@ import {
 } from '../../../common/components'
 import { PERMISSIONS } from '../../../common/constants'
 import { DebtReportTable } from '../components/DebtReportTable'
-import type { DebtReportStatus } from '../../../common/types'
-import {
-  DEBT_REPORT_ACADEMIC_YEARS,
-  DEBT_REPORT_BUILDINGS,
-  DEBT_REPORT_CATEGORIES,
-  MOCK_DEBT_REPORT,
-} from '../../../mocks/debt-report.mock'
+import type { DebtReportData, DebtReportStatus } from '../../../common/types'
+import { reportApi } from '../api/report.api'
+import { REVENUE_CATEGORIES } from '../constants'
+import { useAcademicYearReport } from '../hooks/useAcademicYearReport'
+import { SEMESTERS, currentSemester, monthsInRange, semesterMonths, uniqueValues } from '../utils'
+
+const EMPTY_REPORT: DebtReportData = { academicYear: '', academicYears: [], rows: [] }
 
 const DEBT_SERIES = {
   current: { fill: 'fill-primary', marker: 'bg-primary' },
@@ -52,13 +52,13 @@ type ReportFilters = {
 
 export function DebtReportPage() {
   const { t, i18n } = useTranslation()
-  const [academicYear, setAcademicYear] = useState('2025 - 2026')
-  const [semester, setSemester] = useState('semester_2')
+  const [academicYear, setAcademicYear] = useState('')
+  const [semester, setSemester] = useState<string>(currentSemester())
   const [building, setBuilding] = useState('all')
   const [category, setCategory] = useState('all')
   const [status, setStatus] = useState('all')
-  const [fromMonth, setFromMonth] = useState('1')
-  const [toMonth, setToMonth] = useState('6')
+  const [fromMonth, setFromMonth] = useState('')
+  const [toMonth, setToMonth] = useState('')
   const [keyword, setKeyword] = useState('')
   const [sortBy, setSortBy] = useState('overdue')
   const [page, setPage] = useState(1)
@@ -67,23 +67,33 @@ export function DebtReportPage() {
   const formatter = useMemo(() => new Intl.NumberFormat(locale), [locale])
   const currency = (value: number) => `${formatter.format(value)} ${t('debtReport.currency')}`
   const displayBuilding = (value: string) =>
-    t('debtReport.buildingLabel', { name: value.replace('Tòa ', '') })
-  const startMonth = Math.min(Number(fromMonth), Number(toMonth))
-  const endMonth = Math.max(Number(fromMonth), Number(toMonth))
+    value ? t('debtReport.buildingLabel', { name: value.replace(/^Tòa\s+/i, '') }) : '—'
+  const { data, loading } = useAcademicYearReport(
+    reportApi.debts,
+    academicYear,
+    EMPTY_REPORT,
+    'debtReport.messages.loadFailed',
+  )
+  const selectedYear = academicYear || data.academicYear
+  const buildings = useMemo(() => uniqueValues(data.rows.map((row) => row.building)), [data.rows])
+  const months = semesterMonths(semester)
+  const firstMonth = String(months[0])
+  const lastMonth = String(months[months.length - 1])
+  const selectedFromMonth = fromMonth || firstMonth
+  const selectedToMonth = toMonth || lastMonth
+  const rangeMonths = monthsInRange(semester, Number(selectedFromMonth), Number(selectedToMonth))
 
   const scopeRows = useMemo(
     () =>
-      MOCK_DEBT_REPORT.filter(
+      data.rows.filter(
         (row) =>
-          row.academicYear === academicYear &&
           row.semester === semester &&
-          row.month >= startMonth &&
-          row.month <= endMonth &&
+          rangeMonths.includes(row.month) &&
           (building === 'all' || row.building === building) &&
           (category === 'all' || row.category === category) &&
           (status === 'all' || row.status === status),
       ),
-    [academicYear, building, category, endMonth, semester, startMonth, status],
+    [building, category, data.rows, rangeMonths, semester, status],
   )
 
   const normalizedKeyword = keyword.trim().toLocaleLowerCase(locale)
@@ -110,8 +120,7 @@ export function DebtReportPage() {
   const currentDebt = totalByStatus('reminder') + totalByStatus('new')
   const collected = totalByStatus('paid')
 
-  const monthlyData = Array.from({ length: endMonth - startMonth + 1 }, (_, index) => {
-    const month = startMonth + index
+  const monthlyData = rangeMonths.map((month) => {
     const rows = scopeRows.filter((row) => row.month === month)
     const total = (value: DebtReportStatus) =>
       rows.filter((row) => row.status === value).reduce((sum, row) => sum + row.amount, 0)
@@ -123,7 +132,7 @@ export function DebtReportPage() {
     }
   })
 
-  const categoryData = DEBT_REPORT_CATEGORIES.map((value) => {
+  const categoryData = REVENUE_CATEGORIES.map((value) => {
     const rows = scopeRows.filter((row) => row.category === value)
     const total = (statusValue: DebtReportStatus) =>
       rows.filter((row) => row.status === statusValue).reduce((sum, row) => sum + row.amount, 0)
@@ -134,18 +143,24 @@ export function DebtReportPage() {
     }
   })
 
-  const monthOptions = Array.from({ length: 12 }, (_, index) => ({
-    value: String(index + 1),
-    label: t('debtReport.month', { month: index + 1 }),
+  const monthOptions = months.map((month) => ({
+    value: String(month),
+    label: t('debtReport.month', { month }),
   }))
 
-  const advancedFilters: ReportFilters = { building, category, status, fromMonth, toMonth }
+  const advancedFilters: ReportFilters = {
+    building,
+    category,
+    status,
+    fromMonth: selectedFromMonth,
+    toMonth: selectedToMonth,
+  }
   const defaultAdvancedFilters: ReportFilters = {
     building: 'all',
     category: 'all',
     status: 'all',
-    fromMonth: '1',
-    toMonth: '6',
+    fromMonth: firstMonth,
+    toMonth: lastMonth,
   }
   const advancedFilterOptions: Record<
     keyof ReportFilters,
@@ -153,11 +168,11 @@ export function DebtReportPage() {
   > = {
     building: [
       { value: 'all', label: t('debtReport.filters.allBuildings') },
-      ...DEBT_REPORT_BUILDINGS.map((value) => ({ value, label: displayBuilding(value) })),
+      ...buildings.map((value) => ({ value, label: displayBuilding(value) })),
     ],
     category: [
       { value: 'all', label: t('debtReport.filters.allCategories') },
-      ...DEBT_REPORT_CATEGORIES.map((value) => ({
+      ...REVENUE_CATEGORIES.map((value) => ({
         value,
         label: t(`revenueReport.categories.${value}`),
       })),
@@ -199,20 +214,23 @@ export function DebtReportPage() {
           leading={
             <div className="flex flex-wrap items-center gap-2">
               <Dropdown
-                value={academicYear}
+                value={selectedYear}
                 onChange={(value) => {
                   setAcademicYear(value)
+                  setBuilding('all')
                   setPage(1)
                 }}
-                options={DEBT_REPORT_ACADEMIC_YEARS.map((value) => ({ value, label: value }))}
+                options={data.academicYears.map((value) => ({ value, label: value }))}
               />
               <Dropdown
                 value={semester}
                 onChange={(value) => {
                   setSemester(value)
+                  setFromMonth('')
+                  setToMonth('')
                   setPage(1)
                 }}
-                options={['semester_1', 'semester_2'].map((value) => ({
+                options={SEMESTERS.map((value) => ({
                   value,
                   label: t(`revenueReport.semesters.${value}`),
                 }))}
@@ -458,6 +476,7 @@ export function DebtReportPage() {
         </div>
         <DebtReportTable
           rows={sortedRows}
+          loading={loading}
           currency={currency}
           pagination={{
             currentPage: safePage,
