@@ -1,0 +1,98 @@
+/* Shared underline tabs. Accent follows the user's sidebar colour and theme. */
+.app-tab {
+  --tab-accent: var(--app-sidebar-color, var(--app-color-primary));
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 42px;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--app-color-text-muted);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    color 180ms ease,
+    background-color 180ms ease;
+}
+[data-theme='dark'] .app-tab {
+  --tab-accent: color-mix(
+    in srgb,
+    var(--app-sidebar-color, var(--app-color-primary)) 55%,
+    var(--palette-white)
+  );
+}
+.app-tab::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--tab-accent) 9%, transparent),
+    transparent 85%
+  );
+  transition: opacity 180ms ease;
+}
+.app-tab::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--tab-accent) 22%,
+    var(--tab-accent) 78%,
+    transparent
+  );
+  box-shadow: 0 -2px 10px color-mix(in srgb, var(--tab-accent) 16%, transparent);
+  opacity: 0;
+  transform: scaleX(0.6);
+  transition:
+    transform 220ms ease,
+    opacity 180ms ease;
+}
+.app-tab:hover:not(:disabled):not([aria-disabled='true']),
+.app-tab[aria-selected='true'] {
+  color: var(--tab-accent);
+}
+.app-tab:hover:not(:disabled):not([aria-disabled='true'])::before,
+.app-tab[aria-selected='true']::before {
+  opacity: 1;
+}
+.app-tab[aria-selected='true']::after {
+  opacity: 1;
+  transform: scaleX(1);
+}
+.app-tab:focus-visible {
+  outline: 2px solid var(--tab-accent);
+  outline-offset: -3px;
+  border-radius: 4px;
+}
+.app-tab:disabled,
+.app-tab[aria-disabled='true'] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.app-tab svg {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-tab,
+  .app-tab::before,
+  .app-tab::after {
+    transition: none;
+  }
+}

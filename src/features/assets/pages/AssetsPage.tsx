@@ -1,3 +1,4 @@
+import { TabButton } from '../../../common/components/Tabs'
 import { ExportButton } from '../../../common/components/ExportButton/ExportButton'
 import { useReportExportSource } from '../../../common/hooks/useReportExportSource'
 import { Loader2, Plus, Trash2, X } from 'lucide-react'
@@ -194,19 +195,16 @@ function AssetModal({
           </div>
         </div>
 
-        <div className="flex px-5 border-b border-app-border bg-surface-muted shrink-0 gap-4">
-          <button
-            onClick={() => setTab('info')}
-            className={`py-3 text-[13px] font-medium border-b-2 transition ${tab === 'info' ? 'border-app-border text-app' : 'border-transparent text-app-muted hover:text-app'}`}
-          >
+        <div
+          role="tablist"
+          className="flex px-5 border-b border-app-border bg-surface-muted shrink-0 gap-4"
+        >
+          <TabButton onClick={() => setTab('info')} active={tab === 'info'}>
             {t('facilities.assets.detailModal.generalInfoTab')}
-          </button>
-          <button
-            onClick={() => setTab('history')}
-            className={`py-3 text-[13px] font-medium border-b-2 transition ${tab === 'history' ? 'border-app-border text-app' : 'border-transparent text-app-muted hover:text-app'}`}
-          >
+          </TabButton>
+          <TabButton onClick={() => setTab('history')} active={tab === 'history'}>
             {t('facilities.assets.detailModal.historyTab')}
-          </button>
+          </TabButton>
         </div>
 
         <div className="flex-1 overflow-y-auto px-5 py-4 flex flex-col gap-4">
@@ -384,13 +382,13 @@ function BedModal({
           </button>
         </div>
 
-        <div className="flex px-5 border-b border-app-border bg-surface-muted shrink-0 gap-4">
-          <button
-            onClick={() => setTab('info')}
-            className={`py-3 text-[13px] font-medium border-b-2 transition ${tab === 'info' ? 'border-app-border text-app' : 'border-transparent text-app-muted hover:text-app'}`}
-          >
+        <div
+          role="tablist"
+          className="flex px-5 border-b border-app-border bg-surface-muted shrink-0 gap-4"
+        >
+          <TabButton onClick={() => setTab('info')} active={tab === 'info'}>
             {t('facilities.assets.detailModal.generalInfoTab')}
-          </button>
+          </TabButton>
         </div>
 
         <div className="flex-1 overflow-y-auto px-5 py-4 flex flex-col gap-5">
@@ -838,27 +836,27 @@ export function AssetsPage() {
       </header>
 
       <div className="border-app-border flex shrink-0 border-b">
-        <div className="flex gap-5">
-          <button
+        <div role="tablist" className="flex gap-5">
+          <TabButton
             type="button"
             onClick={() => {
               setActiveTab('all')
               setCurrentPage(1)
             }}
-            className={`${activeTab === 'all' ? 'border-primary text-primary' : 'border-transparent text-app-muted'} border-b-2 px-1 py-2.5 font-semibold transition`}
+            active={activeTab === 'all'}
           >
             {t('facilities.assets.tabs.allAssets')}
-          </button>
-          <button
+          </TabButton>
+          <TabButton
             type="button"
             onClick={() => {
               setActiveTab('beds')
               setCurrentPage(1)
             }}
-            className={`${activeTab === 'beds' ? 'border-primary text-primary' : 'border-transparent text-app-muted'} border-b-2 px-1 py-2.5 font-semibold transition`}
+            active={activeTab === 'beds'}
           >
             {t('facilities.assets.tabs.bedManagement')}
-          </button>
+          </TabButton>
         </div>
       </div>
 

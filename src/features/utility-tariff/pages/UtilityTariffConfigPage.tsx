@@ -1,3 +1,4 @@
+import { TabButton } from '../../../common/components/Tabs'
 import { BillingScheduleSettings } from '../../room-utilities/components/BillingScheduleSettings'
 import { ExportButton } from '../../../common/components/ExportButton/ExportButton'
 import { CalendarClock, Droplets, Info, Plus, ReceiptText, Zap } from 'lucide-react'
@@ -138,7 +139,7 @@ export function UtilityTariffConfigPage() {
 
       {canManage && (
         <div
-          className="border-app-border bg-surface inline-flex shrink-0 self-start rounded-lg border p-1"
+          className="border-app-border inline-flex shrink-0 self-start border-b"
           role="tablist"
           aria-label={t('utilityTariff.views.label')}
         >
@@ -148,17 +149,16 @@ export function UtilityTariffConfigPage() {
               ['schedule', CalendarClock],
             ] as const
           ).map(([value, Icon]) => (
-            <button
+            <TabButton
               key={value}
               type="button"
-              role="tab"
-              aria-selected={view === value}
+
               onClick={() => changeView(value)}
-              className={`inline-flex items-center gap-2 rounded-md px-4 py-2 font-medium transition-colors ${view === value ? 'bg-primary text-on-primary shadow-sm' : 'text-app-muted hover:text-app'}`}
+              active={view === value}
             >
               <Icon size={16} aria-hidden="true" />
               {t(`utilityTariff.views.${value}`)}
-            </button>
+            </TabButton>
           ))}
         </div>
       )}
@@ -184,17 +184,16 @@ export function UtilityTariffConfigPage() {
               aria-label={t('utilityTariff.commodity')}
             >
               {(['ELECTRICITY', 'WATER'] as const).map((value) => (
-                <button
+                <TabButton
                   key={value}
                   type="button"
-                  role="tab"
-                  aria-selected={commodity === value}
+
                   onClick={() => changeCommodity(value)}
-                  className={`inline-flex items-center gap-2 border-b-2 px-4 py-2 font-medium ${commodity === value ? 'border-primary text-primary' : 'border-transparent text-app-muted hover:text-app'}`}
+                  active={commodity === value}
                 >
                   {value === 'ELECTRICITY' ? <Zap size={16} /> : <Droplets size={16} />}
                   {t(`utilityTariff.${value.toLowerCase()}`)}
-                </button>
+                </TabButton>
               ))}
             </div>
             {canManage && (

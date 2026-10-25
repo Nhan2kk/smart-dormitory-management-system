@@ -1,3 +1,4 @@
+import { TabButton } from '../../../common/components/Tabs'
 import { AlertTriangle, CalendarClock, CircleDollarSign, WalletCards } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -322,15 +323,18 @@ export function StudentBillsPage() {
       </StatCardGrid>
 
       <div className="border-app-border bg-surface flex min-h-[490px] min-w-0 flex-1 flex-col overflow-hidden rounded-xl border md:min-h-0">
-        <div className="border-app-border flex shrink-0 gap-1 overflow-x-auto border-b px-3">
+        <div
+          role="tablist"
+          className="border-app-border flex shrink-0 gap-1 overflow-x-auto border-b px-3"
+        >
           {TABS.map((tab) => {
             const count = tabCount(tab)
             return (
-              <button
+              <TabButton
                 key={tab}
                 type="button"
                 onClick={() => changeGroup(tab)}
-                className={`flex shrink-0 items-center gap-1.5 border-b-2 px-3 py-3 font-semibold transition ${group === tab ? 'border-primary text-primary' : 'border-transparent text-app-muted hover:text-app'}`}
+                active={group === tab}
               >
                 {t(`studentDebts.tabs.${tab}`)}
                 {count !== null && count > 0 && (
@@ -340,7 +344,7 @@ export function StudentBillsPage() {
                     {count}
                   </span>
                 )}
-              </button>
+              </TabButton>
             )
           })}
         </div>

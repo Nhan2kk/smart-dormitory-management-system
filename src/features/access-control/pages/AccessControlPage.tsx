@@ -191,7 +191,7 @@ export function AccessControlPage() {
           />
         )}
       </header>
-      <div className="border-app-border flex shrink-0 gap-4 border-b">
+      <div role="tablist" className="border-app-border flex shrink-0 gap-4 border-b">
         <AccessControlTabButton
           active={tab === 'roles'}
           onClick={() => setTab('roles')}

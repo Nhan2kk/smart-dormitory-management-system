@@ -1,3 +1,4 @@
+import { TabButton } from '../../../common/components/Tabs'
 import { ExportButton } from '../../../common/components/ExportButton/ExportButton'
 import { useReportExportSource } from '../../../common/hooks/useReportExportSource'
 import { AlertTriangle, CheckCircle2, Clock3, ReceiptText } from 'lucide-react'
@@ -289,23 +290,19 @@ export function PaymentManagementPage() {
       </header>
 
       <nav
+        role="tablist"
         className="border-app-border flex shrink-0 gap-2 overflow-x-auto border-b"
         aria-label={t('paymentManagement.title')}
       >
         {TABS.map((item) => (
-          <button
-            key={item}
-            type="button"
-            onClick={() => changeTab(item)}
-            className={`${tab === item ? 'border-primary text-primary' : 'border-transparent text-app-muted'} flex shrink-0 items-center gap-2 border-b-2 px-4 py-2.5 font-semibold`}
-          >
+          <TabButton key={item} type="button" onClick={() => changeTab(item)} active={tab === item}>
             {t(`paymentManagement.tabs.${item}`)}
             {item === 'reconciliation' && (reconciliationSummary?.reviewRequired ?? 0) > 0 && (
               <span className="soft-danger rounded-full px-2 py-0.5 text-[11px]">
                 {reconciliationSummary?.reviewRequired}
               </span>
             )}
-          </button>
+          </TabButton>
         ))}
       </nav>
 

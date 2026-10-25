@@ -44,3 +44,4 @@ export {
   motionIndex,
   rise,
 } from './Motion'
+export { TabButton } from './Tabs'

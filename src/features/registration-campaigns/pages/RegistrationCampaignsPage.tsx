@@ -1,3 +1,4 @@
+import { TabButton } from '../../../common/components/Tabs'
 import { ExportButton } from '../../../common/components/ExportButton/ExportButton'
 import { useReportExportSource } from '../../../common/hooks/useReportExportSource'
 import { Eye, Pencil, Plus, Trash2, X } from 'lucide-react'
@@ -261,16 +262,11 @@ export function RegistrationCampaignsPage() {
         </div>
       </header>
 
-      <div className="border-app-border flex shrink-0 gap-5 border-b">
+      <div role="tablist" className="border-app-border flex shrink-0 gap-5 border-b">
         {(['list', 'timeline'] as const).map((item) => (
-          <button
-            key={item}
-            type="button"
-            onClick={() => setTab(item)}
-            className={`${tab === item ? 'border-primary text-primary' : 'border-transparent text-app-muted'} border-b-2 px-1 py-2.5 font-semibold`}
-          >
+          <TabButton key={item} type="button" onClick={() => setTab(item)} active={tab === item}>
             {t(`registrationCampaign.tabs.${item}`)}
-          </button>
+          </TabButton>
         ))}
       </div>
 

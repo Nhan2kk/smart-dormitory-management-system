@@ -1,3 +1,4 @@
+import { TabButton } from '../../../common/components/Tabs'
 import { DateTimePicker } from '../../../common/components/DateTimePicker'
 import {
   PageSkeleton,
@@ -331,12 +332,11 @@ export function RoomUtilityManagementPanel() {
         role="tablist"
       >
         {TABS.map((item) => (
-          <button
+          <TabButton
             key={item}
-            role="tab"
-            aria-selected={tab === item}
+
             onClick={() => setTab(item)}
-            className={`${tab === item ? 'border-primary text-primary' : 'text-app-muted border-transparent'} border-b-2 px-4 py-2 font-semibold whitespace-nowrap`}
+            active={tab === item}
           >
             {t(`roomUtility.tabs.${item}`)}
             {counts[item] > 0 && (
@@ -346,7 +346,7 @@ export function RoomUtilityManagementPanel() {
                 {counts[item]}
               </span>
             )}
-          </button>
+          </TabButton>
         ))}
       </div>
       <div className="border-app-border bg-surface flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border">

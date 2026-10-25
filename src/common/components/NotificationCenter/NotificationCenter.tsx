@@ -1,3 +1,4 @@
+import { TabButton } from '../Tabs'
 // Lucian UX/UI Prompt #074 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#074
 import {
   ArrowUpRight,
@@ -178,16 +179,15 @@ export function NotificationCenter({
         </header>
         <div className="u074-ph" role="tablist" aria-label={t('notifications.tabsLabel')}>
           {(['all', 'unread'] as const).map((value) => (
-            <button
+            <TabButton
               key={value}
-              className="u074-tab"
+              active={tab === value}
               type="button"
-              role="tab"
-              aria-selected={tab === value}
+
               onClick={() => setTab(value)}
             >
               {t(value === 'all' ? 'notifications.tabAll' : 'notifications.tabUnread')}
-            </button>
+            </TabButton>
           ))}
           <button
             className="u074-all"

@@ -1,3 +1,4 @@
+import { TabButton } from '../../../common/components/Tabs'
 import { DatePicker } from '../../../common/components/DateTimePicker'
 import { FilePreviewLink } from '../../../common/components/FilePreview/FilePreview'
 import { MultiFileUpload } from '../../../common/components/MultiFileUpload/MultiFileUpload'
@@ -665,19 +666,19 @@ export function StudentRequestsPage() {
               />
             )}
           />
-          <div className="app-scrollbar flex gap-2 overflow-x-auto">
+          <div role="tablist" className="app-scrollbar flex gap-2 overflow-x-auto">
             {tabs.map((tab) => (
-              <button
+              <TabButton
                 key={tab.key}
                 type="button"
                 onClick={() => {
                   setActiveKind(tab.key)
                   setPage(1)
                 }}
-                className={`shrink-0 rounded-lg border px-3 py-2 font-semibold ${activeKind === tab.key ? 'border-primary bg-primary text-on-primary' : 'border-app-border text-app-muted interactive-muted'}`}
+                active={activeKind === tab.key}
               >
                 {t(`studentRequests.tabs.${tab.key}`)} ({tab.count})
-              </button>
+              </TabButton>
             ))}
           </div>
         </div>

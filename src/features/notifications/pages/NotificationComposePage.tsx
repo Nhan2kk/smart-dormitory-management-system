@@ -1,3 +1,4 @@
+import { TabButton } from '../../../common/components/Tabs'
 import { DateTimePicker } from '../../../common/components/DateTimePicker'
 import {
   BellRing,
@@ -281,23 +282,22 @@ export function NotificationComposePage() {
           <h1 className="text-app shrink-0 text-[22px] font-semibold">
             {t('adminNotifications.compose.title')}
           </h1>
-          <div className="bg-surface-muted hidden rounded-lg p-1 md:flex" role="tablist">
+          <div className="border-app-border hidden border-b md:flex" role="tablist">
             {(['announcement', 'notify'] as const).map((value) => (
-              <button
+              <TabButton
                 key={value}
                 type="button"
-                role="tab"
-                aria-selected={mode === value}
+
                 title={t(`adminNotifications.compose.modeDescription.${value}`)}
                 onClick={() => {
                   setMode(value)
                   if (value === 'notify') setScheduleMode('now')
                 }}
-                className={`flex items-center gap-2 rounded-md px-3 py-1.5 font-medium ${mode === value ? 'bg-surface text-app shadow-sm' : 'text-app-muted'}`}
+                active={mode === value}
               >
                 {value === 'announcement' ? <BellRing size={15} /> : <Radio size={15} />}
                 {t(`adminNotifications.compose.mode.${value}`)}
-              </button>
+              </TabButton>
             ))}
           </div>
         </div>

@@ -1,3 +1,4 @@
+import { TabButton } from '../../../common/components/Tabs'
 import { useReportExportSource } from '../../../common/hooks/useReportExportSource'
 import { ExportButton } from '../../../common/components/ExportButton/ExportButton'
 /*eslint-disable */
@@ -1146,7 +1147,7 @@ export function FloorsPage() {
               />
 
               {/* Tabs */}
-              <div className="flex shrink-0 border-b border-app-border px-2">
+              <div role="tablist" className="flex shrink-0 border-b border-app-border px-2">
                 {(
                   [
                     { id: 'all', label: t('facilities.floors.all') },
@@ -1156,17 +1157,17 @@ export function FloorsPage() {
                     { id: 'disabled', label: t('facilities.floors.disabled') },
                   ] as const
                 ).map((tab) => (
-                  <button
+                  <TabButton
                     key={tab.id}
                     type="button"
                     onClick={() => {
                       setActiveTab(tab.id)
                       setCurrentPage(1)
                     }}
-                    className={`px-4 py-3 text-[13px] font-semibold transition ${activeTab === tab.id ? 'border-b-2 border-app-border text-app' : 'text-app-muted hover:text-app-muted'}`}
+                    active={activeTab === tab.id}
                   >
                     {tab.label}
-                  </button>
+                  </TabButton>
                 ))}
               </div>
 
