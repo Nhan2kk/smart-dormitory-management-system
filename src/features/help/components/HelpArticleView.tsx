@@ -2,6 +2,7 @@ import { ArrowLeft, ArrowUpRight, ThumbsUp, MessageCircle } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { Button } from '../../../common/components'
+import { rise } from '../../../common/components/Motion'
 import type { HelpArticleViewProps } from '../../../common/types'
 
 export function HelpArticleView({
@@ -16,7 +17,7 @@ export function HelpArticleView({
   const { t } = useTranslation()
   const Icon = article.icon
   return (
-    <article className="border-app-border bg-surface min-w-0 rounded-xl border p-4">
+    <article {...rise(0, 'border-app-border bg-surface min-w-0 rounded-xl border p-4')}>
       <Button variant="secondary" onClick={onBack} className="mb-4 inline-flex items-center gap-2">
         <ArrowLeft size={16} aria-hidden="true" />
         {t('help.back')}
@@ -26,7 +27,7 @@ export function HelpArticleView({
         {t(`help.articles.${article.id}.title`)}
       </h2>
       <h3 className="text-app mt-5 text-sm font-semibold">{t('help.steps')}</h3>
-      <ol className="text-app mt-3 list-decimal space-y-3 pl-5 text-[13px] marker:font-semibold marker:text-primary">
+      <ol className="motion-stagger text-app mt-3 list-decimal space-y-3 pl-5 text-[13px] marker:font-semibold marker:text-primary">
         {Array.from({ length: article.stepCount }, (_, i) => (
           <li key={i} className="pl-1">
             {t(`help.articles.${article.id}.steps.${i}`)}

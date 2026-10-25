@@ -4,6 +4,7 @@ import { useSearchParams } from 'react-router'
 import { useAppStore } from '../../../app/store'
 import { useAuthStore } from '../../../app/store/auth.store'
 import { Button } from '../../../common/components'
+import { rise } from '../../../common/components/Motion'
 import type { HelpFeedback } from '../../../common/types'
 import { hasPermission } from '../../../common/utils/permission'
 import { HelpOverview } from '../components/HelpOverview'
@@ -61,7 +62,7 @@ export function HelpPage() {
                 }}
               />
             ) : topic ? (
-              <section className="border-app-border bg-surface rounded-xl border p-4">
+              <section {...rise(0, 'border-app-border bg-surface rounded-xl border p-4')}>
                 <p className="text-app-muted mb-4">{t('help.invalidTopic')}</p>
                 <Button variant="secondary" onClick={back}>
                   {t('help.back')}
@@ -69,7 +70,7 @@ export function HelpPage() {
               </section>
             ) : (
               <>
-                <section className="border-app-border bg-surface rounded-xl border p-4">
+                <section {...rise(0, 'border-app-border bg-surface rounded-xl border p-4')}>
                   <p className="text-app">{t(`help.intro.${user.role}`)}</p>
                   <p className="text-app-muted mt-2">{t('help.permissionNote')}</p>
                 </section>

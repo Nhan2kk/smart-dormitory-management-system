@@ -1,6 +1,7 @@
 import { ArrowRight, BookOpen, SearchX } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Button, SearchToolbar } from '../../../common/components'
+import { rise } from '../../../common/components/Motion'
 import type { HelpOverviewProps } from '../../../common/types'
 import { matchesHelpSearch } from '../utils/search'
 
@@ -39,7 +40,7 @@ export function HelpOverview({ articles, keyword, onSearch, onSelect }: HelpOver
             {t('help.results', { count: visible.length })}
           </span>
         </div>
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        <div key={keyword} className="motion-stagger grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {visible.map((article) => {
             const Icon = article.icon
             return (
@@ -76,7 +77,7 @@ export function HelpOverview({ articles, keyword, onSearch, onSelect }: HelpOver
         )}
       </section>
       <section
-        className="border-app-border bg-surface rounded-xl border p-4"
+        {...rise(1, 'border-app-border bg-surface rounded-xl border p-4')}
         aria-labelledby="help-questions"
       >
         <h2
@@ -91,17 +92,19 @@ export function HelpOverview({ articles, keyword, onSearch, onSelect }: HelpOver
             <summary className="text-app cursor-pointer text-[13px] font-medium">
               {t(`help.articles.${article.id}.question`)}
             </summary>
-            <p className="text-app-muted mt-3 text-[13px]">
-              {t(`help.articles.${article.id}.note`)}
-            </p>
-            <button
-              type="button"
-              onClick={() => onSelect(article.id)}
-              className="text-primary mt-3 inline-flex items-center gap-2 text-[13px] font-medium"
-            >
-              {t(`help.articles.${article.id}.title`)}
-              <ArrowRight size={15} aria-hidden="true" />
-            </button>
+            <div className="motion-stagger">
+              <p className="text-app-muted mt-3 text-[13px]">
+                {t(`help.articles.${article.id}.note`)}
+              </p>
+              <button
+                type="button"
+                onClick={() => onSelect(article.id)}
+                className="text-primary mt-3 inline-flex items-center gap-2 text-[13px] font-medium"
+              >
+                {t(`help.articles.${article.id}.title`)}
+                <ArrowRight size={15} aria-hidden="true" />
+              </button>
+            </div>
           </details>
         ))}
       </section>

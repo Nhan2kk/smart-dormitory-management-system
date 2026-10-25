@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { ROUTE_PATHS } from '../../../app/router/route.constants'
 import { PERMISSIONS } from '../../../common/constants'
+import { rise } from '../../../common/components/Motion'
 import type { HelpSupportCardProps } from '../../../common/types'
 import { hasPermission } from '../../../common/utils/permission'
 
@@ -19,7 +20,7 @@ export function HelpSupportCard({ user }: HelpSupportCardProps) {
   const linkClass =
     'border-app-border text-app interactive-muted flex items-center gap-2 rounded-lg border px-3 py-2 text-[13px] font-medium'
   return (
-    <aside className="border-app-border bg-surface self-start rounded-xl border p-4">
+    <aside {...rise(2, 'border-app-border bg-surface self-start rounded-xl border p-4')}>
       <h2 className="text-app flex items-center gap-2 text-sm font-semibold">
         <Headset size={18} className="text-primary" aria-hidden="true" />
         {t('help.support')}
