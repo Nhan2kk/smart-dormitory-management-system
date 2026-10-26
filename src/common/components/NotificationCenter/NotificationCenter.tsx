@@ -183,7 +183,6 @@ export function NotificationCenter({
               key={value}
               active={tab === value}
               type="button"
-
               onClick={() => setTab(value)}
             >
               {t(value === 'all' ? 'notifications.tabAll' : 'notifications.tabUnread')}
@@ -208,6 +207,10 @@ export function NotificationCenter({
             {notifications.map((notification) => {
               const Icon = kindIcons[notification.kind]
               const unread = isUnread(notification.id, notification.isRead)
+              const selectNotification = () => {
+                onSelect(notification)
+                if (notification.targetPath) setOpen(false)
+              }
               return (
                 <li
                   key={notification.id}
@@ -215,66 +218,55 @@ export function NotificationCenter({
                   className={`u074-it ${tab === 'unread' && !unread ? 'hide' : ''}`}
                 >
                   <div>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        onSelect(notification)
-                        if (notification.targetPath) setOpen(false)
-                      }}
-                      className={`u074-row ${unread ? '' : 'read'}`}
-                    >
-                      <span
-                        className={`u074-av ${kindStyles[notification.kind]}`}
-                        aria-hidden="true"
-                      >
-                        <Icon size={17} />
-                      </span>
-                      <span className="u074-tx">
-                        <b>{notification.title}</b>
-                        <span className="line-clamp-2">{notification.content}</span>
-                        <span className="u074-meta">
-                          <time dateTime={notification.sentAt}>
-                            {formatNotificationTime(notification.sentAt, i18n.resolvedLanguage)}
-                          </time>
-                          <span className="flex items-center gap-2">
-                            {notification.requiresAcknowledgement &&
-                              !notification.acknowledgedAt && (
-                                <span
-                                  role="button"
-                                  tabIndex={0}
-                                  onClick={(event) => {
-                                    event.stopPropagation()
-                                    onAcknowledge(notification.id)
-                                  }}
-                                  onKeyDown={(event) => {
-                                    if (event.key === 'Enter' || event.key === ' ') {
-                                      event.preventDefault()
-                                      event.stopPropagation()
-                                      onAcknowledge(notification.id)
-                                    }
-                                  }}
-                                  className="soft-success rounded-md px-2 py-1 text-[13px] font-semibold"
-                                >
-                                  {t('notifications.acknowledge')}
-                                </span>
-                              )}
-                            {notification.acknowledgedAt && (
-                              <span className="text-success text-[13px] font-semibold">
-                                {t('notifications.acknowledged')}
-                              </span>
-                            )}
-                            {notification.targetPath && (
-                              <span className="text-primary flex items-center gap-1 text-[13px] font-semibold">
-                                {t('notifications.open')}
-                                <ArrowUpRight size={12} />
-                              </span>
-                            )}
-                          </span>
+                    <div className={`u074-row ${unread ? '' : 'read'}`}>
+                      <button type="button" onClick={selectNotification} className="u074-main">
+                        <span
+                          className={`u074-av ${kindStyles[notification.kind]}`}
+                          aria-hidden="true"
+                        >
+                          <Icon size={16} />
                         </span>
-                        {unread && <span className="sr-only">{t('notifications.tabUnread')}</span>}
-                      </span>
-                      <span className="u074-dot" aria-hidden="true" />
-                    </button>
+                        <span className="u074-tx">
+                          <span className="u074-title line-clamp-2">{notification.title}</span>
+                          <span className="line-clamp-2">{notification.content}</span>
+                          {unread && (
+                            <span className="sr-only">{t('notifications.tabUnread')}</span>
+                          )}
+                        </span>
+                        <span className="u074-dot" aria-hidden="true" />
+                      </button>
+                      <div className="u074-meta">
+                        <time className="shrink-0 whitespace-nowrap" dateTime={notification.sentAt}>
+                          {formatNotificationTime(notification.sentAt, i18n.resolvedLanguage)}
+                        </time>
+                        <div className="flex max-w-full flex-wrap items-center justify-end gap-2">
+                          {notification.requiresAcknowledgement && !notification.acknowledgedAt && (
+                            <button
+                              type="button"
+                              onClick={() => onAcknowledge(notification.id)}
+                              className="u074-action soft-success shrink-0 whitespace-nowrap rounded-md px-2 py-1 text-[12px] font-semibold"
+                            >
+                              {t('notifications.acknowledge')}
+                            </button>
+                          )}
+                          {notification.acknowledgedAt && (
+                            <span className="text-success whitespace-nowrap text-[12px] font-semibold">
+                              {t('notifications.acknowledged')}
+                            </span>
+                          )}
+                          {notification.targetPath && (
+                            <button
+                              type="button"
+                              onClick={selectNotification}
+                              className="u074-action text-primary inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-md py-1 text-[12px] font-semibold"
+                            >
+                              {t('notifications.open')}
+                              <ArrowUpRight size={12} className="shrink-0" aria-hidden="true" />
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 </li>
               )
