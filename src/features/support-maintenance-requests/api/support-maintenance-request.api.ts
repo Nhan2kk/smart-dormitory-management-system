@@ -1,4 +1,5 @@
 import { httpClient } from '../../../common/services/axios'
+import { filterBody } from '../../../common/utils/search-body'
 import { mapRequestTimeline, type RawTimelineItem } from '../../../common/utils/requestTimeline'
 import type {
   Bill,
@@ -137,14 +138,22 @@ export const supportMaintenanceRequestApi = {
 
   async getMine(page = 0, size = 10): Promise<PaginatedResponse<SupportMaintenanceRequest>> {
     const res = await httpClient<PaginatedResponse<SupportMaintenanceRequestDto>>(
-      `/student/maintenance-requests?page=${page}&size=${size}`,
+      '/student/maintenance-requests/search',
+      {
+        method: 'POST',
+        body: filterBody({ page, size }),
+      },
     )
     return { ...res, content: res.content.map(mapResponse) }
   },
 
   async getById(id: string): Promise<SupportMaintenanceRequest> {
     const dto = await httpClient<SupportMaintenanceRequestDto>(
-      `/student/maintenance-requests/${id}`,
+      '/student/maintenance-requests/detail',
+      {
+        method: 'POST',
+        body: JSON.stringify({ id }),
+      },
     )
     return mapResponse(dto)
   },
@@ -152,16 +161,12 @@ export const supportMaintenanceRequestApi = {
   async search(
     query: SupportMaintenanceSearchQuery = {},
   ): Promise<PaginatedResponse<SupportMaintenanceRequest>> {
-    const params = new URLSearchParams()
-    if (query.page !== undefined) params.set('page', String(query.page))
-    if (query.size !== undefined) params.set('size', String(query.size))
-    if (query.keyword) params.set('keyword', query.keyword)
-    if (query.status) params.set('status', query.status)
-    if (query.priority) params.set('priority', query.priority)
-    if (query.issueType) params.set('issueType', query.issueType)
-    if (query.buildingId) params.set('buildingId', query.buildingId)
     const res = await httpClient<PaginatedResponse<SupportMaintenanceRequestDto>>(
-      `/management/maintenance-requests?${params.toString()}`,
+      '/management/maintenance-requests/search',
+      {
+        method: 'POST',
+        body: filterBody(query),
+      },
     )
     return { ...res, content: res.content.map(mapResponse) }
   },

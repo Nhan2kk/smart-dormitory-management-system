@@ -1,4 +1,5 @@
 import { httpClient } from '../../../common/services/axios'
+import { filterBody } from '../../../common/utils/search-body'
 import type {
   PaginatedResponse,
   RegulationCategory,
@@ -16,15 +17,16 @@ export interface RegulationQuery {
 
 export const regulationApi = {
   list(query: RegulationQuery) {
-    const params = new URLSearchParams({ page: String(query.page), size: String(query.size) })
-    if (query.keyword) params.set('keyword', query.keyword)
-    if (query.categoryId) params.set('categoryId', query.categoryId)
-    if (query.status) params.set('status', query.status)
-    return httpClient<PaginatedResponse<RegulationDocument>>(`/management/regulations?${params}`)
+    return httpClient<PaginatedResponse<RegulationDocument>>('/management/regulations/search', {
+      method: 'POST',
+      body: filterBody(query),
+    })
   },
 
   categories() {
-    return httpClient<RegulationCategory[]>('/management/regulations/categories')
+    return httpClient<RegulationCategory[]>('/management/regulations/categories/search', {
+      method: 'POST',
+    })
   },
 
   upload(file: File, title: string, categoryId: string, published: boolean) {

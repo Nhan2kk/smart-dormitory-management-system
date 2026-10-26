@@ -4,7 +4,7 @@ import type { ChatAiConfiguration } from '../../../common/types'
 const CHAT_AI_CONFIGURATION_PATH = '/management/chat-ai-configuration'
 
 export function fetchCurrentChatAiConfiguration(): Promise<ChatAiConfiguration> {
-  return httpClient<ChatAiConfiguration>(CHAT_AI_CONFIGURATION_PATH)
+  return httpClient<ChatAiConfiguration>(CHAT_AI_CONFIGURATION_PATH, { method: 'POST' })
 }
 
 export function saveChatAiConfiguration(

@@ -1,4 +1,5 @@
 import { httpClient } from '../../../common/services/axios'
+import { filterBody } from '../../../common/utils/search-body'
 import type {
   BillStatus,
   PaginatedResponse,
@@ -28,15 +29,12 @@ export interface MyRequestsQuery {
 
 export const myRequestsApi = {
   async getMine(query: MyRequestsQuery = {}): Promise<PaginatedResponse<StudentRequest>> {
-    const params = new URLSearchParams()
-    if (query.page !== undefined) params.set('page', String(query.page))
-    if (query.size !== undefined) params.set('size', String(query.size))
-    if (query.kind) params.set('kind', query.kind)
-    if (query.keyword) params.set('keyword', query.keyword)
-    if (query.fromDate) params.set('fromDate', query.fromDate)
-    if (query.toDate) params.set('toDate', query.toDate)
     const res = await httpClient<PaginatedResponse<StudentRequestSummaryDto>>(
-      `/student/requests?${params.toString()}`,
+      '/student/requests/search',
+      {
+        method: 'POST',
+        body: filterBody(query),
+      },
     )
     return {
       ...res,

@@ -1,4 +1,5 @@
 import { httpClient } from '../../../common/services/axios'
+import { filterBody } from '../../../common/utils/search-body'
 import { mapRequestTimeline, type RawTimelineItem } from '../../../common/utils/requestTimeline'
 import type {
   Bill,
@@ -186,13 +187,20 @@ export const roomTransferRequestApi = {
 
   async getMine(page = 0, size = 10): Promise<PaginatedResponse<RoomTransferRequest>> {
     const res = await httpClient<PaginatedResponse<RoomTransferRequestDto>>(
-      `/student/room-transfer-requests?page=${page}&size=${size}`,
+      '/student/room-transfer-requests/search',
+      {
+        method: 'POST',
+        body: filterBody({ page, size }),
+      },
     )
     return { ...res, content: res.content.map(mapResponse) }
   },
 
   async getById(id: string): Promise<RoomTransferRequest> {
-    const dto = await httpClient<RoomTransferRequestDto>(`/student/room-transfer-requests/${id}`)
+    const dto = await httpClient<RoomTransferRequestDto>('/student/room-transfer-requests/detail', {
+      method: 'POST',
+      body: JSON.stringify({ id }),
+    })
     return mapResponse(dto)
   },
 
@@ -204,13 +212,21 @@ export const roomTransferRequestApi = {
    */
   async previewPrice(id: string): Promise<RoomTransferPricePreview> {
     return httpClient<RoomTransferPricePreview>(
-      `/student/room-transfer-requests/${id}/price-preview`,
+      '/student/room-transfer-requests/request-price-preview',
+      {
+        method: 'POST',
+        body: JSON.stringify({ id }),
+      },
     )
   },
 
   async previewPriceAdmin(id: string): Promise<RoomTransferPricePreview> {
     return httpClient<RoomTransferPricePreview>(
-      `/management/room-transfer-requests/${id}/price-preview`,
+      '/management/room-transfer-requests/price-preview',
+      {
+        method: 'POST',
+        body: JSON.stringify({ id }),
+      },
     )
   },
 
@@ -220,25 +236,21 @@ export const roomTransferRequestApi = {
    * (calculatePriceDifference) nên số trả về chính xác, không phải ước tính thô.
    */
   async previewPriceForRoom(desiredRoomId: string): Promise<RoomTransferPricePreview> {
-    return httpClient<RoomTransferPricePreview>(
-      `/student/room-transfer-requests/price-preview?desiredRoomId=${encodeURIComponent(desiredRoomId)}`,
-    )
+    return httpClient<RoomTransferPricePreview>('/student/room-transfer-requests/price-preview', {
+      method: 'POST',
+      body: JSON.stringify({ desiredRoomId }),
+    })
   },
 
   async search(
     query: RoomTransferSearchQuery = {},
   ): Promise<PaginatedResponse<RoomTransferRequest>> {
-    const params = new URLSearchParams()
-    if (query.page !== undefined) params.set('page', String(query.page))
-    if (query.size !== undefined) params.set('size', String(query.size))
-    if (query.keyword) params.set('keyword', query.keyword)
-    if (query.status) params.set('status', query.status)
-    if (query.currentBuilding) params.set('currentBuilding', query.currentBuilding)
-    if (query.desiredBuilding) params.set('desiredBuilding', query.desiredBuilding)
-    if (query.fromDate) params.set('fromDate', query.fromDate)
-    if (query.toDate) params.set('toDate', query.toDate)
     const res = await httpClient<PaginatedResponse<RoomTransferRequestDto>>(
-      `/management/room-transfer-requests?${params.toString()}`,
+      '/management/room-transfer-requests/search',
+      {
+        method: 'POST',
+        body: filterBody(query),
+      },
     )
     return { ...res, content: res.content.map(mapResponse) }
   },
@@ -267,7 +279,11 @@ export const roomTransferRequestApi = {
   /** Tài sản phòng hiện tại (phòng cũ) của sinh viên, kèm hư hại đã báo lúc nhận phòng. */
   async getAssetChecklist(id: string): Promise<RoomCheckoutChecklistAsset[]> {
     return httpClient<RoomCheckoutChecklistAsset[]>(
-      `/management/room-transfer-requests/${id}/asset-checklist`,
+      '/management/room-transfer-requests/asset-checklist',
+      {
+        method: 'POST',
+        body: JSON.stringify({ id }),
+      },
     )
   },
 

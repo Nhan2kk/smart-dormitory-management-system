@@ -10,3 +10,19 @@ export function searchBody(query: object, defaultSize = 10) {
   )
   return JSON.stringify({ page: 0, size: defaultSize, ...defined })
 }
+
+/**
+ * Body JSON cho các API đọc dữ liệu dạng POST (trước đây là GET + query string).
+ *
+ * Bỏ `undefined`, `null` và chuỗi rỗng, giống cách query string cũ chỉ gửi bộ lọc có giá trị;
+ * số `0` vẫn được giữ. Trường nào vắng mặt thì server dùng mặc định (page 0, size 10).
+ */
+export function filterBody(query: object = {}) {
+  return JSON.stringify(
+    Object.fromEntries(
+      Object.entries(query).filter(
+        ([, value]) => value !== undefined && value !== null && value !== '',
+      ),
+    ),
+  )
+}

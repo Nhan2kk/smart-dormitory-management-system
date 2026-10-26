@@ -19,7 +19,12 @@ function normalizeResidency(student: Student): Student {
 export const studentApi = {
   /** Chi tiết đầy đủ (gồm số tài khoản không che, người liên hệ khẩn cấp). */
   async getById(id: string) {
-    return normalizeResidency(await httpClient<Student>(`/management/students/${id}`))
+    return normalizeResidency(
+      await httpClient<Student>('/management/students/detail', {
+        method: 'POST',
+        body: JSON.stringify({ id }),
+      }),
+    )
   },
 
   async getAll(query: StudentQuery) {

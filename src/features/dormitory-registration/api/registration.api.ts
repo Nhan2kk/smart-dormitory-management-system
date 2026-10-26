@@ -35,7 +35,7 @@ export const registrationApi = {
 
   async getMine(): Promise<RegistrationRecord | null> {
     try {
-      return await httpClient<RegistrationRecord>('/student/registrations')
+      return await httpClient<RegistrationRecord>('/student/registrations/mine', { method: 'POST' })
     } catch (error) {
       if (isNotFoundError(error)) return null
       throw error
@@ -64,7 +64,10 @@ export const registrationApi = {
   },
 
   async getById(id: string): Promise<RegistrationRecord> {
-    return httpClient<RegistrationRecord>(`/student/registrations/${id}`)
+    return httpClient<RegistrationRecord>('/student/registrations/detail', {
+      method: 'POST',
+      body: JSON.stringify({ id }),
+    })
   },
 
   /** `campaignId`: đợt theo kỳ lưu trú trả thêm giường đặt trước được. */

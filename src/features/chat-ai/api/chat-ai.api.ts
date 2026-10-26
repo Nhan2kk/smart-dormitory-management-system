@@ -9,7 +9,7 @@ import type {
 const CHAT_AI_PATH = '/chat-ai'
 
 export function fetchChatAiBootstrap(): Promise<ChatAiBootstrap> {
-  return httpClient<ChatAiBootstrap>(`${CHAT_AI_PATH}/bootstrap`)
+  return httpClient<ChatAiBootstrap>(`${CHAT_AI_PATH}/bootstrap`, { method: 'POST' })
 }
 
 export function sendQuestionToChatAi(

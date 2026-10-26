@@ -93,7 +93,7 @@ async function findExistingRoomTransferRequest(
 export async function getPendingCheckIn(): Promise<CheckInRecord | null> {
   let record: CheckInRecordDto
   try {
-    record = await httpClient<CheckInRecordDto>('/student/check-in')
+    record = await httpClient<CheckInRecordDto>('/student/check-in', { method: 'POST' })
   } catch (error) {
     if (isNotFoundError(error)) return null
     throw error

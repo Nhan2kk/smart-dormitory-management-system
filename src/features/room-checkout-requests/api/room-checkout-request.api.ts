@@ -1,4 +1,5 @@
 import { httpClient } from '../../../common/services/axios'
+import { filterBody } from '../../../common/utils/search-body'
 import { mapRequestTimeline, type RawTimelineItem } from '../../../common/utils/requestTimeline'
 import type {
   Bill,
@@ -180,29 +181,32 @@ export const roomCheckoutRequestApi = {
 
   async getMine(page = 0, size = 10): Promise<PaginatedResponse<RoomCheckoutRequest>> {
     const res = await httpClient<PaginatedResponse<RoomCheckoutRequestDto>>(
-      `/student/room-checkout-requests?page=${page}&size=${size}`,
+      '/student/room-checkout-requests/search',
+      {
+        method: 'POST',
+        body: filterBody({ page, size }),
+      },
     )
     return { ...res, content: res.content.map(mapResponse) }
   },
 
   async getById(id: string): Promise<RoomCheckoutRequest> {
-    const dto = await httpClient<RoomCheckoutRequestDto>(`/student/room-checkout-requests/${id}`)
+    const dto = await httpClient<RoomCheckoutRequestDto>('/student/room-checkout-requests/detail', {
+      method: 'POST',
+      body: JSON.stringify({ id }),
+    })
     return mapResponse(dto)
   },
 
   async search(
     query: RoomCheckoutSearchQuery = {},
   ): Promise<PaginatedResponse<RoomCheckoutRequest>> {
-    const params = new URLSearchParams()
-    if (query.page !== undefined) params.set('page', String(query.page))
-    if (query.size !== undefined) params.set('size', String(query.size))
-    if (query.keyword) params.set('keyword', query.keyword)
-    if (query.status) params.set('status', query.status)
-    if (query.building) params.set('building', query.building)
-    if (query.room) params.set('room', query.room)
-    if (query.requestType) params.set('requestType', query.requestType)
     const res = await httpClient<PaginatedResponse<RoomCheckoutRequestDto>>(
-      `/management/room-checkout-requests?${params.toString()}`,
+      '/management/room-checkout-requests/search',
+      {
+        method: 'POST',
+        body: filterBody(query),
+      },
     )
     return { ...res, content: res.content.map(mapResponse) }
   },
@@ -238,14 +242,22 @@ export const roomCheckoutRequestApi = {
   /** Tài sản phòng đang ở kèm `checkInBaseline` (hư hại sinh viên đã báo lúc nhận phòng). */
   async getAssetChecklist(id: string): Promise<RoomCheckoutChecklistAsset[]> {
     return httpClient<RoomCheckoutChecklistAsset[]>(
-      `/management/room-checkout-requests/${id}/asset-checklist`,
+      '/management/room-checkout-requests/asset-checklist',
+      {
+        method: 'POST',
+        body: JSON.stringify({ id }),
+      },
     )
   },
 
   /** Dùng khi `inspection_scheduled` (xem trước lúc kiểm tra tài sản; 409 nếu trạng thái khác). Số trả về là mức tối đa — BE tính lại lúc duyệt. */
   async previewRefund(id: string): Promise<RoomCheckoutRefundPreview> {
     return httpClient<RoomCheckoutRefundPreview>(
-      `/management/room-checkout-requests/${id}/refund-preview`,
+      '/management/room-checkout-requests/refund-preview',
+      {
+        method: 'POST',
+        body: JSON.stringify({ id }),
+      },
     )
   },
 

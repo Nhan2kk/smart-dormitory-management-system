@@ -1,4 +1,5 @@
 import { httpClient } from '../../../common/services/axios'
+import { filterBody } from '../../../common/utils/search-body'
 import { isNotFoundError } from '../../../common/services/interceptor'
 import type { PaginatedResponse, ResidencyRecordResponse } from '../../../common/types'
 
@@ -28,15 +29,12 @@ export const residencyRecordApi = {
   async search(
     query: ResidencyRecordSearchQuery = {},
   ): Promise<PaginatedResponse<ResidencyRecordResponse>> {
-    const params = new URLSearchParams()
-    if (query.page !== undefined) params.set('page', String(query.page))
-    if (query.size !== undefined) params.set('size', String(query.size))
-    if (query.studentId) params.set('studentId', query.studentId)
-    if (query.keyword) params.set('keyword', query.keyword)
-    if (query.recordType) params.set('recordType', query.recordType)
-    if (query.schoolYear) params.set('schoolYear', query.schoolYear)
     return httpClient<PaginatedResponse<ResidencyRecordResponse>>(
-      `/management/residency-records?${params.toString()}`,
+      '/management/residency-records/search',
+      {
+        method: 'POST',
+        body: filterBody(query),
+      },
     )
   },
 }
