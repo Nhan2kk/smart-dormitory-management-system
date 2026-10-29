@@ -408,6 +408,8 @@ function localizeLine(line: string, t: TFunction): string {
   if (bullet) return bullet[1] + localizeLine(bullet[2], t)
   const trimmed = line.trim()
   if (!trimmed) return line
+  const monitoringKey = MONITORING_TEXTS[trimmed]
+  if (monitoringKey) return t(`observability.messages.${monitoringKey}`)
   const utilityText = localizeRoomUtilityText(trimmed, t)
   if (utilityText) return utilityText
   const fixedKey = FIXED_TEXTS[trimmed]
@@ -417,6 +419,26 @@ function localizeLine(line: string, t: TFunction): string {
     if (match) return t(`systemText.${rule.key}`, rule.params?.(match, t) ?? {})
   }
   return line
+}
+
+const MONITORING_TEXTS: Record<string, string> = {
+  'Tạm thời không thể đọc lịch sử log.': 'storageUnavailable',
+  'Giám sát đang tắt.': 'disabled',
+  'Giám sát đang tắt trong cấu hình môi trường.': 'disabled',
+  'Yêu cầu tải danh sách vượt hạn mức; các lượt gần nhau được tổng hợp.': 'blocked',
+  'Kết nối Redis đã phục hồi.': 'recovered',
+  'Không thể kết nối hoặc thực thi lệnh Redis.': 'unavailable',
+  'Kết nối Redis hoạt động.': 'redisUp',
+  'Không thể kết nối Redis.': 'redisDown',
+  'Kho lịch sử log hoạt động.': 'storageUp',
+  'Kho log kết nối được nhưng chính sách tự xóa chưa sẵn sàng.': 'storageDegraded',
+  'Chưa đọc được kho lịch sử log.': 'storageDown',
+  'Chưa cấu hình bộ thu log Redis.': 'collectorMissing',
+  'Bộ thu đang chạy nhưng thiếu đích ghi log Redis.': 'outputMissing',
+  'Bộ thu đang thử ghi lại; lịch sử có thể cập nhật chậm.': 'collectorRetry',
+  'Bộ thu log Redis hoạt động.': 'collectorUp',
+  'Lần kiểm tra bộ thu bị gián đoạn.': 'collectorInterrupted',
+  'Không truy cập được bộ thu log; Redis có thể vẫn hoạt động.': 'collectorDown',
 }
 
 /** Dịch câu hệ thống (có thể nhiều dòng) sang ngôn ngữ hiện tại; câu lạ được giữ nguyên. */

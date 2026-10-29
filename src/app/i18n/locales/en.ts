@@ -1,5 +1,7 @@
+import { observabilityEn } from './observability.en'
 import { helpEn } from './help.en'
 export const en = {
+  observability: observabilityEn,
   help: helpEn,
   filePreview: {
     loading: 'Loading file…',
@@ -826,6 +828,7 @@ export const en = {
     systemSettings: 'System configuration',
     accessControl: 'Access control',
     auditLogs: 'System audit logs',
+    observability: 'Redis & API monitoring',
     refundLogs: 'Refund log',
     developerTools: 'Dev',
     anomalyModel: 'AI model',

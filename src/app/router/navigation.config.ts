@@ -279,6 +279,13 @@ export const MAIN_NAVIGATION: (SidebarNavigationItem & { path: AppRoutePath })[]
         permission: PERMISSIONS.AUDIT_LOG_READ,
       },
       {
+        id: 'observability',
+        labelKey: 'common.observability',
+        path: ROUTE_PATHS.observability,
+        icon: Gauge,
+        allowedRoles: ['ADMIN'],
+      },
+      {
         id: 'anomaly-model',
         labelKey: 'common.anomalyModel',
         path: ROUTE_PATHS.anomalyModel,

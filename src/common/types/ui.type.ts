@@ -18,6 +18,7 @@ export type SidebarNavigationItem = {
   end?: boolean
   permission?: string
   anyPermissions?: string[]
+  allowedRoles?: string[]
   children?: SidebarNavigationItem[]
 }
 export type SidebarProps = {

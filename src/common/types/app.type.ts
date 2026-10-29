@@ -88,6 +88,7 @@ export type AppRoutePath =
   | '/registrations/applications'
   | '/settings/access-control'
   | '/settings/audit-logs'
+  | '/settings/observability'
   | '/settings/anomaly-model'
   | '/settings/regulations'
   | '/settings/chat-ai'

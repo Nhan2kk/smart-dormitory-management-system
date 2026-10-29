@@ -3,6 +3,8 @@ export type ApiError = Error & {
   status?: number
   code?: string
   actionPath?: string
+  retryAfterSeconds?: number
+  requestId?: string
 }
 
 export type RequestOptions = RequestInit & {

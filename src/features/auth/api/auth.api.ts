@@ -1,4 +1,5 @@
 import { appConfig } from '../../../config'
+import { parseHttpResponse } from '../../../common/services/http-response'
 import type {
   AuthApiResponse,
   AuthLoginInput,
@@ -7,23 +8,7 @@ import type {
 } from '../../../common/types'
 
 async function parseJsonResponse<T>(response: Response): Promise<T> {
-  const contentType = response.headers.get('content-type') ?? ''
-  const payload = contentType.includes('application/json')
-    ? await response.json().catch(() => null)
-    : null
-
-  if (!response.ok) {
-    const message =
-      payload &&
-      typeof payload === 'object' &&
-      'message' in payload &&
-      typeof payload.message === 'string'
-        ? payload.message
-        : `Yêu cầu thất bại (${response.status})`
-    throw new Error(message)
-  }
-
-  return payload as T
+  return parseHttpResponse<T>(response)
 }
 
 async function postJson<T>(path: string, body: unknown): Promise<T> {

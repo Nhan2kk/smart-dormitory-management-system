@@ -1,5 +1,7 @@
+import { observabilityVi } from './observability.vi'
 import { helpVi } from './help.vi'
 export const vi = {
+  observability: observabilityVi,
   help: helpVi,
   filePreview: {
     loading: 'Đang tải tệp…',
@@ -828,6 +830,7 @@ export const vi = {
     systemSettings: 'Cấu hình hệ thống',
     accessControl: 'Phân quyền',
     auditLogs: 'Nhật ký hệ thống',
+    observability: 'Giám sát Redis & API',
     refundLogs: 'Nhật ký hoàn tiền',
     developerTools: 'Dev',
     anomalyModel: 'Model AI',

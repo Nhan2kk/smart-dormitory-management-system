@@ -42,6 +42,7 @@ import { StudentRequestsPage } from '../../features/student-requests'
 import { RegistrationCampaignsPage } from '../../features/registration-campaigns'
 import { AccessControlPage } from '../../features/access-control'
 import { AuditLogsPage } from '../../features/audit-logs'
+import { ObservabilityPage } from '../../features/observability'
 import { RefundLogsPage } from '../../features/refund-logs'
 import { AnomalyModelPage } from '../../features/anomaly-model'
 import { RegulationsPage } from '../../features/regulations'
@@ -304,6 +305,12 @@ export const appRoutes: RouteObject[] = [
                       {
                         element: <RequirePermission permission={PERMISSIONS.AUDIT_LOG_READ} />,
                         children: [{ path: ROUTE_SEGMENTS.auditLogs, Component: AuditLogsPage }],
+                      },
+                      {
+                        element: <RequireRole allowed={['ADMIN']} />,
+                        children: [
+                          { path: ROUTE_SEGMENTS.observability, Component: ObservabilityPage },
+                        ],
                       },
                       {
                         element: <RequirePermission permission={PERMISSIONS.IOT_READ} />,
