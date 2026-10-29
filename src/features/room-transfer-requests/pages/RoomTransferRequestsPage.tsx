@@ -105,7 +105,7 @@ export function RoomTransferRequestsPage() {
       .catch(() => {})
   }, [])
 
-  const { items, totalElements, totals, isLoading, error, reload } = useRoomTransferRequestsAdmin({
+  const { items, totalElements, isLoading, error, reload } = useRoomTransferRequestsAdmin({
     page: page - 1,
     size: pageSize,
     keyword: debouncedKeyword || undefined,
@@ -338,11 +338,11 @@ export function RoomTransferRequestsPage() {
                   options={[
                     {
                       value: 'all',
-                      label: `${t('roomTransfer.filters.allStatuses')} (${totals.total})`,
+                      label: t('roomTransfer.filters.allStatuses'),
                     },
                     ...STATUS_VALUES.map((value) => ({
                       value,
-                      label: `${t(`roomTransfer.status.${value}`)} (${totals[value]})`,
+                      label: t(`roomTransfer.status.${value}`),
                     })),
                   ]}
                 />

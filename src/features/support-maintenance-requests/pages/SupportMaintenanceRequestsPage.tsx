@@ -81,16 +81,15 @@ export function SupportMaintenanceRequestsPage() {
       .catch(() => {})
   }, [])
 
-  const { items, totalElements, totals, isLoading, error, reload } =
-    useSupportMaintenanceRequestsAdmin({
-      page: page - 1,
-      size: pageSize,
-      keyword: debouncedKeyword || undefined,
-      status: status === 'all' ? undefined : status,
-      issueType: issueType === 'all' ? undefined : issueType,
-      priority: priority === 'all' ? undefined : priority,
-      buildingId: building === 'all' ? undefined : building,
-    })
+  const { items, totalElements, isLoading, error, reload } = useSupportMaintenanceRequestsAdmin({
+    page: page - 1,
+    size: pageSize,
+    keyword: debouncedKeyword || undefined,
+    status: status === 'all' ? undefined : status,
+    issueType: issueType === 'all' ? undefined : issueType,
+    priority: priority === 'all' ? undefined : priority,
+    buildingId: building === 'all' ? undefined : building,
+  })
 
   useEffect(() => {
     if (error) notify(getErrorMessage(error), 'error')
@@ -261,11 +260,11 @@ export function SupportMaintenanceRequestsPage() {
                   options={[
                     {
                       value: 'all',
-                      label: `${t('supportMaintenance.filters.allStatuses')} (${totals.total})`,
+                      label: t('supportMaintenance.filters.allStatuses'),
                     },
                     ...STATUS_VALUES.map((value) => ({
                       value,
-                      label: `${t(`supportMaintenance.status.${value}`)} (${totals[value]})`,
+                      label: t(`supportMaintenance.status.${value}`),
                     })),
                   ]}
                 />

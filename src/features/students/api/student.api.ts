@@ -102,7 +102,7 @@ export const studentApi = {
       /** Số sinh viên theo trạng thái lưu trú; BE cũ chưa có trường này. */
       residencyCounts?: Partial<Record<ResidencyStatus, number>>
     }>('/management/students/statistics', {
-      method: 'GET',
+      method: 'POST',
     })
   },
 }

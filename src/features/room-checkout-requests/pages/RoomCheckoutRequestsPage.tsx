@@ -101,7 +101,7 @@ export function RoomCheckoutRequestsPage() {
       .catch(() => {})
   }, [building])
 
-  const { items, totalElements, totals, isLoading, error, reload } = useRoomCheckoutRequestsAdmin({
+  const { items, totalElements, isLoading, error, reload } = useRoomCheckoutRequestsAdmin({
     page: page - 1,
     size: pageSize,
     keyword: debouncedKeyword || undefined,
@@ -321,11 +321,11 @@ export function RoomCheckoutRequestsPage() {
                   options={[
                     {
                       value: 'all',
-                      label: `${t('roomCheckout.filters.allStatuses')} (${totals.total})`,
+                      label: t('roomCheckout.filters.allStatuses'),
                     },
                     ...STATUS_VALUES.map((value) => ({
                       value,
-                      label: `${t(`roomCheckout.status.${value}`)} (${totals[value]})`,
+                      label: t(`roomCheckout.status.${value}`),
                     })),
                   ]}
                 />
