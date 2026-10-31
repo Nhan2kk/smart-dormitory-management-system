@@ -7,6 +7,9 @@ export type ChatAiDataSourceId =
   | 'services'
   | 'personal_data'
   | 'management_data'
+  | 'facility_data'
+  | 'staff_data'
+  | 'structured_query'
 
 export interface ChatAiDataSource {
   id: ChatAiDataSourceId

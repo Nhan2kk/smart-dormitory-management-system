@@ -1,7 +1,9 @@
 import { observabilityEn } from './observability.en'
 import { helpEn } from './help.en'
 import { managementUpdatesEn } from './management-updates'
+import { chatDatabaseEn } from './chat-database'
 export const en = {
+  chatDatabase: chatDatabaseEn,
   ...managementUpdatesEn,
   observability: observabilityEn,
   help: helpEn,
@@ -4430,6 +4432,9 @@ export const en = {
       utilities: 'Electricity and water information',
       services: 'Service information (laundry, parking, etc.)',
       personal_data: "Students' own data (profile, bills, utilities, requests...)",
+      facility_data: 'Facility data (rooms, assets, prices)',
+      staff_data: 'Employee data (administrators only)',
+      structured_query: 'Structured lookup within authorized data and fields',
       management_data:
         'Management figures by permission (revenue, receivables, occupancy, incidents...)',
     },

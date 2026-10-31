@@ -38,7 +38,10 @@ export function ChatDataBlockView({ block }: ChatDataBlockViewProps) {
     }
   }
 
-  const label = (key: string) => t(`chatAssistant.data.fields.${key}`, { defaultValue: key })
+  const label = (key: string) =>
+    t(`chatDatabase.fields.${key}`, {
+      defaultValue: t(`chatAssistant.data.fields.${key}`, { defaultValue: key }),
+    })
   const generatedAt = new Intl.DateTimeFormat(locale, { timeStyle: 'short' }).format(
     new Date(block.generatedAt),
   )

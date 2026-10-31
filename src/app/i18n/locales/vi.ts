@@ -1,7 +1,9 @@
 import { observabilityVi } from './observability.vi'
 import { helpVi } from './help.vi'
 import { managementUpdatesVi } from './management-updates'
+import { chatDatabaseVi } from './chat-database'
 export const vi = {
+  chatDatabase: chatDatabaseVi,
   ...managementUpdatesVi,
   observability: observabilityVi,
   help: helpVi,
@@ -4421,6 +4423,9 @@ export const vi = {
       services: 'Thông tin dịch vụ (giặt ủi, gửi xe,...)',
       personal_data: 'Dữ liệu cá nhân của sinh viên (hồ sơ, hóa đơn, điện nước, yêu cầu...)',
       management_data: 'Số liệu quản lý theo quyền (doanh thu, công nợ, lấp đầy, sự cố...)',
+      facility_data: 'Dữ liệu cơ sở vật chất (phòng, tài sản, bảng giá)',
+      staff_data: 'Dữ liệu nhân viên (chỉ quản trị viên)',
+      structured_query: 'Tra cứu có cấu trúc theo danh mục và quyền được cấp',
     },
     response: {
       title: 'Cấu hình trả lời',
