@@ -4,6 +4,7 @@ import type { PaginatedResponse } from '../../../common/types'
 import type { RoomRecord, RoomResident, RoomStatus } from '../../../common/types/room.type'
 
 export interface RoomCreateBody {
+  roomTypeId?: string | null
   code: string
   buildingId: string
   floorId: string
@@ -17,6 +18,7 @@ export interface RoomCreateBody {
 }
 
 export interface RoomUpdateBody {
+  roomTypeId?: string | null
   code: string
   buildingId: string
   floorId: string
@@ -35,6 +37,7 @@ export interface BedUpdateBody {
 }
 
 export interface RoomQuery {
+  roomTypeId?: string
   page?: number
   size?: number
   keyword?: string
@@ -46,6 +49,18 @@ export interface RoomQuery {
 }
 
 export const roomApi = {
+  deletability(id: string) {
+    return httpClient<RoomDeletability>('/management/rooms/deletability', {
+      method: 'POST',
+      body: JSON.stringify({ id }),
+    })
+  },
+  deleteBatch(ids: string[]) {
+    return httpClient<{ deleted: string[]; blocked: RoomDeletability[] }>(
+      '/management/rooms/delete-batch',
+      { method: 'POST', body: JSON.stringify({ ids }) },
+    )
+  },
   async getAll(query: RoomQuery = {}): Promise<PaginatedResponse<RoomRecord>> {
     return httpClient<PaginatedResponse<RoomRecord>>('/management/rooms/searchRequest', {
       method: 'POST',
@@ -102,4 +117,11 @@ export const roomApi = {
       body: searchBody(query, 100),
     })
   },
+}
+
+export type RoomDeletability = {
+  roomId: string
+  deletable: boolean
+  code?: string | null
+  usages: { code: string; label: string; count: number }[]
 }

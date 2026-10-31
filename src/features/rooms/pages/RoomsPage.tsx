@@ -42,6 +42,12 @@ import { useAppStore } from '../../../app/store'
 import { RoomResidentsDialog } from '../components/RoomResidentsDialog'
 import { RoomTable } from '../components/RoomTable'
 import { useFirstLoad } from '../../../common/hooks/useFirstLoad'
+import { useRoomTypes } from '../../room-types/hooks/useRoomTypes'
+import { FacilityImportDialog } from '../../../common/components/FacilityImportDialog'
+import { ManagementDialog } from '../../../common/components/ManagementDialog'
+import { useAuthStore } from '../../../app/store/auth.store'
+import { hasPermission } from '../../../common/utils/permission'
+import type { RoomDeletability } from '../api/room.api'
 
 const STATUS_MAP = (
   t: any,
@@ -137,6 +143,26 @@ function RoomDetailPanel({
   const [editData, setEditData] = useState<RoomRecord>(room)
   const [isSaving, setIsSaving] = useState(false)
 
+  const { types } = useRoomTypes()
+  const { user } = useAuthStore()
+  const canManage = hasPermission(user, PERMISSIONS.FACILITY_MANAGE)
+  const [eligibility, setEligibility] = useState<RoomDeletability | null>(null)
+  useEffect(() => {
+    if (!canManage) return
+    let active = true
+    roomApi
+      .deletability(room.id)
+      .then((value) => {
+        if (active) setEligibility(value)
+      })
+      .catch((error) => {
+        if (active) notify(error.message || t('roomDeletion.checkFailed'), 'error')
+      })
+    return () => {
+      active = false
+    }
+  }, [room.id, canManage, notify, t])
+
   useEffect(() => {
     setEditData(room)
   }, [room])
@@ -151,6 +177,7 @@ function RoomDetailPanel({
         type: editData.type,
         area: editData.area,
         price: editData.price,
+        roomTypeId: editData.roomTypeId,
         hasBunkBeds: Boolean(editData.hasBunkBeds),
         capacity: editData.capacity,
         status: editData.status,
@@ -205,7 +232,7 @@ function RoomDetailPanel({
         open={confirmDeleteOpen}
         tone="danger"
         title={t('common.confirmDeleteTitle')}
-        message={t('facilities.rooms.detailPanel.deleteConfirm')}
+        message={t('roomDeletion.confirm')}
         confirmLabel={t('common.delete')}
         cancelLabel={t('common.cancel')}
         onConfirm={confirmDelete}
@@ -224,8 +251,18 @@ function RoomDetailPanel({
             <button
               type="button"
               onClick={handleDelete}
+              disabled={!eligibility?.deletable || deleting}
               className="flex h-8 w-8 items-center justify-center rounded-full text-danger transition hover:bg-danger/10"
-              title={t('facilities.rooms.detailPanel.deleteRoom')}
+              title={
+                eligibility?.deletable
+                  ? t('facilities.rooms.detailPanel.deleteRoom')
+                  : eligibility?.usages
+                      .map(
+                        (usage) =>
+                          `${t(`roomDeletion.usage.${usage.code}`, { defaultValue: usage.label })}: ${usage.count}`,
+                      )
+                      .join('; ') || t('roomDeletion.checking')
+              }
             >
               <Trash2 size={15} />
             </button>
@@ -257,6 +294,49 @@ function RoomDetailPanel({
 
       {/* ── Body ── */}
       <div className="flex flex-1 flex-col gap-5 overflow-y-auto p-5">
+        {eligibility && !eligibility.deletable && (
+          <div className="rounded-lg bg-warning/10 p-3 text-sm">
+            <p className="font-semibold">{t('roomDeletion.blocked')}</p>
+            <ul>
+              {eligibility.usages.map((usage) => (
+                <li key={usage.code}>
+                  {t(`roomDeletion.usage.${usage.code}`, { defaultValue: usage.label })}:{' '}
+                  {usage.count}
+                </li>
+              ))}
+            </ul>
+            <button
+              type="button"
+              className="mt-2 font-semibold text-primary"
+              disabled={isSaving}
+              onClick={async () => {
+                setIsSaving(true)
+                try {
+                  const saved = await roomApi.update(room.id, {
+                    code: editData.code,
+                    buildingId: editData.buildingId,
+                    floorId: editData.floorId,
+                    type: editData.type,
+                    area: editData.area,
+                    capacity: editData.capacity,
+                    roomTypeId: editData.roomTypeId,
+                    hasBunkBeds: !!editData.hasBunkBeds,
+                    notes: editData.notes,
+                    status: 'maintenance',
+                  })
+                  setEditData(saved)
+                  onUpdated()
+                } catch (error: any) {
+                  notify(error.message, 'error')
+                } finally {
+                  setIsSaving(false)
+                }
+              }}
+            >
+              {t('roomDeletion.deactivate')}
+            </button>
+          </div>
+        )}
         {activeTab === 'info' ? (
           <>
             {/* Basic Info */}
@@ -283,7 +363,41 @@ function RoomDetailPanel({
                     value: editData.buildingName,
                   },
                   { label: t('facilities.rooms.detailPanel.floor'), value: editData.floorName },
-                  { label: t('facilities.rooms.detailPanel.roomName'), value: editData.type },
+                  {
+                    label: t('roomTypes.name'),
+                    value: editData.roomTypeName || editData.type,
+                    editable: true,
+                    renderEdit: () => (
+                      <select
+                        value={editData.roomTypeId || ''}
+                        onChange={(event) => {
+                          const type = types.find((item) => item.id === event.target.value)
+                          if (type)
+                            setEditData({
+                              ...editData,
+                              roomTypeId: type.id,
+                              roomTypeName: type.name,
+                              type: type.name,
+                              capacity: type.capacity,
+                              hasBunkBeds: type.hasBunkBeds,
+                              price: type.monthlyPrice,
+                            })
+                        }}
+                        className="w-full rounded-md border border-app-border bg-surface px-2 py-1 text-sm"
+                      >
+                        <option value="">{t('roomTypes.select')}</option>
+                        {types
+                          .filter(
+                            (type) => type.status === 'ACTIVE' || type.id === editData.roomTypeId,
+                          )
+                          .map((type) => (
+                            <option key={type.id} value={type.id}>
+                              {type.code} · {type.name}
+                            </option>
+                          ))}
+                      </select>
+                    ),
+                  },
                   {
                     label: t('facilities.rooms.detailPanel.areaSize'),
                     value: `${editData.area} m²`,
@@ -294,24 +408,13 @@ function RoomDetailPanel({
                       style: 'currency',
                       currency: 'VND',
                     }).format(editData.price),
-                    editable: true,
-                    renderEdit: () => (
-                      <input
-                        type="number"
-                        value={editData.price}
-                        onChange={(e) =>
-                          setEditData({ ...editData, price: parseInt(e.target.value) || 0 })
-                        }
-                        className="w-full rounded-md border border-app-border px-2 py-1 text-[13px] focus:border-primary focus:outline-none"
-                      />
-                    ),
                   },
                   {
                     label: t('facilities.rooms.detailPanel.bedType'),
                     value: editData.hasBunkBeds
                       ? t('facilities.rooms.bunkBed')
                       : t('facilities.rooms.singleBed'),
-                    editable: true,
+                    editable: false,
                     renderEdit: () => (
                       <select
                         value={editData.hasBunkBeds ? 'bunk' : 'single'}
@@ -328,7 +431,7 @@ function RoomDetailPanel({
                   {
                     label: t('facilities.rooms.detailPanel.bedCount'),
                     value: `${editData.capacity} ${t('facilities.rooms.detailPanel.beds').toLowerCase()}`,
-                    editable: true,
+                    editable: false,
                     renderEdit: () => (
                       <input
                         type="number"
@@ -412,6 +515,7 @@ function RoomDetailPanel({
                                 hasBunkBeds: Boolean(editData.hasBunkBeds),
                                 status: newStatus,
                                 price: editData.price,
+                                roomTypeId: editData.roomTypeId,
                                 notes: editData.notes,
                               })
                               setEditData({ ...editData, status: newStatus })
@@ -573,6 +677,8 @@ function AddRoomModal({ onClose, onSuccess }: { onClose: () => void; onSuccess: 
   const [floorId, setFloorId] = useState('')
   const [capacity, setCapacity] = useState(6)
   const [hasBunkBeds, setHasBunkBeds] = useState(true)
+  const [roomTypeId, setRoomTypeId] = useState('')
+  const { types } = useRoomTypes('', 'ACTIVE')
   const [area, setArea] = useState(25)
 
   const [isSaving, setIsSaving] = useState(false)
@@ -582,12 +688,13 @@ function AddRoomModal({ onClose, onSuccess }: { onClose: () => void; onSuccess: 
   const { floors } = useFloors({ size: 100, buildingId, status: 'active' }) // Fetch floors for selected building
 
   const handleSave = async () => {
-    if (!code || !buildingId || !floorId) {
+    if (!code || !buildingId || !floorId || !roomTypeId) {
       return notify(t('facilities.rooms.addModal.requiredFields'), 'error')
     }
     setIsSaving(true)
     try {
       await roomApi.create({
+        roomTypeId,
         code,
         buildingId,
         floorId,
@@ -664,6 +771,29 @@ function AddRoomModal({ onClose, onSuccess }: { onClose: () => void; onSuccess: 
             />
           </div>
 
+          <label className="flex flex-col gap-1.5 text-sm">
+            {t('roomTypes.name')} *
+            <select
+              className="rounded-xl border border-app-border bg-surface px-3 py-2.5"
+              value={roomTypeId}
+              onChange={(event) => {
+                setRoomTypeId(event.target.value)
+                const type = types.find((item) => item.id === event.target.value)
+                if (type) {
+                  setCapacity(type.capacity)
+                  setHasBunkBeds(type.hasBunkBeds)
+                }
+              }}
+            >
+              <option value="">{t('roomTypes.select')}</option>
+              {types.map((type) => (
+                <option key={type.id} value={type.id}>
+                  {type.code} · {type.name} ·{' '}
+                  {new Intl.NumberFormat('vi-VN').format(type.monthlyPrice)} đ
+                </option>
+              ))}
+            </select>
+          </label>
           <div className="grid grid-cols-2 gap-4">
             <div className="flex flex-col gap-1.5">
               <label className="text-[13px] font-semibold text-app-muted">
@@ -672,6 +802,7 @@ function AddRoomModal({ onClose, onSuccess }: { onClose: () => void; onSuccess: 
               <input
                 type="number"
                 value={capacity}
+                readOnly
                 onChange={(e) => setCapacity(parseInt(e.target.value) || 1)}
                 className="rounded-xl border border-app-border px-3 py-2.5 text-[13px] focus:outline-none focus:ring-2 focus:ring-app-border"
               />
@@ -694,6 +825,7 @@ function AddRoomModal({ onClose, onSuccess }: { onClose: () => void; onSuccess: 
               type="checkbox"
               id="hasBunkBeds"
               checked={hasBunkBeds}
+              disabled
               onChange={(e) => setHasBunkBeds(e.target.checked)}
               className="h-4 w-4 rounded border-app-border text-primary focus:ring-primary"
             />
@@ -728,6 +860,14 @@ function AddRoomModal({ onClose, onSuccess }: { onClose: () => void; onSuccess: 
 
 export function RoomsPage() {
   const { t } = useTranslation()
+  const { notify } = useAppStore()
+  const { user } = useAuthStore()
+  const [importing, setImporting] = useState(false)
+  const [batchIds, setBatchIds] = useState<string[]>([])
+  const [batchBusy, setBatchBusy] = useState(false)
+  const [batchBlocked, setBatchBlocked] = useState<RoomDeletability[]>([])
+  const [roomTypeFilter, setRoomTypeFilter] = useState('')
+  const { types: filterTypes } = useRoomTypes()
   const [search, setSearch] = useState('')
   const [buildingFilter, setBuildingFilter] = useState('all')
   const [floorFilter, setFloorFilter] = useState('all')
@@ -742,6 +882,7 @@ export function RoomsPage() {
   const queryStatus = activeTab === 'all' ? '' : activeTab
 
   const { rooms, totalElements, isLoading, reload } = useRooms({
+    roomTypeId: roomTypeFilter,
     page: currentPage - 1,
     size: pageSize,
     keyword: search,
@@ -754,6 +895,7 @@ export function RoomsPage() {
 
   useReportExportSource('facility-rooms', (page) =>
     roomApi.getAll({
+      roomTypeId: roomTypeFilter,
       keyword: search,
       buildingId: buildingFilter === 'all' ? '' : buildingFilter,
       floorId: floorFilter === 'all' ? '' : floorFilter,
@@ -839,6 +981,64 @@ export function RoomsPage() {
           }}
         />
       )}
+      {importing && (
+        <FacilityImportDialog
+          kind="rooms"
+          onClose={() => setImporting(false)}
+          onImported={reload}
+        />
+      )}
+      <ConfirmDialog
+        open={batchIds.length > 0}
+        title={t('roomDeletion.batch')}
+        message={t('roomDeletion.confirm')}
+        confirmLabel={t('common.delete')}
+        cancelLabel={t('common.cancel')}
+        loading={batchBusy}
+        onCancel={() => setBatchIds([])}
+        onConfirm={async () => {
+          setBatchBusy(true)
+          try {
+            const result = await roomApi.deleteBatch(batchIds)
+            setBatchBlocked(result.blocked)
+            setBatchIds([])
+            notify(
+              t('roomDeletion.result', {
+                deleted: result.deleted.length,
+                blocked: result.blocked.length,
+              }),
+              'success',
+            )
+            reload()
+          } catch (error: any) {
+            notify(error.message, 'error')
+          } finally {
+            setBatchBusy(false)
+          }
+        }}
+      />
+      {batchBlocked.length > 0 && (
+        <ManagementDialog title={t('roomDeletion.reasons')} onClose={() => setBatchBlocked([])}>
+          <ul className="space-y-3">
+            {batchBlocked.map((item) => (
+              <li key={item.roomId}>
+                <strong>
+                  {rooms.find((room) => room.id === item.roomId)?.code || item.roomId}
+                </strong>
+                :{' '}
+                {item.code === 'ROOM_NOT_FOUND'
+                  ? t('roomDeletion.notFound')
+                  : item.usages
+                      .map(
+                        (usage) =>
+                          `${t(`roomDeletion.usage.${usage.code}`, { defaultValue: usage.label })}: ${usage.count}`,
+                      )
+                      .join('; ')}
+              </li>
+            ))}
+          </ul>
+        </ManagementDialog>
+      )}
 
       <div className="flex h-full flex-col overflow-hidden">
         {/* ── Page header ── */}
@@ -857,6 +1057,13 @@ export function RoomsPage() {
               >
                 <Plus size={14} />
                 {t('facilities.rooms.add')}
+              </button>
+              <button
+                type="button"
+                className="rounded-xl border border-app-border bg-surface px-4 py-2.5 text-sm text-app"
+                onClick={() => setImporting(true)}
+              >
+                {t('imports.open')}
               </button>
             </PermissionGate>
             <PermissionGate permission={PERMISSIONS.FACILITY_MANAGE}>
@@ -975,6 +1182,24 @@ export function RoomsPage() {
                   </>
                 )}
               />
+              <label className="flex items-center gap-3 border-b border-app-border px-4 py-2 text-sm text-app-muted">
+                {t('roomTypes.name')}
+                <select
+                  className="rounded-lg border border-app-border bg-surface px-3 py-1.5 text-app"
+                  value={roomTypeFilter}
+                  onChange={(event) => {
+                    setRoomTypeFilter(event.target.value)
+                    setCurrentPage(1)
+                  }}
+                >
+                  <option value="">{t('roomTypes.all')}</option>
+                  {filterTypes.map((type) => (
+                    <option key={type.id} value={type.id}>
+                      {type.code} · {type.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
 
               {/* Tabs */}
               <div role="tablist" className="flex shrink-0 border-b border-app-border px-2">
@@ -1001,6 +1226,9 @@ export function RoomsPage() {
               </div>
 
               <RoomTable
+                onDeleteBatch={
+                  hasPermission(user, PERMISSIONS.FACILITY_MANAGE) ? setBatchIds : undefined
+                }
                 rooms={rooms}
                 totalItems={totalElements}
                 currentPage={currentPage}
