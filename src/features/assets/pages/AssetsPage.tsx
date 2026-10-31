@@ -1,4 +1,5 @@
 import { TabButton } from '../../../common/components/Tabs'
+import { FacilityImportDialog } from '../../../common/components/FacilityImportDialog'
 import { ExportButton } from '../../../common/components/ExportButton/ExportButton'
 import { useReportExportSource } from '../../../common/hooks/useReportExportSource'
 import { Loader2, Plus, Trash2, X } from 'lucide-react'
@@ -726,6 +727,7 @@ export function AssetsPage() {
   const [assetSort, setAssetSort] = useState<DataTableSort>(null)
 
   const [isAddModalOpen, setIsAddModalOpen] = useState(false)
+  const [importing, setImporting] = useState(false)
   const [selectedAsset, setSelectedAsset] = useState<AssetRecord | null>(null)
   const [selectedBed, setSelectedBed] = useState<ManagedBed | null>(null)
 
@@ -818,6 +820,13 @@ export function AssetsPage() {
     <div className="flex h-full min-h-0 w-full flex-col gap-3 overflow-hidden text-[13px]">
       <header className="flex shrink-0 flex-wrap items-center justify-between gap-3 !pb-0">
         <h1 className="text-app text-[22px] font-semibold">{t('facilities.assets.title')}</h1>
+        {importing && (
+          <FacilityImportDialog
+            kind="assets"
+            onClose={() => setImporting(false)}
+            onImported={reload}
+          />
+        )}
         <div className="flex flex-wrap justify-end gap-2">
           <PermissionGate permission={PERMISSIONS.ASSET_MANAGE}>
             <ExportButton
@@ -830,6 +839,9 @@ export function AssetsPage() {
               <span className="flex items-center gap-2">
                 <Plus size={16} /> {t('facilities.assets.declare')}
               </span>
+            </Button>
+            <Button variant="secondary" onClick={() => setImporting(true)}>
+              {t('imports.open')}
             </Button>
           </PermissionGate>
         </div>
