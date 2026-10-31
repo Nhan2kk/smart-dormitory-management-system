@@ -4433,6 +4433,8 @@ export const en = {
       services: 'Service information (laundry, parking, etc.)',
       personal_data: "Students' own data (profile, bills, utilities, requests...)",
       facility_data: 'Facility data (rooms, assets, prices)',
+      policy_data:
+        'Configured rules and deadlines (utility cut-off/due dates, registration campaigns, payment deadlines)',
       staff_data: 'Employee data (administrators only)',
       structured_query: 'Structured lookup within authorized data and fields',
       management_data:

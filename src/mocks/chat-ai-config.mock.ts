@@ -14,6 +14,7 @@ export const MOCK_CHAT_AI_CONFIGURATION: ChatAiConfiguration = {
     { id: 'personal_data', labelKey: 'chatAi.dataSources.personal_data', enabled: true },
     { id: 'management_data', labelKey: 'chatAi.dataSources.management_data', enabled: true },
     { id: 'facility_data', labelKey: 'chatAi.dataSources.facility_data', enabled: true },
+    { id: 'policy_data', labelKey: 'chatAi.dataSources.policy_data', enabled: true },
     { id: 'staff_data', labelKey: 'chatAi.dataSources.staff_data', enabled: true },
     { id: 'structured_query', labelKey: 'chatAi.dataSources.structured_query', enabled: true },
   ],

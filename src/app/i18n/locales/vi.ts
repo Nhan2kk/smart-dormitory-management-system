@@ -4424,6 +4424,8 @@ export const vi = {
       personal_data: 'Dữ liệu cá nhân của sinh viên (hồ sơ, hóa đơn, điện nước, yêu cầu...)',
       management_data: 'Số liệu quản lý theo quyền (doanh thu, công nợ, lấp đầy, sự cố...)',
       facility_data: 'Dữ liệu cơ sở vật chất (phòng, tài sản, bảng giá)',
+      policy_data:
+        'Quy định và thời hạn đang cấu hình (chốt/hạn đóng điện nước, đợt đăng ký, hạn thanh toán)',
       staff_data: 'Dữ liệu nhân viên (chỉ quản trị viên)',
       structured_query: 'Tra cứu có cấu trúc theo danh mục và quyền được cấp',
     },

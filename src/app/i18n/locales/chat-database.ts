@@ -21,6 +21,7 @@ export const chatDatabaseVi = {
     campaigns: 'Đợt đăng ký',
     facilities: 'Thống kê cơ sở vật chất',
     tariffs: 'Biểu giá điện nước',
+    policies: 'Quy định và thời hạn hiện hành',
     requests: 'Chuyển và trả phòng',
     revenue: 'Doanh thu thực thu',
   },
@@ -49,6 +50,7 @@ export const chatDatabaseVi = {
     hiredDate: 'Ngày vào làm',
     group: 'Nhóm',
     value: 'Kết quả',
+    item: 'Nội dung',
     roomCode: 'Mã phòng',
     amount: 'Số tiền',
     electricityKwh: 'Điện (kWh)',
@@ -99,6 +101,7 @@ export const chatDatabaseVi = {
     dot_dang_ky: 'Hiện có đợt đăng ký nào đang mở?',
     doanh_thu: 'Doanh thu thực thu tháng này là bao nhiêu?',
     tai_san_phong_toi: 'Phòng tôi hiện có những tài sản nào?',
+    quy_dinh_hien_hanh: 'Hạn đóng tiền điện nước tháng này là ngày nào?',
   },
 }
 
@@ -125,6 +128,7 @@ export const chatDatabaseEn = {
     campaigns: 'Registration campaigns',
     facilities: 'Facility statistics',
     tariffs: 'Utility tariffs',
+    policies: 'Current rules and deadlines',
     requests: 'Transfer and checkout requests',
     revenue: 'Collected revenue',
   },
@@ -153,6 +157,7 @@ export const chatDatabaseEn = {
     hiredDate: 'Hire date',
     group: 'Group',
     value: 'Result',
+    item: 'Item',
     roomCode: 'Room code',
     amount: 'Amount',
     electricityKwh: 'Electricity (kWh)',
@@ -203,5 +208,6 @@ export const chatDatabaseEn = {
     dot_dang_ky: 'Which registration campaigns are open?',
     doanh_thu: 'How much revenue was collected this month?',
     tai_san_phong_toi: 'Which assets are in my current room?',
+    quy_dinh_hien_hanh: 'When is the utility payment deadline this month?',
   },
 }

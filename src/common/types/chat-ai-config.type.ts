@@ -8,6 +8,7 @@ export type ChatAiDataSourceId =
   | 'personal_data'
   | 'management_data'
   | 'facility_data'
+  | 'policy_data'
   | 'staff_data'
   | 'structured_query'
 
