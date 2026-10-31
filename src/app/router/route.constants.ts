@@ -2,6 +2,7 @@ import type { AppRoutePath } from '../../common/types'
 
 export const ROUTE_PATHS = {
   roomTypes: '/facilities/room-types',
+  employees: '/settings/employees',
   help: '/help',
   studentHelp: '/student/help',
   root: '/',
@@ -63,6 +64,7 @@ export const ROUTE_PATHS = {
 
 export const ROUTE_SEGMENTS = {
   roomTypes: 'room-types',
+  employees: 'employees',
   help: 'help',
   login: 'login',
   forgotPassword: 'forgot-password',

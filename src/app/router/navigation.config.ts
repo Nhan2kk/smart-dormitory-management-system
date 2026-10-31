@@ -230,6 +230,13 @@ export const MAIN_NAVIGATION: (SidebarNavigationItem & { path: AppRoutePath })[]
     icon: Settings,
     children: [
       {
+        id: 'employees',
+        labelKey: 'employees.title',
+        path: ROUTE_PATHS.employees,
+        icon: Users,
+        allowedRoles: ['ADMIN'],
+      },
+      {
         id: 'access-control',
         labelKey: 'common.accessControl',
         path: ROUTE_PATHS.accessControl,
