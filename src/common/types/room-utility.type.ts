@@ -162,10 +162,10 @@ export type RoomUtilityBill = {
 export type RoomUtilityScheduleInput = {
   closeDay: number
   closeHour: number
-  dueDayOfMonth: number
+  /** Hạn đóng = ngày chốt + số ngày này (1–28, luôn trước lần chốt kế tiếp). */
+  paymentDays: number
   dueHour: number
   dueMinute: number
-  minPaymentDays: number
   dueSoonWarningHours: number
   dailyReminderHour: number
   gracePeriodDays: number
@@ -178,15 +178,11 @@ export type RoomUtilityScheduleInput = {
   effectiveFrom: string | null
 }
 
-export type RoomUtilitySchedule = Omit<
-  RoomUtilityScheduleInput,
-  'dueDayOfMonth' | 'effectiveFrom'
-> & {
+export type RoomUtilitySchedule = Omit<RoomUtilityScheduleInput, 'effectiveFrom'> & {
   id: string
   effectiveFrom: string
-  /** Null ở cấu hình cũ: hạn = ngày chốt + paymentDays. */
+  /** Chỉ có ở phiên bản cũ đặt hạn theo ngày cố định trong tháng; null = hạn = ngày chốt + paymentDays. */
   dueDayOfMonth: number | null
-  paymentDays: number
   createdAt: string | null
 }
 

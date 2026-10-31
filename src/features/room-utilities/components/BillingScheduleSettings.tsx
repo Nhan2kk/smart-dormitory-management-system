@@ -36,18 +36,17 @@ type NumberKey = {
 }[keyof Form]
 
 /**
- * Giá trị mặc định theo quy định KTX: chốt 00:00 ngày 01 (kỳ = trọn tháng trước), hạn hết 23:59 ngày
- * 10, ân hạn 5 ngày (ghi lỗi hết ngày 15), nhắc trước hạn 72 giờ, nhắc nợ 08:00 mỗi ngày, cảnh báo
- * cuối trước khi hết ân hạn 48 giờ, đề nghị kỷ luật khi quá hạn 30 ngày hoặc 3 lỗi trong 12 tháng.
- * Trùng với RoomUtilityPolicy.DEFAULT ở backend.
+ * Giá trị mặc định theo quy định KTX: chốt 00:00 ngày 01 (kỳ = trọn tháng trước), hạn 9 ngày sau ngày
+ * chốt lúc 23:59 (hết ngày 10), chờ 5 ngày trước khi ghi lỗi (hết ngày 15), nhắc trước hạn 72 giờ, nhắc
+ * nợ 08:00 mỗi ngày, cảnh báo cuối trước khi ghi lỗi 48 giờ, đề nghị kỷ luật khi quá hạn 30 ngày hoặc 3
+ * lỗi trong 12 tháng. Trùng với RoomUtilityPolicy.DEFAULT ở backend.
  */
 const DEFAULTS: Form = {
   closeDay: 1,
   closeHour: 0,
-  dueDayOfMonth: 10,
+  paymentDays: 9,
   dueHour: 23,
   dueMinute: 59,
-  minPaymentDays: 3,
   dueSoonWarningHours: 72,
   dailyReminderHour: 8,
   gracePeriodDays: 5,
@@ -64,10 +63,9 @@ const DEFAULTS: Form = {
 const LIMITS: Record<NumberKey, [number, number]> = {
   closeDay: [1, 31],
   closeHour: [0, 23],
-  dueDayOfMonth: [1, 31],
+  paymentDays: [1, 28],
   dueHour: [0, 23],
   dueMinute: [0, 59],
-  minPaymentDays: [1, 15],
   dueSoonWarningHours: [1, 720],
   dailyReminderHour: [0, 23],
   gracePeriodDays: [1, 30],
@@ -79,17 +77,16 @@ const LIMITS: Record<NumberKey, [number, number]> = {
 
 /**
  * Đưa một phiên bản đã lưu vào form để BQL sửa tiếp, tránh các ô không sửa bị quay về mặc định.
- * Thời điểm hiệu lực để trống vì phiên bản mới phải có hiệu lực ở tương lai. Cấu hình cũ chưa có
- * "hạn theo ngày" thì tạm lấy ngày mặc định và báo BQL kiểm tra lại.
+ * Thời điểm hiệu lực để trống vì phiên bản mới phải có hiệu lực ở tương lai. Phiên bản cũ đặt hạn theo
+ * ngày cố định trong tháng đã lưu sẵn số ngày từ chốt tới hạn (paymentDays) nên dùng luôn số đó.
  */
 function formOf(s: RoomUtilitySchedule): Form {
   return {
     closeDay: s.closeDay,
     closeHour: s.closeHour,
-    dueDayOfMonth: s.dueDayOfMonth ?? DEFAULTS.dueDayOfMonth,
+    paymentDays: s.paymentDays,
     dueHour: s.dueHour,
     dueMinute: s.dueMinute,
-    minPaymentDays: s.minPaymentDays,
     dueSoonWarningHours: s.dueSoonWarningHours,
     dailyReminderHour: s.dailyReminderHour,
     gracePeriodDays: s.gracePeriodDays,
@@ -109,6 +106,41 @@ const currentMonth = () => {
 }
 
 const pad = (n: number) => String(n).padStart(2, '0')
+
+const DAY_MS = 24 * 60 * 60 * 1000
+
+/** Ngày chốt của một tháng; tháng ngắn hơn ngày đã chọn thì lấy ngày cuối tháng (giống backend). */
+const closeDateOf = (year: number, month: number, day: number) =>
+  Date.UTC(year, month, Math.min(day, new Date(Date.UTC(year, month + 1, 0)).getUTCDate()))
+
+/**
+ * Số ngày hạn đóng lớn nhất để hạn của mọi kỳ trong 12 tháng tới vẫn trước lần chốt kế tiếp. Hạn rơi
+ * đúng ngày chốt kế tiếp chỉ hợp lệ khi giờ hết hạn sớm hơn giờ chốt. Trùng quy tắc kiểm tra ở backend.
+ */
+function maxPaymentDays(form: Form) {
+  const dueBeforeClose = form.dueHour * 60 + form.dueMinute < form.closeHour * 60
+  const now = new Date()
+  let max = LIMITS.paymentDays[1]
+  for (let i = 0; i < 12; i++) {
+    const year = now.getFullYear()
+    const month = now.getMonth() + i
+    const gap =
+      (closeDateOf(year, month + 1, form.closeDay) - closeDateOf(year, month, form.closeDay)) /
+      DAY_MS
+    max = Math.min(max, dueBeforeClose ? gap : gap - 1)
+  }
+  return max
+}
+
+/** Đổi ngày/giờ chốt hoặc giờ hết hạn có thể làm số ngày hạn đóng hiện tại thành bất hợp lý: kéo về mức tối đa. */
+function withValidPaymentDays(form: Form): Form {
+  const max = maxPaymentDays(form)
+  return form.paymentDays > max ? { ...form, paymentDays: max } : form
+}
+
+/** Số giờ ngắn nhất từ lúc chốt tới hạn đóng: nhắc "sắp hết hạn" phải ngắn hơn khoảng này. */
+const paymentWindowHours = (form: Form) =>
+  form.paymentDays * 24 + (form.dueHour * 60 + form.dueMinute - form.closeHour * 60) / 60
 
 /** Biểu tượng (i): rê chuột để xem câu giải thích, giữ form gọn trong một màn hình. */
 function Hint({ text }: { text: string }) {
@@ -281,7 +313,8 @@ function ScheduleHistoryDialog({
                         day: dayLabel(item.closeDay),
                         hour: pad(item.closeHour),
                         days: item.paymentDays,
-                        dueHour: pad(item.dueHour),
+                        dueTime: `${pad(item.dueHour)}:${pad(item.dueMinute)}`,
+                        grace: item.gracePeriodDays,
                         from,
                       })
                     : t('roomUtility.scheduleSummary', {
@@ -345,7 +378,7 @@ export function BillingScheduleSettings() {
           const latest = list[0] ?? null
           setItems(list)
           setBase(latest)
-          setForm(latest ? formOf(latest) : DEFAULTS)
+          setForm(withValidPaymentDays(latest ? formOf(latest) : DEFAULTS))
         })
         .catch(fail),
     [fail],
@@ -355,7 +388,7 @@ export function BillingScheduleSettings() {
   }, [load])
 
   const set = <K extends keyof Form>(key: K, value: Form[K]) =>
-    setForm((f) => ({ ...f, [key]: value }))
+    setForm((f) => withValidPaymentDays({ ...f, [key]: value }))
   const numberInput = (key: NumberKey) => (
     <input
       type="number"
@@ -368,11 +401,11 @@ export function BillingScheduleSettings() {
       className="bg-surface text-app min-w-0 flex-1 px-3 font-medium outline-none disabled:opacity-60"
     />
   )
-  const daySelect = (key: 'closeDay' | 'dueDayOfMonth') => (
+  const daySelect = (
     <select
       disabled={busy}
-      value={form[key]}
-      onChange={(event) => set(key, Number(event.target.value))}
+      value={form.closeDay}
+      onChange={(event) => set('closeDay', Number(event.target.value))}
       className="bg-surface text-app min-w-0 flex-1 px-3 font-medium outline-none disabled:opacity-60"
     >
       {Array.from({ length: 30 }, (_, i) => i + 1).map((d) => (
@@ -384,12 +417,32 @@ export function BillingScheduleSettings() {
     </select>
   )
 
+  // Chỉ cho chọn số ngày hạn đóng hợp lý: hạn luôn trước lần chốt kế tiếp ở mọi tháng.
+  const maxDays = maxPaymentDays(form)
+  const paymentDaysSelect = (
+    <select
+      disabled={busy}
+      value={form.paymentDays}
+      onChange={(event) => set('paymentDays', Number(event.target.value))}
+      className="bg-surface text-app min-w-0 flex-1 px-3 font-medium outline-none disabled:opacity-60"
+    >
+      {Array.from({ length: maxDays }, (_, i) => i + 1).map((d) => (
+        <option key={d} value={d}>
+          {d}
+        </option>
+      ))}
+    </select>
+  )
+
   // Kiểm tra ngay trên form (trùng quy tắc backend) để báo lỗi trước khi gọi API.
   const errors = useMemo(() => {
     const out: Partial<Record<keyof Form, string>> = {}
     for (const [key, [min, max]] of Object.entries(LIMITS) as [NumberKey, [number, number]][])
       if (!Number.isInteger(form[key]) || form[key] < min || form[key] > max)
         out[key] = `${min} – ${max}`
+    const window = Math.floor(paymentWindowHours(form))
+    if (!out.dueSoonWarningHours && form.dueSoonWarningHours >= window)
+      out.dueSoonWarningHours = t('roomUtility.scheduleErrors.dueSoon', { max: window })
     const maxFinal = form.gracePeriodDays * 24
     if (!out.finalWarningHoursBeforeGraceEnd && form.finalWarningHoursBeforeGraceEnd >= maxFinal)
       out.finalWarningHoursBeforeGraceEnd = t('roomUtility.scheduleErrors.finalWarning', {
@@ -486,7 +539,7 @@ export function BillingScheduleSettings() {
               {t('roomUtility.schedule')}
             </h2>
             <span
-              className={`${base?.dueDayOfMonth === null ? 'soft-warning' : 'soft-secondary'} inline-flex min-w-0 items-center gap-1.5 rounded-full px-3 py-1`}
+              className={`${base && base.dueDayOfMonth !== null ? 'soft-warning' : 'soft-secondary'} inline-flex min-w-0 items-center gap-1.5 rounded-full px-3 py-1`}
             >
               <span className="truncate font-medium">
                 {base
@@ -504,7 +557,7 @@ export function BillingScheduleSettings() {
                 <Hint
                   text={[
                     t('roomUtility.editingHint'),
-                    base.dueDayOfMonth === null ? t('roomUtility.editingLegacyDue') : '',
+                    base.dueDayOfMonth !== null ? t('roomUtility.editingLegacyDue') : '',
                   ]
                     .filter(Boolean)
                     .join(' ')}
@@ -528,7 +581,7 @@ export function BillingScheduleSettings() {
             <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-2">
               <Group icon={CalendarDays} title={t('roomUtility.scheduleGroups.close')}>
                 <Field label={field('closeDay')} hint={hint('closeDay')}>
-                  {daySelect('closeDay')}
+                  {daySelect}
                 </Field>
                 <Field
                   label={field('closeHour')}
@@ -540,13 +593,14 @@ export function BillingScheduleSettings() {
                 </Field>
               </Group>
 
-              <Group icon={CalendarRange} title={t('roomUtility.scheduleGroups.due')} wide>
+              <Group icon={CalendarRange} title={t('roomUtility.scheduleGroups.due')}>
                 <Field
-                  label={field('dueDayOfMonth')}
-                  hint={hint('dueDayOfMonth')}
-                  unit={unit.dayOfMonth}
+                  label={field('paymentDays')}
+                  hint={t('roomUtility.scheduleFieldHints.paymentDays', { max: maxDays })}
+                  unit={unit.afterClose}
+                  error={errors.paymentDays}
                 >
-                  {daySelect('dueDayOfMonth')}
+                  {paymentDaysSelect}
                 </Field>
                 <Field
                   label={t('roomUtility.scheduleFields.dueTime')}
@@ -559,18 +613,12 @@ export function BillingScheduleSettings() {
                     value={`${pad(form.dueHour)}:${pad(form.dueMinute)}`}
                     onChange={(event) => {
                       const [h, m] = event.target.value.split(':').map(Number)
-                      setForm((f) => ({ ...f, dueHour: h || 0, dueMinute: m || 0 }))
+                      setForm((f) =>
+                        withValidPaymentDays({ ...f, dueHour: h || 0, dueMinute: m || 0 }),
+                      )
                     }}
                     className="bg-surface text-app min-w-0 flex-1 px-3 font-medium outline-none disabled:opacity-60"
                   />
-                </Field>
-                <Field
-                  label={field('minPaymentDays')}
-                  hint={hint('minPaymentDays')}
-                  unit={unit.day}
-                  error={errors.minPaymentDays}
-                >
-                  {numberInput('minPaymentDays')}
                 </Field>
               </Group>
 
@@ -751,7 +799,7 @@ export function BillingScheduleSettings() {
               type="button"
               variant="secondary"
               disabled={busy}
-              onClick={() => setForm(base ? formOf(base) : { ...DEFAULTS })}
+              onClick={() => setForm(withValidPaymentDays(base ? formOf(base) : { ...DEFAULTS }))}
               className="inline-flex items-center justify-center gap-2"
             >
               <RotateCcw size={16} aria-hidden="true" />

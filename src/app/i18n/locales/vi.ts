@@ -565,47 +565,45 @@ export const vi = {
     schedule: 'Lịch chốt và hạn thanh toán điện nước',
     scheduleGroups: {
       close: 'Chốt chỉ số',
-      due: 'Hạn đóng',
+      due: 'Hạn đóng tiền',
       reminder: 'Nhắc nhở',
-      grace: 'Sau quá hạn và ghi lỗi',
+      grace: 'Quá hạn và ghi lỗi',
       discipline: 'Kỷ luật',
       apply: 'Áp dụng',
     },
     scheduleFields: {
-      closeDay: 'Ngày chốt mỗi tháng',
+      closeDay: 'Ngày chốt hằng tháng',
       closeHour: 'Giờ chốt',
-      dueDayOfMonth: 'Hạn đóng: ngày',
-      dueTime: 'Hạn đóng: lúc',
-      minPaymentDays: 'Thời gian đóng tối thiểu',
-      dueSoonWarningHours: 'Nhắc trước hạn',
-      dailyReminderHour: 'Giờ nhắc nợ hằng ngày',
-      gracePeriodDays: 'Số ngày sau quá hạn',
-      finalWarningHoursBeforeGraceEnd: 'Cảnh báo cuối trước khi hết thời gian sau quá hạn',
-      suspensionEnabled: 'Đề nghị tạm ngưng điện nước khi hết thời gian sau quá hạn',
+      paymentDays: 'Hạn đóng (kể từ ngày chốt)',
+      dueTime: 'Giờ hết hạn',
+      dueSoonWarningHours: 'Nhắc trước khi hết hạn',
+      dailyReminderHour: 'Giờ gửi nhắc nợ hằng ngày',
+      gracePeriodDays: 'Thời gian chờ trước khi ghi lỗi',
+      finalWarningHoursBeforeGraceEnd: 'Cảnh báo cuối trước khi ghi lỗi',
+      suspensionEnabled: 'Đề nghị tạm ngưng điện nước khi ghi lỗi',
       disciplineOverdueDays: 'Đề nghị kỷ luật cả phòng khi quá hạn',
       disciplineViolationCount: 'Đề nghị kỷ luật sinh viên khi có',
-      disciplineWindowMonths: 'Trong vòng',
+      disciplineWindowMonths: 'Đếm lỗi trong vòng',
     },
     scheduleFieldHints: {
       closeDay:
-        'Chọn 1 để kỳ tính tiền là trọn tháng trước. Tháng ngắn hơn ngày đã chọn thì chốt ngày cuối tháng.',
+        'Chọn 1 để kỳ tính tiền là trọn tháng trước. Tháng ngắn hơn ngày đã chọn thì chốt vào ngày cuối tháng.',
       closeHour: 'Thường là 0 giờ (00:00).',
-      dueDayOfMonth:
-        'Hạn là ngày này của tháng chốt. Nếu không sau ngày chốt thì lấy ngày này của tháng sau. Ví dụ chốt ngày 1, hạn ngày 10.',
-      dueTime: 'Thường là 23:59 để sinh viên đóng được hết ngày hạn.',
-      minPaymentDays:
-        'Hóa đơn phát hành trễ (thiếu dữ liệu công tơ) vẫn có ít nhất chừng này ngày để đóng.',
-      dueSoonWarningHours: 'Còn bao nhiêu giờ tới hạn thì nhắc cả phòng. 72 giờ = 3 ngày.',
+      paymentDays:
+        'Số ngày tính từ ngày chốt đến hạn đóng. Ví dụ chốt ngày 1, hạn 9 ngày thì hết hạn ngày 10. Chỉ chọn được tối đa {{max}} ngày để hạn luôn trước lần chốt kế tiếp. Hóa đơn phát hành trễ được tính lại đủ số ngày này từ ngày phát hành.',
+      dueTime: 'Giờ cuối cùng của ngày hạn. Thường là 23:59 để sinh viên đóng được hết ngày.',
+      dueSoonWarningHours:
+        'Còn bao nhiêu giờ nữa hết hạn thì nhắc cả phòng. 72 giờ = 3 ngày. Phải ngắn hơn khoảng từ lúc chốt tới hạn đóng.',
       dailyReminderHour:
-        'Từ ngày sau hạn, mỗi ngày gửi một lần nhắc nợ vào giờ này tới khi phòng đóng.',
+        'Từ ngày sau hạn đóng, mỗi ngày gửi một lần nhắc nợ vào giờ này cho tới khi phòng đóng.',
       gracePeriodDays:
-        'Số ngày sau hạn đóng trước khi ghi lỗi. Trong thời gian này mọi thành viên được đóng thay và gửi báo cáo. Hạn ngày 10 + 5 ngày sau quá hạn = ghi lỗi hết ngày 15.',
+        'Số ngày sau hạn đóng trước khi ghi lỗi vi phạm. Trong thời gian này mọi thành viên được đóng thay và gửi báo cáo. Ví dụ hạn ngày 10 + 5 ngày = ghi lỗi hết ngày 15.',
       finalWarningHoursBeforeGraceEnd:
-        'Gửi cảnh báo cuối trước khi hết thời gian sau quá hạn bao nhiêu giờ. Phải nhỏ hơn số ngày sau quá hạn × 24.',
+        'Gửi cảnh báo cuối trước khi ghi lỗi bao nhiêu giờ. Phải nhỏ hơn thời gian chờ × 24.',
       suspensionEnabled:
         'Bật thì hệ thống đề nghị BQL tạm ngưng điện nước khi ghi lỗi. Hệ thống không tự ngắt thiết bị.',
       disciplineOverdueDays:
-        'Hóa đơn quá hạn chừng này ngày thì đề nghị BQL xem xét kỷ luật cả phòng.',
+        'Hóa đơn quá hạn chừng này ngày thì đề nghị BQL xem xét kỷ luật cả phòng. Phải lớn hơn thời gian chờ.',
       disciplineViolationCount:
         'Số lỗi còn hiệu lực của một sinh viên (tính theo từng người, kể cả khi chuyển phòng).',
       disciplineWindowMonths: 'Khoảng thời gian dùng để đếm lỗi tái phạm.',
@@ -613,7 +611,7 @@ export const vi = {
     units: {
       day: 'ngày',
       hour: 'giờ',
-      dayOfMonth: 'của tháng',
+      afterClose: 'ngày sau chốt',
       oClock: 'giờ',
       violations: 'lỗi',
       months: 'tháng',
@@ -624,7 +622,7 @@ export const vi = {
     editingHint:
       'Các ô đã điền sẵn giá trị của phiên bản này. Lưu sẽ tạo phiên bản mới có hiệu lực từ thời điểm bạn chọn; "Đặt lại" quay về giá trị của phiên bản này.',
     editingLegacyDue:
-      'Phiên bản này là cấu hình cũ, hạn đóng tính theo số ngày sau chốt. Hãy kiểm tra lại ô "Hạn đóng: ngày" trước khi lưu.',
+      'Phiên bản này đặt hạn đóng theo ngày cố định trong tháng. Form đã đổi sang số ngày kể từ ngày chốt; hãy kiểm tra ô "Hạn đóng (kể từ ngày chốt)" trước khi lưu.',
     editingDefaults:
       'Chưa có cấu hình nào được lưu. Form đang dùng giá trị mặc định theo quy định KTX.',
     schedulePreviewTitle: 'Xem trước các mốc',
@@ -636,22 +634,23 @@ export const vi = {
     schedulePreviewRows: {
       closeAt: 'Chốt chỉ số, phát hành hóa đơn',
       dueSoonAt: 'Nhắc sắp hết hạn',
-      dueAt: 'Hạn đóng',
+      dueAt: 'Hết hạn đóng',
       firstDailyReminderAt: 'Nhắc nợ hằng ngày đầu tiên',
       finalWarningAt: 'Cảnh báo cuối',
-      graceEndsAt: 'Hết thời gian sau quá hạn: ghi lỗi',
+      graceEndsAt: 'Ghi lỗi vi phạm (hết thời gian chờ)',
       disciplineAt: 'Đề nghị kỷ luật cả phòng',
     },
     schedulePaymentWindow: 'Phòng có {{days}} ngày để đóng trong tháng mẫu.',
     scheduleErrors: {
-      finalWarning: 'Cảnh báo cuối phải ít hơn {{max}} giờ (số ngày sau quá hạn × 24).',
-      discipline: 'Mốc kỷ luật phải lớn hơn số ngày sau quá hạn ({{grace}}).',
+      dueSoon: 'Phải ít hơn {{max}} giờ (khoảng từ lúc chốt tới hạn đóng).',
+      finalWarning: 'Cảnh báo cuối phải ít hơn {{max}} giờ (thời gian chờ × 24).',
+      discipline: 'Mốc kỷ luật phải lớn hơn thời gian chờ ({{grace}} ngày).',
       effectiveFrom: 'Chọn thời điểm có hiệu lực ở tương lai.',
     },
     scheduleSummary:
-      'Chốt ngày {{day}} lúc {{hour}}:00 · hạn {{due}} · sau quá hạn {{grace}} ngày · hiệu lực {{from}}',
+      'Chốt ngày {{day}} lúc {{hour}}:00 · hạn {{due}} · chờ {{grace}} ngày trước khi ghi lỗi · hiệu lực {{from}}',
     scheduleSummaryLegacy:
-      'Chốt ngày {{day}} lúc {{hour}}:00 · hạn sau {{days}} ngày lúc {{dueHour}}:00 · hiệu lực {{from}}',
+      'Chốt ngày {{day}} lúc {{hour}}:00 · hạn {{dueTime}}, {{days}} ngày sau ngày chốt · chờ {{grace}} ngày trước khi ghi lỗi · hiệu lực {{from}}',
     scheduleSummaryRules:
       'Nhắc trước {{dueSoon}} giờ · nhắc nợ {{daily}}:00 mỗi ngày · cảnh báo cuối trước {{final}} giờ · tạm ngưng: {{suspension}} · kỷ luật sau {{discipline}} ngày hoặc {{count}} lỗi/{{months}} tháng',
     yes: 'Có',

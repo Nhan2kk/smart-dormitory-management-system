@@ -564,45 +564,45 @@ export const en = {
     schedule: 'Utility closing and payment schedule',
     scheduleGroups: {
       close: 'Meter closing',
-      due: 'Deadline',
+      due: 'Payment deadline',
       reminder: 'Reminders',
-      grace: 'Grace period and violations',
+      grace: 'Overdue and violations',
       discipline: 'Discipline',
       apply: 'Apply',
     },
     scheduleFields: {
       closeDay: 'Monthly closing day',
       closeHour: 'Closing hour',
-      dueDayOfMonth: 'Deadline: day',
-      dueTime: 'Deadline: time',
-      minPaymentDays: 'Minimum payment time',
-      dueSoonWarningHours: 'Remind before deadline',
+      paymentDays: 'Deadline (days after closing)',
+      dueTime: 'Deadline time',
+      dueSoonWarningHours: 'Remind before the deadline',
       dailyReminderHour: 'Daily reminder hour',
-      gracePeriodDays: 'Grace period after deadline',
-      finalWarningHoursBeforeGraceEnd: 'Final warning before grace ends',
-      suspensionEnabled: 'Propose utility suspension when grace ends',
+      gracePeriodDays: 'Waiting time before a violation',
+      finalWarningHoursBeforeGraceEnd: 'Final warning before a violation',
+      suspensionEnabled: 'Propose utility suspension when a violation is recorded',
       disciplineOverdueDays: 'Propose room discipline when overdue',
       disciplineViolationCount: 'Propose student discipline at',
-      disciplineWindowMonths: 'Within',
+      disciplineWindowMonths: 'Count violations within',
     },
     scheduleFieldHints: {
       closeDay:
-        'Use 1 so each period is the whole previous month. Short months use their last day.',
+        'Use 1 so each period is the whole previous month. Short months close on their last day.',
       closeHour: 'Usually 0 (00:00).',
-      dueDayOfMonth:
-        'The deadline is this day of the closing month; if not after the closing day, the same day next month. E.g. close on 1, due on 10.',
-      dueTime: 'Usually 23:59 so students can pay all day.',
-      minPaymentDays: 'Bills issued late (missing meter data) still get at least this many days.',
-      dueSoonWarningHours: 'Hours before the deadline to remind the room. 72 hours = 3 days.',
+      paymentDays:
+        'Days from the closing day to the deadline. E.g. close on the 1st with 9 days, the deadline is the 10th. At most {{max}} days so the deadline is always before the next closing. Bills issued late get these days again from the issue date.',
+      dueTime: 'Last moment of the deadline day. Usually 23:59 so students can pay all day.',
+      dueSoonWarningHours:
+        'Hours before the deadline to remind the room. 72 hours = 3 days. Must be shorter than the time from closing to the deadline.',
       dailyReminderHour:
         'From the day after the deadline, one reminder per day at this hour until paid.',
       gracePeriodDays:
-        'Days after the deadline before violations. Any member may pay and report during it. Due on 10 + 5 days = violations at the end of the 15th.',
+        'Days after the deadline before a violation is recorded. Any member may pay and report during it. Due on the 10th + 5 days = violation at the end of the 15th.',
       finalWarningHoursBeforeGraceEnd:
-        'Hours before the grace period ends to send the final warning. Must be less than grace × 24.',
+        'Hours before the violation to send the final warning. Must be less than the waiting time × 24.',
       suspensionEnabled:
-        'When on, management is asked to suspend utilities when violations are recorded. Devices are never cut automatically.',
-      disciplineOverdueDays: 'A bill overdue this long proposes disciplinary review for the room.',
+        'When on, management is asked to suspend utilities when a violation is recorded. Devices are never cut automatically.',
+      disciplineOverdueDays:
+        'A bill overdue this long proposes disciplinary review for the room. Must exceed the waiting time.',
       disciplineViolationCount:
         'Active violations of one student (per person, even after moving rooms).',
       disciplineWindowMonths: 'Period used to count repeated violations.',
@@ -610,7 +610,7 @@ export const en = {
     units: {
       day: 'days',
       hour: 'hours',
-      dayOfMonth: 'of month',
+      afterClose: 'days after closing',
       oClock: 'h',
       violations: 'violations',
       months: 'months',
@@ -621,7 +621,7 @@ export const en = {
     editingHint:
       'Fields are prefilled from this version. Saving creates a new version effective from the time you choose; "Reset" returns to this version.',
     editingLegacyDue:
-      'This is a legacy version whose deadline counts days after closing. Check the "Deadline: day" field before saving.',
+      'This version uses a fixed day of the month as the deadline. The form now counts days after closing; check "Deadline (days after closing)" before saving.',
     editingDefaults: 'No configuration saved yet. The form uses the dormitory default rules.',
     schedulePreviewTitle: 'Milestone preview',
     schedulePreviewMonth: 'Sample month',
@@ -632,22 +632,23 @@ export const en = {
     schedulePreviewRows: {
       closeAt: 'Meter closing, bill issued',
       dueSoonAt: 'Due-soon reminder',
-      dueAt: 'Deadline',
+      dueAt: 'Payment deadline',
       firstDailyReminderAt: 'First daily reminder',
       finalWarningAt: 'Final warning',
-      graceEndsAt: 'Grace ends: violations',
+      graceEndsAt: 'Violation recorded (waiting time over)',
       disciplineAt: 'Room disciplinary proposal',
     },
     schedulePaymentWindow: 'The room has {{days}} days to pay in the sample month.',
     scheduleErrors: {
-      finalWarning: 'The final warning must be under {{max}} hours (grace × 24).',
-      discipline: 'The discipline milestone must exceed the grace days ({{grace}}).',
+      dueSoon: 'Must be under {{max}} hours (time from closing to the deadline).',
+      finalWarning: 'The final warning must be under {{max}} hours (waiting time × 24).',
+      discipline: 'The discipline milestone must exceed the waiting time ({{grace}} days).',
       effectiveFrom: 'Choose an effective time in the future.',
     },
     scheduleSummary:
-      'Close on day {{day}} at {{hour}}:00 · due {{due}} · grace {{grace}} days · effective {{from}}',
+      'Close on day {{day}} at {{hour}}:00 · due {{due}} · {{grace}} days before a violation · effective {{from}}',
     scheduleSummaryLegacy:
-      'Close on day {{day}} at {{hour}}:00 · due {{days}} days later at {{dueHour}}:00 · effective {{from}}',
+      'Close on day {{day}} at {{hour}}:00 · due {{dueTime}}, {{days}} days after closing · {{grace}} days before a violation · effective {{from}}',
     scheduleSummaryRules:
       'Remind {{dueSoon}}h before · daily at {{daily}}:00 · final warning {{final}}h before · suspension: {{suspension}} · discipline after {{discipline}} days or {{count}} violations/{{months}} months',
     yes: 'Yes',
