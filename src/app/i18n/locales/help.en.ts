@@ -1,3 +1,4 @@
+import { managementHelpEn } from './management-help.ts'
 export const helpEn = {
   title: 'Help centre',
   roles: {
@@ -53,6 +54,7 @@ export const helpEn = {
   feedbackHint: 'Ask the AI assistant or open the relevant request function for more help.',
   permissionNote: 'Guides are organised by role; access is verified when opening a function.',
   articles: {
+    ...managementHelpEn,
     registration: {
       title: 'Dormitory registration',
       steps: [

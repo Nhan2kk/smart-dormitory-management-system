@@ -1,3 +1,4 @@
+import { managementHelpVi } from './management-help.ts'
 export const helpVi = {
   title: 'Trung tâm trợ giúp',
   roles: {
@@ -53,6 +54,7 @@ export const helpVi = {
   feedbackHint: 'Bạn có thể tra cứu với trợ lý AI hoặc mở chức năng yêu cầu phù hợp.',
   permissionNote: 'Hướng dẫn theo vai trò; quyền thực hiện được kiểm tra khi mở chức năng.',
   articles: {
+    ...managementHelpVi,
     registration: {
       title: 'Đăng ký nội trú',
       steps: [

@@ -11,11 +11,11 @@ test('Vietnamese search supports accents, uppercase Đ and multiple words', () =
   assert.equal(matchesHelpSearch('Quy trình nhận phòng', '  '), true)
 })
 
-test('all 24 guides have complete matching Vietnamese and English content', () => {
+test('all 27 guides have complete matching Vietnamese and English content', () => {
   const vi = Object.entries(helpVi.articles)
   const en: Record<string, { title: string; steps: string[]; note: string; question: string }> =
     helpEn.articles
-  assert.equal(vi.length, 24)
+  assert.equal(vi.length, 27)
   assert.deepEqual(Object.keys(helpVi.articles).sort(), Object.keys(helpEn.articles).sort())
   for (const [id, article] of vi) {
     assert.equal(article.steps.length, en[id].steps.length, id)

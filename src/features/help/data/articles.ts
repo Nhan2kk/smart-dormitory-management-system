@@ -26,6 +26,23 @@ import type { HelpArticle } from '../../../common/types'
 /** Editorial guidance tied to existing workflows; no sample transactions or API responses. */
 export const HELP_ARTICLES: HelpArticle[] = [
   {
+    id: 'room-pricing',
+    role: 'ADMIN',
+    icon: Banknote,
+    path: ROUTE_PATHS.roomTypes,
+    permission: PERMISSIONS.FACILITY_READ,
+    stepCount: 4,
+  },
+  { id: 'employees', role: 'ADMIN', icon: Users, path: ROUTE_PATHS.employees, stepCount: 4 },
+  {
+    id: 'facility-import',
+    role: 'ADMIN',
+    icon: Building2,
+    path: ROUTE_PATHS.assets,
+    permission: PERMISSIONS.ASSET_MANAGE,
+    stepCount: 4,
+  },
+  {
     id: 'registration',
     role: 'STUDENT',
     icon: BedDouble,
