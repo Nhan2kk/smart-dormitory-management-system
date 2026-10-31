@@ -1,3 +1,4 @@
+import { PriceDisplay } from '../../../common/utils/price-display'
 import { Eye } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { createActionsColumn, DataTable } from '../../../common/components'
@@ -114,10 +115,10 @@ export function FloorTable({
     {
       key: 'baseRoomPrice',
       align: 'right',
-      header: t('facilities.floors.detailPanel.basePrice'),
-      sortKey: 'baseRoomPrice',
+      header: t('roomTypes.range'),
+      sortable: false,
       width: 170,
-      render: (floor) => `${new Intl.NumberFormat('vi-VN').format(floor.baseRoomPrice || 0)} đ`,
+      render: (floor) => PriceDisplay.range(floor.priceRange),
     },
     {
       key: 'status',

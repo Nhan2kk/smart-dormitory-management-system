@@ -6,6 +6,7 @@ export interface BuildingRecord {
   occupiedRooms: number
   occupancyRate: number
   status: 'active' | 'inactive'
+  priceRange?: { min: number | null; max: number | null } | null
   baseRoomPrice: number
   /** Tổng hợp giới tính các tầng; null = chưa phân khu. */
   genderSummary?: 'male' | 'female' | 'mixed' | null
@@ -26,6 +27,7 @@ export interface FloorRecord {
   occupancyRate: number
   status: 'active' | 'empty' | 'maintenance' | 'disabled'
   template: string
+  priceRange?: { min: number | null; max: number | null } | null
   baseRoomPrice: number
   /** Tầng dành cho nam/nữ; null = chưa phân khu. */
   gender?: 'male' | 'female' | null

@@ -50,13 +50,14 @@ export function mapRoom(room: RoomRecord): DormRoom {
   return {
     id: room.id,
     code: room.code,
+    roomTypeName: room.roomTypeName,
     buildingId: room.buildingId,
     floorId: room.floorId,
     capacity: room.capacity,
     occupants: room.occupants,
     hasBunkBeds: Boolean(room.hasBunkBeds),
     pricePerMonth: room.price,
-    status: roomStatus(beds),
+    status: room.status === 'maintenance' ? 'maintenance' : roomStatus(beds),
     beds,
   }
 }

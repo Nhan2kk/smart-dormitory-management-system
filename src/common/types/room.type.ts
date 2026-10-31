@@ -30,12 +30,14 @@ export interface RoomRecord {
   floorId: string
   floorName: string // e.g. Tầng 1 (T1)
   type: string // e.g. Phòng 4 người
+  roomTypeId?: string | null
+  roomTypeName?: string | null
   area: number // e.g. 18 (m2)
   capacity: number // e.g. 4 (số giường)
   hasBunkBeds?: boolean // e.g. true for bunk beds
   occupants: number // e.g. 4 (số người đang ở)
   status: RoomStatus
-  price: number // base price inherited or overridden
+  price: number // synchronized from the room type
   notes?: string
   beds: BedRecord[]
   /** Giới tính của tầng chứa phòng; null = không phân khu. */

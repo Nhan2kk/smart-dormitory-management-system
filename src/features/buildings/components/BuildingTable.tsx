@@ -1,3 +1,4 @@
+import { PriceDisplay } from '../../../common/utils/price-display'
 import { Eye } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { createActionsColumn, DataTable } from '../../../common/components'
@@ -112,10 +113,10 @@ export function BuildingTable({
     {
       key: 'baseRoomPrice',
       align: 'right',
-      header: t('facilities.buildings.table.basePrice'),
-      sortKey: 'baseRoomPrice',
+      header: t('roomTypes.range'),
+      sortable: false,
       width: 170,
-      render: (building) => `${new Intl.NumberFormat('vi-VN').format(building.baseRoomPrice)} đ`,
+      render: (building) => PriceDisplay.range(building.priceRange),
     },
     {
       key: 'status',

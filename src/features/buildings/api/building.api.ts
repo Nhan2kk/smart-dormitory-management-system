@@ -12,14 +12,14 @@ export type FloorGenderValue = 'male' | 'female' | 'none'
 export interface BuildingCreateBody {
   name: string
   status?: 'active' | 'inactive'
-  baseRoomPrice: number
+  baseRoomPrice?: number | null
   gender?: BuildingGenderValue
 }
 
 export interface BuildingUpdateBody {
   name: string
   status?: 'active' | 'inactive'
-  baseRoomPrice: number
+  baseRoomPrice?: number | null
   /** Bỏ trống = giữ nguyên. */
   gender?: BuildingGenderValue
 }

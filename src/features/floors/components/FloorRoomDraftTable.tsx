@@ -2,6 +2,7 @@ import { Trash2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { DataTable } from '../../../common/components'
 import type { DataTableColumn } from '../../../common/types'
+import type { RoomType } from '../../room-types/api/room-type.api'
 
 export type DraftRoom = {
   id: string
@@ -9,19 +10,40 @@ export type DraftRoom = {
   beds: number
   hasBunkBeds: boolean
   area: number
+  roomTypeId: string
 }
 
 type Props = {
+  types: RoomType[]
   rooms: DraftRoom[]
   onUpdate: <K extends keyof DraftRoom>(id: string, field: K, value: DraftRoom[K]) => void
   onRemove: (id: string) => void
 }
 
-export function FloorRoomDraftTable({ rooms, onUpdate, onRemove }: Props) {
+export function FloorRoomDraftTable({ rooms, types, onUpdate, onRemove }: Props) {
   const { t } = useTranslation()
   const inputClass =
     'border-app-border w-full rounded-lg border px-3 py-1.5 text-[13px] focus:border-primary focus:outline-none'
   const columns: DataTableColumn<DraftRoom>[] = [
+    {
+      key: 'roomType',
+      header: t('roomTypes.name'),
+      minWidth: 200,
+      render: (room) => (
+        <select
+          className={`${inputClass} bg-surface`}
+          value={room.roomTypeId}
+          onChange={(event) => onUpdate(room.id, 'roomTypeId', event.target.value)}
+        >
+          <option value="">{t('roomTypes.select')}</option>
+          {types.map((type) => (
+            <option key={type.id} value={type.id}>
+              {type.code} · {type.name}
+            </option>
+          ))}
+        </select>
+      ),
+    },
     {
       key: 'index',
       dataColumn: 'index',
@@ -50,6 +72,7 @@ export function FloorRoomDraftTable({ rooms, onUpdate, onRemove }: Props) {
       render: (room) => (
         <select
           value={room.hasBunkBeds ? 'bunk' : 'single'}
+          disabled
           onChange={(event) => onUpdate(room.id, 'hasBunkBeds', event.target.value === 'bunk')}
           className={`${inputClass} bg-surface`}
         >
@@ -67,6 +90,7 @@ export function FloorRoomDraftTable({ rooms, onUpdate, onRemove }: Props) {
           type="number"
           min={1}
           value={room.beds}
+          readOnly
           onChange={(event) => onUpdate(room.id, 'beds', Number.parseInt(event.target.value) || 0)}
           className={inputClass}
         />

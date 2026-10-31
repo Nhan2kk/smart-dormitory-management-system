@@ -1,6 +1,8 @@
 import { observabilityEn } from './observability.en'
 import { helpEn } from './help.en'
+import { managementUpdatesEn } from './management-updates'
 export const en = {
+  ...managementUpdatesEn,
   observability: observabilityEn,
   help: helpEn,
   filePreview: {

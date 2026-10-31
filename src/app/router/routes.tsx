@@ -23,6 +23,7 @@ import { ForbiddenPage } from './forbidden.page'
 import { BuildingsPage } from '../../features/buildings'
 import { FloorsPage } from '../../features/floors'
 import { RoomsPage } from '../../features/rooms'
+import { RoomTypesPage } from '../../features/room-types/pages/RoomTypesPage'
 import { RecordsPage, StudentResidencyRecordPage } from '../../features/records'
 import { AssetsPage } from '../../features/assets'
 import { DormRegistrationPage } from '../../features/dormitory-registration'
@@ -143,6 +144,7 @@ export const appRoutes: RouteObject[] = [
                           { path: ROUTE_SEGMENTS.buildings, Component: BuildingsPage },
                           { path: ROUTE_SEGMENTS.floors, Component: FloorsPage },
                           { path: ROUTE_SEGMENTS.rooms, Component: RoomsPage },
+                          { path: ROUTE_SEGMENTS.roomTypes, Component: RoomTypesPage },
                         ],
                       },
                       {

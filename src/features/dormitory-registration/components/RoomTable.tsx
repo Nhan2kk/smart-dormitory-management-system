@@ -80,7 +80,12 @@ export function RoomTable({
       header: t('dormRegistration.table.roomCode'),
       align: 'center',
       cellClassName: 'text-app-muted',
-      render: (room) => room.code,
+      render: (room) => (
+        <div>
+          <span>{room.code}</span>
+          {room.roomTypeName && <p className="text-xs text-app-muted">{room.roomTypeName}</p>}
+        </div>
+      ),
     },
     {
       key: 'capacity',
@@ -109,6 +114,7 @@ export function RoomTable({
         <div className="min-w-0 flex-1">
           <p className="text-app-muted text-xs">{t('dormRegistration.table.roomCode')}</p>
           <p className="text-app truncate text-base font-semibold">{room.code}</p>
+          {room.roomTypeName && <p className="text-xs text-app-muted">{room.roomTypeName}</p>}
         </div>
         <StatusBadge status={room.status} />
       </div>

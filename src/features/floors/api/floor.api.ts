@@ -34,6 +34,15 @@ export interface FloorQuery {
 }
 
 export const floorApi = {
+  createWithRooms(
+    data: FloorCreateBody,
+    rooms: { code: string; roomTypeId: string; area: number }[],
+  ) {
+    return httpClient<FloorRecord>('/management/floors/create-with-rooms', {
+      method: 'POST',
+      body: JSON.stringify({ data, rooms }),
+    })
+  },
   async getAll(query: FloorQuery = {}): Promise<PaginatedResponse<FloorRecord>> {
     return httpClient<PaginatedResponse<FloorRecord>>('/management/floors/searchRequest', {
       method: 'POST',

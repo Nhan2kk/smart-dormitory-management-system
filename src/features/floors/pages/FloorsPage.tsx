@@ -1,3 +1,5 @@
+import { useRoomTypes } from '../../room-types/hooks/useRoomTypes'
+import { PriceDisplay } from '../../../common/utils/price-display'
 import { TabButton } from '../../../common/components/Tabs'
 import { useReportExportSource } from '../../../common/hooks/useReportExportSource'
 import { ExportButton } from '../../../common/components/ExportButton/ExportButton'
@@ -39,7 +41,6 @@ import { PERMISSIONS } from '../../../common/constants/permissions'
 import type { DataTableSort, FloorRecord } from '../../../common/types'
 import { useFloors } from '../hooks/useFloors'
 import { floorApi } from '../api/floor.api'
-import { roomApi } from '../../rooms/api/room.api'
 import { useBuildings } from '../../buildings/hooks/useBuildings'
 import { FloorTable } from '../components/FloorTable'
 import { FloorRoomDraftTable, type DraftRoom } from '../components/FloorRoomDraftTable'
@@ -383,22 +384,9 @@ function FloorDetailPanel({
                 value: `${editData.beds} ${t('facilities.floors.detailPanel.beds').toLowerCase()}`,
               },
               {
-                label: t('facilities.floors.detailPanel.basePrice'),
-                value: new Intl.NumberFormat('vi-VN', {
-                  style: 'currency',
-                  currency: 'VND',
-                }).format(editData.baseRoomPrice),
-                editable: true,
-                renderEdit: () => (
-                  <input
-                    type="number"
-                    value={editData.baseRoomPrice}
-                    onChange={(e) =>
-                      setEditData({ ...editData, baseRoomPrice: parseInt(e.target.value) || 0 })
-                    }
-                    className="w-full rounded-md border border-app-border px-2 py-1 text-[13px] focus:border-primary focus:outline-none"
-                  />
-                ),
+                label: t('roomTypes.range'),
+                value: PriceDisplay.range(editData.priceRange),
+                editable: false,
               },
               {
                 // Chỉ hiển thị — phân khu được chỉnh ở Quản lý tòa nhà (chi tiết tòa → Phân khu theo tầng).
@@ -494,9 +482,11 @@ function AddFloorModal({ onClose, onSuccess }: { onClose: () => void; onSuccess:
   const [symbol, setSymbol] = useState('')
   const [status, setStatus] = useState<FloorRecord['status']>('active')
   const [expectedRooms, setExpectedRooms] = useState(10)
-  const [bedsPerRoom, setBedsPerRoom] = useState(6)
-  const [bedType, setBedType] = useState('single')
-  const [basePrice, setBasePrice] = useState(1500000)
+  const [defaultTypeId, setDefaultTypeId] = useState('')
+  const { types } = useRoomTypes('', 'ACTIVE')
+  const selectedType = types.find((type) => type.id === defaultTypeId)
+  const bedsPerRoom = selectedType?.capacity ?? 0
+  const bedType = selectedType?.hasBunkBeds ? 'bunk' : 'single'
   // Tầng mới thừa kế giới tính của tòa (BE tự áp); chỉnh phân khu ở Quản lý tòa nhà.
   const selectedBuilding = buildings.find((b) => b.id === buildingId)
 
@@ -511,13 +501,14 @@ function AddFloorModal({ onClose, onSuccess }: { onClose: () => void; onSuccess:
 
   const handleNext = async () => {
     if (step === 1) {
-      if (!buildingId || !name || !symbol) {
+      if (!buildingId || !name || !symbol || !defaultTypeId) {
         return notify(t('facilities.floors.addModal.requiredFields'), 'error')
       }
       if (rooms.length === 0 || rooms.length !== expectedRooms) {
         const newRooms = Array.from({ length: expectedRooms }).map((_, i) => ({
           id: String(Date.now() + i),
           code: `${buildings.find((b) => b.id === buildingId)?.name || ''}-${symbol}${(i + 1).toString().padStart(2, '0')}`,
+          roomTypeId: defaultTypeId,
           beds: bedsPerRoom,
           hasBunkBeds: bedType === 'bunk',
           area: 25,
@@ -530,29 +521,10 @@ function AddFloorModal({ onClose, onSuccess }: { onClose: () => void; onSuccess:
     } else {
       setIsSaving(true)
       try {
-        const newFloor = await floorApi.create({
-          name,
-          symbol,
-          buildingId,
-          status,
-          baseRoomPrice: basePrice,
-        })
-
-        if (rooms.length > 0) {
-          await Promise.all(
-            rooms.map((r) =>
-              roomApi.create({
-                code: r.code,
-                buildingId,
-                floorId: newFloor.id,
-                capacity: r.beds,
-                hasBunkBeds: r.hasBunkBeds,
-                area: r.area,
-                status: 'active',
-              }),
-            ),
-          )
-        }
+        await floorApi.createWithRooms(
+          { name, symbol, buildingId, status },
+          rooms.map((room) => ({ code: room.code, roomTypeId: room.roomTypeId, area: room.area })),
+        )
 
         onSuccess()
       } catch (e: any) {
@@ -568,6 +540,7 @@ function AddFloorModal({ onClose, onSuccess }: { onClose: () => void; onSuccess:
       {
         id: String(Date.now()),
         code: `${symbol ? symbol + '-' : ''}${(rooms.length + 1).toString().padStart(2, '0')}`,
+        roomTypeId: defaultTypeId,
         beds: bedsPerRoom,
         hasBunkBeds: bedType === 'bunk',
         area: 25,
@@ -576,7 +549,18 @@ function AddFloorModal({ onClose, onSuccess }: { onClose: () => void; onSuccess:
   }
 
   const updateRoom = <K extends keyof DraftRoom>(id: string, field: K, value: DraftRoom[K]) => {
-    setRooms(rooms.map((r) => (r.id === id ? { ...r, [field]: value } : r)))
+    const type = field === 'roomTypeId' ? types.find((item) => item.id === value) : undefined
+    setRooms(
+      rooms.map((r) =>
+        r.id !== id
+          ? r
+          : {
+              ...r,
+              [field]: value,
+              ...(type ? { beds: type.capacity, hasBunkBeds: type.hasBunkBeds } : {}),
+            },
+      ),
+    )
   }
 
   const removeRoom = (id: string) => {
@@ -718,49 +702,24 @@ function AddFloorModal({ onClose, onSuccess }: { onClose: () => void; onSuccess:
                       className="rounded-xl border border-app-border px-3 py-2.5 text-[13px] placeholder:text-app-muted focus:outline-none focus:ring-2 focus:ring-app-border"
                     />
                   </div>
-                  <div className="flex flex-col gap-1.5">
-                    <label className="text-[13px] font-semibold text-app-muted">
-                      {t('facilities.floors.addModal.basePrice')}{' '}
-                      <span className="text-danger">*</span>
-                    </label>
-                    <input
-                      type="number"
-                      value={basePrice}
-                      onChange={(e) => setBasePrice(Number(e.target.value) || 0)}
-                      className="rounded-xl border border-app-border px-3 py-2.5 text-[13px] placeholder:text-app-muted focus:outline-none focus:ring-2 focus:ring-app-border"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="flex flex-col gap-1.5">
-                    <label className="text-[13px] font-semibold text-app-muted">
-                      {t('facilities.floors.addModal.bedType')}{' '}
-                      <span className="text-danger">*</span>
-                    </label>
-                    <Dropdown
-                      value={bedType}
-                      onChange={setBedType}
-                      placement="top"
-                      options={[
-                        { value: 'single', label: t('facilities.floors.addModal.singleBed') },
-                        { value: 'bunk', label: t('facilities.floors.addModal.bunkBed') },
-                      ]}
-                    />
-                  </div>
-                  <div className="flex flex-col gap-1.5">
-                    <label className="text-[13px] font-semibold text-app-muted">
-                      {t('facilities.floors.addModal.bedsPerRoom')}{' '}
-                      <span className="text-danger">*</span>
-                    </label>
-                    <input
-                      type="number"
-                      value={bedsPerRoom}
-                      onChange={(e) => setBedsPerRoom(parseInt(e.target.value) || 0)}
-                      min={1}
-                      className="rounded-xl border border-app-border px-3 py-2.5 text-[13px] placeholder:text-app-muted focus:outline-none focus:ring-2 focus:ring-app-border"
-                    />
-                  </div>
+                  <label className="flex flex-col gap-1.5 text-sm">
+                    {t('roomTypes.name')} *
+                    <select
+                      className="rounded-xl border border-app-border bg-surface px-3 py-2.5"
+                      value={defaultTypeId}
+                      onChange={(event) => {
+                        setDefaultTypeId(event.target.value)
+                        setRooms([])
+                      }}
+                    >
+                      <option value="">{t('roomTypes.select')}</option>
+                      {types.map((type) => (
+                        <option key={type.id} value={type.id}>
+                          {type.code} · {type.name} · {type.monthlyPrice.toLocaleString('vi-VN')} đ
+                        </option>
+                      ))}
+                    </select>
+                  </label>
                 </div>
               </div>
             )}
@@ -780,7 +739,12 @@ function AddFloorModal({ onClose, onSuccess }: { onClose: () => void; onSuccess:
                   </button>
                 </div>
                 <div className="border-app-border overflow-hidden rounded-xl border">
-                  <FloorRoomDraftTable rooms={rooms} onUpdate={updateRoom} onRemove={removeRoom} />
+                  <FloorRoomDraftTable
+                    types={types}
+                    rooms={rooms}
+                    onUpdate={updateRoom}
+                    onRemove={removeRoom}
+                  />
                 </div>
               </div>
             )}

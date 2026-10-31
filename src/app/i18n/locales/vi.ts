@@ -1,6 +1,8 @@
 import { observabilityVi } from './observability.vi'
 import { helpVi } from './help.vi'
+import { managementUpdatesVi } from './management-updates'
 export const vi = {
+  ...managementUpdatesVi,
   observability: observabilityVi,
   help: helpVi,
   filePreview: {
