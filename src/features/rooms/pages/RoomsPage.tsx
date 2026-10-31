@@ -42,7 +42,6 @@ import { useAppStore } from '../../../app/store'
 import { RoomResidentsDialog } from '../components/RoomResidentsDialog'
 import { RoomTable } from '../components/RoomTable'
 import { useFirstLoad } from '../../../common/hooks/useFirstLoad'
-import { useRoomTypes } from '../../room-types/hooks/useRoomTypes'
 import { FacilityImportDialog } from '../../../common/components/FacilityImportDialog'
 import { ManagementDialog } from '../../../common/components/ManagementDialog'
 import { useAuthStore } from '../../../app/store/auth.store'
@@ -143,7 +142,6 @@ function RoomDetailPanel({
   const [editData, setEditData] = useState<RoomRecord>(room)
   const [isSaving, setIsSaving] = useState(false)
 
-  const { types } = useRoomTypes()
   const { user } = useAuthStore()
   const canManage = hasPermission(user, PERMISSIONS.FACILITY_MANAGE)
   const [eligibility, setEligibility] = useState<RoomDeletability | null>(null)
@@ -177,7 +175,6 @@ function RoomDetailPanel({
         type: editData.type,
         area: editData.area,
         price: editData.price,
-        roomTypeId: editData.roomTypeId,
         hasBunkBeds: Boolean(editData.hasBunkBeds),
         capacity: editData.capacity,
         status: editData.status,
@@ -319,7 +316,7 @@ function RoomDetailPanel({
                     type: editData.type,
                     area: editData.area,
                     capacity: editData.capacity,
-                    roomTypeId: editData.roomTypeId,
+                    price: editData.price,
                     hasBunkBeds: !!editData.hasBunkBeds,
                     notes: editData.notes,
                     status: 'maintenance',
@@ -363,41 +360,7 @@ function RoomDetailPanel({
                     value: editData.buildingName,
                   },
                   { label: t('facilities.rooms.detailPanel.floor'), value: editData.floorName },
-                  {
-                    label: t('roomTypes.name'),
-                    value: editData.roomTypeName || editData.type,
-                    editable: true,
-                    renderEdit: () => (
-                      <select
-                        value={editData.roomTypeId || ''}
-                        onChange={(event) => {
-                          const type = types.find((item) => item.id === event.target.value)
-                          if (type)
-                            setEditData({
-                              ...editData,
-                              roomTypeId: type.id,
-                              roomTypeName: type.name,
-                              type: type.name,
-                              capacity: type.capacity,
-                              hasBunkBeds: type.hasBunkBeds,
-                              price: type.monthlyPrice,
-                            })
-                        }}
-                        className="w-full rounded-md border border-app-border bg-surface px-2 py-1 text-sm"
-                      >
-                        <option value="">{t('roomTypes.select')}</option>
-                        {types
-                          .filter(
-                            (type) => type.status === 'ACTIVE' || type.id === editData.roomTypeId,
-                          )
-                          .map((type) => (
-                            <option key={type.id} value={type.id}>
-                              {type.code} · {type.name}
-                            </option>
-                          ))}
-                      </select>
-                    ),
-                  },
+                  { label: t('facilities.rooms.detailPanel.roomName'), value: editData.type },
                   {
                     label: t('facilities.rooms.detailPanel.areaSize'),
                     value: `${editData.area} m²`,
@@ -408,13 +371,24 @@ function RoomDetailPanel({
                       style: 'currency',
                       currency: 'VND',
                     }).format(editData.price),
+                    editable: true,
+                    renderEdit: () => (
+                      <input
+                        type="number"
+                        value={editData.price}
+                        onChange={(e) =>
+                          setEditData({ ...editData, price: parseInt(e.target.value) || 0 })
+                        }
+                        className="w-full rounded-md border border-app-border px-2 py-1 text-[13px] focus:border-primary focus:outline-none"
+                      />
+                    ),
                   },
                   {
                     label: t('facilities.rooms.detailPanel.bedType'),
                     value: editData.hasBunkBeds
                       ? t('facilities.rooms.bunkBed')
                       : t('facilities.rooms.singleBed'),
-                    editable: false,
+                    editable: true,
                     renderEdit: () => (
                       <select
                         value={editData.hasBunkBeds ? 'bunk' : 'single'}
@@ -431,7 +405,7 @@ function RoomDetailPanel({
                   {
                     label: t('facilities.rooms.detailPanel.bedCount'),
                     value: `${editData.capacity} ${t('facilities.rooms.detailPanel.beds').toLowerCase()}`,
-                    editable: false,
+                    editable: true,
                     renderEdit: () => (
                       <input
                         type="number"
@@ -515,7 +489,6 @@ function RoomDetailPanel({
                                 hasBunkBeds: Boolean(editData.hasBunkBeds),
                                 status: newStatus,
                                 price: editData.price,
-                                roomTypeId: editData.roomTypeId,
                                 notes: editData.notes,
                               })
                               setEditData({ ...editData, status: newStatus })
@@ -677,8 +650,6 @@ function AddRoomModal({ onClose, onSuccess }: { onClose: () => void; onSuccess: 
   const [floorId, setFloorId] = useState('')
   const [capacity, setCapacity] = useState(6)
   const [hasBunkBeds, setHasBunkBeds] = useState(true)
-  const [roomTypeId, setRoomTypeId] = useState('')
-  const { types } = useRoomTypes('', 'ACTIVE')
   const [area, setArea] = useState(25)
 
   const [isSaving, setIsSaving] = useState(false)
@@ -688,13 +659,12 @@ function AddRoomModal({ onClose, onSuccess }: { onClose: () => void; onSuccess: 
   const { floors } = useFloors({ size: 100, buildingId, status: 'active' }) // Fetch floors for selected building
 
   const handleSave = async () => {
-    if (!code || !buildingId || !floorId || !roomTypeId) {
+    if (!code || !buildingId || !floorId) {
       return notify(t('facilities.rooms.addModal.requiredFields'), 'error')
     }
     setIsSaving(true)
     try {
       await roomApi.create({
-        roomTypeId,
         code,
         buildingId,
         floorId,
@@ -771,29 +741,6 @@ function AddRoomModal({ onClose, onSuccess }: { onClose: () => void; onSuccess: 
             />
           </div>
 
-          <label className="flex flex-col gap-1.5 text-sm">
-            {t('roomTypes.name')} *
-            <select
-              className="rounded-xl border border-app-border bg-surface px-3 py-2.5"
-              value={roomTypeId}
-              onChange={(event) => {
-                setRoomTypeId(event.target.value)
-                const type = types.find((item) => item.id === event.target.value)
-                if (type) {
-                  setCapacity(type.capacity)
-                  setHasBunkBeds(type.hasBunkBeds)
-                }
-              }}
-            >
-              <option value="">{t('roomTypes.select')}</option>
-              {types.map((type) => (
-                <option key={type.id} value={type.id}>
-                  {type.code} · {type.name} ·{' '}
-                  {new Intl.NumberFormat('vi-VN').format(type.monthlyPrice)} đ
-                </option>
-              ))}
-            </select>
-          </label>
           <div className="grid grid-cols-2 gap-4">
             <div className="flex flex-col gap-1.5">
               <label className="text-[13px] font-semibold text-app-muted">
@@ -802,7 +749,6 @@ function AddRoomModal({ onClose, onSuccess }: { onClose: () => void; onSuccess: 
               <input
                 type="number"
                 value={capacity}
-                readOnly
                 onChange={(e) => setCapacity(parseInt(e.target.value) || 1)}
                 className="rounded-xl border border-app-border px-3 py-2.5 text-[13px] focus:outline-none focus:ring-2 focus:ring-app-border"
               />
@@ -825,7 +771,6 @@ function AddRoomModal({ onClose, onSuccess }: { onClose: () => void; onSuccess: 
               type="checkbox"
               id="hasBunkBeds"
               checked={hasBunkBeds}
-              disabled
               onChange={(e) => setHasBunkBeds(e.target.checked)}
               className="h-4 w-4 rounded border-app-border text-primary focus:ring-primary"
             />
@@ -866,8 +811,6 @@ export function RoomsPage() {
   const [batchIds, setBatchIds] = useState<string[]>([])
   const [batchBusy, setBatchBusy] = useState(false)
   const [batchBlocked, setBatchBlocked] = useState<RoomDeletability[]>([])
-  const [roomTypeFilter, setRoomTypeFilter] = useState('')
-  const { types: filterTypes } = useRoomTypes()
   const [search, setSearch] = useState('')
   const [buildingFilter, setBuildingFilter] = useState('all')
   const [floorFilter, setFloorFilter] = useState('all')
@@ -882,7 +825,6 @@ export function RoomsPage() {
   const queryStatus = activeTab === 'all' ? '' : activeTab
 
   const { rooms, totalElements, isLoading, reload } = useRooms({
-    roomTypeId: roomTypeFilter,
     page: currentPage - 1,
     size: pageSize,
     keyword: search,
@@ -895,7 +837,6 @@ export function RoomsPage() {
 
   useReportExportSource('facility-rooms', (page) =>
     roomApi.getAll({
-      roomTypeId: roomTypeFilter,
       keyword: search,
       buildingId: buildingFilter === 'all' ? '' : buildingFilter,
       floorId: floorFilter === 'all' ? '' : floorFilter,
@@ -1182,24 +1123,6 @@ export function RoomsPage() {
                   </>
                 )}
               />
-              <label className="flex items-center gap-3 border-b border-app-border px-4 py-2 text-sm text-app-muted">
-                {t('roomTypes.name')}
-                <select
-                  className="rounded-lg border border-app-border bg-surface px-3 py-1.5 text-app"
-                  value={roomTypeFilter}
-                  onChange={(event) => {
-                    setRoomTypeFilter(event.target.value)
-                    setCurrentPage(1)
-                  }}
-                >
-                  <option value="">{t('roomTypes.all')}</option>
-                  {filterTypes.map((type) => (
-                    <option key={type.id} value={type.id}>
-                      {type.code} · {type.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
 
               {/* Tabs */}
               <div role="tablist" className="flex shrink-0 border-b border-app-border px-2">

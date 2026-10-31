@@ -1,15 +1,4 @@
 export const managementHelpVi = {
-  'room-pricing': {
-    title: 'Loại phòng và điều chỉnh giá',
-    steps: [
-      'Mở Cơ sở vật chất → Loại phòng và bảng giá; tạo loại với sức chứa, cấu hình giường và giá tháng.',
-      'Khi tạo hoặc sửa phòng, chọn loại phòng để lấy sức chứa và giá thống nhất.',
-      'Chọn Điều chỉnh giá, nhập giá mới, ngày hiệu lực và lý do rồi xem tác động.',
-      'Xác nhận và theo dõi lịch sử. Có thể hủy thay đổi đang chờ áp dụng trước khi được xử lý.',
-    ],
-    note: 'Giá mới áp dụng cho mọi phòng cùng loại. Đơn đăng ký và yêu cầu chuyển phòng đã chốt giá được giữ nguyên; không nhập giá riêng tại tòa, tầng hoặc phòng.',
-    question: 'Điều chỉnh giá phòng 6 người có ảnh hưởng hồ sơ đã chốt không?',
-  },
   employees: {
     title: 'Quản lý nhân viên',
     steps: [
@@ -34,17 +23,6 @@ export const managementHelpVi = {
   },
 }
 export const managementHelpEn = {
-  'room-pricing': {
-    title: 'Room types and price changes',
-    steps: [
-      'Open Facilities → Room types and pricing; create a type with capacity, bed layout and monthly price.',
-      'Choose a room type when creating or editing a room to use its capacity and consistent price.',
-      'Choose Change price, enter the new price, effective date and reason, then preview the impact.',
-      'Confirm and review the history. Scheduled changes can be cancelled before they are processed.',
-    ],
-    note: 'New prices apply to every room of the same type. Confirmed registration and transfer prices are preserved; building, floor and room prices are no longer entered separately.',
-    question: 'Does changing a room type price affect existing confirmed records?',
-  },
   employees: {
     title: 'Employee management',
     steps: [

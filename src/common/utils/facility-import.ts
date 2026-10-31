@@ -49,8 +49,16 @@ const HEADERS: Record<ImportKind, Record<string, string>> = {
     ...COMMON,
     'ma phong': 'code',
     code: 'code',
-    'loai phong': 'roomType',
-    roomtype: 'roomType',
+    'loai phong': 'type',
+    type: 'type',
+    'suc chua': 'capacity',
+    capacity: 'capacity',
+    'giuong tang': 'hasBunkBeds',
+    hasbunkbeds: 'hasBunkBeds',
+    'gia/thang': 'price',
+    'gia thang': 'price',
+    gia: 'price',
+    price: 'price',
     'dien tich': 'area',
     area: 'area',
   },
@@ -86,7 +94,7 @@ const HEADERS: Record<ImportKind, Record<string, string>> = {
 }
 const REQUIRED: Record<ImportKind, string[]> = {
   assets: ['code', 'name', 'type'],
-  rooms: ['code', 'building', 'floor', 'roomType'],
+  rooms: ['code', 'building', 'floor', 'capacity'],
   employees: ['username', 'fullName', 'position'],
 }
 

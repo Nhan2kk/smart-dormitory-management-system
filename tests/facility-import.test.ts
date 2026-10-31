@@ -49,7 +49,7 @@ test('invalid calendar dates, duplicate identities and missing values are shown 
   assert.ok(drafts[1].errors.includes('imports.errors.duplicate'))
   assert.ok(drafts[1].errors.includes('imports.errors.required:name'))
 })
-test('room import requires a room type and employee import requires a position', () => {
+test('room import requires a capacity and employee import requires a position', () => {
   assert.throws(
     () =>
       new FacilityImportParser('rooms').rows([

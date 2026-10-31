@@ -51,7 +51,6 @@ export type ThemeContextValue = {
 export type SupportedLanguage = 'vi' | 'en'
 export type RequestStatus = 'idle' | 'loading' | 'success' | 'error'
 export type AppRoutePath =
-  | '/facilities/room-types'
   | '/settings/employees'
   | '/help'
   | '/student/help'

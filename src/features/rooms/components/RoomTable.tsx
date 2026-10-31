@@ -63,7 +63,7 @@ export function RoomTable({
       header: t('facilities.rooms.detailPanel.roomName'),
       sortKey: 'type',
       width: 170,
-      render: (room) => room.roomTypeName || room.type,
+      render: (room) => room.type,
     },
     {
       key: 'capacity',

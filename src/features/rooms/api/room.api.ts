@@ -4,7 +4,6 @@ import type { PaginatedResponse } from '../../../common/types'
 import type { RoomRecord, RoomResident, RoomStatus } from '../../../common/types/room.type'
 
 export interface RoomCreateBody {
-  roomTypeId?: string | null
   code: string
   buildingId: string
   floorId: string
@@ -18,7 +17,6 @@ export interface RoomCreateBody {
 }
 
 export interface RoomUpdateBody {
-  roomTypeId?: string | null
   code: string
   buildingId: string
   floorId: string
@@ -37,7 +35,6 @@ export interface BedUpdateBody {
 }
 
 export interface RoomQuery {
-  roomTypeId?: string
   page?: number
   size?: number
   keyword?: string

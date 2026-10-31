@@ -1,4 +1,3 @@
-import { PriceDisplay } from '../../../common/utils/price-display'
 import { useReportExportSource } from '../../../common/hooks/useReportExportSource'
 import { ExportButton } from '../../../common/components/ExportButton/ExportButton'
 /*eslint-disable */
@@ -364,9 +363,22 @@ function BuildingDetailPanel({
                 ),
               },
               {
-                label: t('roomTypes.range'),
-                value: PriceDisplay.range(editData.priceRange),
-                editable: false,
+                label: t('facilities.buildings.detailPanel.basePrice'),
+                value: new Intl.NumberFormat('vi-VN', {
+                  style: 'currency',
+                  currency: 'VND',
+                }).format(editData.baseRoomPrice),
+                editable: true,
+                renderEdit: () => (
+                  <input
+                    type="number"
+                    value={editData.baseRoomPrice}
+                    onChange={(e) =>
+                      setEditData({ ...editData, baseRoomPrice: parseInt(e.target.value) || 0 })
+                    }
+                    className="w-full rounded-md border border-app-border px-2 py-1 text-[13px] focus:border-primary focus:outline-none"
+                  />
+                ),
               },
             ].map((row) => (
               <div
@@ -501,6 +513,7 @@ function AddBuildingModal({ onClose, onSuccess }: { onClose: () => void; onSucce
   const { t } = useTranslation()
   const { notify } = useAppStore()
   const [name, setName] = useState('')
+  const [baseRoomPrice, setBaseRoomPrice] = useState(1500000)
   const [status, setStatus] = useState<'active' | 'inactive'>('active')
   const [gender, setGender] = useState<BuildingGenderValue>('by_floor')
   const [isSaving, setIsSaving] = useState(false)
@@ -509,7 +522,7 @@ function AddBuildingModal({ onClose, onSuccess }: { onClose: () => void; onSucce
     if (!name) return notify(t('facilities.buildings.addModal.nameRequired'), 'error')
     setIsSaving(true)
     try {
-      await buildingApi.create({ name, status, gender })
+      await buildingApi.create({ name, baseRoomPrice, status, gender })
       onSuccess()
     } catch (e: any) {
       notify(e.message || 'Lỗi khi tạo tòa nhà', 'error')
@@ -543,6 +556,18 @@ function AddBuildingModal({ onClose, onSuccess }: { onClose: () => void; onSucce
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder={t('facilities.buildings.addModal.namePlaceholder')}
+              className="w-full rounded-xl border border-app-border bg-surface-muted px-3 py-2 focus:bg-surface focus:outline-none focus:ring-2 focus:ring-app-border"
+            />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <label className="font-semibold text-app">
+              {t('facilities.buildings.addModal.basePrice')}
+            </label>
+            <input
+              type="number"
+              value={baseRoomPrice}
+              onChange={(e) => setBaseRoomPrice(Number(e.target.value) || 0)}
+              placeholder={t('facilities.buildings.addModal.pricePlaceholder')}
               className="w-full rounded-xl border border-app-border bg-surface-muted px-3 py-2 focus:bg-surface focus:outline-none focus:ring-2 focus:ring-app-border"
             />
           </div>

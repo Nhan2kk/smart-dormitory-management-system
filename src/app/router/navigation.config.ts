@@ -80,13 +80,6 @@ export const MAIN_NAVIGATION: (SidebarNavigationItem & { path: AppRoutePath })[]
         permission: PERMISSIONS.FACILITY_READ,
       },
       {
-        id: 'room-types',
-        labelKey: 'roomTypes.title',
-        path: ROUTE_PATHS.roomTypes,
-        icon: Banknote,
-        permission: PERMISSIONS.FACILITY_READ,
-      },
-      {
         id: 'assets',
         labelKey: 'common.assets',
         path: ROUTE_PATHS.assets,

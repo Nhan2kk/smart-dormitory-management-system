@@ -30,7 +30,6 @@ export interface DormFloor {
 export interface DormRoom {
   id: string
   code: string // e.g. "A2.01"
-  roomTypeName?: string | null
   buildingId: string
   floorId: string
   capacity: number

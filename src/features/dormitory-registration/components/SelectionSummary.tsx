@@ -147,12 +147,6 @@ export function SelectionSummary({
 
         {/* Pricing section */}
         <div className="border-t border-app-border p-3 shadow-inner">
-          {room?.roomTypeName && (
-            <p className="px-3 py-2 text-sm text-app-muted">
-              {room.roomTypeName} · {formatMoney(room.pricePerMonth)}{' '}
-              {t('dormRegistration.currency')}/{t('dormRegistration.stayTerm.month')}
-            </p>
-          )}
           {termMode ? (
             <div className="space-y-2 border-b border-app-border px-3 py-2.5 text-sm">
               <div className="flex items-center justify-between gap-3">
