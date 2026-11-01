@@ -1,3 +1,4 @@
+import { StudentSectionHeader } from '../../../common/layouts/student-portal/StudentSectionHeader'
 import type { UtilityMetric } from '../../../common/types'
 import { UtilityCalendar } from './UtilityCalendar'
 import { UtilityMonthlyOverview } from './UtilityMonthlyOverview'
@@ -31,7 +32,7 @@ export function StudentUtilitiesSkeleton({
         aria-hidden="true"
         className="flex min-h-11 shrink-0 flex-wrap items-center justify-between gap-2"
       >
-        <h1 className="text-app text-[22px] font-semibold">{t('studentUtilities.title')}</h1>
+        <StudentSectionHeader itemId="student-utilities" title={t('studentUtilities.title')} />
         <div className="flex gap-3">
           <Skeleton className="h-10 w-52 rounded-lg" />
           <Skeleton className="h-10 w-56 rounded-xl" />

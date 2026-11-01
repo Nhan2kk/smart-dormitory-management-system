@@ -1,3 +1,4 @@
+import { StudentSectionHeader } from '../../../common/layouts/student-portal/StudentSectionHeader'
 import {
   BedDouble,
   Building2,
@@ -15,13 +16,13 @@ import {
   Zap,
   type LucideIcon,
 } from 'lucide-react'
-import type { CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import { ROUTE_PATHS } from '../../../app/router/route.constants'
 import type { RegistrationRecord, ResidencyRecordResponse } from '../../../common/types'
 import { formatDate } from '../../../common/utils/date'
 import { overviewStateOf } from '../utils/check-in-view'
+import { CheckInSuccessIcon } from './CheckInSuccessIcon'
 import './check-in-overview.css'
 
 const CARD = 'border-app-border bg-surface rounded-xl border'
@@ -36,16 +37,6 @@ function stepOf(
   if (registration?.status === 'pending_payment') return 1
   return 0
 }
-
-/** Các chấm "pháo giấy" quanh biểu tượng: vị trí (%), góc xoay, màu theo token hệ thống. */
-const CONFETTI = [
-  { top: 8, left: 12, rotate: -35, tone: 'ci-tone-primary' },
-  { top: 34, left: 2, rotate: 20, tone: 'ci-tone-success' },
-  { top: 66, left: 8, rotate: -15, tone: 'ci-tone-warning' },
-  { top: 6, left: 82, rotate: 40, tone: 'ci-tone-warning' },
-  { top: 36, left: 96, rotate: -25, tone: 'ci-tone-primary' },
-  { top: 68, left: 90, rotate: 30, tone: 'ci-tone-success' },
-] as const
 
 /** Hình tòa nhà + cây mờ trang trí hai bên thẻ chính (vẽ bằng currentColor). */
 function Skyline({ side }: { side: 'left' | 'right' }) {
@@ -185,7 +176,7 @@ export function CheckInStatusOverview({
       {/* Header: ô biểu tượng + tiêu đề + mô tả ngắn */}
       {/* Header cùng kiểu các màn sinh viên khác: chỉ tiêu đề, cao h-14. */}
       <header className="flex h-14 shrink-0 items-center">
-        <h1 className="text-app text-[22px] font-semibold">{t('checkIn.title')}</h1>
+        <StudentSectionHeader itemId="check-in" title={t('checkIn.title')} />
       </header>
 
       {/* Thẻ trạng thái: biểu tượng có pháo giấy, tiêu đề, mô tả, tiến trình 3 bước, nút chính */}
@@ -194,31 +185,17 @@ export function CheckInStatusOverview({
       >
         <Skyline side="left" />
         <Skyline side="right" />
-        <div className={`${hero[state].tone} relative px-8`}>
-          {state === 'checkedIn' &&
-            CONFETTI.map((dot, i) => (
-              <span
-                key={i}
-                aria-hidden="true"
-                className={`${dot.tone} ci-confetti`}
-                style={
-                  {
-                    top: `${dot.top}%`,
-                    left: `${dot.left}%`,
-                    transform: `rotate(${dot.rotate}deg)`,
-                    background: 'var(--stat-tone)',
-                    '--ci-from-x': `${dot.left < 50 ? 18 : -18}px`,
-                    '--ci-from-y': '10px',
-                  } as CSSProperties
-                }
-              />
-            ))}
-          <span className="ci-badge">
-            <span className="ci-badge-core">
-              <Hero size={30} strokeWidth={2.5} aria-hidden="true" />
+        {state === 'checkedIn' ? (
+          <CheckInSuccessIcon />
+        ) : (
+          <div className={`${hero[state].tone} relative px-8`}>
+            <span className="ci-badge">
+              <span className="ci-badge-core">
+                <Hero size={30} strokeWidth={2.5} aria-hidden="true" />
+              </span>
             </span>
-          </span>
-        </div>
+          </div>
+        )}
         <h2 className="text-app mt-4 text-lg font-semibold">
           {t(`checkIn.overview.${state}.title`)}
         </h2>

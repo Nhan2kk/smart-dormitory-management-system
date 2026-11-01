@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="180" height="140" viewBox="90 15 180 140" role="img" aria-labelledby="title desc">
+<title id="title">Bạn đã nhận phòng</title><desc id="desc">Dấu tích xanh được vẽ dần, vòng sáng lan nhẹ và confetti chuyển động.</desc>
+<style>
+.halo{transform-origin:180px 85px;animation:halo 3.6s ease-out infinite}.disc{transform-origin:180px 85px;animation:pop 3.6s ease-in-out infinite}.tick{stroke-dasharray:38;stroke-dashoffset:38;animation:draw 3.6s ease-in-out infinite}.burst{animation:burst 3.6s ease-out infinite;transform-origin:180px 85px}.c{stroke-linecap:round;stroke-width:4;fill:none}.caption{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;font-size:20px;font-weight:600;fill:#14233b}
+@keyframes halo{0%{transform:scale(.7);opacity:0}15%{opacity:.8}50%,100%{transform:scale(1.25);opacity:0}}@keyframes pop{0%{transform:scale(.65);opacity:0}15%{transform:scale(1.08);opacity:1}23%,88%{transform:scale(1);opacity:1}100%{transform:scale(.96);opacity:0}}@keyframes draw{0%,15%{stroke-dashoffset:38;opacity:1}34%,88%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}@keyframes burst{0%,12%{transform:scale(.55);opacity:0}22%{opacity:1}45%{transform:scale(1.08);opacity:1}65%,100%{transform:scale(1.18) translateY(3px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.halo,.disc,.tick,.burst{animation:none}.tick{stroke-dashoffset:0}.halo{opacity:.5}}
+</style>
+<circle class="halo" cx="180" cy="85" r="47" fill="#eff9f0"/>
+<circle class="disc" cx="180" cy="85" r="31" fill="#e4f4e5"/>
+<path class="tick" d="m169 85 8 8 16-17" fill="none" stroke="#43ad50" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="burst c"><path d="m127 50 5-4" stroke="#68133f"/><path d="m112 72 6 2" stroke="#4eb45b"/><path d="m121 104 6-2" stroke="#ffbd16"/><path d="m235 45 5 4" stroke="#ffbd16"/><path d="m258 73 5-2" stroke="#68133f"/><path d="m250 102 6 3" stroke="#4eb45b"/></g>
+</svg>

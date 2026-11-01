@@ -1,3 +1,4 @@
+import { StudentSectionHeader } from '../../common/layouts/student-portal/StudentSectionHeader'
 import { RefreshCw } from 'lucide-react'
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -198,7 +199,10 @@ export function StudentRoomUtilityPanel({
       ) : (
         <>
           <header className="flex shrink-0 flex-wrap items-center gap-2">
-            <h1 className="text-app text-[22px] font-semibold">{t('roomUtility.title')}</h1>
+            <StudentSectionHeader
+              itemId="student-room-utility-bills"
+              title={t('roomUtility.title')}
+            />
             {policy && <RoomUtilityPolicyPanel policy={policy} />}
             {refreshButton}
           </header>

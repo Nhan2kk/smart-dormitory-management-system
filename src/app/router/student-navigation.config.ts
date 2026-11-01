@@ -10,7 +10,10 @@ import {
   Settings2,
   MessageCircle,
   Zap,
+  ReceiptText,
+  Home,
 } from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
 import type { AppRoutePath, SidebarNavigationItem } from '../../common/types'
 import { PERMISSIONS } from '../../common/constants'
 import { ROUTE_PATHS } from './route.constants'
@@ -59,6 +62,13 @@ export const STUDENT_NAVIGATION: (SidebarNavigationItem & { path: AppRoutePath }
     permission: PERMISSIONS.BILL_READ,
   },
   {
+    id: 'student-room-utility-bills',
+    labelKey: 'common.roomUtilityBills',
+    path: ROUTE_PATHS.studentRoomUtilityBills,
+    icon: ReceiptText,
+    permission: PERMISSIONS.BILL_READ,
+  },
+  {
     id: 'debts',
     labelKey: 'common.debts',
     path: ROUTE_PATHS.studentDebts,
@@ -94,5 +104,45 @@ export const STUDENT_NAVIGATION: (SidebarNavigationItem & { path: AppRoutePath }
     labelKey: 'common.settings',
     path: ROUTE_PATHS.studentPreferences,
     icon: Settings2,
+  },
+]
+
+/** Một mục trên thanh menu ngang của cổng sinh viên: liên kết trực tiếp hoặc nhóm có menu thả xuống. */
+export type StudentMenuEntry = {
+  id: string
+  labelKey: string
+  icon: LucideIcon
+  /** Liên kết trực tiếp (không có menu con). */
+  path?: AppRoutePath
+  end?: boolean
+  /** Id các mục trong STUDENT_NAVIGATION hiển thị trong menu thả xuống (lọc theo quyền). */
+  children?: string[]
+}
+
+export const STUDENT_MENU: StudentMenuEntry[] = [
+  { id: 'home', labelKey: 'studentPortal.menu.home', icon: Home, path: ROUTE_PATHS.studentHome, end: true },
+  {
+    id: 'residency',
+    labelKey: 'studentPortal.menu.residency',
+    icon: DoorOpen,
+    children: ['register-dorm', 'check-in', 'student-residency-record'],
+  },
+  {
+    id: 'services',
+    labelKey: 'studentPortal.menu.services',
+    icon: Zap,
+    children: [
+      'student-utilities',
+      'student-room-utility-bills',
+      'debts',
+      'student-requests',
+      'student-chat-assistant',
+    ],
+  },
+  {
+    id: 'notifications',
+    labelKey: 'studentPortal.menu.notifications',
+    icon: BellRing,
+    path: ROUTE_PATHS.studentNotifications,
   },
 ]

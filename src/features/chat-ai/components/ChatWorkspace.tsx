@@ -9,7 +9,7 @@ import {
   ThumbsDown,
   ThumbsUp,
 } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ChatAiBootstrap, ChatAiConversation } from '../../../common/types'
 import { ChatDataBlockView } from './ChatDataBlockView'
@@ -24,6 +24,8 @@ interface ChatWorkspaceProps {
   onOpenHistory: () => void
   onSendQuestion: (question: string) => Promise<void>
   onRateAnswer: (messageId: string, interactionId: string, rating: 1 | 5) => Promise<void>
+  /** Nút phụ ở cuối thanh tiêu đề (vd mở toàn trang, đóng khung chat nổi). */
+  actions?: ReactNode
 }
 
 export function ChatWorkspace({
@@ -35,6 +37,7 @@ export function ChatWorkspace({
   onOpenHistory,
   onSendQuestion,
   onRateAnswer,
+  actions,
 }: ChatWorkspaceProps) {
   const { t, i18n } = useTranslation()
   const [question, setQuestion] = useState('')
@@ -86,6 +89,13 @@ export function ChatWorkspace({
             <ShieldCheck size={14} />
             {t(`chatAssistant.data.scope.${bootstrap.dataScope}`)}
           </span>
+        )}
+        {actions && (
+          <div
+            className={`flex shrink-0 items-center gap-1 ${bootstrap.dataScope ? '' : 'ml-auto'}`}
+          >
+            {actions}
+          </div>
         )}
       </header>
 

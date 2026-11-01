@@ -1,8 +1,8 @@
+import { StudentSectionHeader } from '../../../common/layouts/student-portal/StudentSectionHeader'
 import {
   ArrowLeftRight,
   BedDouble,
   Check,
-  CheckCircle2,
   ClipboardCheck,
   Droplets,
   FileBadge,
@@ -44,6 +44,7 @@ import {
 import { AssetChecklist } from '../components/AssetChecklist'
 import { CheckInOverviewSkeleton } from '../components/CheckInOverviewSkeleton'
 import { CheckInStatusOverview } from '../components/CheckInStatusOverview'
+import { CheckInSuccessIcon } from '../components/CheckInSuccessIcon'
 import { overviewStateOf, readLastCheckInView, saveLastCheckInView } from '../utils/check-in-view'
 import { registrationApi } from '../../dormitory-registration/api/registration.api'
 import { residencyRecordApi } from '../../records/api/residency-record.api'
@@ -237,7 +238,7 @@ export function CheckInPage() {
   return (
     <div className="app-scrollbar flex h-full min-h-0 flex-col gap-3 overflow-y-auto text-[13px] xl:overflow-hidden">
       <header className="shrink-0">
-        <h1 className="text-app text-[22px] font-semibold">{t('checkIn.title')}</h1>
+        <StudentSectionHeader itemId="check-in" title={t('checkIn.title')} />
       </header>
       {record.checkInType === 'room_transfer' && (
         <TransferOriginBanner
@@ -425,7 +426,7 @@ function CheckInSkeleton() {
   return (
     <PageSkeleton className="app-scrollbar flex h-full min-h-0 flex-col gap-3 overflow-y-auto text-[13px] xl:overflow-hidden">
       <header className="shrink-0">
-        <h1 className="text-app text-[22px] font-semibold">{t('checkIn.title')}</h1>
+        <StudentSectionHeader itemId="check-in" title={t('checkIn.title')} />
       </header>
       <div className="border-app-border bg-surface hidden shrink-0 items-center rounded-xl border px-32 py-3 md:flex">
         {[0, 1, 2].map((index) => (
@@ -802,9 +803,7 @@ function SuccessModal({
         >
           <X size={18} />
         </button>
-        <span className="soft-success mx-auto grid h-16 w-16 place-items-center rounded-full">
-          <CheckCircle2 size={34} />
-        </span>
+        <CheckInSuccessIcon />
         <h2 className="text-app mt-4 text-[18px] font-semibold">{t('checkIn.successTitle')}</h2>
         <p className="text-app-muted mt-2 leading-5">
           {t('checkIn.successDescription', { count: issueCount })}

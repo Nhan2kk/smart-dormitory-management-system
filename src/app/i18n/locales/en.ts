@@ -1,8 +1,10 @@
+import { studentPortalEn } from './student-portal'
 import { observabilityEn } from './observability.en'
 import { helpEn } from './help.en'
 import { managementUpdatesEn } from './management-updates'
 import { chatDatabaseEn } from './chat-database'
 export const en = {
+  studentPortal: studentPortalEn,
   chatDatabase: chatDatabaseEn,
   ...managementUpdatesEn,
   observability: observabilityEn,

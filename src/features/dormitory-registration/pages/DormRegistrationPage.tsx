@@ -1,3 +1,4 @@
+import { StudentSectionHeader } from '../../../common/layouts/student-portal/StudentSectionHeader'
 import {
   DormRegistrationSkeleton,
   RegistrationContentLayout,
@@ -699,7 +700,7 @@ export function DormRegistrationPage() {
 
       <header className="flex h-14 shrink-0 items-center justify-between gap-4">
         <div>
-          <h1 className="text-app text-[22px] font-semibold">{t('dormRegistration.title')}</h1>
+          <StudentSectionHeader itemId="register-dorm" title={t('dormRegistration.title')} />
         </div>
       </header>
 

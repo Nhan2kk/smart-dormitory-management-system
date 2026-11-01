@@ -1,3 +1,4 @@
+import { StudentSectionHeader } from '../../../common/layouts/student-portal/StudentSectionHeader'
 import { TabButton } from '../../../common/components/Tabs'
 import { AlertTriangle, CalendarClock, CircleDollarSign, WalletCards } from 'lucide-react'
 import { useState } from 'react'
@@ -287,7 +288,7 @@ export function StudentBillsPage() {
       )}
 
       <header className="shrink-0">
-        <h1 className="text-app text-[22px] font-semibold">{t('studentDebts.title')}</h1>
+        <StudentSectionHeader itemId="debts" title={t('studentDebts.title')} />
       </header>
 
       {summary && summary.overdueCount > 0 && (

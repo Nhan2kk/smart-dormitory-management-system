@@ -1,136 +1,95 @@
-import { HelpCircle, Languages, Menu, Moon, Sun } from 'lucide-react'
-import { useState } from 'react'
+import './student-portal/student-portal.css'
+import { Bot, ChevronRight, X } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Outlet, useLocation, useNavigate } from 'react-router'
 import { ROUTE_PATHS } from '../../app/router/route.constants'
-import { STUDENT_NAVIGATION } from '../../app/router/student-navigation.config'
+import { STUDENT_MENU, STUDENT_NAVIGATION } from '../../app/router/student-navigation.config'
 import { useAppStore } from '../../app/store'
 import { useAuthStore } from '../../app/store/auth.store'
-import { useTheme } from '../../app/store/theme.store'
-import { useNotificationStore } from '../../app/store/notification.store'
-import { NotificationCenter } from '../components/NotificationCenter'
-import { Sidebar } from '../components/Sidebar'
 import type { SidebarNavigationItem } from '../components/Sidebar'
 import { ConfirmDialog } from '../components/ConfirmDialog'
-import { filterNavigationByPermission } from '../utils/permission'
+import { PERMISSIONS } from '../constants'
+import { filterNavigationByPermission, hasPermission } from '../utils/permission'
 import { ChangePasswordDialog } from '../../features/auth/components/ChangePasswordDialog'
-import { useSidebarLayout } from '../hooks/useSidebarLayout'
-import { PageLayout } from './PageLayout'
+import { StudentChatPopup } from '../../features/chat-ai/components/StudentChatPopup'
+import { getStudentProfile } from '../../features/profile/api/profile.api'
+import { PAGE_CONTENT_CLASS } from './PageLayout'
+import { StudentPortalFooter } from './student-portal/StudentPortalFooter'
+import { StudentPortalHeader } from './student-portal/StudentPortalHeader'
 
+/** Trang cần đúng chiều cao màn hình (khung chat tự cuộn bên trong) thay vì cao theo nội dung. */
+const VIEWPORT_PAGES: string[] = [ROUTE_PATHS.studentChatAssistant]
+
+/** Cổng sinh viên dạng website: header ngang cố định, nội dung giữa trang và chân trang. */
 export function StudentLayout({ navigationItems }: { navigationItems?: SidebarNavigationItem[] }) {
   const { notify } = useAppStore()
-  const { theme, toggleTheme } = useTheme()
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
   const { pathname } = useLocation()
   const navigate = useNavigate()
-  const {
-    notifications,
-    unreadCount,
-    loading: notificationsLoading,
-    socketConnected,
-    error: notificationsError,
-    markAsRead,
-    markAllAsRead,
-    acknowledge,
-  } = useNotificationStore()
   const { logout, user, session, setSession } = useAuthStore()
-  const [mobileOpen, setMobileOpen] = useState(false)
   const [changePasswordOpen, setChangePasswordOpen] = useState(false)
   const [logoutDialogOpen, setLogoutDialogOpen] = useState(false)
   const [loggingOut, setLoggingOut] = useState(false)
-  const sidebar = useSidebarLayout()
-  const navigation = navigationItems ?? filterNavigationByPermission(STUDENT_NAVIGATION, user)
-  const currentPage = navigation.find((item) => pathname === item.path)
-
-  const switchLanguage = () =>
-    void i18n.changeLanguage(i18n.resolvedLanguage === 'en' ? 'vi' : 'en')
+  // Khung chat nổi: chỉ tạo ở lần mở đầu tiên rồi giữ lại để không mất cuộc trò chuyện khi đóng/mở.
+  const [chatOpen, setChatOpen] = useState(false)
+  const [chatMounted, setChatMounted] = useState(false)
+  const avatarUrl = useStudentAvatar()
+  const navigation = (navigationItems ??
+    filterNavigationByPermission(STUDENT_NAVIGATION, user)) as Array<
+    SidebarNavigationItem & { path: string }
+  >
+  const viewportPage = VIEWPORT_PAGES.includes(pathname)
+  // Nhóm menu của trang hiện tại (vd "residency"): CSS dùng để đổi khung thẻ sang kiểu website.
+  const section = STUDENT_MENU.find((entry) =>
+    entry.children?.some((id) =>
+      navigation.some((item) => item.id === id && pathname.startsWith(item.path)),
+    ),
+  )?.id
 
   return (
-    <div className="bg-canvas h-screen overflow-hidden">
-      <Sidebar
-        items={navigation}
-        mobileOpen={mobileOpen}
-        collapsed={sidebar.collapsed}
-        position={sidebar.position}
-        onMobileClose={() => setMobileOpen(false)}
-        onToggleCollapse={sidebar.toggleCollapsed}
-        onChangePasswordRequest={() => setChangePasswordOpen(true)}
-        onLogoutRequest={() => setLogoutDialogOpen(true)}
-      />
-      <div className={`flex h-screen min-w-0 flex-col overflow-hidden ${sidebar.contentClassName}`}>
-        <header className="app-topbar border-app-border z-30 h-16 shrink-0 border-b">
-          <div className="flex h-full items-center gap-3 px-5">
-            <button
-              type="button"
-              aria-label={t('common.expandSidebar')}
-              className="text-app-muted interactive-muted rounded-lg p-2 lg:hidden"
-              onClick={() => setMobileOpen(true)}
-            >
-              <Menu size={21} />
-            </button>
-            {/* Student greeting */}
-            <div className="hidden flex-1 sm:block">
-              <p className="text-app text-sm font-semibold">
-                {t('common.greeting')},{' '}
-                <span className="text-primary">{user?.fullName ?? t('common.students')}</span>
-              </p>
-            </div>
-            <div className="ml-auto flex items-center gap-1">
-              <button
-                type="button"
-                onClick={switchLanguage}
-                title={t('common.language')}
-                className="text-app-muted interactive-muted flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-[13px] font-semibold"
-              >
-                <Languages size={18} />
-                <span>{i18n.resolvedLanguage === 'en' ? 'EN' : 'VI'}</span>
-              </button>
-              <button
-                type="button"
-                onClick={toggleTheme}
-                title={t('common.theme')}
-                className="text-app-muted interactive-muted rounded-lg p-2"
-              >
-                {theme === 'light' ? <Moon size={19} /> : <Sun size={19} />}
-              </button>
-              <NotificationCenter
-                notifications={notifications}
-                unreadCount={unreadCount}
-                loading={notificationsLoading}
-                socketConnected={socketConnected}
-                error={notificationsError}
-                onMarkAllAsRead={() => void markAllAsRead()}
-                onAcknowledge={(id) => void acknowledge(id)}
-                onSelect={(notification) => {
-                  void markAsRead(notification.id)
-                  if (notification.targetPath?.startsWith('/student/')) {
-                    void navigate(notification.targetPath)
-                  } else if (notification.targetPath) {
-                    notify('Đường dẫn thông báo không dành cho sinh viên.', 'warning')
-                  }
-                }}
-              />
-              <button
-                type="button"
-                title={t('common.help')}
-                aria-label={t('common.help')}
-                onClick={() => void navigate(ROUTE_PATHS.studentHelp)}
-                className="text-app-muted interactive-muted rounded-lg p-2"
-              >
-                <HelpCircle size={19} />
-              </button>
-            </div>
-          </div>
-        </header>
-        <div className="border-app-border bg-surface shrink-0 border-b px-5 py-3 lg:hidden">
-          <p className="text-app text-sm font-semibold">
-            {currentPage ? t(currentPage.labelKey) : t('common.systemName')}
-          </p>
-        </div>
-        <PageLayout>
+    <div className="student-portal app-scrollbar h-screen overflow-y-auto">
+      <div className="flex min-h-full flex-col">
+        <StudentPortalHeader
+          navigation={navigation}
+          avatarUrl={avatarUrl}
+          onChangePasswordRequest={() => setChangePasswordOpen(true)}
+          onLogoutRequest={() => setLogoutDialogOpen(true)}
+        />
+        <main
+          data-portal-section={section}
+          className={`app-content-scale student-portal-shell flex flex-col py-4 ${PAGE_CONTENT_CLASS} ${viewportPage ? 'h-[calc(100dvh-4rem)]' : 'flex-1'} [&>*]:flex-1`}
+        >
           <Outlet />
-        </PageLayout>
+        </main>
+        <StudentPortalFooter />
       </div>
+      {!viewportPage && navigation.some((item) => item.id === 'student-chat-assistant') && (
+        <>
+          {chatMounted && <StudentChatPopup open={chatOpen} onClose={() => setChatOpen(false)} />}
+          <button
+            type="button"
+            aria-expanded={chatOpen}
+            aria-label={t('studentPortal.askAssistant')}
+            title={t('studentPortal.askAssistant')}
+            onClick={() => {
+              setChatMounted(true)
+              setChatOpen((current) => !current)
+            }}
+            className={`student-portal-assistant ${chatOpen ? 'is-open' : ''}`}
+          >
+            <span className="grid h-10 w-10 place-items-center rounded-full bg-white/15">
+              {chatOpen ? <X size={20} /> : <Bot size={21} />}
+            </span>
+            {!chatOpen && (
+              <span className="student-portal-assistant-label">
+                {t('studentPortal.askAssistant')}
+                <ChevronRight size={16} />
+              </span>
+            )}
+          </button>
+        </>
+      )}
       <ConfirmDialog
         open={logoutDialogOpen}
         tone="danger"
@@ -166,4 +125,23 @@ export function StudentLayout({ navigationItems }: { navigationItems?: SidebarNa
       />
     </div>
   )
+}
+
+/** Ảnh đại diện từ hồ sơ sinh viên; lỗi tải thì header dùng chữ cái đầu nên không cần báo lỗi. */
+function useStudentAvatar() {
+  const { user } = useAuthStore()
+  const [avatar, setAvatar] = useState<{ userId: string; url?: string } | null>(null)
+  const allowed = hasPermission(user, PERMISSIONS.STUDENT_READ)
+  const userId = user?.id ?? ''
+  useEffect(() => {
+    if (!allowed || !userId) return
+    let active = true
+    getStudentProfile()
+      .then((profile) => active && setAvatar({ userId, url: profile.avatarUrl }))
+      .catch(() => undefined)
+    return () => {
+      active = false
+    }
+  }, [allowed, userId])
+  return avatar?.userId === userId ? avatar.url : undefined
 }
