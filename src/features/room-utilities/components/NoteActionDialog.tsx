@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
 import { Button } from '../../../common/components'
@@ -12,7 +12,6 @@ import { DialogShell } from './RoomUtilityDialogs'
  */
 export function NoteActionDialog({
   title,
-  icon,
   hint,
   noteLabel,
   placeholder,
@@ -25,7 +24,6 @@ export function NoteActionDialog({
   onDone,
 }: {
   title: string
-  icon: ReactNode
   hint: string
   noteLabel: string
   placeholder?: string
@@ -56,7 +54,6 @@ export function NoteActionDialog({
   return (
     <DialogShell
       title={title}
-      icon={icon}
       onClose={onClose}
       footer={
         <>

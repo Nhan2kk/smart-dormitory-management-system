@@ -3,7 +3,7 @@
 ## Các màn hình
 
 - **Phòng**: giá, sức chứa, giường tầng vẫn sửa trực tiếp trên phòng như cũ. Chi tiết kiểm tra điều kiện xóa, liệt kê lý do và gợi ý bảo trì. Chọn nhiều phòng để xóa các phòng hợp lệ. Phòng bị bảo trì được loại khỏi lựa chọn đăng ký.
-- **Cài đặt → Quản lý nhân viên** (ADMIN): tìm/lọc, hồ sơ chi tiết, tòa phụ trách, lần đăng nhập cuối, tạo/sửa, trạng thái, reset mật khẩu, phân quyền và xóa mềm. Mật khẩu tạm hiển thị một lần, có sao chép.
+- **Quản lý người dùng → Nhân viên** (ADMIN): tìm/lọc, hồ sơ chi tiết, tòa phụ trách, lần đăng nhập cuối, tạo/sửa, trạng thái, reset mật khẩu, phân quyền và xóa mềm. Mật khẩu tạm hiển thị một lần, có sao chép. Nhóm Quản lý người dùng trên menu chính gồm Sinh viên và Nhân viên.
 - **Tài sản/Phòng/Nhân viên → Nhập từ file**: tải mẫu và danh mục, đọc XLSX/CSV, preview, dry run bắt buộc trước khi nhập, kết quả từng dòng, tải Excel lỗi. Đọc hướng dẫn UPSERT vì ô trống có thể xóa trường tùy chọn.
 - **AI**: thêm nguồn cấu hình, câu hỏi gợi ý, nhãn các bảng/chỉ số mới vi/en. Sinh viên có gợi ý giá điện nước, quy định hiện hành và tài sản phòng mình.
 

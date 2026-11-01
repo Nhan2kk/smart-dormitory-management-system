@@ -16,8 +16,10 @@ export function useEmployees(query: EmployeeSearch) {
     [revision, setRevision] = useState(0)
   const [employees, setEmployees] = useState<Employee[]>([]),
     [statistics, setStatistics] = useState<EmployeeStatistics | null>(null)
-  const [total, setTotal] = useState(0),
-    [loading, setLoading] = useState(true)
+  const [total, setTotal] = useState(0)
+  const [settledRequest, setSettledRequest] = useState<string | null>(null)
+  const requestKey = JSON.stringify([page, size, keyword, status, role, buildingId, revision])
+  const loading = settledRequest !== requestKey
   const reload = useCallback(() => setRevision((value) => value + 1), [])
   useEffect(() => {
     let active = true
@@ -36,11 +38,11 @@ export function useEmployees(query: EmployeeSearch) {
         if (active) notify(t(getErrorMessage(error)), 'error')
       })
       .finally(() => {
-        if (active) setLoading(false)
+        if (active) setSettledRequest(requestKey)
       })
     return () => {
       active = false
     }
-  }, [page, size, keyword, status, role, buildingId, revision, notify, t])
+  }, [page, size, keyword, status, role, buildingId, requestKey, notify, t])
   return { employees, total, statistics, loading, reload }
 }

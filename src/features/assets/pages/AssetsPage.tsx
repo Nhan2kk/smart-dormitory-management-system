@@ -827,13 +827,7 @@ export function AssetsPage() {
             onImported={reload}
           />
         )}
-        <div className="flex flex-wrap justify-end gap-2">
-          <PermissionGate permission={PERMISSIONS.ASSET_MANAGE}>
-            <ExportButton
-              variant="secondary"
-              tableId={activeTab === 'beds' ? 'facility-beds' : 'facility-assets'}
-            />
-          </PermissionGate>
+        <div className="app-page-actions flex flex-wrap items-center justify-end gap-2">
           <PermissionGate permission={PERMISSIONS.ASSET_MANAGE}>
             <Button onClick={() => setIsAddModalOpen(true)}>
               <span className="flex items-center gap-2">
@@ -843,6 +837,12 @@ export function AssetsPage() {
             <Button variant="secondary" onClick={() => setImporting(true)}>
               {t('imports.open')}
             </Button>
+          </PermissionGate>
+          <PermissionGate permission={PERMISSIONS.ASSET_MANAGE}>
+            <ExportButton
+              variant="secondary"
+              tableId={activeTab === 'beds' ? 'facility-beds' : 'facility-assets'}
+            />
           </PermissionGate>
         </div>
       </header>

@@ -810,6 +810,8 @@ export const en = {
     cannotDeleteBedHistory: 'A bed with historical records cannot be deleted.',
     actionRecorded: 'The request was recorded successfully.',
     students: 'Students',
+    userManagement: 'User management',
+    employees: 'Employees',
     rooms: 'Room map',
     facilities: 'Facilities',
     buildings: 'Building management',

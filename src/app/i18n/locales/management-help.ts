@@ -2,7 +2,7 @@ export const managementHelpVi = {
   employees: {
     title: 'Quản lý nhân viên',
     steps: [
-      'Quản trị viên mở Cài đặt hệ thống → Quản lý nhân viên.',
+      'Quản trị viên mở Quản lý người dùng → Nhân viên trên menu chính.',
       'Tạo tài khoản với tên đăng nhập, họ tên, chức vụ, vai trò và các tòa phụ trách.',
       'Sao chép mật khẩu tạm được hiển thị một lần và bàn giao riêng cho nhân viên.',
       'Dùng menu để sửa hồ sơ, đổi trạng thái, phân quyền, đặt lại mật khẩu hoặc xóa mềm tài khoản.',
@@ -26,7 +26,7 @@ export const managementHelpEn = {
   employees: {
     title: 'Employee management',
     steps: [
-      'An administrator opens System settings → Employee management.',
+      'An administrator opens User management → Employees in the main menu.',
       'Create an account with a username, full name, position, role and assigned buildings.',
       'Copy the temporary password displayed once and deliver it privately to the employee.',
       'Use the action menu to edit, change status, manage permissions, reset the password or soft-delete the account.',

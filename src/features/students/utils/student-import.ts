@@ -94,6 +94,9 @@ export class StudentImportParser {
   }
 
   async parse(file: File): Promise<StudentImportDraft[]> {
+    if (file.size > 10 * 1024 * 1024) {
+      throw new StudentImportFileError('imports.errors.tooLarge')
+    }
     if (!file.name.toLowerCase().endsWith('.xlsx')) {
       throw new StudentImportFileError('students.importDialog.errors.fileType')
     }

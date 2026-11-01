@@ -10,6 +10,7 @@ import {
   LayoutDashboard,
   Package,
   Users,
+  UserRoundCog,
   Warehouse,
   FileText,
   Send,
@@ -46,11 +47,26 @@ export const MAIN_NAVIGATION: (SidebarNavigationItem & { path: AppRoutePath })[]
     permission: PERMISSIONS.DASHBOARD_READ,
   },
   {
-    id: 'students',
-    labelKey: 'common.students',
+    id: 'user-management',
+    labelKey: 'common.userManagement',
     path: ROUTE_PATHS.students,
     icon: Users,
-    permission: PERMISSIONS.STUDENT_READ,
+    children: [
+      {
+        id: 'students',
+        labelKey: 'common.students',
+        path: ROUTE_PATHS.students,
+        icon: Users,
+        permission: PERMISSIONS.STUDENT_READ,
+      },
+      {
+        id: 'employees',
+        labelKey: 'common.employees',
+        path: ROUTE_PATHS.employees,
+        icon: UserRoundCog,
+        allowedRoles: ['ADMIN'],
+      },
+    ],
   },
   {
     id: 'facilities',
@@ -222,13 +238,6 @@ export const MAIN_NAVIGATION: (SidebarNavigationItem & { path: AppRoutePath })[]
     path: ROUTE_PATHS.accessControl,
     icon: Settings,
     children: [
-      {
-        id: 'employees',
-        labelKey: 'employees.title',
-        path: ROUTE_PATHS.employees,
-        icon: Users,
-        allowedRoles: ['ADMIN'],
-      },
       {
         id: 'access-control',
         labelKey: 'common.accessControl',

@@ -20,6 +20,7 @@ import type { BedRecord, RoomRecord, RoomStatus } from '../../../common/types/ro
 import type { DataTableSort } from '../../../common/types'
 import {
   ConfirmDialog,
+  DataTableSelectionToolbar,
   Dropdown,
   PageSkeleton,
   PermissionGate,
@@ -40,10 +41,13 @@ import { useFloors } from '../../floors/hooks/useFloors'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
 import { RoomResidentsDialog } from '../components/RoomResidentsDialog'
+import {
+  RoomDeletionBlockedDialog,
+  type RoomDeletionBlockedRow,
+} from '../components/RoomDeletionBlockedDialog'
 import { RoomTable } from '../components/RoomTable'
 import { useFirstLoad } from '../../../common/hooks/useFirstLoad'
 import { FacilityImportDialog } from '../../../common/components/FacilityImportDialog'
-import { ManagementDialog } from '../../../common/components/ManagementDialog'
 import { useAuthStore } from '../../../app/store/auth.store'
 import { hasPermission } from '../../../common/utils/permission'
 import type { RoomDeletability } from '../api/room.api'
@@ -807,10 +811,12 @@ export function RoomsPage() {
   const { t } = useTranslation()
   const { notify } = useAppStore()
   const { user } = useAuthStore()
+  const canManage = hasPermission(user, PERMISSIONS.FACILITY_MANAGE)
+  const [selectedKeys, setSelectedKeys] = useState<(string | number)[]>([])
   const [importing, setImporting] = useState(false)
   const [batchIds, setBatchIds] = useState<string[]>([])
   const [batchBusy, setBatchBusy] = useState(false)
-  const [batchBlocked, setBatchBlocked] = useState<RoomDeletability[]>([])
+  const [batchBlocked, setBatchBlocked] = useState<RoomDeletionBlockedRow[]>([])
   const [search, setSearch] = useState('')
   const [buildingFilter, setBuildingFilter] = useState('all')
   const [floorFilter, setFloorFilter] = useState('all')
@@ -941,7 +947,13 @@ export function RoomsPage() {
           setBatchBusy(true)
           try {
             const result = await roomApi.deleteBatch(batchIds)
-            setBatchBlocked(result.blocked)
+            setSelectedKeys((keys) => keys.filter((key) => !result.deleted.includes(String(key))))
+            setBatchBlocked(
+              result.blocked.map((item) => ({
+                ...item,
+                roomCode: rooms.find((room) => room.id === item.roomId)?.code || item.roomId,
+              })),
+            )
             setBatchIds([])
             notify(
               t('roomDeletion.result', {
@@ -959,26 +971,7 @@ export function RoomsPage() {
         }}
       />
       {batchBlocked.length > 0 && (
-        <ManagementDialog title={t('roomDeletion.reasons')} onClose={() => setBatchBlocked([])}>
-          <ul className="space-y-3">
-            {batchBlocked.map((item) => (
-              <li key={item.roomId}>
-                <strong>
-                  {rooms.find((room) => room.id === item.roomId)?.code || item.roomId}
-                </strong>
-                :{' '}
-                {item.code === 'ROOM_NOT_FOUND'
-                  ? t('roomDeletion.notFound')
-                  : item.usages
-                      .map(
-                        (usage) =>
-                          `${t(`roomDeletion.usage.${usage.code}`, { defaultValue: usage.label })}: ${usage.count}`,
-                      )
-                      .join('; ')}
-              </li>
-            ))}
-          </ul>
-        </ManagementDialog>
+        <RoomDeletionBlockedDialog rows={batchBlocked} onClose={() => setBatchBlocked([])} />
       )}
 
       <div className="flex h-full flex-col overflow-hidden">
@@ -989,7 +982,7 @@ export function RoomsPage() {
               {t('facilities.rooms.title')}
             </h1>
           </div>
-          <div className="flex items-center gap-2.5">
+          <div className="app-page-actions flex flex-wrap items-center justify-end gap-2">
             <PermissionGate permission={PERMISSIONS.FACILITY_MANAGE}>
               <button
                 type="button"
@@ -1125,33 +1118,50 @@ export function RoomsPage() {
               />
 
               {/* Tabs */}
-              <div role="tablist" className="flex shrink-0 border-b border-app-border px-2">
-                {(
-                  [
-                    { id: 'all', label: t('facilities.rooms.all') },
-                    { id: 'active', label: t('facilities.rooms.active') },
-                    { id: 'empty', label: t('facilities.rooms.emptyBeds') },
-                    { id: 'maintenance', label: t('facilities.rooms.maintenance') },
-                  ] as const
-                ).map((tab) => (
-                  <TabButton
-                    key={tab.id}
-                    type="button"
-                    onClick={() => {
-                      setActiveTab(tab.id)
-                      setCurrentPage(1)
-                    }}
-                    active={activeTab === tab.id}
-                  >
-                    {tab.label}
-                  </TabButton>
-                ))}
+              <div className="app-scrollbar shrink-0 overflow-x-auto border-b border-app-border">
+                <div className="flex min-w-max items-center justify-between gap-4 px-2">
+                  <div role="tablist" className="flex shrink-0">
+                    {(
+                      [
+                        { id: 'all', label: t('facilities.rooms.all') },
+                        { id: 'active', label: t('facilities.rooms.active') },
+                        { id: 'empty', label: t('facilities.rooms.emptyBeds') },
+                        { id: 'maintenance', label: t('facilities.rooms.maintenance') },
+                      ] as const
+                    ).map((tab) => (
+                      <TabButton
+                        key={tab.id}
+                        type="button"
+                        onClick={() => {
+                          setActiveTab(tab.id)
+                          setCurrentPage(1)
+                        }}
+                        active={activeTab === tab.id}
+                      >
+                        {tab.label}
+                      </TabButton>
+                    ))}
+                  </div>
+                  {canManage && selectedKeys.length > 0 && (
+                    <div className="ml-auto shrink-0 py-1.5 pr-1 text-[13px]">
+                      <DataTableSelectionToolbar
+                        selectedKeys={selectedKeys}
+                        onClear={() => setSelectedKeys([])}
+                        actions={[
+                          {
+                            key: 'delete',
+                            label: t('roomDeletion.batch'),
+                            onClick: (keys) => setBatchIds(keys.map(String)),
+                          },
+                        ]}
+                      />
+                    </div>
+                  )}
+                </div>
               </div>
 
               <RoomTable
-                onDeleteBatch={
-                  hasPermission(user, PERMISSIONS.FACILITY_MANAGE) ? setBatchIds : undefined
-                }
+                selection={canManage ? { selectedKeys, onChange: setSelectedKeys } : undefined}
                 rooms={rooms}
                 totalItems={totalElements}
                 currentPage={currentPage}

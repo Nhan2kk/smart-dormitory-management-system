@@ -1,4 +1,4 @@
-import { FileText, PlugZap, ShieldAlert, Users } from 'lucide-react'
+import { PlugZap, ShieldAlert, Users } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
@@ -58,11 +58,7 @@ export function BillDetailDialog({
   }
 
   return (
-    <DialogShell
-      title={t('roomUtility.detailTitle', { room: bill.roomCode })}
-      icon={<FileText size={18} />}
-      onClose={onClose}
-    >
+    <DialogShell title={t('roomUtility.detailTitle', { room: bill.roomCode })} onClose={onClose}>
       {/* Giai đoạn hiện tại và giải thích bằng lời */}
       <div className={`${style.tone} flex items-start gap-2 rounded-lg p-3`}>
         <StageIcon size={18} className="mt-0.5 shrink-0" aria-hidden="true" />

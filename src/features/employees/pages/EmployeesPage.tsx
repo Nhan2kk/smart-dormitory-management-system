@@ -1,12 +1,18 @@
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Eye, KeyRound, Pencil, Plus, ShieldCheck, Trash2, UserRoundCog } from 'lucide-react'
+import { CalendarDays, Plus, Upload, UserCheck, UserRoundCog, UserX } from 'lucide-react'
 import {
   ConfirmDialog,
-  createActionsColumn,
-  DataTable,
+  Button,
+  PageSkeleton,
+  SearchSelect,
+  SearchToolbar,
+  SkeletonPageHeader,
+  SkeletonStatCards,
+  SkeletonTablePanel,
   StatCard,
   StatCardGrid,
+  TabButton,
 } from '../../../common/components'
 import {
   ManagementDialog,
@@ -17,7 +23,7 @@ import {
 import { FacilityImportDialog } from '../../../common/components/FacilityImportDialog'
 import { useAppStore } from '../../../app/store'
 import { getErrorMessage } from '../../../common/services/interceptor'
-import type { DataTableColumn } from '../../../common/types'
+import { useFirstLoad } from '../../../common/hooks/useFirstLoad'
 import { useBuildings } from '../../buildings/hooks/useBuildings'
 import { EmployeePermissionModal } from '../../access-control/components/EmployeePermissionModal'
 import {
@@ -33,6 +39,7 @@ import {
   type EmployeeSearch,
 } from '../api/employee.api'
 import { useEmployees } from '../hooks/useEmployees'
+import { EmployeeTable } from '../components/EmployeeTable'
 
 type PermissionState = { employee: UserAccessDto; permissions: PermissionDto[]; selected: string[] }
 
@@ -59,6 +66,7 @@ export function EmployeesPage() {
     null,
   )
   const [permission, setPermission] = useState<PermissionState | null>(null)
+  const ready = useFirstLoad(loading)
   const report = (error: unknown) => notify(t(getErrorMessage(error)), 'error')
   const openPermissions = async (employee: Employee) => {
     try {
@@ -78,160 +86,175 @@ export function EmployeesPage() {
       report(error)
     }
   }
-  const columns: DataTableColumn<Employee>[] = [
-    { key: 'code', header: t('employees.code'), render: (row) => row.employeeCode },
+  const share = (value: number | undefined) =>
+    statistics
+      ? t('employees.shareOfTotal', {
+          percent: statistics.total > 0 ? Math.round(((value ?? 0) / statistics.total) * 100) : 0,
+        })
+      : t('employees.statisticsScope')
+  const statCards = [
     {
-      key: 'name',
-      header: t('employees.fullName'),
-      render: (row) => (
-        <div>
-          <strong>{row.fullName}</strong>
-          <p className="text-xs text-app-muted">{row.username}</p>
-        </div>
-      ),
+      key: 'total',
+      value: statistics?.total,
+      icon: UserRoundCog,
+      tone: 'blue' as const,
+      note: t('employees.statisticsScope'),
     },
-    { key: 'position', header: t('employees.position'), render: (row) => row.position },
     {
-      key: 'department',
-      header: t('employees.department'),
-      render: (row) => row.department || '—',
+      key: 'active',
+      value: statistics?.active,
+      icon: UserCheck,
+      tone: 'green' as const,
+      note: share(statistics?.active),
     },
-    { key: 'role', header: t('employees.role'), render: (row) => t(`employees.${row.role}`) },
-    { key: 'status', header: t('employees.status'), render: (row) => t(`employees.${row.status}`) },
     {
-      key: 'buildings',
-      header: t('employees.buildings'),
-      render: (row) => row.buildings.map((item) => item.name).join(', ') || '—',
+      key: 'onLeave',
+      value: statistics?.onLeave,
+      icon: CalendarDays,
+      tone: 'orange' as const,
+      note: share(statistics?.onLeave),
     },
-    createActionsColumn<Employee>({
-      header: t('dataTable.actions'),
-      getActions: (employee) => [
-        { key: 'detail', label: t('common.view'), icon: Eye, onClick: () => setDetail(employee) },
-        { key: 'edit', label: t('common.edit'), icon: Pencil, onClick: () => setForm(employee) },
-        {
-          key: 'status',
-          label: t('employees.changeStatus'),
-          icon: UserRoundCog,
-          onClick: () => setStatus(employee),
-        },
-        {
-          key: 'password',
-          label: t('employees.resetPassword'),
-          icon: KeyRound,
-          onClick: () => setConfirm({ employee, action: 'reset' }),
-        },
-        ...(employee.role === 'EMPLOYEE'
-          ? [
-              {
-                key: 'permissions',
-                label: t('employees.permissions'),
-                icon: ShieldCheck,
-                onClick: () => void openPermissions(employee),
-              },
-            ]
-          : []),
-        {
-          key: 'delete',
-          label: t('common.delete'),
-          icon: Trash2,
-          onClick: () => setConfirm({ employee, action: 'delete' }),
-        },
-      ],
-    }),
+    {
+      key: 'inactive',
+      value: statistics?.inactive,
+      icon: UserX,
+      tone: 'violet' as const,
+      note: share(statistics?.inactive),
+    },
   ]
+  if (!ready)
+    return (
+      <PageSkeleton className="flex min-h-full flex-col gap-3 md:h-full md:min-h-0 md:overflow-hidden">
+        <SkeletonPageHeader
+          title={t('employees.title')}
+          actions={['w-36', 'w-28']}
+          className="h-14"
+        />
+        <SkeletonStatCards count={4} size="sm" />
+        <SkeletonTablePanel toolbar tabs={4} columns={9} className="md:flex-1" />
+      </PageSkeleton>
+    )
   return (
-    <div className="space-y-5 p-5 text-app">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold">{t('employees.title')}</h1>
-          <p className="text-sm text-app-muted">{t('employees.description')}</p>
-        </div>
-        <div className="flex gap-2">
-          <button className={managementSecondary} onClick={() => setImporting(true)}>
-            {t('imports.open')}
-          </button>
-          <button
-            className={`${managementButton} flex items-center gap-2`}
-            onClick={() => setForm('new')}
-          >
-            <Plus size={16} />
-            {t('employees.add')}
-          </button>
-        </div>
-      </header>
-      <StatCardGrid count={4}>
-        {(['total', 'active', 'onLeave', 'inactive'] as const).map((key) => (
-          <StatCard
-            key={key}
-            icon={UserRoundCog}
-            label={t(`employees.${key}`)}
-            value={statistics?.[key] ?? '—'}
+    <>
+      <section className="flex min-h-full w-full flex-col gap-3 md:h-full md:min-h-0 md:overflow-hidden">
+        <header className="flex min-h-14 shrink-0 flex-wrap items-center justify-between gap-2">
+          <h1 className="text-app text-[22px] font-semibold">{t('employees.title')}</h1>
+          <div className="app-page-actions flex flex-wrap items-center justify-end gap-2">
+            <Button
+              type="button"
+              onClick={() => setForm('new')}
+              className="flex items-center gap-2"
+            >
+              <Plus size={16} />
+              {t('employees.add')}
+            </Button>
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => setImporting(true)}
+              className="flex items-center gap-2"
+            >
+              <Upload size={16} />
+              {t('imports.open')}
+            </Button>
+          </div>
+        </header>
+        <StatCardGrid count={4}>
+          {statCards.map((card) => (
+            <StatCard
+              key={card.key}
+              size="sm"
+              icon={card.icon}
+              tone={card.tone}
+              label={t(`employees.${card.key}`)}
+              value={card.value ?? '—'}
+              note={{ text: card.note }}
+              loading={loading && !statistics}
+            />
+          ))}
+        </StatCardGrid>
+        <div className="border-app-border bg-surface flex flex-none flex-col overflow-visible rounded-xl border shadow-sm md:min-h-0 md:flex-1 md:overflow-hidden">
+          <SearchToolbar<Pick<EmployeeSearch, 'role' | 'buildingId'>>
+            className="border-app-border shrink-0 border-b px-4 py-3"
+            keyword={query.keyword}
+            onSearch={(keyword) => setQuery((current) => ({ ...current, keyword, page: 0 }))}
+            placeholder={t('employees.search')}
+            filters={{ role: query.role, buildingId: query.buildingId }}
+            defaultFilters={{ role: '', buildingId: '' }}
+            onApply={(filters) => setQuery((current) => ({ ...current, ...filters, page: 0 }))}
+            activeChips={[
+              ...(query.role
+                ? [{ key: 'role' as const, label: t(`employees.${query.role}`) }]
+                : []),
+              ...(query.buildingId
+                ? [
+                    {
+                      key: 'buildingId' as const,
+                      label:
+                        buildings.find((building) => building.id === query.buildingId)?.name ??
+                        query.buildingId,
+                    },
+                  ]
+                : []),
+            ]}
+            renderFields={(draft, setField) => (
+              <>
+                <SearchSelect
+                  label={t('employees.role')}
+                  value={draft.role}
+                  onChange={(value) => setField('role', value)}
+                  options={[
+                    { value: '', label: t('employees.allRoles') },
+                    ...['ADMIN', 'EMPLOYEE'].map((role) => ({
+                      value: role,
+                      label: t(`employees.${role}`),
+                    })),
+                  ]}
+                />
+                <SearchSelect
+                  label={t('employees.buildings')}
+                  value={draft.buildingId}
+                  onChange={(value) => setField('buildingId', value)}
+                  options={[
+                    { value: '', label: t('employees.allBuildings') },
+                    ...buildings.map((building) => ({ value: building.id, label: building.name })),
+                  ]}
+                />
+              </>
+            )}
           />
-        ))}
-      </StatCardGrid>
-      <div className="grid gap-3 sm:grid-cols-4">
-        <input
-          className={managementInput}
-          value={query.keyword}
-          placeholder={t('employees.search')}
-          onChange={(event) => setQuery({ ...query, page: 0, keyword: event.target.value })}
-        />
-        <select
-          className={managementInput}
-          aria-label={t('employees.status')}
-          value={query.status}
-          onChange={(event) => setQuery({ ...query, page: 0, status: event.target.value })}
-        >
-          <option value="">{t('employees.allStatuses')}</option>
-          {['active', 'on_leave', 'inactive'].map((item) => (
-            <option key={item} value={item}>
-              {t(`employees.${item}`)}
-            </option>
-          ))}
-        </select>
-        <select
-          className={managementInput}
-          aria-label={t('employees.role')}
-          value={query.role}
-          onChange={(event) => setQuery({ ...query, page: 0, role: event.target.value })}
-        >
-          <option value="">{t('employees.allRoles')}</option>
-          {['ADMIN', 'EMPLOYEE'].map((item) => (
-            <option key={item} value={item}>
-              {t(`employees.${item}`)}
-            </option>
-          ))}
-        </select>
-        <select
-          className={managementInput}
-          aria-label={t('employees.buildings')}
-          value={query.buildingId}
-          onChange={(event) => setQuery({ ...query, page: 0, buildingId: event.target.value })}
-        >
-          <option value="">{t('employees.allBuildings')}</option>
-          {buildings.map((item) => (
-            <option key={item.id} value={item.id}>
-              {item.name}
-            </option>
-          ))}
-        </select>
-      </div>
-      <div className="rounded-xl border border-app-border bg-surface">
-        <DataTable
-          rows={employees}
-          columns={columns}
-          getRowKey={(row) => row.id}
-          isLoading={loading}
-          tableId="employees"
-          pagination={{
-            currentPage: query.page + 1,
-            pageSize: query.size,
-            totalItems: total,
-            onPageChange: (page) => setQuery({ ...query, page: page - 1 }),
-            onPageSizeChange: (size) => setQuery({ ...query, size, page: 0 }),
-          }}
-        />
-      </div>
+          <div
+            role="tablist"
+            className="app-scrollbar border-app-border flex shrink-0 overflow-x-auto border-b px-2"
+            aria-label={t('employees.status')}
+          >
+            {['', 'active', 'on_leave', 'inactive'].map((value) => (
+              <TabButton
+                key={value}
+                active={query.status === value}
+                onClick={() => setQuery((current) => ({ ...current, status: value, page: 0 }))}
+              >
+                {t(value ? `employees.${value}` : 'employees.all')}
+              </TabButton>
+            ))}
+          </div>
+          <EmployeeTable
+            employees={employees}
+            currentPage={query.page + 1}
+            pageSize={query.size}
+            totalItems={total}
+            isLoading={loading}
+            onPageChange={(page) => setQuery((current) => ({ ...current, page: page - 1 }))}
+            onPageSizeChange={(size) => setQuery((current) => ({ ...current, size, page: 0 }))}
+            onView={setDetail}
+            onEdit={setForm}
+            onChangeStatus={setStatus}
+            onResetPassword={(employee) => setConfirm({ employee, action: 'reset' })}
+            onPermissions={(employee) => void openPermissions(employee)}
+            onDelete={(employee) => setConfirm({ employee, action: 'delete' })}
+          />
+        </div>
+      </section>
       {form && (
         <EmployeeForm
           key={form === 'new' ? 'new' : form.id}
@@ -320,6 +343,7 @@ export function EmployeesPage() {
       )}
       <ConfirmDialog
         open={!!confirm}
+        tone={confirm?.action === 'delete' ? 'danger' : 'warning'}
         title={t(confirm?.action === 'delete' ? 'common.delete' : 'employees.resetPassword')}
         message={t(
           confirm?.action === 'delete' ? 'employees.deleteConfirm' : 'employees.resetConfirm',
@@ -378,7 +402,7 @@ export function EmployeesPage() {
           }}
         />
       )}
-    </div>
+    </>
   )
 }
 

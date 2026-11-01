@@ -810,6 +810,8 @@ export const vi = {
     cannotDeleteBedHistory: 'Không thể xóa giường đã có lịch sử dữ liệu.',
     actionRecorded: 'Đã ghi nhận yêu cầu thành công.',
     students: 'Sinh viên',
+    userManagement: 'Quản lý người dùng',
+    employees: 'Nhân viên',
     rooms: 'Quản lý phòng',
     facilities: 'Cơ sở vật chất',
     buildings: 'Quản lý tòa',

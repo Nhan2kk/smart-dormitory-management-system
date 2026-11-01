@@ -1,9 +1,10 @@
 import { FilePreviewLink } from '../../../common/components/FilePreview/FilePreview'
-import { FileText, ImagePlus, Receipt, X } from 'lucide-react'
+import { FileText, ImagePlus, X } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
 import { Button } from '../../../common/components'
+import { Modal } from '../../../common/components/Modal'
 import { getErrorMessage } from '../../../common/services/interceptor'
 import { localizeSystemText } from '../../../common/utils/system-text'
 import type { AttachmentRecord, RoomUtilityAccount, RoomUtilityBill } from '../../../common/types'
@@ -12,56 +13,22 @@ import { roomUtilityApi } from '../api/room-utility.api'
 
 const MAX_PROOFS = 5
 
-/** Khung hộp thoại dùng chung của điện nước phòng: tiêu đề + icon, nội dung cuộn, chân hộp thoại. */
+/** Khung hộp thoại dùng chung của điện nước phòng. */
 export function DialogShell({
   title,
-  icon,
   onClose,
   children,
   footer,
 }: {
   title: string
-  icon: ReactNode
   onClose: () => void
   children: ReactNode
   footer?: ReactNode
 }) {
-  const { t } = useTranslation()
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label={title}
-      className="mobile-overlay fixed inset-0 z-50 flex items-center justify-center p-4 text-[13px]"
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget) onClose()
-      }}
-    >
-      <div className="border-app-border bg-surface flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-xl border shadow-2xl">
-        <div className="border-app-border flex shrink-0 items-center justify-between gap-3 border-b px-5 py-4">
-          <div className="flex items-center gap-2.5">
-            <span className="soft-accent grid h-9 w-9 shrink-0 place-items-center rounded-full">
-              {icon}
-            </span>
-            <h2 className="text-app text-[16px] font-semibold">{title}</h2>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label={t('common.close')}
-            className="text-app-muted interactive-muted rounded-lg p-1"
-          >
-            <X size={18} />
-          </button>
-        </div>
-        <div className="app-scrollbar min-h-0 flex-1 space-y-4 overflow-y-auto p-5">{children}</div>
-        {footer && (
-          <div className="border-app-border flex shrink-0 items-center justify-end gap-2 border-t p-4">
-            {footer}
-          </div>
-        )}
-      </div>
-    </div>
+    <Modal title={title} onClose={onClose} footer={footer} size="md" bodyClassName="space-y-4">
+      {children}
+    </Modal>
   )
 }
 
@@ -176,7 +143,6 @@ export function CashPaymentModal({
   return (
     <DialogShell
       title={t('roomUtility.cashTitle', { room: bill.roomCode })}
-      icon={<Receipt size={18} />}
       onClose={onClose}
       footer={
         <>
@@ -270,7 +236,6 @@ export function ProofsDialog({ bill, onClose }: { bill: RoomUtilityBill; onClose
   return (
     <DialogShell
       title={t('roomUtility.receipt', { no: bill.cashReceiptNo ?? '' })}
-      icon={<Receipt size={18} />}
       onClose={onClose}
     >
       {bill.paidByName && (

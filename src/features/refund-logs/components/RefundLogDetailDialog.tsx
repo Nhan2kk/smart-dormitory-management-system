@@ -1,5 +1,5 @@
 import { FilePreviewLink } from '../../../common/components/FilePreview/FilePreview'
-import { FileText, HandCoins } from 'lucide-react'
+import { FileText } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
@@ -47,11 +47,7 @@ export function RefundLogDetailDialog({
   )
 
   return (
-    <DialogShell
-      title={t('refundLogs.detailTitle', { code: item.refundCode })}
-      icon={<HandCoins size={18} />}
-      onClose={onClose}
-    >
+    <DialogShell title={t('refundLogs.detailTitle', { code: item.refundCode })} onClose={onClose}>
       <div className="soft-success rounded-lg p-3">
         <p className="text-[12px]">{t('refundLogs.columns.amount')}</p>
         <p className="text-xl font-semibold">{money(item.amount)}</p>

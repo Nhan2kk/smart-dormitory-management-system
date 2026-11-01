@@ -5,7 +5,10 @@ import type { DataTableColumn, DataTableSort } from '../../../common/types'
 import type { RoomRecord } from '../../../common/types/room.type'
 
 type Props = {
-  onDeleteBatch?: (ids: string[]) => void
+  selection?: {
+    selectedKeys: (string | number)[]
+    onChange: (keys: (string | number)[]) => void
+  }
   rooms: RoomRecord[]
   totalItems: number
   currentPage: number
@@ -21,7 +24,7 @@ type Props = {
 }
 
 export function RoomTable({
-  onDeleteBatch,
+  selection,
   rooms,
   totalItems,
   currentPage,
@@ -137,17 +140,12 @@ export function RoomTable({
       tableId="facility-rooms"
       layoutPersistence={{ mode: 'local', scopeKey: 'management' }}
       features={{
-        selection: onDeleteBatch
+        selection: selection
           ? {
+              ...selection,
               enabled: true,
               type: 'checkbox',
-              actions: [
-                {
-                  key: 'delete',
-                  label: t('roomDeletion.batch'),
-                  onClick: (keys) => onDeleteBatch(keys.map(String)),
-                },
-              ],
+              showToolbar: false,
             }
           : undefined,
         pinning: { enabled: true },

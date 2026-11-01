@@ -1,9 +1,11 @@
-import { AlertCircle, CheckCircle2, FileSpreadsheet, X } from 'lucide-react'
+import { AlertCircle, ArrowRight, CheckCircle2, LoaderCircle, ShieldCheck } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
 import { Button } from '../../../common/components'
-import { DetailDialog } from '../../../common/components/DetailDialog'
+import { Modal } from '../../../common/components/Modal'
+import { ImportFilePicker, ImportTemplateCard } from '../../../common/components/ImportFilePicker'
+import { StudentImportFileError, StudentImportParser } from '../utils/student-import'
 import { localizeSystemText } from '../../../common/utils/system-text'
 import { formatDate } from '../../../common/utils/date'
 import { studentApi } from '../api/student.api'
@@ -11,8 +13,7 @@ import { GENDER_LABELS } from '../constants'
 import type { StudentImportDraft, StudentImportResult } from '../../../common/types'
 
 type Props = {
-  fileName: string
-  drafts: StudentImportDraft[]
+  onDownloadTemplate: () => Promise<void>
   onClose: () => void
   /** Gọi khi BE đã tạo ít nhất một sinh viên để màn danh sách tải lại. */
   onImported: () => void
@@ -22,9 +23,12 @@ type Props = {
  * Xem trước các sinh viên đọc từ file: dòng hợp lệ được gửi về BE, dòng lỗi hiện lý do và bị bỏ qua.
  * Sau khi gửi, hiện kết quả BE trả về (số đã tạo, dòng bị từ chối vì trùng mã/CCCD...).
  */
-export function StudentImportDialog({ fileName, drafts, onClose, onImported }: Props) {
+export function StudentImportDialog({ onDownloadTemplate, onClose, onImported }: Props) {
   const { t } = useTranslation()
   const { notify } = useAppStore()
+  const [file, setFile] = useState<File | null>(null)
+  const [drafts, setDrafts] = useState<StudentImportDraft[]>([])
+  const [reading, setReading] = useState(false)
   const [onlyIssues, setOnlyIssues] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [result, setResult] = useState<StudentImportResult | null>(null)
@@ -32,6 +36,32 @@ export function StudentImportDialog({ fileName, drafts, onClose, onImported }: P
   const validDrafts = useMemo(() => drafts.filter((draft) => draft.issues.length === 0), [drafts])
   const issueCount = drafts.length - validDrafts.length
   const visibleDrafts = onlyIssues ? drafts.filter((draft) => draft.issues.length > 0) : drafts
+
+  const clear = () => {
+    setFile(null)
+    setDrafts([])
+    setResult(null)
+    setOnlyIssues(false)
+  }
+  const parse = async (selected: File) => {
+    clear()
+    setReading(true)
+    try {
+      setDrafts(await new StudentImportParser(t).parse(selected))
+      setFile(selected)
+    } catch (error) {
+      notify(
+        error instanceof StudentImportFileError
+          ? t(error.message)
+          : error instanceof Error
+            ? localizeSystemText(error.message, t)
+            : t('common.unknownError'),
+        'error',
+      )
+    } finally {
+      setReading(false)
+    }
+  }
 
   const submit = async () => {
     setSubmitting(true)
@@ -55,123 +85,127 @@ export function StudentImportDialog({ fileName, drafts, onClose, onImported }: P
   }
 
   return (
-    <DetailDialog
+    <Modal
       title={t('students.importDialog.title')}
-      onClose={submitting ? () => {} : onClose}
-    >
-      <div className="flex h-[85vh] w-full max-w-6xl min-h-0 flex-col overflow-hidden rounded-xl border border-app-border bg-surface shadow-xl">
-        <header className="flex shrink-0 items-start justify-between gap-3 border-b border-app-border px-5 py-4">
-          <div className="min-w-0">
-            <h2 className="text-app text-[18px] font-semibold">
-              {t('students.importDialog.title')}
-            </h2>
-            <p className="text-app-muted mt-0.5 flex items-center gap-1.5 truncate text-[13px]">
-              <FileSpreadsheet size={14} className="shrink-0" />
-              <span className="truncate">{fileName}</span>
-            </p>
-          </div>
-          <button
+      description={t('imports.studentDescription')}
+      onClose={onClose}
+      busy={submitting || reading}
+      size={drafts.length > 0 ? 'wide' : 'lg'}
+      className={drafts.length > 0 ? 'h-[85dvh]' : ''}
+      bodyClassName="!p-0 flex flex-col"
+      footer={
+        <>
+          <p className="text-app-muted mr-auto flex items-center gap-2 text-xs">
+            <ShieldCheck size={17} className="text-primary shrink-0" />
+            {t(drafts.length > 0 ? 'students.importDialog.passwordNote' : 'imports.validateFirst')}
+          </p>
+          <Button
             type="button"
+            variant="secondary"
+            disabled={submitting || reading}
             onClick={onClose}
-            disabled={submitting}
-            aria-label={t('common.close')}
-            className="text-app-muted interactive-muted rounded-lg p-2"
           >
-            <X size={18} />
-          </button>
-        </header>
-
-        {result ? (
-          <ImportResultView result={result} />
-        ) : (
-          <>
-            <div className="flex shrink-0 flex-wrap items-center gap-2 px-5 py-3 text-[13px]">
-              <SummaryChip label={t('students.importDialog.total')} value={drafts.length} />
-              <SummaryChip
-                label={t('students.importDialog.valid')}
-                value={validDrafts.length}
-                tone="success"
+            {t(result ? 'common.close' : 'common.cancel')}
+          </Button>
+          {!result && (
+            <Button
+              type="button"
+              disabled={submitting || reading || validDrafts.length === 0}
+              onClick={() => void submit()}
+              className="flex items-center gap-2"
+            >
+              {(submitting || reading) && <LoaderCircle size={16} className="animate-spin" />}
+              {submitting
+                ? t('students.importDialog.submitting')
+                : drafts.length > 0
+                  ? t('students.importDialog.submit', { count: validDrafts.length })
+                  : t('imports.check')}
+              {!submitting && !reading && <ArrowRight size={16} />}
+            </Button>
+          )}
+        </>
+      }
+    >
+      {!result && (
+        <div className="shrink-0 space-y-4 px-5 py-4">
+          {!file && (
+            <ImportTemplateCard onDownload={onDownloadTemplate} disabled={submitting || reading} />
+          )}
+          <ImportFilePicker
+            file={file}
+            onSelect={(selected) => void parse(selected)}
+            onClear={clear}
+            disabled={submitting || reading}
+            reading={reading}
+            accept=".xlsx"
+            excelOnly
+            compact={drafts.length > 0}
+          />
+        </div>
+      )}
+      {result ? (
+        <ImportResultView result={result} />
+      ) : drafts.length > 0 ? (
+        <>
+          <div className="flex shrink-0 flex-wrap items-center gap-2 px-5 py-3 text-[13px]">
+            <SummaryChip label={t('students.importDialog.total')} value={drafts.length} />
+            <SummaryChip
+              label={t('students.importDialog.valid')}
+              value={validDrafts.length}
+              tone="success"
+            />
+            <SummaryChip
+              label={t('students.importDialog.invalid')}
+              value={issueCount}
+              tone={issueCount ? 'danger' : 'muted'}
+            />
+            <label className="text-app ml-auto flex cursor-pointer items-center gap-2">
+              <input
+                type="checkbox"
+                checked={onlyIssues}
+                disabled={issueCount === 0}
+                onChange={(event) => setOnlyIssues(event.target.checked)}
               />
-              <SummaryChip
-                label={t('students.importDialog.invalid')}
-                value={issueCount}
-                tone={issueCount ? 'danger' : 'muted'}
-              />
-              <label className="text-app ml-auto flex cursor-pointer items-center gap-2">
-                <input
-                  type="checkbox"
-                  checked={onlyIssues}
-                  disabled={issueCount === 0}
-                  onChange={(event) => setOnlyIssues(event.target.checked)}
-                />
-                {t('students.importDialog.onlyIssues')}
-              </label>
-            </div>
-
-            <div className="app-scrollbar mx-5 min-h-0 flex-1 overflow-auto rounded-lg border border-app-border">
-              <table className="sticky-head w-full min-w-[1100px] border-collapse text-[13px]">
-                <thead className="bg-surface-muted text-app">
-                  <tr>
-                    {[
-                      'row',
-                      'studentCode',
-                      'fullName',
-                      'gender',
-                      'dateOfBirth',
-                      'cccd',
-                      'email',
-                      'phone',
-                      'faculty',
-                      'className',
-                      'status',
-                    ].map((column) => (
-                      <th
-                        key={column}
-                        className="border-b border-app-border px-3 py-2 text-left font-semibold whitespace-nowrap"
-                      >
-                        {t(`students.importDialog.columns.${column}`)}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {visibleDrafts.map((draft) => (
-                    <DraftRow key={draft.rowNumber} draft={draft} />
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </>
-        )}
-
-        <footer className="flex shrink-0 items-center justify-between gap-3 border-t border-app-border px-5 py-3">
-          <p className="text-app-muted text-[12px]">{t('students.importDialog.passwordNote')}</p>
-          <div className="flex gap-2">
-            {result ? (
-              <Button type="button" variant="sidebar" onClick={onClose}>
-                {t('common.close')}
-              </Button>
-            ) : (
-              <>
-                <Button type="button" variant="secondary" onClick={onClose} disabled={submitting}>
-                  {t('common.cancel')}
-                </Button>
-                <Button
-                  type="button"
-                  variant="sidebar"
-                  onClick={() => void submit()}
-                  disabled={submitting || validDrafts.length === 0}
-                >
-                  {submitting
-                    ? t('students.importDialog.submitting')
-                    : t('students.importDialog.submit', { count: validDrafts.length })}
-                </Button>
-              </>
-            )}
+              {t('students.importDialog.onlyIssues')}
+            </label>
           </div>
-        </footer>
-      </div>
-    </DetailDialog>
+
+          <div className="app-scrollbar mx-5 min-h-0 flex-1 overflow-auto rounded-lg border border-app-border">
+            <table className="sticky-head w-full min-w-[1100px] border-collapse text-[13px]">
+              <thead className="bg-surface-muted text-app">
+                <tr>
+                  {[
+                    'row',
+                    'studentCode',
+                    'fullName',
+                    'gender',
+                    'dateOfBirth',
+                    'cccd',
+                    'email',
+                    'phone',
+                    'faculty',
+                    'className',
+                    'status',
+                  ].map((column) => (
+                    <th
+                      key={column}
+                      className="border-b border-app-border px-3 py-2 text-left font-semibold whitespace-nowrap"
+                    >
+                      {t(`students.importDialog.columns.${column}`)}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {visibleDrafts.map((draft) => (
+                  <DraftRow key={draft.rowNumber} draft={draft} />
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      ) : null}
+    </Modal>
   )
 }
 

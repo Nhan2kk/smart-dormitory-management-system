@@ -1,5 +1,5 @@
 import { HelpCircle, Languages, Menu, Moon, Search, Sun } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Outlet, useLocation, useNavigate } from 'react-router'
 import { ROUTE_PATHS } from '../../app/router/route.constants'
@@ -44,7 +44,14 @@ export function DashboardLayout({
   const [loggingOut, setLoggingOut] = useState(false)
   const sidebar = useSidebarLayout()
   const navigation = navigationItems ?? filterNavigationByPermission(ADMIN_NAVIGATION, user)
-  const currentPage = navigation.find((item) => pathname === item.path)
+  const currentPage = navigation
+    .flatMap((item) => (item.children?.length ? item.children : [item]))
+    .find((item) => pathname === item.path)
+
+  useEffect(() => {
+    document.body.classList.add('admin-dialogs')
+    return () => document.body.classList.remove('admin-dialogs')
+  }, [])
 
   const switchLanguage = () =>
     void i18n.changeLanguage(i18n.resolvedLanguage === 'en' ? 'vi' : 'en')

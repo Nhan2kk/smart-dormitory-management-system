@@ -7,7 +7,7 @@ import {
   SkeletonPageHeader,
   SkeletonTablePanel,
 } from '../../../common/components'
-import { Gavel, PlugZap, ShieldOff, RefreshCw } from 'lucide-react'
+import { RefreshCw } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
@@ -327,10 +327,7 @@ export function RoomUtilityManagementPanel() {
           )}
         </div>
       )}
-      <div
-        className="border-app-border flex shrink-0 overflow-x-auto border-b"
-        role="tablist"
-      >
+      <div className="border-app-border flex shrink-0 overflow-x-auto border-b" role="tablist">
         {TABS.map((item) => (
           <TabButton
             key={item}
@@ -406,7 +403,6 @@ export function RoomUtilityManagementPanel() {
           title={t(`roomUtility.serviceActionTitles.${serviceAction.action}`, {
             room: serviceAction.bill.roomCode,
           })}
-          icon={<PlugZap size={18} />}
           hint={t(`roomUtility.serviceActionHints.${serviceAction.action}`)}
           noteLabel={t('roomUtility.serviceNote')}
           minLength={5}
@@ -429,7 +425,6 @@ export function RoomUtilityManagementPanel() {
       {revoking && (
         <NoteActionDialog
           title={t('roomUtility.revokeTitle', { name: revoking.studentName })}
-          icon={<ShieldOff size={18} />}
           hint={t('roomUtility.revokeHint')}
           noteLabel={t('roomUtility.reason')}
           minLength={10}
@@ -446,7 +441,6 @@ export function RoomUtilityManagementPanel() {
       {handling && (
         <NoteActionDialog
           title={t('roomUtility.handleTitle', { room: handling.roomCode })}
-          icon={<Gavel size={18} />}
           hint={t('roomUtility.handleHint')}
           noteLabel={t('roomUtility.handleNote')}
           minLength={5}

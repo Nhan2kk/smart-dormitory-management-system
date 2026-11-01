@@ -1,7 +1,8 @@
 import { ExportButton } from '../../../common/components/ExportButton/ExportButton'
 import { useReportExportSource } from '../../../common/hooks/useReportExportSource'
 import { MultiFileUpload } from '../../../common/components/MultiFileUpload/MultiFileUpload'
-import { Bot, Folder, FolderPlus, Info, LoaderCircle, Plus, X } from 'lucide-react'
+import { Bot, Folder, FolderPlus, Info, LoaderCircle, Plus } from 'lucide-react'
+import { Modal as AppModal } from '../../../common/components/Modal'
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
@@ -521,29 +522,9 @@ function Modal({
   onClose: () => void
 }) {
   return (
-    <div
-      className="mobile-overlay fixed inset-0 z-[70] grid place-items-center p-4"
-      onMouseDown={onClose}
-    >
-      <div
-        role="dialog"
-        aria-modal="true"
-        onMouseDown={(e) => e.stopPropagation()}
-        className="border-app-border bg-surface w-full max-w-lg rounded-xl border p-5 shadow-xl"
-      >
-        <div className="mb-5 flex items-center justify-between">
-          <h2 className="text-app text-[18px] font-semibold">{title}</h2>
-          <button
-            type="button"
-            onClick={onClose}
-            className="text-app-muted interactive-muted rounded-lg p-2"
-          >
-            <X size={18} />
-          </button>
-        </div>
-        {children}
-      </div>
-    </div>
+    <AppModal title={title} onClose={onClose} size="md" layerClassName="z-[70]">
+      {children}
+    </AppModal>
   )
 }
 

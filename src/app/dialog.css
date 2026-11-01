@@ -1,0 +1,243 @@
+/* Shared modal frame. Existing admin dialogs use the same surface and spacing. */
+.app-dialog-panel,
+.admin-dialogs
+  :is(.mobile-overlay, .popup-overlay)
+  :is(div, section, form, aside).bg-surface[class*='max-w-'],
+.admin-dialogs dialog.bg-surface {
+  width: 100%;
+  min-width: 0;
+  max-height: calc(100dvh - 2rem);
+  border: 1px solid var(--color-app-border);
+  border-radius: 16px;
+  background: var(--color-surface);
+  color: var(--color-app);
+  box-shadow: 0 24px 80px color-mix(in srgb, var(--palette-black) 24%, transparent);
+}
+
+.admin-dialogs dialog.bg-surface {
+  width: calc(100vw - 2rem);
+}
+
+.admin-dialogs :is(.mobile-overlay, .popup-overlay) .bg-surface[class*='max-w-'] {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.admin-dialogs
+  :is(.mobile-overlay, .popup-overlay)
+  .bg-surface[class*='max-w-']
+  > :is(div, form):is(.overflow-auto, .overflow-y-auto) {
+  min-height: 0;
+  padding-inline: 24px;
+}
+
+.app-dialog-panel {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  font-size: 14px;
+}
+
+.app-dialog-header,
+.admin-dialogs
+  :is(.mobile-overlay, .popup-overlay)
+  .bg-surface[class*='max-w-']
+  > :is(header, div.border-b):first-child,
+.admin-dialogs dialog.bg-surface > div > header {
+  display: flex;
+  flex-shrink: 0;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--color-app-border);
+}
+
+.app-dialog-title,
+.admin-dialogs
+  :is(.mobile-overlay, .popup-overlay)
+  .bg-surface[class*='max-w-']
+  > :first-child
+  :is(h2, h3, p[class~='text-[18px]']),
+.admin-dialogs dialog.bg-surface > div > header > h2 {
+  margin: 0;
+  color: var(--color-app);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.app-dialog-description {
+  margin-top: 4px;
+  color: var(--color-app-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.app-dialog-close,
+.admin-dialogs
+  :is(.mobile-overlay, .popup-overlay)
+  .bg-surface[class*='max-w-']
+  > :first-child
+  button:has(> svg.lucide-x),
+.admin-dialogs dialog.bg-surface > div > header > button:has(> svg.lucide-x) {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  place-items: center;
+  padding: 6px;
+  border-radius: 8px;
+  color: var(--color-app-muted);
+  transition:
+    background-color 160ms ease,
+    color 160ms ease;
+}
+
+.app-dialog-close:hover:not(:disabled) {
+  background: var(--color-surface-muted);
+  color: var(--color-app);
+}
+
+.app-dialog-body {
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow: auto;
+  padding: 20px 24px;
+}
+
+.app-dialog-footer,
+.admin-dialogs
+  :is(.mobile-overlay, .popup-overlay)
+  .bg-surface[class*='max-w-']
+  > :is(footer, div.border-t) {
+  display: flex;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 16px 24px;
+  border-top: 1px solid var(--color-app-border);
+  background: var(--color-surface);
+}
+
+.app-dialog-footer button,
+.admin-dialogs
+  :is(.mobile-overlay, .popup-overlay)
+  .bg-surface[class*='max-w-']
+  > :is(footer, div.border-t)
+  button {
+  min-height: 38px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.app-dialog-panel :is(button, input, select, textarea):focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+.app-dialog-panel button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.admin-dialogs :is(.mobile-overlay, .popup-overlay):not(:has(> aside)) {
+  padding: 16px;
+  background: color-mix(in srgb, var(--palette-black) 48%, transparent);
+  backdrop-filter: blur(4px);
+}
+
+.import-template-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--color-app-border);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--color-surface-muted) 45%, var(--color-surface));
+}
+.import-template-icon {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--color-success) 10%, var(--color-surface));
+  color: var(--color-success);
+}
+.import-dropzone {
+  display: flex;
+  min-height: 190px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 24px 16px;
+  border: 1px dashed color-mix(in srgb, var(--color-primary) 65%, var(--color-app-border));
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--color-primary) 3%, var(--color-surface));
+  text-align: center;
+  transition:
+    border-color 160ms ease,
+    background-color 160ms ease;
+}
+.import-dropzone.is-dragging {
+  border-color: var(--color-primary);
+  background: color-mix(in srgb, var(--color-primary) 10%, var(--color-surface));
+}
+.import-mode {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--color-app-border);
+  border-radius: 10px;
+  cursor: pointer;
+}
+.import-mode:has(input:checked) {
+  border-color: var(--color-primary);
+  background: color-mix(in srgb, var(--color-primary) 6%, var(--color-surface));
+  box-shadow: inset 0 0 0 1px var(--color-primary);
+}
+.import-mode input {
+  margin-top: 3px;
+  accent-color: var(--color-primary);
+}
+.import-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid color-mix(in srgb, var(--color-primary) 25%, var(--color-app-border));
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--color-primary) 5%, var(--color-surface));
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+@media (max-width: 639px) {
+  .app-dialog-header,
+  .app-dialog-body,
+  .app-dialog-footer,
+  .admin-dialogs
+    :is(.mobile-overlay, .popup-overlay)
+    .bg-surface[class*='max-w-']
+    > :is(header, div.border-b):first-child,
+  .admin-dialogs
+    :is(.mobile-overlay, .popup-overlay)
+    .bg-surface[class*='max-w-']
+    > :is(footer, div.border-t) {
+    padding: 16px;
+  }
+  .app-dialog-header {
+    gap: 12px;
+  }
+  .app-dialog-footer > :first-child:not(button):not(:last-child) {
+    flex-basis: 100%;
+  }
+}

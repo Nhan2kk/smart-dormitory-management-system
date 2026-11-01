@@ -1008,7 +1008,7 @@ export function FloorsPage() {
               {t('facilities.floors.title')}
             </h1>
           </div>
-          <div className="flex items-center gap-2.5">
+          <div className="app-page-actions flex flex-wrap items-center justify-end gap-2">
             <PermissionGate permission={PERMISSIONS.FACILITY_MANAGE}>
               <button
                 type="button"

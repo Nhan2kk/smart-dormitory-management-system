@@ -1,4 +1,3 @@
-import { Megaphone } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
@@ -48,7 +47,6 @@ export function ReportMemberModal({
   return (
     <DialogShell
       title={t('roomUtility.reportTitle')}
-      icon={<Megaphone size={18} />}
       onClose={onClose}
       footer={
         <>
@@ -211,11 +209,7 @@ export function BillReportsDialog({
     void load()
   }, [load])
   return (
-    <DialogShell
-      title={t('roomUtility.reportsTitle', { room: bill.roomCode })}
-      icon={<Megaphone size={18} />}
-      onClose={onClose}
-    >
+    <DialogShell title={t('roomUtility.reportsTitle', { room: bill.roomCode })} onClose={onClose}>
       {bill.reportDeadline && (
         <p className="soft-warning rounded-lg p-3">
           {t('roomUtility.reportDeadlineLabel')}:{' '}
