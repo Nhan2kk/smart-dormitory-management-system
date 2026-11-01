@@ -19,6 +19,18 @@ function dateOf(timestamp: string): string {
   return `${part('year')}-${part('month')}-${part('day')}`
 }
 
+/** Ngày (giờ VN) bắt đầu ở; ngày trước đó không phải "thiếu dữ liệu". */
+export function stayStartDate(visibleFrom: string | null | undefined): string | null {
+  const at = visibleFrom ? Date.parse(visibleFrom) : NaN
+  // dateOf lùi 1ms cho mốc cuối khoảng đo; khoảng đo đầu tiên kết thúc lúc visibleFrom + 1h.
+  return Number.isFinite(at) ? dateOf(new Date(at + 3_600_000).toISOString()) : null
+}
+
+/** Tháng YYYY-MM đầu tiên được xem số đo. */
+export function firstVisibleMonth(visibleFrom: string | null | undefined): string | null {
+  return stayStartDate(visibleFrom)?.slice(0, 7) ?? null
+}
+
 type Daily = UtilityConsumptionRecord & { electricitySamples: number; waterSamples: number }
 
 export function aggregateUsage(
@@ -29,6 +41,11 @@ export function aggregateUsage(
   summary: UtilitySummary | null
   seriesByDate: Map<string, UtilityChartPoint[]>
 } {
+  const visibleFrom = data.visibleFrom ? Date.parse(data.visibleFrom) : NaN
+  // Server đã lọc; chặn thêm số đo có khoảng (recordedAt - 1h, recordedAt] chưa nằm sau mốc vào ở.
+  const beforeStay = (recordedAt: string) =>
+    data.residencyStatus === 'NOT_CHECKED_IN' ||
+    (Number.isFinite(visibleFrom) && Date.parse(recordedAt) <= visibleFrom)
   const days = new Map<string, Daily>()
   const seriesByDate = new Map<string, UtilityChartPoint[]>()
   const getDay = (date: string) => {
@@ -71,7 +88,7 @@ export function aggregateUsage(
   for (const reading of [...(data.electricity ?? [])].sort((a, b) =>
     a.recordedAt.localeCompare(b.recordedAt),
   )) {
-    if (!reading.metrics) continue
+    if (!reading.metrics || beforeStay(reading.recordedAt)) continue
     const date = dateOf(reading.recordedAt)
     if (!date.startsWith(month)) continue
     const day = getDay(date)
@@ -90,7 +107,7 @@ export function aggregateUsage(
   for (const reading of [...(data.water ?? [])].sort((a, b) =>
     a.recordedAt.localeCompare(b.recordedAt),
   )) {
-    if (!reading.metrics) continue
+    if (!reading.metrics || beforeStay(reading.recordedAt)) continue
     const date = dateOf(reading.recordedAt)
     if (!date.startsWith(month)) continue
     const day = getDay(date)

@@ -90,3 +90,46 @@ test('không trộn số đo hai phòng khi chuyển phòng trong lúc tải', (
   previous.roomCode = 'A101'
   assert.throws(() => dashboardUsage([previous, month()], new Date()), /Room changed/)
 })
+
+test('chỉ vẽ từ ngày nhận phòng; không có cột tháng trước khi chưa ở', () => {
+  const previous = month()
+  const current = month()
+  previous.visibleFrom = '2026-11-01T00:00:00Z'
+  current.visibleFrom = '2026-11-01T00:00:00Z' // 07:00 giờ Việt Nam
+  current.residencyStatus = previous.residencyStatus = 'CHECKED_IN'
+  // Server cũ hoặc dữ liệu lọt lưới: client vẫn chặn số đo trước mốc.
+  previous.electricity = [electricity('2026-10-28T10:00:00+07:00', 9)]
+  current.electricity = [
+    electricity('2026-11-01T07:00:00+07:00', 5),
+    electricity('2026-11-01T08:00:00+07:00', 2),
+  ]
+  const result = dashboardUsage([previous, current], new Date('2026-11-01T09:00:00+07:00'))
+  assert.deepEqual(
+    result.chart.map((row) => row.date),
+    ['2026-11-01'],
+  )
+  assert.equal(result.chart[0].electricity, 2)
+  assert.equal(result.totals.electricity, 2)
+  assert.equal(result.visibleFrom, '2026-11-01T00:00:00.000Z')
+  assert.equal(result.notCheckedIn, false)
+})
+
+test('chưa nhận phòng: không vẽ biểu đồ', () => {
+  const data = month()
+  data.residencyStatus = 'NOT_CHECKED_IN'
+  data.visibleFrom = null
+  const result = dashboardUsage([data], new Date('2026-11-01T09:00:00+07:00'))
+  assert.equal(result.notCheckedIn, true)
+  assert.equal(result.hasChartData, false)
+  assert.equal(result.chart.length, 0)
+})
+
+test('phản hồi cũ không có visibleFrom giữ hành vi 7 ngày', () => {
+  const data = month()
+  data.electricity = [electricity('2026-10-12T01:00:00+07:00', 1)]
+  const result = dashboardUsage([data], new Date('2026-10-17T09:00:00+07:00'))
+  assert.equal(result.chart.length, 7)
+  assert.equal(result.visibleFrom, null)
+  assert.equal(result.notCheckedIn, false)
+  assert.equal(result.hasChartData, true)
+})

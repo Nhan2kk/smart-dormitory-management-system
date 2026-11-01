@@ -22,7 +22,7 @@ import { useAuthStore } from '../../../app/store/auth.store'
 import { useNotificationStore } from '../../../app/store/notification.store'
 import { PERMISSIONS } from '../../../common/constants/permissions'
 import { hasPermission } from '../../../common/utils/permission'
-import { daysUntil, formatDate } from '../../../common/utils/date'
+import { daysUntil, formatDate, formatDateTime } from '../../../common/utils/date'
 import { AnimatedNumber, Skeleton } from '../../../common/components/Motion'
 import { DashboardSkeleton, DashboardChartSkeleton } from '../components/DashboardSkeleton'
 import { useStudentDashboard } from '../hooks/useStudentDashboard'
@@ -106,6 +106,12 @@ export function StudentDashboardPage() {
     new Intl.NumberFormat(locale, { maximumFractionDigits: 3 }).format(value)
   const text = (value?: string | null) => value?.trim() || '—'
   const chartData = usage.data?.chart ?? []
+  // Mỗi ngày giữ chỗ hai cột (điện trái, nước phải), kể cả cột 0 hoặc trống. Chỉ một loại có cột nhìn
+  // thấy được thì ẩn loại kia để cột còn lại nằm giữa nhãn ngày.
+  const hasElectricity = chartData.some((row) => (row.electricity ?? 0) > 0)
+  const hasWater = chartData.some((row) => (row.water ?? 0) > 0)
+  const hideElectricity = hasWater && !hasElectricity
+  const hideWater = hasElectricity && !hasWater
   // Lần tải đầu: cả trang dạng wireframe (tiêu đề thẻ, nút, liên kết cũng thành khối xám).
   const anyPending =
     [profile, residenceResource, debts, payments, usage].some((r) => r.pending) ||
@@ -388,6 +394,11 @@ export function StudentDashboardPage() {
         <section className="student-dashboard-card border-app-border bg-surface min-h-[360px] min-w-0 rounded-xl border p-4 xl:col-span-8">
           <h2 className="text-app text-sm font-semibold">{t('studentDashboard.usageChart')}</h2>
           <p className="text-app-muted mt-1">{t('studentDashboard.usageChartHint')}</p>
+          {usage.data?.visibleFrom && !usage.data.notCheckedIn && (
+            <p className="text-app-muted mt-1 text-xs">
+              {t('studentDashboard.usageSince', { time: formatDateTime(usage.data.visibleFrom) })}
+            </p>
+          )}
           <div className="mt-3 flex flex-wrap gap-4">
             <span className="text-primary flex items-center gap-1">
               <Zap size={14} />
@@ -404,7 +415,11 @@ export function StudentDashboardPage() {
             className="student-dashboard-chart-slot mt-3 h-60 min-w-0"
             skeleton={<DashboardChartSkeleton />}
           >
-            {!usage.data?.hasChartData ? (
+            {usage.data?.notCheckedIn ? (
+              <p className="student-dashboard-chart-empty text-app-muted grid min-h-60 place-items-center text-center">
+                {t('studentDashboard.usageNotCheckedIn')}
+              </p>
+            ) : !usage.data?.hasChartData ? (
               <p className="student-dashboard-chart-empty text-app-muted grid min-h-60 place-items-center">
                 {t('common.noData')}
               </p>
@@ -448,7 +463,8 @@ export function StudentDashboardPage() {
                         name={t('studentDashboard.electricity')}
                         dataKey="electricity"
                         className="fill-primary"
-                        barSize={16}
+                        hide={hideElectricity}
+                        barSize={20}
                         radius={[4, 4, 0, 0]}
                         isAnimationActive={false}
                       />
@@ -457,7 +473,8 @@ export function StudentDashboardPage() {
                         name={t('studentDashboard.water')}
                         dataKey="water"
                         className="fill-success"
-                        barSize={16}
+                        hide={hideWater}
+                        barSize={20}
                         radius={[4, 4, 0, 0]}
                         isAnimationActive={false}
                       />

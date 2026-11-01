@@ -31,6 +31,10 @@ export type StudentMonthlyUsage = {
   calculationBasis: string
   electricity: HourlyElectricity[]
   water: HourlyWater[]
+  /** Mốc bắt đầu xem số đo (giờ nhận phòng hiện tại, làm tròn giờ). Server cũ không trả trường này. */
+  visibleFrom?: string | null
+  visibleFromSource?: 'CHECK_IN' | 'RESIDENCY_RECORD' | null
+  residencyStatus?: 'CHECKED_IN' | 'NOT_CHECKED_IN'
 }
 
 export const studentUtilitiesApi = {

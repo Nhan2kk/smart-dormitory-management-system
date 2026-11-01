@@ -18,6 +18,16 @@ export function dashboardWindow(now: Date) {
   return { today, dates, months: [...new Set(dates.map((date) => date.slice(0, 7)))] }
 }
 
+/** Mốc bắt đầu xem số đo mới nhất trong các phản hồi (ms), null nếu không có. */
+function usageVisibleFrom(data: StudentMonthlyUsage[]) {
+  let latest: number | null = null
+  for (const month of data) {
+    const at = month.visibleFrom ? Date.parse(month.visibleFrom) : NaN
+    if (Number.isFinite(at) && (latest == null || at > latest)) latest = at
+  }
+  return latest
+}
+
 /**
  * Số đo là tiêu thụ cả phòng. null = thiếu số đo, 0 = đã đo được mức tiêu thụ bằng 0.
  * Mốc IoT là cuối khoảng đo: 00:00 thuộc khoảng đo của ngày trước (cùng quy tắc màn điện nước).
@@ -26,7 +36,16 @@ export function dashboardUsage(data: StudentMonthlyUsage[], now: Date) {
   // Chuyển phòng giữa hai lần gọi API: không cộng dữ liệu hai phòng thành một biểu đồ.
   if (new Set(data.map((month) => month.roomCode)).size > 1)
     throw new Error('Room changed while loading dashboard usage')
-  const { today, dates } = dashboardWindow(now)
+  const { today, dates: windowDates } = dashboardWindow(now)
+  const notCheckedIn = data.some((month) => month.residencyStatus === 'NOT_CHECKED_IN')
+  const visibleFrom = usageVisibleFrom(data)
+  // Ngày trước khi vào ở không phải "thiếu số đo": bỏ khỏi trục, chỉ vẽ từ ngày nhận phòng tới hôm nay.
+  const firstDate = visibleFrom == null ? null : dashboardDate(new Date(visibleFrom))
+  const dates = notCheckedIn
+    ? []
+    : firstDate == null
+      ? windowDates
+      : windowDates.filter((date) => date >= firstDate)
   const seen = { electricity: new Set<number>(), water: new Set<number>() }
   const days = new Map<string, { date: string; electricity: number | null; water: number | null }>()
   const totals: { electricity: number | null; water: number | null } = {
@@ -42,6 +61,9 @@ export function dashboardUsage(data: StudentMonthlyUsage[], now: Date) {
     if (
       !Number.isFinite(end) ||
       end > now.getTime() ||
+      notCheckedIn ||
+      // Server đã lọc; chặn thêm khoảng đo (end - 1h, end] chưa nằm hẳn sau mốc vào ở.
+      (visibleFrom != null && end <= visibleFrom) ||
       typeof quantity !== 'number' ||
       !Number.isFinite(quantity) ||
       quantity < 0
@@ -68,5 +90,7 @@ export function dashboardUsage(data: StudentMonthlyUsage[], now: Date) {
     chart: dates.map((date) => days.get(date) ?? { date, electricity: null, water: null }),
     hasChartData: days.size > 0,
     roomCode: data.at(-1)?.roomCode ?? null,
+    visibleFrom: visibleFrom == null ? null : new Date(visibleFrom).toISOString(),
+    notCheckedIn,
   }
 }

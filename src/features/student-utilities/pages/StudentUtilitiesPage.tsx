@@ -22,7 +22,8 @@ import type {
 } from '../../../common/types'
 import type { StudentMonthlyUsage } from '../api/student-utilities.api'
 import { studentUtilitiesApi } from '../api/student-utilities.api'
-import { aggregateUsage } from '../utils/usage'
+import { formatDateTime } from '../../../common/utils/date'
+import { aggregateUsage, firstVisibleMonth, stayStartDate } from '../utils/usage'
 import { useIotTelemetryRefresh } from '../../../common/hooks/useIotTelemetryRefresh'
 import { UtilityCalendar, UtilityMonthlyOverview } from '../components'
 import { StudentUtilitiesSkeleton } from '../components/StudentUtilitiesSkeleton'
@@ -30,7 +31,7 @@ import { StudentUtilitiesSkeleton } from '../components/StudentUtilitiesSkeleton
 const todayInVietnam = new Date(
   new Date().toLocaleString('en-US', { timeZone: 'Asia/Ho_Chi_Minh' }),
 )
-const availableMonths = Array.from({ length: 12 }, (_, index) => {
+const recentMonths = Array.from({ length: 12 }, (_, index) => {
   const date = new Date(todayInVietnam.getFullYear(), todayInVietnam.getMonth() - index, 1)
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`
 })
@@ -62,7 +63,7 @@ export function StudentUtilitiesPage() {
   const closeDaily = useCallback(() => setShowDaily(false), [])
   const { notify } = useAppStore()
   const [metric, setMetric] = useState<UtilityMetric>('electricity')
-  const [selectedMonth, setSelectedMonth] = useState(availableMonths[0])
+  const [selectedMonth, setSelectedMonth] = useState(recentMonths[0])
   const [selectedDate, setSelectedDate] = useState('')
   const [usage, setUsage] = useState<StudentMonthlyUsage | null>(null)
   const [loading, setLoading] = useState(true)
@@ -82,6 +83,16 @@ export function StudentUtilitiesPage() {
           },
     [usage, selectedMonth],
   )
+  // Mốc vào ở của phòng hiện tại (mọi phản hồi đều kèm): không cho chọn tháng trước tháng vào ở.
+  const [stay, setStay] = useState<{ visibleFrom: string | null; notCheckedIn: boolean } | null>(
+    null,
+  )
+  const availableMonths = useMemo(() => {
+    if (stay?.notCheckedIn) return recentMonths.slice(0, 1)
+    const first = firstVisibleMonth(stay?.visibleFrom)
+    return first ? recentMonths.filter((month) => month >= first) : recentMonths
+  }, [stay])
+  const firstStayDate = stayStartDate(stay?.visibleFrom)
   const selectedRecord = records.find((record) => record.date === selectedDate)
   const selectedMonthIndex = availableMonths.indexOf(selectedMonth)
 
@@ -94,6 +105,12 @@ export function StudentUtilitiesPage() {
       .then((result) => {
         if (cancelled) return
         setUsage(result)
+        // Server cũ không trả residencyStatus: giữ bộ chọn 12 tháng như trước.
+        if (result.residencyStatus)
+          setStay({
+            visibleFrom: result.visibleFrom ?? null,
+            notCheckedIn: result.residencyStatus === 'NOT_CHECKED_IN',
+          })
         const days = aggregateUsage(result, selectedMonth).records
         setSelectedDate(days.at(-1)?.date ?? '')
       })
@@ -114,7 +131,7 @@ export function StudentUtilitiesPage() {
 
   // Phòng của sinh viên vừa có số đo giờ mới (WebSocket): tải lại ngầm nếu đang xem tháng hiện tại.
   useIotTelemetryRefresh(() => {
-    if (selectedMonth !== availableMonths[0]) return
+    if (selectedMonth !== recentMonths[0]) return
     studentUtilitiesApi
       .getMonth(selectedMonth)
       .then(setUsage)
@@ -127,6 +144,15 @@ export function StudentUtilitiesPage() {
       new Date(year, month - 1, 1),
     )
   }
+
+  // Tháng đang chọn nằm trước tháng vào ở (vừa biết mốc): chuyển về tháng sớm nhất được xem.
+  useEffect(() => {
+    if (!availableMonths.includes(selectedMonth)) {
+      setSelectedMonth(availableMonths.at(-1) ?? recentMonths[0])
+      setSelectedDate('')
+      setShowDaily(false)
+    }
+  }, [availableMonths, selectedMonth])
 
   const selectMonth = (month: string) => {
     setSelectedMonth(month)
@@ -247,17 +273,22 @@ export function StudentUtilitiesPage() {
               className={`flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 ${usage[`${metric}EstimatedCost`] == null ? 'soft-warning' : 'bg-surface-muted text-app-muted'}`}
             >
               <Info size={15} className="shrink-0" aria-hidden="true" />
-              {usage[`${metric}PriceStatus`] === 'HISTORICAL_ROOM_UNVERIFIED'
-                ? t('studentUtilities.historicalRoomUnverified')
-                : usage[`${metric}EstimatedCost`] == null
-                  ? // Ghi rõ lý do: tháng này chưa có giá của loại này, hay phòng chưa đủ số đo.
-                    t(
-                      usage[`${metric}PriceStatus`] === 'MISSING'
-                        ? 'studentUtilities.priceMissing'
-                        : 'studentUtilities.readingsMissing',
-                      { resource: t(`studentUtilities.resources.${metric}`) },
-                    )
-                  : t('studentUtilities.roomEstimateNote')}
+              {usage.residencyStatus === 'NOT_CHECKED_IN'
+                ? t('studentUtilities.notCheckedIn')
+                : usage[`${metric}PriceStatus`] === 'HISTORICAL_ROOM_UNVERIFIED'
+                  ? t('studentUtilities.historicalRoomUnverified')
+                  : usage[`${metric}EstimatedCost`] == null
+                    ? // Ghi rõ lý do: tháng này chưa có giá của loại này, hay phòng chưa đủ số đo.
+                      t(
+                        usage[`${metric}PriceStatus`] === 'MISSING'
+                          ? 'studentUtilities.priceMissing'
+                          : 'studentUtilities.readingsMissing',
+                        { resource: t(`studentUtilities.resources.${metric}`) },
+                      )
+                    : t('studentUtilities.roomEstimateNote')}
+              {usage.residencyStatus !== 'NOT_CHECKED_IN' &&
+                usage.visibleFrom &&
+                ` ${t('studentUtilities.usageSince', { time: formatDateTime(usage.visibleFrom) })}`}
             </p>
           )}
 
@@ -279,6 +310,7 @@ export function StudentUtilitiesPage() {
                 metric={metric}
                 month={selectedMonth}
                 records={records}
+                firstStayDate={firstStayDate}
                 selectedDate={selectedDate}
                 locale={locale}
                 onSelectDate={(date) => {

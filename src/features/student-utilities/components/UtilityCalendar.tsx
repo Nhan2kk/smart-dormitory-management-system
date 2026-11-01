@@ -6,6 +6,8 @@ type UtilityCalendarProps = {
   metric: UtilityMetric
   month: string
   records: UtilityConsumptionRecord[]
+  /** Ngày bắt đầu ở (YYYY-MM-DD); ngày trước đó hiện "Chưa ở" thay vì như thiếu dữ liệu. */
+  firstStayDate?: string | null
   selectedDate: string
   locale: string
   onSelectDate: (date: string) => void
@@ -17,6 +19,7 @@ export function UtilityCalendar({
   metric,
   month,
   records,
+  firstStayDate = null,
   selectedDate,
   locale,
   onSelectDate,
@@ -107,6 +110,7 @@ export function UtilityCalendar({
           const value = record ? valueOf(record) : 0
           const date = `${month}-${String(day).padStart(2, '0')}`
           const selected = date === selectedDate
+          const beforeStay = firstStayDate != null && date < firstStayDate
           return (
             <button
               key={date}
@@ -114,7 +118,8 @@ export function UtilityCalendar({
               onClick={() => record && onSelectDate(date)}
               disabled={loading || !record}
               aria-pressed={selected}
-              className={`border-app-border relative flex aspect-square min-w-0 flex-col items-center justify-center border-r border-b p-0.5 text-center transition-colors ${!loading && record ? `${toneOf(value)} hover:brightness-95` : 'text-app-muted bg-surface'} ${!loading && selected ? 'ring-primary z-10 ring-2 ring-inset' : ''}`}
+              title={!loading && beforeStay ? t('studentUtilities.beforeStay') : undefined}
+              className={`border-app-border relative flex aspect-square min-w-0 flex-col items-center justify-center border-r border-b p-0.5 text-center transition-colors ${!loading && record ? `${toneOf(value)} hover:brightness-95` : 'text-app-muted bg-surface'} ${!loading && beforeStay ? 'opacity-40' : ''} ${!loading && selected ? 'ring-primary z-10 ring-2 ring-inset' : ''}`}
             >
               <strong className="relative text-[12px] leading-tight font-semibold">
                 <span className={loading ? 'invisible' : ''}>{day}</span>
@@ -122,10 +127,14 @@ export function UtilityCalendar({
               </strong>
               {loading ? (
                 <Skeleton className="mt-1 h-2 w-3/5" />
+              ) : record ? (
+                <span className="mt-0.5 max-w-full truncate text-[10px] leading-tight">
+                  {value.toLocaleString(locale, { maximumFractionDigits: 2 })} {unit}
+                </span>
               ) : (
-                record && (
+                beforeStay && (
                   <span className="mt-0.5 max-w-full truncate text-[10px] leading-tight">
-                    {value.toLocaleString(locale, { maximumFractionDigits: 2 })} {unit}
+                    {t('studentUtilities.beforeStay')}
                   </span>
                 )
               )}

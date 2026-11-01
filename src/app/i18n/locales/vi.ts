@@ -2978,6 +2978,8 @@ export const vi = {
     newNotifications: 'Thông báo mới',
     usageChart: 'Biểu đồ tiêu thụ tài nguyên',
     usageChartHint: 'Điện và nước trong 7 ngày gần nhất',
+    usageSince: 'Tính từ {{time}} (ngày nhận phòng)',
+    usageNotCheckedIn: 'Bạn chưa hoàn tất nhận phòng, chưa có dữ liệu tiêu thụ.',
     electricity: 'Điện (kWh)',
     water: 'Nước (m³)',
     payment: 'Thanh toán',
@@ -3007,6 +3009,9 @@ export const vi = {
     priceUnavailable: 'Chưa thể tính chi phí: thiếu giá có hiệu lực hoặc dữ liệu đo.',
     historicalRoomUnverified:
       'Chưa thể xác nhận phòng của bạn trong tháng cũ nên không hiển thị chi phí tham khảo.',
+    notCheckedIn: 'Bạn chưa hoàn tất nhận phòng, chưa có dữ liệu tiêu thụ.',
+    usageSince: 'Số đo tính từ {{time}} (ngày nhận phòng).',
+    beforeStay: 'Chưa ở',
     changeFromPrevious: '{{value}}% so với tháng trước',
     usageStatus: 'Tình trạng sử dụng',
     statusHint: 'Cùng duy trì thói quen tốt nhé!',

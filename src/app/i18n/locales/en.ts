@@ -2980,6 +2980,8 @@ export const en = {
     newNotifications: 'New notifications',
     usageChart: 'Resource consumption',
     usageChartHint: 'Electricity and water over the last 7 days',
+    usageSince: 'Since {{time}} (check-in time)',
+    usageNotCheckedIn: 'You have not completed room check-in yet, so there is no usage data.',
     electricity: 'Electricity (kWh)',
     water: 'Water (m³)',
     payment: 'Payment',
@@ -3012,6 +3014,9 @@ export const en = {
       'Cost cannot be calculated because an effective price or meter data is missing.',
     historicalRoomUnverified:
       'Your room for this past month cannot be verified, so no reference cost is shown.',
+    notCheckedIn: 'You have not completed room check-in yet, so there is no usage data.',
+    usageSince: 'Readings counted from {{time}} (check-in time).',
+    beforeStay: 'Before stay',
     changeFromPrevious: '{{value}}% from previous month',
     usageStatus: 'Usage status',
     statusHint: 'Keep up the good habits!',
