@@ -1,0 +1,77 @@
+import { ExternalLink, FileText, ScrollText } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
+import { Skeleton } from '../../../common/components/Motion'
+import { formatDate } from '../../../common/utils/date'
+import type { StudentRegulation } from '../../regulations/api/student-regulation.api'
+import { SectionTitle } from './HomeKeyDates'
+
+/** Các văn bản nội quy đã công bố; bấm vào mở file gốc ở tab mới. */
+export function HomeRegulations({
+  items,
+  loading,
+}: {
+  items: StudentRegulation[]
+  loading: boolean
+}) {
+  const { t } = useTranslation()
+  return (
+    <section className="student-home-card flex flex-col p-5">
+      <SectionTitle
+        icon={<ScrollText size={22} />}
+        title={t('studentPortal.home.regulations.title')}
+        hint={t('studentPortal.home.regulations.hint')}
+      />
+      {loading ? (
+        <div className="grid gap-2 sm:grid-cols-2">
+          {[0, 1, 2, 3].map((index) => (
+            <Skeleton key={index} className="h-[68px] w-full rounded-xl" />
+          ))}
+        </div>
+      ) : items.length === 0 ? (
+        <p className="text-app-muted my-auto py-6 text-center text-sm">
+          {t('studentPortal.home.regulations.empty')}
+        </p>
+      ) : (
+        <ul className="grid gap-2 sm:grid-cols-2">
+          {items.map((item) => {
+            const body = (
+              <>
+                <span className="student-home-doc-icon">
+                  <FileText size={20} />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="text-app line-clamp-2 block text-sm leading-5 font-semibold">
+                    {item.title}
+                  </span>
+                  <span className="text-app-muted block truncate text-xs">
+                    {item.categoryName || t('studentPortal.home.regulations.general')}
+                    {item.updatedAt &&
+                      ` · ${t('studentPortal.home.regulations.updated', { date: formatDate(item.updatedAt) })}`}
+                  </span>
+                </span>
+                {item.fileUrl && <ExternalLink size={15} className="text-app-muted shrink-0" />}
+              </>
+            )
+            return (
+              <li key={item.id}>
+                {item.fileUrl ? (
+                  <a
+                    href={item.fileUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    title={t('studentPortal.home.regulations.open')}
+                    className="student-home-doc"
+                  >
+                    {body}
+                  </a>
+                ) : (
+                  <span className="student-home-doc">{body}</span>
+                )}
+              </li>
+            )
+          })}
+        </ul>
+      )}
+    </section>
+  )
+}

@@ -1,25 +1,8 @@
-import {
-  ArrowUpRight,
-  BellRing,
-  Check,
-  CheckCheck,
-  CheckCircle2,
-  Clock3,
-  Info,
-  Megaphone,
-  Search,
-  ShieldAlert,
-  TriangleAlert,
-  UserRound,
-  Wrench,
-  X,
-} from 'lucide-react'
+import { BellRing, Search } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from 'react-router'
 import { useNotificationStore } from '../../../app/store/notification.store'
 import { useAuthStore } from '../../../app/store/auth.store'
-import { useAppStore } from '../../../app/store'
 import {
   Button,
   PageSkeleton,
@@ -27,39 +10,23 @@ import {
   Skeleton,
   SkeletonList,
 } from '../../../common/components'
-import type { NotificationKind, SystemNotification } from '../../../common/types'
+import type { SystemNotification } from '../../../common/types'
 import { formatDateTime } from '../../../common/utils/date'
+import { NotificationDetailDialog } from '../components/NotificationDetailDialog'
+import { StudentNotificationInbox } from '../components/StudentNotificationInbox'
+import {
+  kindPresentation,
+  matchesFilter,
+  type InboxFilter,
+} from '../utils/notification-presentation'
 
-type InboxFilter = 'all' | 'unread' | 'important' | 'system' | 'announcement' | 'manual'
 type SortOrder = 'newest' | 'oldest'
 
 const FILTERS: InboxFilter[] = ['all', 'unread', 'important', 'system', 'announcement', 'manual']
 
-const kindPresentation: Record<
-  NotificationKind,
-  { icon: typeof Info; iconClass: string; labelClass: string }
-> = {
-  info: { icon: Info, iconClass: 'soft-primary', labelClass: 'soft-primary' },
-  success: { icon: CheckCircle2, iconClass: 'soft-success', labelClass: 'soft-success' },
-  warning: { icon: TriangleAlert, iconClass: 'soft-warning', labelClass: 'soft-warning' },
-  danger: { icon: ShieldAlert, iconClass: 'soft-danger', labelClass: 'soft-danger' },
-  system: { icon: Wrench, iconClass: 'soft-secondary', labelClass: 'soft-secondary' },
-}
-
-function matchesFilter(item: SystemNotification, filter: InboxFilter) {
-  if (filter === 'unread') return !item.isRead
-  if (filter === 'important') return item.priority === 'IMPORTANT' || item.priority === 'URGENT'
-  if (filter === 'system') return item.sourceType === 'SYSTEM'
-  if (filter === 'announcement') return item.sourceType === 'ANNOUNCEMENT'
-  if (filter === 'manual') return item.sourceType === 'MANUAL'
-  return true
-}
-
 export function NotifyInboxPage() {
   const { user } = useAuthStore()
-  const { notify } = useAppStore()
   const { t, i18n } = useTranslation()
-  const navigate = useNavigate()
   const { notifications, loading, socketConnected, markAsRead, acknowledge, hasMore, loadMore } =
     useNotificationStore()
   const [filter, setFilter] = useState<InboxFilter>('all')
@@ -113,8 +80,10 @@ export function NotifyInboxPage() {
     if (!notification.isRead) void markAsRead(notification.id)
   }
 
-  const formatDate = (value: string, includeSeconds = false) =>
-    formatDateTime(value, { seconds: includeSeconds })
+  const formatDate = (value: string) => formatDateTime(value, { seconds: false })
+
+  // Sinh viên dùng hộp thư dạng website; quản lý và nhân viên giữ màn hình cũ.
+  if (user?.role === 'STUDENT') return <StudentNotificationInbox />
 
   // Chưa có thông báo nào và đang tải: cả trang là khung chờ (ô tìm kiếm, bộ lọc, danh sách, phân trang).
   if (loading && notifications.length === 0)
@@ -277,144 +246,11 @@ export function NotifyInboxPage() {
       </section>
 
       {selected && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={t('notifyInbox.details.title')}
-          className="mobile-overlay fixed inset-0 z-[80] grid place-items-center p-4"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) setSelectedId(null)
-          }}
-        >
-          <section className="bg-surface border-app-border max-h-[92vh] w-full max-w-3xl overflow-hidden rounded-2xl border shadow-2xl">
-            <header className="border-app-border flex items-center justify-between border-b px-5 py-4">
-              <h2 className="text-app text-base font-semibold">{t('notifyInbox.details.title')}</h2>
-              <button
-                type="button"
-                onClick={() => setSelectedId(null)}
-                className="text-app-muted interactive-muted grid h-9 w-9 place-items-center rounded-lg"
-                aria-label={t('common.close')}
-              >
-                <X size={19} />
-              </button>
-            </header>
-            <div className="app-scrollbar max-h-[calc(92vh-132px)] overflow-y-auto p-5">
-              <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
-                {(() => {
-                  const presentation = kindPresentation[selected.kind]
-                  const Icon = presentation.icon
-                  return (
-                    <span
-                      className={`grid h-16 w-16 shrink-0 place-items-center rounded-2xl ${presentation.iconClass}`}
-                    >
-                      <Icon size={29} />
-                    </span>
-                  )
-                })()}
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap gap-2">
-                    <span
-                      className={`${kindPresentation[selected.kind].labelClass} rounded-full px-2.5 py-1 text-[12px] font-semibold`}
-                    >
-                      {t(`notifyInbox.kinds.${selected.kind}`)}
-                    </span>
-                    <span className="bg-surface-muted text-app-muted rounded-full px-2.5 py-1 text-[12px] font-semibold">
-                      {t(`notifyInbox.sources.${selected.sourceType}`)}
-                    </span>
-                  </div>
-                  <h3 className="text-app mt-2 text-xl font-semibold">{selected.title}</h3>
-                  <p className="text-app-muted mt-2 flex items-center gap-2">
-                    <Clock3 size={15} /> {formatDate(selected.sentAt, true)}
-                  </p>
-                </div>
-                <div
-                  className={
-                    selected.isRead
-                      ? 'soft-success rounded-xl px-4 py-3'
-                      : 'soft-primary rounded-xl px-4 py-3'
-                  }
-                >
-                  <p className="flex items-center gap-2 font-semibold">
-                    {selected.isRead ? <Check size={16} /> : <Info size={16} />}
-                    {t(selected.isRead ? 'notifyInbox.details.read' : 'notifyInbox.details.unread')}
-                  </p>
-                </div>
-              </div>
-
-              <div className="border-app-border mt-5 border-t pt-5">
-                <h4 className="text-app font-semibold">{t('notifyInbox.details.content')}</h4>
-                <p className="text-app mt-3 whitespace-pre-wrap text-sm leading-7">
-                  {selected.content}
-                </p>
-              </div>
-
-              <div className="border-app-border mt-5 border-t pt-5">
-                <h4 className="text-app font-semibold">{t('notifyInbox.details.general')}</h4>
-                <dl className="mt-3 grid gap-4 sm:grid-cols-2">
-                  <div>
-                    <dt className="text-app-muted">{t('notifyInbox.details.priority')}</dt>
-                    <dd className="text-app mt-1 font-medium">
-                      {t(`notifyInbox.priorities.${selected.priority}`)}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="text-app-muted">{t('notifyInbox.details.sender')}</dt>
-                    <dd className="text-app mt-1 flex items-center gap-2 font-medium">
-                      <UserRound size={15} />
-                      {selected.createdByName ?? t('notifyInbox.details.automaticSystem')}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="text-app-muted">{t('notifyInbox.details.source')}</dt>
-                    <dd className="text-app mt-1 flex items-center gap-2 font-medium">
-                      <Megaphone size={15} /> {t(`notifyInbox.sources.${selected.sourceType}`)}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="text-app-muted">{t('notifyInbox.details.sentAt')}</dt>
-                    <dd className="text-app mt-1 font-medium">
-                      {formatDate(selected.sentAt, true)}
-                    </dd>
-                  </div>
-                </dl>
-              </div>
-            </div>
-            <footer className="border-app-border flex flex-wrap justify-end gap-2 border-t px-5 py-4">
-              {selected.requiresAcknowledgement && !selected.acknowledgedAt && (
-                <Button variant="secondary" onClick={() => void acknowledge(selected.id)}>
-                  <span className="flex items-center gap-2">
-                    <CheckCheck size={16} /> {t('notifications.acknowledge')}
-                  </span>
-                </Button>
-              )}
-              {selected.targetPath && (
-                <Button
-                  variant="secondary"
-                  onClick={() => {
-                    const path = selected.targetPath!
-                    const permitted =
-                      path.startsWith('/') &&
-                      !path.startsWith('//') &&
-                      (user?.role === 'STUDENT'
-                        ? path.startsWith('/student/')
-                        : !path.startsWith('/student/'))
-                    if (permitted) {
-                      setSelectedId(null)
-                      void navigate(path)
-                    } else {
-                      notify('Đường dẫn thông báo không dành cho tài khoản này.', 'warning')
-                    }
-                  }}
-                >
-                  <span className="flex items-center gap-2">
-                    <ArrowUpRight size={16} /> {t('notifications.open')}
-                  </span>
-                </Button>
-              )}
-              <Button onClick={() => setSelectedId(null)}>{t('common.close')}</Button>
-            </footer>
-          </section>
-        </div>
+        <NotificationDetailDialog
+          notification={selected}
+          onAcknowledge={(id) => void acknowledge(id)}
+          onClose={() => setSelectedId(null)}
+        />
       )}
     </div>
   )

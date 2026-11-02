@@ -1,3 +1,4 @@
+import { StudentSectionHeader } from '../../../common/layouts/student-portal/StudentSectionHeader'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
@@ -26,6 +27,14 @@ export function ChatAiPage() {
     [user?.fullName, user?.username],
   )
 
+  // Sinh viên dùng đầu trang kiểu website của cổng sinh viên; quản lý giữ tiêu đề cũ.
+  const title =
+    user?.role === 'STUDENT' ? (
+      <StudentSectionHeader itemId="student-chat-assistant" title={t('chatAssistant.title')} />
+    ) : (
+      <h1 className="text-app text-[22px] font-semibold">{t('chatAssistant.title')}</h1>
+    )
+
   useEffect(() => {
     if (chat.loadError) notify(getErrorMessage(chat.loadError), 'error')
   }, [chat.loadError, notify])
@@ -34,9 +43,7 @@ export function ChatAiPage() {
   if (chat.isLoadingBootstrap) {
     return (
       <PageSkeleton className="relative flex h-full min-h-0 flex-col gap-3 text-[13px]">
-        <header className="flex h-14 shrink-0 items-center">
-          <h1 className="text-app text-[22px] font-semibold">{t('chatAssistant.title')}</h1>
-        </header>
+        <header className="flex min-h-14 shrink-0 items-center">{title}</header>
         <div className="relative flex min-h-0 flex-1 gap-3">
           <SkeletonList items={7} className="hidden shrink-0 lg:flex lg:w-[320px] xl:w-[360px]" />
           <section className="border-app-border bg-surface flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-xl border">
@@ -71,9 +78,7 @@ export function ChatAiPage() {
 
   return (
     <div className="relative flex h-full min-h-0 flex-col gap-3 text-[13px]">
-      <header className="shrink-0 h-14 flex items-center">
-        <h1 className="text-app text-[22px] font-semibold">{t('chatAssistant.title')}</h1>
-      </header>
+      <header className="flex min-h-14 shrink-0 items-center">{title}</header>
       <div className="relative flex min-h-0 flex-1 gap-3">
         <ChatConversationList
           conversations={chat.conversations}

@@ -28,7 +28,7 @@
   transform: scaleX(-1);
 }
 
-/* Biểu tượng trạng thái có vòng nhạt và các chấm "pháo giấy" bật ra khi mở màn. */
+/* Biểu tượng cho trạng thái đang xử lý hoặc chưa đăng ký. */
 .ci-badge {
   position: relative;
   display: grid;
@@ -49,22 +49,9 @@
   background: color-mix(in srgb, var(--stat-tone) 14%, var(--color-surface));
   animation: ci-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
 }
-.ci-confetti {
-  position: absolute;
-  width: 10px;
-  height: 4px;
-  border-radius: 2px;
-  animation: ci-confetti 0.7s ease-out 0.15s backwards;
-}
 @keyframes ci-pop {
   from {
     transform: scale(0.5);
-    opacity: 0;
-  }
-}
-@keyframes ci-confetti {
-  from {
-    transform: translate(var(--ci-from-x, 0), var(--ci-from-y, 0)) rotate(0deg) scale(0.3);
     opacity: 0;
   }
 }
@@ -94,8 +81,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ci-badge-core,
-  .ci-confetti {
+  .ci-badge-core {
     animation: none;
   }
 }

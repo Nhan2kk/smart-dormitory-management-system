@@ -1,0 +1,465 @@
+/* Trung tâm trợ giúp của cổng sinh viên. Màu lấy từ màu hệ thống (--color-primary trong .student-portal). */
+
+.student-help {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 32px;
+}
+
+/* Dải đầu trang tràn hết chiều ngang, nền nhạt theo màu hệ thống. */
+.student-help-hero {
+  margin: -16px calc(50% - 50vw) 0;
+  padding: 44px 16px 36px;
+  text-align: center;
+  background:
+    radial-gradient(
+      ellipse at 50% -20%,
+      color-mix(in srgb, var(--color-primary) 14%, transparent),
+      transparent 65%
+    ),
+    color-mix(in srgb, var(--color-primary) 5%, var(--color-surface));
+}
+
+.student-help .student-help-title {
+  margin-top: 10px;
+  color: var(--color-primary);
+  font-size: clamp(1.75rem, 3vw, 2.4rem) !important;
+  font-weight: 800;
+  line-height: 1.15 !important;
+  letter-spacing: -0.03em;
+}
+
+.student-help-search {
+  display: flex;
+  align-items: center;
+  max-width: 760px;
+  height: 56px;
+  margin: 24px auto 0;
+  padding: 6px;
+  border-radius: 16px;
+  background: var(--color-surface);
+  box-shadow:
+    0 0 0 1px rgb(15 23 42 / 6%),
+    0 12px 30px -14px color-mix(in srgb, var(--color-primary) 45%, transparent);
+}
+
+.student-help-search:focus-within {
+  box-shadow:
+    0 0 0 2px color-mix(in srgb, var(--color-primary) 45%, transparent),
+    0 12px 30px -14px color-mix(in srgb, var(--color-primary) 45%, transparent);
+}
+
+.student-help-search-button {
+  display: grid;
+  height: 100%;
+  place-items: center;
+  padding-inline: 14px;
+  border-radius: 12px;
+  color: var(--color-on-primary);
+  background: var(--color-primary);
+  font-size: 15px;
+  font-weight: 600;
+  transition: opacity 150ms ease;
+}
+
+.student-help-search-button:hover {
+  opacity: 0.9;
+}
+
+@media (min-width: 640px) {
+  .student-help-search-button {
+    padding-inline: 24px;
+  }
+}
+
+.student-help-chip {
+  padding: 6px 14px;
+  border-radius: 999px;
+  color: var(--color-primary);
+  background: var(--color-surface);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-primary) 14%, transparent);
+  font-weight: 500;
+  transition: background-color 150ms ease;
+}
+
+.student-help-chip:hover {
+  background: color-mix(in srgb, var(--color-primary) 8%, var(--color-surface));
+}
+
+/* Nội dung chính và cột hỗ trợ bên phải. */
+.student-help-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px;
+  margin-top: 32px;
+}
+
+@media (min-width: 1024px) {
+  .student-help-body {
+    grid-template-columns: minmax(0, 1fr) 340px;
+    align-items: start;
+  }
+}
+
+.student-help-heading {
+  color: var(--color-app);
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.student-help-topics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 18px;
+}
+
+@media (min-width: 1280px) {
+  .student-help-topics {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.student-help-topic {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 18px;
+  border-radius: 18px;
+  background: var(--color-surface);
+  text-align: left;
+  box-shadow:
+    0 0 0 1px rgb(15 23 42 / 5%),
+    0 2px 6px rgb(15 23 42 / 6%),
+    0 12px 28px -16px rgb(15 23 42 / 24%);
+  transition:
+    transform 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.student-help-topic:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--color-primary) 18%, transparent),
+    0 18px 36px -16px color-mix(in srgb, var(--color-primary) 55%, transparent);
+}
+
+.student-help-topic-icon {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 14px;
+  color: var(--color-primary);
+  background: color-mix(in srgb, var(--color-primary) 12%, var(--color-surface));
+}
+
+.student-help-faq {
+  border-radius: 14px;
+  background: var(--color-surface);
+  box-shadow:
+    0 0 0 1px rgb(15 23 42 / 6%),
+    0 2px 6px rgb(15 23 42 / 4%);
+  transition: box-shadow 150ms ease;
+}
+
+.student-help-faq.is-open {
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--color-primary) 22%, transparent),
+    0 10px 24px -14px color-mix(in srgb, var(--color-primary) 45%, transparent);
+}
+
+.student-help-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin-top: 18px;
+  padding: 36px 16px;
+  border-radius: 18px;
+  color: var(--color-app-muted);
+  background: color-mix(in srgb, var(--color-primary) 4%, var(--color-surface));
+  font-size: 14px;
+}
+
+/* Cột hỗ trợ: dính theo khi cuộn trên màn rộng. */
+.student-help-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+@media (min-width: 1024px) {
+  .student-help-sidebar {
+    position: sticky;
+    top: 84px;
+  }
+}
+
+.student-help-support,
+.student-help-prepare {
+  padding: 22px;
+  border-radius: 20px;
+}
+
+.student-help-support {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  background: linear-gradient(
+    150deg,
+    color-mix(in srgb, var(--color-primary) 10%, var(--color-surface)),
+    color-mix(in srgb, var(--color-primary) 3%, var(--color-surface))
+  );
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-primary) 12%, transparent);
+}
+
+.student-help-primary,
+.student-help-secondary {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 48px;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  transition:
+    opacity 150ms ease,
+    background-color 150ms ease;
+}
+
+.student-help-primary {
+  margin-top: 18px;
+  color: var(--color-on-primary);
+  background: var(--color-primary);
+}
+
+.student-help-primary:hover {
+  opacity: 0.9;
+}
+
+.student-help-secondary {
+  margin-top: 10px;
+  color: var(--color-primary);
+  background: var(--color-surface);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-primary) 30%, transparent);
+}
+
+.student-help-secondary:hover {
+  background: color-mix(in srgb, var(--color-primary) 6%, var(--color-surface));
+}
+
+.student-help-prepare {
+  background: var(--color-surface);
+  box-shadow:
+    0 0 0 1px rgb(15 23 42 / 6%),
+    0 12px 28px -18px rgb(15 23 42 / 22%);
+}
+
+.student-help-check {
+  display: grid;
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 999px;
+  color: var(--color-primary);
+  background: color-mix(in srgb, var(--color-primary) 12%, var(--color-surface));
+}
+
+[data-theme='dark'] .student-help-topic,
+[data-theme='dark'] .student-help-faq,
+[data-theme='dark'] .student-help-prepare {
+  background: color-mix(in srgb, var(--color-surface-muted) 40%, var(--color-surface));
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 5%),
+    0 12px 28px -14px rgb(0 0 0 / 70%);
+}
+
+.student-help-topic-icon.is-large {
+  width: 64px;
+  height: 64px;
+  border-radius: 18px;
+}
+
+/* Nhãn số bước trên thẻ chủ đề và đầu bài viết. */
+.student-help-step-chip {
+  display: inline-flex;
+  padding: 2px 10px;
+  border-radius: 999px;
+  color: var(--color-app-muted);
+  background: var(--color-surface-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* ── Bài hướng dẫn chi tiết ─────────────────────────────── */
+
+.student-help-crumbs {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-primary);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.student-help-article-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+  margin-top: 18px;
+}
+
+.student-help .student-help-article-title {
+  color: var(--color-app);
+  font-size: clamp(1.5rem, 2.4vw, 2rem) !important;
+  font-weight: 800;
+  line-height: 1.2 !important;
+  letter-spacing: -0.02em;
+}
+
+.student-help-article-card {
+  margin-top: 24px;
+  padding: 24px;
+  border-radius: 20px;
+  background: var(--color-surface);
+  box-shadow:
+    0 0 0 1px rgb(15 23 42 / 6%),
+    0 14px 32px -20px rgb(15 23 42 / 24%);
+}
+
+/* Các bước dạng dòng thời gian: số trong vòng tròn, nối nhau bằng đường dọc. */
+.student-help-steps {
+  margin-top: 18px;
+}
+
+.student-help-steps li {
+  position: relative;
+  display: flex;
+  gap: 16px;
+  padding-bottom: 20px;
+}
+
+.student-help-steps li:last-child {
+  padding-bottom: 0;
+}
+
+.student-help-steps li:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  top: 36px;
+  bottom: 4px;
+  left: 17px;
+  width: 2px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--color-primary) 18%, transparent);
+}
+
+.student-help-step-number {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 999px;
+  color: var(--color-on-primary);
+  background: var(--color-primary);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.student-help-note {
+  display: flex;
+  gap: 12px;
+  margin-top: 24px;
+  padding: 16px 18px;
+  border-radius: 14px;
+  color: var(--color-warning);
+  background: color-mix(in srgb, var(--color-warning) 10%, var(--color-surface));
+}
+
+.student-help-primary.student-help-open {
+  display: inline-flex;
+  width: auto;
+  margin-top: 24px;
+  padding-inline: 22px;
+}
+
+.student-help-related {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  margin-top: 14px;
+}
+
+@media (min-width: 768px) {
+  .student-help-related {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.student-help-topic.is-compact {
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+}
+
+.student-help-topic.is-compact .student-help-topic-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+}
+
+.student-help-feedback {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 28px;
+  padding: 18px 20px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--color-primary) 5%, var(--color-surface));
+}
+
+.student-help-feedback-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding-inline: 14px;
+  border-radius: 999px;
+  color: var(--color-app);
+  background: var(--color-surface);
+  box-shadow: 0 0 0 1px var(--color-app-border);
+  font-size: 13px;
+  font-weight: 600;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+.student-help-feedback-button:hover {
+  color: var(--color-primary);
+}
+
+.student-help-feedback-button.is-active {
+  color: var(--color-on-primary);
+  background: var(--color-primary);
+  box-shadow: none;
+}
+
+[data-theme='dark'] .student-help-article-card {
+  background: color-mix(in srgb, var(--color-surface-muted) 40%, var(--color-surface));
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 5%),
+    0 12px 28px -14px rgb(0 0 0 / 70%);
+}

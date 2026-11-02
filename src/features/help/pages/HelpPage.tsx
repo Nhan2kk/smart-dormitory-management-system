@@ -11,6 +11,7 @@ import { hasPermission } from '../../../common/utils/permission'
 import { HelpOverview } from '../components/HelpOverview'
 import { HelpArticleView } from '../components/HelpArticleView'
 import { HelpSupportCard } from '../components/HelpSupportCard'
+import { StudentHelpCenter } from '../components/StudentHelpCenter'
 import { HELP_ARTICLES } from '../data/articles'
 import { HelpIcon } from '../components/HelpIcon'
 import { HelpIllustration } from '../components/HelpIllustration'
@@ -24,6 +25,8 @@ export function HelpPage() {
   const [params, setParams] = useSearchParams()
   const [feedback, setFeedback] = useState<HelpFeedback>({})
   if (!user) return null
+  // Sinh viên dùng trung tâm trợ giúp dạng website; quản lý và nhân viên giữ màn hình cũ.
+  if (user.role === 'STUDENT') return <StudentHelpCenter user={user} />
   const articles = HELP_ARTICLES.filter((article) => article.role === user.role)
   const topic = params.get('topic')
   const selected = articles.find((article) => article.id === topic)

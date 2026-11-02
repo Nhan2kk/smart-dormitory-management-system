@@ -4,18 +4,21 @@ import { PERMISSIONS } from '../../../common/constants/permissions'
 import { hasPermission } from '../../../common/utils/permission'
 import { useIotTelemetryRefresh } from '../../../common/hooks/useIotTelemetryRefresh'
 import { useNotifyRefresh } from '../../../common/hooks/useNotifyRefresh'
+import { isNotFoundError } from '../../../common/services/interceptor'
 import { debtApi } from '../../bills/api/debt.api'
+import { registrationApi } from '../../dormitory-registration/api/registration.api'
 import { getStudentProfile } from '../../profile/api/profile.api'
 import { residencyRecordApi } from '../../records/api/residency-record.api'
+import { roomUtilityApi } from '../../room-utilities/api/room-utility.api'
+import { studentRegulationApi } from '../../regulations/api/student-regulation.api'
 import { studentUtilitiesApi } from '../../student-utilities/api/student-utilities.api'
-import { isNotFoundError } from '../../../common/services/interceptor'
 import { dashboardDate, dashboardUsage, dashboardWindow } from '../utils/dashboard-usage'
 import { useDashboardResource } from './useDashboardResource'
 
 export function useStudentDashboard() {
   const { user } = useAuthStore()
   const [now, setNow] = useState(() => new Date())
-  // Trang để mở qua ngày mới vẫn cập nhật hạn ở và khung 7 ngày theo giờ Việt Nam.
+  // Trang để mở qua ngày/tháng mới vẫn tính đúng tháng hiện tại theo giờ Việt Nam.
   useEffect(() => {
     const refreshTime = () => setNow(new Date())
     const timer = window.setInterval(refreshTime, 60_000)
@@ -27,6 +30,7 @@ export function useStudentDashboard() {
   }, [])
   const key = user?.id ?? ''
   const billingAllowed = hasPermission(user, PERMISSIONS.BILL_READ)
+  const registrationAllowed = hasPermission(user, PERMISSIONS.REGISTRATION_READ)
   const profile = useDashboardResource(
     key,
     hasPermission(user, PERMISSIONS.STUDENT_READ),
@@ -34,6 +38,13 @@ export function useStudentDashboard() {
   )
   const residence = useDashboardResource(key, hasPermission(user, PERMISSIONS.RESIDENCY_READ), () =>
     residencyRecordApi.getMine(),
+  )
+  // Đợt đăng ký và đơn hiện tại quyết định trạng thái trang chủ khi sinh viên chưa có phòng.
+  const campaign = useDashboardResource(key, registrationAllowed, () =>
+    registrationApi.getCurrentCampaign(),
+  )
+  const registration = useDashboardResource(key, registrationAllowed, () =>
+    registrationApi.getMine(),
   )
   const debts = useDashboardResource(key, billingAllowed, () => debtApi.summary())
   const payments = useDashboardResource(key, billingAllowed, () =>
@@ -50,15 +61,51 @@ export function useStudentDashboard() {
       throw error
     }
   })
+  // Server chưa có API nội quy cho sinh viên thì coi như chưa có văn bản, không báo lỗi trên trang chủ.
+  const regulations = useDashboardResource(
+    key,
+    hasPermission(user, PERMISSIONS.REGULATION_READ),
+    () =>
+      studentRegulationApi
+        .search(6)
+        .then((page) => page.content)
+        .catch(() => []),
+  )
+  // Lịch chốt điện nước đang áp dụng; lỗi hoặc chưa cấu hình thì bỏ qua mốc chốt hóa đơn.
+  const utilityPolicy = useDashboardResource(key, billingAllowed, () =>
+    roomUtilityApi
+      .policy()
+      .then((policy) => policy.schedule)
+      .catch(() => null),
+  )
   useIotTelemetryRefresh(usage.reload)
   useNotifyRefresh(
-    ['/student/debts', '/student/requests', '/student/residency-record', '/student/utilities'],
+    [
+      '/student/debts',
+      '/student/register-dorm',
+      '/student/residency-record',
+      '/student/check-in',
+      '/student/utilities',
+    ],
     () => {
       residence.reload()
+      registration.reload()
+      campaign.reload()
       debts.reload()
       payments.reload()
       usage.reload()
     },
   )
-  return { profile, residence, debts, payments, usage, now }
+  return {
+    profile,
+    residence,
+    campaign,
+    registration,
+    debts,
+    payments,
+    usage,
+    regulations,
+    utilityPolicy,
+    now,
+  }
 }

@@ -1,3 +1,4 @@
+import { StudentSectionHeader } from '../../../common/layouts/student-portal/StudentSectionHeader'
 import { Skeleton } from '../../../common/components/Motion'
 import {
   ArrowRight,
@@ -198,7 +199,10 @@ export function StudentResidencyRecordPage() {
     >
       {/* Header */}
       <header className="flex shrink-0 flex-wrap items-center justify-between gap-2">
-        <h1 className="text-app text-[22px] font-semibold">{t('records.student.title')}</h1>
+        <StudentSectionHeader
+          itemId="student-residency-record"
+          title={t('records.student.title')}
+        />
         <div className="flex flex-wrap items-center gap-2">
           {activeRecord && (
             <button

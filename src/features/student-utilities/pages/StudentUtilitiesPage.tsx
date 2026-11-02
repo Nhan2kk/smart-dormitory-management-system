@@ -1,3 +1,4 @@
+import { StudentSectionHeader } from '../../../common/layouts/student-portal/StudentSectionHeader'
 import { StudentRoomUtilityPanel } from '../../room-utilities/StudentRoomUtilityPanel'
 import { UtilityDailyDialog } from '../components/UtilityDailyDialog'
 import { RoomUtilityPolicyPanel } from '../../room-utilities/components/RoomUtilityPolicyPanel'
@@ -199,9 +200,7 @@ export function StudentUtilitiesPage() {
       ) : (
         <>
           <header className="flex min-h-11 shrink-0 flex-wrap items-center justify-between gap-2">
-            <h1 className="text-app flex items-center gap-2 text-[22px] font-semibold">
-              {t('studentUtilities.title')}
-            </h1>
+            <StudentSectionHeader itemId="student-utilities" title={t('studentUtilities.title')} />
             <div className="flex gap-3">
               <label className="border-app-border bg-surface focus-group relative flex min-w-52 items-center gap-2 rounded-lg border px-3 py-2">
                 <CalendarDays className="text-primary" size={18} />

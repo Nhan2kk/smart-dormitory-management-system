@@ -16,6 +16,8 @@ export interface DropdownProps {
   placeholder?: string
   placement?: 'bottom' | 'top'
   icon?: LucideIcon
+  /** Nhãn đứng trước giá trị trên nút chọn (vd "Nguồn:"); danh sách lựa chọn không hiện nhãn này. */
+  prefix?: string
 }
 
 export function Dropdown({
@@ -26,6 +28,7 @@ export function Dropdown({
   placeholder = 'Chọn...',
   placement = 'bottom',
   icon: Icon,
+  prefix,
 }: DropdownProps) {
   const [isOpen, setIsOpen] = useState(false)
   const [anchor, setAnchor] = useState<HTMLButtonElement | null>(null)
@@ -50,6 +53,7 @@ export function Dropdown({
             </div>
           )}
           <span className="truncate font-medium">
+            {prefix && <span className="font-normal">{prefix} </span>}
             {selectedOption ? selectedOption.label : placeholder}
           </span>
         </div>

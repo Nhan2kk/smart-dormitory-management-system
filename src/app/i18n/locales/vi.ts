@@ -1,8 +1,10 @@
+import { studentPortalVi } from './student-portal'
 import { observabilityVi } from './observability.vi'
 import { helpVi } from './help.vi'
 import { managementUpdatesVi } from './management-updates'
 import { chatDatabaseVi } from './chat-database'
 export const vi = {
+  studentPortal: studentPortalVi,
   chatDatabase: chatDatabaseVi,
   ...managementUpdatesVi,
   observability: observabilityVi,

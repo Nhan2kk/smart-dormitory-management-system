@@ -1,3 +1,4 @@
+import { StudentSectionHeader } from '../../../common/layouts/student-portal/StudentSectionHeader'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Skeleton } from '../../../common/components/Motion'
@@ -17,7 +18,7 @@ export function DormRegistrationSkeleton() {
   return (
     <div className="flex h-full flex-col gap-3 overflow-hidden" aria-busy="true">
       <header className="flex h-14 shrink-0 items-center justify-between gap-4">
-        <h1 className="text-app text-[22px] font-semibold">{t('dormRegistration.title')}</h1>
+        <StudentSectionHeader itemId="register-dorm" title={t('dormRegistration.title')} />
       </header>
       <span role="status" className="sr-only">
         {t('common.loading')}

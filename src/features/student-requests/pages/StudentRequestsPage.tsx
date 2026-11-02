@@ -1,3 +1,4 @@
+import { StudentSectionHeader } from '../../../common/layouts/student-portal/StudentSectionHeader'
 import { TabButton } from '../../../common/components/Tabs'
 import { DatePicker } from '../../../common/components/DateTimePicker'
 import { FilePreviewLink } from '../../../common/components/FilePreview/FilePreview'
@@ -602,7 +603,7 @@ export function StudentRequestsPage() {
     <section className="flex h-full min-h-0 flex-col gap-3 overflow-hidden text-[13px]">
       <header className="flex h-14 shrink-0 items-center justify-between gap-3">
         <div>
-          <h1 className="text-app text-[22px] font-semibold">{t('studentRequests.title')}</h1>
+          <StudentSectionHeader itemId="student-requests" title={t('studentRequests.title')} />
         </div>
         {allowedKinds.length > 0 && (
           <Button onClick={openCreate} disabled={isResident === null}>

@@ -1,3 +1,4 @@
+import { StudentSectionHeader } from '../../../common/layouts/student-portal/StudentSectionHeader'
 import { useTranslation } from 'react-i18next'
 import { PageSkeleton, Skeleton } from '../../../common/components/Motion'
 import type { CheckInView } from '../utils/check-in-view'
@@ -16,7 +17,7 @@ export function CheckInOverviewSkeleton({ view }: { view: Exclude<CheckInView, '
   return (
     <PageSkeleton className="app-scrollbar flex h-full min-h-0 flex-col gap-3 overflow-y-auto text-[13px]">
       <header className="flex h-14 shrink-0 items-center">
-        <h1 className="text-app text-[22px] font-semibold">{t('checkIn.title')}</h1>
+        <StudentSectionHeader itemId="check-in" title={t('checkIn.title')} />
       </header>
 
       <section

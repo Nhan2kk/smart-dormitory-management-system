@@ -1,0 +1,224 @@
+/* Hộp thư thông báo của cổng sinh viên. Màu lấy từ màu hệ thống (--color-primary trong .student-portal). */
+
+.student-inbox {
+  display: flex;
+  flex-direction: column;
+  padding: 12px 0 32px;
+}
+
+.student-inbox-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.student-inbox .student-inbox-title {
+  color: var(--color-app);
+  font-size: 32px !important;
+  font-weight: 800;
+  line-height: 1.15 !important;
+  letter-spacing: -0.02em;
+}
+
+.student-inbox-outline {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 42px;
+  padding-inline: 18px;
+  border-radius: 12px;
+  color: var(--color-primary);
+  background: var(--color-surface);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-primary) 45%, transparent);
+  font-size: 14px;
+  font-weight: 600;
+  transition: background-color 150ms ease;
+}
+
+.student-inbox-outline:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--color-primary) 6%, var(--color-surface));
+}
+
+.student-inbox-outline:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+/* Hàng lọc: ô tìm kiếm rộng và hai hộp chọn. */
+.student-inbox-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  margin-top: 24px;
+}
+
+@media (min-width: 768px) {
+  .student-inbox-filters {
+    grid-template-columns: minmax(0, 1fr) 200px 200px;
+  }
+}
+
+.student-inbox-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 48px;
+  padding-inline: 16px;
+  border-radius: 14px;
+  background: var(--color-surface);
+  box-shadow:
+    0 0 0 1px var(--color-app-border),
+    0 2px 6px rgb(15 23 42 / 4%);
+  transition: box-shadow 150ms ease;
+}
+
+.student-inbox-search:focus-within {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-primary) 45%, transparent);
+}
+
+/* Hàng tab gạch chân và nút lọc theo nguồn. */
+.student-inbox-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 18px;
+  border-bottom: 1px solid var(--color-app-border);
+}
+
+.student-inbox-tab {
+  position: relative;
+  flex-shrink: 0;
+  white-space: nowrap;
+  padding: 10px 14px 12px;
+  color: var(--color-app-muted);
+  font-size: 15px;
+  font-weight: 500;
+  transition: color 150ms ease;
+}
+
+.student-inbox-tab span {
+  font-weight: 500;
+}
+
+.student-inbox-tab:hover {
+  color: var(--color-app);
+}
+
+.student-inbox-tab.is-active {
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+.student-inbox-tab.is-active::after {
+  content: '';
+  position: absolute;
+  right: 8px;
+  bottom: -1px;
+  left: 8px;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: var(--color-primary);
+}
+
+.student-inbox-source {
+  margin-bottom: 10px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  color: var(--color-app-muted);
+  background: var(--color-surface);
+  box-shadow: 0 0 0 1px var(--color-app-border);
+  font-size: 13px;
+  font-weight: 500;
+  transition:
+    color 150ms ease,
+    background-color 150ms ease;
+}
+
+.student-inbox-source:hover {
+  color: var(--color-primary);
+}
+
+.student-inbox-source.is-active {
+  color: var(--color-primary);
+  background: color-mix(in srgb, var(--color-primary) 10%, var(--color-surface));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-primary) 30%, transparent);
+  font-weight: 600;
+}
+
+/* Danh sách nhóm theo ngày. */
+.student-inbox-group {
+  margin-bottom: 10px;
+  color: var(--color-app-muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.student-inbox-item {
+  display: flex;
+  width: 100%;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: var(--color-surface);
+  text-align: left;
+  box-shadow:
+    0 0 0 1px rgb(15 23 42 / 5%),
+    0 2px 6px rgb(15 23 42 / 5%);
+  transition:
+    transform 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.student-inbox-item:hover {
+  transform: translateY(-1px);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--color-primary) 18%, transparent),
+    0 12px 26px -16px color-mix(in srgb, var(--color-primary) 55%, transparent);
+}
+
+.student-inbox-item.is-unread {
+  background: color-mix(in srgb, var(--color-primary) 4%, var(--color-surface));
+}
+
+.student-inbox-item-title {
+  color: var(--color-app);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.student-inbox-item.is-unread .student-inbox-item-title {
+  font-weight: 700;
+}
+
+.student-inbox-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  background: var(--color-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 18%, transparent);
+}
+
+.student-inbox-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-top: 24px;
+  padding: 56px 16px;
+  border-radius: 20px;
+  color: var(--color-app-muted);
+  background: color-mix(in srgb, var(--color-primary) 4%, var(--color-surface));
+  text-align: center;
+}
+
+[data-theme='dark'] .student-inbox-item,
+[data-theme='dark'] .student-inbox-search {
+  background: color-mix(in srgb, var(--color-surface-muted) 40%, var(--color-surface));
+}
