@@ -1,6 +1,7 @@
 import { appConfig } from '../../../config'
 import { parseHttpResponse } from '../../../common/services/http-response'
 import type {
+  ApiError,
   AuthApiResponse,
   AuthLoginInput,
   ChangePasswordInput,
@@ -61,8 +62,19 @@ export async function login(input: Omit<AuthLoginInput, 'rememberMe'>) {
   return postJson<AuthApiResponse>('/auth/login', input)
 }
 
-export function refresh(refreshToken: string) {
-  return postJson<AuthApiResponse>('/auth/refresh', { refreshToken })
+/**
+ * Đổi refresh token lấy access token mới. Refresh token hết hạn/không hợp lệ (401) thì báo phiên đăng
+ * nhập đã hết hạn, yêu cầu đăng nhập lại, thay vì hiện nguyên lỗi kỹ thuật của server.
+ */
+export async function refresh(refreshToken: string) {
+  try {
+    return await postJson<AuthApiResponse>('/auth/refresh', { refreshToken })
+  } catch (error) {
+    if ((error as ApiError).status !== 401) throw error
+    const expired = new Error('common.sessionExpired') as ApiError
+    expired.status = 401
+    throw expired
+  }
 }
 
 export async function refreshAuthSession(refreshToken: string) {

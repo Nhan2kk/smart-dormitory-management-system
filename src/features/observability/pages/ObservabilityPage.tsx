@@ -74,7 +74,6 @@ export function ObservabilityPage() {
               setFilters((current) => ({
                 ...current,
                 apiKey: '',
-                userId: '',
                 eventType: '',
                 level: '',
                 instance: '',

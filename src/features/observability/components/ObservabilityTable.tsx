@@ -30,8 +30,7 @@ export function ObservabilityTable({
   onPageChange: (value: number) => void
   onSizeChange: (value: number) => void
 }) {
-  const { t, i18n } = useTranslation()
-  const locale = i18n.resolvedLanguage === 'en' ? 'en-GB' : 'vi-VN'
+  const { t } = useTranslation()
   const pagination = {
     currentPage: page + 1,
     pageSize: size,
@@ -53,16 +52,7 @@ export function ObservabilityTable({
       key: 'time',
       header: t('observability.time'),
       minWidth: 170,
-      render: (row) => (
-        <>
-          <span className="block">{formatDateTime(row.occurredAt, { seconds: true })}</span>
-          {row.count > 1 && (
-            <span className="text-app-muted block">
-              {t('observability.until')} {formatDateTime(row.lastOccurredAt, { seconds: true })}
-            </span>
-          )}
-        </>
-      ),
+      render: (row) => formatDateTime(row.occurredAt, { seconds: true }),
     },
     {
       key: 'type',
@@ -79,58 +69,25 @@ export function ObservabilityTable({
       key: 'api',
       mobileSpan: 2,
       header: 'API',
-      minWidth: 300,
+      minWidth: 260,
       cellClassName: 'whitespace-normal break-all',
       render: (row) => (
         <>
           <code className="block font-semibold">
             {row.apiKey ?? t('observability.systemCheck')}
           </code>
-          <span className="text-app-muted block">
-            {row.httpMethod} {row.route}
-          </span>
+          {row.httpMethod && <span className="text-app-muted block">{row.httpMethod}</span>}
           <span className="text-app-muted block">{row.instance}</span>
         </>
       ),
     },
     {
-      key: 'user',
-      header: t('observability.user'),
-      minWidth: 180,
-      cellClassName: 'break-all whitespace-normal',
-      render: (row) => <code>{row.userId ?? t('observability.system')}</code>,
-    },
-    {
-      key: 'count',
-      header: t('observability.count'),
-      align: 'right',
-      minWidth: 90,
-      render: (row) => row.count.toLocaleString(locale),
-    },
-    {
-      key: 'wait',
-      header: t('observability.wait'),
-      align: 'right',
-      minWidth: 110,
-      render: (row) =>
-        row.retryAfterSeconds > 0
-          ? t('observability.seconds', { count: row.retryAfterSeconds })
-          : '—',
-    },
-    {
       key: 'detail',
       mobileSpan: 2,
       header: t('observability.detail'),
-      minWidth: 300,
+      minWidth: 320,
       cellClassName: 'whitespace-normal break-words',
-      render: (row) => (
-        <>
-          <span className="block">{localizeSystemText(row.message, t)}</span>
-          <code className="text-app-muted mt-1 block break-all">
-            {t('observability.sampleRequest')}: {row.requestId ?? '—'}
-          </code>
-        </>
-      ),
+      render: (row) => localizeSystemText(row.message, t),
     },
   ]
   const redisColumns: DataTableColumn<RedisLog>[] = [
@@ -193,7 +150,7 @@ export function ObservabilityTable({
       isLoading={loading}
       pagination={pagination}
       emptyContent={t('observability.eventsEmpty')}
-      minWidth={1350}
+      minWidth={1000}
       reportExport={false}
       rowClassName="align-top"
     />

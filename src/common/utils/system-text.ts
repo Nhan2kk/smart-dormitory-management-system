@@ -425,7 +425,6 @@ const MONITORING_TEXTS: Record<string, string> = {
   'Tạm thời không thể đọc lịch sử log.': 'storageUnavailable',
   'Giám sát đang tắt.': 'disabled',
   'Giám sát đang tắt trong cấu hình môi trường.': 'disabled',
-  'Yêu cầu tải danh sách vượt hạn mức; các lượt gần nhau được tổng hợp.': 'blocked',
   'Kết nối Redis đã phục hồi.': 'recovered',
   'Không thể kết nối hoặc thực thi lệnh Redis.': 'unavailable',
   'Kết nối Redis hoạt động.': 'redisUp',

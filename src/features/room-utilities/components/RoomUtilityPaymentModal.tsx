@@ -5,6 +5,7 @@ import {
   useSepayPayment,
   type SepayPaymentSource,
 } from '../../../common/components/SepayPayment'
+import type { RoomUtilityPaymentEvent } from '../../../common/types'
 import { roomUtilityApi } from '../api/room-utility.api'
 export function RoomUtilityPaymentModal({
   billId,
@@ -21,7 +22,7 @@ export function RoomUtilityPaymentModal({
       init: () => roomUtilityApi.payment(billId),
       status: () => roomUtilityApi.status(billId),
       destination: '/user/queue/room-utility-payments',
-      eventState: () => null,
+      eventState: (body) => ((body as RoomUtilityPaymentEvent).billId === billId ? 'paid' : null),
     }),
     [billId],
   )

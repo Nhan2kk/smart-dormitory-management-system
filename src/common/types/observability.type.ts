@@ -11,17 +11,11 @@ export type LogPage<T> = {
 export type RateLimitEvent = {
   id: string
   occurredAt: string
-  lastOccurredAt: string
   environment: string
   instance: string
   eventType: string
   apiKey: string | null
   httpMethod: string | null
-  route: string | null
-  userId: string | null
-  count: number
-  retryAfterSeconds: number
-  requestId: string | null
   message: string
 }
 
@@ -65,7 +59,6 @@ export type LogSearch = {
   size: number
   keyword?: string
   apiKey?: string
-  userId?: string
   eventType?: string
   level?: string
   instance?: string
@@ -77,7 +70,6 @@ export type LogFilters = {
   hours: number
   keyword: string
   apiKey: string
-  userId: string
   eventType: string
   level: string
   instance: string

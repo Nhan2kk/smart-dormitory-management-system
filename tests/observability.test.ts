@@ -16,7 +16,7 @@ import type { AuthUser, SidebarNavigationItem } from '../src/common/types/index.
 
 test('log queries use bounded explicit time windows and server pagination', () => {
   const query = logSearch(
-    { ...DEFAULT_LOG_FILTERS, keyword: ' rooms ', eventType: 'BLOCKED' },
+    { ...DEFAULT_LOG_FILTERS, keyword: ' rooms ', eventType: 'REDIS_UNAVAILABLE' },
     2,
     50,
     Date.parse('2026-10-29T10:00:00Z'),

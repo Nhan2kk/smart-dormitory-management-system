@@ -277,3 +277,13 @@ export type RoomUtilityManagementFilters = {
   stage: RoomUtilityBillStage | ''
   debtOnly: boolean
 }
+
+/** Sự kiện `/user/queue/room-utility-payments`: hóa đơn điện nước phòng vừa được thanh toán. */
+export interface RoomUtilityPaymentEvent {
+  billId: string
+  roomId: string
+  billStatus: string
+  paymentMethod: string | null
+  paidAt: string
+  amount: number
+}

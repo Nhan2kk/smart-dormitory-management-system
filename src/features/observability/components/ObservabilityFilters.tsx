@@ -43,7 +43,7 @@ export function ObservabilityFilters({
   const activeFilters =
     tab === 'rate-limit'
       ? { ...filters, level: '', instance: '' }
-      : { ...filters, apiKey: '', userId: '', eventType: '' }
+      : { ...filters, apiKey: '', eventType: '' }
   return (
     <SearchToolbar
       keyword={filters.keyword}
