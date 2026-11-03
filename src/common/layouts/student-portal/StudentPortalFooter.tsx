@@ -26,8 +26,8 @@ export function StudentPortalFooter() {
   const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`
   return (
     <footer className="student-portal-footer mt-auto shrink-0">
-      <div className="student-portal-shell grid gap-8 py-9 md:grid-cols-2 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,1fr)]">
-        <div>
+      <div className="student-portal-shell grid grid-cols-2 gap-x-6 gap-y-8 py-9 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,1fr)]">
+        <div className="col-span-2 lg:col-span-1">
           <div className="flex items-center gap-3">
             <img src={logo} alt="" className="h-11 w-11 object-contain" />
             <div>

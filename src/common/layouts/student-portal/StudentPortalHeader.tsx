@@ -301,33 +301,64 @@ export function StudentPortalHeader({
         <MobileMenu
           entries={entries}
           onClose={() => setMobileOpen(false)}
+          account={
+            <div className="student-portal-drawer-account">
+              <StudentAvatar name={fullName} url={avatarUrl} size="h-11 w-11" />
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-semibold">{fullName}</p>
+                <p className="truncate text-xs opacity-80">
+                  {user?.studentCode ?? user?.username ?? t('studentPortal.account.student')}
+                </p>
+              </div>
+              {byId.has('student-profile') && (
+                <Link
+                  to={ROUTE_PATHS.studentProfile}
+                  aria-label={t('studentPortal.account.profile')}
+                  title={t('studentPortal.account.profile')}
+                  className="student-portal-drawer-chip"
+                >
+                  <UserRound size={16} />
+                </Link>
+              )}
+            </div>
+          }
           extra={
-            <div className="border-app-border mt-2 flex gap-2 border-t pt-3">
+            <div className="student-portal-drawer-footer">
+              <div className="grid grid-cols-3 gap-2">
+                <button
+                  type="button"
+                  onClick={() => void navigate(ROUTE_PATHS.studentHelp)}
+                  className="student-portal-drawer-tool"
+                >
+                  <HelpCircle size={18} />
+                  <span>{t('common.help')}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    void i18n.changeLanguage(i18n.resolvedLanguage === 'en' ? 'vi' : 'en')
+                  }
+                  className="student-portal-drawer-tool"
+                >
+                  <Languages size={18} />
+                  <span>{i18n.resolvedLanguage === 'en' ? 'English' : 'Tiếng Việt'}</span>
+                </button>
+                <button type="button" onClick={toggleTheme} className="student-portal-drawer-tool">
+                  {theme === 'light' ? <Moon size={18} /> : <Sun size={18} />}
+                  <span>
+                    {t(theme === 'light' ? 'studentPortal.themeDark' : 'studentPortal.themeLight')}
+                  </span>
+                </button>
+              </div>
               <button
                 type="button"
-                onClick={() => void navigate(ROUTE_PATHS.studentHelp)}
-                className="interactive-muted text-app-muted flex flex-1 items-center justify-center gap-1.5 rounded-lg py-2 text-[13px] font-semibold"
+                onClick={() => {
+                  setMobileOpen(false)
+                  onLogoutRequest()
+                }}
+                className="student-portal-drawer-logout"
               >
-                <HelpCircle size={17} /> {t('common.help')}
-              </button>
-              <button
-                type="button"
-                onClick={() =>
-                  void i18n.changeLanguage(i18n.resolvedLanguage === 'en' ? 'vi' : 'en')
-                }
-                className="interactive-muted text-app-muted flex flex-1 items-center justify-center gap-1.5 rounded-lg py-2 text-[13px] font-semibold"
-              >
-                <Languages size={17} /> {i18n.resolvedLanguage === 'en' ? 'EN' : 'VI'}
-              </button>
-              <button
-                type="button"
-                onClick={toggleTheme}
-                aria-label={t(
-                  theme === 'light' ? 'studentPortal.switchToDark' : 'studentPortal.switchToLight',
-                )}
-                className="interactive-muted text-app-muted flex flex-1 items-center justify-center rounded-lg py-2"
-              >
-                {theme === 'light' ? <Moon size={17} /> : <Sun size={17} />}
+                <LogOut size={17} /> {t('common.logout')}
               </button>
             </div>
           }
@@ -368,17 +399,21 @@ function MegaMenu({ entry, items }: { entry: StudentMenuEntry; items: NavItem[] 
   )
 }
 
-/** Ngăn kéo menu cho màn hình nhỏ: các nhóm hiện sẵn mục con. */
+/** Ngăn kéo menu cho màn hình nhỏ: dải thương hiệu + thẻ sinh viên, các nhóm hiện sẵn mục con. */
 function MobileMenu({
   entries,
   onClose,
+  account,
   extra,
 }: {
   entries: Array<StudentMenuEntry & { items: NavItem[] }>
   onClose: () => void
+  account: ReactNode
   extra: ReactNode
 }) {
   const { t } = useTranslation()
+  const itemClass = ({ isActive }: { isActive: boolean }) =>
+    `student-portal-drawer-item ${isActive ? 'is-active' : ''}`
   return (
     <>
       <button
@@ -387,45 +422,45 @@ function MobileMenu({
         className="mobile-overlay fixed inset-0 z-40 lg:hidden"
         onClick={onClose}
       />
-      <div className="student-portal-drawer fixed inset-y-0 left-0 z-50 flex w-[min(20rem,86vw)] flex-col overflow-y-auto p-4 lg:hidden">
-        <div className="mb-3 flex items-center justify-between">
-          <span className="text-primary text-lg font-extrabold">{t('studentPortal.brand')}</span>
-          <button
-            type="button"
-            aria-label={t('studentPortal.menu.closeMenu')}
-            onClick={onClose}
-            className="text-app-muted interactive-muted rounded-lg p-2"
-          >
-            <X size={20} />
-          </button>
+      <div className="student-portal-drawer fixed inset-y-0 left-0 z-50 flex w-[min(21rem,88vw)] flex-col lg:hidden">
+        <div className="student-portal-drawer-head">
+          <div className="flex items-center gap-3">
+            <img src={logo} alt="" className="h-10 w-10 object-contain" />
+            <div className="min-w-0 flex-1">
+              <p className="text-lg leading-6 font-extrabold tracking-tight">
+                {t('studentPortal.brand')}
+              </p>
+              <p className="truncate text-[11px] opacity-80">{t('studentPortal.tagline')}</p>
+            </div>
+            <button
+              type="button"
+              aria-label={t('studentPortal.menu.closeMenu')}
+              onClick={onClose}
+              className="student-portal-drawer-chip"
+            >
+              <X size={18} />
+            </button>
+          </div>
+          {account}
         </div>
-        <nav className="space-y-3">
+        <nav className="flex-1 space-y-4 overflow-y-auto px-3 py-4">
           {entries.map((entry) =>
             entry.path ? (
-              <NavLink
-                key={entry.id}
-                to={entry.path}
-                end={entry.end}
-                className={({ isActive }) =>
-                  `student-portal-menu-item flex items-center gap-3 rounded-xl px-2.5 py-2 text-sm font-semibold ${isActive ? 'is-active' : 'text-app'}`
-                }
-              >
-                <entry.icon size={18} /> {t(entry.labelKey)}
+              <NavLink key={entry.id} to={entry.path} end={entry.end} className={itemClass}>
+                <span className="student-portal-drawer-icon">
+                  <entry.icon size={18} />
+                </span>
+                {t(entry.labelKey)}
               </NavLink>
             ) : (
-              <div key={entry.id}>
-                <p className="text-app-muted px-2.5 pb-1 text-xs font-semibold uppercase">
-                  {t(entry.labelKey)}
-                </p>
+              <div key={entry.id} className="space-y-0.5">
+                <p className="student-portal-drawer-group">{t(entry.labelKey)}</p>
                 {entry.items.map((item) => (
-                  <NavLink
-                    key={item.id}
-                    to={item.path}
-                    className={({ isActive }) =>
-                      `student-portal-menu-item flex items-center gap-3 rounded-xl px-2.5 py-2 text-sm ${isActive ? 'is-active' : 'text-app'}`
-                    }
-                  >
-                    <item.icon size={18} /> {t(item.labelKey)}
+                  <NavLink key={item.id} to={item.path} className={itemClass}>
+                    <span className="student-portal-drawer-icon">
+                      <item.icon size={18} />
+                    </span>
+                    {t(item.labelKey)}
                   </NavLink>
                 ))}
               </div>

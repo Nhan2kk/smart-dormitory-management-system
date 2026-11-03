@@ -64,6 +64,8 @@ export const studentPortalVi = {
   switchLanguage: 'Đổi sang tiếng Anh',
   switchToDark: 'Chuyển sang giao diện tối',
   switchToLight: 'Chuyển sang giao diện sáng',
+  themeDark: 'Giao diện tối',
+  themeLight: 'Giao diện sáng',
   askAssistant: 'Hỏi AI trợ lý KTX',
   chatPopup: { expand: 'Mở toàn trang' },
   footer: {
@@ -257,6 +259,8 @@ export const studentPortalEn: typeof studentPortalVi = {
   switchLanguage: 'Switch to Vietnamese',
   switchToDark: 'Switch to dark mode',
   switchToLight: 'Switch to light mode',
+  themeDark: 'Dark mode',
+  themeLight: 'Light mode',
   askAssistant: 'Ask the dorm AI assistant',
   chatPopup: { expand: 'Open full page' },
   footer: {
