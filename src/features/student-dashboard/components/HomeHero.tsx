@@ -128,8 +128,10 @@ function GreetingCard({
         <div className="min-w-0 flex-1">
           <p className="text-app text-sm">{t('studentPortal.home.hello')}</p>
           <p className="text-primary text-[22px] leading-7 font-bold break-words">{name}</p>
+          {/* Dưới cỡ xl: trạng thái xuống dưới tên để tên không bị bẻ nhiều dòng. */}
+          {!loading && <span className="mt-2 flex xl:hidden">{badge}</span>}
         </div>
-        {!loading && badge}
+        {!loading && <span className="hidden shrink-0 xl:flex">{badge}</span>}
       </div>
       <div className="border-app-border my-4 border-t" />
       {loading ? (

@@ -287,6 +287,69 @@
   opacity: 0.7;
 }
 
+/* Dưới lg: cụm ảnh thành dải banner phía trên tiêu đề, cùng bố cục vòm + tòa nhà nhưng thu nhỏ. */
+@media (max-width: 1023px) {
+  .student-home-hero-art {
+    display: block;
+    order: -1;
+    height: 300px;
+    min-height: 0;
+    margin-bottom: 18px;
+  }
+
+  .student-home-building {
+    width: 66%;
+    border-radius: 20px 20px 20px 140px;
+  }
+
+  .student-home-arch {
+    top: 20px;
+    right: calc(66% - 56px);
+    max-width: calc(34% + 56px);
+  }
+
+  .student-home-seal {
+    right: -56px;
+    bottom: 20px;
+    width: 112px;
+    height: 112px;
+    padding-left: 24px;
+    font-size: 9px;
+    letter-spacing: 0.14em;
+    line-height: 1.7;
+  }
+
+  .student-home-seal-line {
+    width: 32px;
+  }
+}
+
+@media (max-width: 639px) {
+  .student-home-hero-art {
+    height: 200px;
+    margin-bottom: 14px;
+  }
+
+  .student-home-building {
+    border-radius: 18px 18px 18px 96px;
+  }
+
+  .student-home-arch {
+    top: 14px;
+    right: calc(66% - 36px);
+    max-width: calc(34% + 36px);
+  }
+
+  .student-home-portrait {
+    border-width: 4px;
+  }
+
+  /* Vòng chữ quá nhỏ để đọc trên điện thoại nên ẩn. */
+  .student-home-seal {
+    display: none;
+  }
+}
+
 /* ── Tiện ích nhanh ─────────────────────────────────────── */
 
 .student-home-actions {
@@ -408,6 +471,54 @@ a.student-home-action:hover .student-home-action-arrow {
   background: var(--color-app-muted);
 }
 
+/* Điện thoại: 4 ô xếp lưới 2x2, biểu tượng ở trên chữ, bỏ mũi tên để ô gọn. */
+@media (max-width: 639px) {
+  .student-home-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .student-home-action {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 14px;
+  }
+
+  .student-home-action > .min-w-0 {
+    width: 100%;
+  }
+
+  .student-home-action-title {
+    font-size: 14px;
+  }
+
+  .student-home-action-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+  }
+
+  .student-home-action-arrow {
+    display: none;
+  }
+
+  .student-home-greeting {
+    padding: 16px;
+  }
+
+  .student-home-editorial {
+    margin-top: 28px;
+  }
+}
+
+/* Tablet: lưới 2x2 thay vì 3 + 1 ô lẻ. */
+@media (min-width: 640px) and (max-width: 1023px) {
+  .student-home-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 /* ── Thông báo và thẻ bên phải ──────────────────────────── */
 
 .student-home-bottom {
@@ -419,6 +530,13 @@ a.student-home-action:hover .student-home-action-arrow {
 @media (min-width: 768px) {
   .student-home-bottom {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+/* Hai cột (tablet): thẻ thứ ba trải hết chiều ngang để không lẻ nửa hàng. */
+@media (min-width: 768px) and (max-width: 1279px) {
+  .student-home-bottom > :nth-child(3) {
+    grid-column: 1 / -1;
   }
 }
 
