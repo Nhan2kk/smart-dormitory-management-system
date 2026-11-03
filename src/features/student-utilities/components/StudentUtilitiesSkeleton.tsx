@@ -33,9 +33,9 @@ export function StudentUtilitiesSkeleton({
         className="flex min-h-11 shrink-0 flex-wrap items-center justify-between gap-2"
       >
         <StudentSectionHeader itemId="student-utilities" title={t('studentUtilities.title')} />
-        <div className="flex gap-3">
-          <Skeleton className="h-10 w-52 rounded-lg" />
-          <Skeleton className="h-10 w-56 rounded-xl" />
+        <div className="flex w-full flex-wrap gap-3 sm:w-auto sm:flex-nowrap">
+          <Skeleton className="h-10 min-w-0 flex-1 rounded-lg sm:w-52 sm:flex-none" />
+          <Skeleton className="order-last h-10 w-full rounded-xl sm:order-none sm:w-56" />
           <Skeleton className="h-10 w-10 rounded-lg" />
         </div>
       </header>

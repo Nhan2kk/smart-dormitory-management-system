@@ -601,7 +601,7 @@ export function StudentRequestsPage() {
 
   return (
     <section className="flex h-full min-h-0 flex-col gap-3 overflow-hidden text-[13px]">
-      <header className="flex h-14 shrink-0 items-center justify-between gap-3">
+      <header className="flex min-h-14 shrink-0 flex-wrap items-center justify-between gap-3 sm:h-14 sm:flex-nowrap">
         <div>
           <StudentSectionHeader itemId="student-requests" title={t('studentRequests.title')} />
         </div>

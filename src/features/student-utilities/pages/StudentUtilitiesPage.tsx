@@ -201,8 +201,8 @@ export function StudentUtilitiesPage() {
         <>
           <header className="flex min-h-11 shrink-0 flex-wrap items-center justify-between gap-2">
             <StudentSectionHeader itemId="student-utilities" title={t('studentUtilities.title')} />
-            <div className="flex gap-3">
-              <label className="border-app-border bg-surface focus-group relative flex min-w-52 items-center gap-2 rounded-lg border px-3 py-2">
+            <div className="flex w-full flex-wrap gap-3 sm:w-auto sm:flex-nowrap">
+              <label className="border-app-border bg-surface focus-group relative flex min-w-0 flex-1 items-center sm:min-w-52 sm:flex-none gap-2 rounded-lg border px-3 py-2">
                 <CalendarDays className="text-primary" size={18} />
                 <span className="sr-only">{t('studentUtilities.selectMonth')}</span>
                 <select
@@ -222,7 +222,7 @@ export function StudentUtilitiesPage() {
                 />
               </label>
               <div
-                className="bg-surface-muted flex w-full shrink-0 rounded-xl p-1 sm:w-fit"
+                className="bg-surface-muted order-last flex w-full shrink-0 rounded-xl p-1 sm:order-none sm:w-fit"
                 role="group"
                 aria-label={t('studentUtilities.resourceType')}
               >
