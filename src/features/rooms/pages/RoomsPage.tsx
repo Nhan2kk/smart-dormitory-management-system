@@ -22,8 +22,10 @@ import {
   ConfirmDialog,
   DataTableSelectionToolbar,
   Dropdown,
+  MoneyInput,
   PageSkeleton,
   PermissionGate,
+  PriceSourceBadge,
   SearchSelect,
   SearchToolbar,
   SkeletonPageHeader,
@@ -371,20 +373,32 @@ function RoomDetailPanel({
                   },
                   {
                     label: t('facilities.rooms.detailPanel.basePrice'),
-                    value: new Intl.NumberFormat('vi-VN', {
-                      style: 'currency',
-                      currency: 'VND',
-                    }).format(editData.price),
+                    value: (
+                      <div className="flex flex-col items-end gap-0.5">
+                        <span>
+                          {new Intl.NumberFormat('vi-VN', {
+                            style: 'currency',
+                            currency: 'VND',
+                          }).format(editData.price)}
+                        </span>
+                        <PriceSourceBadge
+                          source={editData.priceSource}
+                          updatedAt={editData.priceUpdatedAt}
+                        />
+                      </div>
+                    ),
                     editable: true,
                     renderEdit: () => (
-                      <input
-                        type="number"
-                        value={editData.price}
-                        onChange={(e) =>
-                          setEditData({ ...editData, price: parseInt(e.target.value) || 0 })
-                        }
-                        className="w-full rounded-md border border-app-border px-2 py-1 text-[13px] focus:border-primary focus:outline-none"
-                      />
+                      <div className="w-full">
+                        <MoneyInput
+                          value={editData.price}
+                          onChange={(value) => setEditData({ ...editData, price: value ?? 0 })}
+                          className="w-full rounded-md border border-app-border px-2 py-1 text-[13px] focus:border-primary focus:outline-none"
+                        />
+                        <p className="mt-1 text-left text-[12px] font-normal text-app-muted">
+                          {t('facilities.priceSource.roomHint')}
+                        </p>
+                      </div>
                     ),
                   },
                   {

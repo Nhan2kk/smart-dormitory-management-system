@@ -3891,6 +3891,16 @@ export const vi = {
       'Bạn đã chuyển sang {{to}}. Vui lòng kiểm tra tài sản tại phòng mới và xác nhận nhận phòng.',
   },
   facilities: {
+    priceSource: {
+      label: 'Nguồn giá',
+      building: 'Theo tòa',
+      floor: 'Theo tầng',
+      room: 'Giá riêng',
+      updatedAt: 'Cập nhật giá lúc {{time}}',
+      buildingHint: 'Đổi giá tòa sẽ áp cho tất cả tầng và phòng của tòa.',
+      floorHint: 'Đổi giá tầng sẽ áp cho tất cả phòng của tầng.',
+      roomHint: 'Giá riêng của phòng sẽ bị thay nếu sau đó giá tòa hoặc tầng được cập nhật.',
+    },
     buildings: {
       title: 'Quản lý tòa',
       add: 'Thêm tòa',

@@ -1,6 +1,6 @@
 import { Eye } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { createActionsColumn, DataTable } from '../../../common/components'
+import { createActionsColumn, DataTable, PriceSourceBadge } from '../../../common/components'
 import type { DataTableColumn, DataTableSort, FloorRecord } from '../../../common/types'
 
 type Props = {
@@ -117,7 +117,14 @@ export function FloorTable({
       header: t('facilities.floors.detailPanel.basePrice'),
       sortKey: 'baseRoomPrice',
       width: 170,
-      render: (floor) => `${new Intl.NumberFormat('vi-VN').format(floor.baseRoomPrice || 0)} đ`,
+      exportValue: (floor) => floor.baseRoomPrice || 0,
+      exportType: 'number',
+      render: (floor) => (
+        <div className="flex flex-col items-end gap-0.5">
+          <span>{`${new Intl.NumberFormat('vi-VN').format(floor.baseRoomPrice || 0)} đ`}</span>
+          <PriceSourceBadge source={floor.priceSource} />
+        </div>
+      ),
     },
     {
       key: 'status',

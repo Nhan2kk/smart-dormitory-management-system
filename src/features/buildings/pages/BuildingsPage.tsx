@@ -21,8 +21,10 @@ import type { BuildingRecord, DataTableSort, FloorRecord } from '../../../common
 import {
   ConfirmDialog,
   Dropdown,
+  MoneyInput,
   PageSkeleton,
   PermissionGate,
+  PriceSourceBadge,
   SkeletonPageHeader,
   SkeletonStatCards,
   SkeletonTablePanel,
@@ -364,20 +366,29 @@ function BuildingDetailPanel({
               },
               {
                 label: t('facilities.buildings.detailPanel.basePrice'),
-                value: new Intl.NumberFormat('vi-VN', {
-                  style: 'currency',
-                  currency: 'VND',
-                }).format(editData.baseRoomPrice),
+                value: (
+                  <div className="flex flex-col items-end gap-0.5">
+                    <span>
+                      {new Intl.NumberFormat('vi-VN', {
+                        style: 'currency',
+                        currency: 'VND',
+                      }).format(editData.baseRoomPrice)}
+                    </span>
+                    <PriceSourceBadge updatedAt={editData.priceUpdatedAt} />
+                  </div>
+                ),
                 editable: true,
                 renderEdit: () => (
-                  <input
-                    type="number"
-                    value={editData.baseRoomPrice}
-                    onChange={(e) =>
-                      setEditData({ ...editData, baseRoomPrice: parseInt(e.target.value) || 0 })
-                    }
-                    className="w-full rounded-md border border-app-border px-2 py-1 text-[13px] focus:border-primary focus:outline-none"
-                  />
+                  <div className="w-full">
+                    <MoneyInput
+                      value={editData.baseRoomPrice}
+                      onChange={(value) => setEditData({ ...editData, baseRoomPrice: value ?? 0 })}
+                      className="w-full rounded-md border border-app-border px-2 py-1 text-[13px] focus:border-primary focus:outline-none"
+                    />
+                    <p className="mt-1 text-left text-[12px] font-normal text-app-muted">
+                      {t('facilities.priceSource.buildingHint')}
+                    </p>
+                  </div>
                 ),
               },
             ].map((row) => (
@@ -563,10 +574,9 @@ function AddBuildingModal({ onClose, onSuccess }: { onClose: () => void; onSucce
             <label className="font-semibold text-app">
               {t('facilities.buildings.addModal.basePrice')}
             </label>
-            <input
-              type="number"
+            <MoneyInput
               value={baseRoomPrice}
-              onChange={(e) => setBaseRoomPrice(Number(e.target.value) || 0)}
+              onChange={(value) => setBaseRoomPrice(value ?? 0)}
               placeholder={t('facilities.buildings.addModal.pricePlaceholder')}
               className="w-full rounded-xl border border-app-border bg-surface-muted px-3 py-2 focus:bg-surface focus:outline-none focus:ring-2 focus:ring-app-border"
             />

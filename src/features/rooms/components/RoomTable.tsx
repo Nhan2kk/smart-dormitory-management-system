@@ -1,6 +1,6 @@
 import { Eye, Users } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { createActionsColumn, DataTable } from '../../../common/components'
+import { createActionsColumn, DataTable, PriceSourceBadge } from '../../../common/components'
 import type { DataTableColumn, DataTableSort } from '../../../common/types'
 import type { RoomRecord } from '../../../common/types/room.type'
 
@@ -100,7 +100,14 @@ export function RoomTable({
       header: t('facilities.rooms.table.price'),
       sortKey: 'price',
       width: 170,
-      render: (room) => `${new Intl.NumberFormat('vi-VN').format(room.price || 0)} đ`,
+      exportValue: (room) => room.price || 0,
+      exportType: 'number',
+      render: (room) => (
+        <div className="flex flex-col items-end gap-0.5">
+          <span>{`${new Intl.NumberFormat('vi-VN').format(room.price || 0)} đ`}</span>
+          <PriceSourceBadge source={room.priceSource} />
+        </div>
+      ),
     },
     {
       key: 'status',

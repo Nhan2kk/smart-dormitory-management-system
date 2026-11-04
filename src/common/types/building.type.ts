@@ -13,6 +13,8 @@ export interface BuildingRecord {
   gender?: 'male' | 'female' | null
   /** Số giường còn trống (không tính phòng bảo trì) — gợi ý chỉ tiêu cho đợt đăng ký. */
   freeBeds?: number
+  /** Thời điểm giá tòa thay đổi lần cuối (ISO). */
+  priceUpdatedAt?: string | null
 }
 
 export interface FloorRecord {
@@ -29,4 +31,11 @@ export interface FloorRecord {
   baseRoomPrice: number
   /** Tầng dành cho nam/nữ; null = chưa phân khu. */
   gender?: 'male' | 'female' | null
+  /** Nguồn giá đang áp dụng: theo tòa hoặc giá riêng của tầng. */
+  priceSource?: FacilityPriceSource
+  /** Thời điểm giá tầng thay đổi lần cuối (ISO). */
+  priceUpdatedAt?: string | null
 }
+
+/** Cấp đặt ra giá đang áp dụng; giá cập nhật sau cùng (tòa → tầng → phòng) thắng. */
+export type FacilityPriceSource = 'building' | 'floor' | 'room'

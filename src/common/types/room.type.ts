@@ -1,3 +1,5 @@
+import type { FacilityPriceSource } from './building.type'
+
 export type RoomStatus = 'active' | 'empty' | 'maintenance'
 
 export interface BedRecord {
@@ -35,7 +37,11 @@ export interface RoomRecord {
   hasBunkBeds?: boolean // e.g. true for bunk beds
   occupants: number // e.g. 4 (số người đang ở)
   status: RoomStatus
-  price: number // base price inherited or overridden
+  price: number // giá đang áp dụng (theo tòa, theo tầng hoặc giá riêng)
+  /** Nguồn giá đang áp dụng. */
+  priceSource?: FacilityPriceSource
+  /** Thời điểm giá phòng thay đổi lần cuối (ISO). */
+  priceUpdatedAt?: string | null
   notes?: string
   beds: BedRecord[]
   /** Giới tính của tầng chứa phòng; null = không phân khu. */

@@ -3905,6 +3905,16 @@ export const en = {
       'You moved to {{to}}. Please inspect the assets in your new room and confirm check-in.',
   },
   facilities: {
+    priceSource: {
+      label: 'Price source',
+      building: 'From building',
+      floor: 'From floor',
+      room: 'Custom price',
+      updatedAt: 'Price updated {{time}}',
+      buildingHint: 'Changing the building price applies it to every floor and room in the building.',
+      floorHint: 'Changing the floor price applies it to every room on the floor.',
+      roomHint: 'A custom room price is replaced if the building or floor price is updated later.',
+    },
     buildings: {
       title: 'Building Management',
       add: 'Add Building',

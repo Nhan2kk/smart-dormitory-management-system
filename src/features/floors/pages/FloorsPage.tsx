@@ -25,7 +25,9 @@ import {
   ConfirmDialog,
   Dropdown,
   PageSkeleton,
+  MoneyInput,
   PermissionGate,
+  PriceSourceBadge,
   SearchSelect,
   SearchToolbar,
   SkeletonPageHeader,
@@ -384,20 +386,32 @@ function FloorDetailPanel({
               },
               {
                 label: t('facilities.floors.detailPanel.basePrice'),
-                value: new Intl.NumberFormat('vi-VN', {
-                  style: 'currency',
-                  currency: 'VND',
-                }).format(editData.baseRoomPrice),
+                value: (
+                  <div className="flex flex-col items-end gap-0.5">
+                    <span>
+                      {new Intl.NumberFormat('vi-VN', {
+                        style: 'currency',
+                        currency: 'VND',
+                      }).format(editData.baseRoomPrice)}
+                    </span>
+                    <PriceSourceBadge
+                      source={editData.priceSource}
+                      updatedAt={editData.priceUpdatedAt}
+                    />
+                  </div>
+                ),
                 editable: true,
                 renderEdit: () => (
-                  <input
-                    type="number"
-                    value={editData.baseRoomPrice}
-                    onChange={(e) =>
-                      setEditData({ ...editData, baseRoomPrice: parseInt(e.target.value) || 0 })
-                    }
-                    className="w-full rounded-md border border-app-border px-2 py-1 text-[13px] focus:border-primary focus:outline-none"
-                  />
+                  <div className="w-full">
+                    <MoneyInput
+                      value={editData.baseRoomPrice}
+                      onChange={(value) => setEditData({ ...editData, baseRoomPrice: value ?? 0 })}
+                      className="w-full rounded-md border border-app-border px-2 py-1 text-[13px] focus:border-primary focus:outline-none"
+                    />
+                    <p className="mt-1 text-left text-[12px] font-normal text-app-muted">
+                      {t('facilities.priceSource.floorHint')}
+                    </p>
+                  </div>
                 ),
               },
               {
@@ -496,9 +510,11 @@ function AddFloorModal({ onClose, onSuccess }: { onClose: () => void; onSuccess:
   const [expectedRooms, setExpectedRooms] = useState(10)
   const [bedsPerRoom, setBedsPerRoom] = useState(6)
   const [bedType, setBedType] = useState('single')
-  const [basePrice, setBasePrice] = useState(1500000)
+  // null = chưa nhập: tầng mới theo giá tòa (BE ghi nguồn giá "Theo tòa"); nhập khác giá tòa = giá riêng của tầng.
+  const [customBasePrice, setBasePrice] = useState<number | null>(null)
   // Tầng mới thừa kế giới tính của tòa (BE tự áp); chỉnh phân khu ở Quản lý tòa nhà.
   const selectedBuilding = buildings.find((b) => b.id === buildingId)
+  const basePrice = customBasePrice ?? selectedBuilding?.baseRoomPrice ?? null
 
   // Step 2 states
   const [rooms, setRooms] = useState<DraftRoom[]>([])
@@ -723,11 +739,10 @@ function AddFloorModal({ onClose, onSuccess }: { onClose: () => void; onSuccess:
                       {t('facilities.floors.addModal.basePrice')}{' '}
                       <span className="text-danger">*</span>
                     </label>
-                    <input
-                      type="number"
+                    <MoneyInput
                       value={basePrice}
-                      onChange={(e) => setBasePrice(Number(e.target.value) || 0)}
-                      className="rounded-xl border border-app-border px-3 py-2.5 text-[13px] placeholder:text-app-muted focus:outline-none focus:ring-2 focus:ring-app-border"
+                      onChange={(value) => setBasePrice(value ?? 0)}
+                      className="w-full rounded-xl border border-app-border px-3 py-2.5 text-[13px] placeholder:text-app-muted focus:outline-none focus:ring-2 focus:ring-app-border"
                     />
                   </div>
                 </div>
