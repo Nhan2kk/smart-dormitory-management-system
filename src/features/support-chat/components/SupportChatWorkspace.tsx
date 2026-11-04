@@ -58,7 +58,10 @@ export function SupportChatWorkspace({
         {chat.conversation ? (
           <>
             <div className="border-app-border flex shrink-0 items-center gap-3 border-b px-4 py-3">
-              <ChatAvatar name={chat.conversation.studentName} />
+              <ChatAvatar
+                name={chat.conversation.studentName}
+                url={chat.conversation.studentAvatarUrl}
+              />
               <div className="min-w-0 flex-1">
                 <h2 className="truncate text-[14px] font-semibold">
                   {chat.conversation.studentName}
@@ -137,6 +140,7 @@ export function SupportChatWorkspace({
         >
           <StudentInfoPanel
             context={context}
+            avatarUrl={chat.conversation?.studentAvatarUrl}
             canCreateMaintenance={canReply && hasPermission(user, PERMISSIONS.MAINTENANCE_PROCESS)}
             onCreateMaintenance={() => {
               setInfoOpen(false)

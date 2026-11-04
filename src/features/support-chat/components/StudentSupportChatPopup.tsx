@@ -110,7 +110,7 @@ export function StudentSupportChatPopup({
       )}
       <div className="border-app-border flex shrink-0 items-center gap-3 border-b px-4 py-3">
         <span className="relative shrink-0">
-          <ChatAvatar name={assignee ?? ''} />
+          <ChatAvatar name={assignee ?? ''} url={chat.conversation?.assignedEmployeeAvatarUrl} />
           {assignee && (
             <span
               className="bg-success text-on-primary border-surface absolute right-0 bottom-0 grid size-3.5 place-items-center rounded-full border-2"

@@ -20,6 +20,8 @@ export type ChatMessage = {
   clientMessageId: string
   createdAt: string
   delivery?: 'sending' | 'failed'
+  /** Ảnh đại diện hiện tại của người gửi; null = hiện chữ cái đầu. */
+  senderAvatarUrl?: string | null
 }
 export type ChatConversation = {
   id: string
@@ -38,6 +40,8 @@ export type ChatConversation = {
   unreadByStudent: number
   unreadByStaff: number
   studentLastReadAt: string | null
+  studentAvatarUrl?: string | null
+  assignedEmployeeAvatarUrl?: string | null
   staffLastReadAt: string | null
   waitingSince: string | null
   lastStudentMessageAt: string | null

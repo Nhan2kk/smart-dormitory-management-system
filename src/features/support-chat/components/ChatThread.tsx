@@ -145,7 +145,7 @@ export function ChatThread({
                   (grouped ? (
                     <span className="w-7 shrink-0" />
                   ) : (
-                    <ChatAvatar name={message.senderName} small />
+                    <ChatAvatar name={message.senderName} url={message.senderAvatarUrl} small />
                   ))}
                 <div className="min-w-0">
                   {!grouped && (!own || !student || note) && (

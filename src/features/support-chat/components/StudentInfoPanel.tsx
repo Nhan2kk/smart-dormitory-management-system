@@ -5,10 +5,12 @@ import type { ChatStudentContext } from '../../../common/types'
 import { ChatAvatar } from './ChatAvatar'
 export function StudentInfoPanel({
   context,
+  avatarUrl,
   canCreateMaintenance,
   onCreateMaintenance,
 }: {
   context: ChatStudentContext | null
+  avatarUrl?: string | null
   canCreateMaintenance: boolean
   onCreateMaintenance: () => void
 }) {
@@ -17,7 +19,7 @@ export function StudentInfoPanel({
   return (
     <aside className="bg-surface text-[13px]">
       <div className="border-app-border mb-4 flex items-center gap-3 border-b pb-4">
-        <ChatAvatar name={context.studentName} />
+        <ChatAvatar name={context.studentName} url={avatarUrl} />
         <div>
           <p className="text-[14px] font-semibold">{context.studentName}</p>
           <p className="text-app-muted mt-0.5">{context.studentCode}</p>
