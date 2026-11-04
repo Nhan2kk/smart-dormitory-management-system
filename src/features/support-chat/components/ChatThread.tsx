@@ -139,9 +139,10 @@ export function ChatThread({
               </p>
             ) : (
               <div
-                className={`flex max-w-[92%] items-start gap-2 sm:max-w-[80%] ${own ? 'ml-auto justify-end' : 'mr-auto'} ${grouped ? (student ? 'mt-0.5' : 'mt-1') : 'mt-3'}`}
+                className={`flex max-w-[92%] items-start gap-2 sm:max-w-[80%] ${own ? (student ? 'ml-auto justify-end' : 'ml-auto flex-row-reverse justify-start') : 'mr-auto'} ${grouped ? (student ? 'mt-0.5' : 'mt-1') : 'mt-3'}`}
               >
-                {!own &&
+                {/* Phía quản lý nhiều nhân viên cùng trả lời, nên tin của mình cũng có avatar (bên phải). */}
+                {(!own || !student) &&
                   (grouped ? (
                     <span className="w-7 shrink-0" />
                   ) : (
