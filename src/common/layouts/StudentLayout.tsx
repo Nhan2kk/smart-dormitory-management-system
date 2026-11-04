@@ -1,5 +1,4 @@
 import './student-portal/student-portal.css'
-import { Bot, ChevronRight, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Outlet, useLocation, useNavigate } from 'react-router'
@@ -12,7 +11,7 @@ import { ConfirmDialog } from '../components/ConfirmDialog'
 import { PERMISSIONS } from '../constants'
 import { filterNavigationByPermission, hasPermission } from '../utils/permission'
 import { ChangePasswordDialog } from '../../features/auth/components/ChangePasswordDialog'
-import { StudentChatPopup } from '../../features/chat-ai/components/StudentChatPopup'
+import { StudentSupportLauncher } from '../../features/support-chat/components/StudentSupportLauncher'
 import { getStudentProfile } from '../../features/profile/api/profile.api'
 import { PAGE_CONTENT_CLASS } from './PageLayout'
 import { StudentPortalFooter } from './student-portal/StudentPortalFooter'
@@ -32,8 +31,6 @@ export function StudentLayout({ navigationItems }: { navigationItems?: SidebarNa
   const [logoutDialogOpen, setLogoutDialogOpen] = useState(false)
   const [loggingOut, setLoggingOut] = useState(false)
   // Khung chat nổi: chỉ tạo ở lần mở đầu tiên rồi giữ lại để không mất cuộc trò chuyện khi đóng/mở.
-  const [chatOpen, setChatOpen] = useState(false)
-  const [chatMounted, setChatMounted] = useState(false)
   const avatarUrl = useStudentAvatar()
   const navigation = (navigationItems ??
     filterNavigationByPermission(STUDENT_NAVIGATION, user)) as Array<
@@ -64,31 +61,10 @@ export function StudentLayout({ navigationItems }: { navigationItems?: SidebarNa
         </main>
         <StudentPortalFooter />
       </div>
-      {!viewportPage && navigation.some((item) => item.id === 'student-chat-assistant') && (
-        <>
-          {chatMounted && <StudentChatPopup open={chatOpen} onClose={() => setChatOpen(false)} />}
-          <button
-            type="button"
-            aria-expanded={chatOpen}
-            aria-label={t('studentPortal.askAssistant')}
-            title={t('studentPortal.askAssistant')}
-            onClick={() => {
-              setChatMounted(true)
-              setChatOpen((current) => !current)
-            }}
-            className={`student-portal-assistant ${chatOpen ? 'is-open' : ''}`}
-          >
-            <span className="grid h-10 w-10 place-items-center rounded-full bg-white/15">
-              {chatOpen ? <X size={20} /> : <Bot size={21} />}
-            </span>
-            {!chatOpen && (
-              <span className="student-portal-assistant-label">
-                {t('studentPortal.askAssistant')}
-                <ChevronRight size={16} />
-              </span>
-            )}
-          </button>
-        </>
+      {!viewportPage && (
+        <StudentSupportLauncher
+          aiAllowed={navigation.some((item) => item.id === 'student-chat-assistant')}
+        />
       )}
       <ConfirmDialog
         open={logoutDialogOpen}

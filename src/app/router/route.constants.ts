@@ -1,6 +1,10 @@
 import type { AppRoutePath } from '../../common/types'
 
 export const ROUTE_PATHS = {
+  supportChat: '/management/support-chat',
+  supportChatSettings: '/management/support-chat/settings',
+  studentSupportChat: '/student?supportChat=1',
+  chatNotification: '/chat',
   employees: '/settings/employees',
   help: '/help',
   studentHelp: '/student/help',
@@ -62,6 +66,8 @@ export const ROUTE_PATHS = {
 } as const satisfies Record<string, AppRoutePath>
 
 export const ROUTE_SEGMENTS = {
+  supportChat: 'management/support-chat',
+  supportChatSettings: 'management/support-chat/settings',
   employees: 'employees',
   help: 'help',
   login: 'login',

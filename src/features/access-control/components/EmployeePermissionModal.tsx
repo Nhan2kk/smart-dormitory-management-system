@@ -1,3 +1,4 @@
+import { permissionLabel, permissionGroupLabel } from '../utils/permission-label'
 import { X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '../../../common/components'
@@ -70,7 +71,7 @@ export function EmployeePermissionModal({
           {Object.entries(groupedPermissions).map(([group, items]) => (
             <section key={group} className="border-app-border overflow-hidden rounded-lg border">
               <h3 className="bg-surface-muted text-app border-app-border border-b px-3 py-2.5 text-sm font-semibold">
-                {group}
+                {permissionGroupLabel(group, t)}
               </h3>
               <div className="grid gap-2 p-3 md:grid-cols-2">
                 {items.map((permission) => (
@@ -86,7 +87,9 @@ export function EmployeePermissionModal({
                       className="shrink-0"
                     />
                     <span>
-                      <span className="text-app block font-medium">{permission.name}</span>
+                      <span className="text-app block font-medium">
+                        {permissionLabel(permission, t)}
+                      </span>
                     </span>
                   </label>
                 ))}

@@ -1,4 +1,4 @@
-export type NotificationKind = 'info' | 'success' | 'warning' | 'danger' | 'system'
+export type NotificationKind = 'info' | 'success' | 'warning' | 'danger' | 'system' | 'chat'
 export type NotificationPriority = 'NORMAL' | 'IMPORTANT' | 'URGENT'
 export type NotifySourceType = 'ANNOUNCEMENT' | 'MANUAL' | 'SYSTEM'
 export type NotificationAudienceType =

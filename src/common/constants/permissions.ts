@@ -1,4 +1,7 @@
 export const PERMISSIONS = {
+  CHAT_USE: 'tin_nhan.su_dung',
+  CHAT_READ: 'tin_nhan.xem',
+  CHAT_REPLY: 'tin_nhan.tra_loi',
   DASHBOARD_READ: 'bang_dieu_khien.xem',
   STUDENT_READ: 'sinh_vien.xem',
   STUDENT_UPDATE: 'sinh_vien.cap_nhat',

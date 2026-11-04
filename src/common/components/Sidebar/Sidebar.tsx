@@ -8,6 +8,7 @@ import { useAuthStore } from '../../../app/store/auth.store'
 import { useMediaQuery } from '../../hooks/useMediaQuery'
 import type { SidebarNavigationItem, SidebarProps } from '../../types'
 import './sidebar.css'
+import { useChatBadge } from '../../../features/support-chat/hooks/useChatBadge'
 
 const AUTH_ROLE_LABEL_KEYS: Record<string, string> = {
   ADMIN: 'common.roles.admin',
@@ -57,6 +58,7 @@ export function Sidebar({
 }: SidebarProps) {
   const { t } = useTranslation()
   const { user } = useAuthStore()
+  const supportUnread = useChatBadge(false)
   const location = useLocation()
   // A nested route may match several links; only the most specific leaf wins.
   const activeItem = items
@@ -328,6 +330,7 @@ export function Sidebar({
       >
         <Icon className="shrink-0" size={19} strokeWidth={1.9} />
         <span className={labelVisibility}>{t(item.labelKey)}</span>
+        {item.id === 'support-chat' && supportUnread > 0 && <span className="bg-danger text-on-primary ml-auto rounded-full px-1.5 text-xs">{Math.min(supportUnread,99)}</span>}
       </NavLink>
     )
   }

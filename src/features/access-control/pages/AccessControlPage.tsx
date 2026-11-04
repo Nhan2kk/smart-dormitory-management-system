@@ -1,7 +1,9 @@
+import { permissionLabel, permissionGroupLabel } from '../utils/permission-label'
 import { ExportButton } from '../../../common/components/ExportButton/ExportButton'
 import { useReportExportSource } from '../../../common/hooks/useReportExportSource'
 import { History, ShieldCheck, UsersRound } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
 import { Button, PageSkeleton, Skeleton, SkeletonTablePanel } from '../../../common/components'
 import type { UserRole } from '../../../common/types'
@@ -15,11 +17,13 @@ import type { AuditLogDto } from '../../audit-logs/api/audit-log.api'
 import {
   AccessControlTabButton,
   AccessControlUsersTable,
+  ApplyScopeDialog,
   AuditLogTable,
   EmployeePermissionModal,
 } from '../components'
 
 export function AccessControlPage() {
+  const { t } = useTranslation()
   const { notify } = useAppStore()
   const [tab, setTab] = useState<'roles' | 'users' | 'audit'>('roles')
   const [permissions, setPermissions] = useState<PermissionDto[]>([])
@@ -34,6 +38,7 @@ export function AccessControlPage() {
   const [pageSize, setPageSize] = useState(20)
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
+  const [applyScopeOpen, setApplyScopeOpen] = useState(false)
   const [employeePermissionTarget, setEmployeePermissionTarget] = useState<UserAccessDto | null>(
     null,
   )
@@ -118,13 +123,34 @@ export function AccessControlPage() {
     )
   }
 
+  const grantedCodes = selectedCodes.filter((code) => !role?.permissionCodes.includes(code))
+
   const savePermissions = async () => {
+    if (!role?.editable) return
+    // Employee role + newly enabled permissions: admin picks "all employees" or "role only".
+    if (selectedRole === 'EMPLOYEE' && grantedCodes.length > 0) {
+      setApplyScopeOpen(true)
+      return
+    }
+    await persistRolePermissions(true)
+  }
+
+  const persistRolePermissions = async (applyToUsers: boolean) => {
     if (!role?.editable) return
     setSaving(true)
     try {
-      const updated = await accessControlApi.updateRolePermissions(selectedRole, selectedCodes)
+      const updated = await accessControlApi.updateRolePermissions(
+        selectedRole,
+        selectedCodes,
+        applyToUsers,
+      )
       setRoles((current) => current.map((item) => (item.role === updated.role ? updated : item)))
       setSelectedCodes(updated.permissionCodes)
+      setApplyScopeOpen(false)
+      if (selectedRole === 'EMPLOYEE') {
+        const staff = await accessControlApi.getEmployeeUsers()
+        setUsers((current) => [...current.filter((item) => item.role === 'STUDENT'), ...staff])
+      }
       refreshAuditLogs()
       notify(`Đã cập nhật quyền của vai trò ${updated.name}`, 'success')
     } catch (error) {
@@ -301,7 +327,9 @@ export function AccessControlPage() {
               <div className="space-y-4">
                 {Object.entries(groupedPermissions).map(([group, items]) => (
                   <div key={group} className="border-app-border rounded-lg border p-3">
-                    <h3 className="text-app mb-2 text-sm font-semibold">{group}</h3>
+                    <h3 className="text-app mb-2 text-sm font-semibold">
+                      {permissionGroupLabel(group, t)}
+                    </h3>
                     <div className="grid gap-2 md:grid-cols-2 xl:grid-cols-3">
                       {items.map((permission) => (
                         <label
@@ -316,7 +344,9 @@ export function AccessControlPage() {
                             className="shrink-0"
                           />
                           <span>
-                            <span className="text-app block font-medium">{permission.name}</span>
+                            <span className="text-app block font-medium">
+                              {permissionLabel(permission, t)}
+                            </span>
                           </span>
                         </label>
                       ))}
@@ -356,6 +386,13 @@ export function AccessControlPage() {
       ) : (
         <AuditLogTable auditLogs={auditLogs} users={users} />
       )}
+      <ApplyScopeDialog
+        open={applyScopeOpen}
+        grantedCount={grantedCodes.length}
+        saving={saving}
+        onConfirm={(applyToUsers) => void persistRolePermissions(applyToUsers)}
+        onCancel={() => setApplyScopeOpen(false)}
+      />
       {employeePermissionTarget && (
         <EmployeePermissionModal
           employee={employeePermissionTarget}

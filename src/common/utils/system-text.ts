@@ -404,6 +404,20 @@ export function iotIncidentTypeLabel(type: string, t: TFunction) {
 }
 
 function localizeLine(line: string, t: TFunction): string {
+  const chatFixed: Record<string, string> = {
+    'Cuộc trò chuyện đã được giải quyết. Bạn có thể đánh giá chất lượng hỗ trợ.': 'systemClosed',
+    'Cuộc trò chuyện đã được mở lại': 'systemReopened',
+    'Cuộc trò chuyện tự đóng do không có phản hồi thêm từ sinh viên.': 'systemAutoClosed',
+    'Ban quản lý đã trả lời': 'notificationTitle',
+    'Bạn có tin nhắn hỗ trợ mới từ ban quản lý.': 'notificationBody',
+  }
+  if (chatFixed[line]) return t(`supportChat.${chatFixed[line]}`)
+  const chatAssignee = line.match(/^Nhân viên (.+) đang hỗ trợ bạn$/)
+  if (chatAssignee) return t('supportChat.systemAssignee', { name: chatAssignee[1] })
+  const chatMaintenance = line.match(/^Đã tạo yêu cầu bảo trì #(.+)$/)
+  if (chatMaintenance) return t('supportChat.systemMaintenance', { id: chatMaintenance[1] })
+  const chatOffHours = line.match(/^Ban quản lý đã nhận tin, sẽ phản hồi từ (.+)\.$/)
+  if (chatOffHours) return t('supportChat.systemOffHours', { time: chatOffHours[1] })
   const bullet = line.match(/^(\s*[•\-*]\s+)(.*)$/s)
   if (bullet) return bullet[1] + localizeLine(bullet[2], t)
   const trimmed = line.trim()

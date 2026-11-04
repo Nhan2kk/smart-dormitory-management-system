@@ -39,6 +39,13 @@ import { ROUTE_PATHS } from './route.constants'
 
 export const MAIN_NAVIGATION: (SidebarNavigationItem & { path: AppRoutePath })[] = [
   {
+    id: 'support-chat',
+    labelKey: 'supportChat.title',
+    path: ROUTE_PATHS.supportChat,
+    icon: MessageCircle,
+    permission: PERMISSIONS.CHAT_READ,
+  },
+  {
     id: 'dashboard',
     labelKey: 'common.dashboard',
     path: ROUTE_PATHS.dashboard,

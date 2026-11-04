@@ -1,4 +1,5 @@
 export { AccessControlTabButton } from './AccessControlTabButton'
+export { ApplyScopeDialog } from './ApplyScopeDialog'
 export { AccessControlUsersTable } from './AccessControlUsersTable'
 export { AuditLogTable } from './AuditLogTable'
 export { EmployeePermissionModal } from './EmployeePermissionModal'

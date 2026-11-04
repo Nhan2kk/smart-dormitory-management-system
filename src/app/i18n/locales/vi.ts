@@ -1,9 +1,11 @@
 import { studentPortalVi } from './student-portal'
+import { supportChatVi } from './support-chat'
 import { observabilityVi } from './observability.vi'
 import { helpVi } from './help.vi'
 import { managementUpdatesVi } from './management-updates'
 import { chatDatabaseVi } from './chat-database'
 export const vi = {
+  supportChat: supportChatVi,
   studentPortal: studentPortalVi,
   chatDatabase: chatDatabaseVi,
   ...managementUpdatesVi,
@@ -2273,6 +2275,17 @@ export const vi = {
   accessControl: {
     title: 'Phân quyền',
     description: 'Quản lý quyền truy cập của người dùng và vai trò trong hệ thống.',
+    applyScope: {
+      title: 'Áp dụng quyền mới như thế nào?',
+      message: 'Bạn vừa bật {{count}} quyền mới cho vai trò Nhân viên.',
+      allTitle: 'Áp dụng cho tất cả nhân viên',
+      allDescription: 'Mọi nhân viên thuộc vai trò này đều có ngay các quyền vừa bật.',
+      roleOnlyTitle: 'Chỉ bật ở vai trò',
+      roleOnlyDescription:
+        'Chưa nhân viên nào có quyền mới. Sau đó bạn cấp riêng cho từng người trong tab Người dùng.',
+      confirm: 'Lưu',
+      cancel: 'Hủy',
+    },
     tabs: { users: 'Phân quyền theo người dùng', roles: 'Phân quyền theo vai trò' },
     filters: {
       searchUser: 'Tìm kiếm theo tên, mã, email...',
@@ -3448,6 +3461,7 @@ export const vi = {
     },
     kinds: {
       info: 'Thông tin',
+      chat: 'Tin nhắn hỗ trợ',
       success: 'Hoàn thành',
       warning: 'Cảnh báo',
       danger: 'Nguy hiểm',

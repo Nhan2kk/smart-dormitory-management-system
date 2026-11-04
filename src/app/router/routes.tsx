@@ -1,4 +1,6 @@
 import { RoomUtilityBillsPage, StudentRoomUtilityBillsPage } from '../../features/room-utilities'
+import { SupportChatPage } from '../../features/support-chat/pages/SupportChatPage'
+import { SupportChatSettingsPage } from '../../features/support-chat/pages/SupportChatSettingsPage'
 import { RegistrationApplicationsPage } from '../../features/registration-applications/pages/RegistrationApplicationsPage'
 import { Navigate, type RouteObject } from 'react-router'
 import { DashboardPage } from '../../features/dashboard'
@@ -127,6 +129,19 @@ export const appRoutes: RouteObject[] = [
                   { path: ROUTE_SEGMENTS.preferences, Component: PreferencesPage },
                   { path: ROUTE_SEGMENTS.help, Component: HelpPage },
                   { path: ROUTE_SEGMENTS.chatAssistant, Component: ChatAiPage },
+                  {
+                    element: <RequirePermission permission={PERMISSIONS.CHAT_READ} />,
+                    children: [{ path: ROUTE_SEGMENTS.supportChat, Component: SupportChatPage }],
+                  },
+                  {
+                    element: <RequireRole allowed={['ADMIN']} />,
+                    children: [
+                      {
+                        path: ROUTE_SEGMENTS.supportChatSettings,
+                        Component: SupportChatSettingsPage,
+                      },
+                    ],
+                  },
                   {
                     element: <RequirePermission permission={PERMISSIONS.DASHBOARD_READ} />,
                     children: [{ path: ROUTE_SEGMENTS.dashboard, Component: DashboardPage }],

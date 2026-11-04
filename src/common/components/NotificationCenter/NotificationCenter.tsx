@@ -25,6 +25,7 @@ const kindStyles = {
   warning: 'soft-warning',
   danger: 'soft-danger',
   system: 'soft-primary',
+  chat: 'soft-primary',
 }
 const kindIcons = {
   info: Info,
@@ -32,6 +33,7 @@ const kindIcons = {
   warning: TriangleAlert,
   danger: ShieldAlert,
   system: Wrench,
+  chat: Bell,
 }
 
 type NotificationTab = 'all' | 'unread'

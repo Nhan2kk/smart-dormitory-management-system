@@ -40,10 +40,11 @@ export const accessControlApi = {
     httpClient<UserAccessDto[]>(`${BASE_PATH}/users/students/search`, { method: 'POST' }),
   getEmployeeUsers: () =>
     httpClient<UserAccessDto[]>(`${BASE_PATH}/users/employees/search`, { method: 'POST' }),
-  updateRolePermissions(role: UserRole, permissionCodes: string[]) {
+  /** applyToUsers=false (EMPLOYEE only): newly enabled permissions are not given to anyone yet. */
+  updateRolePermissions(role: UserRole, permissionCodes: string[], applyToUsers = true) {
     return httpClient<RoleAccessDto>(`${BASE_PATH}/roles/${role}/permissions`, {
       method: 'PUT',
-      body: JSON.stringify({ permissionCodes }),
+      body: JSON.stringify({ permissionCodes, applyToUsers }),
     })
   },
 

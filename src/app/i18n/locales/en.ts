@@ -1,9 +1,11 @@
+import { supportChatEn } from './support-chat'
 import { studentPortalEn } from './student-portal'
 import { observabilityEn } from './observability.en'
 import { helpEn } from './help.en'
 import { managementUpdatesEn } from './management-updates'
 import { chatDatabaseEn } from './chat-database'
 export const en = {
+  supportChat: supportChatEn,
   studentPortal: studentPortalEn,
   chatDatabase: chatDatabaseEn,
   ...managementUpdatesEn,
@@ -2281,6 +2283,17 @@ export const en = {
   accessControl: {
     title: 'Access control',
     description: 'Manage access permissions for system users and roles.',
+    applyScope: {
+      title: 'How should the new permissions apply?',
+      message: 'You enabled {{count}} new permission(s) for the Employee role.',
+      allTitle: 'Apply to all employees',
+      allDescription: 'Every employee in this role gets the new permissions right away.',
+      roleOnlyTitle: 'Enable on the role only',
+      roleOnlyDescription:
+        'No employee gets them yet. Grant them to individual employees in the Users tab.',
+      confirm: 'Save',
+      cancel: 'Cancel',
+    },
     tabs: { users: 'Permissions by user', roles: 'Permissions by role' },
     filters: {
       searchUser: 'Search by name, code or email...',
@@ -3452,6 +3465,7 @@ export const en = {
     },
     kinds: {
       info: 'Information',
+      chat: 'Support chat',
       success: 'Completed',
       warning: 'Warning',
       danger: 'Danger',

@@ -38,7 +38,7 @@ import { NOTIFICATION_TEMPLATES, NOTIFICATION_TYPES } from '../constants/notific
 import { formatDateTime } from '../../../common/utils/date'
 
 type MessageMode = 'announcement' | 'notify'
-type Kind = Uppercase<NotificationKind>
+type Kind = Exclude<Uppercase<NotificationKind>, 'CHAT'>
 
 const AUDIENCES: { type: NotificationAudienceType; icon: LucideIcon }[] = [
   { type: 'ALL_STUDENTS', icon: GraduationCap },

@@ -16,6 +16,7 @@ import { Button } from '../../../common/components'
 import type { SystemNotification } from '../../../common/types'
 import { formatDateTime } from '../../../common/utils/date'
 import { kindPresentation } from '../utils/notification-presentation'
+import { ROUTE_PATHS } from '../../../app/router/route.constants'
 
 /** Hộp thoại xem chi tiết một thông báo: nội dung, thông tin chung, xác nhận đã đọc và mở trang liên quan. */
 export function NotificationDetailDialog({
@@ -143,6 +144,11 @@ export function NotificationDetailDialog({
               variant="secondary"
               onClick={() => {
                 const path = notification.targetPath!
+                if (path === ROUTE_PATHS.chatNotification && user?.role === 'STUDENT') {
+                  onClose()
+                  void navigate(ROUTE_PATHS.studentSupportChat)
+                  return
+                }
                 const permitted =
                   path.startsWith('/') &&
                   !path.startsWith('//') &&

@@ -1,4 +1,5 @@
 export type * from './api.type'
+export type * from './support-chat.type'
 export type * from './help.type'
 export type * from './tabs.type'
 export type * from './auth.type'

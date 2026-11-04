@@ -51,6 +51,10 @@ export type ThemeContextValue = {
 export type SupportedLanguage = 'vi' | 'en'
 export type RequestStatus = 'idle' | 'loading' | 'success' | 'error'
 export type AppRoutePath =
+  | '/management/support-chat'
+  | '/management/support-chat/settings'
+  | '/student?supportChat=1'
+  | '/chat'
   | '/settings/employees'
   | '/help'
   | '/student/help'

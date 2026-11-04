@@ -6,7 +6,7 @@ export type NotificationTemplate = {
   titleKey: string
   bodyKey: string
   type: string
-  kind: Uppercase<NotificationKind>
+  kind: Exclude<Uppercase<NotificationKind>, 'CHAT'>
   priority: NotificationPriority
 }
 
