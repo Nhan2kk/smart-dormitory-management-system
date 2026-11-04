@@ -42,7 +42,8 @@ export function StudentDashboardPage() {
         state={state}
         loading={loading}
         name={name}
-        avatarUrl={profile.data?.avatarUrl}
+        // Ảnh theo phiên đăng nhập (như header): đổi/gỡ ảnh là trang chủ đổi theo ngay.
+        avatarUrl={user?.avatarUrl ?? undefined}
         residence={residence.data}
         yearOfStudy={campaign.data?.yearOfStudy ?? null}
         years={eligibleYears(campaign.data)}
