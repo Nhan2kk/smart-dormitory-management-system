@@ -14,6 +14,8 @@ export type AuthUser = {
   active: boolean
   createdAt: string
   studentCode?: string | null
+  /** Ảnh đại diện trên Cloudinary; null/không có = hiển thị chữ cái đầu. */
+  avatarUrl?: string | null
 }
 
 export type AuthTokens = {

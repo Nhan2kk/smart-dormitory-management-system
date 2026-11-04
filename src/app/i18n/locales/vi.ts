@@ -11,6 +11,16 @@ export const vi = {
   ...managementUpdatesVi,
   observability: observabilityVi,
   help: helpVi,
+  avatar: {
+    change: 'Đổi ảnh đại diện',
+    remove: 'Gỡ ảnh đại diện',
+    updated: 'Đã cập nhật ảnh đại diện',
+    removed: 'Đã gỡ ảnh đại diện',
+    invalidType: 'Chỉ hỗ trợ ảnh JPG, PNG hoặc WebP',
+    tooLarge: 'Ảnh đại diện tối đa 2MB',
+    failed: 'Không thể cập nhật ảnh đại diện',
+    uploading: 'Đang tải ảnh…',
+  },
   filePreview: {
     loading: 'Đang tải tệp…',
     download: 'Tải xuống',

@@ -1,4 +1,5 @@
 import {
+  Camera,
   ContactRound,
   GraduationCap,
   IdCard,
@@ -10,6 +11,7 @@ import {
 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useAvatarChange } from '../../../common/hooks/useAvatarChange'
 import type { StudentAccountProfile } from '../../../common/types'
 import { getStudentProfile } from '../api/profile.api'
 import { ProfileAvatar, ProfileField, ProfileSection } from '../components/ProfileUi'
@@ -48,6 +50,7 @@ function ProfileText({ children, loading }: { children?: string; loading: boolea
 
 export function ProfileEditPage() {
   const { t } = useTranslation()
+  const avatar = useAvatarChange()
   const [profile, setProfile] = useState<StudentAccountProfile | null>(null)
   const [error, setError] = useState<string | null>(null)
 
@@ -105,7 +108,22 @@ export function ProfileEditPage() {
           <div className="border-app-border bg-surface overflow-hidden rounded-xl border">
             <div className="from-primary/25 to-secondary/30 h-16 bg-gradient-to-r xl:h-20" />
             <section className="-mt-9 flex items-end gap-3 px-4 xl:-mt-12 xl:flex-col xl:items-center xl:text-center">
-              <ProfileAvatar profile={profile} className="h-20 w-20 shrink-0 xl:h-28 xl:w-28" />
+              <button
+                type="button"
+                disabled={!profile || avatar.busy}
+                onClick={avatar.pick}
+                aria-label={t('avatar.change')}
+                title={t('avatar.change')}
+                className="group relative shrink-0 rounded-full"
+              >
+                <ProfileAvatar
+                  profile={profile && { ...profile, avatarUrl: avatar.avatarUrl ?? undefined }}
+                  className="h-20 w-20 xl:h-28 xl:w-28"
+                />
+                <span className="bg-primary text-on-primary ring-surface absolute right-0 bottom-0 grid h-7 w-7 place-items-center rounded-full ring-2 transition group-hover:scale-110">
+                  <Camera size={14} />
+                </span>
+              </button>
               <div className="min-w-0 pb-1 xl:pb-0">
                 <h2 className="text-app truncate text-base font-semibold xl:mt-1">
                   <ProfileText loading={loading}>{profile?.fullName}</ProfileText>

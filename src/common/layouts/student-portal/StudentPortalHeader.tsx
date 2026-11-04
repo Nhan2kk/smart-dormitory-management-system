@@ -1,6 +1,8 @@
 import {
+  Camera,
   ChevronDown,
   HelpCircle,
+  ImageOff,
   KeyRound,
   Languages,
   LogOut,
@@ -19,6 +21,7 @@ import { ROUTE_PATHS } from '../../../app/router/route.constants'
 import { STUDENT_MENU, type StudentMenuEntry } from '../../../app/router/student-navigation.config'
 import { useAppStore } from '../../../app/store'
 import { useAuthStore } from '../../../app/store/auth.store'
+import { useAvatarChange } from '../../hooks/useAvatarChange'
 import { useNotificationStore } from '../../../app/store/notification.store'
 import { useTheme } from '../../../app/store/theme.store'
 import type { SidebarNavigationItem } from '../../types'
@@ -46,6 +49,7 @@ export function StudentPortalHeader({
   const { notify } = useAppStore()
   const { theme, toggleTheme } = useTheme()
   const { user } = useAuthStore()
+  const avatar = useAvatarChange()
   const { pathname } = useLocation()
   const navigate = useNavigate()
   const notifications = useNotificationStore()
@@ -107,6 +111,19 @@ export function StudentPortalHeader({
       icon: Settings2,
       label: t('studentPortal.account.settings'),
       onClick: () => void navigate(ROUTE_PATHS.studentPreferences),
+    },
+    {
+      key: 'avatar',
+      icon: Camera,
+      label: avatar.busy ? t('avatar.uploading') : t('avatar.change'),
+      onClick: avatar.pick,
+    },
+    {
+      key: 'avatar-remove',
+      icon: ImageOff,
+      label: t('avatar.remove'),
+      onClick: () => void avatar.remove(),
+      hidden: !avatar.avatarUrl,
     },
     {
       key: 'password',

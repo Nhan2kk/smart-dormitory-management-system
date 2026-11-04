@@ -1,5 +1,5 @@
 import './student-portal/student-portal.css'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Outlet, useLocation, useNavigate } from 'react-router'
 import { ROUTE_PATHS } from '../../app/router/route.constants'
@@ -8,11 +8,9 @@ import { useAppStore } from '../../app/store'
 import { useAuthStore } from '../../app/store/auth.store'
 import type { SidebarNavigationItem } from '../components/Sidebar'
 import { ConfirmDialog } from '../components/ConfirmDialog'
-import { PERMISSIONS } from '../constants'
-import { filterNavigationByPermission, hasPermission } from '../utils/permission'
+import { filterNavigationByPermission } from '../utils/permission'
 import { ChangePasswordDialog } from '../../features/auth/components/ChangePasswordDialog'
 import { StudentSupportLauncher } from '../../features/support-chat/components/StudentSupportLauncher'
-import { getStudentProfile } from '../../features/profile/api/profile.api'
 import { PAGE_CONTENT_CLASS } from './PageLayout'
 import { StudentPortalFooter } from './student-portal/StudentPortalFooter'
 import { StudentPortalHeader } from './student-portal/StudentPortalHeader'
@@ -31,7 +29,8 @@ export function StudentLayout({ navigationItems }: { navigationItems?: SidebarNa
   const [logoutDialogOpen, setLogoutDialogOpen] = useState(false)
   const [loggingOut, setLoggingOut] = useState(false)
   // Khung chat nổi: chỉ tạo ở lần mở đầu tiên rồi giữ lại để không mất cuộc trò chuyện khi đóng/mở.
-  const avatarUrl = useStudentAvatar()
+  // Ảnh đại diện nằm trong user của phiên đăng nhập; đổi/gỡ ảnh cập nhật phiên nên header đổi theo ngay.
+  const avatarUrl = user?.avatarUrl ?? undefined
   const navigation = (navigationItems ??
     filterNavigationByPermission(STUDENT_NAVIGATION, user)) as Array<
     SidebarNavigationItem & { path: string }
@@ -101,23 +100,4 @@ export function StudentLayout({ navigationItems }: { navigationItems?: SidebarNa
       />
     </div>
   )
-}
-
-/** Ảnh đại diện từ hồ sơ sinh viên; lỗi tải thì header dùng chữ cái đầu nên không cần báo lỗi. */
-function useStudentAvatar() {
-  const { user } = useAuthStore()
-  const [avatar, setAvatar] = useState<{ userId: string; url?: string } | null>(null)
-  const allowed = hasPermission(user, PERMISSIONS.STUDENT_READ)
-  const userId = user?.id ?? ''
-  useEffect(() => {
-    if (!allowed || !userId) return
-    let active = true
-    getStudentProfile()
-      .then((profile) => active && setAvatar({ userId, url: profile.avatarUrl }))
-      .catch(() => undefined)
-    return () => {
-      active = false
-    }
-  }, [allowed, userId])
-  return avatar?.userId === userId ? avatar.url : undefined
 }

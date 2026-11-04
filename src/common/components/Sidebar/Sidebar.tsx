@@ -1,10 +1,20 @@
-import { ChevronDown, ChevronLeft, ChevronRight, KeyRound, LogOut, X } from 'lucide-react'
+import {
+  Camera,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  ImageOff,
+  KeyRound,
+  LogOut,
+  X,
+} from 'lucide-react'
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { NavLink, useLocation } from 'react-router'
 import logo from '../../../assets/images/logo.png'
 import { useAuthStore } from '../../../app/store/auth.store'
+import { useAvatarChange } from '../../hooks/useAvatarChange'
 import { useMediaQuery } from '../../hooks/useMediaQuery'
 import type { SidebarNavigationItem, SidebarProps } from '../../types'
 import './sidebar.css'
@@ -58,6 +68,7 @@ export function Sidebar({
 }: SidebarProps) {
   const { t } = useTranslation()
   const { user } = useAuthStore()
+  const avatar = useAvatarChange()
   const supportUnread = useChatBadge(false)
   const location = useLocation()
   // A nested route may match several links; only the most specific leaf wins.
@@ -330,7 +341,11 @@ export function Sidebar({
       >
         <Icon className="shrink-0" size={19} strokeWidth={1.9} />
         <span className={labelVisibility}>{t(item.labelKey)}</span>
-        {item.id === 'support-chat' && supportUnread > 0 && <span className="bg-danger text-on-primary ml-auto rounded-full px-1.5 text-xs">{Math.min(supportUnread,99)}</span>}
+        {item.id === 'support-chat' && supportUnread > 0 && (
+          <span className="bg-danger text-on-primary ml-auto rounded-full px-1.5 text-xs">
+            {Math.min(supportUnread, 99)}
+          </span>
+        )}
       </NavLink>
     )
   }
@@ -382,6 +397,36 @@ export function Sidebar({
           </button>
           <button
             type="button"
+            disabled={avatar.busy}
+            onClick={() => {
+              setAccountMenuOpen(false)
+              avatar.pick()
+            }}
+            className="text-app interactive-muted flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left text-sm font-semibold"
+          >
+            <span className="soft-primary grid h-7 w-7 shrink-0 place-items-center rounded-lg">
+              <Camera size={15} />
+            </span>
+            <span>{avatar.busy ? t('avatar.uploading') : t('avatar.change')}</span>
+          </button>
+          {avatar.avatarUrl && (
+            <button
+              type="button"
+              disabled={avatar.busy}
+              onClick={() => {
+                setAccountMenuOpen(false)
+                void avatar.remove()
+              }}
+              className="text-app interactive-muted flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left text-sm font-semibold"
+            >
+              <span className="soft-primary grid h-7 w-7 shrink-0 place-items-center rounded-lg">
+                <ImageOff size={15} />
+              </span>
+              <span>{t('avatar.remove')}</span>
+            </button>
+          )}
+          <button
+            type="button"
             onClick={() => {
               setAccountMenuOpen(false)
               onMobileClose()
@@ -415,9 +460,17 @@ export function Sidebar({
         }}
         className={`sidebar-account-trigger interactive-muted flex items-center gap-2 rounded-xl px-1.5 py-1 text-left ${horizontal ? 'max-w-60' : 'mt-1 w-full'} ${collapsed ? 'lg:justify-center lg:px-0' : ''}`}
       >
-        <div className="soft-accent grid h-8 w-8 shrink-0 place-items-center rounded-full text-[13px] font-bold">
-          {initials}
-        </div>
+        {avatar.avatarUrl ? (
+          <img
+            src={avatar.avatarUrl}
+            alt={user?.fullName ?? ''}
+            className="h-8 w-8 shrink-0 rounded-full object-cover"
+          />
+        ) : (
+          <div className="soft-accent grid h-8 w-8 shrink-0 place-items-center rounded-full text-[13px] font-bold">
+            {initials}
+          </div>
+        )}
         <div className={`min-w-0 flex-1 ${identityVisibility}`}>
           <p className="text-app truncate text-[13px] leading-4 font-semibold">
             {user?.fullName ?? t('common.administrator')}

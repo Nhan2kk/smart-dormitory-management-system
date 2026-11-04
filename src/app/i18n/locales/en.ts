@@ -11,6 +11,16 @@ export const en = {
   ...managementUpdatesEn,
   observability: observabilityEn,
   help: helpEn,
+  avatar: {
+    change: 'Change profile photo',
+    remove: 'Remove profile photo',
+    updated: 'Profile photo updated',
+    removed: 'Profile photo removed',
+    invalidType: 'Only JPG, PNG or WebP images are supported',
+    tooLarge: 'Profile photo must be 2MB or smaller',
+    failed: 'Could not update the profile photo',
+    uploading: 'Uploading photo…',
+  },
   filePreview: {
     loading: 'Loading file…',
     download: 'Download',
