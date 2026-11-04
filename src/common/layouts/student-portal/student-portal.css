@@ -1,27 +1,9 @@
-/* Cổng sinh viên dạng website. Màu chính là tông đậm của màu hệ thống người dùng chọn
-   (--app-sidebar-dark), giống trang Cài đặt; chế độ tối pha sáng để chữ màu chính vẫn đọc rõ. */
-.student-portal {
-  --app-color-primary: var(--app-sidebar-dark, var(--palette-navy));
-  --color-primary: var(--app-sidebar-dark, var(--palette-navy));
-  --app-color-on-primary: #ffffff;
-  --color-on-primary: #ffffff;
-}
+/* Cổng sinh viên dùng màu hệ thống được định nghĩa chung trong tokens.css. */
 
 /* Phông mặc định (Inter) thì cổng sinh viên dùng Be Vietnam Pro như thiết kế; chọn phông khác thì giữ. */
 :root[data-font='inter'] .student-portal,
 :root:not([data-font]) .student-portal {
   font-family: 'Be Vietnam Pro', Inter, ui-sans-serif, system-ui, sans-serif;
-}
-
-[data-theme='dark'] .student-portal {
-  --app-color-primary: color-mix(
-    in srgb,
-    var(--app-sidebar-dark, var(--palette-navy)) 45%,
-    #ffffff
-  );
-  --color-primary: color-mix(in srgb, var(--app-sidebar-dark, var(--palette-navy)) 45%, #ffffff);
-  --app-color-on-primary: var(--palette-ink);
-  --color-on-primary: var(--palette-ink);
 }
 
 .student-portal-shell {

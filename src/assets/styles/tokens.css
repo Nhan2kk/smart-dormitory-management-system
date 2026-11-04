@@ -72,6 +72,27 @@
   color-scheme: dark;
 }
 
+/* Shared system accent: follows the color selected in appearance settings. */
+.student-portal,
+.system-accent {
+  --app-color-primary: var(--app-sidebar-dark, var(--palette-navy));
+  --color-primary: var(--app-color-primary);
+  --app-color-on-primary: var(--palette-white);
+  --color-on-primary: var(--app-color-on-primary);
+}
+
+[data-theme='dark'] .student-portal,
+[data-theme='dark'] .system-accent {
+  --app-color-primary: color-mix(
+    in srgb,
+    var(--app-sidebar-dark, var(--palette-navy)) 45%,
+    var(--palette-white)
+  );
+  --color-primary: var(--app-color-primary);
+  --app-color-on-primary: var(--palette-ink);
+  --color-on-primary: var(--app-color-on-primary);
+}
+
 /* Tailwind v4 theme: generates bg-*, text-*, border-* and ring-* utilities. */
 @theme inline {
   --color-navy: var(--palette-navy);

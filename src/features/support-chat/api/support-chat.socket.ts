@@ -5,6 +5,7 @@ export function connectSupportChat(
   onEvent: (event: ChatEvent) => void,
   onReconnect: () => void,
   onAuthError?: () => void,
+  onConnected?: (connected: boolean) => void,
 ) {
   return StompConnection.open(
     token,
@@ -17,6 +18,6 @@ export function connectSupportChat(
         },
       },
     ],
-    { onReconnect, onAuthError },
+    { onReconnect, onAuthError, onConnected },
   )
 }

@@ -23,7 +23,7 @@ export function QuickReplyPicker({
           <button
             key={r.id}
             type="button"
-            className="hover:bg-secondary/10 block w-full rounded p-2 text-left text-sm"
+            className="hover:bg-primary/10 block w-full rounded p-2 text-left text-sm"
             onClick={() => onPick(r.content)}
           >
             <strong>{r.shortcut}</strong> · {r.title}

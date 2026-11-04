@@ -5,7 +5,8 @@
   z-index: 45;
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
+  align-items: center;
+  width: 56px;
   gap: 12px;
   /* The collapsed box must not swallow clicks on the chat popup underneath. */
   pointer-events: none;
@@ -26,6 +27,11 @@
 }
 .support-launcher-main:hover {
   transform: scale(1.04);
+}
+.support-launcher-main:focus-visible,
+.support-launcher-option:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 4px;
 }
 .support-main-closed,
 .support-main-open {
@@ -52,14 +58,19 @@
 .support-launcher-options {
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: 12px;
   pointer-events: none;
 }
 .support-launcher-option {
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  gap: 12px;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  cursor: pointer;
   opacity: 0;
   transform: translateY(12px) scale(0.85);
   transform-origin: right;
@@ -75,9 +86,6 @@
   transform: translateY(0) scale(1);
   pointer-events: auto;
 }
-.is-expanded .support-launcher-option:hover {
-  transform: scale(1.06);
-}
 .support-option-icon {
   position: relative;
   width: 44px;
@@ -85,20 +93,77 @@
   border-radius: 50%;
   display: grid;
   place-items: center;
+  background: var(--color-surface);
+  color: var(--color-primary);
+  box-shadow: var(--shadow-card);
+  transition:
+    background 160ms,
+    box-shadow 160ms;
+}
+.support-launcher-option:is(:hover, :focus-visible) .support-option-icon {
+  background: color-mix(in srgb, var(--color-primary) 12%, var(--color-surface));
+  box-shadow: var(--shadow-card-hover);
 }
 .support-launcher-label {
+  position: absolute;
+  right: calc(100% + 12px);
+  top: 50%;
+  width: max-content;
+  max-width: min(280px, calc(100vw - 112px));
   background: var(--color-surface);
   color: var(--color-app);
-  border: 1px solid var(--color-app-border);
   padding: 8px 12px;
-  border-radius: 18px;
-  text-align: right;
+  border-radius: 12px;
+  box-shadow: var(--shadow-card);
+  text-align: left;
   font-size: 13px;
-  transform: translateX(8px);
-  transition: transform 180ms 60ms;
+  line-height: 18px;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(6px, -50%);
+  transition:
+    opacity 140ms,
+    transform 140ms,
+    visibility 140ms;
 }
-.is-expanded .support-launcher-label {
-  transform: translateX(0);
+.support-launcher-label::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: -7px;
+  width: 8px;
+  height: 14px;
+  background: inherit;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+  transform: translateY(-50%);
+}
+.is-expanded .support-launcher-option:is(:hover, :focus-visible) .support-launcher-label {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(0, -50%);
+}
+.support-launcher-title {
+  display: block;
+  font-weight: 700;
+}
+.support-launcher-description {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--color-app-muted);
+  font-size: 11px;
+  line-height: 15px;
+}
+.support-launcher-status {
+  flex-shrink: 0;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-warning);
+}
+.support-launcher-status.is-working {
+  background: var(--color-success);
 }
 .support-badge {
   position: absolute;
@@ -133,52 +198,13 @@
 .support-popup[hidden] {
   display: none;
 }
-.support-thread {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  overflow-x: hidden;
-  padding: 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.support-message {
-  width: fit-content;
-  max-width: 85%;
-  padding: 10px 12px;
-  border-radius: 14px;
-  background: var(--color-surface-muted);
-  color: var(--color-app);
-  font-size: 14px;
-}
-.support-message.is-own {
-  margin-left: auto;
-  background: color-mix(in srgb, var(--color-primary) 12%, var(--color-surface));
-}
-.support-message.is-note {
-  background: color-mix(in srgb, var(--color-warning) 12%, var(--color-surface));
-  border: 1px solid color-mix(in srgb, var(--color-warning) 40%, transparent);
-}
-.support-system {
-  text-align: center;
-  font-size: 12px;
-  padding: 4px 12px;
-  color: var(--color-app-muted);
-  overflow-wrap: anywhere;
-}
-.support-composer {
-  padding: 12px;
-  border-top: 1px solid var(--color-app-border);
-  background: var(--color-surface);
-}
 .support-input {
   border: 1px solid var(--color-app-border);
   background: var(--color-surface);
   color: var(--color-app);
   border-radius: 8px;
   padding: 8px 10px;
-  font-size: 14px;
+  font-size: 13px;
 }
 .support-button {
   display: inline-flex;
@@ -232,11 +258,21 @@
     z-index: 46;
   }
 }
+@media (hover: none) {
+  .is-expanded .support-launcher-label {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(0, -50%);
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .student-support-launcher *,
   .support-popup {
     transition: opacity 100ms;
     animation: none;
+  }
+  .support-launcher-option,
+  .support-popup {
     transform: none;
   }
   .support-launcher-pulse {

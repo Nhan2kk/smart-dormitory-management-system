@@ -30,6 +30,8 @@ type SearchToolbarProps<F> = {
   className?: string
   /** Stretch the keyword field across its available container. */
   fullWidth?: boolean
+  /** Icon actions for narrow workspaces such as the support inbox. */
+  compact?: boolean
 }
 
 /**
@@ -51,6 +53,7 @@ export function SearchToolbar<F>({
   advancedTitle,
   className = '',
   fullWidth = false,
+  compact = false,
 }: SearchToolbarProps<F>) {
   const { t } = useTranslation()
   const [text, setText] = useState(keyword)
@@ -80,10 +83,10 @@ export function SearchToolbar<F>({
         {onSearch && (
           <form
             onSubmit={submit}
-            className={`flex w-full min-w-0 items-center gap-2 ${fullWidth ? 'sm:flex-1' : 'sm:w-auto'}`}
+            className={`flex min-w-0 items-center gap-2 ${compact ? 'flex-1' : `w-full ${fullWidth ? 'sm:flex-1' : 'sm:w-auto'}`}`}
           >
             <div
-              className={`border-app-border bg-surface focus-within:ring-primary/30 flex min-w-0 flex-1 items-center gap-2 rounded-lg border px-3 focus-within:ring-2 ${fullWidth ? '' : 'sm:w-[300px] sm:flex-none'}`}
+              className={`border-app-border bg-surface focus-within:ring-primary/30 flex min-w-0 flex-1 items-center gap-2 rounded-lg border px-3 focus-within:ring-2 ${fullWidth || compact ? '' : 'sm:w-[300px] sm:flex-none'}`}
             >
               <Search className="text-app-muted shrink-0" size={16} />
               <input
@@ -109,9 +112,11 @@ export function SearchToolbar<F>({
             </div>
             <button
               type="submit"
-              className="btn-sidebar shrink-0 rounded-lg px-4 py-2 font-medium transition"
+              aria-label={compact ? t('searchToolbar.search') : undefined}
+              title={compact ? t('searchToolbar.search') : undefined}
+              className={`btn-sidebar shrink-0 rounded-lg py-2 font-medium transition ${compact ? 'px-2.5' : 'px-4'}`}
             >
-              {t('searchToolbar.search')}
+              {compact ? <Search size={17} /> : t('searchToolbar.search')}
             </button>
           </form>
         )}
@@ -120,11 +125,17 @@ export function SearchToolbar<F>({
           <button
             type="button"
             onClick={openAdvanced}
-            className="border-app-border bg-surface text-app hover:bg-surface-muted flex shrink-0 items-center gap-2 rounded-lg border px-3 py-2 font-medium"
+            aria-label={compact ? title : undefined}
+            title={compact ? title : undefined}
+            className={`border-app-border bg-surface text-app hover:bg-surface-muted flex shrink-0 items-center gap-2 rounded-lg border py-2 font-medium ${compact ? 'px-2.5' : 'px-3'}`}
           >
             <SlidersHorizontal size={16} />
-            <span className="sm:hidden">{t('searchToolbar.advancedShort')}</span>
-            <span className="hidden sm:inline">{title}</span>
+            {!compact && (
+              <>
+                <span className="sm:hidden">{t('searchToolbar.advancedShort')}</span>
+                <span className="hidden sm:inline">{title}</span>
+              </>
+            )}
             {activeChips.length > 0 && (
               <span className="bg-primary/10 text-primary rounded-full px-1.5 text-[13px] font-semibold">
                 {activeChips.length}

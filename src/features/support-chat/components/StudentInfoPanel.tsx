@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { ROUTE_PATHS } from '../../../app/router/route.constants'
 import type { ChatStudentContext } from '../../../common/types'
+import { ChatAvatar } from './ChatAvatar'
 export function StudentInfoPanel({
   context,
   canCreateMaintenance,
@@ -14,8 +15,14 @@ export function StudentInfoPanel({
   const { t, i18n } = useTranslation()
   if (!context) return null
   return (
-    <aside className="bg-surface border-app-border app-scrollbar min-h-0 overflow-y-auto border-l p-4 text-sm">
-      <h2 className="mb-4 font-semibold">{t('supportChat.studentInfo')}</h2>
+    <aside className="bg-surface text-[13px]">
+      <div className="border-app-border mb-4 flex items-center gap-3 border-b pb-4">
+        <ChatAvatar name={context.studentName} />
+        <div>
+          <p className="text-[14px] font-semibold">{context.studentName}</p>
+          <p className="text-app-muted mt-0.5">{context.studentCode}</p>
+        </div>
+      </div>
       <dl className="space-y-3">
         <div>
           <dt className="text-app-muted text-xs">{t('supportChat.studentCode')}</dt>

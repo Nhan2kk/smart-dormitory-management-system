@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { ArrowRightLeft, CheckCheck, RotateCcw, UserRoundCheck } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
 import { Modal } from '../../../common/components/Modal'
@@ -49,11 +50,12 @@ export function AssigneeBar({
     }
   }
   return (
-    <div className="border-app-border flex flex-wrap items-center gap-2 border-b p-3 text-xs">
-      <span className="mr-auto">
+    <div className="border-app-border bg-surface flex shrink-0 flex-wrap items-center gap-2 border-b px-4 py-2.5 text-[13px]">
+      <span className="text-app-muted mr-auto flex min-w-0 items-center gap-1.5">
+        <UserRoundCheck size={15} className="shrink-0" aria-hidden="true" />
         {conversation.assignedEmployeeName
           ? t('supportChat.assigned', { name: conversation.assignedEmployeeName })
-          : t('supportChat.unassigned')}
+          : t('supportChat.awaitingAssignment')}
       </span>
       {canReply && (
         <>
@@ -63,24 +65,33 @@ export function AssigneeBar({
               disabled={busy}
               onClick={() => void action('reopen')}
             >
+              <RotateCcw size={14} aria-hidden="true" />
               {t('supportChat.reopen')}
             </button>
           ) : (
             <>
               {!conversation.assignedEmployeeId && (
                 <button
-                  className="support-button"
+                  className="support-button bg-primary text-on-primary !border-transparent"
                   disabled={busy}
                   onClick={() => void action('assign')}
                 >
+                  <UserRoundCheck size={14} aria-hidden="true" />
                   {t('supportChat.claim')}
                 </button>
               )}
-              <button className="support-button" disabled={busy} onClick={() => setTransfer(true)}>
-                {t('supportChat.transfer')}
+              <button
+                className="support-button"
+                disabled={busy}
+                onClick={() => setTransfer(true)}
+                title={t('supportChat.transfer')}
+              >
+                <ArrowRightLeft size={14} aria-hidden="true" />
+                {t('supportChat.transferShort')}
               </button>
               <button className="support-button" disabled={busy} onClick={() => setClose(true)}>
-                {t('supportChat.close')}
+                <CheckCheck size={14} aria-hidden="true" />
+                {t('supportChat.resolve')}
               </button>
             </>
           )}
@@ -88,6 +99,7 @@ export function AssigneeBar({
       )}
       {transfer && (
         <Modal
+          className="system-accent"
           title={t('supportChat.transfer')}
           onClose={() => setTransfer(false)}
           size="sm"

@@ -42,6 +42,7 @@ export function CreateMaintenanceDialog({
   }
   return (
     <Modal
+      className="system-accent"
       title={t('supportChat.createMaintenance')}
       onClose={onClose}
       busy={busy}

@@ -1,4 +1,45 @@
-import type { ChatMessage, ChatWorkingHour } from '../../../common/types'
+import type { ChatConversation, ChatMessage, ChatWorkingHour } from '../../../common/types'
+
+export function selectChatConversation(
+  currentId: string | undefined,
+  conversations: readonly Pick<ChatConversation, 'id'>[],
+): string | undefined {
+  return conversations.some((conversation) => conversation.id === currentId)
+    ? currentId
+    : conversations[0]?.id
+}
+
+export const CHAT_MESSAGE_GROUP_WINDOW_MS = 60_000
+
+/** Adjacent messages share a receipt only when both have been delivered to the server. */
+export function canGroupChatMessages(
+  previous: ChatMessage | undefined,
+  current: ChatMessage | undefined,
+): boolean {
+  if (
+    !previous ||
+    !current ||
+    previous.conversationId !== current.conversationId ||
+    previous.senderId !== current.senderId ||
+    previous.senderRole !== current.senderRole ||
+    previous.type === 'SYSTEM' ||
+    current.type === 'SYSTEM' ||
+    previous.type === 'NOTE' ||
+    current.type === 'NOTE' ||
+    previous.delivery ||
+    current.delivery
+  )
+    return false
+
+  const before = new Date(previous.createdAt)
+  const after = new Date(current.createdAt)
+  const gap = after.getTime() - before.getTime()
+  return (
+    gap >= 0 &&
+    gap <= CHAT_MESSAGE_GROUP_WINDOW_MS &&
+    before.toDateString() === after.toDateString()
+  )
+}
 
 /** Reconcile REST, optimistic retries and WebSocket echoes by the durable client UUID. */
 export function mergeChatMessages(current: ChatMessage[], incoming: ChatMessage[]): ChatMessage[] {

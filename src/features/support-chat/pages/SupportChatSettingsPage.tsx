@@ -20,7 +20,7 @@ export function SupportChatSettingsPage() {
       .catch((error) => notify(error.message, 'error'))
   }, [notify])
   return (
-    <div className="flex h-full min-h-0 flex-col gap-3">
+    <div className="system-accent text-app flex h-full min-h-0 flex-col gap-3">
       <header className="flex items-center justify-between">
         <h1 className="text-[22px] font-semibold">{t('supportChat.settings')}</h1>
         <Link className="support-button" to={ROUTE_PATHS.supportChat}>
