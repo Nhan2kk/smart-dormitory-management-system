@@ -4845,6 +4845,10 @@ export const vi = {
       history: 'Lịch sử các lượt train',
       testSets: 'Dữ liệu test (tập dùng để đo độ tin cậy)',
       falseAlertsBreakdown: 'Báo nhầm theo nhóm (ML + luật)',
+      rocCurve: 'Đường ROC',
+      thresholdSweep: 'Đánh đổi Precision / Recall theo ngưỡng (chỉ ML)',
+      scoreHistogram: 'Phân bố điểm rủi ro ML',
+      confidence: 'Khoảng tin cậy của các chỉ số',
       howItWorks: 'Model hoạt động thế nào (chấm điểm, dữ liệu, train, test, cổng chất lượng)',
     },
     metrics: {
@@ -4910,6 +4914,39 @@ export const vi = {
     pr: {
       threshold: 'Ngưỡng {{value}}',
       hint: 'Mỗi điểm là một ngưỡng rủi ro; chấm tròn là ngưỡng hệ thống đang dùng ({{threshold}}).',
+    },
+    charts: {
+      methods: { combined: 'ML + luật', ml: 'Chỉ ML' },
+      methodAuc: '{{method}} · AUC = {{value}}',
+      roc: {
+        tpr: 'Bắt được {{value}} giờ sự cố',
+        fpr: 'Báo nhầm {{value}} giờ bình thường',
+        hint: 'Càng sát góc trên bên trái càng tốt; đường chéo là đoán ngẫu nhiên (AUC = 0,5). Tính theo giờ.',
+      },
+      sweep: {
+        current: 'đang dùng {{value}}',
+        hint: 'Tính theo giờ: ngưỡng thấp bắt nhiều hơn nhưng báo nhầm nhiều hơn. Ngưỡng đang dùng giữ precision gần tuyệt đối.',
+      },
+      histogram: {
+        normal: 'Giờ bình thường',
+        anomalous: 'Giờ có sự cố',
+        panel: '{{title}} ({{count}} giờ) · {{share}} vượt ngưỡng {{threshold}}',
+        range: 'Điểm {{from}} – {{to}}',
+        hours: '{{value}} giờ',
+        hint: 'Trục dọc thang log. Hai nhóm càng tách xa nhau quanh ngưỡng (nét đứt) thì model càng phân biệt tốt.',
+      },
+      confidence: {
+        metric: 'Chỉ số',
+        metrics: {
+          precision: 'Precision (theo đợt cảnh báo)',
+          recall: 'Recall (theo sự cố)',
+          f1: 'F1',
+          prAuc: 'PR-AUC (theo giờ)',
+          rocAuc: 'ROC-AUC (theo giờ)',
+          falseAlertsPerRoomDay: 'Báo nhầm (lần/phòng/ngày)',
+        },
+        hint: 'Giá trị đo được và [khoảng tin cậy {{level}}], bootstrap {{iterations}} lần theo phòng (lấy mẫu lại cả phòng vì các giờ cùng phòng không độc lập).',
+      },
     },
     active: { title: 'Model đang chạy', version: 'Phiên bản', trainedAt: 'Train lúc' },
     modelSources: {

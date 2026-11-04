@@ -21,6 +21,8 @@ import type {
 } from '../../../common/types'
 import { localizeSystemText } from '../../../common/utils/system-text'
 import { formatGateValue, formatNumber, formatPercent, localeOf } from '../utils/format'
+import { EvaluationCharts } from './EvaluationCharts'
+import { ReportSection } from './ReportSection'
 
 /** Ngưỡng báo nhầm chấp nhận được (lần/phòng/ngày), khớp cổng chất lượng ở AI service. */
 const MAX_FALSE_ALERTS = 0.05
@@ -80,15 +82,6 @@ function FalseAlertTable({
       pagination={false}
       columnTools={false}
     />
-  )
-}
-
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <section className="border-app-border bg-surface flex min-w-0 flex-col rounded-xl border p-4">
-      <h2 className="text-app mb-3 text-sm font-semibold">{title}</h2>
-      {children}
-    </section>
   )
 }
 
@@ -327,7 +320,7 @@ function PrCurve({ report }: { report: AnomalyEvaluationReport }) {
           <Line
             type="monotone"
             dataKey="precision"
-            className="stroke-primary"
+            stroke="var(--color-primary)"
             strokeWidth={2.5}
             dot={false}
             isAnimationActive={false}
@@ -337,7 +330,8 @@ function PrCurve({ report }: { report: AnomalyEvaluationReport }) {
               x={operating.recall}
               y={operating.precision}
               r={6}
-              className="fill-surface stroke-primary"
+              fill="var(--color-surface)"
+              stroke="var(--color-primary)"
               strokeWidth={3}
             />
           )}
@@ -459,12 +453,12 @@ export function ReliabilityReport({
 
       <div className="grid min-w-0 gap-3 xl:grid-cols-2">
         {gateChecks && gateChecks.length > 0 && (
-          <Section title={t('anomalyModel.sections.gate')}>
+          <ReportSection title={t('anomalyModel.sections.gate')}>
             <GateChecksTable checks={gateChecks} />
-          </Section>
+          </ReportSection>
         )}
         {summary.confusion && (
-          <Section title={t('anomalyModel.sections.confusion')}>
+          <ReportSection title={t('anomalyModel.sections.confusion')}>
             <ConfusionMatrix confusion={summary.confusion} />
             {report && (
               <p className="text-app-muted mt-3 text-[13px]">
@@ -474,26 +468,28 @@ export function ReliabilityReport({
                 })}
               </p>
             )}
-          </Section>
+          </ReportSection>
         )}
       </div>
 
       {report && (
         <div className="grid min-w-0 gap-3 xl:grid-cols-[3fr_2fr]">
-          <Section title={t('anomalyModel.sections.byKind')}>
+          <ReportSection title={t('anomalyModel.sections.byKind')}>
             <KindTable rows={kindRows} />
-          </Section>
-          <Section title={t('anomalyModel.sections.prCurve')}>
+          </ReportSection>
+          <ReportSection title={t('anomalyModel.sections.prCurve')}>
             <PrCurve report={report} />
             <p className="text-app-muted mt-2 text-[13px]">
               {t('anomalyModel.pr.hint', { threshold: formatNumber(report.threshold, locale, 2) })}
             </p>
-          </Section>
+          </ReportSection>
         </div>
       )}
 
+      {report?.charts && <EvaluationCharts charts={report.charts} />}
+
       {report && (
-        <Section title={t('anomalyModel.sections.falseAlertsBreakdown')}>
+        <ReportSection title={t('anomalyModel.sections.falseAlertsBreakdown')}>
           <div className="grid min-w-0 gap-3 lg:grid-cols-3">
             <FalseAlertTable
               title={t('anomalyModel.breakdown.occupancy')}
@@ -511,7 +507,7 @@ export function ReliabilityReport({
               labelOf={(key) => t(`anomalyModel.breakdown.splits.${key}`, { defaultValue: key })}
             />
           </div>
-        </Section>
+        </ReportSection>
       )}
     </div>
   )

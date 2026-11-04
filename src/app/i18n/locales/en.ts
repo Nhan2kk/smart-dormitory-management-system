@@ -4854,6 +4854,10 @@ export const en = {
       history: 'Training history',
       testSets: 'Test data (sets used to measure reliability)',
       falseAlertsBreakdown: 'False alarms by group (ML + rules)',
+      rocCurve: 'ROC curve',
+      thresholdSweep: 'Precision / recall trade-off by threshold (ML only)',
+      scoreHistogram: 'ML risk score distribution',
+      confidence: 'Confidence intervals of the metrics',
       howItWorks: 'How the model works (scoring, data, training, testing, quality gate)',
     },
     metrics: {
@@ -4919,6 +4923,39 @@ export const en = {
     pr: {
       threshold: 'Threshold {{value}}',
       hint: 'Each point is a risk threshold; the dot is the threshold in use ({{threshold}}).',
+    },
+    charts: {
+      methods: { combined: 'ML + rules', ml: 'ML only' },
+      methodAuc: '{{method}} · AUC = {{value}}',
+      roc: {
+        tpr: 'Catches {{value}} of incident hours',
+        fpr: 'False alarm on {{value}} of normal hours',
+        hint: 'Closer to the top-left corner is better; the diagonal is random guessing (AUC = 0.5). Per hour.',
+      },
+      sweep: {
+        current: 'in use {{value}}',
+        hint: 'Per hour: a lower threshold catches more but raises more false alarms. The threshold in use keeps precision near perfect.',
+      },
+      histogram: {
+        normal: 'Normal hours',
+        anomalous: 'Incident hours',
+        panel: '{{title}} ({{count}} hours) · {{share}} above threshold {{threshold}}',
+        range: 'Score {{from}} – {{to}}',
+        hours: '{{value}} hours',
+        hint: 'Log scale. The further apart the two groups are around the threshold (dashed), the better the model separates them.',
+      },
+      confidence: {
+        metric: 'Metric',
+        metrics: {
+          precision: 'Precision (per alert episode)',
+          recall: 'Recall (per incident)',
+          f1: 'F1',
+          prAuc: 'PR-AUC (per hour)',
+          rocAuc: 'ROC-AUC (per hour)',
+          falseAlertsPerRoomDay: 'False alarms (per room per day)',
+        },
+        hint: 'Measured value and [{{level}} confidence interval], {{iterations}} bootstrap resamples by room (whole rooms are resampled since hours in one room are not independent).',
+      },
     },
     active: { title: 'Active model', version: 'Version', trainedAt: 'Trained at' },
     modelSources: {

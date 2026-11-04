@@ -108,6 +108,52 @@ export interface AnomalyEvaluationReport {
   falseAlertsByOccupancy?: Record<'ml' | 'combined', Record<string, number>>
   falseAlertsBySource?: Record<'ml' | 'combined', Record<string, number>>
   prCurve: Record<'ml' | 'combined', AnomalyPrPoint[]>
+  /** Dữ liệu biểu đồ; báo cáo do bản AI cũ tạo không có trường này. */
+  charts?: AnomalyEvaluationCharts
+}
+
+export type AnomalyEvaluationMethod = 'ml' | 'combined'
+
+export interface AnomalyRocCurve {
+  auc: number | null
+  points: { fpr: number; tpr: number }[]
+}
+
+export interface AnomalyScoreBin {
+  from: number
+  to: number
+  normal: number
+  anomalous: number
+}
+
+export interface AnomalyThresholdPoint {
+  threshold: number
+  precision: number
+  recall: number
+  f1: number
+}
+
+export type AnomalyConfidenceMetric =
+  'precision' | 'recall' | 'f1' | 'prAuc' | 'rocAuc' | 'falseAlertsPerRoomDay'
+
+export interface AnomalyConfidence {
+  iterations: number
+  level: number
+  methods: Record<
+    AnomalyEvaluationMethod,
+    {
+      point: Record<AnomalyConfidenceMetric, number>
+      interval: Record<AnomalyConfidenceMetric, { low: number; high: number }>
+    }
+  >
+}
+
+/** Dữ liệu biểu đồ đánh giá (``chart_data.EvaluationChartData`` ở AI service). */
+export interface AnomalyEvaluationCharts {
+  rocCurve: Record<AnomalyEvaluationMethod, AnomalyRocCurve>
+  scoreHistogram: { threshold: number; bins: AnomalyScoreBin[] }
+  thresholdSweep: AnomalyThresholdPoint[]
+  confidence: AnomalyConfidence | null
 }
 
 export interface AnomalyRetrainJob {
