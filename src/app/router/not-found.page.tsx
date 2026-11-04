@@ -1,8 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { useAuthStore } from '../store/auth.store'
 import { ErrorPageLayout } from '../../common/components/ErrorPageLayout'
-import notFoundLight from '../../assets/images/error-pages/404-light.png'
-import notFoundDark from '../../assets/images/error-pages/404-dark.png'
 import { ROUTE_PATHS } from './route.constants'
 
 export function NotFoundPage() {
@@ -21,8 +19,6 @@ export function NotFoundPage() {
       code={404}
       title={t('common.notFound')}
       description={t('common.notFoundDescription')}
-      lightImage={notFoundLight}
-      darkImage={notFoundDark}
       imageAlt={t('common.notFound')}
       homePath={home}
       homeLabel={t('common.backHome')}

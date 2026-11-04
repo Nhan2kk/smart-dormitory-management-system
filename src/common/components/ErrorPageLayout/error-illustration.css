@@ -1,0 +1,72 @@
+/*
+ * Bảng màu của hình 404/403: chỉ suy ra từ token theme, không có mã màu cố định nào.
+ * `--color-primary` theo màu hệ thống người dùng chọn (trang lỗi nằm trong `.system-accent`),
+ * còn surface/border đổi theo chế độ sáng/tối.
+ */
+.error-illustration {
+  --ill-primary: var(--color-primary);
+  --ill-on-primary: var(--color-on-primary);
+  --ill-deep: color-mix(in srgb, var(--color-primary) 62%, var(--palette-black));
+  --ill-light: color-mix(in srgb, var(--color-primary) 42%, var(--palette-white));
+  --ill-digit-top: color-mix(in srgb, var(--color-primary) 72%, var(--palette-white));
+  --ill-glow: color-mix(in srgb, var(--color-primary) 22%, transparent);
+  --ill-soft: color-mix(in srgb, var(--color-primary) 14%, var(--color-surface));
+  --ill-line: color-mix(in srgb, var(--color-primary) 40%, var(--color-app-border));
+  --ill-body: color-mix(in srgb, var(--palette-white) 92%, var(--color-primary));
+  --ill-edge: color-mix(in srgb, var(--color-primary) 24%, var(--palette-white));
+  --ill-visor: color-mix(in srgb, var(--color-primary) 30%, var(--palette-black));
+  --ill-visor-top: color-mix(in srgb, var(--color-primary) 48%, var(--palette-black));
+  --ill-eye: color-mix(in srgb, var(--color-primary) 40%, var(--palette-white));
+  --ill-cloud: color-mix(in srgb, var(--color-primary) 10%, var(--palette-white));
+  --ill-rock: color-mix(in srgb, var(--color-primary) 16%, var(--palette-white));
+  --ill-rock-top: color-mix(in srgb, var(--color-primary) 8%, var(--palette-white));
+  --ill-cube-top: color-mix(in srgb, var(--color-primary) 10%, var(--palette-white));
+  --ill-cube-left: color-mix(in srgb, var(--color-primary) 24%, var(--palette-white));
+  --ill-cube-right: color-mix(in srgb, var(--color-primary) 38%, var(--palette-white));
+  --ill-leaf: color-mix(in srgb, var(--color-primary) 78%, var(--color-surface));
+  overflow: visible;
+}
+
+[data-theme='dark'] .error-illustration {
+  --ill-glow: color-mix(in srgb, var(--color-primary) 34%, transparent);
+  --ill-soft: color-mix(in srgb, var(--color-primary) 22%, var(--color-surface));
+  --ill-deep: color-mix(in srgb, var(--color-primary) 45%, var(--palette-black));
+}
+
+.error-illustration .ill-float {
+  animation: ill-float 5s ease-in-out infinite;
+}
+.error-illustration .ill-bob {
+  animation: ill-float 3.2s ease-in-out infinite;
+}
+.error-illustration .ill-drift {
+  animation: ill-drift 9s ease-in-out infinite;
+}
+.error-illustration .ill-drift-slow {
+  animation: ill-float 7s ease-in-out infinite reverse;
+}
+
+@keyframes ill-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+@keyframes ill-drift {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(10px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .error-illustration * {
+    animation: none !important;
+  }
+}

@@ -1,7 +1,5 @@
 import { useTranslation } from 'react-i18next'
 import { ErrorPageLayout } from '../../common/components/ErrorPageLayout'
-import forbiddenLight from '../../assets/images/error-pages/403-light.png'
-import forbiddenDark from '../../assets/images/error-pages/403-dark.png'
 import { useAuthStore } from '../store/auth.store'
 import { ROUTE_PATHS } from './route.constants'
 
@@ -20,8 +18,6 @@ export function ForbiddenPage() {
       code={403}
       title={t('common.forbiddenTitle')}
       description={t('common.forbiddenDescription')}
-      lightImage={forbiddenLight}
-      darkImage={forbiddenDark}
       imageAlt={t('common.forbiddenTitle')}
       homePath={home}
       homeLabel={t('common.backHome')}
