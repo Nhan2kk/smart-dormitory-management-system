@@ -90,6 +90,8 @@ export type DataTableProps<T> = {
   loadingVariant?: 'overlay' | 'skeleton'
   emptyContent?: ReactNode
   minWidth?: CSSProperties['minWidth']
+  /** Giữ kích thước cột ổn định theo colgroup cả khi tắt công cụ cột. */
+  tableLayout?: CSSProperties['tableLayout']
   pagination?: DataTablePagination | false
   onRowClick?: (row: T) => void
   isRowSelected?: (row: T) => boolean

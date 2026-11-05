@@ -59,18 +59,19 @@ export function AssetChecklist({
     {
       key: 'asset',
       header: t('checkIn.assetTable.asset'),
-      cellClassName: 'text-app truncate font-medium',
+      cellClassName: 'text-app font-medium',
       render: (asset) => (
-        <>
+        <span className="block truncate" title={asset.name}>
           {asset.name}
           {asset.quantity > 1 && <span className="text-app-muted ml-1">×{asset.quantity}</span>}
-        </>
+        </span>
       ),
     },
     {
       key: 'status',
       header: t('checkIn.assetTable.status'),
       dataColumn: 'status',
+      width: 170,
       align: 'center',
       cellClassName: 'overflow-hidden',
       render: (asset) => (
@@ -100,6 +101,7 @@ export function AssetChecklist({
     {
       key: 'note',
       header: t('checkIn.assetTable.note'),
+      width: 200,
       cellClassName: 'text-app-muted',
       render: (asset) => (
         <span className="block truncate" title={asset.note}>
@@ -110,6 +112,7 @@ export function AssetChecklist({
     {
       key: 'evidence',
       header: t('checkIn.assetTable.evidence'),
+      width: 110,
       cellClassName: 'text-app-muted',
       render: (asset) =>
         asset.evidence?.length ? t('checkIn.imageCount', { count: asset.evidence.length }) : '—',
@@ -117,6 +120,7 @@ export function AssetChecklist({
     {
       key: 'actions',
       header: t('checkIn.assetTable.actions'),
+      width: 264,
       render: (asset) => (
         <div className="grid grid-cols-[128px_104px] items-center gap-2">
           {!locked && (
@@ -184,6 +188,7 @@ export function AssetChecklist({
                   <DataTable
                     pagination={false}
                     columnTools={false}
+                    tableLayout="fixed"
                     columns={columns}
                     rows={items}
                     getRowKey={(asset) => asset.id}

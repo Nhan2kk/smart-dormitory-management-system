@@ -77,6 +77,7 @@ export function DataTable<T>({
   loadingVariant = 'skeleton',
   emptyContent,
   minWidth,
+  tableLayout,
   pagination = {},
   onRowClick,
   isRowSelected,
@@ -541,11 +542,12 @@ export function DataTable<T>({
         className={`app-scrollbar overflow-visible md:min-h-0 md:flex-1 md:overflow-auto`}
       >
         <table
-          className={`sticky-head hidden border-collapse whitespace-nowrap text-[13px] md:table ${enabledLayout ? '' : 'w-max min-w-full'}`}
+          className={`sticky-head hidden border-collapse whitespace-nowrap text-[13px] md:table ${enabledLayout ? '' : tableLayout === 'fixed' ? 'w-full' : 'w-max min-w-full'}`}
           style={
             enabledLayout
               ? { width: expandedTableWidth, tableLayout: 'fixed' }
               : {
+                  tableLayout,
                   // Giữ tối thiểu bằng vùng chứa: inline `minWidth` không được đè mất `min-w-full`.
                   minWidth:
                     minWidth === undefined
