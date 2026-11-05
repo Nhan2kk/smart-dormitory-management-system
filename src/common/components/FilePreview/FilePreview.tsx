@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { Download, FileText, LoaderCircle, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { loadPreviewFile, downloadFile } from './file-preview.utils'
+import { resolveFileMimeType, withFileExtension } from '../../utils/file-metadata'
 
 type PreviewFile = { url: string; name?: string; mimeType?: string }
 
@@ -15,7 +16,10 @@ function FilePreviewContent({ file, onClose }: { file: PreviewFile; onClose: () 
   const [error, setError] = useState(false)
   const [loading, setLoading] = useState(true)
   const [downloadError, setDownloadError] = useState(false)
-  const name = file.name || file.url.split('/').pop()?.split('?')[0] || 'File'
+  const name = withFileExtension(
+    file.name || file.url.split('/').pop()?.split('?')[0] || 'File',
+    file.mimeType,
+  )
 
   useEffect(() => {
     const element = dialog.current
@@ -28,26 +32,7 @@ function FilePreviewContent({ file, onClose }: { file: PreviewFile; onClose: () 
     let objectUrl = ''
     loadPreviewFile(file.url)
       .then(async (blob) => {
-        const extension = name.split('.').pop()?.toLowerCase() || ''
-        const types: Record<string, string> = {
-          pdf: 'application/pdf',
-          png: 'image/png',
-          jpg: 'image/jpeg',
-          jpeg: 'image/jpeg',
-          gif: 'image/gif',
-          webp: 'image/webp',
-          txt: 'text/plain',
-          csv: 'text/plain',
-          mp4: 'video/mp4',
-          webm: 'video/webm',
-          mp3: 'audio/mpeg',
-          wav: 'audio/wav',
-        }
-        const type =
-          file.mimeType ||
-          (blob.type && blob.type !== 'application/octet-stream'
-            ? blob.type
-            : types[extension] || '')
+        const type = resolveFileMimeType(name, file.mimeType, blob.type)
         const contents = type.startsWith('text/') ? await blob.slice(0, 1024 * 1024).text() : ''
         if (cancelled) return
         objectUrl = URL.createObjectURL(new Blob([blob], { type }))
@@ -90,7 +75,7 @@ function FilePreviewContent({ file, onClose }: { file: PreviewFile; onClose: () 
             className="interactive-muted flex items-center gap-2 rounded-lg p-2"
             onClick={() => {
               setDownloadError(false)
-              void downloadFile(file.url, name).catch(() => setDownloadError(true))
+              void downloadFile(file.url, name, file.mimeType).catch(() => setDownloadError(true))
             }}
             aria-label={t('filePreview.download')}
           >

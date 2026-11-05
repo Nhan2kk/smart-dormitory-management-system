@@ -53,6 +53,7 @@ export function RegulationsTable({
           <FilePreviewLink
             href={document.fileUrl}
             fileName={document.originalFilename}
+            mimeType={document.contentType}
             className="text-app font-semibold hover:underline"
           >
             {document.title}

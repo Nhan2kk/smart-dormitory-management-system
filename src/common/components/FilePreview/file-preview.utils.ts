@@ -1,5 +1,6 @@
 import { appConfig } from '../../../config'
 import { httpClient } from '../../services/axios'
+import { resolveFileMimeType, withFileExtension } from '../../utils/file-metadata'
 
 export async function loadPreviewFile(url: string): Promise<Blob> {
   const target = new URL(url, window.location.href)
@@ -19,12 +20,15 @@ export async function loadPreviewFile(url: string): Promise<Blob> {
   return response.blob()
 }
 
-export async function downloadFile(url: string, name?: string) {
+export async function downloadFile(url: string, name?: string, mimeType?: string) {
   const blob = await loadPreviewFile(url)
   const objectUrl = URL.createObjectURL(blob)
   const link = document.createElement('a')
   link.href = objectUrl
-  link.download = name || 'download'
+  link.download = withFileExtension(
+    name || 'download',
+    resolveFileMimeType(name || '', mimeType, blob.type),
+  )
   link.click()
   setTimeout(() => URL.revokeObjectURL(objectUrl), 1000)
 }
