@@ -1,11 +1,14 @@
-import { ExternalLink, FileText, ScrollText } from 'lucide-react'
+import { ExternalLink, FileText } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
+import { ROUTE_PATHS } from '../../../app/router/route.constants'
 import { Skeleton } from '../../../common/components/Motion'
+import { FilePreviewLink } from '../../../common/components/FilePreview/FilePreview'
 import { formatDate } from '../../../common/utils/date'
 import type { StudentRegulation } from '../../regulations/api/student-regulation.api'
 import { SectionTitle } from './HomeKeyDates'
 
-/** Các văn bản nội quy đã công bố; bấm vào mở file gốc ở tab mới. */
+/** Các văn bản nội quy đã công bố; bấm vào xem trước và tải về với tên tệp gốc. */
 export function HomeRegulations({
   items,
   loading,
@@ -17,9 +20,13 @@ export function HomeRegulations({
   return (
     <section className="student-home-card flex flex-col p-5">
       <SectionTitle
-        icon={<ScrollText size={22} />}
         title={t('studentPortal.home.regulations.title')}
         hint={t('studentPortal.home.regulations.hint')}
+        action={
+          <Link to={ROUTE_PATHS.studentRegulations} className="student-home-link shrink-0">
+            {t('studentPortal.home.viewAll')}
+          </Link>
+        }
       />
       {loading ? (
         <div className="grid gap-2 sm:grid-cols-2">
@@ -55,15 +62,15 @@ export function HomeRegulations({
             return (
               <li key={item.id}>
                 {item.fileUrl ? (
-                  <a
+                  <FilePreviewLink
                     href={item.fileUrl}
-                    target="_blank"
-                    rel="noreferrer"
+                    fileName={item.originalFilename || item.title}
+                    mimeType={item.contentType || undefined}
                     title={t('studentPortal.home.regulations.open')}
                     className="student-home-doc"
                   >
                     {body}
-                  </a>
+                  </FilePreviewLink>
                 ) : (
                   <span className="student-home-doc">{body}</span>
                 )}

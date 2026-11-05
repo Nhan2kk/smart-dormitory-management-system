@@ -48,7 +48,7 @@ import { AuditLogsPage } from '../../features/audit-logs'
 import { ObservabilityPage } from '../../features/observability'
 import { RefundLogsPage } from '../../features/refund-logs'
 import { AnomalyModelPage } from '../../features/anomaly-model'
-import { RegulationsPage } from '../../features/regulations'
+import { RegulationsPage, StudentRegulationsPage } from '../../features/regulations'
 import { ChatAiConfigPage } from '../../features/chat-ai-config'
 import { ChatAiPage } from '../../features/chat-ai'
 import { PreferencesPage } from '../../features/preferences'
@@ -418,6 +418,15 @@ export const appRoutes: RouteObject[] = [
                     element: <RequirePermission permission={PERMISSIONS.NOTIFICATION_READ} />,
                     children: [
                       { path: ROUTE_SEGMENTS.studentNotifications, Component: NotifyInboxPage },
+                    ],
+                  },
+                  {
+                    element: <RequirePermission permission={PERMISSIONS.REGULATION_READ} />,
+                    children: [
+                      {
+                        path: ROUTE_SEGMENTS.studentRegulations,
+                        Component: StudentRegulationsPage,
+                      },
                     ],
                   },
                   {

@@ -1,0 +1,243 @@
+/* Trang nội quy của cổng sinh viên: cột danh mục bên trái, thanh công cụ và lưới văn bản bên phải.
+   Màu lấy từ màu hệ thống (--color-primary, --color-surface…), tự đổi theo giao diện sáng/tối. */
+
+.student-reg {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 4px 0 32px;
+}
+
+.student-reg-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+@media (min-width: 1024px) {
+  .student-reg-layout {
+    grid-template-columns: 250px minmax(0, 1fr);
+  }
+}
+
+/* Cột danh mục. */
+/* Màn nhỏ ẩn cột danh mục (chọn bằng hộp chọn trên thanh công cụ). */
+.student-reg-aside {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .student-reg-aside {
+    display: flex;
+  }
+}
+
+.student-reg-aside {
+  position: sticky;
+  top: 80px;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px 12px;
+  border-radius: 16px;
+  background: var(--color-surface);
+  box-shadow: 0 0 0 1px var(--color-app-border);
+}
+
+.student-reg-category {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: 10px;
+  color: var(--color-app);
+  font-size: 14px;
+  font-weight: 500;
+  text-align: left;
+  transition: background-color 150ms ease;
+}
+
+.student-reg-category:hover {
+  background: color-mix(in srgb, var(--color-primary) 6%, var(--color-surface));
+}
+
+.student-reg-category.is-active {
+  color: var(--color-primary);
+  background: color-mix(in srgb, var(--color-primary) 10%, var(--color-surface));
+  font-weight: 700;
+  box-shadow: inset 3px 0 0 var(--color-primary);
+}
+
+.student-reg-count {
+  min-width: 28px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  color: var(--color-app-muted);
+  background: var(--color-surface-muted);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.student-reg-category.is-active .student-reg-count {
+  color: var(--color-primary);
+  background: color-mix(in srgb, var(--color-primary) 14%, var(--color-surface));
+}
+
+/* Thanh công cụ: ô tìm kiếm, sắp xếp, đổi kiểu hiển thị. */
+.student-reg-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.student-reg-search {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 260px;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  padding-inline: 14px;
+  border-radius: 12px;
+  background: var(--color-surface);
+  box-shadow: 0 0 0 1px var(--color-app-border);
+  transition: box-shadow 150ms ease;
+}
+
+.student-reg-search:focus-within {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-primary) 45%, transparent);
+}
+
+.student-reg-views {
+  display: flex;
+  height: 44px;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--color-surface);
+  box-shadow: 0 0 0 1px var(--color-app-border);
+}
+
+.student-reg-view {
+  display: grid;
+  width: 38px;
+  place-items: center;
+  border-radius: 9px;
+  color: var(--color-app-muted);
+  transition:
+    color 150ms ease,
+    background-color 150ms ease;
+}
+
+.student-reg-view:hover {
+  color: var(--color-app);
+}
+
+.student-reg-view.is-active {
+  color: var(--color-primary);
+  background: color-mix(in srgb, var(--color-primary) 12%, var(--color-surface));
+}
+
+/* Thẻ văn bản. */
+.student-reg-card {
+  display: flex;
+  height: 100%;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--color-surface);
+  box-shadow: 0 0 0 1px var(--color-app-border);
+  transition:
+    box-shadow 150ms ease,
+    transform 150ms ease;
+}
+
+.student-reg-card:hover {
+  transform: translateY(-1px);
+  box-shadow:
+    0 0 0 1.5px var(--color-primary),
+    0 10px 24px -18px color-mix(in srgb, var(--color-primary) 70%, transparent);
+}
+
+.student-reg-file {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 10px;
+  color: var(--color-danger);
+  background: color-mix(in srgb, var(--color-danger) 10%, var(--color-surface));
+}
+
+.student-reg-file span {
+  margin-top: -2px;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  line-height: 1;
+}
+
+.student-reg-action {
+  display: inline-flex;
+  height: 34px;
+  align-items: center;
+  gap: 6px;
+  padding-inline: 8px;
+  border-radius: 8px;
+  color: var(--color-app);
+  font-size: 13px;
+  font-weight: 600;
+  transition:
+    color 150ms ease,
+    background-color 150ms ease;
+}
+
+.student-reg-action:hover:not(:disabled) {
+  color: var(--color-primary);
+  background: color-mix(in srgb, var(--color-primary) 8%, var(--color-surface));
+}
+
+.student-reg-action:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+.student-reg-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 56px 16px;
+  border-radius: 16px;
+  color: var(--color-app-muted);
+  background: color-mix(in srgb, var(--color-primary) 4%, var(--color-surface));
+  text-align: center;
+}
+
+.student-reg-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding-inline: 18px;
+  border-radius: 12px;
+  color: var(--color-primary);
+  background: var(--color-surface);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-primary) 45%, transparent);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.student-reg-more:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--color-primary) 6%, var(--color-surface));
+}
+
+[data-theme='dark'] .student-reg-card,
+[data-theme='dark'] .student-reg-search,
+[data-theme='dark'] .student-reg-aside,
+[data-theme='dark'] .student-reg-views {
+  background: color-mix(in srgb, var(--color-surface-muted) 40%, var(--color-surface));
+}

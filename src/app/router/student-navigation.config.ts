@@ -12,6 +12,7 @@ import {
   Zap,
   ReceiptText,
   Home,
+  ScrollText,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import type { AppRoutePath, SidebarNavigationItem } from '../../common/types'
@@ -53,6 +54,13 @@ export const STUDENT_NAVIGATION: (SidebarNavigationItem & { path: AppRoutePath }
     path: ROUTE_PATHS.studentResidencyRecord,
     icon: FileBadge,
     permission: PERMISSIONS.RESIDENCY_READ,
+  },
+  {
+    id: 'student-regulations',
+    labelKey: 'common.regulations',
+    path: ROUTE_PATHS.studentRegulations,
+    icon: ScrollText,
+    permission: PERMISSIONS.REGULATION_READ,
   },
   {
     id: 'student-utilities',
@@ -125,7 +133,7 @@ export const STUDENT_MENU: StudentMenuEntry[] = [
     id: 'residency',
     labelKey: 'studentPortal.menu.residency',
     icon: DoorOpen,
-    children: ['register-dorm', 'check-in', 'student-residency-record'],
+    children: ['register-dorm', 'check-in', 'student-residency-record', 'student-regulations'],
   },
   {
     id: 'services',

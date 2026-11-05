@@ -75,7 +75,7 @@ export function StudentPortalFooter() {
         <div className="student-portal-shell flex flex-col gap-2 py-3.5 text-xs opacity-80 sm:flex-row sm:items-center sm:justify-between">
           <span>{t('studentPortal.footer.rights', { year: new Date().getFullYear() })}</span>
           <span className="flex gap-4">
-            <Link to={ROUTE_PATHS.studentHelp} className="hover:underline">
+            <Link to={ROUTE_PATHS.studentRegulations} className="hover:underline">
               {t('studentPortal.footer.regulations')}
             </Link>
             <Link to={ROUTE_PATHS.studentRequests} className="hover:underline">

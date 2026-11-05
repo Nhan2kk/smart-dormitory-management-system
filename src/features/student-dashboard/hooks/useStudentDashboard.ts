@@ -67,7 +67,7 @@ export function useStudentDashboard() {
     hasPermission(user, PERMISSIONS.REGULATION_READ),
     () =>
       studentRegulationApi
-        .search(6)
+        .search({ size: 6 })
         .then((page) => page.content)
         .catch(() => []),
   )
