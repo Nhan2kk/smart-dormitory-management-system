@@ -1,9 +1,18 @@
 import { ExportButton } from '../../../common/components/ExportButton/ExportButton'
 import { useReportExportSource } from '../../../common/hooks/useReportExportSource'
-import { MultiFileUpload } from '../../../common/components/MultiFileUpload/MultiFileUpload'
-import { Bot, Folder, FolderPlus, Info, LoaderCircle, Plus } from 'lucide-react'
+import {
+  Bot,
+  FileText,
+  Folder,
+  FolderPlus,
+  Info,
+  LoaderCircle,
+  Plus,
+  Upload,
+  X,
+} from 'lucide-react'
 import { Modal as AppModal } from '../../../common/components/Modal'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
 import {
@@ -257,7 +266,6 @@ export function RegulationsPage() {
       {(uploadOpen || editing) && (
         <DocumentModal
           categories={categories}
-          onRefresh={refresh}
           document={editing}
           onClose={() => {
             setUploadOpen(false)
@@ -335,12 +343,10 @@ function DocumentModal({
   document,
   onClose,
   onSaved,
-  onRefresh,
 }: {
   categories: RegulationCategory[]
   document: RegulationDocument | null
   onClose: () => void
-  onRefresh: () => Promise<void>
   onSaved: () => Promise<void>
 }) {
   const { t } = useTranslation()
@@ -351,9 +357,25 @@ function DocumentModal({
     document?.status === 'HIDDEN' ? 'HIDDEN' : 'PUBLISHED',
   )
   const [saving, setSaving] = useState(false)
+  const [file, setFile] = useState<File | null>(null)
+  const pickFile = (picked: File | undefined) => {
+    if (!picked || saving) return
+    const error = validateRegulationFile(picked)
+    if (error) {
+      notify(t(error), 'error')
+      return
+    }
+    setFile(picked)
+    // Gợi ý tiêu đề từ tên tệp khi BQL chưa nhập tiêu đề.
+    if (!title.trim()) setTitle(picked.name.replace(/\.[^.]+$/, ''))
+  }
   const save = async () => {
     if (!title.trim() || !categoryId) {
       notify(t('regulations.messages.required'), 'error')
+      return
+    }
+    if (!document && !file) {
+      notify(t('regulations.modal.fileRequired'), 'error')
       return
     }
     setSaving(true)
@@ -361,6 +383,21 @@ function DocumentModal({
       if (document) {
         await regulationApi.update(document.id, title, categoryId, status)
         notify(t('regulations.messages.updated'), 'success')
+      } else if (file) {
+        const created = await regulationApi.upload(
+          file,
+          title.trim(),
+          categoryId,
+          status === 'PUBLISHED',
+        )
+        notify(
+          t(
+            created.status === 'FAILED'
+              ? 'regulations.messages.uploadedAiFailed'
+              : 'regulations.messages.uploaded',
+          ),
+          created.status === 'FAILED' ? 'warning' : 'success',
+        )
       }
       await onSaved()
     } catch (error) {
@@ -376,36 +413,11 @@ function DocumentModal({
     >
       <div className="space-y-4">
         {!document && (
-          <MultiFileUpload
+          <SingleFilePicker
+            file={file}
             disabled={saving}
-            accept=".pdf,.docx,.txt,.md"
-            onUpload={async (files) => {
-              if (!title.trim() || !categoryId)
-                throw new Error('Vui lòng nhập tiêu đề và chọn danh mục')
-              setSaving(true)
-              try {
-                const results = await regulationApi.uploadBatch(
-                  files,
-                  title,
-                  categoryId,
-                  status === 'PUBLISHED',
-                )
-                const errors = results.filter((result) => result.error)
-                notify(
-                  `Đã tải ${results.length - errors.length}/${results.length} tài liệu${errors.length ? '. Lỗi: ' + errors.map((result) => result.filename + ': ' + result.error).join('; ') : ''}`,
-                  errors.length ? 'warning' : 'success',
-                )
-                if (results.some((result) => result.document?.status === 'FAILED'))
-                  notify(t('regulations.messages.uploadedAiFailed'), 'warning')
-                if (errors.length) {
-                  await onRefresh()
-                  return files.filter((_, index) => results[index].error)
-                }
-                await onSaved()
-              } finally {
-                setSaving(false)
-              }
-            }}
+            onPick={pickFile}
+            onClear={() => setFile(null)}
           />
         )}
         <Field label={t('regulations.modal.title')}>
@@ -447,15 +459,23 @@ function DocumentModal({
           </div>
         )}
         <div className="flex justify-end gap-2 pt-2">
-          <Button variant="secondary" onClick={onClose}>
+          <Button variant="secondary" disabled={saving} onClick={onClose}>
             {t('common.cancel')}
           </Button>
-          {document && (
-            <Button disabled={saving} onClick={() => void save()}>
-              {saving && <LoaderCircle className="mr-2 inline animate-spin" size={15} />}
-              {t('common.save')}
-            </Button>
-          )}
+          <Button
+            disabled={saving || (!document && !file)}
+            onClick={() => void save()}
+            className="flex items-center gap-2"
+          >
+            {saving ? (
+              <LoaderCircle className="animate-spin" size={15} />
+            ) : (
+              !document && <Upload size={15} />
+            )}
+            {document
+              ? t('common.save')
+              : t(saving ? 'regulations.modal.uploading' : 'regulations.modal.upload')}
+          </Button>
         </div>
       </div>
     </Modal>
@@ -525,6 +545,110 @@ function Modal({
     <AppModal title={title} onClose={onClose} size="md" layerClassName="z-[70]">
       {children}
     </AppModal>
+  )
+}
+
+const REGULATION_FILE_EXTENSIONS = ['.pdf', '.docx', '.txt', '.md']
+const REGULATION_FILE_MAX_BYTES = 10 * 1024 * 1024
+
+function validateRegulationFile(file: File): string | null {
+  const name = file.name.toLowerCase()
+  if (!REGULATION_FILE_EXTENSIONS.some((extension) => name.endsWith(extension)))
+    return 'regulations.modal.invalidType'
+  if (file.size > REGULATION_FILE_MAX_BYTES) return 'regulations.modal.tooLarge'
+  return null
+}
+
+function formatFileSize(bytes: number) {
+  return bytes >= 1024 * 1024
+    ? `${(bytes / 1024 / 1024).toFixed(2)} MB`
+    : `${Math.max(1, Math.round(bytes / 1024))} KB`
+}
+
+function SingleFilePicker({
+  file,
+  disabled,
+  onPick,
+  onClear,
+}: {
+  file: File | null
+  disabled: boolean
+  onPick: (file: File | undefined) => void
+  onClear: () => void
+}) {
+  const { t } = useTranslation()
+  const inputRef = useRef<HTMLInputElement>(null)
+  const [dragging, setDragging] = useState(false)
+  const input = (
+    <input
+      ref={inputRef}
+      type="file"
+      accept={REGULATION_FILE_EXTENSIONS.join(',')}
+      disabled={disabled}
+      aria-label={t('regulations.modal.chooseFile')}
+      className="sr-only"
+      onChange={(event) => {
+        onPick(event.target.files?.[0])
+        event.target.value = ''
+      }}
+    />
+  )
+
+  if (file)
+    return (
+      <div className="border-app-border bg-surface-muted flex items-center gap-3 rounded-lg border p-3">
+        <span className="soft-primary flex size-10 shrink-0 items-center justify-center rounded-lg">
+          <FileText size={20} />
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="text-app truncate font-medium" title={file.name}>
+            {file.name}
+          </p>
+          <p className="text-app-muted text-sm">{formatFileSize(file.size)}</p>
+        </div>
+        <button
+          type="button"
+          disabled={disabled}
+          onClick={() => inputRef.current?.click()}
+          className="text-primary interactive-muted rounded-md px-2 py-1 text-sm font-medium disabled:opacity-50"
+        >
+          {t('regulations.modal.changeFile')}
+        </button>
+        <button
+          type="button"
+          disabled={disabled}
+          onClick={onClear}
+          aria-label={t('regulations.modal.removeFile')}
+          title={t('regulations.modal.removeFile')}
+          className="text-app-muted interactive-muted rounded-md p-1.5 disabled:opacity-50"
+        >
+          <X size={16} />
+        </button>
+        {input}
+      </div>
+    )
+
+  return (
+    <label
+      className={`flex cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed px-4 py-6 text-center transition-colors ${dragging ? 'border-primary bg-secondary/10' : 'border-app-border hover:border-primary'} ${disabled ? 'pointer-events-none opacity-60' : ''}`}
+      onDragOver={(event) => {
+        event.preventDefault()
+        setDragging(true)
+      }}
+      onDragLeave={() => setDragging(false)}
+      onDrop={(event) => {
+        event.preventDefault()
+        setDragging(false)
+        onPick(event.dataTransfer.files[0])
+      }}
+    >
+      <span className="soft-primary flex size-11 items-center justify-center rounded-full">
+        <Upload size={20} />
+      </span>
+      <span className="text-app font-medium">{t('regulations.modal.chooseFile')}</span>
+      <span className="text-app-muted text-sm">{t('regulations.modal.fileHint')}</span>
+      {input}
+    </label>
   )
 }
 

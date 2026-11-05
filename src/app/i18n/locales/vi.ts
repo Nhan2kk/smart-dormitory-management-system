@@ -4583,6 +4583,13 @@ export const vi = {
       category: 'Danh mục',
       selectCategory: 'Chọn danh mục',
       status: 'Trạng thái hiển thị',
+      fileRequired: 'Vui lòng chọn tệp quy định cần tải lên',
+      changeFile: 'Đổi tệp',
+      removeFile: 'Bỏ tệp đã chọn',
+      upload: 'Tải lên',
+      uploading: 'Đang tải lên…',
+      invalidType: 'Chỉ hỗ trợ tệp PDF, DOCX, TXT hoặc MD',
+      tooLarge: 'Tệp vượt quá 10 MB',
       processingHint:
         'Sau khi tải lên, hệ thống lưu bản gốc trên Cloudinary và chờ AI trích xuất, chia đoạn, tạo embedding trước khi hoàn tất.',
     },

@@ -4596,6 +4596,13 @@ export const en = {
       category: 'Category',
       selectCategory: 'Select a category',
       status: 'Visibility',
+      fileRequired: 'Please choose a regulation file to upload',
+      changeFile: 'Change file',
+      removeFile: 'Remove selected file',
+      upload: 'Upload',
+      uploading: 'Uploading…',
+      invalidType: 'Only PDF, DOCX, TXT or MD files are supported',
+      tooLarge: 'File exceeds 10 MB',
       processingHint:
         'After upload, the original is stored in Cloudinary while AI extracts, chunks and embeds the content before completing.',
     },
