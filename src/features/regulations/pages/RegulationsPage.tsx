@@ -12,6 +12,7 @@ import {
   X,
 } from 'lucide-react'
 import { Modal as AppModal } from '../../../common/components/Modal'
+import { Dropdown } from '../../../common/components/Dropdown'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
@@ -428,29 +429,23 @@ function DocumentModal({
             className="focus-token border-app-border bg-surface-muted text-app w-full rounded-lg border px-3 py-2.5 outline-none"
           />
         </Field>
-        <Field label={t('regulations.modal.category')}>
-          <select
+        <Field as="div" label={t('regulations.modal.category')}>
+          <Dropdown
             value={categoryId}
-            onChange={(e) => setCategoryId(e.target.value)}
-            className="focus-token border-app-border bg-surface-muted text-app w-full rounded-lg border px-3 py-2.5 outline-none"
-          >
-            <option value="">{t('regulations.modal.selectCategory')}</option>
-            {categories.map((item) => (
-              <option key={item.id} value={item.id}>
-                {item.name}
-              </option>
-            ))}
-          </select>
+            onChange={setCategoryId}
+            placeholder={t('regulations.modal.selectCategory')}
+            options={categories.map((item) => ({ value: item.id, label: item.name }))}
+          />
         </Field>
-        <Field label={t('regulations.modal.status')}>
-          <select
+        <Field as="div" label={t('regulations.modal.status')}>
+          <Dropdown
             value={status}
-            onChange={(e) => setStatus(e.target.value as RegulationStatus)}
-            className="focus-token border-app-border bg-surface-muted text-app w-full rounded-lg border px-3 py-2.5 outline-none"
-          >
-            <option value="PUBLISHED">{t('regulations.status.PUBLISHED')}</option>
-            <option value="HIDDEN">{t('regulations.status.HIDDEN')}</option>
-          </select>
+            onChange={(value) => setStatus(value as RegulationStatus)}
+            options={[
+              { value: 'PUBLISHED', label: t('regulations.status.PUBLISHED') },
+              { value: 'HIDDEN', label: t('regulations.status.HIDDEN') },
+            ]}
+          />
         </Field>
         {!document && (
           <div className="soft-primary flex gap-2 rounded-lg p-3">
@@ -652,11 +647,20 @@ function SingleFilePicker({
   )
 }
 
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
+function Field({
+  label,
+  children,
+  as: Tag = 'label',
+}: {
+  label: string
+  children: React.ReactNode
+  /** Dùng 'div' khi bên trong là Dropdown (nút bấm), tránh label kích hoạt nút ngoài ý muốn. */
+  as?: 'label' | 'div'
+}) {
   return (
-    <label className="block">
+    <Tag className="block">
       <span className="text-app mb-1.5 block font-medium">{label}</span>
       {children}
-    </label>
+    </Tag>
   )
 }
