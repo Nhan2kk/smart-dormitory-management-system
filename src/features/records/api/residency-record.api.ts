@@ -14,6 +14,23 @@ export interface ResidencyRecordSearchQuery {
   schoolYear?: string
 }
 
+/** Sinh viên đang ở cùng phòng (gồm cả chính mình). */
+export interface Roommate {
+  studentId: string
+  studentCode: string | null
+  fullName: string | null
+  gender: 'male' | 'female' | 'other'
+  faculty: string | null
+  className: string | null
+  /** Ảnh đại diện; null thì hiện chữ cái đầu của tên. */
+  avatarUrl: string | null
+  bedCode: string | null
+  /** Là sinh viên đang đăng nhập. */
+  me: boolean
+  /** Là người đại diện (trưởng phòng) đóng tiền điện nước. */
+  representative: boolean
+}
+
 export const residencyRecordApi = {
   async getMine(): Promise<ResidencyRecordResponse | null> {
     try {
@@ -24,6 +41,10 @@ export const residencyRecordApi = {
       if (isNotFoundError(error)) return null
       throw error
     }
+  },
+
+  async getRoommates(): Promise<Roommate[]> {
+    return httpClient<Roommate[]>('/student/residency-records/roommates', { method: 'POST' })
   },
 
   async search(
