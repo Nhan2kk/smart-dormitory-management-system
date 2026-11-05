@@ -28,7 +28,7 @@ import type {
   ResidencyRecordType,
 } from '../../../common/types'
 import { useStudentResidencyRecord } from '../hooks/useStudentResidencyRecord'
-import { ExpectedEnd } from '../components'
+import { ExpectedEnd, RoommatesCard } from '../components'
 import { formatDateTime } from '../../../common/utils/date'
 
 const TYPE_CLASS: Record<ResidencyRecordType, string> = {
@@ -426,6 +426,11 @@ export function StudentResidencyRecordPage() {
             </div>
           )}
         </section>
+
+        {/* Sinh viên đang ở cùng phòng */}
+        {hasLoaded && activeRecord && (
+          <RoommatesCard roomKey={`${activeRecord.id}-${activeRecord.roomCode ?? ''}`} />
+        )}
 
         {/* Residency History Table Section */}
         <section className="border-app-border bg-surface flex flex-col rounded-xl border md:min-h-[300px] md:flex-1 md:overflow-hidden">
