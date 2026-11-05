@@ -1,4 +1,4 @@
-import { CalendarClock, ChevronRight } from 'lucide-react'
+import { ChevronRight } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
@@ -28,7 +28,6 @@ export function HomeKeyDates({
   return (
     <section className="student-home-card flex flex-col p-5">
       <SectionTitle
-        icon={<CalendarClock size={22} />}
         title={t('studentPortal.home.dates.title')}
       />
       {loading ? (
@@ -50,8 +49,8 @@ export function HomeKeyDates({
               <li key={item.key}>
                 <Link to={PATHS[item.path]} className="student-home-date">
                   <span className="student-home-date-badge">
-                    <span className="text-lg leading-5 font-bold">{dayOfMonth}</span>
-                    <span className="text-[11px] leading-4">
+                    <span className="text-[15px] leading-4 font-bold">{dayOfMonth}</span>
+                    <span className="mt-0.5 text-[9px] leading-3 font-medium opacity-85">
                       {month}/{year}
                     </span>
                   </span>
@@ -90,14 +89,15 @@ export function SectionTitle({
   hint,
   action,
 }: {
-  icon: ReactNode
+  /** Biểu tượng cạnh tiêu đề; bỏ trống thì chỉ hiện chữ. */
+  icon?: ReactNode
   title: string
   hint?: string
   action?: ReactNode
 }) {
   return (
     <div className="mb-4 flex items-start gap-3">
-      <span className="student-home-section-icon">{icon}</span>
+      {icon && <span className="student-home-section-icon">{icon}</span>}
       <div className="min-w-0 flex-1">
         <h2 className="text-app text-lg leading-6 font-bold">{title}</h2>
         {hint && <p className="text-app-muted text-[13px]">{hint}</p>}
