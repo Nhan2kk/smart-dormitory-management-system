@@ -35,8 +35,9 @@ export function StudentRoomBillCards({
   const money = (v: number) => formatMoney(v, locale)
   const number = (v: number) =>
     new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(v)
+  // Nút viền theo màu hệ thống; dùng ring thay cho border vì cổng sinh viên ẩn border-app-border trong thẻ.
   const outline =
-    'border-app-border text-app interactive-muted focus-token rounded-lg border px-3 py-1.5 font-medium'
+    'text-primary ring-primary/55 hover:bg-primary/8 focus-token rounded-lg px-3 py-1.5 font-medium ring-1 transition-colors ring-inset'
 
   // Lần tải đầu: hiện thẻ skeleton thay cho khung trống.
   if (isLoading && !rows.length)
