@@ -1,1 +1,8 @@
-export { CurrentLocationFields, DescriptionField, ReadOnlyField, SelectField } from './FormFields'
+export {
+  CurrentLocationFields,
+  DescriptionField,
+  FieldError,
+  ReadOnlyField,
+  SelectField,
+  type FieldErrors,
+} from './FormFields'

@@ -799,3 +799,64 @@ a.bg-primary:hover {
   color: #ffffff;
   box-shadow: 0 0 0 1px var(--app-sidebar-dark, var(--palette-navy));
 }
+
+/* Báo lỗi theo từng ô của form. */
+.field-error {
+  display: block;
+  margin-top: 4px;
+  color: var(--status-danger-text, var(--color-danger));
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.is-invalid,
+.is-invalid:focus {
+  border-color: var(--color-danger) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-danger) 14%, transparent);
+}
+
+.is-invalid-group {
+  outline: 1px solid var(--color-danger);
+  outline-offset: 4px;
+}
+
+/* Vùng kéo thả tệp đính kèm. */
+.file-dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 18px 16px;
+  border: 1.5px dashed var(--color-app-border);
+  border-radius: 12px;
+  background: var(--color-surface-muted);
+  text-align: center;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    background-color 0.15s;
+}
+
+.file-dropzone:hover,
+.file-dropzone.is-dragging,
+.file-dropzone:focus-within {
+  border-color: var(--color-primary);
+  background: color-mix(in srgb, var(--color-primary) 6%, var(--color-surface));
+}
+
+.file-dropzone.is-disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.file-dropzone-icon {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  margin-bottom: 4px;
+  place-items: center;
+  border-radius: 999px;
+  color: var(--color-primary);
+  background: color-mix(in srgb, var(--color-primary) 10%, var(--color-surface));
+}

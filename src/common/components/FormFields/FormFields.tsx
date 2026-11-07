@@ -42,14 +42,29 @@ export function SelectField({
   )
 }
 
+/** Lỗi theo từng ô của form (khóa = tên ô). */
+export type FieldErrors = Partial<Record<string, string>>
+
+/** Dòng báo lỗi đỏ ngay dưới một ô nhập; `data-field-error` để form cuộn tới lỗi đầu tiên. */
+export function FieldError({ message }: { message?: string }) {
+  if (!message) return null
+  return (
+    <span role="alert" data-field-error className="field-error">
+      {message}
+    </span>
+  )
+}
+
 export function DescriptionField({
   label,
   value,
   onChange,
+  error,
 }: {
   label: string
   value: string
   onChange: (value: string) => void
+  error?: string
 }) {
   const { t } = useTranslation()
   return (
@@ -57,14 +72,18 @@ export function DescriptionField({
       <span className="text-app mb-1 block font-semibold">{label} *</span>
       <textarea
         required
+        aria-invalid={!!error}
         maxLength={500}
         rows={4}
         value={value}
         onChange={(event) => onChange(event.target.value)}
         placeholder={t('studentRequests.form.descriptionPlaceholder')}
-        className="border-app-border bg-surface-muted text-app focus-token w-full resize-none rounded-lg border p-3"
+        className={`border-app-border bg-surface-muted text-app focus-token w-full resize-none rounded-lg border p-3 ${error ? 'is-invalid' : ''}`}
       />
-      <span className="text-app-muted mt-1 block text-right">{value.length}/500</span>
+      <span className="mt-1 flex items-start justify-between gap-3">
+        <FieldError message={error} />
+        <span className="text-app-muted ml-auto shrink-0">{value.length}/500</span>
+      </span>
     </label>
   )
 }

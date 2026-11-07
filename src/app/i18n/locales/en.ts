@@ -21,6 +21,20 @@ export const en = {
     failed: 'Could not update the profile photo',
     uploading: 'Uploading photo…',
   },
+  fileUpload: {
+    title: 'Drag images here or click to choose',
+    hint: 'Up to {{max}} files · 10MB each',
+    hintTypes: 'JPG, PNG, WEBP',
+    choose: 'Choose files',
+    uploading: 'Uploading…',
+    retry: 'Retry upload',
+    remove: 'Remove file',
+    full: 'Maximum number of files reached',
+    tooMany: 'Up to {{max}} files, 10MB each and 48MB in total',
+    badType: 'This file type is not supported',
+    failed: 'Unable to upload the file',
+    keptForRetry: 'Files that failed are kept so you can retry',
+  },
   filePreview: {
     loading: 'Loading file…',
     download: 'Download',
@@ -1676,6 +1690,10 @@ export const en = {
     toDate: 'To date',
     more: 'More actions',
     noResults: 'No matching requests found.',
+    emptyTitle: "You haven't sent any requests yet",
+    emptyHint:
+      'Need a repair, a room transfer or to check out? Create a request and follow its progress here.',
+    clearFilters: 'Clear filters',
     stats: {
       total: 'Total requests',
       pending: 'Pending',
@@ -1749,7 +1767,8 @@ export const en = {
       description: 'Description',
       descriptionPlaceholder: 'Enter request details...',
       addImages: 'Add images',
-      submit: 'Next',
+      subject: 'Subject',
+      submit: 'Send request',
       priceEstimate: {
         title: 'Room price difference',
         extraToPay: 'You may need to pay an extra',
@@ -1779,6 +1798,12 @@ export const en = {
     },
     messages: {
       required: 'Please complete all required information.',
+      fieldRequired: 'Please fill in this field.',
+      chooseRoom: 'Please choose the room and bed you want to move to.',
+      dateRequired: 'Please choose a date.',
+      datePast: 'This date has passed, please choose today or later.',
+      inspectionAfterCheckout: 'The inspection date must be before the expected checkout date.',
+      fixErrors: 'Please check the fields marked in red.',
       notResident:
         'You do not have a dormitory room yet, so you cannot create room transfer, checkout or maintenance requests.',
       checkoutDatePast: 'The expected checkout date cannot be in the past.',

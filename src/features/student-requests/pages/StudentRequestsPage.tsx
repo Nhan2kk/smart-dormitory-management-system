@@ -12,9 +12,9 @@ import {
   Check,
   CheckCircle2,
   ChevronDown,
+  ChevronRight,
   Clock3,
   DoorOpen,
-  Eye,
   FileText,
   Image,
   Inbox,
@@ -45,17 +45,17 @@ import { useAuthStore } from '../../../app/store/auth.store'
 import {
   Button,
   CurrentLocationFields,
-  createActionsColumn,
-  DataTable,
   DescriptionField,
+  FieldError,
   PriceDifferencePreview,
+  Pagination,
   RoomTransferFields,
-  RowActionMenu,
   SearchDateRange,
   SearchToolbar,
   SelectField,
   StatCard,
   StatCardGrid,
+  type FieldErrors,
 } from '../../../common/components'
 import {
   PageSkeleton,
@@ -74,7 +74,6 @@ import type {
   AttachmentRecord,
   Bill,
   BillStatus,
-  DataTableColumn,
   RoomCheckoutRequest,
   RoomTransferAttachment,
   RoomTransferPlace,
@@ -120,6 +119,49 @@ function dayBefore(iso: string) {
   const pad = (value: number) => String(value).padStart(2, '0')
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
 }
+/** Ô nào của form bị ảnh hưởng khi một trường trong bản nháp thay đổi (để xóa lỗi cũ). */
+const FIELD_OF_DRAFT_KEY: Partial<Record<keyof StudentRequestDraft, string[]>> = {
+  title: ['title'],
+  description: ['description'],
+  desiredRoomId: ['room'],
+  desiredBedId: ['room'],
+  preferredInspectionDate: ['inspectionDate'],
+  checkoutDate: ['checkoutDate', 'inspectionDate'],
+}
+
+/** Kiểm tra bản nháp, trả về lỗi theo từng ô (rỗng = hợp lệ). */
+function validateDraft(
+  kind: StudentRequestKind,
+  draft: StudentRequestDraft,
+  t: (key: string) => string,
+): FieldErrors {
+  const errors: FieldErrors = {}
+  const today = todayIso()
+  const required = t('studentRequests.messages.fieldRequired')
+  const checkDate = (value: string) =>
+    !value
+      ? t('studentRequests.messages.dateRequired')
+      : value < today
+        ? t('studentRequests.messages.datePast')
+        : undefined
+  if (kind === 'roomTransfer') {
+    if (!draft.desiredRoomId || !draft.desiredBedId)
+      errors.room = t('studentRequests.messages.chooseRoom')
+    errors.inspectionDate = checkDate(draft.preferredInspectionDate)
+  }
+  if (kind === 'roomCheckout') {
+    errors.checkoutDate = checkDate(draft.checkoutDate)
+    errors.inspectionDate =
+      checkDate(draft.preferredInspectionDate) ??
+      (draft.checkoutDate && draft.preferredInspectionDate >= draft.checkoutDate
+        ? t('studentRequests.messages.inspectionAfterCheckout')
+        : undefined)
+  }
+  if (kind === 'supportMaintenance' && !draft.title.trim()) errors.title = required
+  if (!draft.description.trim()) errors.description = required
+  return Object.fromEntries(Object.entries(errors).filter(([, value]) => value))
+}
+
 const STATUS_CLASS: Record<StudentRequestStatus, string> = {
   pending: 'soft-warning',
   inspection_scheduled: 'soft-primary',
@@ -179,6 +221,7 @@ export function StudentRequestsPage() {
   const [formKind, setFormKind] = useState<StudentRequestKind | null>(null)
   const [draft, setDraft] = useState<StudentRequestDraft>(EMPTY_DRAFT)
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [formErrors, setFormErrors] = useState<FieldErrors>({})
   const [detailRequest, setDetailRequest] = useState<{
     kind: StudentRequestKind
     id: string
@@ -354,11 +397,13 @@ export function StudentRequestsPage() {
     }
     setFormKind(null)
     setDraft(EMPTY_DRAFT)
+    setFormErrors({})
     setCreateOpen(true)
   }
   const selectKind = (kind: StudentRequestKind) => {
     setFormKind(kind)
     setDraft({ ...EMPTY_DRAFT, kind })
+    setFormErrors({})
   }
   const submitRequest = async (event: FormEvent) => {
     event.preventDefault()
@@ -367,39 +412,16 @@ export function StudentRequestsPage() {
       notify(t('studentRequests.messages.notResident'), 'warning')
       return
     }
-    if (
-      formKind === 'roomTransfer' &&
-      (!draft.desiredRoomId || !draft.desiredBedId || !draft.description.trim())
-    ) {
-      notify(t('studentRequests.messages.required'), 'warning')
-      return
-    }
-    if (
-      formKind === 'roomTransfer' &&
-      (!draft.preferredInspectionDate || draft.preferredInspectionDate < todayIso())
-    ) {
-      notify(t('studentRequests.messages.required'), 'warning')
-      return
-    }
-    if (formKind === 'roomCheckout' && (!draft.checkoutDate || !draft.description.trim())) {
-      notify(t('studentRequests.messages.required'), 'warning')
-      return
-    }
-    if (formKind === 'roomCheckout' && draft.checkoutDate < todayIso()) {
-      notify(t('studentRequests.messages.checkoutDatePast'), 'warning')
-      return
-    }
-    if (
-      formKind === 'roomCheckout' &&
-      (!draft.preferredInspectionDate ||
-        draft.preferredInspectionDate < todayIso() ||
-        draft.preferredInspectionDate >= draft.checkoutDate)
-    ) {
-      notify(t('studentRequests.messages.inspectionDateInvalid'), 'warning')
-      return
-    }
-    if (formKind === 'supportMaintenance' && (!draft.title.trim() || !draft.description.trim())) {
-      notify(t('studentRequests.messages.required'), 'warning')
+    const errors = validateDraft(formKind, draft, t)
+    setFormErrors(errors)
+    if (Object.keys(errors).length) {
+      // Cuộn tới ô lỗi đầu tiên sau khi React vẽ dòng báo lỗi.
+      const form = event.currentTarget as HTMLFormElement
+      requestAnimationFrame(() =>
+        form
+          .querySelector('[data-field-error]')
+          ?.parentElement?.scrollIntoView({ behavior: 'smooth', block: 'center' }),
+      )
       return
     }
     setIsSubmitting(true)
@@ -446,139 +468,14 @@ export function StudentRequestsPage() {
       setIsSubmitting(false)
     }
   }
-  const formatDate = (value: string) => formatDateTime(new Date(value))
-  // Card mobile: loại yêu cầu + mã + trạng thái, nội dung tóm tắt, ngày gửi + trạng thái thanh toán.
-  const renderCard = (request: StudentRequest, index: number) => {
-    const kind = KIND_STYLE[request.kind]
-    const KindIcon = kind.icon
-    return (
-      <div className="space-y-2">
-        <div className="flex items-center gap-2.5">
-          <span className={`${kind.tone} grid h-9 w-9 shrink-0 place-items-center rounded-full`}>
-            <KindIcon size={16} />
-          </span>
-          <div className="min-w-0 flex-1">
-            <p className="text-app truncate font-semibold">
-              {t(`studentRequests.kind.${request.kind}`)}
-            </p>
-            <p className="text-app-muted truncate text-xs">
-              #{(safePage - 1) * pageSize + index + 1} · {request.id}
-            </p>
-          </div>
-          <span className={`${STATUS_CLASS[request.status]} status-badge shrink-0`}>
-            {t(`studentRequests.status.${request.status}`)}
-          </span>
-          <RowActionMenu
-            actions={[
-              {
-                key: 'view',
-                label: t('common.view'),
-                icon: Eye,
-                onClick: () => openDetail(request.kind, request.id),
-              },
-            ]}
-          />
-        </div>
-        <p className="text-app line-clamp-2 leading-5">{request.summary}</p>
-        <div className="border-app-border flex items-center justify-between gap-2 border-t pt-2">
-          <span className="text-app-muted flex min-w-0 items-center gap-1 text-xs">
-            <CalendarDays size={12} className="shrink-0" />
-            <span className="truncate">{formatDate(request.submittedAt)}</span>
-          </span>
-          {request.billStatus && (
-            <span className={`${BILL_STATUS_CLASS[request.billStatus]} status-badge shrink-0`}>
-              {t(`bills.status.${request.billStatus}`)}
-            </span>
-          )}
-        </div>
-      </div>
-    )
+  const hasFilters = !!keyword.trim() || !!fromDate || !!toDate || activeKind !== 'all'
+  const clearFilters = () => {
+    setKeyword('')
+    setFromDate('')
+    setToDate('')
+    setActiveKind('all')
+    setPage(1)
   }
-  const columns: DataTableColumn<StudentRequest>[] = [
-    {
-      key: 'index',
-      header: t('studentRequests.table.index'),
-      dataColumn: 'index',
-      align: 'center',
-      cellClassName: 'text-app-muted',
-      render: (_request, index) => (safePage - 1) * pageSize + index + 1,
-    },
-    {
-      key: 'id',
-      header: t('studentRequests.table.id'),
-      cellClassName: 'text-app font-semibold',
-      render: (request) => request.id,
-    },
-    {
-      key: 'kind',
-      header: t('studentRequests.table.kind'),
-      render: (request) => {
-        const kind = KIND_STYLE[request.kind]
-        const KindIcon = kind.icon
-        return (
-          <span className="flex items-center gap-2">
-            <span className={`${kind.tone} grid h-8 w-8 place-items-center rounded-full`}>
-              <KindIcon size={15} />
-            </span>
-            <span className="text-app font-medium">
-              {t(`studentRequests.kind.${request.kind}`)}
-            </span>
-          </span>
-        )
-      },
-    },
-    {
-      key: 'summary',
-      header: t('studentRequests.table.summary'),
-      cellClassName: 'text-app max-w-80',
-      render: (request) => request.summary,
-    },
-    {
-      key: 'submittedAt',
-      header: t('studentRequests.table.submittedAt'),
-      align: 'center',
-      cellClassName: 'text-app',
-      render: (request) => formatDate(request.submittedAt),
-    },
-    {
-      key: 'status',
-      header: t('studentRequests.table.status'),
-      dataColumn: 'status',
-      align: 'center',
-      render: (request) => (
-        <span className={`${STATUS_CLASS[request.status]} status-badge`}>
-          {t(`studentRequests.status.${request.status}`)}
-        </span>
-      ),
-    },
-    {
-      key: 'paymentStatus',
-      header: t('studentRequests.table.paymentStatus'),
-      dataColumn: 'status',
-      align: 'center',
-      render: (request) =>
-        request.billStatus ? (
-          <span className={`${BILL_STATUS_CLASS[request.billStatus]} status-badge`}>
-            {t(`bills.status.${request.billStatus}`)}
-          </span>
-        ) : (
-          <span className="text-app-muted">—</span>
-        ),
-    },
-  ]
-  columns.push(
-    createActionsColumn<StudentRequest>({
-      header: t('common.actions'),
-      getActions: (request) => [
-        {
-          key: 'view',
-          label: t('common.view'),
-          icon: Eye,
-          onClick: () => openDetail(request.kind, request.id),
-        },
-      ],
-    }),
-  )
   const statCards = [
     { key: 'total', icon: Inbox, value: totals.total, tone: 'blue' },
     { key: 'pending', icon: Clock3, value: totals.pending, tone: 'orange' },
@@ -595,7 +492,7 @@ export function StudentRequestsPage() {
       <PageSkeleton className="flex h-full min-h-0 flex-col gap-3 overflow-hidden text-[13px]">
         <SkeletonPageHeader title={t('studentRequests.title')} actions={['w-36']} />
         <SkeletonStatCards count={4} />
-        <SkeletonTablePanel toolbar tabs={4} columns={7} className="flex-1" />
+        <SkeletonTablePanel toolbar tabs={4} columns={3} className="flex-1" />
       </PageSkeleton>
     )
 
@@ -685,33 +582,69 @@ export function StudentRequestsPage() {
         </div>
 
         <div className="flex min-h-0 flex-1 flex-col overflow-visible md:overflow-hidden">
-          <DataTable
-            tableId="student-requests.list"
-            isLoading={requestsLoading}
-            loadingVariant="skeleton"
-            columns={columns}
-            rows={pageItems}
-            getRowKey={(request) => request.id}
-            minWidth={880}
-            layoutPersistence={{ mode: 'local', scopeKey: user?.id ?? '' }}
-            features={{
-              pinning: { enabled: true },
-              resizing: { enabled: true },
-            }}
-            mobileGridColumns={3}
-            renderCard={renderCard}
-            emptyContent={t('studentRequests.noResults')}
-            pagination={{
-              currentPage: safePage,
-              pageSize,
-              totalItems: filtered.length,
-              onPageChange: setPage,
-              onPageSizeChange: (size) => {
-                setPageSize(size)
-                setPage(1)
-              },
-            }}
-          />
+          {requestsLoading ? (
+            <div className="grid gap-3 p-3 lg:grid-cols-2">
+              {[0, 1, 2, 3].map((index) => (
+                <SkeletonCard key={index} lines={2} label={t('common.loading')} />
+              ))}
+            </div>
+          ) : visibleRequests.length === 0 ? (
+            <div className="flex flex-1 flex-col items-center justify-center gap-2 px-6 py-12 text-center">
+              <span className="soft-primary grid h-14 w-14 place-items-center rounded-2xl">
+                <Inbox size={26} />
+              </span>
+              <p className="text-app mt-1 text-base font-semibold">
+                {t('studentRequests.emptyTitle')}
+              </p>
+              <p className="text-app-muted max-w-sm text-sm">{t('studentRequests.emptyHint')}</p>
+              {allowedKinds.length > 0 && (
+                <Button className="mt-2" onClick={openCreate} disabled={isResident === null}>
+                  <span className="flex items-center gap-2">
+                    <Plus size={16} /> {t('studentRequests.create')}
+                  </span>
+                </Button>
+              )}
+            </div>
+          ) : filtered.length === 0 ? (
+            <div className="flex flex-1 flex-col items-center justify-center gap-2 px-6 py-12 text-center">
+              <p className="text-app text-sm font-medium">{t('studentRequests.noResults')}</p>
+              {hasFilters && (
+                <button
+                  type="button"
+                  onClick={clearFilters}
+                  className="text-primary text-sm font-semibold underline underline-offset-4"
+                >
+                  {t('studentRequests.clearFilters')}
+                </button>
+              )}
+            </div>
+          ) : (
+            <>
+              <ul className="app-scrollbar grid min-h-0 flex-1 content-start gap-3 overflow-y-auto p-3 lg:grid-cols-2">
+                {pageItems.map((request) => (
+                  <li key={`${request.kind}-${request.id}`}>
+                    <RequestCard
+                      request={request}
+                      submittedAt={formatDateTime(new Date(request.submittedAt))}
+                      onOpen={() => openDetail(request.kind, request.id)}
+                    />
+                  </li>
+                ))}
+              </ul>
+              <div className="border-app-border shrink-0 border-t px-3 py-2.5">
+                <Pagination
+                  currentPage={safePage}
+                  pageSize={pageSize}
+                  totalItems={filtered.length}
+                  onPageChange={setPage}
+                  onPageSizeChange={(size) => {
+                    setPageSize(size)
+                    setPage(1)
+                  }}
+                />
+              </div>
+            </>
+          )}
         </div>
       </div>
 
@@ -751,6 +684,18 @@ export function StudentRequestsPage() {
             {formKind ? (
               <RequestForm
                 draft={draft}
+                errors={formErrors}
+                onFieldChange={(key) => {
+                  const fields = FIELD_OF_DRAFT_KEY[key]
+                  if (!fields) return
+                  setFormErrors((current: FieldErrors) =>
+                    fields.some((field) => current[field])
+                      ? Object.fromEntries(
+                          Object.entries(current).filter(([field]) => !fields.includes(field)),
+                        )
+                      : current,
+                  )
+                }}
                 currentLocation={currentLocation}
                 isSubmitting={isSubmitting}
                 setDraft={setDraft}
@@ -791,6 +736,56 @@ export function StudentRequestsPage() {
         />
       )}
     </section>
+  )
+}
+
+/** Một yêu cầu trong danh sách: loại, nội dung tóm tắt, ngày gửi và trạng thái; bấm để xem chi tiết. */
+function RequestCard({
+  request,
+  submittedAt,
+  onOpen,
+}: {
+  request: StudentRequest
+  submittedAt: string
+  onOpen: () => void
+}) {
+  const { t } = useTranslation()
+  const kind = KIND_STYLE[request.kind]
+  const KindIcon = kind.icon
+  return (
+    <button type="button" onClick={onOpen} className="student-request-card group">
+      <span className={`${kind.tone} grid h-10 w-10 shrink-0 place-items-center rounded-xl`}>
+        <KindIcon size={18} />
+      </span>
+      <span className="min-w-0 flex-1 text-left">
+        <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <span className="text-app text-sm font-semibold">
+            {t(`studentRequests.kind.${request.kind}`)}
+          </span>
+          <span className={`${STATUS_CLASS[request.status]} status-badge text-xs font-medium`}>
+            {t(`studentRequests.status.${request.status}`)}
+          </span>
+          {request.billStatus && (
+            <span className={`${BILL_STATUS_CLASS[request.billStatus]} status-badge text-xs`}>
+              {t(`bills.status.${request.billStatus}`)}
+            </span>
+          )}
+        </span>
+        <span className="text-app mt-1 line-clamp-2 block text-sm leading-5">
+          {request.summary}
+        </span>
+        <span className="text-app-muted mt-1.5 flex items-center gap-1 text-xs">
+          <CalendarDays size={12} className="shrink-0" />
+          {submittedAt}
+          <span aria-hidden>·</span>
+          <span className="truncate">{request.id}</span>
+        </span>
+      </span>
+      <ChevronRight
+        size={18}
+        className="text-app-muted mt-2.5 shrink-0 transition-transform group-hover:translate-x-0.5"
+      />
+    </button>
   )
 }
 
@@ -846,6 +841,8 @@ function RequestKindPicker({
 
 function RequestForm({
   draft,
+  errors,
+  onFieldChange,
   currentLocation,
   isSubmitting,
   setDraft,
@@ -853,6 +850,8 @@ function RequestForm({
   onBack,
 }: {
   draft: StudentRequestDraft
+  errors: FieldErrors
+  onFieldChange: (key: keyof StudentRequestDraft) => void
   currentLocation: RoomTransferPlace
   isSubmitting: boolean
   setDraft: Dispatch<SetStateAction<StudentRequestDraft>>
@@ -860,36 +859,37 @@ function RequestForm({
   onBack: () => void
 }) {
   const { t } = useTranslation()
-  const update = <K extends keyof StudentRequestDraft>(key: K, value: StudentRequestDraft[K]) =>
+  const update = <K extends keyof StudentRequestDraft>(key: K, value: StudentRequestDraft[K]) => {
     setDraft((current) => ({ ...current, [key]: value }))
+    onFieldChange(key)
+  }
   return (
-    <form onSubmit={onSubmit} className="flex min-h-0 flex-1 flex-col">
-      <div className="app-scrollbar min-h-0 flex-1 overflow-y-auto p-5">
-        <div className="mb-5 flex items-center justify-center gap-3">
-          <span className="bg-primary text-on-primary grid h-6 w-6 place-items-center rounded-full font-semibold">
-            1
-          </span>
-          <span className="text-primary font-semibold">
-            {t('studentRequests.form.information')}
-          </span>
-          <span className="bg-app-border h-px w-24" />
-          <span className="bg-surface-muted text-app-muted grid h-6 w-6 place-items-center rounded-full font-semibold">
-            2
-          </span>
-          <span className="text-app-muted">{t('studentRequests.form.confirm')}</span>
-        </div>
+    // noValidate: bỏ bong bóng lỗi mặc định (tiếng Anh) của trình duyệt, báo lỗi ngay dưới từng ô.
+    <form noValidate onSubmit={onSubmit} className="flex min-h-0 flex-1 flex-col">
+      <div className="app-scrollbar min-h-0 flex-1 overflow-y-auto p-5 text-sm">
         {draft.kind === 'roomTransfer' && (
           <RoomTransferFields
             currentLocation={currentLocation}
             draft={draft}
+            errors={errors}
             update={update as unknown as UpdateRoomTransferDraft}
           />
         )}
         {draft.kind === 'roomCheckout' && (
-          <RoomCheckoutFields draft={draft} currentLocation={currentLocation} update={update} />
+          <RoomCheckoutFields
+            draft={draft}
+            errors={errors}
+            currentLocation={currentLocation}
+            update={update}
+          />
         )}
         {draft.kind === 'supportMaintenance' && (
-          <SupportFields draft={draft} currentLocation={currentLocation} update={update} />
+          <SupportFields
+            draft={draft}
+            errors={errors}
+            currentLocation={currentLocation}
+            update={update}
+          />
         )}
       </div>
       <div className="border-app-border flex justify-end gap-2 border-t p-4">
@@ -918,10 +918,12 @@ type UpdateDraft = <K extends keyof StudentRequestDraft>(
 ) => void
 function RoomCheckoutFields({
   draft,
+  errors,
   currentLocation,
   update,
 }: {
   draft: StudentRequestDraft
+  errors: FieldErrors
   currentLocation: RoomTransferPlace
   update: UpdateDraft
 }) {
@@ -938,8 +940,9 @@ function RoomCheckoutFields({
           min={todayIso()}
           value={draft.checkoutDate}
           onChange={(value) => update('checkoutDate', value)}
-          className="border-app-border bg-surface-muted text-app focus-token w-full rounded-lg border p-2.5"
+          className={`border-app-border bg-surface-muted text-app focus-token w-full rounded-lg border p-2.5 ${errors.checkoutDate ? 'is-invalid' : ''}`}
         />
+        <FieldError message={errors.checkoutDate} />
       </label>
       <label className="block">
         <span className="text-app mb-1 block font-semibold">
@@ -951,8 +954,9 @@ function RoomCheckoutFields({
           max={draft.checkoutDate ? dayBefore(draft.checkoutDate) : undefined}
           value={draft.preferredInspectionDate}
           onChange={(value) => update('preferredInspectionDate', value)}
-          className="border-app-border bg-surface-muted text-app focus-token w-full rounded-lg border p-2.5"
+          className={`border-app-border bg-surface-muted text-app focus-token w-full rounded-lg border p-2.5 ${errors.inspectionDate ? 'is-invalid' : ''}`}
         />
+        <FieldError message={errors.inspectionDate} />
         <span className="text-app-muted mt-1 block">
           {t('studentRequests.form.preferredInspectionHint')}
         </span>
@@ -966,16 +970,19 @@ function RoomCheckoutFields({
         label={t('studentRequests.form.checkoutReason')}
         value={draft.description}
         onChange={(value) => update('description', value)}
+        error={errors.description}
       />
     </div>
   )
 }
 function SupportFields({
   draft,
+  errors,
   currentLocation,
   update,
 }: {
   draft: StudentRequestDraft
+  errors: FieldErrors
   currentLocation: RoomTransferPlace
   update: UpdateDraft
 }) {
@@ -999,15 +1006,17 @@ function SupportFields({
     <div className="space-y-4">
       <label className="block">
         <span className="text-app mb-1 block font-semibold">
-          {t('studentRequests.form.subject', { defaultValue: 'Tiêu đề' })} *
+          {t('studentRequests.form.subject')} *
         </span>
         <input
           required
+          aria-invalid={!!errors.title}
           maxLength={200}
           value={draft.title}
           onChange={(event) => update('title', event.target.value)}
-          className="border-app-border bg-surface-muted text-app focus-token w-full rounded-lg border p-2.5"
+          className={`border-app-border bg-surface-muted text-app focus-token w-full rounded-lg border p-2.5 ${errors.title ? 'is-invalid' : ''}`}
         />
+        <FieldError message={errors.title} />
       </label>
       <div className="grid gap-3 sm:grid-cols-2">
         <SelectField
@@ -1048,6 +1057,7 @@ function SupportFields({
         label={t('studentRequests.form.description')}
         value={draft.description}
         onChange={(value) => update('description', value)}
+        error={errors.description}
       />
       <MultiFileUpload
         disabled={isUploading}

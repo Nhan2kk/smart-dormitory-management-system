@@ -21,6 +21,20 @@ export const vi = {
     failed: 'Không thể cập nhật ảnh đại diện',
     uploading: 'Đang tải ảnh…',
   },
+  fileUpload: {
+    title: 'Kéo thả ảnh vào đây hoặc bấm để chọn',
+    hint: 'Tối đa {{max}} tệp · mỗi tệp ≤ 10MB',
+    hintTypes: 'JPG, PNG, WEBP',
+    choose: 'Chọn tệp',
+    uploading: 'Đang tải tệp…',
+    retry: 'Thử tải lại',
+    remove: 'Bỏ tệp',
+    full: 'Đã đạt số tệp tối đa',
+    tooMany: 'Tối đa {{max}} tệp, 10MB/tệp và tổng 48MB',
+    badType: 'Định dạng tệp không được hỗ trợ',
+    failed: 'Không thể tải tệp',
+    keptForRetry: 'Các tệp chưa tải được vẫn được giữ để thử lại',
+  },
   filePreview: {
     loading: 'Đang tải tệp…',
     download: 'Tải xuống',
@@ -1677,6 +1691,10 @@ export const vi = {
     toDate: 'Đến ngày',
     more: 'Thao tác khác',
     noResults: 'Không tìm thấy yêu cầu phù hợp.',
+    emptyTitle: 'Bạn chưa gửi yêu cầu nào',
+    emptyHint:
+      'Khi cần báo hỏng, chuyển phòng hay trả phòng, hãy tạo yêu cầu để ban quản lý xử lý và theo dõi tiến độ tại đây.',
+    clearFilters: 'Xóa bộ lọc',
     stats: {
       total: 'Tổng yêu cầu',
       pending: 'Chờ duyệt',
@@ -1750,7 +1768,8 @@ export const vi = {
       description: 'Mô tả chi tiết',
       descriptionPlaceholder: 'Nhập nội dung yêu cầu...',
       addImages: 'Thêm ảnh',
-      submit: 'Tiếp theo',
+      subject: 'Tiêu đề',
+      submit: 'Gửi yêu cầu',
       priceEstimate: {
         title: 'Chênh lệch giá phòng dự kiến',
         extraToPay: 'Bạn có thể phải nộp thêm khoảng',
@@ -1780,6 +1799,12 @@ export const vi = {
     },
     messages: {
       required: 'Vui lòng nhập đầy đủ nội dung bắt buộc.',
+      fieldRequired: 'Vui lòng nhập thông tin này.',
+      chooseRoom: 'Vui lòng chọn phòng và giường muốn chuyển đến.',
+      dateRequired: 'Vui lòng chọn ngày.',
+      datePast: 'Ngày này đã qua, vui lòng chọn từ hôm nay trở đi.',
+      inspectionAfterCheckout: 'Ngày kiểm tra phải trước ngày dự kiến trả phòng.',
+      fixErrors: 'Vui lòng kiểm tra lại các ô được đánh dấu đỏ.',
       notResident:
         'Bạn chưa đăng ký/nhận phòng KTX nên chưa thể tạo yêu cầu chuyển phòng, trả phòng hoặc hỗ trợ bảo trì.',
       checkoutDatePast: 'Ngày trả phòng dự kiến không được ở quá khứ.',

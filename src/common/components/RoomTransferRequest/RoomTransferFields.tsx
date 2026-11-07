@@ -13,7 +13,12 @@ import { getErrorMessage } from '../../services/interceptor'
 import type { BuildingRecord, RoomRecord } from '../../types'
 import type { RoomTransferFormDraft, RoomTransferPlace, UpdateRoomTransferDraft } from '../../types'
 import { Dropdown } from '../Dropdown'
-import { CurrentLocationFields, DescriptionField } from '../FormFields'
+import {
+  CurrentLocationFields,
+  DescriptionField,
+  FieldError,
+  type FieldErrors,
+} from '../FormFields'
 import { PriceDifferencePreview } from './PriceDifferencePreview'
 
 /** Hôm nay theo giờ máy (yyyy-MM-dd) — ngày đề xuất kiểm tra phòng không được ở quá khứ. */
@@ -36,10 +41,13 @@ export function RoomTransferFields({
   currentLocation,
   draft,
   update,
+  errors = {},
 }: {
   currentLocation: RoomTransferPlace
   draft: RoomTransferFormDraft
   update: UpdateRoomTransferDraft
+  /** Lỗi theo ô: room, inspectionDate, description. */
+  errors?: FieldErrors
 }) {
   const { t, i18n } = useTranslation()
   const { notify } = useAppStore()
@@ -141,7 +149,9 @@ export function RoomTransferFields({
         <h3 className="text-app mb-2 text-sm font-semibold">
           {t('studentRequests.form.desiredInfo')}
         </h3>
-        <div className="grid gap-3 sm:grid-cols-3">
+        <div
+          className={`grid gap-3 rounded-lg sm:grid-cols-3 ${errors.room ? 'is-invalid-group' : ''}`}
+        >
           <label>
             <span className="text-app mb-1 block">{t('studentRequests.form.building')}</span>
             <Dropdown
@@ -156,11 +166,7 @@ export function RoomTransferFields({
             <Dropdown
               value={draft.desiredRoomId}
               onChange={handleRoomChange}
-              placeholder={
-                loadingRooms
-                  ? t('common.loading', { defaultValue: 'Đang tải...' })
-                  : t('studentRequests.form.room')
-              }
+              placeholder={loadingRooms ? t('common.loading') : t('studentRequests.form.room')}
               options={rooms.map((room) => ({ value: room.id, label: room.code }))}
             />
           </label>
@@ -170,10 +176,14 @@ export function RoomTransferFields({
               value={draft.desiredBedId}
               onChange={(value) => update('desiredBedId', value)}
               placeholder={t('studentRequests.form.bed')}
-              options={availableBeds.map((bed) => ({ value: bed.id, label: `Giường ${bed.code}` }))}
+              options={availableBeds.map((bed) => ({
+                value: bed.id,
+                label: `${t('studentRequests.form.bed')} ${bed.code}`,
+              }))}
             />
           </label>
         </div>
+        <FieldError message={errors.room} />
       </div>
       {selectedRoom && (isLoadingPreview || pricePreview) && (
         <div>
@@ -213,8 +223,9 @@ export function RoomTransferFields({
           min={todayIso()}
           value={draft.preferredInspectionDate}
           onChange={(value) => update('preferredInspectionDate', value)}
-          className="border-app-border bg-surface-muted text-app focus-token w-full rounded-lg border p-2.5"
+          className={`border-app-border bg-surface-muted text-app focus-token w-full rounded-lg border p-2.5 ${errors.inspectionDate ? 'is-invalid' : ''}`}
         />
+        <FieldError message={errors.inspectionDate} />
         <span className="text-app-muted mt-1 block">
           {t('studentRequests.form.transferInspectionHint')}
         </span>
@@ -223,6 +234,7 @@ export function RoomTransferFields({
         label={t('studentRequests.form.transferReason')}
         value={draft.description}
         onChange={(value) => update('description', value)}
+        error={errors.description}
       />
     </div>
   )
