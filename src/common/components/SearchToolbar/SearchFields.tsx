@@ -1,9 +1,10 @@
-import type { ReactNode } from 'react'
+import { useContext, type ReactNode } from 'react'
+import { InlineSearchFieldContext } from './inline-search-field-context'
 import { useTranslation } from 'react-i18next'
 import { Dropdown, type DropdownOption } from '../Dropdown/Dropdown'
 import { DateRangePicker } from '../DateTimePicker'
 
-/** Nhãn + ô nhập trong hộp thoại tìm kiếm nâng cao. */
+/** Nhãn + ô nhập trong hộp thoại tìm kiếm nâng cao, hoặc chỉ ô nhập khi nằm trên thanh tìm kiếm. */
 export function SearchField({
   label,
   children,
@@ -14,6 +15,16 @@ export function SearchField({
   /** Chiếm cả 2 cột. */
   wide?: boolean
 }) {
+  const inline = useContext(InlineSearchFieldContext)
+  if (inline)
+    return (
+      <div
+        title={typeof label === 'string' ? label : undefined}
+        className={`text-app min-w-0 ${wide ? 'w-full sm:w-auto' : 'w-full sm:w-48'}`}
+      >
+        {children}
+      </div>
+    )
   return (
     <div className={`text-app-muted grid gap-1 ${wide ? 'sm:col-span-2' : ''}`}>
       <span className="text-[13px] font-medium">{label}</span>

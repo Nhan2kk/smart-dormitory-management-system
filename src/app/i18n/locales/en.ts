@@ -399,7 +399,8 @@ export const en = {
     },
     stageHints: {
       UNPAID: 'The bill is unpaid. Any member of the room can pay it.',
-      OVERDUE: 'The late-payment period has ended and the room has not paid. Pay now or contact the office.',
+      OVERDUE:
+        'The late-payment period has ended and the room has not paid. Pay now or contact the office.',
       PAID: 'The room has paid this period.',
       PAID_LATE: 'The room paid this period after the bill became overdue.',
     },
@@ -473,8 +474,10 @@ export const en = {
       share: 'The per-member split is only a reference for collecting money.',
       dueSoon: 'At {{time}} ({{days}} days before the due date) the whole room is reminded.',
       late: 'After the due date the room can still pay late for {{days}} more days, until {{time}}.',
-      overdue: 'If still unpaid after the late period, the bill is overdue and the office handles it under dorm rules.',
-      report: 'If the room has not paid after the due date because someone did not contribute, members can file a report for the office to record.',
+      overdue:
+        'If still unpaid after the late period, the bill is overdue and the office handles it under dorm rules.',
+      report:
+        'If the room has not paid after the due date because someone did not contribute, members can file a report for the office to record.',
     },
     schedule: 'Utility closing and payment schedule',
     scheduleGroups: {
@@ -489,10 +492,14 @@ export const en = {
       lateDays: 'Late payment allowed',
     },
     scheduleFieldHints: {
-      closeDay: 'Day of the month the meters are closed, at 00:00. Choose 1 so each period is the whole previous month.',
-      dueDay: 'Payment is due at 23:59 on this day. If it is not after the close day, it is in the next month (e.g. close on the 25th, pay by the 5th of next month).',
-      reminderDays: 'How many days before the payment day the whole room is reminded (at 08:00). Must be fewer than the days from close to payment.',
-      lateDays: 'After the payment day the room can still pay for this many days. After that the bill is overdue. E.g. due on the 10th + 5 days = overdue from the 16th.',
+      closeDay:
+        'Day of the month the meters are closed, at 00:00. Choose 1 so each period is the whole previous month.',
+      dueDay:
+        'Payment is due at 23:59 on this day. If it is not after the close day, it is in the next month (e.g. close on the 25th, pay by the 5th of next month).',
+      reminderDays:
+        'How many days before the payment day the whole room is reminded (at 08:00). Must be fewer than the days from close to payment.',
+      lateDays:
+        'After the payment day the room can still pay for this many days. After that the bill is overdue. E.g. due on the 10th + 5 days = overdue from the 16th.',
     },
     units: {
       day: 'days',
@@ -5353,6 +5360,12 @@ export const en = {
       retrainNotConfigured: 'ANOMALY_MODEL_STORE_DIR is not configured for the AI service',
     },
   },
+  monthPicker: {
+    value: '{{month}}/{{year}}',
+    title: 'Choose month',
+    previousYear: 'Previous year',
+    nextYear: 'Next year',
+  },
   searchToolbar: {
     buildingName: 'Building {{name}}',
     fields: {
@@ -5389,6 +5402,7 @@ export const en = {
     removeFilter: 'Remove this filter',
     clearAll: 'Clear all',
     clearKeyword: 'Clear keyword',
+    refresh: 'Reload',
     reset: 'Reset',
     cancel: 'Cancel',
     apply: 'Apply',

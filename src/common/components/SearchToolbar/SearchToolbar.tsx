@@ -1,6 +1,7 @@
 import { Search, SlidersHorizontal, X } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { InlineSearchFieldContext } from './inline-search-field-context'
 
 export type ActiveFilterChip<F> = {
   key: keyof F & string
@@ -18,10 +19,15 @@ type SearchToolbarProps<F> = {
   onApply: (filters: F) => void
   /** Form trong hộp thoại nâng cao, chỉnh trên bản nháp. Bỏ trống để ẩn nút "Tìm kiếm nâng cao". */
   renderFields?: (draft: F, setField: <K extends keyof F>(key: K, value: F[K]) => void) => ReactNode
-  /** Chip mô tả các bộ lọc đang bật (khác mặc định). */
+  /** Các bộ lọc đang bật (khác mặc định): hiện số lượng trên nút "Tìm kiếm nâng cao". */
   activeChips: ActiveFilterChip<F>[]
-  /** Ẩn dãy chip "Đang lọc" (vẫn giữ số bộ lọc trên nút nâng cao). */
+  /** Không còn dùng: thanh tìm kiếm không hiện dãy "Đang lọc". Giữ để không phải sửa nơi gọi. */
   hideActiveChips?: boolean
+  /**
+   * Đặt các field ngay trên thanh, giữa ô từ khóa và nút "Tìm kiếm" (dùng khi chỉ có 1–3 field), đổi
+   * field là lọc ngay. Không có nút "Tìm kiếm nâng cao".
+   */
+  inline?: boolean
   /** Nội dung luôn hiển thị cạnh ô tìm kiếm (ví dụ bộ chọn kỳ báo cáo). */
   leading?: ReactNode
   /** Nút bên phải (xuất file, thêm mới...). */
@@ -35,8 +41,8 @@ type SearchToolbarProps<F> = {
 }
 
 /**
- * Thanh tìm kiếm chuẩn: ô từ khóa + nút "Tìm kiếm" + "Tìm kiếm nâng cao" (hộp thoại chứa các bộ lọc
- * còn lại) và dãy chip bộ lọc đang áp dụng.
+ * Thanh tìm kiếm chuẩn: ô từ khóa + nút "Tìm kiếm", các bộ lọc còn lại nằm ngay trên thanh (`inline`)
+ * hoặc trong hộp thoại "Tìm kiếm nâng cao".
  */
 export function SearchToolbar<F>({
   keyword = '',
@@ -47,7 +53,7 @@ export function SearchToolbar<F>({
   onApply,
   renderFields,
   activeChips,
-  hideActiveChips = false,
+  inline = false,
   leading,
   actions,
   advancedTitle,
@@ -76,6 +82,13 @@ export function SearchToolbar<F>({
     setOpen(true)
   }
   const title = advancedTitle ?? t('searchToolbar.advanced')
+  // Field nằm trên thanh: đổi giá trị là áp dụng ngay, không qua bản nháp.
+  const inlineFields =
+    inline && renderFields ? (
+      <InlineSearchFieldContext.Provider value={true}>
+        {renderFields(filters, (key, value) => onApply({ ...filters, [key]: value }))}
+      </InlineSearchFieldContext.Provider>
+    ) : null
 
   return (
     <div className={`flex flex-col gap-2 ${className}`}>
@@ -83,7 +96,7 @@ export function SearchToolbar<F>({
         {onSearch && (
           <form
             onSubmit={submit}
-            className={`flex min-w-0 items-center gap-2 ${compact ? 'flex-1' : `w-full ${fullWidth ? 'sm:flex-1' : 'sm:w-auto'}`}`}
+            className={`flex min-w-0 flex-wrap items-center gap-2 sm:flex-nowrap ${compact ? 'flex-1' : `w-full ${fullWidth ? 'sm:flex-1' : 'sm:w-auto'}`}`}
           >
             <div
               className={`border-app-border bg-surface focus-within:ring-primary/30 flex min-w-0 flex-1 items-center gap-2 rounded-lg border px-3 focus-within:ring-2 ${fullWidth || compact ? '' : 'sm:w-[300px] sm:flex-none'}`}
@@ -110,6 +123,7 @@ export function SearchToolbar<F>({
                 </button>
               )}
             </div>
+            {inlineFields}
             <button
               type="submit"
               aria-label={compact ? t('searchToolbar.search') : undefined}
@@ -120,8 +134,9 @@ export function SearchToolbar<F>({
             </button>
           </form>
         )}
+        {!onSearch && inlineFields}
         {leading}
-        {renderFields && (
+        {renderFields && !inline && (
           <button
             type="button"
             onClick={openAdvanced}
@@ -146,36 +161,7 @@ export function SearchToolbar<F>({
         {actions && <div className="ml-auto flex flex-wrap items-center gap-2">{actions}</div>}
       </div>
 
-      {!hideActiveChips && activeChips.length > 0 && (
-        <div className="flex flex-wrap items-center gap-1.5">
-          <span className="text-app-muted text-[13px]">{t('searchToolbar.activeFilters')}</span>
-          {activeChips.map((chip) => (
-            <span
-              key={chip.key}
-              className="soft-primary inline-flex items-center gap-1 rounded-full py-0.5 pr-1 pl-2.5 text-[13px] font-medium"
-            >
-              {chip.label}
-              <button
-                type="button"
-                aria-label={t('searchToolbar.removeFilter')}
-                onClick={() => onApply({ ...filters, [chip.key]: defaultFilters[chip.key] })}
-                className="hover:bg-primary/15 rounded-full p-0.5"
-              >
-                <X size={12} />
-              </button>
-            </span>
-          ))}
-          <button
-            type="button"
-            onClick={() => onApply(defaultFilters)}
-            className="text-primary text-[13px] font-medium hover:underline"
-          >
-            {t('searchToolbar.clearAll')}
-          </button>
-        </div>
-      )}
-
-      {open && renderFields && (
+      {open && renderFields && !inline && (
         <AdvancedSearchDialog
           title={title}
           onClose={() => setOpen(false)}

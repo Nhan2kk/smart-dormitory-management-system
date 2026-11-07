@@ -31,9 +31,11 @@ export { createActionsColumn } from './RowActionMenu/actions-column'
 export { StatCard } from './StatCard/StatCard'
 export { StatCardGrid } from './StatCard/StatCardGrid'
 export { SearchToolbar } from './SearchToolbar/SearchToolbar'
+export { RefreshButton } from './RefreshButton/RefreshButton'
 export type { ActiveFilterChip } from './SearchToolbar/SearchToolbar'
 export { SearchDateRange, SearchField, SearchSelect } from './SearchToolbar/SearchFields'
-export { DateTimePicker, DatePicker, DateRangePicker } from './DateTimePicker'
+export { DateTimePicker, DatePicker, DateRangePicker, MonthPicker } from './DateTimePicker'
+export type { MonthValue } from './DateTimePicker'
 
 export { FilePreviewDialog, FilePreviewLink } from './FilePreview/FilePreview'
 export {

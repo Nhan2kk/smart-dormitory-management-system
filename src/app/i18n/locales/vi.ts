@@ -399,8 +399,7 @@ export const vi = {
     },
     stageHints: {
       UNPAID: 'Hóa đơn chưa thanh toán. Thành viên nào trong phòng cũng có thể đóng.',
-      OVERDUE:
-        'Đã hết thời gian được đóng trễ mà phòng chưa đóng. Hãy đóng ngay hoặc liên hệ BQL.',
+      OVERDUE: 'Đã hết thời gian được đóng trễ mà phòng chưa đóng. Hãy đóng ngay hoặc liên hệ BQL.',
       PAID: 'Phòng đã đóng tiền kỳ này.',
       PAID_LATE: 'Phòng đã đóng tiền kỳ này nhưng sau khi hóa đơn đã quá hạn.',
     },
@@ -492,7 +491,8 @@ export const vi = {
       lateDays: 'Được đóng trễ',
     },
     scheduleFieldHints: {
-      closeDay: 'Ngày chốt chỉ số mỗi tháng, lúc 00:00. Chọn 1 để kỳ tính tiền là trọn tháng trước.',
+      closeDay:
+        'Ngày chốt chỉ số mỗi tháng, lúc 00:00. Chọn 1 để kỳ tính tiền là trọn tháng trước.',
       dueDay:
         'Hạn thanh toán lúc 23:59 ngày này. Nếu không sau ngày chốt thì là ngày của tháng sau (ví dụ chốt ngày 25, thanh toán ngày 5 tháng sau).',
       reminderDays:
@@ -5344,6 +5344,12 @@ export const vi = {
       retrainNotConfigured: 'Chưa cấu hình ANOMALY_MODEL_STORE_DIR cho AI service',
     },
   },
+  monthPicker: {
+    value: 'Tháng {{month}}/{{year}}',
+    title: 'Chọn tháng',
+    previousYear: 'Năm trước',
+    nextYear: 'Năm sau',
+  },
   searchToolbar: {
     buildingName: 'Tòa {{name}}',
     fields: {
@@ -5380,6 +5386,7 @@ export const vi = {
     removeFilter: 'Bỏ bộ lọc này',
     clearAll: 'Xóa tất cả',
     clearKeyword: 'Xóa từ khóa',
+    refresh: 'Tải lại',
     reset: 'Đặt lại',
     cancel: 'Hủy',
     apply: 'Áp dụng',
