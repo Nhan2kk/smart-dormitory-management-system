@@ -50,7 +50,26 @@ export function UtilityMonthlyOverview({
   const label = (key: string) => t(`studentUtilities.overview.${key}`, { resource })
 
   return (
-    <StatCardGrid count={4} className="motion-stagger">
+    <StatCardGrid count={loading || records.length >= 2 ? 4 : 2} className="motion-stagger">
+      <StatCard
+        size="sm"
+        loading={loading}
+        tone="violet"
+        icon={WalletCards}
+        label={label('cost')}
+        value={
+          cost != null ? (
+            <AnimatedNumber
+              value={cost}
+              format={(value) => new Intl.NumberFormat(locale).format(value)}
+            />
+          ) : (
+            '—'
+          )
+        }
+        unit={cost != null ? t('studentUtilities.currency') : undefined}
+        note={cost == null ? { text: t('common.noData') } : undefined}
+      />
       <StatCard
         size="sm"
         loading={loading}
@@ -75,43 +94,33 @@ export function UtilityMonthlyOverview({
             : undefined
         }
       />
-      <StatCard
-        size="sm"
-        loading={loading}
-        tone="violet"
-        icon={WalletCards}
-        label={label('cost')}
-        value={
-          cost != null ? (
-            <AnimatedNumber
-              value={cost}
-              format={(value) => new Intl.NumberFormat(locale).format(value)}
-            />
-          ) : (
-            '—'
-          )
-        }
-        unit={cost != null ? t('studentUtilities.currency') : undefined}
-        note={cost == null ? { text: t('common.noData') } : undefined}
-      />
-      <StatCard
-        size="sm"
-        loading={loading}
-        tone="red"
-        icon={CalendarDays}
-        label={label('highest')}
-        value={date(highest?.date)}
-        note={{ text: highest ? `${number(getConsumption(highest))} ${unit}` : t('common.noData') }}
-      />
-      <StatCard
-        size="sm"
-        loading={loading}
-        tone="green"
-        icon={CalendarDays}
-        label={label('lowest')}
-        value={date(lowest?.date)}
-        note={{ text: lowest ? `${number(getConsumption(lowest))} ${unit}` : t('common.noData') }}
-      />
+      {/* Ngày nhiều/ít nhất chỉ có nghĩa khi có từ 2 ngày số liệu trở lên. */}
+      {(loading || records.length >= 2) && (
+        <>
+          <StatCard
+            size="sm"
+            loading={loading}
+            tone="neutral"
+            icon={CalendarDays}
+            label={label('highest')}
+            value={date(highest?.date)}
+            note={{
+              text: highest ? `${number(getConsumption(highest))} ${unit}` : t('common.noData'),
+            }}
+          />
+          <StatCard
+            size="sm"
+            loading={loading}
+            tone="neutral"
+            icon={CalendarDays}
+            label={label('lowest')}
+            value={date(lowest?.date)}
+            note={{
+              text: lowest ? `${number(getConsumption(lowest))} ${unit}` : t('common.noData'),
+            }}
+          />
+        </>
+      )}
     </StatCardGrid>
   )
 }

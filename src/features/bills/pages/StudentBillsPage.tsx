@@ -1,13 +1,20 @@
 import { StudentSectionHeader } from '../../../common/layouts/student-portal/StudentSectionHeader'
 import { TabButton } from '../../../common/components/Tabs'
-import { AlertTriangle, CalendarClock, CircleDollarSign, WalletCards } from 'lucide-react'
+import {
+  AlertTriangle,
+  CalendarClock,
+  CheckCircle2,
+  CircleDollarSign,
+  WalletCards,
+} from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   AnimatedNumber,
   Button,
-  DataTable,
   PageSkeleton,
+  Pagination,
+  SkeletonCard,
   SkeletonPageHeader,
   SkeletonStatCards,
   SkeletonTablePanel,
@@ -15,7 +22,7 @@ import {
   StatCardGrid,
 } from '../../../common/components'
 import { usePagedResource, useRemoteResource } from '../../../common/hooks/useRemoteResource'
-import type { DataTableColumn, StudentDebt, StudentDebtGroup } from '../../../common/types'
+import type { StudentDebt, StudentDebtGroup } from '../../../common/types'
 import { RegistrationPaymentModal } from '../../dormitory-registration/components/RegistrationPaymentModal'
 import { debtApi } from '../api/debt.api'
 import { BillPaymentModal } from '../components/BillPaymentModal'
@@ -151,55 +158,9 @@ export function StudentBillsPage() {
       <span className="text-app-muted">—</span>
     )
 
-  const rowNumber = (index: number) => (page - 1) * pageSize + index + 1
-
-  const columns: DataTableColumn<StudentDebt>[] = [
-    {
-      key: 'index',
-      header: t('studentDebts.table.index'),
-      dataColumn: 'index',
-      align: 'center',
-      cellClassName: 'text-app-muted',
-      render: (_debt, index) => rowNumber(index),
-    },
-    {
-      key: 'item',
-      width: 360,
-      mobileRole: 'title',
-      header: t('studentDebts.table.item'),
-      render: itemCell,
-    },
-    {
-      key: 'amount',
-      width: 180,
-      header: t('studentDebts.table.amount'),
-      align: 'right',
-      cellClassName: 'text-app font-semibold whitespace-nowrap',
-      render: (debt) => money(debt.amount),
-    },
-    { key: 'dueDate', width: 200, header: t('studentDebts.table.dueDate'), render: dueCell },
-    {
-      key: 'status',
-      width: 160,
-      header: t('studentDebts.table.status'),
-      dataColumn: 'status',
-      align: 'center',
-      render: statusBadge,
-    },
-    { key: 'paidAt', width: 200, header: t('studentDebts.table.paidAt'), render: paidCell },
-    {
-      key: 'actions',
-      dataColumn: 'actions',
-      width: 160,
-      header: t('studentDebts.table.actions'),
-      align: 'center',
-      render: (debt) => action(debt) ?? <span className="text-app-muted">—</span>,
-    },
-  ]
-
-  // Thẻ trên điện thoại: khoản phí + trạng thái, hạn, rồi số tiền cùng nút thanh toán.
+  // Thẻ khoản phí: tên + trạng thái, hạn (hoặc ngày đã trả), rồi số tiền cùng nút thanh toán.
   const renderCard = (debt: StudentDebt) => (
-    <div className="space-y-2">
+    <div className="student-list-card block space-y-2">
       <div className="flex items-start justify-between gap-2">
         {itemCell(debt)}
         {statusBadge(debt)}
@@ -265,7 +226,7 @@ export function StudentBillsPage() {
       <PageSkeleton className="flex min-h-full flex-col gap-3 text-[13px] md:h-full md:min-h-0 md:overflow-hidden">
         <SkeletonPageHeader title={t('studentDebts.title')} />
         <SkeletonStatCards count={4} />
-        <SkeletonTablePanel tabs={5} columns={7} className="flex-1" />
+        <SkeletonTablePanel tabs={5} columns={3} className="flex-1" />
       </PageSkeleton>
     )
 
@@ -350,28 +311,56 @@ export function StudentBillsPage() {
           })}
         </div>
 
-        <div className="flex min-h-0 flex-1 flex-col overflow-visible p-2.5 md:overflow-hidden md:p-0">
-          <DataTable
-            tableId="student.debts"
-            columns={columns}
-            rows={debts.items}
-            getRowKey={(debt) => `${debt.sourceType}-${debt.id}`}
-            isLoading={debts.isLoading}
-            loadingVariant="skeleton"
-            minWidth={900}
-            renderCard={renderCard}
-            emptyContent={t('studentDebts.empty')}
-            pagination={{
-              currentPage: page,
-              pageSize,
-              totalItems: debts.totalElements,
-              onPageChange: setPage,
-              onPageSizeChange: (size: number) => {
-                setPageSize(size)
-                setPage(1)
-              },
-            }}
-          />
+        <div className="flex min-h-0 flex-1 flex-col overflow-visible md:overflow-hidden">
+          {debts.isLoading && debts.items.length === 0 ? (
+            <div className="grid gap-3 p-3 lg:grid-cols-2">
+              {[0, 1, 2, 3].map((index) => (
+                <SkeletonCard key={index} lines={3} label={t('common.loading')} />
+              ))}
+            </div>
+          ) : debts.items.length === 0 ? (
+            <div className="flex flex-1 flex-col items-center justify-center gap-2 px-6 py-12 text-center">
+              <span
+                className={`${group === 'outstanding' ? 'soft-success' : 'soft-primary'} grid h-14 w-14 place-items-center rounded-2xl`}
+              >
+                {group === 'outstanding' ? <CheckCircle2 size={26} /> : <WalletCards size={26} />}
+              </span>
+              <p className="text-app mt-1 text-base font-semibold">
+                {group === 'outstanding'
+                  ? t('studentDebts.emptyOutstanding')
+                  : t('studentDebts.empty')}
+              </p>
+              {group !== 'all' && (
+                <button
+                  type="button"
+                  onClick={() => changeGroup('all')}
+                  className="text-primary text-sm font-semibold underline underline-offset-4"
+                >
+                  {t('studentDebts.viewAll')}
+                </button>
+              )}
+            </div>
+          ) : (
+            <>
+              <ul className="app-scrollbar grid min-h-0 flex-1 content-start gap-3 overflow-y-auto p-3 lg:grid-cols-2">
+                {debts.items.map((debt) => (
+                  <li key={`${debt.sourceType}-${debt.id}`}>{renderCard(debt)}</li>
+                ))}
+              </ul>
+              <div className="border-app-border shrink-0 border-t px-3 py-2.5">
+                <Pagination
+                  currentPage={page}
+                  pageSize={pageSize}
+                  totalItems={debts.totalElements}
+                  onPageChange={setPage}
+                  onPageSizeChange={(size: number) => {
+                    setPageSize(size)
+                    setPage(1)
+                  }}
+                />
+              </div>
+            </>
+          )}
         </div>
       </div>
     </div>

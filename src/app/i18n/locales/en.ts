@@ -2907,6 +2907,8 @@ export const en = {
     },
   },
   studentUtilities: {
+    loadFailed: 'Unable to load utility data',
+    hourlyOnly: 'This device only reports hourly data',
     priceMissing:
       'No {{resource}} price applies to this month yet, so the cost cannot be estimated.',
     readingsMissing:
@@ -3215,6 +3217,8 @@ export const en = {
     },
   },
   studentDebts: {
+    emptyOutstanding: 'You have nothing to pay right now',
+    viewAll: 'View all payments',
     title: 'Debts',
     subtitle: 'Dorm fees and bills you need to pay.',
     currency: 'VND',

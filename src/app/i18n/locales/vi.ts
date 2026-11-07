@@ -2911,6 +2911,8 @@ export const vi = {
     },
   },
   studentUtilities: {
+    loadFailed: 'Không thể tải dữ liệu điện nước',
+    hourlyOnly: 'Thiết bị chỉ gửi dữ liệu theo giờ',
     priceMissing: 'Chưa có giá {{resource}} áp dụng cho tháng này nên chưa tính được chi phí.',
     readingsMissing: 'Phòng chưa đủ số đo {{resource}} trong tháng này nên chưa tính được chi phí.',
     resources: { electricity: 'điện', water: 'nước' },
@@ -3217,6 +3219,8 @@ export const vi = {
     },
   },
   studentDebts: {
+    emptyOutstanding: 'Bạn không có khoản nào cần thanh toán',
+    viewAll: 'Xem tất cả khoản phí',
     title: 'Công nợ',
     subtitle: 'Các khoản phí và hoá đơn bạn cần thanh toán cho KTX.',
     currency: 'đ',

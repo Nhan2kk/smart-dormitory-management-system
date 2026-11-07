@@ -80,7 +80,7 @@ export function UtilityDailyDetail({ metric, record, series, locale }: UtilityDa
               type="button"
               disabled={item === 'halfHour'}
               aria-pressed={item === 'hour'}
-              title={item === 'halfHour' ? 'Thiết bị chỉ gửi dữ liệu theo giờ' : undefined}
+              title={item === 'halfHour' ? t('studentUtilities.hourlyOnly') : undefined}
               className={`rounded-md px-3 py-1 font-medium ${item === 'hour' ? 'bg-primary text-on-primary' : 'text-app-muted opacity-50'}`}
             >
               {t(`studentUtilities.daily.${item}`)}

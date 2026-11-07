@@ -95,6 +95,8 @@ export function RoomUtilityAccountEditor({
             </label>
             <button
               disabled={busy || !target}
+              // Nút mờ khi chưa chọn thành viên: ghi rõ lý do để không bị hiểu là chức năng bị khóa.
+              title={!target ? t('roomUtility.selectMember') : undefined}
               onClick={() => void run(() => roomUtilityApi.propose(roomId, target))}
               className="bg-primary text-on-primary rounded px-3 py-2 disabled:opacity-50"
             >

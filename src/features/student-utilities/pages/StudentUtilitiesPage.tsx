@@ -3,16 +3,7 @@ import { StudentRoomUtilityPanel } from '../../room-utilities/StudentRoomUtility
 import { UtilityDailyDialog } from '../components/UtilityDailyDialog'
 import { RoomUtilityPolicyPanel } from '../../room-utilities/components/RoomUtilityPolicyPanel'
 /*eslint-disable */
-import {
-  CalendarDays,
-  ChevronDown,
-  ChevronLeft,
-  ChevronRight,
-  Droplets,
-  Info,
-  RefreshCw,
-  Zap,
-} from 'lucide-react'
+import { CalendarDays, ChevronDown, Droplets, Info, RefreshCw, Zap } from 'lucide-react'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
@@ -95,7 +86,6 @@ export function StudentUtilitiesPage() {
   }, [stay])
   const firstStayDate = stayStartDate(stay?.visibleFrom)
   const selectedRecord = records.find((record) => record.date === selectedDate)
-  const selectedMonthIndex = availableMonths.indexOf(selectedMonth)
 
   useEffect(() => {
     let cancelled = false
@@ -117,10 +107,7 @@ export function StudentUtilitiesPage() {
       })
       .catch((cause: unknown) => {
         if (!cancelled)
-          notify(
-            cause instanceof Error ? cause.message : 'Không thể tải dữ liệu điện nước',
-            'error',
-          )
+          notify(cause instanceof Error ? cause.message : t('studentUtilities.loadFailed'), 'error')
       })
       .finally(() => {
         if (!cancelled) setLoading(false)
@@ -128,7 +115,7 @@ export function StudentUtilitiesPage() {
     return () => {
       cancelled = true
     }
-  }, [notify, selectedMonth, refreshToken])
+  }, [notify, selectedMonth, refreshToken, t])
 
   // Phòng của sinh viên vừa có số đo giờ mới (WebSocket): tải lại ngầm nếu đang xem tháng hiện tại.
   useIotTelemetryRefresh(() => {
@@ -160,33 +147,6 @@ export function StudentUtilitiesPage() {
     setSelectedDate('')
     setShowDaily(false)
   }
-
-  // Chuyển tháng (‹ tháng ›) đặt cùng hàng tiêu đề "Hóa đơn điện nước phòng", bên phải.
-  const monthNav = (
-    <div className="flex items-center gap-1">
-      <button
-        type="button"
-        disabled={selectedMonthIndex >= availableMonths.length - 1}
-        onClick={() => selectMonth(availableMonths[selectedMonthIndex + 1])}
-        aria-label={t('studentUtilities.calendar.previousMonth')}
-        className="border-app-border text-app-muted interactive-muted grid h-8 w-8 place-items-center rounded-lg border disabled:opacity-40"
-      >
-        <ChevronLeft size={17} />
-      </button>
-      <span className="text-app min-w-32 text-center font-medium">
-        {formatMonth(selectedMonth)}
-      </span>
-      <button
-        type="button"
-        disabled={selectedMonthIndex <= 0}
-        onClick={() => selectMonth(availableMonths[selectedMonthIndex - 1])}
-        aria-label={t('studentUtilities.calendar.nextMonth')}
-        className="border-app-border text-app-muted interactive-muted grid h-8 w-8 place-items-center rounded-lg border disabled:opacity-40"
-      >
-        <ChevronRight size={17} />
-      </button>
-    </div>
-  )
 
   return (
     <div
@@ -291,7 +251,9 @@ export function StudentUtilitiesPage() {
             </p>
           )}
 
-          <div className="shrink-0 lg:[&>div]:grid-cols-4">
+          <div
+            className={`shrink-0 ${loading || records.length >= 2 ? 'lg:[&>div]:grid-cols-4' : 'lg:[&>div]:grid-cols-2'}`}
+          >
             <UtilityMonthlyOverview
               loading={loading}
               metric={metric}
@@ -327,7 +289,6 @@ export function StudentUtilitiesPage() {
               <StudentRoomUtilityPanel
                 embedded
                 onPolicyChange={setPolicy}
-                headerExtra={monthNav}
                 refreshToken={refreshToken}
               />
             </div>
