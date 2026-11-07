@@ -147,6 +147,7 @@ export function CheckInPage() {
       const uploaded = await attachmentApi.uploadAll(files.slice(0, remaining))
       setReportEvidence((current) => [...current, ...uploaded])
     } catch (e) {
+      notify(getErrorMessage(e), 'error')
       throw new Error(getErrorMessage(e), { cause: e })
     } finally {
       setIsUploadingEvidence(false)
