@@ -20,6 +20,7 @@ import { useDebounce } from '../../../common/hooks/useDebounce'
 import { useRemoteResource } from '../../../common/hooks/useRemoteResource'
 import { StudentSectionHeader } from '../../../common/layouts/student-portal/StudentSectionHeader'
 import { formatDate } from '../../../common/utils/date'
+import { readableRegulationTitle } from '../utils/regulation-title'
 import {
   studentRegulationApi,
   type StudentRegulation,
@@ -97,7 +98,10 @@ export function StudentRegulationsPage() {
             <FolderOpen size={20} className="text-primary" />
             {t('studentPortal.regulations.categories')}
           </h2>
-          <nav className="flex flex-col gap-1" aria-label={t('studentPortal.regulations.categories')}>
+          <nav
+            className="flex flex-col gap-1"
+            aria-label={t('studentPortal.regulations.categories')}
+          >
             {!categories.settled
               ? [0, 1, 2].map((index) => (
                   <Skeleton key={index} className="h-10 w-full rounded-lg" />
@@ -169,7 +173,11 @@ export function StudentRegulationsPage() {
                 setLimit(PAGE)
               }}
             />
-            <div className="student-reg-views" role="group" aria-label={t('studentPortal.regulations.view')}>
+            <div
+              className="student-reg-views"
+              role="group"
+              aria-label={t('studentPortal.regulations.view')}
+            >
               {(['grid', 'list'] as const).map((mode) => {
                 const Icon = mode === 'grid' ? LayoutGrid : List
                 return (
@@ -301,7 +309,9 @@ function RegulationCard({
           <span>{fileBadge(item)}</span>
         </span>
         <span className="min-w-0 flex-1">
-          <strong className="text-app block truncate text-[15px] font-semibold">{item.title}</strong>
+          <strong className="text-app block truncate text-[15px] font-semibold">
+            {readableRegulationTitle(item.title)}
+          </strong>
           <span className="text-app-muted mt-0.5 block truncate text-xs">
             {item.categoryName || t('studentPortal.home.regulations.general')}
             {item.updatedAt && ` · ${formatDate(item.updatedAt)}`}
@@ -326,7 +336,9 @@ function RegulationCard({
           </button>
         </div>
       ) : (
-        <span className="text-app-muted shrink-0 text-xs">{t('studentPortal.regulations.noFile')}</span>
+        <span className="text-app-muted shrink-0 text-xs">
+          {t('studentPortal.regulations.noFile')}
+        </span>
       )}
     </article>
   )

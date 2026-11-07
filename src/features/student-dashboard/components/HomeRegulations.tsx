@@ -6,6 +6,7 @@ import { Skeleton } from '../../../common/components/Motion'
 import { FilePreviewLink } from '../../../common/components/FilePreview/FilePreview'
 import { formatDate } from '../../../common/utils/date'
 import type { StudentRegulation } from '../../regulations/api/student-regulation.api'
+import { readableRegulationTitle } from '../../regulations/utils/regulation-title'
 import { SectionTitle } from './HomeKeyDates'
 
 /** Các văn bản nội quy đã công bố; bấm vào xem trước và tải về với tên tệp gốc. */
@@ -48,7 +49,7 @@ export function HomeRegulations({
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="text-app line-clamp-2 block text-sm leading-5 font-semibold">
-                    {item.title}
+                    {readableRegulationTitle(item.title)}
                   </span>
                   <span className="text-app-muted block truncate text-xs">
                     {item.categoryName || t('studentPortal.home.regulations.general')}
