@@ -1,4 +1,4 @@
-import { PlugZap, ShieldAlert, Users } from 'lucide-react'
+import { Users } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
@@ -9,18 +9,18 @@ import type { RoomUtilityBill } from '../../../common/types'
 import { roomUtilityApi } from '../api/room-utility.api'
 import {
   REPORT_TONE,
-  SERVICE_TONE,
   STAGE_STYLE,
   formatMoney,
   formatVnDateTime,
 } from '../utils/bill-stage'
+import { BillChargeBreakdown } from './BillChargeBreakdown'
 import { BillTimeline } from './BillTimeline'
 import { DialogShell } from './RoomUtilityDialogs'
 
 /**
- * Chi tiết một hóa đơn cho cả sinh viên và BQL: giai đoạn và giải thích, ai được đóng lúc này, số
- * tiền mỗi người (tham khảo), dòng thời gian các mốc, người bị ghi lỗi, trạng thái điện nước, báo cáo
- * của chính người xem (rút được khi chờ xét).
+ * Chi tiết một hóa đơn cho cả sinh viên và BQL: trạng thái và giải thích, tiền điện/nước từng bậc,
+ * số tiền mỗi người (tham khảo), dòng thời gian các mốc, báo cáo của chính người xem (rút được khi
+ * chờ xét).
  */
 export function BillDetailDialog({
   bill,
@@ -68,7 +68,11 @@ export function BillDetailDialog({
             {bill.overdueDays > 0 &&
               ` · ${t('roomUtility.overdueBy', { count: bill.overdueDays })}`}
           </p>
-          <p>{t(`roomUtility.stageHints.${bill.stage}`)}</p>
+          <p>
+            {bill.stage === 'UNPAID' && bill.overdueDays > 0
+              ? t('roomUtility.lateUntil', { time: date(bill.lateUntil) })
+              : t(`roomUtility.stageHints.${bill.stage}`)}
+          </p>
         </div>
       </div>
 
@@ -80,8 +84,7 @@ export function BillDetailDialog({
         </dd>
         <dt className="text-app-muted">{t('roomUtility.amount')}</dt>
         <dd className="text-app font-semibold">
-          <AnimatedNumber value={bill.amount} format={money} /> · {bill.electricityKwh} kWh ·{' '}
-          {bill.waterM3} m³
+          <AnimatedNumber value={bill.amount} format={money} />
         </dd>
         <dt className="text-app-muted">{t('roomUtility.dueAt')}</dt>
         <dd className="text-app">{date(bill.dueAt)}</dd>
@@ -98,6 +101,9 @@ export function BillDetailDialog({
         )}
       </dl>
 
+      {/* Tiền điện, tiền nước rồi tổng cộng */}
+      {bill.charges?.length > 0 && <BillChargeBreakdown charges={bill.charges} total={bill.amount} />}
+
       {/* Chia tiền tham khảo và quyền thanh toán */}
       {bill.status !== 'PAID' && (
         <div className="border-app-border rounded-lg border p-3">
@@ -108,7 +114,7 @@ export function BillDetailDialog({
           <p className="text-app-muted mt-1">
             {t('roomUtility.shareHint', { count: bill.memberCount })}
           </p>
-          <p className="text-app mt-2">{t(`roomUtility.payableBy.${bill.payableBy}`)}</p>
+          <p className="text-app mt-2">{t('roomUtility.anyMemberCanPay')}</p>
         </div>
       )}
 
@@ -117,38 +123,6 @@ export function BillDetailDialog({
         <section>
           <h3 className="text-app mb-2 font-semibold">{t('roomUtility.milestonesTitle')}</h3>
           <BillTimeline bill={bill} animate={animate} />
-        </section>
-      )}
-
-      {/* Người bị ghi lỗi */}
-      {bill.violatedStudents.length > 0 && (
-        <section className="soft-danger rounded-lg p-3">
-          <p className="flex items-center gap-2 font-semibold">
-            <ShieldAlert size={16} aria-hidden="true" />
-            {t('roomUtility.violatedStudents')}
-            {bill.violationTarget &&
-              ` · ${t(`roomUtility.violationTargets.${bill.violationTarget}`)}`}
-          </p>
-          <ul className="mt-1 list-disc pl-5">
-            {bill.violatedStudents.map((s) => (
-              <li key={s.id}>
-                {s.name} — {t(`roomUtility.reasons.${s.reason}`)} (
-                {t(`roomUtility.violationStatuses.${s.status}`)})
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      {/* Trạng thái điện nước */}
-      {bill.serviceState !== 'NORMAL' && (
-        <section className={`${SERVICE_TONE[bill.serviceState]} rounded-lg p-3`}>
-          <p className="flex items-center gap-2 font-semibold">
-            <PlugZap size={16} aria-hidden="true" />
-            {t('roomUtility.serviceState')}: {t(`roomUtility.serviceStates.${bill.serviceState}`)}
-          </p>
-          <p className="mt-1">{t(`roomUtility.serviceHints.${bill.serviceState}`)}</p>
-          {bill.serviceNote && <p className="mt-1 italic">{bill.serviceNote}</p>}
         </section>
       )}
 

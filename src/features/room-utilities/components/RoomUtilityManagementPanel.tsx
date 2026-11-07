@@ -20,36 +20,28 @@ import {
   type RoomUtilityBill,
   type RoomUtilityBillStage,
   type RoomUtilityClosingStatus as ClosingStatus,
-  type RoomUtilityDiscipline,
   type RoomUtilityPreview,
   type RoomUtilityReport,
-  type RoomUtilityViolation,
 } from '../../../common/types'
 import { roomUtilityApi } from '../api/room-utility.api'
+import { BillChargeBreakdown } from './BillChargeBreakdown'
 import { BillDetailDialog } from './BillDetailDialog'
-import { NoteActionDialog } from './NoteActionDialog'
 import { BillReportsDialog, PendingReportsTable } from './ReportDialogs'
 import { RoomUtilityAccountEditor } from './RoomUtilityAccountEditor'
 import { RoomUtilityBills } from './RoomUtilityBills'
 import { RoomUtilityClosingStatus } from './RoomUtilityClosingStatus'
 import { CashPaymentModal, ProofsDialog } from './RoomUtilityDialogs'
-import {
-  RoomUtilityDisciplines,
-  RoomUtilityServiceTable,
-  type ServiceAction,
-} from './RoomUtilityStaffQueues'
-import { RoomUtilityViolations } from './RoomUtilityViolations'
 import { useFirstLoad } from '../../../common/hooks/useFirstLoad'
 
-type Tab = 'closing' | 'bills' | 'reports' | 'service' | 'discipline' | 'violations'
-const TABS: Tab[] = ['closing', 'bills', 'reports', 'service', 'discipline', 'violations']
+type Tab = 'closing' | 'bills' | 'reports'
+const TABS: Tab[] = ['closing', 'bills', 'reports']
 
 /** Trạng thái không cần BQL xử lý trước kỳ chốt (không tính vào số đếm trên tab). */
 const CLOSING_OK = ['ROOM_UTILITY_READY', 'ROOM_UTILITY_NO_MEMBERS', 'ROOM_UTILITY_NOT_CHECKED_IN']
 
 /**
- * Màn hình BQL quản lý hóa đơn điện nước phòng: chốt/phát hành, danh sách hóa đơn theo giai đoạn,
- * xét báo cáo, xác nhận tạm ngưng/khôi phục điện nước, xử lý đề nghị kỷ luật, thu hồi lỗi vi phạm.
+ * Màn hình BQL quản lý hóa đơn điện nước phòng: trạng thái chốt và chốt thủ công, danh sách hóa đơn
+ * theo trạng thái, xét báo cáo giữa các thành viên.
  */
 export function RoomUtilityManagementPanel() {
   const { t } = useTranslation()
@@ -57,7 +49,6 @@ export function RoomUtilityManagementPanel() {
   const [accounts, setAccounts] = useState<RoomUtilityAccount[]>([])
   const [rows, setRows] = useState<RoomUtilityBill[]>([])
   const [roomId, setRoomId] = useState('')
-  const [debtOnly, setDebtOnly] = useState(false)
   const [stage, setStage] = useState<RoomUtilityBillStage | ''>('')
   const [to, setTo] = useState('')
   const [finalSettlement, setFinalSettlement] = useState(false)
@@ -67,20 +58,11 @@ export function RoomUtilityManagementPanel() {
   const loadVersion = useRef(0)
   const [tab, setTab] = useState<Tab>('bills')
   const [closing, setClosing] = useState<ClosingStatus[]>([])
-  const [violations, setViolations] = useState<RoomUtilityViolation[]>([])
   const [pendingReports, setPendingReports] = useState<RoomUtilityReport[]>([])
-  const [serviceRows, setServiceRows] = useState<RoomUtilityBill[]>([])
-  const [disciplines, setDisciplines] = useState<RoomUtilityDiscipline[]>([])
   const [cashBill, setCashBill] = useState<RoomUtilityBill | null>(null)
   const [reportsBill, setReportsBill] = useState<RoomUtilityBill | null>(null)
   const [proofsBill, setProofsBill] = useState<RoomUtilityBill | null>(null)
   const [detailBill, setDetailBill] = useState<RoomUtilityBill | null>(null)
-  const [serviceAction, setServiceAction] = useState<{
-    bill: RoomUtilityBill
-    action: ServiceAction
-  } | null>(null)
-  const [revoking, setRevoking] = useState<RoomUtilityViolation | null>(null)
-  const [handling, setHandling] = useState<RoomUtilityDiscipline | null>(null)
   const fail = useCallback(
     (e: unknown) => notify(localizeSystemText(getErrorMessage(e), t), 'error'),
     [notify, t],
@@ -89,35 +71,26 @@ export function RoomUtilityManagementPanel() {
     const version = ++loadVersion.current
     setLoading(true)
     try {
-      const [a, b, v, p, s, d, c] = await Promise.all([
+      const [a, b, p, c] = await Promise.all([
         roomUtilityApi.accounts(),
         roomUtilityApi.bills(false, {
           roomId: roomId || undefined,
-          debtOnly,
           stages: stage ? [stage] : undefined,
         }),
-        roomUtilityApi.violations(roomId || undefined),
         roomUtilityApi.pendingReports(),
-        roomUtilityApi.bills(false, {
-          serviceStates: ['SUSPENSION_PROPOSED', 'SUSPENDED', 'RESTORE_REQUIRED'],
-        }),
-        roomUtilityApi.disciplines(),
         roomUtilityApi.closingStatus(),
       ])
       if (version !== loadVersion.current) return
       setAccounts(a)
       setRows(b)
-      setViolations(v)
       setPendingReports(p)
-      setServiceRows(s)
-      setDisciplines(d)
       setClosing(c)
     } catch (e) {
       if (version === loadVersion.current) fail(e)
     } finally {
       if (version === loadVersion.current) setLoading(false)
     }
-  }, [roomId, debtOnly, stage, fail])
+  }, [roomId, stage, fail])
   useEffect(() => {
     const timer = window.setTimeout(() => void load(), 0)
     return () => {
@@ -163,9 +136,6 @@ export function RoomUtilityManagementPanel() {
     closing: closing.filter((r) => !CLOSING_OK.includes(r.issue)).length,
     bills: 0,
     reports: pendingReports.length,
-    service: serviceRows.filter((r) => r.serviceState !== 'SUSPENDED').length,
-    discipline: disciplines.filter((d) => d.status === 'OPEN').length,
-    violations: violations.length,
   }
   // Lần tải đầu đã xong; trước đó cả trang là khung chờ.
   const ready = useFirstLoad(loading)
@@ -176,7 +146,6 @@ export function RoomUtilityManagementPanel() {
         <div className="flex shrink-0 flex-wrap items-end gap-3">
           <Skeleton className="h-10 w-full rounded-lg sm:w-56" />
           <Skeleton className="h-10 w-full rounded-lg sm:w-64" />
-          <Skeleton className="h-5 w-32" />
           <Skeleton className="ml-auto h-10 w-10 rounded-lg" />
         </div>
         <div className="border-app-border flex shrink-0 gap-6 border-b px-4 py-2.5">
@@ -194,13 +163,7 @@ export function RoomUtilityManagementPanel() {
         <div className="flex items-center gap-3">
           <h1 className="text-app text-[22px] font-semibold">{t('roomUtility.title')}</h1>
         </div>
-        {(tab === 'bills' || tab === 'violations') && (
-          <ExportButton
-            tableId={
-              tab === 'bills' ? 'payments.room-utility-bills' : 'payments.room-utility-violations'
-            }
-          />
-        )}
+        {tab === 'bills' && <ExportButton tableId="payments.room-utility-bills" />}
       </header>
       <div className="flex shrink-0 flex-wrap items-end gap-3">
         <div className="w-full sm:w-56">
@@ -235,18 +198,6 @@ export function RoomUtilityManagementPanel() {
             ]}
           />
         </div>
-        <label className="text-app flex min-h-10 items-center gap-2 rounded-lg px-1 text-[13px]">
-          <input
-            type="checkbox"
-            checked={debtOnly}
-            onChange={(event) => {
-              setDebtOnly(event.target.checked)
-              setPreview(null)
-            }}
-            className="accent-primary h-4 w-4"
-          />
-          {t('roomUtility.debtOnly')}
-        </label>
         <button
           type="button"
           onClick={() => void load()}
@@ -309,11 +260,14 @@ export function RoomUtilityManagementPanel() {
           </div>
           {preview && (
             <div className="text-app border-app-border mt-2 rounded border p-3">
-              <p>
-                {t('roomUtility.amount')}: {preview.amount.toLocaleString()} ₫ ·{' '}
-                {preview.electricityKwh} kWh · {preview.waterM3} m³
-              </p>
-              <p>
+              {preview.charges.length > 0 ? (
+                <BillChargeBreakdown charges={preview.charges} total={preview.amount} />
+              ) : (
+                <p>
+                  {t('roomUtility.amount')}: {preview.amount.toLocaleString()} ₫
+                </p>
+              )}
+              <p className="mt-2">
                 {t('roomUtility.dueAt')}: {new Date(preview.dueAt).toLocaleString()}
               </p>
               <button
@@ -331,14 +285,13 @@ export function RoomUtilityManagementPanel() {
         {TABS.map((item) => (
           <TabButton
             key={item}
-
             onClick={() => setTab(item)}
             active={tab === item}
           >
             {t(`roomUtility.tabs.${item}`)}
             {counts[item] > 0 && (
               <span
-                className={`ml-1.5 rounded-full px-1.5 text-[12px] ${item === 'violations' ? 'soft-secondary' : item === 'closing' ? 'soft-warning' : 'soft-danger'}`}
+                className={`ml-1.5 rounded-full px-1.5 text-[12px] ${item === 'closing' ? 'soft-warning' : 'soft-danger'}`}
               >
                 {counts[item]}
               </span>
@@ -367,17 +320,6 @@ export function RoomUtilityManagementPanel() {
         {tab === 'reports' && (
           <PendingReportsTable rows={pendingReports} onReview={(r) => void openReportBill(r)} />
         )}
-        {tab === 'service' && (
-          <RoomUtilityServiceTable
-            rows={serviceRows}
-            onAction={(bill, action) => setServiceAction({ bill, action })}
-            onDetail={setDetailBill}
-          />
-        )}
-        {tab === 'discipline' && (
-          <RoomUtilityDisciplines rows={disciplines} onHandle={setHandling} />
-        )}
-        {tab === 'violations' && <RoomUtilityViolations rows={violations} onRevoke={setRevoking} />}
       </div>
       {cashBill && (
         <CashPaymentModal
@@ -398,62 +340,6 @@ export function RoomUtilityManagementPanel() {
       )}
       {proofsBill && <ProofsDialog bill={proofsBill} onClose={() => setProofsBill(null)} />}
       {detailBill && <BillDetailDialog bill={detailBill} onClose={() => setDetailBill(null)} />}
-      {serviceAction && (
-        <NoteActionDialog
-          title={t(`roomUtility.serviceActionTitles.${serviceAction.action}`, {
-            room: serviceAction.bill.roomCode,
-          })}
-          hint={t(`roomUtility.serviceActionHints.${serviceAction.action}`)}
-          noteLabel={t('roomUtility.serviceNote')}
-          minLength={5}
-          confirmLabel={t(`roomUtility.serviceActions.${serviceAction.action}`)}
-          successMessage={t('roomUtility.serviceDone')}
-          danger={serviceAction.action === 'suspend'}
-          onSubmit={(note) => {
-            const id = serviceAction.bill.id
-            if (serviceAction.action === 'suspend') return roomUtilityApi.confirmSuspended(id, note)
-            if (serviceAction.action === 'skip') return roomUtilityApi.skipSuspension(id, note)
-            return roomUtilityApi.confirmRestored(id, note)
-          }}
-          onClose={() => setServiceAction(null)}
-          onDone={() => {
-            setServiceAction(null)
-            void load()
-          }}
-        />
-      )}
-      {revoking && (
-        <NoteActionDialog
-          title={t('roomUtility.revokeTitle', { name: revoking.studentName })}
-          hint={t('roomUtility.revokeHint')}
-          noteLabel={t('roomUtility.reason')}
-          minLength={10}
-          confirmLabel={t('roomUtility.revoke')}
-          successMessage={t('roomUtility.revokeDone')}
-          onSubmit={(note) => roomUtilityApi.revokeViolation(revoking.id, note)}
-          onClose={() => setRevoking(null)}
-          onDone={() => {
-            setRevoking(null)
-            void load()
-          }}
-        />
-      )}
-      {handling && (
-        <NoteActionDialog
-          title={t('roomUtility.handleTitle', { room: handling.roomCode })}
-          hint={t('roomUtility.handleHint')}
-          noteLabel={t('roomUtility.handleNote')}
-          minLength={5}
-          confirmLabel={t('roomUtility.handle')}
-          successMessage={t('roomUtility.handleDone')}
-          onSubmit={(note) => roomUtilityApi.handleDiscipline(handling.id, note)}
-          onClose={() => setHandling(null)}
-          onDone={() => {
-            setHandling(null)
-            void load()
-          }}
-        />
-      )}
     </section>
   )
 }

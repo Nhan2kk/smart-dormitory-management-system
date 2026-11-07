@@ -1,37 +1,24 @@
-import {
-  AlertTriangle,
-  BadgeCheck,
-  CalendarClock,
-  Clock3,
-  Gavel,
-  Scale,
-  ShieldAlert,
-  type LucideIcon,
-} from 'lucide-react'
+import { AlertTriangle, BadgeCheck, CalendarClock, Clock3, type LucideIcon } from 'lucide-react'
 import type {
-  RoomServiceState,
+  RoomUtilityBill,
   RoomUtilityBillStage,
   UtilityReportStatus,
 } from '../../../common/types'
 
-/** Màu (class soft-*) và icon của từng giai đoạn hóa đơn, dùng chung cho bảng, banner, chi tiết. */
+/** Màu (class soft-*) và icon của từng trạng thái hóa đơn, dùng chung cho bảng, banner, chi tiết. */
 export const STAGE_STYLE: Record<RoomUtilityBillStage, { tone: string; icon: LucideIcon }> = {
-  IN_TERM: { tone: 'soft-secondary', icon: CalendarClock },
-  DUE_SOON: { tone: 'soft-warning', icon: Clock3 },
-  OVERDUE_IN_GRACE: { tone: 'soft-warning', icon: AlertTriangle },
-  GRACE_FINAL_WARNING: { tone: 'soft-danger', icon: AlertTriangle },
-  VIOLATION_PENDING_REVIEW: { tone: 'soft-danger', icon: Scale },
-  VIOLATION_RECORDED: { tone: 'soft-danger', icon: ShieldAlert },
-  DISCIPLINE_PROPOSED: { tone: 'soft-danger', icon: Gavel },
+  UNPAID: { tone: 'soft-secondary', icon: CalendarClock },
+  OVERDUE: { tone: 'soft-danger', icon: AlertTriangle },
   PAID: { tone: 'soft-success', icon: BadgeCheck },
+  PAID_LATE: { tone: 'soft-warning', icon: Clock3 },
 }
 
-/** Màu của trạng thái dịch vụ điện nước. */
-export const SERVICE_TONE: Record<RoomServiceState, string> = {
-  NORMAL: 'soft-success',
-  SUSPENSION_PROPOSED: 'soft-warning',
-  SUSPENDED: 'soft-danger',
-  RESTORE_REQUIRED: 'soft-primary',
+/** Hóa đơn chưa đóng cần cảnh báo sinh viên: đã tới ngày nhắc trước hạn hoặc đã quá hạn. */
+export function needsWarning(bill: RoomUtilityBill) {
+  return (
+    bill.stage === 'OVERDUE' ||
+    (bill.stage === 'UNPAID' && bill.milestones.some((m) => m.key === 'DUE_SOON' && m.reached))
+  )
 }
 
 /** Màu trạng thái báo cáo tách trách nhiệm. */

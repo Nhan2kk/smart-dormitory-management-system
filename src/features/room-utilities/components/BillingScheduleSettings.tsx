@@ -2,11 +2,8 @@ import {
   AlarmClock,
   CalendarClock,
   CalendarDays,
-  CalendarRange,
   Eye,
-  Gavel,
   History,
-  Hourglass,
   Info,
   LoaderCircle,
   LockKeyhole,
@@ -31,70 +28,33 @@ import { roomUtilityApi } from '../api/room-utility.api'
 import { formatVnDateTime } from '../utils/bill-stage'
 
 type Form = Omit<RoomUtilityScheduleInput, 'effectiveFrom'> & { effectiveFrom: string }
-type NumberKey = {
-  [K in keyof Form]: Form[K] extends number ? K : never
-}[keyof Form]
+type NumberKey = 'closeDay' | 'dueDay' | 'lateDays' | 'reminderDays'
 
-/**
- * Giá trị mặc định theo quy định KTX: chốt 00:00 ngày 01 (kỳ = trọn tháng trước), hạn 9 ngày sau ngày
- * chốt lúc 23:59 (hết ngày 10), chờ 5 ngày trước khi ghi lỗi (hết ngày 15), nhắc trước hạn 72 giờ, nhắc
- * nợ 08:00 mỗi ngày, cảnh báo cuối trước khi ghi lỗi 48 giờ, đề nghị kỷ luật khi quá hạn 30 ngày hoặc 3
- * lỗi trong 12 tháng. Trùng với RoomUtilityPolicy.DEFAULT ở backend.
- */
+/** Mặc định: chốt ngày 01, thanh toán tới ngày 10, được đóng trễ 5 ngày, nhắc trước 3 ngày (= backend). */
 const DEFAULTS: Form = {
   closeDay: 1,
-  closeHour: 0,
-  paymentDays: 9,
-  dueHour: 23,
-  dueMinute: 59,
-  dueSoonWarningHours: 72,
-  dailyReminderHour: 8,
-  gracePeriodDays: 5,
-  finalWarningHoursBeforeGraceEnd: 48,
-  suspensionEnabled: true,
-  disciplineOverdueDays: 30,
-  disciplineViolationCount: 3,
-  disciplineWindowMonths: 12,
+  dueDay: 10,
+  lateDays: 5,
+  reminderDays: 3,
   automaticIssue: false,
   effectiveFrom: '',
 }
 
 /** Giới hạn từng ô, trùng với kiểm tra @Min/@Max ở backend (ScheduleInput). */
 const LIMITS: Record<NumberKey, [number, number]> = {
-  closeDay: [1, 31],
-  closeHour: [0, 23],
-  paymentDays: [1, 28],
-  dueHour: [0, 23],
-  dueMinute: [0, 59],
-  dueSoonWarningHours: [1, 720],
-  dailyReminderHour: [0, 23],
-  gracePeriodDays: [1, 30],
-  finalWarningHoursBeforeGraceEnd: [1, 720],
-  disciplineOverdueDays: [2, 180],
-  disciplineViolationCount: [2, 12],
-  disciplineWindowMonths: [1, 24],
+  closeDay: [1, 28],
+  dueDay: [1, 28],
+  lateDays: [0, 15],
+  reminderDays: [1, 10],
 }
 
-/**
- * Đưa một phiên bản đã lưu vào form để BQL sửa tiếp, tránh các ô không sửa bị quay về mặc định.
- * Thời điểm hiệu lực để trống vì phiên bản mới phải có hiệu lực ở tương lai. Phiên bản cũ đặt hạn theo
- * ngày cố định trong tháng đã lưu sẵn số ngày từ chốt tới hạn (paymentDays) nên dùng luôn số đó.
- */
+/** Đưa phiên bản đã lưu vào form; thời điểm hiệu lực để trống vì phiên bản mới phải ở tương lai. */
 function formOf(s: RoomUtilitySchedule): Form {
   return {
     closeDay: s.closeDay,
-    closeHour: s.closeHour,
-    paymentDays: s.paymentDays,
-    dueHour: s.dueHour,
-    dueMinute: s.dueMinute,
-    dueSoonWarningHours: s.dueSoonWarningHours,
-    dailyReminderHour: s.dailyReminderHour,
-    gracePeriodDays: s.gracePeriodDays,
-    finalWarningHoursBeforeGraceEnd: s.finalWarningHoursBeforeGraceEnd,
-    suspensionEnabled: s.suspensionEnabled,
-    disciplineOverdueDays: s.disciplineOverdueDays,
-    disciplineViolationCount: s.disciplineViolationCount,
-    disciplineWindowMonths: s.disciplineWindowMonths,
+    dueDay: s.dueDay,
+    lateDays: s.lateDays,
+    reminderDays: s.reminderDays,
     automaticIssue: s.automaticIssue,
     effectiveFrom: '',
   }
@@ -105,42 +65,16 @@ const currentMonth = () => {
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`
 }
 
-const pad = (n: number) => String(n).padStart(2, '0')
+/** Ngày thanh toán không sau ngày chốt thì thuộc tháng sau. */
+const dueInNextMonth = (f: { closeDay: number; dueDay: number }) => f.dueDay <= f.closeDay
 
-const DAY_MS = 24 * 60 * 60 * 1000
+/** Số ngày ít nhất từ ngày chốt tới ngày thanh toán (tháng 2 có 28 ngày). Trùng quy tắc backend. */
+const shortestPaymentDays = (f: Form) =>
+  dueInNextMonth(f) ? 28 - f.closeDay + f.dueDay : f.dueDay - f.closeDay
 
-/** Ngày chốt của một tháng; tháng ngắn hơn ngày đã chọn thì lấy ngày cuối tháng (giống backend). */
-const closeDateOf = (year: number, month: number, day: number) =>
-  Date.UTC(year, month, Math.min(day, new Date(Date.UTC(year, month + 1, 0)).getUTCDate()))
-
-/**
- * Số ngày hạn đóng lớn nhất để hạn của mọi kỳ trong 12 tháng tới vẫn trước lần chốt kế tiếp. Hạn rơi
- * đúng ngày chốt kế tiếp chỉ hợp lệ khi giờ hết hạn sớm hơn giờ chốt. Trùng quy tắc kiểm tra ở backend.
- */
-function maxPaymentDays(form: Form) {
-  const dueBeforeClose = form.dueHour * 60 + form.dueMinute < form.closeHour * 60
-  const now = new Date()
-  let max = LIMITS.paymentDays[1]
-  for (let i = 0; i < 12; i++) {
-    const year = now.getFullYear()
-    const month = now.getMonth() + i
-    const gap =
-      (closeDateOf(year, month + 1, form.closeDay) - closeDateOf(year, month, form.closeDay)) /
-      DAY_MS
-    max = Math.min(max, dueBeforeClose ? gap : gap - 1)
-  }
-  return max
-}
-
-/** Đổi ngày/giờ chốt hoặc giờ hết hạn có thể làm số ngày hạn đóng hiện tại thành bất hợp lý: kéo về mức tối đa. */
-function withValidPaymentDays(form: Form): Form {
-  const max = maxPaymentDays(form)
-  return form.paymentDays > max ? { ...form, paymentDays: max } : form
-}
-
-/** Số giờ ngắn nhất từ lúc chốt tới hạn đóng: nhắc "sắp hết hạn" phải ngắn hơn khoảng này. */
-const paymentWindowHours = (form: Form) =>
-  form.paymentDays * 24 + (form.dueHour * 60 + form.dueMinute - form.closeHour * 60) / 60
+/** Thời gian được đóng trễ phải kết thúc trước ngày chốt kỳ sau (xét tháng ngắn nhất). */
+const lateEndsBeforeNextClose = (f: Form) =>
+  dueInNextMonth(f) ? f.dueDay + f.lateDays < f.closeDay : f.dueDay + f.lateDays < 28 + f.closeDay
 
 /** Biểu tượng (i): rê chuột để xem câu giải thích, giữ form gọn trong một màn hình. */
 function Hint({ text }: { text: string }) {
@@ -186,18 +120,16 @@ function Group({
   )
 }
 
-/** Ô nhập có nhãn, đơn vị, câu giải thích (tooltip) và lỗi kiểm tra (nếu có). */
+/** Ô nhập có nhãn, đơn vị và câu giải thích (tooltip). Lỗi kiểm tra báo bằng toast khi lưu. */
 function Field({
   label,
   hint,
   unit,
-  error,
   children,
 }: {
   label: string
   hint: string
   unit?: string
-  error?: string | null
   children: ReactNode
 }) {
   return (
@@ -210,7 +142,7 @@ function Field({
         </span>
       </span>
       <span
-        className={`${error ? 'border-danger' : 'border-app-border'} focus-within:border-primary mt-auto flex h-10 shrink-0 overflow-hidden rounded-md border`}
+        className={`border-app-border focus-within:border-primary mt-auto flex h-10 shrink-0 overflow-hidden rounded-md border`}
       >
         {children}
         {unit && (
@@ -219,7 +151,6 @@ function Field({
           </span>
         )}
       </span>
-      {error && <span className="text-danger text-[12px]">{error}</span>}
     </label>
   )
 }
@@ -273,7 +204,6 @@ function ScheduleHistoryDialog({
 }) {
   const { t, i18n } = useTranslation()
   const date = (v: string) => formatVnDateTime(v, i18n.language)
-  const dayLabel = (d: number | null) => (d === 31 ? t('roomUtility.lastDayOfMonth') : String(d))
   return (
     <DetailDialog title={t('roomUtility.configurationHistory')} onClose={onClose}>
       <div className="border-app-border bg-surface flex max-h-[80vh] w-full max-w-3xl min-h-0 flex-col overflow-hidden rounded-xl border text-[13px] shadow-xl">
@@ -292,53 +222,34 @@ function ScheduleHistoryDialog({
           </button>
         </div>
         <ol className="min-h-0 flex-1 overflow-y-auto px-5 py-2">
-          {items.map((item, index) => {
-            const from = date(item.effectiveFrom)
-            return (
-              <li key={item.id} className="border-app-border border-b py-3 last:border-0">
-                <p className="text-app flex flex-wrap items-center gap-2 font-semibold">
-                  {from}
-                  {index === 0 && (
-                    <span className="soft-secondary rounded-full px-2 py-0.5 text-[11px]">
-                      {t('roomUtility.latestVersion')}
-                    </span>
-                  )}
-                  <span className="text-app-muted font-normal">
-                    · {t(item.automaticIssue ? 'roomUtility.autoOn' : 'roomUtility.autoOff')}
+          {items.map((item, index) => (
+            <li key={item.id} className="border-app-border border-b py-3 last:border-0">
+              <p className="text-app flex flex-wrap items-center gap-2 font-semibold">
+                {date(item.effectiveFrom)}
+                {index === 0 && (
+                  <span className="soft-secondary rounded-full px-2 py-0.5 text-[11px]">
+                    {t('roomUtility.latestVersion')}
                   </span>
-                </p>
-                <p className="text-app mt-1">
-                  {item.dueDayOfMonth === null
-                    ? t('roomUtility.scheduleSummaryLegacy', {
-                        day: dayLabel(item.closeDay),
-                        hour: pad(item.closeHour),
-                        days: item.paymentDays,
-                        dueTime: `${pad(item.dueHour)}:${pad(item.dueMinute)}`,
-                        grace: item.gracePeriodDays,
-                        from,
-                      })
-                    : t('roomUtility.scheduleSummary', {
-                        day: dayLabel(item.closeDay),
-                        hour: pad(item.closeHour),
-                        due: `${pad(item.dueHour)}:${pad(item.dueMinute)} ${dayLabel(item.dueDayOfMonth)}`,
-                        grace: item.gracePeriodDays,
-                        from,
-                      })}
-                </p>
-                <p className="text-app-muted mt-1">
-                  {t('roomUtility.scheduleSummaryRules', {
-                    dueSoon: item.dueSoonWarningHours,
-                    daily: pad(item.dailyReminderHour),
-                    final: item.finalWarningHoursBeforeGraceEnd,
-                    suspension: t(item.suspensionEnabled ? 'roomUtility.yes' : 'roomUtility.no'),
-                    discipline: item.disciplineOverdueDays,
-                    count: item.disciplineViolationCount,
-                    months: item.disciplineWindowMonths,
-                  })}
-                </p>
-              </li>
-            )
-          })}
+                )}
+                <span className="text-app-muted font-normal">
+                  · {t(item.automaticIssue ? 'roomUtility.autoOn' : 'roomUtility.autoOff')}
+                </span>
+              </p>
+              <p className="text-app mt-1">
+                {t(
+                  dueInNextMonth(item)
+                    ? 'roomUtility.scheduleSummaryNextMonth'
+                    : 'roomUtility.scheduleSummary',
+                  {
+                    close: item.closeDay,
+                    due: item.dueDay,
+                    late: item.lateDays,
+                    remind: item.reminderDays,
+                  },
+                )}
+              </p>
+            </li>
+          ))}
         </ol>
       </div>
     </DetailDialog>
@@ -346,8 +257,9 @@ function ScheduleHistoryDialog({
 }
 
 /**
- * Cấu hình lịch chốt, hạn đóng và các mốc xử lý khi chậm đóng điện nước. Bảng "Xem trước các mốc" tính
- * lại ngay khi sửa ô (gọi API preview), để BQL thấy chính xác ngày giờ từng mốc trước khi lưu.
+ * Cấu hình lịch chốt và thanh toán điện nước: ngày chốt, ngày thanh toán, số ngày được đóng trễ, số
+ * ngày nhắc trước hạn và tự động phát hành. Bảng "Xem trước các mốc" tính lại khi sửa ô (gọi API
+ * preview) để BQL thấy chính xác ngày giờ từng mốc trước khi lưu.
  */
 export function BillingScheduleSettings() {
   const { t, i18n } = useTranslation()
@@ -378,7 +290,7 @@ export function BillingScheduleSettings() {
           const latest = list[0] ?? null
           setItems(list)
           setBase(latest)
-          setForm(withValidPaymentDays(latest ? formOf(latest) : DEFAULTS))
+          setForm(latest ? formOf(latest) : DEFAULTS)
         })
         .catch(fail),
     [fail],
@@ -388,8 +300,22 @@ export function BillingScheduleSettings() {
   }, [load])
 
   const set = <K extends keyof Form>(key: K, value: Form[K]) =>
-    setForm((f) => withValidPaymentDays({ ...f, [key]: value }))
-  const numberInput = (key: NumberKey) => (
+    setForm((f) => ({ ...f, [key]: value }))
+  const daySelect = (key: 'closeDay' | 'dueDay') => (
+    <select
+      disabled={busy}
+      value={form[key]}
+      onChange={(event) => set(key, Number(event.target.value))}
+      className="bg-surface text-app min-w-0 flex-1 px-3 font-medium outline-none disabled:opacity-60"
+    >
+      {Array.from({ length: 28 }, (_, i) => i + 1).map((d) => (
+        <option key={d} value={d}>
+          {d}
+        </option>
+      ))}
+    </select>
+  )
+  const numberInput = (key: 'lateDays' | 'reminderDays') => (
     <input
       type="number"
       required
@@ -401,57 +327,24 @@ export function BillingScheduleSettings() {
       className="bg-surface text-app min-w-0 flex-1 px-3 font-medium outline-none disabled:opacity-60"
     />
   )
-  const daySelect = (
-    <select
-      disabled={busy}
-      value={form.closeDay}
-      onChange={(event) => set('closeDay', Number(event.target.value))}
-      className="bg-surface text-app min-w-0 flex-1 px-3 font-medium outline-none disabled:opacity-60"
-    >
-      {Array.from({ length: 30 }, (_, i) => i + 1).map((d) => (
-        <option key={d} value={d}>
-          {d}
-        </option>
-      ))}
-      <option value={31}>{t('roomUtility.lastDayOfMonth')}</option>
-    </select>
-  )
-
-  // Chỉ cho chọn số ngày hạn đóng hợp lý: hạn luôn trước lần chốt kế tiếp ở mọi tháng.
-  const maxDays = maxPaymentDays(form)
-  const paymentDaysSelect = (
-    <select
-      disabled={busy}
-      value={form.paymentDays}
-      onChange={(event) => set('paymentDays', Number(event.target.value))}
-      className="bg-surface text-app min-w-0 flex-1 px-3 font-medium outline-none disabled:opacity-60"
-    >
-      {Array.from({ length: maxDays }, (_, i) => i + 1).map((d) => (
-        <option key={d} value={d}>
-          {d}
-        </option>
-      ))}
-    </select>
-  )
 
   // Kiểm tra ngay trên form (trùng quy tắc backend) để báo lỗi trước khi gọi API.
   const errors = useMemo(() => {
-    const out: Partial<Record<keyof Form, string>> = {}
+    const out: Partial<Record<NumberKey, string>> = {}
     for (const [key, [min, max]] of Object.entries(LIMITS) as [NumberKey, [number, number]][])
       if (!Number.isInteger(form[key]) || form[key] < min || form[key] > max)
-        out[key] = `${min} – ${max}`
-    const window = Math.floor(paymentWindowHours(form))
-    if (!out.dueSoonWarningHours && form.dueSoonWarningHours >= window)
-      out.dueSoonWarningHours = t('roomUtility.scheduleErrors.dueSoon', { max: window })
-    const maxFinal = form.gracePeriodDays * 24
-    if (!out.finalWarningHoursBeforeGraceEnd && form.finalWarningHoursBeforeGraceEnd >= maxFinal)
-      out.finalWarningHoursBeforeGraceEnd = t('roomUtility.scheduleErrors.finalWarning', {
-        max: maxFinal,
-      })
-    if (!out.disciplineOverdueDays && form.disciplineOverdueDays <= form.gracePeriodDays)
-      out.disciplineOverdueDays = t('roomUtility.scheduleErrors.discipline', {
-        grace: form.gracePeriodDays,
-      })
+        out[key] = t('roomUtility.scheduleErrors.range', {
+          field: t(`roomUtility.scheduleFields.${key}`),
+          min,
+          max,
+        })
+    if (!out.dueDay && form.dueDay === form.closeDay)
+      out.dueDay = t('roomUtility.scheduleErrors.sameDay')
+    const shortest = shortestPaymentDays(form)
+    if (!out.reminderDays && !out.dueDay && form.reminderDays >= shortest)
+      out.reminderDays = t('roomUtility.scheduleErrors.reminder', { max: shortest })
+    if (!out.lateDays && !out.dueDay && !lateEndsBeforeNextClose(form))
+      out.lateDays = t('roomUtility.scheduleErrors.late')
     return out
   }, [form, t])
   const valid = Object.keys(errors).length === 0
@@ -499,6 +392,14 @@ export function BillingScheduleSettings() {
   }, [form, month, valid, payload, fail])
 
   const save = async () => {
+    // Lỗi kiểm tra báo bằng toast phía trên, không hiện dưới từng ô.
+    const problem =
+      Object.values(errors)[0] ??
+      (!form.effectiveFrom ? t('roomUtility.scheduleErrors.effectiveFromRequired') : effectiveError)
+    if (problem) {
+      notify(problem, 'error')
+      return
+    }
     setBusy(true)
     try {
       await roomUtilityApi.configure(payload(form))
@@ -512,8 +413,8 @@ export function BillingScheduleSettings() {
   }
 
   const date = (v: string) => formatVnDateTime(v, i18n.language)
-  const field = (key: keyof Form) => t(`roomUtility.scheduleFields.${key}`)
-  const hint = (key: keyof Form) => t(`roomUtility.scheduleFieldHints.${key}`)
+  const field = (key: NumberKey) => t(`roomUtility.scheduleFields.${key}`)
+  const hint = (key: NumberKey) => t(`roomUtility.scheduleFieldHints.${key}`)
   const unit = t('roomUtility.units', { returnObjects: true }) as Record<string, string>
 
   return (
@@ -538,9 +439,7 @@ export function BillingScheduleSettings() {
             <h2 id="billing-schedule-title" className="text-app text-[14px] font-semibold">
               {t('roomUtility.schedule')}
             </h2>
-            <span
-              className={`${base && base.dueDayOfMonth !== null ? 'soft-warning' : 'soft-secondary'} inline-flex min-w-0 items-center gap-1.5 rounded-full px-3 py-1`}
-            >
+            <span className="soft-secondary inline-flex min-w-0 items-center gap-1.5 rounded-full px-3 py-1">
               <span className="truncate font-medium">
                 {base
                   ? t('roomUtility.editingFrom', {
@@ -553,16 +452,7 @@ export function BillingScheduleSettings() {
                     })
                   : t('roomUtility.editingDefaults')}
               </span>
-              {base && (
-                <Hint
-                  text={[
-                    t('roomUtility.editingHint'),
-                    base.dueDayOfMonth !== null ? t('roomUtility.editingLegacyDue') : '',
-                  ]
-                    .filter(Boolean)
-                    .join(' ')}
-                />
-              )}
+              {base && <Hint text={t('roomUtility.editingHint')} />}
             </span>
             <button
               type="button"
@@ -577,128 +467,43 @@ export function BillingScheduleSettings() {
           </div>
 
           <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_380px]">
-            {/* Sáu nhóm chia đều 2 cột, co theo nội dung; nhóm cùng hàng cao bằng nhau */}
             <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-2">
-              <Group icon={CalendarDays} title={t('roomUtility.scheduleGroups.close')}>
-                <Field label={field('closeDay')} hint={hint('closeDay')}>
-                  {daySelect}
+              <Group icon={CalendarDays} title={t('roomUtility.scheduleGroups.dates')}>
+                <Field
+                  label={field('closeDay')}
+                  hint={hint('closeDay')}
+                  unit={unit.closeTime}
+                >
+                  {daySelect('closeDay')}
                 </Field>
                 <Field
-                  label={field('closeHour')}
-                  hint={hint('closeHour')}
-                  unit={unit.oClock}
-                  error={errors.closeHour}
+                  label={field('dueDay')}
+                  hint={hint('dueDay')}
+                  unit={dueInNextMonth(form) ? unit.dueTimeNextMonth : unit.dueTime}
                 >
-                  {numberInput('closeHour')}
-                </Field>
-              </Group>
-
-              <Group icon={CalendarRange} title={t('roomUtility.scheduleGroups.due')}>
-                <Field
-                  label={field('paymentDays')}
-                  hint={t('roomUtility.scheduleFieldHints.paymentDays', { max: maxDays })}
-                  unit={unit.afterClose}
-                  error={errors.paymentDays}
-                >
-                  {paymentDaysSelect}
-                </Field>
-                <Field
-                  label={t('roomUtility.scheduleFields.dueTime')}
-                  hint={t('roomUtility.scheduleFieldHints.dueTime')}
-                >
-                  <input
-                    type="time"
-                    required
-                    disabled={busy}
-                    value={`${pad(form.dueHour)}:${pad(form.dueMinute)}`}
-                    onChange={(event) => {
-                      const [h, m] = event.target.value.split(':').map(Number)
-                      setForm((f) =>
-                        withValidPaymentDays({ ...f, dueHour: h || 0, dueMinute: m || 0 }),
-                      )
-                    }}
-                    className="bg-surface text-app min-w-0 flex-1 px-3 font-medium outline-none disabled:opacity-60"
-                  />
+                  {daySelect('dueDay')}
                 </Field>
               </Group>
 
               <Group icon={AlarmClock} title={t('roomUtility.scheduleGroups.reminder')}>
                 <Field
-                  label={field('dueSoonWarningHours')}
-                  hint={hint('dueSoonWarningHours')}
-                  unit={unit.hour}
-                  error={errors.dueSoonWarningHours}
-                >
-                  {numberInput('dueSoonWarningHours')}
-                </Field>
-                <Field
-                  label={field('dailyReminderHour')}
-                  hint={hint('dailyReminderHour')}
-                  unit={unit.oClock}
-                  error={errors.dailyReminderHour}
-                >
-                  {numberInput('dailyReminderHour')}
-                </Field>
-              </Group>
-
-              <Group icon={Hourglass} title={t('roomUtility.scheduleGroups.grace')}>
-                <Field
-                  label={field('gracePeriodDays')}
-                  hint={hint('gracePeriodDays')}
+                  label={field('reminderDays')}
+                  hint={hint('reminderDays')}
                   unit={unit.day}
-                  error={errors.gracePeriodDays}
                 >
-                  {numberInput('gracePeriodDays')}
+                  {numberInput('reminderDays')}
                 </Field>
                 <Field
-                  label={field('finalWarningHoursBeforeGraceEnd')}
-                  hint={hint('finalWarningHoursBeforeGraceEnd')}
-                  unit={unit.hour}
-                  error={errors.finalWarningHoursBeforeGraceEnd}
-                >
-                  {numberInput('finalWarningHoursBeforeGraceEnd')}
-                </Field>
-                <div className="col-span-full">
-                  <Toggle
-                    id="billing-suspension-label"
-                    label={field('suspensionEnabled')}
-                    hint={hint('suspensionEnabled')}
-                    checked={form.suspensionEnabled}
-                    disabled={busy}
-                    onChange={(value) => set('suspensionEnabled', value)}
-                  />
-                </div>
-              </Group>
-
-              <Group icon={Gavel} title={t('roomUtility.scheduleGroups.discipline')} wide>
-                <Field
-                  label={field('disciplineOverdueDays')}
-                  hint={hint('disciplineOverdueDays')}
+                  label={field('lateDays')}
+                  hint={hint('lateDays')}
                   unit={unit.day}
-                  error={errors.disciplineOverdueDays}
                 >
-                  {numberInput('disciplineOverdueDays')}
-                </Field>
-                <Field
-                  label={field('disciplineViolationCount')}
-                  hint={hint('disciplineViolationCount')}
-                  unit={unit.violations}
-                  error={errors.disciplineViolationCount}
-                >
-                  {numberInput('disciplineViolationCount')}
-                </Field>
-                <Field
-                  label={field('disciplineWindowMonths')}
-                  hint={hint('disciplineWindowMonths')}
-                  unit={unit.months}
-                  error={errors.disciplineWindowMonths}
-                >
-                  {numberInput('disciplineWindowMonths')}
+                  {numberInput('lateDays')}
                 </Field>
               </Group>
 
               <Group icon={CalendarClock} title={t('roomUtility.scheduleGroups.apply')}>
-                <label className="text-app flex min-w-0 flex-col gap-1 col-span-full">
+                <label className="text-app col-span-full flex min-w-0 flex-col gap-1">
                   <span className="flex items-center gap-1 font-medium">
                     {t('roomUtility.effectiveFrom')} <span className="text-danger">*</span>
                     <Hint text={t('roomUtility.fieldHints.effectiveFrom')} />
@@ -709,11 +514,8 @@ export function BillingScheduleSettings() {
                     disabled={busy}
                     value={form.effectiveFrom}
                     onChange={(value) => set('effectiveFrom', value)}
-                    className={`h-10 rounded-md ${effectiveError ? 'border-danger!' : ''}`}
+                    className="h-10 rounded-md"
                   />
-                  {effectiveError && (
-                    <span className="text-danger text-[12px]">{effectiveError}</span>
-                  )}
                 </label>
                 <div className="col-span-full">
                   <Toggle
@@ -748,39 +550,24 @@ export function BillingScheduleSettings() {
                   className="border-app-border bg-surface rounded border px-2 py-1"
                 />
               </div>
-              {valid && previewRejected && (
+              {(!valid || previewRejected) && (
                 <p className="text-app-muted mt-2">{t('roomUtility.schedulePreviewInvalid')}</p>
               )}
               {preview && valid && !previewRejected && (
-                <>
-                  <table className="mt-2 w-full">
-                    <tbody>
-                      {(
-                        [
-                          'closeAt',
-                          'dueSoonAt',
-                          'dueAt',
-                          'firstDailyReminderAt',
-                          'finalWarningAt',
-                          'graceEndsAt',
-                          'disciplineAt',
-                        ] as const
-                      ).map((key) => (
-                        <tr key={key} className="border-app-border border-b last:border-0">
-                          <td className="text-app py-1.5 pr-3">
-                            {t(`roomUtility.schedulePreviewRows.${key}`)}
-                          </td>
-                          <td className="text-app py-1.5 text-right font-semibold whitespace-nowrap">
-                            {date(preview[key])}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                  <p className="text-app mt-2">
-                    {t('roomUtility.schedulePaymentWindow', { days: preview.paymentDays })}
-                  </p>
-                </>
+                <table className="mt-2 w-full">
+                  <tbody>
+                    {(['closeAt', 'reminderAt', 'dueAt', 'lateUntil'] as const).map((key) => (
+                      <tr key={key} className="border-app-border border-b last:border-0">
+                        <td className="text-app py-1.5 pr-3">
+                          {t(`roomUtility.schedulePreviewRows.${key}`)}
+                        </td>
+                        <td className="text-app py-1.5 text-right font-semibold whitespace-nowrap">
+                          {date(preview[key])}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               )}
             </div>
           </div>
@@ -799,7 +586,7 @@ export function BillingScheduleSettings() {
               type="button"
               variant="secondary"
               disabled={busy}
-              onClick={() => setForm(withValidPaymentDays(base ? formOf(base) : { ...DEFAULTS }))}
+              onClick={() => setForm(base ? formOf(base) : { ...DEFAULTS })}
               className="inline-flex items-center justify-center gap-2"
             >
               <RotateCcw size={16} aria-hidden="true" />
@@ -807,7 +594,7 @@ export function BillingScheduleSettings() {
             </Button>
             <Button
               type="submit"
-              disabled={busy || !valid || !form.effectiveFrom || !!effectiveError}
+              disabled={busy}
               className="inline-flex items-center justify-center gap-2"
             >
               {busy ? (

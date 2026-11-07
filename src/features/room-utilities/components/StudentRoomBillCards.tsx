@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next'
 import { AnimatedNumber, SkeletonMobileCards } from '../../../common/components'
 import type { RoomUtilityBill } from '../../../common/types'
 import {
-  SERVICE_TONE,
   STAGE_STYLE,
   formatMoney,
   formatVnDate,
@@ -96,6 +95,13 @@ export function StudentRoomBillCards({
                 <p className="text-app text-lg leading-tight font-bold">
                   <AnimatedNumber value={bill.amount} format={money} />
                 </p>
+                {bill.charges?.length > 0 && (
+                  <p className="text-app-muted text-[12px]">
+                    {bill.charges
+                      .map((c) => `${t(`roomUtility.charges.${c.commodity}`)} ${money(c.amount)}`)
+                      .join(' · ')}
+                  </p>
+                )}
                 {!paid && bill.memberCount > 1 && (
                   <p className="text-app-muted text-[12px]">
                     {t('roomUtility.sharePerMember')}: {money(bill.sharePerMember)}
@@ -123,13 +129,6 @@ export function StudentRoomBillCards({
                       </p>
                     )}
                   </>
-                )}
-                {bill.serviceState !== 'NORMAL' && (
-                  <span
-                    className={`status-badge ${SERVICE_TONE[bill.serviceState]} mt-1 inline-block`}
-                  >
-                    {t(`roomUtility.serviceStates.${bill.serviceState}`)}
-                  </span>
                 )}
               </div>
             </div>

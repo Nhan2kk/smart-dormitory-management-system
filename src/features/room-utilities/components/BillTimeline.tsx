@@ -21,10 +21,7 @@ export function BillTimeline({
     <ol className="space-y-0" aria-label={t('roomUtility.milestonesTitle')}>
       {bill.milestones.map((m, index) => {
         const isNext = !paid && bill.nextMilestone?.key === m.key
-        const consequence =
-          m.key === 'GRACE_END' && bill.suspensionEnabled
-            ? t('roomUtility.milestoneConsequences.GRACE_END_SUSPENSION')
-            : t(`roomUtility.milestoneConsequences.${m.key}`)
+        const consequence = t(`roomUtility.milestoneConsequences.${m.key}`)
         return (
           <li
             key={m.key}

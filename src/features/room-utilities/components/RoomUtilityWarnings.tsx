@@ -1,12 +1,11 @@
-import { PlugZap } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { AnimatedNumber } from '../../../common/components'
 import type { RoomUtilityBill } from '../../../common/types'
-import { STAGE_STYLE, formatMoney, formatVnDateTime } from '../utils/bill-stage'
+import { STAGE_STYLE, formatMoney, formatVnDateTime, needsWarning } from '../utils/bill-stage'
 
 /**
- * Banner trên đầu trang điện nước của sinh viên cho các hóa đơn chưa đóng đã có cảnh báo: tên giai
- * đoạn, giải thích bằng lời, mốc tiếp theo kèm ngày giờ và hậu quả, trạng thái điện nước của phòng.
+ * Banner trên đầu trang điện nước của sinh viên cho hóa đơn chưa đóng đã tới ngày nhắc hoặc đã quá
+ * hạn: trạng thái, giải thích bằng lời, mốc tiếp theo kèm ngày giờ và hậu quả.
  */
 export function RoomUtilityWarnings({
   bills,
@@ -20,12 +19,7 @@ export function RoomUtilityWarnings({
   onDetail: (bill: RoomUtilityBill) => void
 }) {
   const { t, i18n } = useTranslation()
-  const warned = bills.filter(
-    (bill) =>
-      (bill.status !== 'PAID' && bill.stage !== 'IN_TERM') ||
-      bill.serviceState === 'SUSPENDED' ||
-      bill.serviceState === 'RESTORE_REQUIRED',
-  )
+  const warned = bills.filter(needsWarning)
   if (!warned.length) return null
   return (
     <div className="motion-stagger flex shrink-0 flex-col gap-2" role="alert">
@@ -33,10 +27,6 @@ export function RoomUtilityWarnings({
         const style = STAGE_STYLE[bill.stage]
         const Icon = style.icon
         const next = bill.nextMilestone
-        const serviceBanner =
-          bill.serviceState === 'SUSPENDED' || bill.serviceState === 'RESTORE_REQUIRED'
-            ? t(`roomUtility.studentServiceBanner.${bill.serviceState}`)
-            : null
         return (
           <div
             key={bill.id}
@@ -68,19 +58,11 @@ export function RoomUtilityWarnings({
                     <strong>{t('roomUtility.nextMilestone')}:</strong>{' '}
                     {t(`roomUtility.milestones.${next.key}`)} ·{' '}
                     {formatVnDateTime(next.at, i18n.language)} —{' '}
-                    {next.key === 'GRACE_END' && bill.suspensionEnabled
-                      ? t('roomUtility.milestoneConsequences.GRACE_END_SUSPENSION')
-                      : t(`roomUtility.milestoneConsequences.${next.key}`)}
+                    {t(`roomUtility.milestoneConsequences.${next.key}`)}
                   </p>
                 )}
                 {bill.reportedAgainstMe && bill.status !== 'PAID' && (
                   <p className="font-semibold">{t('roomUtility.reportedAgainstMe')}</p>
-                )}
-                {serviceBanner && (
-                  <p className="flex items-center gap-1 font-semibold">
-                    <PlugZap size={14} aria-hidden="true" />
-                    {serviceBanner}
-                  </p>
                 )}
               </div>
             </div>

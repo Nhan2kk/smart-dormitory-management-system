@@ -1,12 +1,17 @@
 import { Banknote, Eye, Files, MessageSquare } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { createActionsColumn, DataTable } from '../../../common/components'
-import type { RoomUtilityBill, DataTableColumn } from '../../../common/types'
-import { SERVICE_TONE, STAGE_STYLE, formatMoney, formatVnDateTime } from '../utils/bill-stage'
+import type { RoomUtilityBill, RoomUtilityCharge, DataTableColumn } from '../../../common/types'
+import { STAGE_STYLE, formatMoney, formatVnDateTime } from '../utils/bill-stage'
+
+/** Tiền điện hoặc tiền nước của hóa đơn (hóa đơn quyết toán 0 ₫ không có chi tiết). */
+function chargeOf(bill: RoomUtilityBill, commodity: RoomUtilityCharge['commodity']) {
+  return bill.charges?.find((c) => c.commodity === commodity)
+}
 
 /**
- * Bảng hóa đơn điện nước phòng. Cột "Giai đoạn" và "Mốc tiếp theo" cho biết hóa đơn đang ở bước nào
- * và điều gì sẽ xảy ra tiếp theo, kèm ngày giờ cụ thể.
+ * Bảng hóa đơn điện nước phòng: kỳ, số và tiền của điện, nước, tổng tiền, hạn thanh toán và trạng
+ * thái (chưa thanh toán, quá hạn, đã thanh toán, thanh toán quá hạn).
  */
 export function RoomUtilityBills({
   rows,
@@ -32,7 +37,7 @@ export function RoomUtilityBills({
   onReports?: (bill: RoomUtilityBill) => void
   /** Xem chứng từ thu tiền mặt. */
   onProofs?: (bill: RoomUtilityBill) => void
-  /** Xem chi tiết: dòng thời gian, chia tiền, người bị ghi lỗi, dịch vụ. */
+  /** Xem chi tiết: tiền từng bậc giá, dòng thời gian, chia tiền, thanh toán. */
   onDetail?: (bill: RoomUtilityBill) => void
 }) {
   const { t, i18n } = useTranslation()
@@ -47,12 +52,31 @@ export function RoomUtilityBills({
       render: (_, i) => i + 1,
     },
     { key: 'roomCode', header: t('roomUtility.room'), render: (r) => r.roomCode },
-    { key: 'periodFrom', header: t('roomUtility.from'), render: (r) => date(r.periodFrom) },
-    { key: 'periodTo', header: t('roomUtility.to'), render: (r) => date(r.periodTo) },
+    {
+      key: 'period',
+      header: t('roomUtility.period'),
+      render: (r) => (
+        <span className="flex flex-col whitespace-nowrap">
+          <span>{date(r.periodFrom)}</span>
+          <span className="text-app-muted">– {date(r.periodTo)}</span>
+        </span>
+      ),
+      exportValue: (r) => `${date(r.periodFrom)} – ${date(r.periodTo)}`,
+    },
     {
       key: 'electricityKwh',
       header: t('roomUtility.electricity'),
       render: (r) => r.electricityKwh,
+      exportType: 'number',
+    },
+    {
+      key: 'electricityAmount',
+      header: t('roomUtility.charges.ELECTRICITY'),
+      render: (r) => {
+        const charge = chargeOf(r, 'ELECTRICITY')
+        return charge ? money(charge.amount) : '—'
+      },
+      exportValue: (r) => chargeOf(r, 'ELECTRICITY')?.amount ?? 0,
       exportType: 'number',
     },
     {
@@ -62,13 +86,23 @@ export function RoomUtilityBills({
       exportType: 'number',
     },
     {
+      key: 'waterAmount',
+      header: t('roomUtility.charges.WATER'),
+      render: (r) => {
+        const charge = chargeOf(r, 'WATER')
+        return charge ? money(charge.amount) : '—'
+      },
+      exportValue: (r) => chargeOf(r, 'WATER')?.amount ?? 0,
+      exportType: 'number',
+    },
+    {
       key: 'amount',
       header: t('roomUtility.amount'),
       render: (r) => (
         <span className="flex flex-col">
-          {money(r.amount)}
+          <span className="font-semibold">{money(r.amount)}</span>
           {r.status !== 'PAID' && r.memberCount > 1 && (
-            <span className="text-app-muted text-[12px]">
+            <span className="text-app-muted text-[12px] whitespace-nowrap">
               {t('roomUtility.sharePerMember')}: {money(r.sharePerMember)}
             </span>
           )}
@@ -96,101 +130,15 @@ export function RoomUtilityBills({
               <Icon size={13} aria-hidden="true" />
               {t(`roomUtility.stages.${r.stage}`)}
             </span>
-            {r.violationTarget && (
-              <span className="text-danger text-[12px]">
-                {t(`roomUtility.violationTargets.${r.violationTarget}`)}
+            {r.stage === 'UNPAID' && r.overdueDays > 0 && (
+              <span className="text-warning text-[12px] whitespace-nowrap">
+                {t('roomUtility.lateUntil', { time: date(r.lateUntil) })}
               </span>
             )}
           </span>
         )
       },
       exportValue: (r) => t(`roomUtility.stages.${r.stage}`),
-    },
-    {
-      key: 'nextMilestone',
-      header: t('roomUtility.nextMilestone'),
-      render: (r) =>
-        r.nextMilestone ? (
-          <span className="flex flex-col">
-            <span className="text-app font-medium">
-              {t(`roomUtility.milestones.${r.nextMilestone.key}`)}
-            </span>
-            <span className="text-app-muted text-[12px]">{date(r.nextMilestone.at)}</span>
-          </span>
-        ) : (
-          '—'
-        ),
-      exportValue: (r) =>
-        r.nextMilestone
-          ? `${t(`roomUtility.milestones.${r.nextMilestone.key}`)} ${date(r.nextMilestone.at)}`
-          : '',
-    },
-    {
-      key: 'overdueDays',
-      header: t('roomUtility.overdueDays'),
-      render: (r) =>
-        r.overdueDays > 0 ? t('roomUtility.overdueDaysValue', { count: r.overdueDays }) : '—',
-      exportValue: (r) => r.overdueDays,
-      exportType: 'number',
-    },
-    {
-      key: 'serviceState',
-      header: t('roomUtility.serviceState'),
-      render: (r) =>
-        r.serviceState === 'NORMAL' ? (
-          '—'
-        ) : (
-          <span className={`status-badge ${SERVICE_TONE[r.serviceState]}`}>
-            {t(`roomUtility.serviceStates.${r.serviceState}`)}
-          </span>
-        ),
-      exportValue: (r) => t(`roomUtility.serviceStates.${r.serviceState}`),
-    },
-    ...(!student
-      ? [
-          {
-            key: 'reportCount',
-            header: t('roomUtility.reportsColumn'),
-            render: (r: RoomUtilityBill) =>
-              r.reportCount ? (
-                <span className="flex flex-col">
-                  {r.reportCount}
-                  {r.pendingReportCount > 0 && (
-                    <span className="text-warning text-[12px]">
-                      {t('roomUtility.pendingReports')}: {r.pendingReportCount}
-                    </span>
-                  )}
-                </span>
-              ) : (
-                '—'
-              ),
-            exportValue: (r: RoomUtilityBill) => r.reportCount,
-            exportType: 'number' as const,
-          },
-        ]
-      : []),
-    {
-      key: 'paidAt',
-      header: t('roomUtility.paidAt'),
-      render: (r) => (r.paidAt ? date(r.paidAt) : '—'),
-    },
-    {
-      key: 'paymentMethod',
-      header: t('roomUtility.paymentMethod'),
-      render: (r) =>
-        r.paymentMethod ? (
-          <span className="flex flex-col">
-            {t(`roomUtility.methods.${r.paymentMethod}`)}
-            {r.cashReceiptNo && (
-              <span className="text-app-muted text-[12px]">
-                {t('roomUtility.receipt', { no: r.cashReceiptNo })}
-              </span>
-            )}
-          </span>
-        ) : (
-          '—'
-        ),
-      exportValue: (r) => (r.paymentMethod ? t(`roomUtility.methods.${r.paymentMethod}`) : ''),
     },
     student
       ? {

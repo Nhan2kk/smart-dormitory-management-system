@@ -5,7 +5,6 @@ import type {
   RoomUtilityBillSearch,
   RoomUtilityCashPayment,
   RoomUtilityClosingStatus,
-  RoomUtilityDiscipline,
   RoomUtilityHandover,
   RoomUtilityPolicy,
   RoomUtilityPreview,
@@ -13,8 +12,6 @@ import type {
   RoomUtilitySchedule,
   RoomUtilityScheduleInput,
   RoomUtilitySchedulePreview,
-  RoomUtilityViolation,
-  DisciplineStatus,
 } from '../../../common/types'
 import type {
   SepayQr,
@@ -55,7 +52,7 @@ export const roomUtilityApi = {
     post<RoomUtilityAccount>(student + (accept ? '/accept' : '/reject'), { roomId }),
   history: (roomId: string, isStudent = false) =>
     post<RoomUtilityHandover[]>((isStudent ? student : admin) + '/history', { roomId }),
-  /** Tìm hóa đơn; BQL lọc thêm theo giai đoạn, trạng thái dịch vụ, còn báo cáo chờ xét. */
+  /** Tìm hóa đơn; BQL lọc thêm theo trạng thái, còn báo cáo chờ xét. */
   bills: (isStudent = false, search: RoomUtilityBillSearch = {}) =>
     post<RoomUtilityBill[]>((isStudent ? student : admin) + '/search', {
       debtOnly: false,
@@ -96,7 +93,7 @@ export const roomUtilityApi = {
   },
 
   // ── Báo cáo tách trách nhiệm ────────────────────────────────────────────────────
-  /** Sinh viên báo một người trong phòng (hóa đơn quá hạn, trước khi hết ân hạn). */
+  /** Sinh viên báo một người trong phòng (đã qua ngày thanh toán mà phòng chưa đóng). */
   report: (billId: string, accusedStudentId: string, content: string) =>
     post<RoomUtilityReport>(student + '/report', { billId, accusedStudentId, content }),
   withdrawReport: (id: string) => patch<RoomUtilityReport>(student + '/report/withdraw', { id }),
@@ -105,24 +102,4 @@ export const roomUtilityApi = {
   pendingReports: () => post<RoomUtilityReport[]>(admin + '/reports/pending'),
   reviewReport: (id: string, decision: 'ACCEPTED' | 'REJECTED', note: string) =>
     patch<RoomUtilityReport>(admin + '/reports/review', { id, decision, note }),
-
-  // ── Lỗi vi phạm ─────────────────────────────────────────────────────────────────
-  myViolations: () => post<RoomUtilityViolation[]>(student + '/violations'),
-  violations: (roomId?: string) => post<RoomUtilityViolation[]>(admin + '/violations', { roomId }),
-  revokeViolation: (id: string, reason: string) =>
-    patch<RoomUtilityViolation>(admin + '/violations/revoke', { id, reason }),
-
-  // ── Tạm ngưng dịch vụ: BQL thao tác ngoài thực tế rồi xác nhận ──────────────────
-  confirmSuspended: (billId: string, note: string) =>
-    patch<RoomUtilityBill>(admin + '/service/suspend', { billId, note }),
-  skipSuspension: (billId: string, note: string) =>
-    patch<RoomUtilityBill>(admin + '/service/skip', { billId, note }),
-  confirmRestored: (billId: string, note: string) =>
-    patch<RoomUtilityBill>(admin + '/service/restore', { billId, note }),
-
-  // ── Đề nghị kỷ luật ─────────────────────────────────────────────────────────────
-  disciplines: (status?: DisciplineStatus) =>
-    post<RoomUtilityDiscipline[]>(admin + '/discipline-proposals', { status }),
-  handleDiscipline: (id: string, note: string) =>
-    patch<RoomUtilityDiscipline>(admin + '/discipline-proposals/handle', { id, note }),
 }

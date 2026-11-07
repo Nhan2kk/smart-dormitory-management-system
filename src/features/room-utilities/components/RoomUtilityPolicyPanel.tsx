@@ -1,4 +1,4 @@
-import { BellRing, BookOpenText, CalendarClock, Hourglass, Lock, Megaphone, X } from 'lucide-react'
+import { BellRing, BookOpenText, CalendarClock, Hourglass, Lock, X } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
@@ -6,18 +6,10 @@ import { Skeleton } from '../../../common/components/Motion'
 import type { RoomUtilityPolicy } from '../../../common/types'
 import { formatMonth, formatVnDateTime } from '../utils/bill-stage'
 
-/** Các mốc quy định lấy từ cấu hình thật; chưa có cấu hình thì dùng mặc định giống backend. */
+/** Các con số quy định lấy từ cấu hình thật; chưa có cấu hình thì dùng mặc định giống backend. */
 function rulesOf(policy: RoomUtilityPolicy) {
   const s = policy.schedule
-  return {
-    dueSoonHours: s?.dueSoonWarningHours ?? 72,
-    dailyHour: s?.dailyReminderHour ?? 8,
-    grace: s?.gracePeriodDays ?? 5,
-    suspension: s?.suspensionEnabled ?? true,
-    disciplineDays: s?.disciplineOverdueDays ?? 30,
-    count: s?.disciplineViolationCount ?? 3,
-    months: s?.disciplineWindowMonths ?? 12,
-  }
+  return { reminderDays: s?.reminderDays ?? 3, lateDays: s?.lateDays ?? 5 }
 }
 
 /**
@@ -25,8 +17,9 @@ function rulesOf(policy: RoomUtilityPolicy) {
  * Các con số lấy từ cấu hình thật (API /policy), không viết cứng.
  *
  * - `variant="button"`: nút "Quy định" mở hộp thoại đầy đủ.
- * - `variant="card"`: thẻ nhỏ tóm tắt 5 mốc chính (chốt số, hạn đóng, nhắc trước hạn, nhắc
- *   nợ, sau quá hạn) kèm nút "Xem đầy đủ" (kỷ luật xem trong hộp thoại đầy đủ). `policy` = null nghĩa là đang tải: giữ nguyên khung, giá trị hiện skeleton.
+ * - `variant="card"`: thẻ nhỏ tóm tắt 4 mốc (chốt số, hạn thanh toán, nhắc trước hạn, hết hạn đóng
+ *   trễ) kèm nút "Xem đầy đủ". `policy` = null nghĩa là đang tải: giữ nguyên khung, giá trị hiện
+ *   skeleton.
  */
 export function RoomUtilityPolicyPanel({
   policy,
@@ -82,19 +75,12 @@ export function RoomUtilityPolicyPanel({
           t('roomUtility.policyRules.due', { time: time(e.dueAt) }),
           t('roomUtility.policyRules.share'),
           t('roomUtility.policyRules.dueSoon', {
-            time: time(e.dueSoonAt),
-            hours: rules.dueSoonHours,
+            time: time(e.reminderAt),
+            days: rules.reminderDays,
           }),
-          t('roomUtility.policyRules.daily', { hour: String(rules.dailyHour).padStart(2, '0') }),
-          t('roomUtility.policyRules.grace', { days: rules.grace, time: time(e.graceEndsAt) }),
-          t('roomUtility.policyRules.violation', { days: rules.grace }),
-          ...(rules.suspension ? [t('roomUtility.policyRules.suspension')] : []),
-          t('roomUtility.policyRules.discipline', {
-            days: rules.disciplineDays,
-            time: time(e.disciplineAt),
-            count: rules.count,
-            months: rules.months,
-          }),
+          t('roomUtility.policyRules.late', { days: rules.lateDays, time: time(e.lateUntil) }),
+          t('roomUtility.policyRules.overdue'),
+          t('roomUtility.policyRules.report'),
         ]
       : []
 
@@ -168,7 +154,7 @@ export function RoomUtilityPolicyPanel({
     )
   }
 
-  // Thẻ tóm tắt: luôn 5 dòng cố định để khung không đổi cỡ giữa lúc tải và lúc có dữ liệu.
+  // Thẻ tóm tắt: luôn 4 dòng cố định để khung không đổi cỡ giữa lúc tải và lúc có dữ liệu.
   const rows = [
     { key: 'close', icon: Lock, value: e && time(e.closeAt) },
     { key: 'due', icon: CalendarClock, value: e && time(e.dueAt) },
@@ -179,17 +165,8 @@ export function RoomUtilityPolicyPanel({
         e &&
         rules &&
         t('roomUtility.policyCard.dueSoonValue', {
-          hours: rules.dueSoonHours,
-          time: time(e.dueSoonAt),
-        }),
-    },
-    {
-      key: 'daily',
-      icon: Megaphone,
-      value:
-        rules &&
-        t('roomUtility.policyCard.dailyValue', {
-          hour: String(rules.dailyHour).padStart(2, '0'),
+          days: rules.reminderDays,
+          time: time(e.reminderAt),
         }),
     },
     {
@@ -198,7 +175,10 @@ export function RoomUtilityPolicyPanel({
       value:
         e &&
         rules &&
-        t('roomUtility.policyCard.afterDueValue', { days: rules.grace, time: time(e.graceEndsAt) }),
+        t('roomUtility.policyCard.afterDueValue', {
+          days: rules.lateDays,
+          time: time(e.lateUntil),
+        }),
     },
   ] as const
   return (

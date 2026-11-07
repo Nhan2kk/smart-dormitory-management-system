@@ -17,7 +17,6 @@ import type {
   RoomUtilityAccount,
   RoomUtilityBill,
   RoomUtilityPolicy,
-  RoomUtilityViolation,
 } from '../../common/types'
 import { roomUtilityApi } from './api/room-utility.api'
 import { BillDetailDialog } from './components/BillDetailDialog'
@@ -27,20 +26,13 @@ import { RoomUtilityBills } from './components/RoomUtilityBills'
 import { ProofsDialog } from './components/RoomUtilityDialogs'
 import { RoomUtilityPaymentModal } from './components/RoomUtilityPaymentModal'
 import { RoomUtilityPolicyPanel } from './components/RoomUtilityPolicyPanel'
-import { RoomUtilityViolations } from './components/RoomUtilityViolations'
 import { RoomUtilityWarnings } from './components/RoomUtilityWarnings'
 import { StudentRoomBillCards } from './components/StudentRoomBillCards'
-
-/** Số lỗi còn hiệu lực trong {@code months} tháng gần nhất (để so với ngưỡng đề nghị kỷ luật). */
-function activeViolationsWithin(rows: RoomUtilityViolation[], months: number) {
-  const since = new Date()
-  since.setMonth(since.getMonth() - months)
-  return rows.filter((v) => v.status === 'ACTIVE' && new Date(v.createdAt) > since).length
-}
+import { needsWarning } from './utils/bill-stage'
 
 /**
- * Trang điện nước của sinh viên: cảnh báo theo giai đoạn, quy định đang áp dụng, người đại diện,
- * danh sách hóa đơn, lỗi vi phạm của chính mình.
+ * Trang điện nước của sinh viên: cảnh báo hóa đơn sắp tới hạn hoặc quá hạn, quy định đang áp dụng,
+ * người đại diện và danh sách hóa đơn.
  */
 export function StudentRoomUtilityPanel({
   embedded = false,
@@ -60,7 +52,6 @@ export function StudentRoomUtilityPanel({
   const { notify } = useAppStore()
   const [account, setAccount] = useState<RoomUtilityAccount | null>(null)
   const [rows, setRows] = useState<RoomUtilityBill[]>([])
-  const [violations, setViolations] = useState<RoomUtilityViolation[]>([])
   const [policy, setPolicy] = useState<RoomUtilityPolicy | null>(null)
   const [pay, setPay] = useState<string | null>(null)
   const [reportBill, setReportBill] = useState<RoomUtilityBill | null>(null)
@@ -73,15 +64,13 @@ export function StudentRoomUtilityPanel({
   const load = useCallback(async () => {
     setLoading(true)
     try {
-      const [a, b, v, p] = await Promise.all([
+      const [a, b, p] = await Promise.all([
         roomUtilityApi.mine(),
         roomUtilityApi.bills(true),
-        roomUtilityApi.myViolations(),
         roomUtilityApi.policy(),
       ])
       setAccount(a)
       setRows(b)
-      setViolations(v)
       setPolicy(p)
     } catch (e) {
       notify(localizeSystemText(getErrorMessage(e), t), 'error')
@@ -95,8 +84,6 @@ export function StudentRoomUtilityPanel({
     return () => window.clearTimeout(timer)
   }, [load, refreshToken])
   useEffect(() => onPolicyChange?.(policy), [policy, onPolicyChange])
-  const months = policy?.schedule?.disciplineWindowMonths ?? 12
-  const limit = policy?.schedule?.disciplineViolationCount ?? 3
   const refreshButton = (
     <button
       type="button"
@@ -111,23 +98,6 @@ export function StudentRoomUtilityPanel({
         className={loading ? 'animate-spin motion-reduce:animate-none' : ''}
       />
     </button>
-  )
-  const violationBlock = violations.length > 0 && (
-    <div
-      className={`border-app-border bg-surface flex shrink-0 flex-col overflow-hidden rounded-xl border ${embedded ? '' : 'max-h-[18vh]'}`}
-    >
-      <h2 className="text-danger border-app-border border-b px-4 py-2 text-[14px] font-semibold">
-        {t('roomUtility.myViolations')} ({violations.length}) ·{' '}
-        <span className="font-normal">
-          {t('roomUtility.myViolationCount', {
-            count: activeViolationsWithin(violations, months),
-            months,
-            limit,
-          })}
-        </span>
-      </h2>
-      <RoomUtilityViolations rows={violations} student />
-    </div>
   )
   const handlers = {
     onPay: setPay,
@@ -177,12 +147,7 @@ export function StudentRoomUtilityPanel({
               )}
             </div>
             {/* Cùng điều kiện lọc với RoomUtilityWarnings để không chừa khoảng trống thừa. */}
-            {rows.some(
-              (b) =>
-                (b.status !== 'PAID' && b.stage !== 'IN_TERM') ||
-                b.serviceState === 'SUSPENDED' ||
-                b.serviceState === 'RESTORE_REQUIRED',
-            ) && (
+            {rows.some(needsWarning) && (
               <div className="px-3 pt-3">
                 <RoomUtilityWarnings
                   bills={rows}
@@ -193,7 +158,6 @@ export function StudentRoomUtilityPanel({
               </div>
             )}
             <StudentRoomBillCards rows={rows} isLoading={loading} {...handlers} />
-            {violationBlock && <div className="px-3 pb-3">{violationBlock}</div>}
           </div>
         </>
       ) : (
@@ -225,7 +189,6 @@ export function StudentRoomUtilityPanel({
           <div className="border-app-border bg-surface flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border">
             <RoomUtilityBills rows={rows} isLoading={loading} student {...handlers} />
           </div>
-          {violationBlock}
         </>
       )}
       {pay && (

@@ -43,37 +43,15 @@ export type RoomUtilityClosingStatus = {
   message: string
 }
 
-/** Giai đoạn xử lý của hóa đơn; chỉ tiến lên theo thứ tự khai báo. */
-export const ROOM_UTILITY_STAGES = [
-  'IN_TERM',
-  'DUE_SOON',
-  'OVERDUE_IN_GRACE',
-  'GRACE_FINAL_WARNING',
-  'VIOLATION_PENDING_REVIEW',
-  'VIOLATION_RECORDED',
-  'DISCIPLINE_PROPOSED',
-  'PAID',
-] as const
+/** Trạng thái hóa đơn: chưa thanh toán, quá hạn, đã thanh toán, thanh toán quá hạn. */
+export const ROOM_UTILITY_STAGES = ['UNPAID', 'OVERDUE', 'PAID', 'PAID_LATE'] as const
 export type RoomUtilityBillStage = (typeof ROOM_UTILITY_STAGES)[number]
 
-/** Trạng thái dịch vụ điện nước của phòng (BQL thao tác ngoài thực tế rồi xác nhận). */
-export const ROOM_SERVICE_STATES = [
-  'NORMAL',
-  'SUSPENSION_PROPOSED',
-  'SUSPENDED',
-  'RESTORE_REQUIRED',
-] as const
-export type RoomServiceState = (typeof ROOM_SERVICE_STATES)[number]
-
-export type BillMilestoneKey = 'DUE_SOON' | 'DUE' | 'FINAL_WARNING' | 'GRACE_END' | 'DISCIPLINE'
+/** Mốc của hóa đơn: nhắc trước hạn, hạn thanh toán, hết hạn đóng trễ. */
+export type BillMilestoneKey = 'DUE_SOON' | 'DUE' | 'LATE_END'
 export type RoomUtilityMilestone = { key: BillMilestoneKey; at: string; reached: boolean }
-export type ViolationReason = 'ROOM_UNPAID' | 'REPRESENTATIVE_COLLECTED' | 'MEMBER_NOT_CONTRIBUTED'
-export type ViolationStatus = 'ACTIVE' | 'REVOKED'
-export type ViolationTarget = 'ROOM' | 'REPORTED_MEMBERS'
 export type UtilityReportType = 'REPRESENTATIVE_COLLECTED' | 'MEMBER_NOT_CONTRIBUTED'
 export type UtilityReportStatus = 'PENDING' | 'ACCEPTED' | 'REJECTED' | 'WITHDRAWN'
-export type DisciplineReason = 'OVERDUE_TOO_LONG' | 'REPEATED_VIOLATIONS'
-export type DisciplineStatus = 'OPEN' | 'HANDLED'
 
 export type RoomUtilityReport = {
   id: string
@@ -92,10 +70,26 @@ export type RoomUtilityReport = {
   reviewedAt: string | null
   reviewedByName: string | null
   reviewNote: string | null
-  /** Hạn cuối gửi/xét trước khi ghi lỗi (= hết ân hạn). */
-  reportDeadline: string | null
   mine: boolean
   aboutMe: boolean
+}
+
+/** Tiền một bậc giá trong hóa đơn. */
+export type RoomUtilityChargeLine = {
+  from: number | null
+  to: number | null
+  quantity: number | null
+  unitPrice: number | null
+  amount: number | null
+}
+
+/** Tiền của một loại (điện hoặc nước) trong hóa đơn. */
+export type RoomUtilityCharge = {
+  commodity: 'ELECTRICITY' | 'WATER'
+  unit: string
+  consumption: number | null
+  amount: number
+  lines: RoomUtilityChargeLine[]
 }
 
 export type RoomUtilityBill = {
@@ -111,6 +105,8 @@ export type RoomUtilityBill = {
   electricityKwh: number
   waterM3: number
   amount: number
+  /** Tiền điện, tiền nước; tổng bằng amount. Rỗng với hóa đơn quyết toán 0 ₫. */
+  charges: RoomUtilityCharge[]
   status: 'PENDING' | 'PAID' | 'OVERDUE'
   paidAt: string | null
   pricingSnapshot: string
@@ -119,37 +115,20 @@ export type RoomUtilityBill = {
   milestones: RoomUtilityMilestone[]
   /** Mốc sắp tới gần nhất (null nếu đã đóng hoặc đã qua mọi mốc). */
   nextMilestone: RoomUtilityMilestone | null
+  /** Hết thời gian được đóng trễ; chưa đóng sau mốc này là quá hạn. */
+  lateUntil: string
+  /** Số ngày đã qua ngày thanh toán (0 nếu chưa qua hoặc đã đóng). */
   overdueDays: number
   memberCount: number
   /** Số tiền mỗi người, chỉ để tham khảo khi góp cho trưởng phòng. */
   sharePerMember: number
-  payableBy: 'REPRESENTATIVE_ONLY' | 'ALL_MEMBERS'
   canPay: boolean
   canReport: boolean
-  reportDeadline: string | null
   reportableMembers: { id: string; name: string }[]
   myReport: RoomUtilityReport | null
   reportedAgainstMe: boolean
   reportCount: number
   pendingReportCount: number
-  violationTarget: ViolationTarget | null
-  violationRecordedAt: string | null
-  violationReviewHeldAt: string | null
-  violatedStudents: {
-    id: string
-    name: string
-    reason: ViolationReason
-    status: ViolationStatus
-  }[]
-  /** Cấu hình của kỳ có đề nghị tạm ngưng điện nước khi hết ân hạn hay không. */
-  suspensionEnabled: boolean
-  serviceState: RoomServiceState
-  suspensionProposedAt: string | null
-  serviceSuspendedAt: string | null
-  restoreRequestedAt: string | null
-  serviceRestoredAt: string | null
-  serviceNote: string | null
-  disciplineProposedAt: string | null
   paymentMethod: 'SEPAY' | 'CASH' | 'ZERO' | null
   paidBy: string | null
   paidByName: string | null
@@ -158,22 +137,16 @@ export type RoomUtilityBill = {
   cashProofs: { id: string; name: string; size: string; kind: string; url: string }[]
 }
 
-/** Các trường cấu hình lịch chốt và mốc xử lý gửi lên khi lưu hoặc xem trước. */
+/** Cấu hình lịch chốt và thanh toán gửi lên khi lưu hoặc xem trước. */
 export type RoomUtilityScheduleInput = {
+  /** Ngày chốt chỉ số (1–28), lúc 00:00. */
   closeDay: number
-  closeHour: number
-  /** Hạn đóng = ngày chốt + số ngày này (1–28, luôn trước lần chốt kế tiếp). */
-  paymentDays: number
-  dueHour: number
-  dueMinute: number
-  dueSoonWarningHours: number
-  dailyReminderHour: number
-  gracePeriodDays: number
-  finalWarningHoursBeforeGraceEnd: number
-  suspensionEnabled: boolean
-  disciplineOverdueDays: number
-  disciplineViolationCount: number
-  disciplineWindowMonths: number
+  /** Ngày thanh toán (1–28), lúc 23:59; không sau ngày chốt thì thuộc tháng sau. */
+  dueDay: number
+  /** Số ngày được đóng trễ sau ngày thanh toán; hết thì hóa đơn quá hạn. */
+  lateDays: number
+  /** Nhắc trước ngày thanh toán bao nhiêu ngày. */
+  reminderDays: number
   automaticIssue: boolean
   effectiveFrom: string | null
 }
@@ -181,8 +154,6 @@ export type RoomUtilityScheduleInput = {
 export type RoomUtilitySchedule = Omit<RoomUtilityScheduleInput, 'effectiveFrom'> & {
   id: string
   effectiveFrom: string
-  /** Chỉ có ở phiên bản cũ đặt hạn theo ngày cố định trong tháng; null = hạn = ngày chốt + paymentDays. */
-  dueDayOfMonth: number | null
   createdAt: string | null
 }
 
@@ -190,13 +161,9 @@ export type RoomUtilitySchedule = Omit<RoomUtilityScheduleInput, 'effectiveFrom'
 export type RoomUtilitySchedulePreview = {
   month: string
   closeAt: string
-  dueSoonAt: string
+  reminderAt: string
   dueAt: string
-  firstDailyReminderAt: string
-  finalWarningAt: string
-  graceEndsAt: string
-  disciplineAt: string
-  paymentDays: number
+  lateUntil: string
 }
 
 /** Quy định đang áp dụng và mốc ví dụ của kỳ hiện tại (cho sinh viên). */
@@ -213,6 +180,7 @@ export type RoomUtilityPreview = {
   electricityKwh: number
   waterM3: number
   amount: number
+  charges: RoomUtilityCharge[]
   pricingSnapshot: string
 }
 export type RoomUtilityHandover = {
@@ -222,40 +190,6 @@ export type RoomUtilityHandover = {
   actorId: string
   action: string
   createdAt: string
-}
-export type RoomUtilityViolation = {
-  id: string
-  billId: string
-  roomId: string
-  roomCode: string
-  studentId: string
-  studentName: string
-  studentCode: string | null
-  reason: ViolationReason
-  status: ViolationStatus
-  amount: number
-  overdueDays: number
-  createdAt: string
-  revokedAt: string | null
-  revokedByName: string | null
-  revokeReason: string | null
-}
-export type RoomUtilityDiscipline = {
-  id: string
-  billId: string
-  roomId: string
-  roomCode: string
-  /** Null nếu đề nghị theo phòng. */
-  studentId: string | null
-  studentName: string | null
-  studentCode: string | null
-  reason: DisciplineReason
-  violationCount: number | null
-  status: DisciplineStatus
-  createdAt: string
-  handledAt: string | null
-  handledByName: string | null
-  handledNote: string | null
 }
 export type RoomUtilityCashPayment = {
   billId: string
@@ -268,7 +202,6 @@ export type RoomUtilityBillSearch = {
   roomId?: string
   debtOnly?: boolean
   stages?: RoomUtilityBillStage[]
-  serviceStates?: RoomServiceState[]
   pendingReportsOnly?: boolean
 }
 

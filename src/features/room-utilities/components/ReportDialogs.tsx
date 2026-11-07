@@ -22,7 +22,7 @@ export function ReportMemberModal({
   onClose: () => void
   onDone: () => void
 }) {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
   const { notify } = useAppStore()
   const [accused, setAccused] = useState('')
   const [content, setContent] = useState('')
@@ -63,11 +63,7 @@ export function ReportMemberModal({
       }
     >
       <p className="soft-warning rounded-lg p-3">
-        {t('roomUtility.reportHint', {
-          deadline: bill.reportDeadline
-            ? formatVnDateTime(bill.reportDeadline, i18n.language)
-            : '—',
-        })}
+        {t('roomUtility.reportHint')}
       </p>
       <label className="block">
         <span className="text-app mb-1 block font-semibold">
@@ -191,7 +187,7 @@ export function BillReportsDialog({
   onClose: () => void
   onChanged: () => void
 }) {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
   const { notify } = useAppStore()
   const [rows, setRows] = useState<RoomUtilityReport[] | null>(null)
   const load = useCallback(
@@ -210,12 +206,6 @@ export function BillReportsDialog({
   }, [load])
   return (
     <DialogShell title={t('roomUtility.reportsTitle', { room: bill.roomCode })} onClose={onClose}>
-      {bill.reportDeadline && (
-        <p className="soft-warning rounded-lg p-3">
-          {t('roomUtility.reportDeadlineLabel')}:{' '}
-          <strong>{formatVnDateTime(bill.reportDeadline, i18n.language)}</strong>
-        </p>
-      )}
       {rows === null ? (
         <p className="text-app-muted">{t('roomUtility.loading')}</p>
       ) : rows.length === 0 ? (
@@ -225,7 +215,7 @@ export function BillReportsDialog({
           {rows.map((report) => (
             <li key={report.id} className="border-app-border rounded-lg border p-3">
               <ReportCard report={report} />
-              {report.status === 'PENDING' && !bill.violationRecordedAt && (
+              {report.status === 'PENDING' && (
                 <ReviewBox
                   report={report}
                   onDone={() => {
@@ -279,11 +269,6 @@ export function PendingReportsTable({
       key: 'createdAt',
       header: t('roomUtility.createdAt'),
       render: (r) => formatVnDateTime(r.createdAt, i18n.language),
-    },
-    {
-      key: 'reportDeadline',
-      header: t('roomUtility.reportDeadlineLabel'),
-      render: (r) => (r.reportDeadline ? formatVnDateTime(r.reportDeadline, i18n.language) : '—'),
     },
     {
       key: 'actions',

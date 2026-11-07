@@ -92,14 +92,14 @@ const VN_OFFSET_MS = 7 * 60 * 60 * 1000
  * Lần chốt điện nước kế tiếp (sau thời điểm {@code now}) theo lịch đang áp dụng, trả về ngày theo giờ
  * Việt Nam (yyyy-MM-dd). Giống backend: ngày chốt lớn hơn số ngày của tháng thì lấy ngày cuối tháng.
  */
-export function nextUtilityCutoff(schedule: { closeDay: number; closeHour: number }, now: Date) {
+export function nextUtilityCutoff(schedule: { closeDay: number }, now: Date) {
   const local = new Date(now.getTime() + VN_OFFSET_MS)
   for (let offset = 0; offset < 3; offset++) {
     const year = local.getUTCFullYear()
     const month = local.getUTCMonth() + offset
     const lastDay = new Date(Date.UTC(year, month + 1, 0)).getUTCDate()
     const day = Math.min(schedule.closeDay, lastDay)
-    const closeAt = Date.UTC(year, month, day, schedule.closeHour) - VN_OFFSET_MS
+    const closeAt = Date.UTC(year, month, day) - VN_OFFSET_MS
     if (closeAt > now.getTime()) {
       return new Date(closeAt + VN_OFFSET_MS).toISOString().slice(0, 10)
     }

@@ -127,25 +127,31 @@ export const vi = {
     },
   },
   roomUtility: {
+    charges: {
+      title: 'Chi tiết tiền điện nước',
+      ELECTRICITY: 'Tiền điện',
+      WATER: 'Tiền nước',
+      tier: 'Bậc {{index}}',
+      tierRange: '{{from}} – {{to}} {{unit}}',
+      tierFrom: 'Từ {{from}} {{unit}}',
+      total: 'Tổng cộng',
+      showTiers: 'Xem từng bậc giá',
+      hideTiers: 'Ẩn bậc giá',
+    },
     policyCard: {
       title: 'Quy định đóng tiền',
       viewAll: 'Xem đầy đủ',
       close: 'Chốt số',
-      due: 'Hạn đóng',
+      due: 'Hạn thanh toán',
       dueSoon: 'Nhắc trước hạn',
-      dueSoonValue: 'Trước {{hours}} giờ, từ {{time}}',
-      daily: 'Nhắc nợ',
-      dailyValue: '{{hour}}:00 mỗi ngày sau hạn, đến khi đóng',
-      afterDue: 'Sau quá hạn',
-      afterDueValue: '{{days}} ngày, đến {{time}}',
+      dueSoonValue: 'Trước {{days}} ngày, lúc {{time}}',
+      afterDue: 'Được đóng trễ',
+      afterDueValue: '{{days}} ngày, tới {{time}}',
     },
     periodRange: 'Kỳ {{from}} – {{to}}',
     emptyHint:
       'Hóa đơn được phát hành sau mỗi kỳ chốt số điện nước của phòng. Khi có, hóa đơn sẽ hiện ở đây kèm hạn thanh toán.',
     policyButton: 'Quy định',
-    configurationInfo: 'Thông tin cấu hình',
-    dayUnit: 'Ngày',
-    hourUnit: 'Giờ',
     resetConfiguration: 'Đặt lại',
     saveConfiguration: 'Lưu cấu hình',
     configurationHistory: 'Lịch sử cấu hình',
@@ -288,7 +294,6 @@ export const vi = {
     empty: 'Chưa có hóa đơn điện nước',
     back: 'Quay lại',
     allRooms: 'Tất cả phòng',
-    debtOnly: 'Chỉ phòng quá hạn còn nợ',
     refresh: 'Làm mới',
     preview: 'Xem trước hóa đơn',
     issue: 'Phát hành hóa đơn',
@@ -303,8 +308,6 @@ export const vi = {
       ACCEPTED: 'Đã chấp nhận bàn giao',
       DEBT_RESPONSIBILITY_CONFIRMED: 'BQL xác nhận công nợ',
     },
-    overdueDays: 'Quá hạn',
-    overdueDaysValue: '{{count}} ngày',
     paymentMethod: 'Hình thức',
     actions: 'Thao tác',
     methods: {
@@ -330,7 +333,6 @@ export const vi = {
     viewProofs: 'Xem chứng từ',
     paidByLabel: 'Người nộp: {{name}}',
     violationsTitle: 'Lỗi vi phạm nội quy tài chính',
-    myViolations: 'Lỗi vi phạm của bạn',
     noViolations: 'Không có lỗi vi phạm',
     student: 'Sinh viên',
     studentCode: 'MSSV',
@@ -373,112 +375,43 @@ export const vi = {
       closing: 'Trạng thái chốt',
       bills: 'Hóa đơn',
       reports: 'Báo cáo chờ xét',
-      service: 'Tạm ngưng dịch vụ',
-      discipline: 'Đề nghị kỷ luật',
-      violations: 'Lỗi vi phạm',
     },
-    stage: 'Giai đoạn',
+    stage: 'Trạng thái',
     stages: {
-      IN_TERM: 'Trong hạn',
-      DUE_SOON: 'Sắp hết hạn',
-      OVERDUE_IN_GRACE: 'Quá hạn · trong thời gian sau quá hạn',
-      GRACE_FINAL_WARNING: 'Cảnh báo cuối',
-      VIOLATION_PENDING_REVIEW: 'Chờ BQL xét báo cáo',
-      VIOLATION_RECORDED: 'Đã ghi lỗi vi phạm',
-      DISCIPLINE_PROPOSED: 'Đề nghị kỷ luật',
+      UNPAID: 'Chưa thanh toán',
+      OVERDUE: 'Quá hạn',
       PAID: 'Đã thanh toán',
+      PAID_LATE: 'Thanh toán quá hạn',
     },
     stageHints: {
-      IN_TERM: 'Hóa đơn mới phát hành. Trưởng phòng đóng toàn bộ trước hạn.',
-      DUE_SOON: 'Sắp hết hạn đóng tiền. Hãy góp tiền cho trưởng phòng và đóng ngay.',
-      OVERDUE_IN_GRACE:
-        'Đã quá hạn, phòng đang trong thời gian sau quá hạn. Mọi thành viên được đóng thay. Hệ thống nhắc mỗi ngày.',
-      GRACE_FINAL_WARNING:
-        'Sắp hết thời gian sau quá hạn. Nếu chưa đóng, hệ thống sẽ ghi lỗi vi phạm. Nếu có người không góp tiền hoặc trưởng phòng đã thu mà chưa đóng, hãy gửi báo cáo ngay.',
-      VIOLATION_PENDING_REVIEW:
-        'Đã hết thời gian sau quá hạn. BQL đang xét báo cáo của phòng trước khi ghi lỗi.',
-      VIOLATION_RECORDED:
-        'Đã ghi lỗi vi phạm vào hồ sơ (ảnh hưởng điểm rèn luyện). Phòng vẫn phải đóng tiền.',
-      DISCIPLINE_PROPOSED:
-        'Phòng bị đề nghị xử lý kỷ luật, có thể chấm dứt hợp đồng nội trú. Hãy đóng tiền ngay.',
+      UNPAID: 'Hóa đơn chưa thanh toán. Thành viên nào trong phòng cũng có thể đóng.',
+      OVERDUE:
+        'Đã hết thời gian được đóng trễ mà phòng chưa đóng. Hãy đóng ngay hoặc liên hệ BQL.',
       PAID: 'Phòng đã đóng tiền kỳ này.',
+      PAID_LATE: 'Phòng đã đóng tiền kỳ này nhưng sau khi hóa đơn đã quá hạn.',
     },
-    serviceState: 'Dịch vụ điện nước',
-    serviceStates: {
-      NORMAL: 'Bình thường',
-      SUSPENSION_PROPOSED: 'Đề nghị tạm ngưng',
-      SUSPENDED: 'Đang tạm ngưng',
-      RESTORE_REQUIRED: 'Cần khôi phục',
-    },
-    serviceHints: {
-      NORMAL: 'Điện nước hoạt động bình thường.',
-      SUSPENSION_PROPOSED:
-        'Hệ thống đề nghị tạm ngưng vì phòng hết thời gian sau quá hạn mà chưa đóng. BQL tạm ngưng ngoài thực tế rồi bấm "Xác nhận đã tạm ngưng", hoặc chọn "Không tạm ngưng".',
-      SUSPENDED: 'Điện nước của phòng đang bị tạm ngưng do quá hạn đóng tiền.',
-      RESTORE_REQUIRED:
-        'Phòng đã đóng đủ tiền. BQL khôi phục điện nước ngoài thực tế rồi bấm "Xác nhận đã khôi phục".',
-    },
-    studentServiceBanner: {
-      SUSPENDED: 'Điện nước của phòng đang bị tạm ngưng. Đóng đủ tiền để được khôi phục.',
-      RESTORE_REQUIRED: 'Phòng đã đóng tiền. BQL đang khôi phục điện nước cho phòng.',
-    },
-    milestonesTitle: 'Các mốc xử lý của hóa đơn',
+    milestonesTitle: 'Các mốc của hóa đơn',
     nextMilestone: 'Mốc tiếp theo',
-    noNextMilestone: 'Không còn mốc nào',
     reachedLabel: 'Đã qua',
     upcomingLabel: 'Sắp tới',
     milestones: {
-      DUE_SOON: 'Nhắc sắp hết hạn',
-      DUE: 'Hạn đóng',
-      FINAL_WARNING: 'Cảnh báo cuối',
-      GRACE_END: 'Hết thời gian sau quá hạn',
-      DISCIPLINE: 'Đề nghị kỷ luật',
+      DUE_SOON: 'Nhắc sắp tới hạn',
+      DUE: 'Hạn thanh toán',
+      LATE_END: 'Hết hạn đóng trễ',
     },
     milestoneConsequences: {
-      DUE_SOON: 'Hệ thống nhắc cả phòng sắp hết hạn.',
-      DUE: 'Từ đây mọi thành viên được đóng thay. Mỗi ngày hệ thống nhắc nợ một lần.',
-      FINAL_WARNING:
-        'Nhắc lần cuối trước khi ghi lỗi. Báo cáo tách trách nhiệm phải gửi trước mốc hết thời gian sau quá hạn.',
-      GRACE_END: 'Ghi lỗi vi phạm cho cả phòng (hoặc người bị báo cáo được BQL chấp nhận).',
-      GRACE_END_SUSPENSION:
-        'Ghi lỗi vi phạm cho cả phòng (hoặc người bị báo cáo được BQL chấp nhận) và đề nghị tạm ngưng điện nước.',
-      DISCIPLINE: 'BQL xem xét kỷ luật, có thể chấm dứt hợp đồng nội trú.',
+      DUE_SOON: 'Hệ thống nhắc cả phòng sắp tới hạn thanh toán.',
+      DUE: 'Sau mốc này vẫn được đóng trễ, chưa bị tính quá hạn.',
+      LATE_END: 'Chưa đóng thì hóa đơn bị tính quá hạn, phòng và BQL nhận thông báo.',
     },
     detail: 'Chi tiết',
     detailTitle: 'Hóa đơn điện nước · phòng {{room}}',
     period: 'Kỳ tính tiền',
     issuedAt: 'Phát hành lúc',
-    payableBy: {
-      REPRESENTATIVE_ONLY: 'Lúc này chỉ trưởng phòng được đóng toàn bộ hóa đơn.',
-      ALL_MEMBERS: 'Đã quá hạn: mọi thành viên đang ở phòng đều được đóng thay.',
-    },
     sharePerMember: 'Mỗi người góp (tham khảo)',
     shareHint:
       'Tổng tiền chia đều cho {{count}} thành viên của kỳ, làm tròn lên 1.000 ₫. Hệ thống không tạo khoản nợ riêng cho từng người.',
-    overdueBy: 'Quá hạn {{count}} ngày',
-    violatedStudents: 'Người bị ghi lỗi',
-    violationTargets: {
-      ROOM: 'Ghi lỗi cả phòng',
-      REPORTED_MEMBERS: 'Chỉ ghi lỗi người bị báo cáo',
-    },
-    reasons: {
-      ROOM_UNPAID: 'Phòng không đóng điện nước đúng hạn',
-      REPRESENTATIVE_COLLECTED: 'Trưởng phòng đã thu tiền nhưng không đóng',
-      MEMBER_NOT_CONTRIBUTED: 'Không góp phần tiền điện nước',
-    },
-    violationStatus: 'Trạng thái lỗi',
-    violationStatuses: {
-      ACTIVE: 'Còn hiệu lực',
-      REVOKED: 'Đã thu hồi',
-    },
-    revokedInfo: 'Thu hồi bởi {{name}}: {{reason}}',
-    revoke: 'Thu hồi lỗi',
-    revokeTitle: 'Thu hồi lỗi vi phạm · {{name}}',
-    revokeHint:
-      'Chỉ thu hồi khi sinh viên khiếu nại đúng hoặc hệ thống ghi nhầm. Lỗi đã thu hồi không tính tái phạm. Ghi rõ lý do (ít nhất 10 ký tự).',
-    revokeDone: 'Đã thu hồi lỗi vi phạm',
-    myViolationCount:
-      'Bạn có {{count}} lỗi còn hiệu lực trong {{months}} tháng gần nhất. Đủ {{limit}} lỗi sẽ bị đề nghị kỷ luật.',
+    overdueBy: 'Đã qua hạn thanh toán {{count}} ngày',
     reportsColumn: 'Báo cáo',
     pendingReports: 'Chờ xét',
     reportTypes: {
@@ -491,10 +424,10 @@ export const vi = {
       REJECTED: 'Đã bác bỏ',
       WITHDRAWN: 'Đã rút',
     },
-    reportAction: 'Báo cáo tách trách nhiệm',
+    reportAction: 'Báo cáo người chưa góp tiền',
     reportTitle: 'Báo cáo người chưa góp / chưa đóng tiền',
     reportHint:
-      'Gửi trước {{deadline}} (hết thời gian sau quá hạn). Nếu BQL chấp nhận, chỉ người bị báo bị ghi lỗi thay vì cả phòng. Người bị báo không thấy tên bạn.',
+      'Dùng khi đã qua ngày thanh toán mà phòng chưa đóng vì có người chưa góp tiền (hoặc trưởng phòng đã thu mà chưa đóng). BQL xét để ghi nhận ai chịu trách nhiệm. Người bị báo không thấy tên bạn.',
     reportAccused: 'Người bị báo',
     reportAccusedPlaceholder: 'Chọn thành viên trong phòng',
     reportTypeAuto: 'Loại báo cáo: {{type}}',
@@ -506,7 +439,7 @@ export const vi = {
     withdrawReport: 'Rút báo cáo',
     reportWithdrawn: 'Đã rút báo cáo',
     reportedAgainstMe:
-      'Bạn đang bị một thành viên báo cáo. Nếu BQL chấp nhận, chỉ bạn bị ghi lỗi khi hết thời gian sau quá hạn.',
+      'Bạn đang bị một thành viên báo cáo chưa góp tiền điện nước. Hãy đóng phần của mình hoặc liên hệ BQL.',
     reportsTitle: 'Báo cáo · phòng {{room}}',
     noReports: 'Chưa có báo cáo',
     reporter: 'Người báo',
@@ -516,127 +449,53 @@ export const vi = {
     rejectReport: 'Bác bỏ',
     reviewDone: 'Đã xét báo cáo',
     reviewedBy: 'BQL {{name}}: {{note}}',
-    reportDeadlineLabel: 'Hạn xét trước khi ghi lỗi',
-    serviceActions: {
-      suspend: 'Xác nhận đã tạm ngưng',
-      skip: 'Không tạm ngưng',
-      restore: 'Xác nhận đã khôi phục',
-    },
-    serviceActionTitles: {
-      suspend: 'Xác nhận đã tạm ngưng điện nước · phòng {{room}}',
-      skip: 'Không tạm ngưng điện nước · phòng {{room}}',
-      restore: 'Xác nhận đã khôi phục điện nước · phòng {{room}}',
-    },
-    serviceActionHints: {
-      suspend:
-        'Chỉ bấm sau khi đã ngắt điện nước của phòng ngoài thực tế. Cả phòng sẽ nhận thông báo.',
-      skip: 'Ghi rõ lý do không tạm ngưng (ví dụ phòng đã hẹn ngày đóng).',
-      restore:
-        'Chỉ bấm sau khi đã mở lại điện nước của phòng ngoài thực tế. Cả phòng sẽ nhận thông báo.',
-    },
-    serviceNote: 'Ghi chú (bắt buộc, ít nhất 5 ký tự)',
-    serviceDone: 'Đã cập nhật trạng thái dịch vụ',
-    noServiceActions: 'Không có phòng nào cần tạm ngưng hoặc khôi phục',
-    disciplineReason: 'Lý do đề nghị',
-    disciplineReasons: {
-      OVERDUE_TOO_LONG: 'Phòng quá hạn quá lâu',
-      REPEATED_VIOLATIONS: 'Sinh viên tái phạm ({{count}} lỗi)',
-    },
-    disciplineStatuses: {
-      OPEN: 'Chờ xử lý',
-      HANDLED: 'Đã xử lý',
-    },
-    disciplineTarget: 'Đối tượng',
-    wholeRoom: 'Cả phòng',
-    handle: 'Đánh dấu đã xử lý',
-    handleTitle: 'Xử lý đề nghị kỷ luật · phòng {{room}}',
-    handleHint:
-      'Hệ thống không tự kỷ luật. Ghi lại cách BQL đã xử lý (biên bản gửi Khoa, trừ điểm rèn luyện, chấm dứt hợp đồng…).',
-    handleNote: 'Cách xử lý (bắt buộc)',
-    handleDone: 'Đã đánh dấu xử lý',
-    handledInfo: '{{name}}: {{note}}',
-    noDisciplines: 'Không có đề nghị kỷ luật',
     createdAt: 'Thời điểm',
-    allStages: 'Tất cả giai đoạn',
+    allStages: 'Tất cả trạng thái',
     policyTitle: 'Quy định đóng tiền điện nước',
     policyNoSchedule: 'BQL chưa cấu hình lịch riêng, đang áp dụng mặc định theo quy định KTX.',
     policyExample: 'Ví dụ kỳ chốt {{month}}:',
     policyRules: {
       close: 'Hệ thống chốt chỉ số lúc {{time}} và phát hành một hóa đơn tổng cho cả phòng.',
-      due: 'Hạn đóng: {{time}}. Trước hạn chỉ trưởng phòng được đóng toàn bộ.',
-      share: 'Tiền chia đều cho số thành viên chỉ để tham khảo khi góp cho trưởng phòng.',
-      dueSoon: 'Từ {{time}} (trước hạn {{hours}} giờ) hệ thống nhắc cả phòng.',
-      daily: 'Sau hạn, mỗi ngày lúc {{hour}}:00 hệ thống nhắc nợ cho đến khi phòng đóng.',
-      grace:
-        'Sau quá hạn {{days}} ngày, tới {{time}}. Trong thời gian này mọi thành viên được đóng thay và được gửi báo cáo tách trách nhiệm.',
-      violation:
-        'Hết {{days}} ngày sau quá hạn mà chưa đóng: ghi lỗi vi phạm cho cả phòng (hoặc chỉ người bị báo cáo được BQL chấp nhận).',
-      suspension:
-        'Hết thời gian sau quá hạn mà chưa đóng còn bị đề nghị tạm ngưng điện nước cho tới khi đóng đủ.',
-      discipline:
-        'Quá hạn {{days}} ngày ({{time}}), hoặc sinh viên có {{count}} lỗi trong {{months}} tháng: đề nghị kỷ luật.',
+      due: 'Hạn thanh toán: {{time}}. Thành viên nào trong phòng cũng có thể đóng toàn bộ.',
+      share: 'Tiền chia đều cho số thành viên chỉ để tham khảo khi góp cho người đóng.',
+      dueSoon: 'Lúc {{time}} (trước hạn {{days}} ngày) hệ thống nhắc cả phòng.',
+      late: 'Qua hạn vẫn được đóng trễ thêm {{days}} ngày, tới {{time}}.',
+      overdue:
+        'Hết thời gian được đóng trễ mà chưa đóng thì hóa đơn bị tính quá hạn; BQL xử lý theo nội quy KTX.',
+      report:
+        'Qua ngày thanh toán mà phòng chưa đóng vì có người chưa góp tiền, thành viên có thể gửi báo cáo để BQL ghi nhận.',
     },
     schedule: 'Lịch chốt và hạn thanh toán điện nước',
     scheduleGroups: {
-      close: 'Chốt chỉ số',
-      due: 'Hạn đóng tiền',
-      reminder: 'Nhắc nhở',
-      grace: 'Quá hạn và ghi lỗi',
-      discipline: 'Kỷ luật',
+      dates: 'Ngày chốt và thanh toán',
+      reminder: 'Nhắc nhở và đóng trễ',
       apply: 'Áp dụng',
     },
     scheduleFields: {
-      closeDay: 'Ngày chốt hằng tháng',
-      closeHour: 'Giờ chốt',
-      paymentDays: 'Hạn đóng (kể từ ngày chốt)',
-      dueTime: 'Giờ hết hạn',
-      dueSoonWarningHours: 'Nhắc trước khi hết hạn',
-      dailyReminderHour: 'Giờ gửi nhắc nợ hằng ngày',
-      gracePeriodDays: 'Thời gian chờ trước khi ghi lỗi',
-      finalWarningHoursBeforeGraceEnd: 'Cảnh báo cuối trước khi ghi lỗi',
-      suspensionEnabled: 'Đề nghị tạm ngưng điện nước khi ghi lỗi',
-      disciplineOverdueDays: 'Đề nghị kỷ luật cả phòng khi quá hạn',
-      disciplineViolationCount: 'Đề nghị kỷ luật sinh viên khi có',
-      disciplineWindowMonths: 'Đếm lỗi trong vòng',
+      closeDay: 'Ngày chốt',
+      dueDay: 'Ngày thanh toán',
+      reminderDays: 'Nhắc trước hạn',
+      lateDays: 'Được đóng trễ',
     },
     scheduleFieldHints: {
-      closeDay:
-        'Chọn 1 để kỳ tính tiền là trọn tháng trước. Tháng ngắn hơn ngày đã chọn thì chốt vào ngày cuối tháng.',
-      closeHour: 'Thường là 0 giờ (00:00).',
-      paymentDays:
-        'Số ngày tính từ ngày chốt đến hạn đóng. Ví dụ chốt ngày 1, hạn 9 ngày thì hết hạn ngày 10. Chỉ chọn được tối đa {{max}} ngày để hạn luôn trước lần chốt kế tiếp. Hóa đơn phát hành trễ được tính lại đủ số ngày này từ ngày phát hành.',
-      dueTime: 'Giờ cuối cùng của ngày hạn. Thường là 23:59 để sinh viên đóng được hết ngày.',
-      dueSoonWarningHours:
-        'Còn bao nhiêu giờ nữa hết hạn thì nhắc cả phòng. 72 giờ = 3 ngày. Phải ngắn hơn khoảng từ lúc chốt tới hạn đóng.',
-      dailyReminderHour:
-        'Từ ngày sau hạn đóng, mỗi ngày gửi một lần nhắc nợ vào giờ này cho tới khi phòng đóng.',
-      gracePeriodDays:
-        'Số ngày sau hạn đóng trước khi ghi lỗi vi phạm. Trong thời gian này mọi thành viên được đóng thay và gửi báo cáo. Ví dụ hạn ngày 10 + 5 ngày = ghi lỗi hết ngày 15.',
-      finalWarningHoursBeforeGraceEnd:
-        'Gửi cảnh báo cuối trước khi ghi lỗi bao nhiêu giờ. Phải nhỏ hơn thời gian chờ × 24.',
-      suspensionEnabled:
-        'Bật thì hệ thống đề nghị BQL tạm ngưng điện nước khi ghi lỗi. Hệ thống không tự ngắt thiết bị.',
-      disciplineOverdueDays:
-        'Hóa đơn quá hạn chừng này ngày thì đề nghị BQL xem xét kỷ luật cả phòng. Phải lớn hơn thời gian chờ.',
-      disciplineViolationCount:
-        'Số lỗi còn hiệu lực của một sinh viên (tính theo từng người, kể cả khi chuyển phòng).',
-      disciplineWindowMonths: 'Khoảng thời gian dùng để đếm lỗi tái phạm.',
+      closeDay: 'Ngày chốt chỉ số mỗi tháng, lúc 00:00. Chọn 1 để kỳ tính tiền là trọn tháng trước.',
+      dueDay:
+        'Hạn thanh toán lúc 23:59 ngày này. Nếu không sau ngày chốt thì là ngày của tháng sau (ví dụ chốt ngày 25, thanh toán ngày 5 tháng sau).',
+      reminderDays:
+        'Trước ngày thanh toán bao nhiêu ngày thì nhắc cả phòng (lúc 08:00). Phải ít hơn số ngày từ ngày chốt tới ngày thanh toán.',
+      lateDays:
+        'Qua ngày thanh toán vẫn được đóng thêm chừng này ngày. Hết thời gian này mà chưa đóng thì hóa đơn bị tính quá hạn. Ví dụ hạn ngày 10 + 5 ngày = quá hạn từ ngày 16.',
     },
     units: {
       day: 'ngày',
-      hour: 'giờ',
-      afterClose: 'ngày sau chốt',
-      oClock: 'giờ',
-      violations: 'lỗi',
-      months: 'tháng',
+      closeTime: 'lúc 00:00',
+      dueTime: 'lúc 23:59',
+      dueTimeNextMonth: 'tháng sau, 23:59',
     },
-    lastDayOfMonth: 'Ngày cuối tháng',
     editingFrom: 'Đang sửa từ phiên bản có hiệu lực từ {{from}} ({{state}})',
     editingStates: { current: 'đang áp dụng', upcoming: 'sắp áp dụng' },
     editingHint:
       'Các ô đã điền sẵn giá trị của phiên bản này. Lưu sẽ tạo phiên bản mới có hiệu lực từ thời điểm bạn chọn; "Đặt lại" quay về giá trị của phiên bản này.',
-    editingLegacyDue:
-      'Phiên bản này đặt hạn đóng theo ngày cố định trong tháng. Form đã đổi sang số ngày kể từ ngày chốt; hãy kiểm tra ô "Hạn đóng (kể từ ngày chốt)" trước khi lưu.',
     editingDefaults:
       'Chưa có cấu hình nào được lưu. Form đang dùng giá trị mặc định theo quy định KTX.',
     schedulePreviewTitle: 'Xem trước các mốc',
@@ -647,31 +506,28 @@ export const vi = {
       'Các mốc dưới đây tính theo cấu hình đang nhập, giả sử hóa đơn phát hành đúng lúc chốt.',
     schedulePreviewRows: {
       closeAt: 'Chốt chỉ số, phát hành hóa đơn',
-      dueSoonAt: 'Nhắc sắp hết hạn',
-      dueAt: 'Hết hạn đóng',
-      firstDailyReminderAt: 'Nhắc nợ hằng ngày đầu tiên',
-      finalWarningAt: 'Cảnh báo cuối',
-      graceEndsAt: 'Ghi lỗi vi phạm (hết thời gian chờ)',
-      disciplineAt: 'Đề nghị kỷ luật cả phòng',
+      reminderAt: 'Nhắc sắp tới hạn',
+      dueAt: 'Hạn thanh toán',
+      lateUntil: 'Hết hạn đóng trễ (sau đó là quá hạn)',
     },
-    schedulePaymentWindow: 'Phòng có {{days}} ngày để đóng trong tháng mẫu.',
     scheduleErrors: {
-      dueSoon: 'Phải ít hơn {{max}} giờ (khoảng từ lúc chốt tới hạn đóng).',
-      finalWarning: 'Cảnh báo cuối phải ít hơn {{max}} giờ (thời gian chờ × 24).',
-      discipline: 'Mốc kỷ luật phải lớn hơn thời gian chờ ({{grace}} ngày).',
-      effectiveFrom: 'Chọn thời điểm có hiệu lực ở tương lai.',
+      range: '{{field}} phải từ {{min}} đến {{max}}.',
+      sameDay: 'Ngày thanh toán phải khác ngày chốt.',
+      reminder:
+        'Nhắc trước hạn phải ít hơn {{max}} ngày (số ngày từ ngày chốt tới ngày thanh toán).',
+      late: 'Thời gian được đóng trễ phải kết thúc trước ngày chốt của kỳ sau.',
+      effectiveFromRequired: 'Chọn thời điểm cấu hình bắt đầu có hiệu lực.',
+      effectiveFrom: 'Thời điểm có hiệu lực phải ở tương lai.',
     },
     scheduleSummary:
-      'Chốt ngày {{day}} lúc {{hour}}:00 · hạn {{due}} · chờ {{grace}} ngày trước khi ghi lỗi · hiệu lực {{from}}',
-    scheduleSummaryLegacy:
-      'Chốt ngày {{day}} lúc {{hour}}:00 · hạn {{dueTime}}, {{days}} ngày sau ngày chốt · chờ {{grace}} ngày trước khi ghi lỗi · hiệu lực {{from}}',
-    scheduleSummaryRules:
-      'Nhắc trước {{dueSoon}} giờ · nhắc nợ {{daily}}:00 mỗi ngày · cảnh báo cuối trước {{final}} giờ · tạm ngưng: {{suspension}} · kỷ luật sau {{discipline}} ngày hoặc {{count}} lỗi/{{months}} tháng',
-    yes: 'Có',
-    no: 'Không',
+      'Chốt ngày {{close}} · thanh toán tới ngày {{due}} · được đóng trễ {{late}} ngày · nhắc trước {{remind}} ngày',
+    scheduleSummaryNextMonth:
+      'Chốt ngày {{close}} · thanh toán tới ngày {{due}} tháng sau · được đóng trễ {{late}} ngày · nhắc trước {{remind}} ngày',
     timezoneTitle: 'Múi giờ Việt Nam (UTC+7)',
     timezoneHint:
-      'Mọi mốc tính theo giờ Việt Nam. Hệ thống chỉ phát hành khi đủ số đo công tơ và phòng có trưởng phòng. Cấu hình mới chỉ áp dụng cho hóa đơn chốt sau thời điểm hiệu lực.',
+      'Mọi mốc tính theo giờ Việt Nam: chốt lúc 00:00, hạn lúc 23:59. Hệ thống chỉ phát hành khi đủ số đo công tơ và phòng có trưởng phòng. Cấu hình mới chỉ áp dụng cho hóa đơn chốt sau thời điểm hiệu lực.',
+    lateUntil: 'Được đóng trễ tới {{time}}',
+    anyMemberCanPay: 'Thành viên nào đang ở phòng cũng có thể đóng toàn bộ hóa đơn.',
   },
   dataTable: {
     sort: 'Sắp xếp',
