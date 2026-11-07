@@ -499,27 +499,43 @@
   }
 }
 
-/* Điện thoại: thẻ thống kê của các trang con xếp 2 cột, biểu tượng nằm trên chữ cho gọn. */
+/* Điện thoại: thẻ thống kê thành một dải cuộn ngang (không chiếm hết màn hình đầu), thẻ gọn. */
 @media (max-width: 639px) {
   .student-portal main .grid:has(> .stat-card) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    display: flex;
     gap: 10px;
+    margin-inline: -16px;
+    padding: 2px 16px 6px;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+  }
+
+  .student-portal main .grid:has(> .stat-card)::-webkit-scrollbar {
+    display: none;
   }
 
   .student-portal main .stat-card {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 8px;
-    padding: 12px;
+    flex: 0 0 auto;
+    min-width: 150px;
+    max-width: 200px;
+    gap: 10px;
+    padding: 10px 12px;
+    scroll-snap-align: start;
   }
 
   .student-portal main .stat-card > .flex-1 {
-    width: 100%;
+    width: auto;
   }
 
   .student-portal main .stat-card .stat-card-icon {
-    width: 36px;
-    height: 36px;
+    width: 34px;
+    height: 34px;
+  }
+
+  /* Chừa chỗ cho nút chat nổi để nút không che phân trang / nội dung cuối trang. */
+  .student-portal main {
+    padding-bottom: 84px;
   }
 
   .student-portal main .stat-card strong {
@@ -529,6 +545,74 @@
   .student-portal .student-section-title {
     font-size: 26px !important;
   }
+}
+
+/* Thẻ thống kê trong cổng sinh viên: nền chuyển nhạt theo màu của thẻ (trắng ở góc trên trái, đậm dần
+   xuống dưới phải), hai lớp sóng mờ trải hết đáy thẻ, icon nằm trong ô trắng viền cùng màu. */
+.student-portal .stat-card {
+  border-radius: 16px;
+  border-color: color-mix(in srgb, var(--stat-tone) 22%, var(--color-app-border));
+  background: linear-gradient(
+    135deg,
+    var(--color-surface) 0%,
+    color-mix(in srgb, var(--stat-tone) 6%, var(--color-surface)) 55%,
+    color-mix(in srgb, var(--stat-tone) 12%, var(--color-surface)) 100%
+  );
+}
+
+.student-portal .stat-card-wave {
+  width: 100%;
+  height: 50%;
+}
+
+/* Sóng lượn đều theo chiều ngang (trình duyệt không hỗ trợ `d` vẫn dùng hình sóng mặc định). */
+.student-portal .stat-card-wave path:first-child {
+  d: path('M0 36 C30 18 62 18 96 36 C130 54 166 50 200 26 L200 80 L0 80 Z');
+  opacity: 0.12;
+}
+
+.student-portal .stat-card-wave path:last-child {
+  d: path('M0 56 C38 42 70 44 106 56 C142 68 172 64 200 48 L200 80 L0 80 Z');
+  opacity: 0.16;
+}
+
+.student-portal .stat-card-icon {
+  border: 1px solid color-mix(in srgb, var(--stat-tone) 22%, var(--color-app-border));
+  background: color-mix(in srgb, var(--stat-tone) 5%, var(--color-surface));
+}
+
+[data-theme='dark'] .student-portal .stat-card {
+  background: linear-gradient(
+    135deg,
+    var(--color-surface) 0%,
+    color-mix(in srgb, var(--stat-tone) 10%, var(--color-surface)) 100%
+  );
+}
+
+/* Chữ trong nhãn phụ (vd "0 khoản" trên nền cam nhạt) pha đậm hơn để đạt ≥ 4.5:1. */
+:root:not([data-theme='dark']) .student-portal .stat-card-pill {
+  color: color-mix(in srgb, var(--stat-tone) 45%, var(--color-app));
+}
+
+.student-portal .stat-tone-blue,
+.student-portal .stat-tone-violet,
+.student-portal .stat-tone-neutral {
+  --stat-tone: var(--color-primary);
+}
+
+/* Chữ trạng thái trong cổng sinh viên dùng bản đậm (xem tokens.css) để đạt độ tương phản. */
+.student-portal .soft-success,
+.student-portal .text-success {
+  color: var(--status-success-text);
+}
+
+.student-portal .soft-warning,
+.student-portal .text-warning {
+  color: var(--status-warning-text);
+}
+
+.student-portal .soft-danger {
+  color: var(--status-danger-text);
 }
 
 @keyframes student-chat-pop {
@@ -542,4 +626,32 @@
   .student-chat-popup {
     animation: none;
   }
+}
+
+/* Thẻ trong danh sách của sinh viên ("Yêu cầu của tôi", "Công nợ"). */
+.student-list-card,
+.student-request-card {
+  display: flex;
+  width: 100%;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--color-app-border);
+  border-radius: 14px;
+  background: var(--color-surface);
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.student-request-card:hover,
+.student-request-card:focus-visible,
+.student-list-card:hover {
+  border-color: color-mix(in srgb, var(--color-primary) 40%, var(--color-app-border));
+  box-shadow: 0 10px 24px -16px color-mix(in srgb, var(--color-primary) 60%, transparent);
+}
+
+/* Thẻ công nợ xếp các dòng theo chiều dọc (thẻ yêu cầu dùng hàng ngang). */
+.student-list-card {
+  display: block;
 }

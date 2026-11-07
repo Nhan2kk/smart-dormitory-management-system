@@ -1,6 +1,8 @@
 /** Nội dung cổng sinh viên dạng website: header, footer và trang chủ. */
 export const studentPortalVi = {
   brand: 'KTX DN',
+  languageVi: 'Tiếng Việt',
+  languageEn: 'English',
   tagline: 'Không chỉ là nơi ở, mà là thanh xuân của bạn',
   menu: {
     home: 'Trang chủ',
@@ -121,6 +123,8 @@ export const studentPortalVi = {
     room: 'Phòng {{room}}',
     roomDetail: '{{building}} • {{floor}} • Giường {{bed}}',
     stayPeriod: 'Thời gian lưu trú',
+    roomLabel: 'Phòng',
+    stayUntil: 'đến {{date}}',
     notEligibleTitle: 'Bạn chưa thuộc đối tượng đăng ký',
     notEligibleAudience: 'Đợt này chỉ dành cho sinh viên {{years}}.',
     yearList: 'năm {{years}}',
@@ -186,6 +190,25 @@ export const studentPortalVi = {
     sections: {
       title: 'Mọi thứ bạn cần cho cuộc sống ở KTX',
     },
+    nextStep: {
+      label: 'Việc cần làm',
+      overdue: 'Bạn có {{count}} khoản quá hạn · {{amount}}',
+      overdueHint: 'Thanh toán sớm để tránh bị nhắc nhở hoặc tạm khóa dịch vụ.',
+      dueSoon: '{{count}} khoản sắp đến hạn · {{amount}}',
+      dueSoonHint: 'Hạn thanh toán trong 7 ngày tới.',
+      outstanding: '{{count}} khoản chờ thanh toán · {{amount}}',
+      outstandingHint: 'Xem chi tiết và thanh toán online qua mã QR.',
+      allGood: 'Mọi thứ đều ổn',
+      upcoming: 'Sắp tới: {{label}} · {{date}}',
+      payNow: 'Thanh toán ngay',
+      viewDebts: 'Xem khoản phí',
+      viewDetail: 'Xem chi tiết',
+      unlockByRegister: 'Đăng ký phòng để mở',
+      stayElapsed: 'Ngày thứ {{day}}/{{total}}',
+      stayLeft: 'Còn {{count}} ngày',
+      stayEnded: 'Đã hết hạn lưu trú',
+      next: 'Tiếp theo:',
+    },
     dates: {
       title: 'Mốc thời gian quan trọng',
       empty: 'Chưa có mốc nào sắp tới. Theo dõi thông báo để cập nhật lịch mới.',
@@ -216,6 +239,8 @@ export const studentPortalVi = {
 
 export const studentPortalEn: typeof studentPortalVi = {
   brand: 'KTX DN',
+  languageVi: 'Tiếng Việt',
+  languageEn: 'English',
   tagline: 'More than a place to stay — it is your student years',
   menu: {
     home: 'Home',
@@ -336,6 +361,8 @@ export const studentPortalEn: typeof studentPortalVi = {
     room: 'Room {{room}}',
     roomDetail: '{{building}} • {{floor}} • Bed {{bed}}',
     stayPeriod: 'Stay period',
+    roomLabel: 'Room',
+    stayUntil: 'until {{date}}',
     notEligibleTitle: 'You are not eligible for this round',
     notEligibleAudience: 'This round is only for {{years}} students.',
     yearList: 'year {{years}}',
@@ -400,6 +427,25 @@ export const studentPortalEn: typeof studentPortalVi = {
     },
     sections: {
       title: 'Everything you need for dorm life',
+    },
+    nextStep: {
+      label: 'Next step',
+      overdue: 'You have {{count}} overdue payment(s) · {{amount}}',
+      overdueHint: 'Pay soon to avoid reminders or service suspension.',
+      dueSoon: '{{count}} payment(s) due soon · {{amount}}',
+      dueSoonHint: 'Due within the next 7 days.',
+      outstanding: '{{count}} payment(s) waiting · {{amount}}',
+      outstandingHint: 'See the details and pay online by QR code.',
+      allGood: 'Everything is in order',
+      upcoming: 'Coming up: {{label}} · {{date}}',
+      payNow: 'Pay now',
+      viewDebts: 'View payments',
+      viewDetail: 'View details',
+      unlockByRegister: 'Register a room to unlock',
+      stayElapsed: 'Day {{day}} of {{total}}',
+      stayLeft: '{{count}} days left',
+      stayEnded: 'Stay has ended',
+      next: 'Next:',
     },
     dates: {
       title: 'Key dates',

@@ -57,7 +57,7 @@ export function HomeNotices() {
                 className={`student-home-notice ${notice.isRead ? '' : 'is-unread'}`}
               >
                 <span className="student-home-notice-dot" />
-                <span className="min-w-0 flex-1 truncate text-sm">{notice.title}</span>
+                <span className="line-clamp-2 min-w-0 flex-1 text-sm">{notice.title}</span>
                 <span className="student-home-notice-date">{formatDate(notice.sentAt)}</span>
               </button>
             </li>

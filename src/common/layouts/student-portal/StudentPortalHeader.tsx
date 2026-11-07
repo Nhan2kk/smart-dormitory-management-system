@@ -1,8 +1,6 @@
 import {
-  Camera,
   ChevronDown,
   HelpCircle,
-  ImageOff,
   KeyRound,
   Languages,
   LogOut,
@@ -19,9 +17,7 @@ import { Link, NavLink, useLocation, useNavigate } from 'react-router'
 import logo from '../../../assets/images/logo.png'
 import { ROUTE_PATHS } from '../../../app/router/route.constants'
 import { STUDENT_MENU, type StudentMenuEntry } from '../../../app/router/student-navigation.config'
-import { useAppStore } from '../../../app/store'
 import { useAuthStore } from '../../../app/store/auth.store'
-import { useAvatarChange } from '../../hooks/useAvatarChange'
 import { useNotificationStore } from '../../../app/store/notification.store'
 import { useTheme } from '../../../app/store/theme.store'
 import type { SidebarNavigationItem } from '../../types'
@@ -46,10 +42,8 @@ export function StudentPortalHeader({
   onLogoutRequest,
 }: Props) {
   const { t, i18n } = useTranslation()
-  const { notify } = useAppStore()
   const { theme, toggleTheme } = useTheme()
   const { user } = useAuthStore()
-  const avatar = useAvatarChange()
   const { pathname } = useLocation()
   const navigate = useNavigate()
   const notifications = useNotificationStore()
@@ -113,19 +107,6 @@ export function StudentPortalHeader({
       onClick: () => void navigate(ROUTE_PATHS.studentPreferences),
     },
     {
-      key: 'avatar',
-      icon: Camera,
-      label: avatar.busy ? t('avatar.uploading') : t('avatar.change'),
-      onClick: avatar.pick,
-    },
-    {
-      key: 'avatar-remove',
-      icon: ImageOff,
-      label: t('avatar.remove'),
-      onClick: () => void avatar.remove(),
-      hidden: !avatar.avatarUrl,
-    },
-    {
       key: 'password',
       icon: KeyRound,
       label: t('common.changePassword'),
@@ -158,7 +139,7 @@ export function StudentPortalHeader({
             <span className="text-primary block text-lg leading-6 font-extrabold tracking-tight">
               {t('studentPortal.brand')}
             </span>
-            <span className="text-app-muted block truncate text-[11px] leading-4">
+            <span className="text-app-muted block truncate text-xs leading-4">
               {t('studentPortal.tagline')}
             </span>
           </span>
@@ -234,8 +215,9 @@ export function StudentPortalHeader({
               void notifications.markAsRead(notification.id)
               if (notification.targetPath?.startsWith('/student/')) {
                 void navigate(notification.targetPath)
-              } else if (notification.targetPath) {
-                notify('Đường dẫn thông báo không dành cho sinh viên.', 'warning')
+              } else {
+                // Liên kết không thuộc cổng sinh viên: mở hộp thư thông báo thay vì báo lỗi kỹ thuật.
+                void navigate(ROUTE_PATHS.studentNotifications)
               }
             }}
           />
@@ -253,7 +235,7 @@ export function StudentPortalHeader({
                 <span className="text-app block truncate text-[13px] leading-5 font-semibold">
                   {fullName}
                 </span>
-                <span className="text-app-muted block truncate text-[11px] leading-4">
+                <span className="text-app-muted block truncate text-xs leading-4">
                   {user?.studentCode ?? user?.username ?? t('studentPortal.account.student')}
                 </span>
               </span>
@@ -358,7 +340,13 @@ export function StudentPortalHeader({
                   className="student-portal-drawer-tool"
                 >
                   <Languages size={18} />
-                  <span>{i18n.resolvedLanguage === 'en' ? 'English' : 'Tiếng Việt'}</span>
+                  <span>
+                    {t(
+                      i18n.resolvedLanguage === 'en'
+                        ? 'studentPortal.languageEn'
+                        : 'studentPortal.languageVi',
+                    )}
+                  </span>
                 </button>
                 <button type="button" onClick={toggleTheme} className="student-portal-drawer-tool">
                   {theme === 'light' ? <Moon size={18} /> : <Sun size={18} />}
@@ -447,7 +435,7 @@ function MobileMenu({
               <p className="text-lg leading-6 font-extrabold tracking-tight">
                 {t('studentPortal.brand')}
               </p>
-              <p className="truncate text-[11px] opacity-80">{t('studentPortal.tagline')}</p>
+              <p className="truncate text-xs opacity-80">{t('studentPortal.tagline')}</p>
             </div>
             <button
               type="button"

@@ -93,6 +93,31 @@
   --color-on-primary: var(--app-color-on-primary);
 }
 
+/* Cổng sinh viên, giao diện sáng:
+   - Màu trạng thái dùng bản đậm để chữ đạt WCAG AA (xanh lá #4caf50 làm chữ chỉ đạt 2.78:1).
+   - Viền và nền phụ pha từ màu hệ thống đang chọn, nên luôn hợp tông dù người dùng đổi màu. */
+:root:not([data-theme='dark']) .student-portal {
+  --app-color-success: var(--palette-forest);
+  --color-success: var(--app-color-success);
+  --status-success-text: #1b5e20;
+  --status-warning-text: #92400e;
+  --status-danger-text: var(--palette-red-dark);
+  --app-color-border: color-mix(in srgb, var(--app-sidebar-dark, var(--palette-navy)) 9%, #e4e4e7);
+  --color-app-border: var(--app-color-border);
+  --app-color-surface-muted: color-mix(
+    in srgb,
+    var(--app-sidebar-dark, var(--palette-navy)) 4%,
+    #fafafa
+  );
+  --color-surface-muted: var(--app-color-surface-muted);
+}
+
+[data-theme='dark'] .student-portal {
+  --status-success-text: #81c784;
+  --status-warning-text: #ffd54f;
+  --status-danger-text: #f87171;
+}
+
 /* Tailwind v4 theme: generates bg-*, text-*, border-* and ring-* utilities. */
 @theme inline {
   --color-navy: var(--palette-navy);

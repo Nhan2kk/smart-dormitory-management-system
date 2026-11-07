@@ -35,6 +35,17 @@ export function StudentDashboardPage() {
   const loading = residence.pending || registration.pending || campaign.pending
   const state = studentHomeState(residence.data, registration.data, campaign.data)
   const name = profile.data?.fullName || user?.fullName || t('studentDashboard.studentFallback')
+  const keyDates = homeKeyDates({
+    campaign: campaign.data,
+    debts: payments.data?.content ?? [],
+    residence: residence.data,
+    // Mốc chốt hóa đơn điện nước chỉ có nghĩa khi sinh viên đang có phòng.
+    utilityCutoff:
+      state === 'resident' && utilityPolicy.data
+        ? nextUtilityCutoff(utilityPolicy.data, now)
+        : null,
+    today: dashboardDate(now),
+  })
 
   return (
     <article className="student-home">
@@ -48,12 +59,20 @@ export function StudentDashboardPage() {
         yearOfStudy={campaign.data?.yearOfStudy ?? null}
         years={eligibleYears(campaign.data)}
         campaignOpen={hasOpenCampaign(campaign.data)}
+        debts={debts.data}
+        // Đang ở thì mốc đăng ký đợt mới ít liên quan: ưu tiên mốc của phòng/khoản phí.
+        nextDate={
+          (state === 'resident' ? keyDates.find((item) => item.path !== 'register') : null) ??
+          keyDates[0] ??
+          null
+        }
+        now={now}
       />
       {/* Chưa biết trạng thái thì giữ chỗ bằng khối xám, tránh hiện tạm nội dung của trạng thái khác. */}
       {loading ? (
         <Skeleton className="h-[92px] w-full rounded-[18px]" />
       ) : (
-        <HomeQuickActions state={state} />
+        <HomeQuickActions state={state} debts={debts.data} />
       )}
       <div className="student-home-bottom">
         <HomeNotices />
@@ -77,17 +96,7 @@ export function StudentDashboardPage() {
           <HomeKeyDates
             loading={loading || payments.pending || utilityPolicy.pending}
             now={now}
-            items={homeKeyDates({
-              campaign: campaign.data,
-              debts: payments.data?.content ?? [],
-              residence: residence.data,
-              // Mốc chốt hóa đơn điện nước chỉ có nghĩa khi sinh viên đang có phòng.
-              utilityCutoff:
-                state === 'resident' && utilityPolicy.data
-                  ? nextUtilityCutoff(utilityPolicy.data, now)
-                  : null,
-              today: dashboardDate(now),
-            })}
+            items={keyDates}
           />
           {regulations.allowed && (
             <HomeRegulations items={regulations.data ?? []} loading={regulations.pending} />

@@ -85,7 +85,8 @@
     grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
     column-gap: 40px;
     /* Màn đầu (hero, tiện ích, thông báo) vừa khít chiều cao màn hình; phần thông tin thêm nằm bên dưới. */
-    height: clamp(420px, calc(100dvh - 64px - 408px), 640px);
+    /* min-height (không cố định) để thẻ chào cao hơn khi có việc cần làm cũng không đè lên hàng dưới. */
+    min-height: clamp(420px, calc(100dvh - 64px - 408px), 640px);
   }
 }
 
@@ -135,13 +136,15 @@
 }
 
 .student-home-badge.is-success {
-  color: var(--color-on-primary);
-  background: var(--color-success);
+  color: var(--status-success-text, var(--color-success));
+  background: color-mix(in srgb, var(--color-success) 13%, var(--color-surface));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-success) 28%, transparent);
 }
 
 .student-home-badge.is-warning {
-  color: var(--color-app);
-  background: color-mix(in srgb, var(--color-warning) 28%, var(--color-surface));
+  color: var(--status-warning-text, var(--color-app));
+  background: color-mix(in srgb, var(--color-warning) 22%, var(--color-surface));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-warning) 45%, transparent);
 }
 
 .student-home-badge.is-neutral {
@@ -563,7 +566,7 @@ a.student-home-action:hover .student-home-action-arrow {
 }
 
 .student-home-meter.is-electricity .student-home-meter-icon {
-  color: var(--color-warning);
+  color: var(--status-warning-text, var(--color-warning));
   background: color-mix(in srgb, var(--color-warning) 16%, var(--color-surface));
 }
 
@@ -756,4 +759,206 @@ a.student-home-doc:hover {
   border-radius: 10px;
   color: var(--color-danger);
   background: color-mix(in srgb, var(--color-danger) 10%, var(--color-surface));
+}
+
+/* ── Điểm nhấn màn hình đầu ─────────────────────────────────
+   Thẻ chào là khối nổi nhất: nền màu hệ thống bản đậm (--app-sidebar-dark luôn đủ tối để chữ trắng
+   đạt ≥ 4.8:1 với mọi màu người dùng chọn), các token chữ bên trong đổi sang trắng. */
+.student-home .student-home-headline {
+  font-size: clamp(1.6rem, 2.2vw, 2.3rem) !important;
+}
+
+.student-home-greeting.is-focus {
+  --app-color-text: #ffffff;
+  --color-app: #ffffff;
+  --app-color-text-muted: rgb(255 255 255 / 80%);
+  --color-app-muted: rgb(255 255 255 / 80%);
+  --app-color-primary: #ffffff;
+  --color-primary: #ffffff;
+  --app-color-border: rgb(255 255 255 / 18%);
+  --color-app-border: rgb(255 255 255 / 18%);
+  --status-success-text: #ffffff;
+  --status-warning-text: #ffffff;
+  max-width: 620px;
+  color: #ffffff;
+  background:
+    radial-gradient(120% 140% at 100% 0%, rgb(255 255 255 / 12%), transparent 55%),
+    linear-gradient(
+      135deg,
+      var(--app-sidebar-dark, var(--palette-navy)),
+      var(--app-sidebar-gradient-end, var(--app-sidebar-dark, var(--palette-navy)))
+    );
+  box-shadow: 0 22px 44px -24px var(--app-sidebar-dark, var(--palette-navy));
+}
+
+[data-theme='dark'] .student-home-greeting.is-focus {
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 10%),
+    0 18px 40px -20px rgb(0 0 0 / 80%);
+}
+
+.student-home-greeting.is-focus .student-home-badge {
+  color: #ffffff;
+  background: rgb(255 255 255 / 16%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 28%);
+}
+
+.student-home-greeting.is-focus .student-home-alert {
+  border-color: rgb(255 255 255 / 22%);
+  background: rgb(255 255 255 / 10%);
+}
+
+.student-home-greeting.is-focus .text-warning {
+  color: #ffd54f;
+}
+
+/* Nút chính trong thẻ đậm: nền trắng, chữ màu hệ thống. */
+.student-home-greeting.is-focus .student-home-cta {
+  color: var(--app-sidebar-dark, var(--palette-navy));
+  background: #ffffff;
+  box-shadow: 0 6px 16px -8px rgb(0 0 0 / 45%);
+}
+
+.student-home-greeting.is-focus .student-home-cta:hover {
+  background: rgb(255 255 255 / 90%);
+}
+
+/* Khối "Việc cần làm" trong thẻ chào. */
+.student-home-next {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 14px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgb(255 255 255 / 12%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 16%);
+}
+
+.student-home-next.is-danger {
+  background: rgb(220 38 38 / 30%);
+  box-shadow: inset 0 0 0 1px rgb(252 165 165 / 55%);
+}
+
+.student-home-next.is-warning {
+  background: rgb(255 193 7 / 18%);
+  box-shadow: inset 0 0 0 1px rgb(255 213 79 / 50%);
+}
+
+.student-home-next-line {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-app-border);
+}
+
+/* Thanh tiến độ lưu trú: rãnh trắng mờ, phần đã ở màu trắng. */
+.student-home-progress {
+  overflow: hidden;
+  height: 6px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 20%);
+}
+
+.student-home-progress > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #ffffff;
+}
+
+.student-home-next-hint {
+  margin-top: 2px;
+  color: rgb(255 255 255 / 85%);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.student-home-next-cta {
+  flex-shrink: 0;
+  padding: 9px 16px;
+}
+
+.student-home-next-link {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* ── Ô tác vụ: ô nổi bật, huy hiệu số, ô bị khóa vẫn bấm được ── */
+.student-home-action-hint {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-height: 1.35;
+}
+
+.student-home-action.is-featured {
+  box-shadow:
+    0 0 0 2px var(--color-primary),
+    0 14px 30px -14px color-mix(in srgb, var(--color-primary) 55%, transparent);
+}
+
+.student-home-action.is-featured .student-home-action-icon {
+  color: var(--color-on-primary);
+  background: var(--color-primary);
+}
+
+.student-home-action-badge {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  display: grid;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  place-items: center;
+  border: 2px solid var(--color-surface);
+  border-radius: 999px;
+  color: #ffffff;
+  background: var(--color-danger);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.student-home-action.is-locked {
+  cursor: pointer;
+}
+
+.student-home-action.is-locked .student-home-action-hint {
+  color: var(--color-primary);
+  font-weight: 500;
+}
+
+/* Thẻ "không có khoản chờ thanh toán": thông tin tốt nhưng không gấp nên nhẹ hơn. */
+.student-home-side.is-success .student-home-side-icon {
+  color: var(--status-success-text, var(--color-success));
+}
+
+/* ── Điện thoại & tablet: thông tin trước, ảnh sau ── */
+@media (max-width: 1023px) {
+  .student-home-hero-art {
+    order: 1;
+    height: 200px;
+    margin-top: 18px;
+    margin-bottom: 0;
+  }
+}
+
+@media (max-width: 639px) {
+  .student-home-hero-art {
+    height: 150px;
+  }
+
+  .student-home-next-cta {
+    width: 100%;
+    justify-content: center;
+  }
 }
