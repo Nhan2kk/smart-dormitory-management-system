@@ -1,21 +1,8 @@
-import {
-  AlarmClock,
-  CalendarClock,
-  CalendarDays,
-  Eye,
-  History,
-  Info,
-  LoaderCircle,
-  LockKeyhole,
-  RotateCcw,
-  Settings,
-  X,
-  type LucideIcon,
-} from 'lucide-react'
+import { Info, LoaderCircle, X } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
-import { Button, DateTimePicker } from '../../../common/components'
+import { Button, DateTimePicker, MonthPicker } from '../../../common/components'
 import { DetailDialog } from '../../../common/components/DetailDialog'
 import { getErrorMessage } from '../../../common/services/interceptor'
 import { localizeSystemText } from '../../../common/utils/system-text'
@@ -93,22 +80,17 @@ function Hint({ text }: { text: string }) {
  * 1 cột, vừa thì 2 cột; nhóm có 3 ô (`wide`) lên 3 cột khi đủ rộng, để ô nào cũng đủ chỗ cho nhãn.
  */
 function Group({
-  icon: Icon,
   title,
   wide = false,
   children,
 }: {
-  icon: LucideIcon
   title: string
   wide?: boolean
   children: ReactNode
 }) {
   return (
     <fieldset className="border-app-border min-w-0 rounded-lg border px-4 pt-1 pb-4">
-      <legend className="text-app flex items-center gap-2 px-1 font-semibold">
-        <Icon size={15} className="text-primary" aria-hidden="true" />
-        {title}
-      </legend>
+      <legend className="text-app flex items-center gap-2 px-1 font-semibold">{title}</legend>
       <div className="@container">
         <div
           className={`grid grid-cols-1 gap-x-4 gap-y-3 @sm:grid-cols-2 ${wide ? '@lg:grid-cols-3' : ''}`}
@@ -209,7 +191,6 @@ function ScheduleHistoryDialog({
       <div className="border-app-border bg-surface flex max-h-[80vh] w-full max-w-3xl min-h-0 flex-col overflow-hidden rounded-xl border text-[13px] shadow-xl">
         <div className="border-app-border flex shrink-0 items-center justify-between gap-3 border-b px-5 py-4">
           <h2 className="text-app flex items-center gap-2 text-[18px] font-semibold">
-            <History size={18} className="text-primary" aria-hidden="true" />
             {t('roomUtility.configurationHistory')}
           </h2>
           <button
@@ -433,9 +414,6 @@ export function BillingScheduleSettings() {
         <div className="flex flex-1 flex-col gap-3 p-4">
           {/* Tiêu đề và phiên bản đang làm gốc của form */}
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-            <span className="bg-secondary/15 text-primary grid h-8 w-8 shrink-0 place-items-center rounded-lg">
-              <Settings size={18} aria-hidden="true" />
-            </span>
             <h2 id="billing-schedule-title" className="text-app text-[14px] font-semibold">
               {t('roomUtility.schedule')}
             </h2>
@@ -460,7 +438,6 @@ export function BillingScheduleSettings() {
               onClick={() => setHistoryOpen(true)}
               className="border-app-border text-app hover:bg-surface-muted ml-auto inline-flex items-center gap-2 rounded-md border px-3 py-1.5 font-medium disabled:opacity-50"
             >
-              <History size={15} className="text-primary" aria-hidden="true" />
               {t('roomUtility.configurationHistory')}
               {items.length > 0 && ` (${items.length})`}
             </button>
@@ -468,12 +445,8 @@ export function BillingScheduleSettings() {
 
           <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_380px]">
             <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-2">
-              <Group icon={CalendarDays} title={t('roomUtility.scheduleGroups.dates')}>
-                <Field
-                  label={field('closeDay')}
-                  hint={hint('closeDay')}
-                  unit={unit.closeTime}
-                >
+              <Group title={t('roomUtility.scheduleGroups.dates')}>
+                <Field label={field('closeDay')} hint={hint('closeDay')} unit={unit.closeTime}>
                   {daySelect('closeDay')}
                 </Field>
                 <Field
@@ -485,24 +458,16 @@ export function BillingScheduleSettings() {
                 </Field>
               </Group>
 
-              <Group icon={AlarmClock} title={t('roomUtility.scheduleGroups.reminder')}>
-                <Field
-                  label={field('reminderDays')}
-                  hint={hint('reminderDays')}
-                  unit={unit.day}
-                >
+              <Group title={t('roomUtility.scheduleGroups.reminder')}>
+                <Field label={field('reminderDays')} hint={hint('reminderDays')} unit={unit.day}>
                   {numberInput('reminderDays')}
                 </Field>
-                <Field
-                  label={field('lateDays')}
-                  hint={hint('lateDays')}
-                  unit={unit.day}
-                >
+                <Field label={field('lateDays')} hint={hint('lateDays')} unit={unit.day}>
                   {numberInput('lateDays')}
                 </Field>
               </Group>
 
-              <Group icon={CalendarClock} title={t('roomUtility.scheduleGroups.apply')}>
+              <Group title={t('roomUtility.scheduleGroups.apply')}>
                 <label className="text-app col-span-full flex min-w-0 flex-col gap-1">
                   <span className="flex items-center gap-1 font-medium">
                     {t('roomUtility.effectiveFrom')} <span className="text-danger">*</span>
@@ -534,20 +499,17 @@ export function BillingScheduleSettings() {
             <div className="border-primary/15 bg-secondary/10 flex flex-col rounded-lg border p-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="text-primary flex items-center gap-2 font-semibold">
-                  <Eye size={16} aria-hidden="true" />
                   {t('roomUtility.schedulePreviewTitle')}
                   <Hint text={t('roomUtility.schedulePreviewHint')} />
                   {previewing && (
                     <LoaderCircle size={14} className="animate-spin" aria-hidden="true" />
                   )}
                 </p>
-                <input
-                  type="month"
-                  value={month}
-                  aria-label={t('roomUtility.schedulePreviewMonth')}
-                  title={t('roomUtility.schedulePreviewMonth')}
-                  onChange={(event) => event.target.value && setMonth(event.target.value)}
-                  className="border-app-border bg-surface rounded border px-2 py-1"
+                <MonthPicker
+                  value={{ year: Number(month.slice(0, 4)), month: Number(month.slice(5, 7)) }}
+                  onChange={(v) => setMonth(`${v.year}-${String(v.month).padStart(2, '0')}`)}
+                  ariaLabel={t('roomUtility.schedulePreviewMonth')}
+                  className="w-44"
                 />
               </div>
               {(!valid || previewRejected) && (
@@ -575,7 +537,6 @@ export function BillingScheduleSettings() {
 
         <div className="border-app-border bg-surface sticky bottom-0 flex flex-wrap items-center justify-between gap-3 rounded-b-xl border-t px-4 py-3">
           <p className="text-app-muted flex min-w-0 flex-1 items-center gap-2">
-            <Info size={15} className="text-primary shrink-0" aria-hidden="true" />
             <span>
               <span className="text-app font-medium">{t('roomUtility.timezoneTitle')}.</span>{' '}
               {t('roomUtility.timezoneHint')}
@@ -589,7 +550,6 @@ export function BillingScheduleSettings() {
               onClick={() => setForm(base ? formOf(base) : { ...DEFAULTS })}
               className="inline-flex items-center justify-center gap-2"
             >
-              <RotateCcw size={16} aria-hidden="true" />
               {t('roomUtility.resetConfiguration')}
             </Button>
             <Button
@@ -597,11 +557,7 @@ export function BillingScheduleSettings() {
               disabled={busy}
               className="inline-flex items-center justify-center gap-2"
             >
-              {busy ? (
-                <LoaderCircle size={16} className="animate-spin" aria-hidden="true" />
-              ) : (
-                <LockKeyhole size={16} aria-hidden="true" />
-              )}
+              {busy && <LoaderCircle size={16} className="animate-spin" aria-hidden="true" />}
               {t(busy ? 'roomUtility.loading' : 'roomUtility.saveConfiguration')}
             </Button>
           </div>

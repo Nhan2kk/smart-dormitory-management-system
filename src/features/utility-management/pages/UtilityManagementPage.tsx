@@ -1,13 +1,16 @@
 /*eslint-disable */
-import { CalendarDays, ChevronDown, RefreshCw } from 'lucide-react'
+import { Search } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useFirstLoad } from '../../../common/hooks/useFirstLoad'
 import { useIotTelemetryRefresh } from '../../../common/hooks/useIotTelemetryRefresh'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
+import { ExportButton } from '../../../common/components/ExportButton/ExportButton'
+import { useDebounce } from '../../../common/hooks/useDebounce'
 import {
-  Button,
   Dropdown,
+  MonthPicker,
+  RefreshButton,
   Skeleton,
   SkeletonPanel,
   SkeletonStatCards,
@@ -38,7 +41,12 @@ export function UtilityManagementPage() {
   const { t, i18n } = useTranslation()
   const { notify } = useAppStore()
   const [building, setBuilding] = useState('all')
-  const [month, setMonth] = useState(String(currentMonth))
+  const [period, setPeriod] = useState({ year: currentYear, month: currentMonth })
+  const month = period.month
+  const year = period.year
+  const [keyword, setKeyword] = useState('')
+  const debouncedKeyword = useDebounce(keyword.trim(), 300)
+  const [status, setStatus] = useState('all')
   const [loading, setLoading] = useState(false)
   const [tableReloadKey, setTableReloadKey] = useState(0)
 
@@ -60,8 +68,8 @@ export function UtilityManagementPage() {
       try {
         const payload = {
           building: building === 'all' ? undefined : building,
-          month: Number(month),
-          year: currentYear,
+          month,
+          year,
         }
 
         const [roomsRes, summaryRes, analyticsRes] = await Promise.all([
@@ -80,7 +88,7 @@ export function UtilityManagementPage() {
         setLoading(false)
       }
     },
-    [building, month, notify, t],
+    [building, month, year, notify, t],
   )
 
   useEffect(() => {
@@ -89,23 +97,23 @@ export function UtilityManagementPage() {
 
   // Sau mỗi giờ IoT gửi số đo mới: chỉ tháng hiện tại mới đổi số liệu.
   useIotTelemetryRefresh(() => {
-    if (Number(month) === new Date().getMonth() + 1) void loadData(true)
+    if (month === currentMonth && year === currentYear) void loadData(true)
   })
 
   const tableFilter = useMemo(
     () => ({
       building: building === 'all' ? undefined : building,
-      month: Number(month),
-      year: currentYear,
+      month,
+      year,
+      keyword: debouncedKeyword || undefined,
+      status: status === 'all' ? undefined : status,
     }),
-    [building, month],
+    [building, month, year, debouncedKeyword, status],
   )
 
   const filteredRooms = rooms.filter((room) => building === 'all' || room.building === building)
 
-  const trends = analytics?.trends
-    ? analytics.trends.filter((trend) => trend.month <= Number(month))
-    : []
+  const trends = analytics?.trends ? analytics.trends.filter((trend) => trend.month <= month) : []
 
   const occupiedRoomsCount =
     summary?.occupiedRooms ?? filteredRooms.filter((r) => r.occupants > 0).length
@@ -116,55 +124,56 @@ export function UtilityManagementPage() {
 
   return (
     <section className="flex min-h-full flex-col gap-3 text-[13px] xl:h-full xl:min-h-0 xl:overflow-hidden">
-      <header className="flex shrink-0 h-14 flex-wrap items-center justify-between gap-3">
-        <h1 className="text-app flex items-center gap-2 text-[22px] font-semibold">
-          {t('utilityManagement.title')}
-        </h1>
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="min-w-44">
-            <Dropdown
-              value={building}
-              onChange={setBuilding}
-              options={[
-                { value: 'all', label: t('utilityManagement.filters.allBuildings') },
-                ...BUILDINGS.map((value) => ({
-                  value,
-                  label: t('utilityManagement.building', { name: value }),
-                })),
-              ]}
-            />
-          </div>
-          <label className="border-app-border bg-surface relative flex min-w-44 items-center gap-2 rounded-lg border px-3 py-2">
-            <CalendarDays className="text-primary" size={17} />
-            <select
-              value={month}
-              onChange={(event) => setMonth(event.target.value)}
-              aria-label={t('utilityManagement.filters.month')}
-              className="text-app min-w-0 flex-1 appearance-none border-0 bg-transparent pr-5 font-medium outline-none"
-            >
-              {Array.from({ length: 12 }, (_, index) => index + 1).map((value) => (
-                <option key={value} value={value}>
-                  {t('utilityManagement.month', { month: value, year: currentYear })}
-                </option>
-              ))}
-            </select>
-            <ChevronDown
-              className="text-app-muted pointer-events-none absolute right-3"
-              size={14}
-            />
-          </label>
-
-          <Button
-            variant="secondary"
-            onClick={() => void loadData()}
-            disabled={loading}
-            className="px-2"
-            title={t('utilityManagement.refresh')}
-          >
-            <RefreshCw size={15} className={loading ? 'animate-spin' : ''} />
-          </Button>
+      <header className="flex shrink-0 h-14 items-center justify-between gap-3">
+        <h1 className="text-app text-[22px] font-semibold">{t('utilityManagement.title')}</h1>
+        <div className="flex items-center gap-2">
+          <ExportButton tableId="utility-management.rooms" disabled={loading} />
+          <RefreshButton onClick={() => void loadData()} loading={loading} />
         </div>
       </header>
+
+      {/* Tìm kiếm và lọc dưới tiêu đề: tòa và tháng áp cho cả trang, từ khóa và trạng thái cho bảng phòng. */}
+      <div className="flex shrink-0 flex-wrap items-center gap-2">
+        <label className="focus-group border-app-border bg-surface flex h-10 w-full min-w-0 items-center rounded-lg border px-3 sm:w-[300px]">
+          <Search className="text-app-muted shrink-0" size={16} aria-hidden="true" />
+          <input
+            value={keyword}
+            onChange={(event) => setKeyword(event.target.value)}
+            placeholder={t('utilityManagement.filters.search')}
+            aria-label={t('utilityManagement.filters.search')}
+            className="text-app min-w-0 flex-1 bg-transparent px-2 py-2 outline-none"
+          />
+        </label>
+        <Dropdown
+          value={building}
+          onChange={setBuilding}
+          className="h-10 w-full sm:w-48"
+          options={[
+            { value: 'all', label: t('utilityManagement.filters.allBuildings') },
+            ...BUILDINGS.map((value) => ({
+              value,
+              label: t('utilityManagement.building', { name: value }),
+            })),
+          ]}
+        />
+        <MonthPicker
+          value={period}
+          onChange={setPeriod}
+          max={{ year: currentYear, month: currentMonth }}
+          ariaLabel={t('utilityManagement.filters.month')}
+          className="w-full sm:w-48"
+        />
+        <Dropdown
+          value={status}
+          onChange={setStatus}
+          className="h-10 w-full sm:w-48"
+          options={[
+            { value: 'all', label: t('utilityManagement.filters.allStatuses') },
+            { value: 'normal', label: t('utilityManagement.status.normal') },
+            { value: 'anomaly', label: t('utilityManagement.status.anomaly') },
+          ]}
+        />
+      </div>
 
       {loading || !ready ? (
         // Đang tải (lần đầu hoặc đổi tòa/tháng): dữ liệu cũ đã xóa nên hiện khung chờ theo bố cục thật.

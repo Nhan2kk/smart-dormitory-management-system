@@ -1,7 +1,7 @@
 import { TabButton } from '../../../common/components/Tabs'
 import { BillingScheduleSettings } from '../../room-utilities/components/BillingScheduleSettings'
 import { ExportButton } from '../../../common/components/ExportButton/ExportButton'
-import { CalendarClock, Droplets, Info, Plus, ReceiptText, Zap } from 'lucide-react'
+import { Plus } from 'lucide-react'
 import {
   PageSkeleton,
   SearchDateRange,
@@ -11,6 +11,7 @@ import {
   SkeletonBanner,
   SkeletonPageHeader,
   SkeletonTablePanel,
+  RefreshButton,
 } from '../../../common/components'
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -43,6 +44,7 @@ export function UtilityTariffConfigPage() {
   const [commodity, setCommodity] = useState<UtilityCommodity>('ELECTRICITY')
   const [tariffs, setTariffs] = useState<UtilityTariff[]>([])
   const [loading, setLoading] = useState(true)
+  const [scheduleVersion, setScheduleVersion] = useState(0)
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('ALL')
   const [search, setSearch] = useState('')
   const [effectiveFrom, setEffectiveFrom] = useState('')
@@ -132,9 +134,18 @@ export function UtilityTariffConfigPage() {
     <section className="flex h-full min-h-0 flex-col gap-3 text-[13px]">
       <header className="flex h-14 shrink-0 items-center justify-between gap-3">
         <h1 className="text-app text-[22px] font-semibold">{t('utilityTariff.title')}</h1>
-        {view === 'tariffs' && (
-          <ExportButton tableId="management-utility-tariffs" disabled={loading} />
-        )}
+        <div className="flex items-center gap-2">
+          {view === 'tariffs' && (
+            <ExportButton tableId="management-utility-tariffs" disabled={loading} />
+          )}
+          {/* Tab lịch chốt tự tải dữ liệu: tải lại bằng cách dựng lại form. */}
+          <RefreshButton
+            onClick={() =>
+              view === 'tariffs' ? void refresh() : setScheduleVersion((value) => value + 1)
+            }
+            loading={view === 'tariffs' && loading}
+          />
+        </div>
       </header>
 
       {canManage && (
@@ -143,12 +154,7 @@ export function UtilityTariffConfigPage() {
           role="tablist"
           aria-label={t('utilityTariff.views.label')}
         >
-          {(
-            [
-              ['tariffs', ReceiptText],
-              ['schedule', CalendarClock],
-            ] as const
-          ).map(([value, Icon]) => (
+          {(['tariffs', 'schedule'] as const).map((value) => (
             <TabButton
               key={value}
               type="button"
@@ -156,7 +162,6 @@ export function UtilityTariffConfigPage() {
               onClick={() => changeView(value)}
               active={view === value}
             >
-              <Icon size={16} aria-hidden="true" />
               {t(`utilityTariff.views.${value}`)}
             </TabButton>
           ))}
@@ -165,12 +170,11 @@ export function UtilityTariffConfigPage() {
 
       {view === 'schedule' ? (
         <div className="min-h-0 flex-1 overflow-y-auto">
-          <BillingScheduleSettings />
+          <BillingScheduleSettings key={scheduleVersion} />
         </div>
       ) : (
         <>
           <div className="border-app-border bg-secondary/10 flex shrink-0 items-start gap-3 rounded-xl border p-3">
-            <Info size={18} className="text-primary mt-0.5 shrink-0" />
             <div>
               <p className="text-app font-semibold">{t('utilityTariff.globalScope')}</p>
               <p className="text-app-muted">{t('utilityTariff.estimateNotice')}</p>
@@ -191,7 +195,6 @@ export function UtilityTariffConfigPage() {
                   onClick={() => changeCommodity(value)}
                   active={commodity === value}
                 >
-                  {value === 'ELECTRICITY' ? <Zap size={16} /> : <Droplets size={16} />}
                   {t(`utilityTariff.${value.toLowerCase()}`)}
                 </TabButton>
               ))}
@@ -210,6 +213,7 @@ export function UtilityTariffConfigPage() {
 
           <section className="border-app-border bg-surface flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border">
             <SearchToolbar<{ status: StatusFilter; effectiveFrom: string; effectiveUntil: string }>
+              inline
               className="shrink-0 p-3"
               keyword={search}
               onSearch={setSearch}

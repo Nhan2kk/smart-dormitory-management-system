@@ -1,17 +1,15 @@
-import { ExportButton } from '../../../common/components/ExportButton/ExportButton'
 import { useReportExportSource } from '../../../common/hooks/useReportExportSource'
-import { Activity, AlertTriangle, Search } from 'lucide-react'
+import { Activity } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
-import { createActionsColumn, DataTable, Dropdown } from '../../../common/components'
-import { useDebounce } from '../../../common/hooks/useDebounce'
+import { createActionsColumn, DataTable } from '../../../common/components'
 import type { DataTableColumn, DataTableSort, UtilityManagementRoom } from '../../../common/types'
 import { utilityApi, type UtilityFilterPayload } from '../api/utility.api'
 import { RoomTelemetryDetailModal } from './RoomTelemetryDetailModal'
 
 type UtilityRoomTableProps = {
-  /** Tòa nhà / tháng / năm đang chọn ở đầu trang. */
+  /** Tòa nhà / tháng / năm, từ khóa và trạng thái đang chọn ở hàng lọc dưới tiêu đề trang. */
   filter: UtilityFilterPayload
   /** Tăng lên để tải lại trang hiện tại (nút làm mới, số đo IoT mới). */
   reloadKey: number
@@ -22,9 +20,6 @@ type UtilityRoomTableProps = {
 export function UtilityRoomTable({ filter, reloadKey, locale }: UtilityRoomTableProps) {
   const { t } = useTranslation()
   const { notify } = useAppStore()
-  const [keyword, setKeyword] = useState('')
-  const debouncedKeyword = useDebounce(keyword.trim(), 300)
-  const [status, setStatus] = useState('all')
   const [sort, setSort] = useState<DataTableSort>(null)
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(10)
@@ -34,14 +29,7 @@ export function UtilityRoomTable({ filter, reloadKey, locale }: UtilityRoomTable
   const [selectedRoomForDetail, setSelectedRoomForDetail] = useState<string | null>(null)
   const [showDetailModal, setShowDetailModal] = useState(false)
 
-  const query = useMemo(
-    () => ({
-      ...filter,
-      keyword: debouncedKeyword || undefined,
-      status: status === 'all' ? undefined : status,
-    }),
-    [filter, debouncedKeyword, status],
-  )
+  const query = filter
 
   useReportExportSource('utility-management.rooms', (page) =>
     utilityApi.getRoomPage({ ...query, sortBy: sort?.key, sortDir: sort?.order, page, size: 100 }),
@@ -190,10 +178,9 @@ export function UtilityRoomTable({ filter, reloadKey, locale }: UtilityRoomTable
       header: t('utilityManagement.table.status'),
       render: (room) => (
         <span
-          className={`${isAnomaly(room) ? 'soft-danger' : 'soft-success'} status-badge inline-flex items-center gap-1`}
+          className={`${isAnomaly(room) ? 'soft-danger' : 'soft-success'} status-badge`}
           title={room.anomalyDescription || undefined}
         >
-          {isAnomaly(room) && <AlertTriangle size={12} />}
           {isAnomaly(room)
             ? t('utilityManagement.status.anomaly')
             : t('utilityManagement.status.normal')}
@@ -224,35 +211,8 @@ export function UtilityRoomTable({ filter, reloadKey, locale }: UtilityRoomTable
 
   return (
     <article className="border-app-border bg-surface flex min-h-80 flex-1 flex-col overflow-hidden rounded-xl border xl:min-h-0">
-      <div className="border-app-border flex shrink-0 flex-wrap items-center justify-between gap-2 border-b p-3">
+      <div className="border-app-border flex shrink-0 items-center border-b p-3">
         <h2 className="text-app text-sm font-semibold">{t('utilityManagement.table.title')}</h2>
-        <div className="flex flex-1 flex-wrap items-center justify-end gap-2">
-          <label className="focus-group border-app-border bg-surface flex min-w-52 max-w-sm flex-1 items-center rounded-lg border px-3">
-            <Search className="text-app-muted shrink-0" size={16} />
-            <input
-              value={keyword}
-              onChange={(event) => {
-                setKeyword(event.target.value)
-              }}
-              placeholder={t('utilityManagement.filters.search')}
-              className="text-app min-w-0 flex-1 bg-transparent px-2 py-2 outline-none"
-            />
-          </label>
-          <div className="min-w-44">
-            <Dropdown
-              value={status}
-              onChange={(value) => {
-                setStatus(value)
-              }}
-              options={[
-                { value: 'all', label: t('utilityManagement.filters.allStatuses') },
-                { value: 'normal', label: t('utilityManagement.status.normal') },
-                { value: 'high', label: t('utilityManagement.status.high') },
-              ]}
-            />
-          </div>
-          <ExportButton tableId="utility-management.rooms" variant="secondary" />
-        </div>
       </div>
       <DataTable
         tableId="utility-management.rooms"
