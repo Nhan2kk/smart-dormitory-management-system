@@ -21,6 +21,7 @@ import {
   SearchToolbar,
   StatCard,
   StatCardGrid,
+  RefreshButton,
 } from '../../../common/components'
 import { PERMISSIONS } from '../../../common/constants'
 import { OccupancyReportTable } from '../components/OccupancyReportTable'
@@ -68,7 +69,7 @@ export function OccupancyReportPage() {
 
   const displayBuilding = (value: string) =>
     value ? t('occupancyReport.buildingLabel', { name: value.replace(/^Tòa\s+/i, '') }) : '—'
-  const { data, loading } = useAcademicYearReport(
+  const { data, loading, reload } = useAcademicYearReport(
     reportApi.occupancy,
     academicYear,
     EMPTY_REPORT,
@@ -156,13 +157,17 @@ export function OccupancyReportPage() {
     <section className="app-scrollbar flex h-full min-h-0 flex-col gap-3 overflow-y-auto text-[13px] xl:overflow-hidden">
       <header className="flex shrink-0 flex-wrap items-center justify-between gap-3">
         <h1 className="text-app text-[22px] font-semibold">{t('occupancyReport.title')}</h1>
-        <PermissionGate permission={PERMISSIONS.REPORT_EXPORT}>
-          <ExportButton tableId="reports.occupancy" variant="secondary" />
-        </PermissionGate>
+        <div className="flex items-center gap-2">
+          <PermissionGate permission={PERMISSIONS.REPORT_EXPORT}>
+            <ExportButton tableId="reports.occupancy" variant="secondary" />
+          </PermissionGate>
+          <RefreshButton onClick={() => void reload()} loading={loading} />
+        </div>
       </header>
 
       <section className="border-app-border bg-surface shrink-0 rounded-xl border p-3">
         <SearchToolbar<ReportFilters>
+          inline
           leading={
             <div className="flex flex-wrap items-center gap-2">
               <Dropdown

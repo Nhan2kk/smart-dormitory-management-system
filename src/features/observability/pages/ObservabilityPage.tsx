@@ -1,7 +1,7 @@
-import { AlertTriangle, RefreshCcw } from 'lucide-react'
+import { AlertTriangle } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Button } from '../../../common/components'
+import { RefreshButton } from '../../../common/components'
 import type { LogFilters, LogTab } from '../../../common/types'
 import { formatDateTime } from '../../../common/utils/date'
 import { ObservabilityFilters } from '../components/ObservabilityFilters'
@@ -28,15 +28,7 @@ export function ObservabilityPage() {
     <div className="app-scrollbar flex h-full min-h-0 flex-col gap-3 overflow-y-auto text-[13px]">
       <header className="flex shrink-0 flex-wrap items-center justify-between gap-3 pt-1">
         <h1 className="text-app text-[22px] font-semibold">{t('observability.title')}</h1>
-        <Button
-          variant="secondary"
-          disabled={loading}
-          onClick={refresh}
-          className="flex items-center gap-2"
-        >
-          <RefreshCcw size={15} className={loading ? 'animate-spin' : ''} />
-          {t('observability.refresh')}
-        </Button>
+        <RefreshButton onClick={refresh} loading={loading} />
       </header>
       <ObservabilityStatusCards status={status} />
       {status && (!status.enabled || !status.rateLimitEnabled || status.droppedEvents > 0) && (

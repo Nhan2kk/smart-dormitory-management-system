@@ -9,6 +9,7 @@ import {
   Pagination,
   Skeleton,
   SkeletonList,
+  RefreshButton,
 } from '../../../common/components'
 import type { SystemNotification } from '../../../common/types'
 import { formatDateTime } from '../../../common/utils/date'
@@ -27,8 +28,16 @@ const FILTERS: InboxFilter[] = ['all', 'unread', 'important', 'system', 'announc
 export function NotifyInboxPage() {
   const { user } = useAuthStore()
   const { t, i18n } = useTranslation()
-  const { notifications, loading, socketConnected, markAsRead, acknowledge, hasMore, loadMore } =
-    useNotificationStore()
+  const {
+    notifications,
+    loading,
+    socketConnected,
+    markAsRead,
+    acknowledge,
+    hasMore,
+    loadMore,
+    reload,
+  } = useNotificationStore()
   const [filter, setFilter] = useState<InboxFilter>('all')
   const [sortOrder] = useState<SortOrder>('newest')
   const [search, setSearch] = useState('')
@@ -116,7 +125,7 @@ export function NotifyInboxPage() {
 
   return (
     <div className="flex h-full min-h-0 flex-col gap-3 overflow-hidden text-[13px]">
-      <header className="flex h-14 shrink-0 items-center gap-4">
+      <header className="flex h-14 shrink-0 items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
             <h1 className="text-app text-[24px] font-semibold">{t('notifyInbox.title')}</h1>
@@ -130,6 +139,7 @@ export function NotifyInboxPage() {
             />
           </div>
         </div>
+        <RefreshButton onClick={() => void reload()} loading={loading} />
       </header>
 
       <div className="flex shrink-0 flex-wrap gap-3 lg:flex-nowrap">

@@ -11,6 +11,8 @@ export function useChatAiConfiguration(initialConfiguration: ChatAiConfiguration
   const [isLoadingConfiguration, setIsLoadingConfiguration] = useState(true)
   const [isSavingConfiguration, setIsSavingConfiguration] = useState(false)
   const [configurationLoadError, setConfigurationLoadError] = useState<unknown>(null)
+  // Tăng lên để tải lại cấu hình từ server (bỏ thay đổi chưa lưu).
+  const [reloadKey, setReloadKey] = useState(0)
 
   useEffect(() => {
     let isCancelled = false
@@ -29,6 +31,12 @@ export function useChatAiConfiguration(initialConfiguration: ChatAiConfiguration
     return () => {
       isCancelled = true
     }
+  }, [reloadKey])
+
+  const reloadConfiguration = useCallback(() => {
+    setIsLoadingConfiguration(true)
+    setConfigurationLoadError(null)
+    setReloadKey((value) => value + 1)
   }, [])
 
   const updateConfigurationField = useCallback(
@@ -64,6 +72,7 @@ export function useChatAiConfiguration(initialConfiguration: ChatAiConfiguration
   }, [])
 
   return {
+    reloadConfiguration,
     configuration,
     setConfiguration,
     updateConfigurationField,

@@ -21,6 +21,7 @@ import {
   SkeletonList,
   SkeletonPageHeader,
   SkeletonPanel,
+  RefreshButton,
 } from '../../../common/components'
 import { getErrorMessage } from '../../../common/services/interceptor'
 import type { ChatAiConfiguration } from '../../../common/types'
@@ -42,6 +43,7 @@ export function ChatAiConfigPage() {
   const { t } = useTranslation()
   const { notify } = useAppStore()
   const {
+    reloadConfiguration,
     configuration,
     setConfiguration,
     updateConfigurationField,
@@ -146,8 +148,9 @@ export function ChatAiConfigPage() {
 
   return (
     <div className="app-scrollbar flex h-full min-h-0 flex-col gap-3 overflow-y-auto text-[13px] xl:overflow-hidden">
-      <header className="shrink-0 h-14 flex items-center">
+      <header className="flex h-14 shrink-0 items-center justify-between gap-3">
         <h1 className="text-app text-[22px] font-semibold">{t('chatAi.title')}</h1>
+        <RefreshButton onClick={reloadConfiguration} loading={isLoadingConfiguration} />
       </header>
 
       <div className="grid min-h-0 shrink-0 gap-3 xl:flex-1 xl:grid-cols-[minmax(560px,1.18fr)_minmax(400px,0.82fr)]">

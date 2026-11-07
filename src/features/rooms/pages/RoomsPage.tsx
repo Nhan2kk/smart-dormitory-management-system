@@ -33,6 +33,7 @@ import {
   SkeletonTablePanel,
   StatCard,
   StatCardGrid,
+  RefreshButton,
 } from '../../../common/components'
 import { DetailDialog } from '../../../common/components/DetailDialog'
 import { PERMISSIONS } from '../../../common/constants/permissions'
@@ -1023,6 +1024,7 @@ export function RoomsPage() {
                 className="flex items-center gap-2 rounded-xl border border-app-border bg-surface px-4 py-2.5 text-[13px] font-medium text-app-muted transition hover:bg-surface-muted"
               />
             </PermissionGate>
+            <RefreshButton onClick={() => void reload()} loading={isLoading} />
           </div>
         </div>
 
@@ -1067,6 +1069,7 @@ export function RoomsPage() {
             {/* Table card */}
             <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-app-border bg-surface shadow-sm">
               <SearchToolbar<{ building: string; floor: string }>
+                inline
                 className="shrink-0 border-b border-app-border px-4 py-3"
                 keyword={search}
                 onSearch={(value) => {

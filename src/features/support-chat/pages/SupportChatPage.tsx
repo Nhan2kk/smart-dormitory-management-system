@@ -1,3 +1,4 @@
+import { RefreshButton } from '../../../common/components'
 import { useCallback, useEffect, useState } from 'react'
 import { Mail, Settings2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
@@ -132,6 +133,9 @@ export function SupportChatPage() {
               {t('supportChat.settings')}
             </Link>
           )}
+          <RefreshButton
+            onClick={() => void reload().catch((error) => notify(error.message, 'error'))}
+          />
         </div>
       </header>
       <div className="flex min-h-0 flex-1 gap-3">

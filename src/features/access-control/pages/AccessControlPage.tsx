@@ -5,7 +5,13 @@ import { History, ShieldCheck, UsersRound } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
-import { Button, PageSkeleton, Skeleton, SkeletonTablePanel } from '../../../common/components'
+import {
+  Button,
+  PageSkeleton,
+  Skeleton,
+  SkeletonTablePanel,
+  RefreshButton,
+} from '../../../common/components'
 import type { UserRole } from '../../../common/types'
 import {
   accessControlApi,
@@ -44,6 +50,8 @@ export function AccessControlPage() {
   )
   const [employeeSelectedCodes, setEmployeeSelectedCodes] = useState<string[]>([])
   const [employeePermissionSaving, setEmployeePermissionSaving] = useState(false)
+  // Tăng lên để tải lại toàn bộ dữ liệu phân quyền (nút tải lại).
+  const [reloadKey, setReloadKey] = useState(0)
 
   useEffect(() => {
     Promise.all([
@@ -67,7 +75,7 @@ export function AccessControlPage() {
         ),
       )
       .finally(() => setLoading(false))
-  }, [notify])
+  }, [notify, reloadKey])
 
   const role = roles.find((item) => item.role === selectedRole)
   const effectiveCodes =
@@ -211,11 +219,20 @@ export function AccessControlPage() {
     <div className="app-scrollbar flex h-full min-h-0 flex-col gap-3 overflow-y-auto text-[13px]">
       <header className="flex shrink-0 items-center justify-between gap-3">
         <h1 className="text-app text-[22px] font-semibold">Phân quyền hệ thống</h1>
-        {tab !== 'roles' && (
-          <ExportButton
-            tableId={tab === 'users' ? 'access-control.users' : 'access-control.audit-log'}
+        <div className="flex items-center gap-2">
+          {tab !== 'roles' && (
+            <ExportButton
+              tableId={tab === 'users' ? 'access-control.users' : 'access-control.audit-log'}
+            />
+          )}
+          <RefreshButton
+            onClick={() => {
+              setLoading(true)
+              setReloadKey((value) => value + 1)
+            }}
+            loading={loading}
           />
-        )}
+        </div>
       </header>
       <div role="tablist" className="border-app-border flex shrink-0 border-b">
         <AccessControlTabButton

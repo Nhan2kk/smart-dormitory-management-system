@@ -30,6 +30,7 @@ import {
   SkeletonTablePanel,
   StatCard,
   StatCardGrid,
+  RefreshButton,
 } from '../../../common/components'
 import { DetailDialog } from '../../../common/components/DetailDialog'
 import { PERMISSIONS } from '../../../common/constants/permissions'
@@ -757,6 +758,7 @@ export function BuildingsPage() {
                 className="flex items-center gap-2 rounded-xl border border-app-border bg-surface px-4 py-2.5 text-[13px] font-medium text-app-muted transition hover:bg-surface-muted"
               />
             </PermissionGate>
+            <RefreshButton onClick={() => void reload()} loading={isLoading} />
           </div>
         </div>
 

@@ -1,13 +1,13 @@
 import { ExportButton } from '../../../common/components/ExportButton/ExportButton'
-import { RefreshCcw, Search } from 'lucide-react'
+import { Search } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { useAppStore } from '../../../app/store'
 import {
-  Button,
   PageSkeleton,
   Skeleton,
   SkeletonPageHeader,
   SkeletonTablePanel,
+  RefreshButton,
 } from '../../../common/components'
 import { auditLogApi, type AuditLogDto } from '../api/audit-log.api'
 import { AuditLogsTable } from '../components/AuditLogsTable'
@@ -89,16 +89,10 @@ export function AuditLogsPage() {
     <div className="app-scrollbar flex h-full min-h-0 flex-col gap-3 overflow-y-auto text-[13px]">
       <header className="shrink-0 justify-between h-14 flex items-center">
         <h1 className="text-app text-[22px] font-semibold">Nhật ký hệ thống</h1>
-        <Button
-          variant="secondary"
-          onClick={() => void loadLogs()}
-          disabled={loading}
-          className="flex gap-2 justify-center items-center"
-        >
-          <RefreshCcw size={15} className={loading ? 'animate-spin' : ''} />
-          Làm mới
-        </Button>
-        <ExportButton tableId="audit-logs.list" disabled={loading} />
+        <div className="flex items-center gap-2">
+          <ExportButton tableId="audit-logs.list" disabled={loading} />
+          <RefreshButton onClick={() => void loadLogs()} loading={loading} />
+        </div>
       </header>
 
       <label className="border-app-border mb-2 bg-surface flex max-w-xl items-center rounded-lg border px-3">

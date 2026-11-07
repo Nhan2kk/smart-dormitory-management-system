@@ -3,7 +3,6 @@ import {
   ChevronDown,
   FlaskConical,
   Loader2,
-  RefreshCcw,
   RefreshCw,
   UserCheck,
 } from 'lucide-react'
@@ -17,6 +16,7 @@ import {
   SkeletonPageHeader,
   SkeletonPanel,
   SkeletonTablePanel,
+  RefreshButton,
 } from '../../../common/components'
 import { PERMISSIONS } from '../../../common/constants'
 import type {
@@ -251,15 +251,6 @@ export function AnomalyModelPage() {
               {t('anomalyModel.testSets.openViewer')}
             </Button>
           )}
-          <Button
-            variant="secondary"
-            onClick={() => void loadAll()}
-            disabled={loading}
-            className="flex items-center justify-center gap-2"
-          >
-            <RefreshCcw size={15} className={loading ? 'animate-spin' : ''} />
-            {t('anomalyModel.refresh')}
-          </Button>
           {canRetrain && status?.retrainEnabled && (
             <Button
               onClick={() => void handleRetrain()}
@@ -274,6 +265,7 @@ export function AnomalyModelPage() {
               {t(running ? 'anomalyModel.retraining' : 'anomalyModel.retrain')}
             </Button>
           )}
+          <RefreshButton onClick={() => void loadAll()} loading={loading} />
         </div>
       </header>
 

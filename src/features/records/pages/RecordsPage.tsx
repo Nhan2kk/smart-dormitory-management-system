@@ -1,5 +1,5 @@
 import { ExportButton } from '../../../common/components/ExportButton/ExportButton'
-import { ArrowRight, Building2, CalendarDays, RefreshCcw, Search, X } from 'lucide-react'
+import { ArrowRight, Building2, CalendarDays, Search, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
@@ -8,6 +8,7 @@ import {
   PageSkeleton,
   SkeletonPageHeader,
   SkeletonTablePanel,
+  RefreshButton,
 } from '../../../common/components'
 import { DetailDialog } from '../../../common/components/DetailDialog'
 import { useDebounce } from '../../../common/hooks/useDebounce'
@@ -69,13 +70,16 @@ export function RecordsPage() {
     <div className="flex h-full min-h-0 w-full flex-col gap-3 overflow-hidden text-[13px]">
       <header className="flex h-14 shrink-0 items-center justify-between gap-3 !pb-0">
         <h1 className="text-app text-[22px] font-semibold">{t('records.title')}</h1>
-        <ExportButton tableId="records.list" disabled={isLoading} />
+        <div className="flex items-center gap-2">
+          <ExportButton tableId="records.list" disabled={isLoading} />
+          <RefreshButton onClick={() => void reload()} loading={isLoading} />
+        </div>
       </header>
 
       <section className="border-app-border bg-surface flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border">
-        {/* Tìm kiếm, lọc loại hồ sơ và tải lại trên cùng một hàng. */}
+        {/* Tìm kiếm và lọc trên cùng một hàng; ô từ khóa ngắn như các màn danh sách khác. */}
         <div className="border-app-border flex shrink-0 flex-wrap gap-2 border-b p-3 sm:flex-nowrap">
-          <label className="focus-group border-app-border bg-surface flex h-10 min-w-0 flex-1 basis-full items-center rounded-lg border px-3 sm:basis-auto">
+          <label className="focus-group border-app-border bg-surface flex h-10 w-full min-w-0 items-center rounded-lg border px-3 sm:w-[300px] sm:flex-none">
             <Search size={16} className="text-app-muted shrink-0" />
             <input
               type="text"
@@ -94,7 +98,7 @@ export function RecordsPage() {
               setSchoolYear(val)
               setPage(1)
             }}
-            className="h-10 min-w-0 flex-1 sm:w-56 sm:flex-none"
+            className="h-10 w-full min-w-0 sm:w-56 sm:flex-none"
             options={[
               { value: 'all', label: t('records.filters.allSchoolYears') },
               ...schoolYearOptions(thisSchoolYear).map((year) => ({
@@ -114,7 +118,7 @@ export function RecordsPage() {
               setRecordType(val)
               setPage(1)
             }}
-            className="h-10 min-w-0 flex-1 sm:w-64 sm:flex-none"
+            className="h-10 w-full min-w-0 sm:w-64 sm:flex-none"
             options={[
               { value: 'all', label: `${t('records.filters.allTypes')} (${totals.all})` },
               ...(['new', 'room_transfer', 'checkout'] as const).map((value) => ({
@@ -123,16 +127,6 @@ export function RecordsPage() {
               })),
             ]}
           />
-          <button
-            type="button"
-            onClick={() => void reload()}
-            disabled={isLoading}
-            title={t('records.filters.reload')}
-            className="border-app-border text-app-muted interactive-muted flex h-10 shrink-0 items-center gap-2 rounded-lg border px-3 font-semibold disabled:opacity-60"
-          >
-            <RefreshCcw size={15} className={isLoading ? 'animate-spin' : ''} />
-            <span className="hidden sm:inline">{t('records.filters.reload')}</span>
-          </button>
         </div>
 
         <RecordsTable

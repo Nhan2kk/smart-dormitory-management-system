@@ -10,6 +10,7 @@ import {
   Skeleton,
   SkeletonPageHeader,
   SkeletonTablePanel,
+  RefreshButton,
 } from '../../../common/components'
 import type { Announcement, AnnouncementRecipient, AnnouncementStatus } from '../../../common/types'
 import { announcementApi } from '../api/notification.api'
@@ -156,7 +157,10 @@ export function NotificationManagementPage() {
         <div>
           <h1 className="text-app text-[22px] font-semibold">{t('adminNotifications.title')}</h1>
         </div>
-        <ExportButton tableId="notifications.management" disabled={loading} />
+        <div className="flex items-center gap-2">
+          <ExportButton tableId="notifications.management" disabled={loading} />
+          <RefreshButton onClick={() => void load()} loading={loading} />
+        </div>
       </header>
 
       <section className="border-app-border bg-surface flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border">

@@ -19,6 +19,7 @@ import {
   Skeleton,
   SkeletonPageHeader,
   SkeletonTablePanel,
+  RefreshButton,
 } from '../../../common/components'
 import { PERMISSIONS } from '../../../common/constants/permissions'
 import { getErrorMessage } from '../../../common/services/interceptor'
@@ -844,6 +845,7 @@ export function AssetsPage() {
               tableId={activeTab === 'beds' ? 'facility-beds' : 'facility-assets'}
             />
           </PermissionGate>
+          <RefreshButton onClick={() => void reload()} loading={isLoading} />
         </div>
       </header>
 
@@ -874,6 +876,7 @@ export function AssetsPage() {
 
       <section className="border-app-border bg-surface flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border">
         <SearchToolbar<AssetAdvancedFilters>
+          inline
           className="border-app-border shrink-0 border-b p-3"
           keyword={search}
           onSearch={(value) => {

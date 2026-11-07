@@ -26,6 +26,7 @@ import {
   Skeleton,
   SkeletonPageHeader,
   SkeletonTablePanel,
+  RefreshButton,
 } from '../../../common/components'
 import { PERMISSIONS } from '../../../common/constants'
 import type {
@@ -142,6 +143,10 @@ export function RegulationsPage() {
             </Button>
           </PermissionGate>
           <ExportButton tableId="regulations.list" disabled={loading} />
+          <RefreshButton
+            onClick={() => void Promise.all([loadCategories(), loadDocuments()])}
+            loading={loading}
+          />
         </div>
       </header>
 
@@ -189,6 +194,7 @@ export function RegulationsPage() {
 
         <div className="border-app-border bg-surface flex min-h-0 min-w-0 flex-col overflow-hidden rounded-xl border">
           <SearchToolbar<{ categoryId: string; status: RegulationStatus | '' }>
+            inline
             className="border-app-border shrink-0 border-b p-3"
             keyword={keyword}
             onSearch={(value) => {

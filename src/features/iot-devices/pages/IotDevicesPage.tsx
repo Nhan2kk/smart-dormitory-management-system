@@ -4,9 +4,12 @@ import { useReportExportSource } from '../../../common/hooks/useReportExportSour
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
+import { Plus } from 'lucide-react'
 import {
+  Button,
   ConfirmDialog,
   PageSkeleton,
+  RefreshButton,
   SkeletonPageHeader,
   SkeletonStatCards,
   SkeletonTablePanel,
@@ -168,7 +171,18 @@ export function IotDevicesPage() {
         <h1 className="text-app flex items-center gap-2 text-[22px] font-semibold">
           {t('iotDevices.title')}
         </h1>
-        <ExportButton tableId="iot-devices.list" disabled={loading} />
+        <div className="flex items-center gap-2">
+          <Button
+            variant="primary"
+            onClick={handleAdd}
+            className="flex items-center gap-1.5 font-semibold"
+          >
+            <Plus size={15} aria-hidden="true" />
+            {t('iotDevices.addDevice')}
+          </Button>
+          <ExportButton tableId="iot-devices.list" disabled={loading} />
+          <RefreshButton onClick={() => void loadData()} loading={loading} />
+        </div>
       </header>
 
       {/* Summary Cards */}
@@ -200,12 +214,9 @@ export function IotDevicesPage() {
           setStatus(s)
           setCurrentPage(0)
         }}
-        onRefresh={() => void loadData()}
-        onAdd={handleAdd}
         onEdit={handleEdit}
         onDelete={handleDeletePrompt}
         onPing={handlePing}
-        loading={loading}
         locale={locale}
       />
 

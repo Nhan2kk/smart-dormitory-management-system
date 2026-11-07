@@ -21,6 +21,7 @@ import {
   SearchToolbar,
   StatCard,
   StatCardGrid,
+  RefreshButton,
 } from '../../../common/components'
 import { PERMISSIONS } from '../../../common/constants'
 import { UtilityReportTable } from '../components/UtilityReportTable'
@@ -60,7 +61,7 @@ export function UtilityReportPage() {
   const formatNumber = useMemo(() => new Intl.NumberFormat(locale), [locale])
   const displayBuilding = (value: string) =>
     value ? t('utilityReport.buildingLabel', { name: value.replace(/^Tòa\s+/i, '') }) : '—'
-  const { data, loading } = useUtilityReport(year)
+  const { data, loading, reload } = useUtilityReport(year)
   const reportRows = data.rows
   const yearOptions = data.availableYears.includes(year)
     ? data.availableYears
@@ -179,9 +180,12 @@ export function UtilityReportPage() {
     <section className="app-scrollbar flex h-full min-h-0 flex-col gap-3 overflow-y-auto text-[13px] xl:overflow-hidden">
       <header className="flex shrink-0 flex-wrap items-center justify-between gap-3">
         <h1 className="text-app text-[22px] font-semibold">{t('utilityReport.title')}</h1>
-        <PermissionGate permission={PERMISSIONS.REPORT_EXPORT}>
-          <ExportButton tableId="reports.utility" variant="secondary" />
-        </PermissionGate>
+        <div className="flex items-center gap-2">
+          <PermissionGate permission={PERMISSIONS.REPORT_EXPORT}>
+            <ExportButton tableId="reports.utility" variant="secondary" />
+          </PermissionGate>
+          <RefreshButton onClick={() => void reload()} loading={loading} />
+        </div>
       </header>
 
       <section className="border-app-border bg-surface shrink-0 rounded-xl border p-3">

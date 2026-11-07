@@ -1,4 +1,5 @@
-import { Megaphone, RefreshCw } from 'lucide-react'
+import { RefreshButton } from '../../../common/components'
+import { Megaphone } from 'lucide-react'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useSearchParams } from 'react-router'
@@ -56,16 +57,7 @@ export function DashboardPage() {
               setSearchParams({ period: 'custom', from, to }, { replace: true })
             }
           />
-          <button
-            type="button"
-            onClick={() => void reload()}
-            disabled={loading}
-            aria-label={t('dashboard.admin.refresh')}
-            title={t('dashboard.admin.refresh')}
-            className="bg-surface-muted text-app-muted hover:text-primary group grid h-9 w-9 shrink-0 place-items-center rounded-xl disabled:opacity-50"
-          >
-            <RefreshCw size={16} />
-          </button>
+          <RefreshButton onClick={() => void reload()} loading={loading} />
         </div>
       </header>
 

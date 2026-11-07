@@ -1,4 +1,4 @@
-import { CheckCircle2, Eye, Hand, RefreshCw } from 'lucide-react'
+import { CheckCircle2, Eye, Hand } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import {
   createActionsColumn,
@@ -25,7 +25,6 @@ interface IotIncidentTableProps {
   onStatusChange: (val: string) => void
   severity: string
   onSeverityChange: (val: string) => void
-  onRefresh: () => void
   onViewDetail: (incident: IotIncident) => void
   onAcknowledge: (incident: IotIncident) => void
   onResolve: (incident: IotIncident) => void
@@ -47,7 +46,6 @@ export function IotIncidentTable({
   onStatusChange,
   severity,
   onSeverityChange,
-  onRefresh,
   onViewDetail,
   onAcknowledge,
   onResolve,
@@ -189,6 +187,7 @@ export function IotIncidentTable({
       {/* Filter and Search Bar */}
       <div className="flex shrink-0 flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
         <SearchToolbar<{ status: string; severity: string }>
+          inline
           keyword={roomCode}
           onSearch={onRoomCodeChange}
           placeholder={t('iotIncidents.table.searchRoom')}
@@ -236,7 +235,7 @@ export function IotIncidentTable({
           )}
         />
 
-        {/* Live Status and Refresh */}
+        {/* Live Status */}
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-1.5 text-[13px] font-medium">
             <span
@@ -252,16 +251,6 @@ export function IotIncidentTable({
               )}
             </span>
           </div>
-
-          <button
-            type="button"
-            onClick={onRefresh}
-            disabled={loading}
-            className="flex items-center gap-1 text-[13px] rounded-lg border border-app-border bg-surface px-3 py-1.5 font-semibold text-app hover:bg-surface-muted disabled:opacity-50"
-          >
-            <RefreshCw size={13} className={loading ? 'animate-spin' : ''} />
-            {t('iotIncidents.table.refresh')}
-          </button>
         </div>
       </div>
 

@@ -1,9 +1,9 @@
-import { ArrowLeftRight, HandCoins, LogOut, RefreshCcw, Wallet } from 'lucide-react'
+import { ArrowLeftRight, HandCoins, LogOut, Wallet } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
 import {
-  Button,
+  RefreshButton,
   PageSkeleton,
   SearchDateRange,
   SearchSelect,
@@ -99,16 +99,8 @@ export function RefundLogsPage() {
       <header className="flex h-14 shrink-0 items-center justify-between gap-2">
         <h1 className="text-app text-[22px] font-semibold">{t('refundLogs.title')}</h1>
         <div className="flex items-center gap-2">
-          <Button
-            variant="secondary"
-            onClick={() => void load()}
-            disabled={loading}
-            className="flex items-center justify-center gap-2"
-          >
-            <RefreshCcw size={15} className={loading ? 'animate-spin' : ''} />
-            {t('refundLogs.refresh')}
-          </Button>
           <ExportButton tableId="refund-logs.list" disabled={loading} />
+          <RefreshButton onClick={() => void load()} loading={loading} />
         </div>
       </header>
 
@@ -167,6 +159,7 @@ export function RefundLogsPage() {
 
       <section className="border-app-border bg-surface flex min-h-[520px] flex-1 flex-col overflow-hidden rounded-xl border xl:min-h-0">
         <SearchToolbar<Filters>
+          inline
           className="border-app-border shrink-0 border-b p-3"
           keyword={keyword}
           onSearch={(value) => {

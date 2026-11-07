@@ -17,6 +17,7 @@ import {
   SkeletonTablePanel,
   StatCard,
   StatCardGrid,
+  RefreshButton,
 } from '../../../common/components'
 import { PERMISSIONS } from '../../../common/constants/permissions'
 import { useDebounce } from '../../../common/hooks/useDebounce'
@@ -144,6 +145,7 @@ export function PaymentManagementPage() {
     totalElements: billTotalElements,
     isLoading: isBillsLoading,
     error: billsError,
+    reload: reloadBills,
   } = useBillsAdmin({
     page: page - 1,
     size: pageSize,
@@ -164,10 +166,12 @@ export function PaymentManagementPage() {
     dateFrom: ledgerQuery.dateFrom,
     dateTo: ledgerQuery.dateTo,
   }
-  const summary: ReceivableSummary =
-    useRemoteResource(JSON.stringify(summaryQuery), tab === 'receivables', () =>
-      paymentApi.summarizeReceivables(summaryQuery),
-    ).data ?? EMPTY_SUMMARY
+  const summaryResource = useRemoteResource(
+    JSON.stringify(summaryQuery),
+    tab === 'receivables',
+    () => paymentApi.summarizeReceivables(summaryQuery),
+  )
+  const summary: ReceivableSummary = summaryResource.data ?? EMPTY_SUMMARY
 
   // Đếm giao dịch đối soát; tải cả khi ở tab khác để hiện số giao dịch cần xử lý trên tab.
   const reconciliationSummaryResource = useRemoteResource<ReconciliationSummary>(
@@ -262,6 +266,25 @@ export function PaymentManagementPage() {
 
   // Lần tải đầu đã xong; trước đó cả trang là khung chờ.
   const ready = useFirstLoad(receivables.isLoading)
+
+  // Tải lại dữ liệu của tab đang mở (kèm thẻ thống kê của tab đó).
+  const tabLoading = {
+    receivables: receivables.isLoading,
+    transactions: transactions.isLoading,
+    bills: isBillsLoading,
+    reconciliation: reconciliation.isLoading,
+  }[tab]
+  const reloadTab = () => {
+    if (tab === 'receivables') {
+      receivables.reload()
+      summaryResource.reload()
+    } else if (tab === 'transactions') transactions.reload()
+    else if (tab === 'bills') void reloadBills()
+    else {
+      reconciliation.reload()
+      reconciliationSummaryResource.reload()
+    }
+  }
   if (!ready)
     return (
       <PageSkeleton className="app-scrollbar flex h-full min-h-0 flex-col gap-3 overflow-y-auto text-[13px] xl:overflow-hidden">
@@ -284,9 +307,12 @@ export function PaymentManagementPage() {
     <div className="app-scrollbar flex h-full min-h-0 flex-col gap-3 overflow-y-auto text-[13px] xl:overflow-hidden">
       <header className="flex shrink-0 items-center justify-between gap-3">
         <h1 className="text-app text-[22px] font-semibold">{t('paymentManagement.title')}</h1>
-        <PermissionGate permission={PERMISSIONS.BILL_MANAGE}>
-          <ExportButton tableId={`payments.${tab}`} />
-        </PermissionGate>
+        <div className="flex items-center gap-2">
+          <PermissionGate permission={PERMISSIONS.BILL_MANAGE}>
+            <ExportButton tableId={`payments.${tab}`} />
+          </PermissionGate>
+          <RefreshButton onClick={reloadTab} loading={tabLoading} />
+        </div>
       </header>
 
       <nav
@@ -308,6 +334,7 @@ export function PaymentManagementPage() {
 
       <section className="border-app-border bg-surface shrink-0 rounded-xl border p-3">
         <SearchToolbar<PaymentFilters>
+          inline
           keyword={keyword}
           onSearch={(value) => {
             setKeyword(value)

@@ -2,12 +2,12 @@ import { TabButton } from '../../../common/components/Tabs'
 import { DateTimePicker } from '../../../common/components/DateTimePicker'
 import {
   PageSkeleton,
+  RefreshButton,
   SearchSelect,
   Skeleton,
   SkeletonPageHeader,
   SkeletonTablePanel,
 } from '../../../common/components'
-import { RefreshCw } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
@@ -163,7 +163,10 @@ export function RoomUtilityManagementPanel() {
         <div className="flex items-center gap-3">
           <h1 className="text-app text-[22px] font-semibold">{t('roomUtility.title')}</h1>
         </div>
-        {tab === 'bills' && <ExportButton tableId="payments.room-utility-bills" />}
+        <div className="flex items-center gap-2">
+          {tab === 'bills' && <ExportButton tableId="payments.room-utility-bills" />}
+          <RefreshButton onClick={() => void load()} loading={loading} />
+        </div>
       </header>
       <div className="flex shrink-0 flex-wrap items-end gap-3">
         <div className="w-full sm:w-56">
@@ -198,19 +201,6 @@ export function RoomUtilityManagementPanel() {
             ]}
           />
         </div>
-        <button
-          type="button"
-          onClick={() => void load()}
-          disabled={loading}
-          aria-label={t('roomUtility.refresh')}
-          title={t('roomUtility.refresh')}
-          className="border-app-border bg-surface text-primary focus-token ml-auto grid h-10 w-10 shrink-0 place-items-center rounded-lg border disabled:opacity-50"
-        >
-          <RefreshCw
-            size={18}
-            className={loading ? 'animate-spin motion-reduce:animate-none' : ''}
-          />
-        </button>
       </div>
       {roomId && (
         <div className="max-h-[45vh] shrink-0 overflow-auto">
@@ -283,11 +273,7 @@ export function RoomUtilityManagementPanel() {
       )}
       <div className="border-app-border flex shrink-0 overflow-x-auto border-b" role="tablist">
         {TABS.map((item) => (
-          <TabButton
-            key={item}
-            onClick={() => setTab(item)}
-            active={tab === item}
-          >
+          <TabButton key={item} onClick={() => setTab(item)} active={tab === item}>
             {t(`roomUtility.tabs.${item}`)}
             {counts[item] > 0 && (
               <span

@@ -14,6 +14,7 @@ import {
   SkeletonTablePanel,
   StatCard,
   StatCardGrid,
+  RefreshButton,
 } from '../../../common/components'
 import { useFirstLoad } from '../../../common/hooks/useFirstLoad'
 import { PERMISSIONS } from '../../../common/constants'
@@ -158,6 +159,7 @@ export function StudentList() {
             <PermissionGate permission={PERMISSIONS.STUDENT_EXPORT}>
               <ExportButton tableId="management-students" type="button" variant="sidebar" />
             </PermissionGate>
+            <RefreshButton onClick={() => void reload()} loading={isLoading} />
           </div>
         </div>
 

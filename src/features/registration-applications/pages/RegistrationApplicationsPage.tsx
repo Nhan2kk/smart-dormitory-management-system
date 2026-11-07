@@ -9,6 +9,7 @@ import {
   SearchToolbar,
   SkeletonPageHeader,
   SkeletonTablePanel,
+  RefreshButton,
 } from '../../../common/components'
 import { PERMISSIONS } from '../../../common/constants'
 import { hasPermission } from '../../../common/utils/permission'
@@ -127,13 +128,15 @@ export function RegistrationApplicationsPage() {
 
   return (
     <section className="flex h-full min-h-0 flex-col gap-3 text-[13px]">
-      <header className="flex h-14 shrink-0 items-center">
+      <header className="flex h-14 shrink-0 items-center justify-between gap-3">
         <h1 className="text-app text-[22px] font-semibold">
           {t('registrationApplications.title')}
         </h1>
+        <RefreshButton onClick={() => void load()} loading={loading} />
       </header>
       <div className="border-app-border bg-surface flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border">
         <SearchToolbar<{ campaign: string; room: string }>
+          inline
           className="border-app-border shrink-0 border-b p-3"
           keyword={keyword}
           onSearch={(value) => {

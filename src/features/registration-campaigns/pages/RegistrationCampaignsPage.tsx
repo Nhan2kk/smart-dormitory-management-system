@@ -21,6 +21,7 @@ import {
   SkeletonList,
   SkeletonPageHeader,
   SkeletonTablePanel,
+  RefreshButton,
 } from '../../../common/components'
 import type { BuildingRecord, RegistrationCampaign } from '../../../common/types'
 import { buildingApi } from '../../buildings/api/building.api'
@@ -261,6 +262,7 @@ export function RegistrationCampaignsPage() {
           {tab === 'list' && (
             <ExportButton tableId="registration-campaigns.list" disabled={loading} />
           )}
+          <RefreshButton onClick={reload} loading={loading} />
         </div>
       </header>
 
@@ -274,6 +276,7 @@ export function RegistrationCampaignsPage() {
 
       <section className="border-app-border bg-surface flex min-h-[560px] flex-1 flex-col overflow-hidden rounded-xl border xl:min-h-0">
         <SearchToolbar<{ status: string; fromDate: string; toDate: string }>
+          inline
           className="border-app-border shrink-0 border-b p-3"
           keyword={keyword}
           onSearch={(value) => {

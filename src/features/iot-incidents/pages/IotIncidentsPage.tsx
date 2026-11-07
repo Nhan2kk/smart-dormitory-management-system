@@ -25,6 +25,7 @@ import {
   SkeletonPageHeader,
   SkeletonStatCards,
   SkeletonTablePanel,
+  RefreshButton,
 } from '../../../common/components'
 import { useFirstLoad } from '../../../common/hooks/useFirstLoad'
 
@@ -243,7 +244,10 @@ export function IotIncidentsPage() {
       {/* Page Title */}
       <header className="shrink-0 h-14 flex items-center justify-between gap-3">
         <h1 className="text-app text-[22px] font-semibold">{t('iotIncidents.title')}</h1>
-        <ExportButton tableId="iot-incidents.list" disabled={loading} />
+        <div className="flex items-center gap-2">
+          <ExportButton tableId="iot-incidents.list" disabled={loading} />
+          <RefreshButton onClick={() => void loadIncidents()} loading={loading} />
+        </div>
       </header>
 
       {/* KPI Summary Cards */}
@@ -270,7 +274,6 @@ export function IotIncidentsPage() {
         onStatusChange={setStatus}
         severity={severity}
         onSeverityChange={setSeverity}
-        onRefresh={() => void loadIncidents()}
         onViewDetail={handleOpenDetail}
         onAcknowledge={(inc) => void handleAcknowledge(inc.id)}
         onResolve={handleOpenDetail}

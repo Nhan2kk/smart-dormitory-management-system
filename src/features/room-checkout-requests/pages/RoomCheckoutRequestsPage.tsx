@@ -27,6 +27,7 @@ import {
   SearchToolbar,
   SkeletonPageHeader,
   SkeletonTablePanel,
+  RefreshButton,
 } from '../../../common/components'
 import { PERMISSIONS } from '../../../common/constants/permissions'
 import { useDebounce } from '../../../common/hooks/useDebounce'
@@ -260,7 +261,10 @@ export function RoomCheckoutRequestsPage() {
     <div className="app-scrollbar flex h-full min-h-0 flex-col gap-3 overflow-y-auto text-[13px] xl:overflow-hidden">
       <header className="flex shrink-0 items-center justify-between gap-3">
         <h1 className="text-app text-[22px] font-semibold">{t('roomCheckout.title')}</h1>
-        <ExportButton tableId="room-checkout-requests.list" disabled={isLoading} />
+        <div className="flex items-center gap-2">
+          <ExportButton tableId="room-checkout-requests.list" disabled={isLoading} />
+          <RefreshButton onClick={() => void reload()} loading={isLoading} />
+        </div>
       </header>
 
       <div className="flex min-h-0 flex-1 flex-col">

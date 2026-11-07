@@ -13,6 +13,7 @@ import {
   StatCard,
   StatCardGrid,
   TabButton,
+  RefreshButton,
 } from '../../../common/components'
 import {
   ManagementDialog,
@@ -157,6 +158,7 @@ export function EmployeesPage() {
               <Upload size={16} />
               {t('imports.open')}
             </Button>
+            <RefreshButton onClick={() => void reload()} loading={loading} />
           </div>
         </header>
         <StatCardGrid count={4}>
@@ -175,6 +177,7 @@ export function EmployeesPage() {
         </StatCardGrid>
         <div className="border-app-border bg-surface flex flex-none flex-col overflow-visible rounded-xl border shadow-sm md:min-h-0 md:flex-1 md:overflow-hidden">
           <SearchToolbar<Pick<EmployeeSearch, 'role' | 'buildingId'>>
+            inline
             className="border-app-border shrink-0 border-b px-4 py-3"
             keyword={query.keyword}
             onSearch={(keyword) => setQuery((current) => ({ ...current, keyword, page: 0 }))}

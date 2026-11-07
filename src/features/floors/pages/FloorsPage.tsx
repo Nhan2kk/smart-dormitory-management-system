@@ -35,6 +35,7 @@ import {
   SkeletonTablePanel,
   StatCard,
   StatCardGrid,
+  RefreshButton,
 } from '../../../common/components'
 import { DetailDialog } from '../../../common/components/DetailDialog'
 import { PERMISSIONS } from '../../../common/constants/permissions'
@@ -899,7 +900,6 @@ export function FloorsPage() {
   const { t } = useTranslation()
   const [search, setSearch] = useState('')
   const [buildingFilter, setBuildingFilter] = useState('all')
-  const [statusFilter, setStatusFilter] = useState('active')
   const [genderFilter, setGenderFilter] = useState('all')
   const [activeTab, setActiveTab] = useState<
     'all' | 'active' | 'empty' | 'maintenance' | 'disabled'
@@ -910,7 +910,7 @@ export function FloorsPage() {
   const [pageSize, setPageSize] = useState(20)
   const [sort, setSort] = useState<DataTableSort>(null)
 
-  const queryStatus = activeTab === 'all' ? (statusFilter === 'all' ? '' : statusFilter) : activeTab
+  const queryStatus = activeTab === 'all' ? '' : activeTab
 
   const { floors, totalElements, isLoading, reload } = useFloors({
     page: currentPage - 1,
@@ -1043,6 +1043,7 @@ export function FloorsPage() {
                 className="flex items-center gap-2 rounded-xl border border-app-border bg-surface px-4 py-2.5 text-[13px] font-medium text-app-muted transition hover:bg-surface-muted"
               />
             </PermissionGate>
+            <RefreshButton onClick={() => void reload()} loading={isLoading} />
           </div>
         </div>
 
@@ -1086,7 +1087,8 @@ export function FloorsPage() {
 
             {/* Table card */}
             <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-app-border bg-surface shadow-sm">
-              <SearchToolbar<{ building: string; status: string; gender: string }>
+              <SearchToolbar<{ building: string; gender: string }>
+                inline
                 className="shrink-0 border-b border-app-border px-4 py-3"
                 keyword={search}
                 onSearch={(value) => {
@@ -1094,11 +1096,10 @@ export function FloorsPage() {
                   setCurrentPage(1)
                 }}
                 placeholder={t('facilities.floors.searchPlaceholder')}
-                filters={{ building: buildingFilter, status: statusFilter, gender: genderFilter }}
-                defaultFilters={{ building: 'all', status: 'active', gender: 'all' }}
+                filters={{ building: buildingFilter, gender: genderFilter }}
+                defaultFilters={{ building: 'all', gender: 'all' }}
                 onApply={(next) => {
                   setBuildingFilter(next.building)
-                  setStatusFilter(next.status)
                   setGenderFilter(next.gender)
                   setCurrentPage(1)
                 }}
@@ -1111,9 +1112,6 @@ export function FloorsPage() {
                             buildings.find((b) => b.id === buildingFilter)?.name ?? buildingFilter,
                         },
                       ]
-                    : []),
-                  ...(statusFilter !== 'all'
-                    ? [{ key: 'status' as const, label: t(`facilities.floors.${statusFilter}`) }]
                     : []),
                   ...(genderFilter !== 'all'
                     ? [
@@ -1133,17 +1131,6 @@ export function FloorsPage() {
                       options={[
                         { value: 'all', label: t('facilities.floors.allBuildings') },
                         ...buildings.map((b) => ({ value: b.id, label: b.name })),
-                      ]}
-                    />
-                    <SearchSelect
-                      label={t('searchToolbar.fields.status')}
-                      value={draft.status}
-                      onChange={(value) => setField('status', value)}
-                      options={[
-                        { value: 'all', label: t('facilities.floors.allStatuses') },
-                        { value: 'active', label: t('facilities.floors.active') },
-                        { value: 'empty', label: t('facilities.floors.empty') },
-                        { value: 'maintenance', label: t('facilities.floors.maintenance') },
                       ]}
                     />
                     <SearchSelect

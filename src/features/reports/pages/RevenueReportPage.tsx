@@ -25,6 +25,7 @@ import {
   SearchToolbar,
   StatCard,
   StatCardGrid,
+  RefreshButton,
 } from '../../../common/components'
 import { PERMISSIONS } from '../../../common/constants'
 import { RevenueCategoryTable, RevenueTopRoomsTable } from '../components/RevenueReportTables'
@@ -67,7 +68,7 @@ export function RevenueReportPage() {
   const currency = (value: number) => `${formatter.format(value)} ${t('revenueReport.currency')}`
   const displayBuilding = (value: string) =>
     value ? t('revenueReport.buildingLabel', { name: value.replace(/^Tòa\s+/i, '') }) : '—'
-  const { data } = useAcademicYearReport(
+  const { data, loading, reload } = useAcademicYearReport(
     reportApi.revenue,
     academicYear,
     EMPTY_REPORT,
@@ -195,16 +196,17 @@ export function RevenueReportPage() {
     <section className="app-scrollbar flex h-full min-h-0 flex-col gap-3 overflow-y-auto text-[13px] xl:overflow-hidden">
       <header className="flex shrink-0 flex-wrap items-center justify-between gap-3">
         <h1 className="text-app text-[22px] font-semibold">{t('revenueReport.title')}</h1>
-        <PermissionGate permission={PERMISSIONS.REPORT_EXPORT}>
-          <div className="flex gap-2">
+        <div className="flex items-center gap-2">
+          <PermissionGate permission={PERMISSIONS.REPORT_EXPORT}>
             <Button variant="secondary" onClick={printReport}>
               <span className="flex items-center gap-2">
                 <Printer size={16} /> {t('revenueReport.exportPdf')}
               </span>
             </Button>
             <ExportButton tableId="reports.revenue-category" variant="secondary" />
-          </div>
-        </PermissionGate>
+          </PermissionGate>
+          <RefreshButton onClick={() => void reload()} loading={loading} />
+        </div>
       </header>
 
       <section className="border-app-border bg-surface shrink-0 rounded-xl border p-3">
