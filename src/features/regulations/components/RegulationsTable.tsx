@@ -1,7 +1,7 @@
 import { downloadFile } from '../../../common/components/FilePreview/file-preview.utils'
 import { useAppStore } from '../../../app/store'
 import { FilePreviewLink } from '../../../common/components/FilePreview/FilePreview'
-import { CheckCircle2, Download, FileText, LoaderCircle, Pencil, Trash2 } from 'lucide-react'
+import { Download, FileText, Pencil, Trash2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { createActionsColumn, DataTable } from '../../../common/components'
 import { PERMISSIONS } from '../../../common/constants'
@@ -180,15 +180,7 @@ function StatusBadge({
           ? 'soft-warning'
           : 'bg-surface-muted text-app-muted'
   return (
-    <span
-      title={error ?? undefined}
-      className={`status-badge inline-flex items-center gap-1.5 ${tone}`}
-    >
-      {status === 'PROCESSING' ? (
-        <LoaderCircle size={13} className="animate-spin" />
-      ) : status === 'PUBLISHED' ? (
-        <CheckCircle2 size={13} />
-      ) : null}
+    <span title={error ?? undefined} className={`status-badge ${tone}`}>
       {label}
     </span>
   )

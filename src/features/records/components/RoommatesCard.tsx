@@ -1,4 +1,4 @@
-import { BedDouble, Crown, RefreshCw, Users } from 'lucide-react'
+import { BedDouble, RefreshCw, Users } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Skeleton } from '../../../common/components/Motion'
@@ -112,10 +112,9 @@ export function RoommatesCard({ roomKey }: RoommatesCardProps) {
                   )}
                   {roommate.representative && (
                     <span
-                      className="soft-warning status-badge flex shrink-0 items-center gap-1"
+                      className="soft-warning status-badge shrink-0"
                       title={t('records.student.roommates.representative')}
                     >
-                      <Crown size={11} />
                       {t('records.student.roommates.representative')}
                     </span>
                   )}

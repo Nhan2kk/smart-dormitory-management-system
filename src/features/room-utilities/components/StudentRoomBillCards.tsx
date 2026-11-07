@@ -2,12 +2,7 @@ import { Droplets, ReceiptText, Zap } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { AnimatedNumber, SkeletonMobileCards } from '../../../common/components'
 import type { RoomUtilityBill } from '../../../common/types'
-import {
-  STAGE_STYLE,
-  formatMoney,
-  formatVnDate,
-  formatVnDateTime,
-} from '../utils/bill-stage'
+import { STAGE_STYLE, formatMoney, formatVnDate, formatVnDateTime } from '../utils/bill-stage'
 
 /**
  * Danh sách hóa đơn điện nước phòng dạng thẻ cho trang sinh viên (khung hẹp cạnh lịch tiêu thụ).
@@ -61,7 +56,6 @@ export function StudentRoomBillCards({
     <ul className="motion-stagger flex flex-col gap-2 p-3">
       {rows.map((bill) => {
         const style = STAGE_STYLE[bill.stage]
-        const Icon = style.icon
         const paid = bill.status === 'PAID'
         return (
           <li key={bill.id} className="border-app-border bg-surface rounded-xl border p-3">
@@ -84,8 +78,7 @@ export function StudentRoomBillCards({
                   </span>
                 </p>
               </div>
-              <span className={`status-badge ${style.tone} inline-flex items-center gap-1`}>
-                <Icon size={13} aria-hidden="true" />
+              <span className={`status-badge ${style.tone}`}>
                 {t(`roomUtility.stages.${bill.stage}`)}
               </span>
             </div>

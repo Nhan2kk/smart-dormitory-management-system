@@ -123,11 +123,9 @@ export function RoomUtilityBills({
       header: t('roomUtility.stage'),
       render: (r) => {
         const style = STAGE_STYLE[r.stage]
-        const Icon = style.icon
         return (
           <span className="flex flex-col items-start gap-1">
-            <span className={`status-badge ${style.tone} inline-flex items-center gap-1`}>
-              <Icon size={13} aria-hidden="true" />
+            <span className={`status-badge ${style.tone}`}>
               {t(`roomUtility.stages.${r.stage}`)}
             </span>
             {r.stage === 'UNPAID' && r.overdueDays > 0 && (

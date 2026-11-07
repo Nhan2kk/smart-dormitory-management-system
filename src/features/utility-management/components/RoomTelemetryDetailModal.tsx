@@ -1,7 +1,6 @@
 import {
   Activity,
   AlertTriangle,
-  CheckCircle2,
   Clock,
   Droplets,
   Gauge,
@@ -167,12 +166,12 @@ export function RoomTelemetryDetailModal({
                   {t('utilityManagement.detail.title', { room: roomCode })}
                 </h2>
                 {data?.hasAnomaly ? (
-                  <span className="soft-danger status-badge text-xs flex items-center gap-1 font-semibold">
-                    <AlertTriangle size={13} /> {t('utilityManagement.status.anomaly')}
+                  <span className="soft-danger status-badge text-xs font-semibold">
+                    {t('utilityManagement.status.anomaly')}
                   </span>
                 ) : data ? (
-                  <span className="soft-success status-badge text-xs flex items-center gap-1 font-semibold">
-                    <CheckCircle2 size={13} /> {t('utilityManagement.status.normal')}
+                  <span className="soft-success status-badge text-xs font-semibold">
+                    {t('utilityManagement.status.normal')}
                   </span>
                 ) : null}
               </div>

@@ -6,8 +6,6 @@ import {
   Building2,
   CalendarDays,
   Check,
-  CheckCircle2,
-  Clock,
   Copy,
   DoorOpen,
   Eye,
@@ -253,13 +251,11 @@ export function StudentResidencyRecordPage() {
             {!hasLoaded ? (
               <Skeleton className="h-6 w-28 rounded-full" />
             ) : activeRecord ? (
-              <span className="soft-success status-badge text-[13px] flex items-center gap-1">
-                <CheckCircle2 size={13} />
+              <span className="soft-success status-badge text-[13px]">
                 {t('records.student.statusActive')}
               </span>
             ) : (
-              <span className="soft-danger status-badge text-[13px] flex items-center gap-1">
-                <Clock size={13} />
+              <span className="soft-danger status-badge text-[13px]">
                 {t('records.student.statusInactive')}
               </span>
             )}
