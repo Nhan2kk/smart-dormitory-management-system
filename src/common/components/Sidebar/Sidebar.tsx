@@ -94,16 +94,10 @@ export function Sidebar({
   // Nhãn tên/vai trò của logo và tài khoản: ẩn hẳn trong dock để dock gọn.
   const identityVisibility = dock ? 'hidden' : labelVisibility
   const [accountMenuOpen, setAccountMenuOpen] = useState(false)
-  const [expandedItem, setExpandedItem] = useState<string | null>(() => {
-    return (
-      items.find((item) =>
-        item.children?.some(
-          (child) =>
-            location.pathname === child.path || location.pathname.startsWith(`${child.path}/`),
-        ),
-      )?.id ?? null
-    )
-  })
+  const [expandedItem, setExpandedItem] = useState<string | null>(
+    () =>
+      items.find((item) => item.children?.some((child) => child.id === activeItem?.id))?.id ?? null,
+  )
   const [flyout, setFlyout] = useState<FlyoutState | null>(null)
   const [tooltip, setTooltip] = useState<TooltipState | null>(null)
   // Chỉ còn biểu tượng (không thấy nhãn): mục không có menu con hiện tooltip khi rê chuột/focus.
@@ -233,12 +227,10 @@ export function Sidebar({
     setAccountMenuOpen(false)
   }
 
-  const isParentActive = (item: SidebarNavigationItem): boolean => {
-    if (!item.children) return false
-    return item.children.some(
-      (child) => location.pathname === child.path || location.pathname.startsWith(child.path + '/'),
-    )
-  }
+  // Nhóm cha sáng khi mục con cụ thể nhất đang mở thuộc nhóm đó (không so tiền tố đường dẫn, vì
+  // /utilities/room-bills cũng bắt đầu bằng /utilities của nhóm khác).
+  const isParentActive = (item: SidebarNavigationItem): boolean =>
+    item.children?.some((child) => child.id === activeItem?.id) ?? false
 
   const renderItem = (item: SidebarNavigationItem) => {
     const Icon = item.icon
