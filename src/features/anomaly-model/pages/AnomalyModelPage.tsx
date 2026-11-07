@@ -95,7 +95,7 @@ export function AnomalyModelPage() {
   const { t, i18n } = useTranslation()
   const { notify } = useAppStore()
   const { user } = useAuthStore()
-  const canRetrain = hasPermission(user, PERMISSIONS.IOT_MANAGE)
+  const canRetrain = hasPermission(user, PERMISSIONS.ANOMALY_MODEL_RETRAIN)
   const locale = localeOf(i18n.resolvedLanguage)
 
   const [status, setStatus] = useState<AnomalyModelStatus | null>(null)

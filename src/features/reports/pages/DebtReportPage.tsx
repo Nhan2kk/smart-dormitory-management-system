@@ -200,7 +200,7 @@ export function DebtReportPage() {
       <header className="flex shrink-0 flex-wrap items-center justify-between gap-3">
         <h1 className="text-app text-[22px] font-semibold">{t('debtReport.title')}</h1>
         <div className="flex items-center gap-2">
-          <PermissionGate permission={PERMISSIONS.REPORT_EXPORT}>
+          <PermissionGate permission={PERMISSIONS.REPORT_DEBT_EXPORT}>
             <ExportButton tableId="reports.debt" variant="secondary" />
           </PermissionGate>
           <RefreshButton onClick={() => void reload()} loading={loading} />

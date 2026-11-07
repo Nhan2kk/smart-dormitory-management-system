@@ -34,7 +34,7 @@ export function IotIncidentsPage() {
   const { t } = useTranslation()
   const { notify } = useAppStore()
   const { user, session } = useAuthStore()
-  const canManage = hasPermission(user, PERMISSIONS.IOT_MANAGE)
+  const canManage = hasPermission(user, PERMISSIONS.AI_ALERT_PROCESS)
 
   const [incidents, setIncidents] = useState<IotIncident[]>([])
   const [totalItems, setTotalItems] = useState(0)

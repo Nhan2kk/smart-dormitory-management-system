@@ -43,7 +43,7 @@ export async function login(input: Omit<AuthLoginInput, 'rememberMe'>) {
           'bang_dieu_khien.xem',
           'sinh_vien.xem',
           'sinh_vien.cap_nhat',
-          'co_so_vat_chat.xem',
+          'phong.xem',
           'ho_so_cu_tru.xem',
           'dang_ky.xem',
           'nhan_phong.xem',

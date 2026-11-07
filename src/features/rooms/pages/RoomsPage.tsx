@@ -150,7 +150,7 @@ function RoomDetailPanel({
   const [isSaving, setIsSaving] = useState(false)
 
   const { user } = useAuthStore()
-  const canManage = hasPermission(user, PERMISSIONS.FACILITY_MANAGE)
+  const canManage = hasPermission(user, PERMISSIONS.ROOM_MANAGE)
   const [eligibility, setEligibility] = useState<RoomDeletability | null>(null)
   useEffect(() => {
     if (!canManage) return
@@ -251,7 +251,7 @@ function RoomDetailPanel({
           </p>
         </div>
         <div className="flex items-center gap-1">
-          <PermissionGate permission={PERMISSIONS.FACILITY_MANAGE}>
+          <PermissionGate permission={PERMISSIONS.ROOM_MANAGE}>
             <button
               type="button"
               onClick={handleDelete}
@@ -349,7 +349,7 @@ function RoomDetailPanel({
                 <h3 className="text-sm font-semibold text-app">
                   {t('facilities.rooms.detailPanel.basicInfo')}
                 </h3>
-                <PermissionGate permission={PERMISSIONS.FACILITY_MANAGE}>
+                <PermissionGate permission={PERMISSIONS.ROOM_MANAGE}>
                   <button
                     type="button"
                     onClick={() => setIsEditing(!isEditing)}
@@ -487,7 +487,7 @@ function RoomDetailPanel({
                       </select>
                     ) : (
                       <PermissionGate
-                        permission={PERMISSIONS.FACILITY_MANAGE}
+                        permission={PERMISSIONS.ROOM_MANAGE}
                         fallback={
                           <span className={`status-badge ${STATUS_MAP(t)[editData.status].cls}`}>
                             {STATUS_MAP(t)[editData.status].label}
@@ -826,7 +826,7 @@ export function RoomsPage() {
   const { t } = useTranslation()
   const { notify } = useAppStore()
   const { user } = useAuthStore()
-  const canManage = hasPermission(user, PERMISSIONS.FACILITY_MANAGE)
+  const canManage = hasPermission(user, PERMISSIONS.ROOM_MANAGE)
   const [selectedKeys, setSelectedKeys] = useState<(string | number)[]>([])
   const [importing, setImporting] = useState(false)
   const [batchIds, setBatchIds] = useState<string[]>([])
@@ -998,7 +998,7 @@ export function RoomsPage() {
             </h1>
           </div>
           <div className="app-page-actions flex flex-wrap items-center justify-end gap-2">
-            <PermissionGate permission={PERMISSIONS.FACILITY_MANAGE}>
+            <PermissionGate permission={PERMISSIONS.ROOM_MANAGE}>
               <button
                 type="button"
                 onClick={() => setShowAddModal(true)}
@@ -1015,7 +1015,7 @@ export function RoomsPage() {
                 {t('imports.open')}
               </button>
             </PermissionGate>
-            <PermissionGate permission={PERMISSIONS.FACILITY_MANAGE}>
+            <PermissionGate permission={PERMISSIONS.ROOM_MANAGE}>
               <ExportButton
                 tableId="facility-rooms"
                 disabled={isLoading}

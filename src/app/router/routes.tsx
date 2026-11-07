@@ -154,12 +154,16 @@ export const appRoutes: RouteObject[] = [
                     path: ROUTE_SEGMENTS.facilities,
                     children: [
                       {
-                        element: <RequirePermission permission={PERMISSIONS.FACILITY_READ} />,
-                        children: [
-                          { path: ROUTE_SEGMENTS.buildings, Component: BuildingsPage },
-                          { path: ROUTE_SEGMENTS.floors, Component: FloorsPage },
-                          { path: ROUTE_SEGMENTS.rooms, Component: RoomsPage },
-                        ],
+                        element: <RequirePermission permission={PERMISSIONS.BUILDING_READ} />,
+                        children: [{ path: ROUTE_SEGMENTS.buildings, Component: BuildingsPage }],
+                      },
+                      {
+                        element: <RequirePermission permission={PERMISSIONS.FLOOR_READ} />,
+                        children: [{ path: ROUTE_SEGMENTS.floors, Component: FloorsPage }],
+                      },
+                      {
+                        element: <RequirePermission permission={PERMISSIONS.ROOM_READ} />,
+                        children: [{ path: ROUTE_SEGMENTS.rooms, Component: RoomsPage }],
                       },
                       {
                         element: <RequirePermission permission={PERMISSIONS.ASSET_READ} />,
@@ -168,21 +172,20 @@ export const appRoutes: RouteObject[] = [
                     ],
                   },
                   {
-                    element: <RequirePermission permission={PERMISSIONS.IOT_READ} />,
+                    element: <RequirePermission permission={PERMISSIONS.UTILITY_INFO_READ} />,
                     children: [
                       {
                         path: ROUTE_SEGMENTS.utilityManagement,
                         Component: UtilityManagementPage,
                       },
-                      { path: ROUTE_SEGMENTS.iot, Component: IotDevicesPage },
                     ],
                   },
                   {
-                    element: (
-                      <RequireAnyPermission
-                        permissions={[PERMISSIONS.BILL_MANAGE, PERMISSIONS.IOT_MANAGE]}
-                      />
-                    ),
+                    element: <RequirePermission permission={PERMISSIONS.IOT_READ} />,
+                    children: [{ path: ROUTE_SEGMENTS.iot, Component: IotDevicesPage }],
+                  },
+                  {
+                    element: <RequirePermission permission={PERMISSIONS.ROOM_UTILITY_BILL_READ} />,
                     children: [
                       { path: ROUTE_SEGMENTS.roomUtilityBills, Component: RoomUtilityBillsPage },
                     ],
@@ -194,11 +197,7 @@ export const appRoutes: RouteObject[] = [
                     ],
                   },
                   {
-                    element: (
-                      <RequireAnyPermission
-                        permissions={[PERMISSIONS.AI_READ, PERMISSIONS.IOT_READ]}
-                      />
-                    ),
+                    element: <RequirePermission permission={PERMISSIONS.AI_READ} />,
                     children: [
                       { path: ROUTE_SEGMENTS.aiAlerts, Component: IotIncidentsPage },
                       { path: ROUTE_SEGMENTS.iotIncidents, Component: IotIncidentsPage },
@@ -211,31 +210,49 @@ export const appRoutes: RouteObject[] = [
                   },
                   {
                     path: ROUTE_SEGMENTS.reports,
-                    element: <RequirePermission permission={PERMISSIONS.REPORT_READ} />,
+                    element: (
+                      <RequireAnyPermission
+                        permissions={[
+                          PERMISSIONS.REPORT_ROOM_READ,
+                          PERMISSIONS.REPORT_OCCUPANCY_READ,
+                          PERMISSIONS.REPORT_UTILITY_READ,
+                          PERMISSIONS.REPORT_DEBT_READ,
+                          PERMISSIONS.REPORT_REVENUE_READ,
+                        ]}
+                      />
+                    ),
                     children: [
                       {
                         index: true,
                         element: <Navigate replace to={ROUTE_PATHS.occupancyReport} />,
                       },
                       {
-                        path: ROUTE_SEGMENTS.roomReport,
-                        Component: RoomReportPage,
+                        element: <RequirePermission permission={PERMISSIONS.REPORT_ROOM_READ} />,
+                        children: [{ path: ROUTE_SEGMENTS.roomReport, Component: RoomReportPage }],
                       },
                       {
-                        path: ROUTE_SEGMENTS.occupancyReport,
-                        Component: OccupancyReportPage,
+                        element: (
+                          <RequirePermission permission={PERMISSIONS.REPORT_OCCUPANCY_READ} />
+                        ),
+                        children: [
+                          { path: ROUTE_SEGMENTS.occupancyReport, Component: OccupancyReportPage },
+                        ],
                       },
                       {
-                        path: ROUTE_SEGMENTS.utilityReport,
-                        Component: UtilityReportPage,
+                        element: <RequirePermission permission={PERMISSIONS.REPORT_UTILITY_READ} />,
+                        children: [
+                          { path: ROUTE_SEGMENTS.utilityReport, Component: UtilityReportPage },
+                        ],
                       },
                       {
-                        path: ROUTE_SEGMENTS.debtReport,
-                        Component: DebtReportPage,
+                        element: <RequirePermission permission={PERMISSIONS.REPORT_DEBT_READ} />,
+                        children: [{ path: ROUTE_SEGMENTS.debtReport, Component: DebtReportPage }],
                       },
                       {
-                        path: ROUTE_SEGMENTS.revenueReport,
-                        Component: RevenueReportPage,
+                        element: <RequirePermission permission={PERMISSIONS.REPORT_REVENUE_READ} />,
+                        children: [
+                          { path: ROUTE_SEGMENTS.revenueReport, Component: RevenueReportPage },
+                        ],
                       },
                     ],
                   },
@@ -266,7 +283,7 @@ export const appRoutes: RouteObject[] = [
                       },
                       {
                         // Nhật ký hoàn tiền phát sinh từ yêu cầu trả phòng / chuyển phòng.
-                        element: <RequirePermission permission={PERMISSIONS.AUDIT_LOG_READ} />,
+                        element: <RequirePermission permission={PERMISSIONS.REFUND_LOG_READ} />,
                         children: [{ path: ROUTE_SEGMENTS.refundLogs, Component: RefundLogsPage }],
                       },
                       {
@@ -285,8 +302,11 @@ export const appRoutes: RouteObject[] = [
                     children: [
                       {
                         element: (
-                          <RequirePermission
-                            permission={PERMISSIONS.REGISTRATION_CAMPAIGN_MANAGE}
+                          <RequireAnyPermission
+                            permissions={[
+                              PERMISSIONS.REGISTRATION_CAMPAIGN_READ,
+                              PERMISSIONS.REGISTRATION_CAMPAIGN_MANAGE,
+                            ]}
                           />
                         ),
                         children: [
@@ -333,7 +353,7 @@ export const appRoutes: RouteObject[] = [
                         ],
                       },
                       {
-                        element: <RequirePermission permission={PERMISSIONS.IOT_READ} />,
+                        element: <RequirePermission permission={PERMISSIONS.ANOMALY_MODEL_READ} />,
                         children: [
                           { path: ROUTE_SEGMENTS.anomalyModel, Component: AnomalyModelPage },
                         ],

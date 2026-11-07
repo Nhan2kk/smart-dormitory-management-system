@@ -197,7 +197,7 @@ export function RevenueReportPage() {
       <header className="flex shrink-0 flex-wrap items-center justify-between gap-3">
         <h1 className="text-app text-[22px] font-semibold">{t('revenueReport.title')}</h1>
         <div className="flex items-center gap-2">
-          <PermissionGate permission={PERMISSIONS.REPORT_EXPORT}>
+          <PermissionGate permission={PERMISSIONS.REPORT_REVENUE_EXPORT}>
             <Button variant="secondary" onClick={printReport}>
               <span className="flex items-center gap-2">
                 <Printer size={16} /> {t('revenueReport.exportPdf')}

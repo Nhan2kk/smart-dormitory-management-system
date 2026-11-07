@@ -212,7 +212,7 @@ function BuildingDetailPanel({
           <p className="mt-0.5 text-[13px] text-app-muted">{editData.name}</p>
         </div>
         <div className="flex items-center gap-1">
-          <PermissionGate permission={PERMISSIONS.FACILITY_MANAGE}>
+          <PermissionGate permission={PERMISSIONS.BUILDING_MANAGE}>
             <button
               type="button"
               onClick={handleDelete}
@@ -300,7 +300,7 @@ function BuildingDetailPanel({
             <h3 className="text-sm font-semibold text-app">
               {t('facilities.buildings.detailPanel.basicInfo')}
             </h3>
-            <PermissionGate permission={PERMISSIONS.FACILITY_MANAGE}>
+            <PermissionGate permission={PERMISSIONS.BUILDING_MANAGE}>
               <button
                 type="button"
                 onClick={() => setIsEditing(!isEditing)}
@@ -466,7 +466,7 @@ function BuildingDetailPanel({
         </div>
 
         {/* Status toggle */}
-        <PermissionGate permission={PERMISSIONS.FACILITY_MANAGE}>
+        <PermissionGate permission={PERMISSIONS.BUILDING_MANAGE}>
           <div
             onClick={handleStatusToggle}
             className="flex cursor-pointer items-center justify-between rounded-xl border border-app-border bg-surface-muted px-4 py-3 transition hover:bg-surface-muted"
@@ -739,7 +739,7 @@ export function BuildingsPage() {
             </h1>
           </div>
           <div className="app-page-actions flex flex-wrap items-center justify-end gap-2">
-            <PermissionGate permission={PERMISSIONS.FACILITY_MANAGE}>
+            <PermissionGate permission={PERMISSIONS.BUILDING_MANAGE}>
               <button
                 type="button"
                 onClick={() => setShowAddModal(true)}
@@ -749,7 +749,7 @@ export function BuildingsPage() {
                 {t('facilities.buildings.add')}
               </button>
             </PermissionGate>
-            <PermissionGate permission={PERMISSIONS.FACILITY_MANAGE}>
+            <PermissionGate permission={PERMISSIONS.BUILDING_MANAGE}>
               <ExportButton
                 tableId="facility-buildings"
                 disabled={isLoading}

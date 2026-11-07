@@ -181,7 +181,7 @@ export function UtilityReportPage() {
       <header className="flex shrink-0 flex-wrap items-center justify-between gap-3">
         <h1 className="text-app text-[22px] font-semibold">{t('utilityReport.title')}</h1>
         <div className="flex items-center gap-2">
-          <PermissionGate permission={PERMISSIONS.REPORT_EXPORT}>
+          <PermissionGate permission={PERMISSIONS.REPORT_UTILITY_EXPORT}>
             <ExportButton tableId="reports.utility" variant="secondary" />
           </PermissionGate>
           <RefreshButton onClick={() => void reload()} loading={loading} />

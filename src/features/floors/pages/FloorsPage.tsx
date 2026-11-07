@@ -257,7 +257,7 @@ function FloorDetailPanel({
           </p>
         </div>
         <div className="flex items-center gap-1">
-          <PermissionGate permission={PERMISSIONS.FACILITY_MANAGE}>
+          <PermissionGate permission={PERMISSIONS.FLOOR_MANAGE}>
             <button
               type="button"
               onClick={handleDelete}
@@ -286,7 +286,7 @@ function FloorDetailPanel({
             {t('facilities.floors.detailPanel.status')}
           </span>
           <PermissionGate
-            permission={PERMISSIONS.FACILITY_MANAGE}
+            permission={PERMISSIONS.FLOOR_MANAGE}
             fallback={<StatusBadge status={currentStatus} />}
           >
             <StatusDropdown status={currentStatus} onChange={handleStatusChange} />
@@ -336,7 +336,7 @@ function FloorDetailPanel({
             <h3 className="text-sm font-semibold text-app">
               {t('facilities.floors.detailPanel.basicInfo')}
             </h3>
-            <PermissionGate permission={PERMISSIONS.FACILITY_MANAGE}>
+            <PermissionGate permission={PERMISSIONS.FLOOR_MANAGE}>
               <button
                 type="button"
                 onClick={() => setIsEditing(!isEditing)}
@@ -1024,7 +1024,7 @@ export function FloorsPage() {
             </h1>
           </div>
           <div className="app-page-actions flex flex-wrap items-center justify-end gap-2">
-            <PermissionGate permission={PERMISSIONS.FACILITY_MANAGE}>
+            <PermissionGate permission={PERMISSIONS.FLOOR_MANAGE}>
               <button
                 type="button"
                 onClick={() => setShowAddModal(true)}
@@ -1034,7 +1034,7 @@ export function FloorsPage() {
                 {t('facilities.floors.add')}
               </button>
             </PermissionGate>
-            <PermissionGate permission={PERMISSIONS.FACILITY_MANAGE}>
+            <PermissionGate permission={PERMISSIONS.FLOOR_MANAGE}>
               <ExportButton
                 tableId="facility-floors"
                 disabled={isLoading}

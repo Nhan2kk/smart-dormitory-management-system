@@ -135,7 +135,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
     role: 'EMPLOYEE',
     icon: Gauge,
     path: ROUTE_PATHS.utilityManagement,
-    permission: PERMISSIONS.IOT_READ,
+    permission: PERMISSIONS.UTILITY_INFO_READ,
     stepCount: 4,
   },
   {
@@ -166,7 +166,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
     role: 'ADMIN',
     icon: CalendarCog,
     path: ROUTE_PATHS.registrationCampaigns,
-    permission: PERMISSIONS.REGISTRATION_CAMPAIGN_MANAGE,
+    permission: PERMISSIONS.REGISTRATION_CAMPAIGN_READ,
     stepCount: 4,
   },
   {
@@ -182,7 +182,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
     role: 'ADMIN',
     icon: Building2,
     path: ROUTE_PATHS.buildings,
-    permission: PERMISSIONS.FACILITY_READ,
+    permission: PERMISSIONS.ROOM_READ,
     stepCount: 4,
   },
   {
@@ -206,7 +206,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
     role: 'ADMIN',
     icon: ChartNoAxesCombined,
     path: ROUTE_PATHS.occupancyReport,
-    permission: PERMISSIONS.REPORT_READ,
+    permission: PERMISSIONS.REPORT_OCCUPANCY_READ,
     stepCount: 4,
   },
   {
@@ -214,7 +214,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
     role: 'ADMIN',
     icon: Bot,
     path: ROUTE_PATHS.iot,
-    permission: PERMISSIONS.IOT_READ,
+    permission: PERMISSIONS.AI_READ,
     stepCount: 4,
   },
   {
