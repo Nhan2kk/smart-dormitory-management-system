@@ -2412,6 +2412,9 @@ export const en = {
       description: 'Description',
     },
     form: {
+      timeSection: 'Time',
+      quotaSection: 'Quota',
+      customWindow: 'Separate registration window for this cohort (defaults to the campaign)',
       title: 'Create dorm registration campaign',
       editTitle: 'Edit dorm registration campaign',
       save: 'Save changes',
@@ -2449,6 +2452,7 @@ export const en = {
       buildingGender: { male: 'Male', female: 'Female', mixed: 'Male & female by floor' },
     },
     messages: {
+      cohortQuotaSumTooLarge: 'The cohort quotas together cannot exceed the campaign quota.',
       created: 'Registration campaign created.',
       updated: 'Registration campaign updated.',
       loadError: 'Could not load registration campaigns.',

@@ -2408,6 +2408,9 @@ export const vi = {
       description: 'Mô tả',
     },
     form: {
+      timeSection: 'Thời gian',
+      quotaSection: 'Chỉ tiêu',
+      customWindow: 'Khung giờ đăng ký riêng cho khóa này (mặc định theo đợt)',
       title: 'Tạo đợt đăng ký KTX',
       editTitle: 'Sửa đợt đăng ký KTX',
       save: 'Lưu thay đổi',
@@ -2461,6 +2464,7 @@ export const vi = {
       noLimit: 'Không giới hạn',
     },
     messages: {
+      cohortQuotaSumTooLarge: 'Tổng chỉ tiêu các khóa không được vượt chỉ tiêu của đợt.',
       created: 'Đã tạo đợt đăng ký.',
       updated: 'Đã cập nhật đợt đăng ký.',
       loadError: 'Không tải được đợt đăng ký.',
