@@ -31,6 +31,14 @@ export interface Roommate {
   representative: boolean
 }
 
+/** Số hồ sơ theo loại với cùng bộ lọc (server: ResidencyRecordSummary). */
+export interface ResidencyRecordSummary {
+  all: number
+  created: number
+  roomTransfer: number
+  checkout: number
+}
+
 export const residencyRecordApi = {
   async getMine(): Promise<ResidencyRecordResponse | null> {
     try {
@@ -57,5 +65,15 @@ export const residencyRecordApi = {
         body: filterBody(query),
       },
     )
+  },
+
+  /** Số hồ sơ theo từng loại cho các tab, một lần gọi thay cho mỗi loại một lần. */
+  async summary(
+    query: Pick<ResidencyRecordSearchQuery, 'keyword' | 'schoolYear'> = {},
+  ): Promise<ResidencyRecordSummary> {
+    return httpClient<ResidencyRecordSummary>('/management/residency-records/summary', {
+      method: 'POST',
+      body: filterBody(query),
+    })
   },
 }
