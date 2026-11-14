@@ -15,6 +15,7 @@ import {
   StatCard,
   StatCardGrid,
   RefreshButton,
+  TabButton,
 } from '../../../common/components'
 import { useFirstLoad } from '../../../common/hooks/useFirstLoad'
 import { PERMISSIONS } from '../../../common/constants'
@@ -27,7 +28,7 @@ import { StudentDetails } from '../components/StudentDetails'
 import { StudentFilters } from '../components/StudentFilters'
 import { StudentImportDialog } from '../components/StudentImportDialog'
 import { StudentTable } from '../components/StudentTable'
-import { DEFAULT_STUDENT_FILTERS, RESIDENCY_CLASSES, RESIDENCY_STATUSES } from '../constants'
+import { DEFAULT_STUDENT_FILTERS, RESIDENCY_STATUSES } from '../constants'
 import { useStudents, useStudentStats } from '../hooks/useStudents'
 
 import type { DataTableSort, StudentFilters as Filters, StudentPanel } from '../../../common/types'
@@ -190,41 +191,6 @@ export function StudentList() {
             note={{ text: `${femalePercentage}%` }}
           />
         </StatCardGrid>
-
-        {/* Số sinh viên theo trạng thái lưu trú — bấm để lọc danh sách, bấm lại để bỏ lọc */}
-        {stats.residencyCounts && (
-          <div
-            className=" flex flex-wrap gap-2"
-            role="group"
-            aria-label={t('students.fields.residencyStatus')}
-          >
-            {RESIDENCY_STATUSES.map((status) => {
-              const active = filters.residencyStatus === status
-              return (
-                <button
-                  key={status}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => {
-                    setFilters((current) => ({
-                      ...current,
-                      residencyStatus: active ? 'all' : status,
-                    }))
-                    setCurrentPage(1)
-                  }}
-                  className={`status-badge cursor-pointer gap-1.5 px-3 py-1 text-[13px] transition ${RESIDENCY_CLASSES[status]} ${
-                    active ? 'ring-2 ring-offset-1' : 'opacity-90 hover:opacity-100'
-                  }`}
-                >
-                  {t(`students.residencyStatus.${status}`)}
-                  <span className="font-bold">
-                    {(stats.residencyCounts?.[status] ?? 0).toLocaleString()}
-                  </span>
-                </button>
-              )
-            })}
-          </div>
-        )}
       </div>
 
       <div className="bg-surface border-app-border flex flex-none flex-col overflow-visible rounded-xl border shadow-sm md:min-h-0 md:flex-1 md:overflow-hidden">
@@ -235,6 +201,34 @@ export function StudentList() {
             setCurrentPage(1)
           }}
         />
+
+        {/* Lọc theo trạng thái lưu trú bằng tab, kèm số sinh viên của từng trạng thái. */}
+        <div
+          role="tablist"
+          className="app-scrollbar border-app-border flex shrink-0 overflow-x-auto border-b px-2"
+          aria-label={t('students.fields.residencyStatus')}
+        >
+          {(['all', ...RESIDENCY_STATUSES] as const).map((status) => {
+            const count = status === 'all' ? totalStats : (stats.residencyCounts?.[status] ?? null)
+            return (
+              <TabButton
+                key={status}
+                active={filters.residencyStatus === status}
+                onClick={() => {
+                  setFilters((current) => ({ ...current, residencyStatus: status }))
+                  setCurrentPage(1)
+                }}
+              >
+                {t(status === 'all' ? 'students.tabs.all' : `students.residencyStatus.${status}`)}
+                {count !== null && (
+                  <span className="text-app-muted ml-1.5 text-[12px]">
+                    {count.toLocaleString()}
+                  </span>
+                )}
+              </TabButton>
+            )
+          })}
+        </div>
 
         <div className="flex flex-none flex-col overflow-visible md:min-h-0 md:flex-1 md:overflow-hidden">
           <StudentTable

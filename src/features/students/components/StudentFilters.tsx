@@ -6,7 +6,7 @@ import type { StudentFilters as Filters } from '../../../common/types'
 import { roomApi } from '../../rooms/api/room.api'
 import { currentSchoolYear, schoolYearOptions } from '../../records/utils/school-year'
 import { studentApi } from '../api/student.api'
-import { DEFAULT_STUDENT_FILTERS, RESIDENCY_STATUSES } from '../constants'
+import { DEFAULT_STUDENT_FILTERS } from '../constants'
 
 type AdvancedFilters = Omit<Filters, 'keyword'>
 
@@ -91,18 +91,11 @@ export function StudentFilters({
               : t('students.filterControls.allCourses')
             : `${t(`students.fields.${field}`)}: ${advanced[field]}`,
       })),
-    ...(advanced.residencyStatus !== 'all'
-      ? [
-          {
-            key: 'residencyStatus' as const,
-            label: t(`students.residencyStatus.${advanced.residencyStatus}`),
-          },
-        ]
-      : []),
   ]
 
   return (
     <SearchToolbar<AdvancedFilters>
+      inline
       className="border-app-border border-b p-2 md:p-3"
       keyword={keyword}
       onSearch={(value) => onChange({ ...filters, keyword: value })}
@@ -142,18 +135,6 @@ export function StudentFilters({
             options={[
               { value: '', label: t('students.filterControls.allRooms') },
               ...rooms.map((value) => ({ value, label: value })),
-            ]}
-          />
-          <SearchSelect
-            label={t('students.fields.residencyStatus')}
-            value={draft.residencyStatus}
-            onChange={(value) => setField('residencyStatus', value as Filters['residencyStatus'])}
-            options={[
-              { value: 'all', label: t('students.filterControls.allResidencyStatuses') },
-              ...RESIDENCY_STATUSES.map((value) => ({
-                value,
-                label: t(`students.residencyStatus.${value}`),
-              })),
             ]}
           />
         </>
