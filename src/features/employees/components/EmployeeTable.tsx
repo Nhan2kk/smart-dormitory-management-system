@@ -22,7 +22,6 @@ type Props = {
 
 const STATUS_CLASSES: Record<Employee['status'], string> = {
   active: 'bg-success/10 text-success ring-1 ring-success/30',
-  on_leave: 'soft-warning ring-1 ring-warning/30',
   inactive: 'bg-surface-muted text-app-muted ring-1 ring-app-border',
 }
 

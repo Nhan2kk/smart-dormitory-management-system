@@ -63,8 +63,9 @@ const HEADERS: Record<ImportKind, Record<string, string>> = {
     area: 'area',
   },
   employees: {
-    'ten dang nhap': 'username',
-    username: 'username',
+    'ma nhan vien': 'employeeCode',
+    'ma nv': 'employeeCode',
+    employeecode: 'employeeCode',
     'ho va ten': 'fullName',
     'ho ten': 'fullName',
     fullname: 'fullName',
@@ -88,14 +89,12 @@ const HEADERS: Record<ImportKind, Record<string, string>> = {
     gender: 'gender',
     'dia chi': 'address',
     address: 'address',
-    'mat khau': 'password',
-    password: 'password',
   },
 }
 const REQUIRED: Record<ImportKind, string[]> = {
   assets: ['code', 'name', 'type'],
   rooms: ['code', 'building', 'floor', 'capacity'],
-  employees: ['username', 'fullName', 'position'],
+  employees: ['fullName', 'position'],
 }
 
 export class FacilityImportParser {
@@ -150,10 +149,10 @@ export class FacilityImportParser {
         if (!values[field]) errors.push(`imports.errors.required:${field}`)
       })
       const key = String(
-        values[this.kind === 'employees' ? 'username' : 'code'] ?? '',
+        values[this.kind === 'employees' ? 'employeeCode' : 'code'] ?? '',
       ).toLowerCase()
-      if (seen.has(key)) errors.push('imports.errors.duplicate')
-      seen.add(key)
+      if (key && seen.has(key)) errors.push('imports.errors.duplicate')
+      if (key) seen.add(key)
       if (values.area && (!Number.isFinite(Number(values.area)) || Number(values.area) < 0))
         errors.push('imports.errors.number')
       drafts.push({ rowNumber: i + 1, values, errors })

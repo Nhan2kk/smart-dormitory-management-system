@@ -232,10 +232,7 @@ export function FacilityImportDialog({
                   <tr key={row.rowNumber} className={row.errors.length ? 'bg-danger/5' : ''}>
                     <td className="px-3 py-2.5 text-center align-top">{row.rowNumber}</td>
                     <td className="break-words px-3 py-2.5 align-top">
-                      {Object.entries(row.values)
-                        .filter(([key]) => key !== 'password')
-                        .map(([, value]) => value)
-                        .join(' · ')}
+                      {Object.values(row.values).join(' · ')}
                     </td>
                     <td className="px-3 py-2.5 align-top text-danger">
                       {row.errors.length ? (

@@ -11,7 +11,7 @@ export type Employee = {
   position: string
   department: string | null
   role: 'ADMIN' | 'EMPLOYEE'
-  status: 'active' | 'on_leave' | 'inactive'
+  status: 'active' | 'inactive'
   active: boolean
   gender: string | null
   birthDate: string | null
@@ -23,7 +23,6 @@ export type Employee = {
 }
 export type EmployeeRequest = Pick<
   Employee,
-  | 'username'
   | 'fullName'
   | 'email'
   | 'phone'
@@ -34,11 +33,10 @@ export type EmployeeRequest = Pick<
   | 'birthDate'
   | 'hiredDate'
   | 'address'
-> & { password?: string | null; buildingIds: string[] }
+> & { buildingIds: string[] }
 export type EmployeeStatistics = {
   total: number
   active: number
-  onLeave: number
   inactive: number
 }
 export type EmployeeCreated = { employee: Employee; temporaryPassword: string | null }

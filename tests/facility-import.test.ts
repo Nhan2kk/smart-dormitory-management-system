@@ -59,11 +59,18 @@ test('room import requires a capacity and employee import requires a position', 
     /imports.errors.header/,
   )
   const employee = new FacilityImportParser('employees').rows([
-    ['Tên đăng nhập', 'Họ và tên', 'Chức vụ', 'Số điện thoại'],
-    ['nv01', 'Nguyễn An', 'Bảo vệ', '0901234567'],
+    ['Mã nhân viên', 'Họ và tên', 'Chức vụ', 'Số điện thoại'],
+    ['26110001', 'Nguyễn An', 'Bảo vệ', '0901234567'],
+    ['', 'Trần Bình', 'Bảo vệ', ''],
+    ['', 'Lê Chi', 'Bảo vệ', ''],
   ])
   assert.equal(employee[0].values.phone, '0901234567')
-  assert.equal(employee[0].values.username, 'nv01')
+  assert.equal(employee[0].values.employeeCode, '26110001')
+  assert.deepEqual(
+    employee.map((row) => row.errors),
+    [[], [], []],
+    'blank codes are new employees, not duplicates',
+  )
 })
 test('import accepts exactly 1000 rows and rejects 1001 and duplicate mapped headers', () => {
   const header = ['Mã tài sản', 'Tên tài sản', 'Loại']

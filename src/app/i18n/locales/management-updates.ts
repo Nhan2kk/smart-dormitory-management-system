@@ -1,6 +1,8 @@
 export const managementUpdatesVi = {
   employees: {
     title: 'Quản lý nhân viên',
+    personal: 'Thông tin cá nhân',
+    work: 'Công việc',
     description: 'Hồ sơ nhân sự, tài khoản và tòa phụ trách.',
     add: 'Thêm nhân viên',
     edit: 'Sửa nhân viên',
@@ -19,11 +21,10 @@ export const managementUpdatesVi = {
     birthDate: 'Ngày sinh',
     hiredDate: 'Ngày vào làm',
     address: 'Địa chỉ',
-    password: 'Mật khẩu ban đầu',
-    generatePassword: 'Để trống để tự sinh mật khẩu',
+    password: 'Mật khẩu',
+    accountHint:
+      'Tên đăng nhập là mã nhân viên do hệ thống tự sinh (năm-tháng + 4 số), mật khẩu mặc định là 123456789.',
     active: 'Đang làm việc',
-    on_leave: 'Nghỉ phép',
-    onLeave: 'Nghỉ phép',
     inactive: 'Ngừng làm việc',
     total: 'Tổng nhân sự',
     ADMIN: 'Quản trị viên',
@@ -42,13 +43,14 @@ export const managementUpdatesVi = {
     changeStatus: 'Đổi trạng thái',
     resetPassword: 'Đặt lại mật khẩu',
     permissions: 'Phân quyền',
-    temporaryPassword: 'Mật khẩu tạm',
+    account: 'Tài khoản đăng nhập',
     passwordNotice:
-      'Mật khẩu chỉ hiển thị lần này. Hãy sao chép và bàn giao riêng cho nhân viên trước khi đóng.',
-    copy: 'Sao chép mật khẩu',
+      'Bàn giao tài khoản này cho nhân viên và nhắc đổi mật khẩu sau lần đăng nhập đầu tiên.',
+    copy: 'Sao chép tài khoản',
     copied: 'Đã sao chép',
     deleteConfirm: 'Xóa mềm hồ sơ {{name}} và khóa tài khoản đăng nhập?',
-    resetConfirm: 'Tạo mật khẩu tạm mới cho {{name}} và thu hồi các phiên đăng nhập?',
+    resetConfirm:
+      'Đưa mật khẩu của {{name}} về mặc định (123456789) và thu hồi các phiên đăng nhập?',
     reason: 'Lý do thay đổi',
   },
   imports: {
@@ -74,7 +76,8 @@ export const managementUpdatesVi = {
     updateNotice: 'Lưu ý khi cập nhật',
     blankNotice: 'Ô trống sẽ xóa dữ liệu tùy chọn.',
     preserveNotice: 'Trạng thái, tình trạng và vai trò trống được giữ nguyên.',
-    employeeNotice: 'Tòa phụ trách trống sẽ bị xóa. Mật khẩu chỉ dùng khi tạo mới.',
+    employeeNotice:
+      'Tòa phụ trách trống sẽ bị xóa. Để trống mã nhân viên để thêm mới; mật khẩu mặc định là 123456789.',
     validateFirst: 'Kiểm tra dữ liệu trước khi nhập',
     ready: 'Dữ liệu đã được kiểm tra, sẵn sàng nhập',
     checking: 'Đang kiểm tra…',
@@ -165,11 +168,12 @@ export const managementUpdatesEn = {
     birthDate: 'Birth date',
     hiredDate: 'Hire date',
     address: 'Address',
-    password: 'Initial password',
-    generatePassword: 'Leave blank to generate a password',
+    password: 'Password',
+    personal: 'Personal information',
+    work: 'Employment',
+    accountHint:
+      'The username is the system-generated employee code (year-month + 4 digits); the default password is 123456789.',
     active: 'Active',
-    on_leave: 'On leave',
-    onLeave: 'On leave',
     inactive: 'Inactive',
     total: 'Total staff',
     ADMIN: 'Administrator',
@@ -188,13 +192,14 @@ export const managementUpdatesEn = {
     changeStatus: 'Change status',
     resetPassword: 'Reset password',
     permissions: 'Permissions',
-    temporaryPassword: 'Temporary password',
+    account: 'Sign-in account',
     passwordNotice:
-      'This password is displayed once. Copy it and deliver it privately before closing.',
-    copy: 'Copy password',
+      'Hand this account to the employee and ask them to change the password after first sign-in.',
+    copy: 'Copy account',
     copied: 'Copied',
     deleteConfirm: 'Soft-delete {{name}} and disable their account?',
-    resetConfirm: 'Generate a new temporary password for {{name}} and revoke their sessions?',
+    resetConfirm:
+      'Reset the password of {{name}} to the default (123456789) and revoke their sessions?',
     reason: 'Reason',
   },
   imports: {
@@ -220,7 +225,8 @@ export const managementUpdatesEn = {
     updateNotice: 'When updating existing entries',
     blankNotice: 'Blank optional fields will be cleared.',
     preserveNotice: 'Blank status, condition and role fields are preserved.',
-    employeeNotice: 'Blank building assignments are cleared. Passwords apply to new accounts only.',
+    employeeNotice:
+      'Blank building assignments are cleared. Leave the employee code blank to add a new employee; the default password is 123456789.',
     validateFirst: 'Validate your data before importing',
     ready: 'Data validated and ready to import',
     checking: 'Validating…',
