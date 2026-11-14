@@ -18,6 +18,8 @@ export interface DropdownProps {
   icon?: LucideIcon
   /** Nhãn đứng trước giá trị trên nút chọn (vd "Nguồn:"); danh sách lựa chọn không hiện nhãn này. */
   prefix?: string
+  /** Nhãn cho trình đọc màn hình khi ô chọn không có nhãn hiển thị. */
+  ariaLabel?: string
 }
 
 export function Dropdown({
@@ -29,6 +31,7 @@ export function Dropdown({
   placement = 'bottom',
   icon: Icon,
   prefix,
+  ariaLabel,
 }: DropdownProps) {
   const [isOpen, setIsOpen] = useState(false)
   const [anchor, setAnchor] = useState<HTMLButtonElement | null>(null)
@@ -43,6 +46,7 @@ export function Dropdown({
         type="button"
         aria-haspopup="listbox"
         aria-expanded={isOpen}
+        aria-label={ariaLabel}
         onClick={() => setIsOpen(!isOpen)}
         className="flex h-full w-full items-center justify-between gap-3 rounded-xl border border-app-border bg-surface py-2 pr-4 pl-3 text-sm text-app-muted focus:outline-none focus:ring-2 focus:ring-app-border"
       >

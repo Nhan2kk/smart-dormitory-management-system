@@ -3,7 +3,7 @@ import { DateTimePicker } from '../../../common/components/DateTimePicker'
 import {
   PageSkeleton,
   RefreshButton,
-  SearchSelect,
+  Dropdown,
   Skeleton,
   SkeletonPageHeader,
   SkeletonTablePanel,
@@ -170,8 +170,8 @@ export function RoomUtilityManagementPanel() {
       </header>
       <div className="flex shrink-0 flex-wrap items-end gap-3">
         <div className="w-full sm:w-56">
-          <SearchSelect
-            label={t('roomUtility.room')}
+          <Dropdown
+            ariaLabel={t('roomUtility.room')}
             value={roomId}
             onChange={(value) => {
               setRoomId(value)
@@ -185,8 +185,8 @@ export function RoomUtilityManagementPanel() {
           />
         </div>
         <div className="w-full sm:w-64">
-          <SearchSelect
-            label={t('roomUtility.stage')}
+          <Dropdown
+            ariaLabel={t('roomUtility.stage')}
             value={stage}
             onChange={(value) => {
               setStage(value as RoomUtilityBillStage | '')

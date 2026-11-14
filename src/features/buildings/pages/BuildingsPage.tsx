@@ -608,12 +608,12 @@ function AddBuildingModal({ onClose, onSuccess }: { onClose: () => void; onSucce
           </div>
         </div>
         <div className="border-t border-app-border bg-surface-muted p-4">
-          <div className="flex gap-2">
+          <div className="flex justify-end gap-2">
             <button
               type="button"
               disabled={isSaving}
               onClick={onClose}
-              className="flex-1 rounded-lg border border-app-border py-2 text-[13px] font-semibold text-app-muted transition hover:bg-surface-muted disabled:opacity-50"
+              className="whitespace-nowrap rounded-lg border border-app-border px-4 py-2 text-[13px] font-semibold text-app-muted transition hover:bg-surface-muted disabled:opacity-50"
             >
               {t('facilities.buildings.addModal.cancel')}
             </button>
@@ -621,7 +621,7 @@ function AddBuildingModal({ onClose, onSuccess }: { onClose: () => void; onSucce
               type="button"
               disabled={isSaving}
               onClick={handleSave}
-              className="flex-[1.5] flex items-center justify-center gap-2 rounded-lg bg-primary py-2 text-[13px] font-semibold text-on-primary transition hover:bg-primary disabled:opacity-50"
+              className="flex items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-primary px-4 py-2 text-[13px] font-semibold text-on-primary transition hover:bg-primary disabled:opacity-50"
             >
               {isSaving && <Loader2 size={14} className="animate-spin" />}
               {t('facilities.buildings.addModal.save')}

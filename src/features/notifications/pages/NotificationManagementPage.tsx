@@ -1,6 +1,6 @@
 import { ExportButton } from '../../../common/components/ExportButton/ExportButton'
 import { useReportExportSource } from '../../../common/hooks/useReportExportSource'
-import { CheckCheck, RotateCcw, Search, Users, X } from 'lucide-react'
+import { CheckCheck, Search, Users, X } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
@@ -164,8 +164,8 @@ export function NotificationManagementPage() {
       </header>
 
       <section className="border-app-border bg-surface flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border">
-        <div className="border-app-border grid shrink-0 gap-2 border-b p-3 md:grid-cols-[minmax(240px,1fr)_220px_auto]">
-          <label className="focus-group border-app-border bg-surface flex items-center rounded-lg border px-3">
+        <div className="border-app-border flex shrink-0 flex-wrap items-center gap-2 border-b p-3">
+          <label className="focus-group border-app-border bg-surface flex h-10 w-full items-center rounded-lg border px-3 sm:w-[300px]">
             <Search className="text-app-muted shrink-0" size={16} />
             <input
               value={search}
@@ -175,6 +175,7 @@ export function NotificationManagementPage() {
             />
           </label>
           <Dropdown
+            className="h-10 w-full sm:w-56"
             value={status}
             onChange={(value) => {
               setStatus(value as typeof status)
@@ -198,17 +199,6 @@ export function NotificationManagementPage() {
               })),
             ]}
           />
-          <button
-            type="button"
-            onClick={() => {
-              setSearch('')
-              setStatus('all')
-              setPage(1)
-            }}
-            className="border-app-border text-app-muted interactive-muted flex items-center justify-center gap-2 rounded-lg border px-3 font-semibold"
-          >
-            <RotateCcw size={15} /> {t('adminNotifications.filters.reset')}
-          </button>
         </div>
 
         <NotificationManagementTable

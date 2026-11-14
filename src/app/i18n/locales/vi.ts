@@ -2509,6 +2509,9 @@ export const vi = {
     copyAccount: 'Sao chép số tài khoản',
   },
   students: {
+    tabs: {
+      all: 'Tất cả',
+    },
     dormFinancialStatus: { unsettled: 'Chưa hoàn tất công nợ', cleared: 'Đã hoàn tất công nợ' },
     totalStudents: 'Tổng sinh viên',
     advancedSearch: 'Tìm kiếm nâng cao',

@@ -674,7 +674,9 @@ function AddFloorModal({ onClose, onSuccess }: { onClose: () => void; onSuccess:
                       {t('facilities.floors.addModal.status')}{' '}
                       <span className="text-danger">*</span>
                     </label>
-                    <StatusDropdown status={status} onChange={setStatus} />
+                    <div className="flex min-h-10 items-center">
+                      <StatusDropdown status={status} onChange={setStatus} />
+                    </div>
                   </div>
                 </div>
 

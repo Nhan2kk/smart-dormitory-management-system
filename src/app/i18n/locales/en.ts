@@ -2513,6 +2513,9 @@ export const en = {
     copyAccount: 'Copy account number',
   },
   students: {
+    tabs: {
+      all: 'All',
+    },
     dormFinancialStatus: { unsettled: 'Debt not settled', cleared: 'Debt settled' },
     totalStudents: 'Total students',
     advancedSearch: 'Advanced search',
