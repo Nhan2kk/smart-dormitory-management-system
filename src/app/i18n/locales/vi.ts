@@ -4792,6 +4792,16 @@ export const vi = {
       confidence: 'Khoảng tin cậy của các chỉ số',
       howItWorks: 'Model hoạt động thế nào (chấm điểm, dữ liệu, train, test, cổng chất lượng)',
     },
+    provenance: {
+      match:
+        'Số liệu và biểu đồ dưới đây được tính trên đúng model đang chạy ({{version}}), đánh giá lúc {{time}}.',
+      unstamped:
+        'Báo cáo này chưa ghi lại model được dùng để đánh giá nên không xác minh được; chạy lại scripts/iot/plot_evaluation.py.',
+      mismatch:
+        'Báo cáo đánh giá đang lưu thuộc model {{evaluated}}, không khớp model đang chạy {{active}} nên không hiển thị. Chạy lại scripts/iot/plot_evaluation.py hoặc train lại model.',
+      mismatchFiles:
+        'File model {{version}} đã bị thay sau khi đánh giá (sha256 không khớp) nên báo cáo không được hiển thị. Chạy lại scripts/iot/plot_evaluation.py.',
+    },
     metrics: {
       f1: 'F1 (độ chính xác tổng hợp)',
       precision: 'Precision (cảnh báo đúng)',

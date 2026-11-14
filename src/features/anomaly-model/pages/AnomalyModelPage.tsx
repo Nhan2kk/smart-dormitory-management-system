@@ -31,6 +31,7 @@ import type {
 import { hasPermission } from '../../../common/utils/permission'
 import { localizeSystemText } from '../../../common/utils/system-text'
 import { anomalyModelApi } from '../api/anomaly-model.api'
+import { EvaluationProvenance } from '../components/EvaluationProvenance'
 import { MethodologyPanel } from '../components/MethodologyPanel'
 import { ReliabilityReport } from '../components/ReliabilityReport'
 import { TestSetsPanel } from '../components/TestSetsPanel'
@@ -211,9 +212,11 @@ export function AnomalyModelPage() {
       ) ?? null,
     [jobs, status?.activeVersion],
   )
-  const summary = evaluation?.summary ?? status?.summary ?? null
+  // Báo cáo lệch model đang chạy thì không hiện số liệu nào (AI cũng không trả summary).
+  const evaluationMismatch = evaluation?.modelCheck === 'MISMATCH'
+  const summary = evaluationMismatch ? null : (evaluation?.summary ?? status?.summary ?? null)
   const threshold =
-    methodology?.scoring.threshold ?? evaluation?.report.threshold ?? DEFAULT_THRESHOLD
+    methodology?.scoring.threshold ?? evaluation?.report?.threshold ?? DEFAULT_THRESHOLD
   const firstTestSet = testSets ? (Object.keys(testSets.sets)[0] ?? null) : null
   const sources = status?.dataset?.samples_by_source
 
@@ -351,14 +354,20 @@ export function AnomalyModelPage() {
         </Card>
       </div>
 
-      {summary && (
+      {(summary || evaluationMismatch) && (
         <section className="flex shrink-0 flex-col gap-3">
           <h2 className="text-app px-2 text-sm font-semibold">
             {t('anomalyModel.sections.reliability')}
           </h2>
+          {evaluation && <EvaluationProvenance evaluation={evaluation} />}
+        </section>
+      )}
+
+      {summary && (
+        <section className="flex shrink-0 flex-col gap-3">
           <ReliabilityReport
             summary={summary}
-            report={evaluation?.report}
+            report={evaluation?.report ?? undefined}
             gateChecks={activeJob?.gateChecks}
           />
         </section>

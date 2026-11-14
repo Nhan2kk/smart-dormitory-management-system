@@ -4803,6 +4803,16 @@ export const en = {
       confidence: 'Confidence intervals of the metrics',
       howItWorks: 'How the model works (scoring, data, training, testing, quality gate)',
     },
+    provenance: {
+      match:
+        'The figures and charts below were computed on the running model ({{version}}), evaluated at {{time}}.',
+      unstamped:
+        'This report does not record which model it was computed on, so it cannot be verified; re-run scripts/iot/plot_evaluation.py.',
+      mismatch:
+        'The stored evaluation belongs to model {{evaluated}}, not the running model {{active}}, so it is hidden. Re-run scripts/iot/plot_evaluation.py or retrain the model.',
+      mismatchFiles:
+        'The {{version}} model files changed after the evaluation (sha256 mismatch), so the report is hidden. Re-run scripts/iot/plot_evaluation.py.',
+    },
     metrics: {
       f1: 'F1 (overall accuracy)',
       precision: 'Precision (correct alerts)',

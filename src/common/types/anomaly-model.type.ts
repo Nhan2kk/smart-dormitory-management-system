@@ -228,10 +228,23 @@ export interface AnomalyModelStatus {
   job: AnomalyRetrainJob | null
 }
 
+/** Kết quả AI so báo cáo đánh giá với file model đang chạy (phiên bản + sha256). */
+export type AnomalyEvaluationModelCheck = 'MATCH' | 'MISMATCH' | 'UNSTAMPED'
+
+export interface AnomalyEvaluatedModel {
+  modelVersion: string
+  /** Tên file model → sha256 */
+  artifacts: Record<string, string>
+}
+
 export interface AnomalyModelEvaluation {
   modelVersion: string
-  summary: AnomalyModelSummary
-  report: AnomalyEvaluationReport
+  modelCheck: AnomalyEvaluationModelCheck
+  evaluatedModel?: AnomalyEvaluatedModel | null
+  evaluatedAt?: string | null
+  /** null khi báo cáo không khớp model đang chạy (MISMATCH) */
+  summary: AnomalyModelSummary | null
+  report: AnomalyEvaluationReport | null
 }
 
 export interface AnomalyVerdictSummary {
