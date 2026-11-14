@@ -4799,12 +4799,22 @@ export const vi = {
     provenance: {
       match:
         'Số liệu và biểu đồ dưới đây được tính trên đúng model đang chạy ({{version}}), đánh giá lúc {{time}}.',
-      unstamped:
-        'Báo cáo này chưa ghi lại model được dùng để đánh giá nên không xác minh được; chạy lại scripts/iot/plot_evaluation.py.',
+      unstamped: 'Báo cáo này chưa ghi lại model được dùng để đánh giá nên không xác minh được.',
       mismatch:
-        'Báo cáo đánh giá đang lưu thuộc model {{evaluated}}, không khớp model đang chạy {{active}} nên không hiển thị. Chạy lại scripts/iot/plot_evaluation.py hoặc train lại model.',
+        'Báo cáo đánh giá đang lưu thuộc model {{evaluated}}, không khớp model đang chạy {{active}} nên không hiển thị.',
       mismatchFiles:
-        'File model {{version}} đã bị thay sau khi đánh giá (sha256 không khớp) nên báo cáo không được hiển thị. Chạy lại scripts/iot/plot_evaluation.py.',
+        'File model {{version}} đã bị thay sau khi đánh giá (sha256 không khớp) nên báo cáo không được hiển thị.',
+      missing: 'Model đang chạy ({{version}}) chưa có báo cáo đánh giá.',
+      noCharts: 'Báo cáo này do bản AI cũ tạo nên chưa có biểu đồ.',
+      refreshHint:
+        'Bấm "Đánh giá lại" để chấm lại model đang chạy (không train, khoảng 3–5 phút) và có đủ biểu đồ.',
+      askAdmin: 'Cần người có quyền train model bấm "Đánh giá lại".',
+      refresh: 'Đánh giá lại',
+      running:
+        'Đang đánh giá lại model {{version}} (bắt đầu {{time}}), khoảng 3–5 phút; trang tự cập nhật khi xong.',
+      started: 'Đã bắt đầu đánh giá lại model đang chạy.',
+      done: 'Đã đánh giá lại xong, báo cáo và biểu đồ đã được cập nhật.',
+      failed: 'Đánh giá lại không thành công: {{message}}',
     },
     metrics: {
       f1: 'F1 (độ chính xác tổng hợp)',

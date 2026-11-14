@@ -4,6 +4,7 @@ import type {
   AnomalyModelEvaluation,
   AnomalyModelStatus,
   AnomalyRealAccuracy,
+  AnomalyReevaluationJob,
   AnomalyRetrainJob,
   AnomalyTestSeriesResult,
   AnomalyTestSets,
@@ -67,6 +68,11 @@ export const anomalyModelApi = {
       body: JSON.stringify({ set }),
       responseType: 'blob',
     })
+  },
+
+  /** Đánh giá lại model đang chạy ở nền (không train) để có báo cáo và biểu đồ mới. */
+  refreshEvaluation(): Promise<AnomalyReevaluationJob> {
+    return httpClient<AnomalyReevaluationJob>(`${BASE}/evaluation/refresh`, { method: 'POST' })
   },
 
   /** Train lại ở nền; AI tự áp dụng model mới nếu đạt cổng chất lượng. */

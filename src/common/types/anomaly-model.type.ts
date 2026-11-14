@@ -226,6 +226,17 @@ export interface AnomalyModelStatus {
   retrainEnabled: boolean
   versions: { version: string; createdAt: string | null; active: boolean }[]
   job: AnomalyRetrainJob | null
+  /** Lượt đánh giá lại model đang chạy (không train) gần nhất; AI bản cũ không có trường này. */
+  evaluationJob?: AnomalyReevaluationJob | null
+}
+
+export interface AnomalyReevaluationJob {
+  status: 'RUNNING' | 'SUCCEEDED' | 'FAILED'
+  modelVersion: string
+  requestedBy: string | null
+  startedAt: string
+  finishedAt: string | null
+  message: string | null
 }
 
 /** Kết quả AI so báo cáo đánh giá với file model đang chạy (phiên bản + sha256). */

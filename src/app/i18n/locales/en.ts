@@ -4811,11 +4811,22 @@ export const en = {
       match:
         'The figures and charts below were computed on the running model ({{version}}), evaluated at {{time}}.',
       unstamped:
-        'This report does not record which model it was computed on, so it cannot be verified; re-run scripts/iot/plot_evaluation.py.',
+        'This report does not record which model it was computed on, so it cannot be verified.',
       mismatch:
-        'The stored evaluation belongs to model {{evaluated}}, not the running model {{active}}, so it is hidden. Re-run scripts/iot/plot_evaluation.py or retrain the model.',
+        'The stored evaluation belongs to model {{evaluated}}, not the running model {{active}}, so it is hidden.',
       mismatchFiles:
-        'The {{version}} model files changed after the evaluation (sha256 mismatch), so the report is hidden. Re-run scripts/iot/plot_evaluation.py.',
+        'The {{version}} model files changed after the evaluation (sha256 mismatch), so the report is hidden.',
+      missing: 'The running model ({{version}}) has no evaluation report yet.',
+      noCharts: 'This report was made by an older AI version and has no charts.',
+      refreshHint:
+        'Click "Re-evaluate" to score the running model again (no training, about 3–5 minutes) and get all charts.',
+      askAdmin: 'Someone with the model training permission needs to click "Re-evaluate".',
+      refresh: 'Re-evaluate',
+      running:
+        'Re-evaluating model {{version}} (started {{time}}), about 3–5 minutes; the page updates when it is done.',
+      started: 'Started re-evaluating the running model.',
+      done: 'Re-evaluation finished; the report and charts are updated.',
+      failed: 'Re-evaluation failed: {{message}}',
     },
     metrics: {
       f1: 'F1 (overall accuracy)',

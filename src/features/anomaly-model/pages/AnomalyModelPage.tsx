@@ -113,9 +113,14 @@ export function AnomalyModelPage() {
   const [viewerSet, setViewerSet] = useState<string | null>(null)
   const [showHow, setShowHow] = useState(false)
   const watchedJobId = useRef<string | null>(null)
+  // Lượt đánh giá lại đang theo dõi (theo startedAt): xong thì báo và tải lại báo cáo.
+  const watchedEvaluation = useRef<string | null>(null)
+  const [startingEvaluation, setStartingEvaluation] = useState(false)
 
   const job = status?.job ?? null
   const running = job?.status === 'RUNNING'
+  const evaluationJob = status?.evaluationJob ?? null
+  const evaluating = evaluationJob?.status === 'RUNNING'
 
   const errorText = useCallback(
     (error: unknown) =>
@@ -137,6 +142,10 @@ export function AnomalyModelPage() {
           anomalyModelApi.getMethodology().catch(() => null),
         ])
       setStatus(nextStatus)
+      // Service vừa khởi động có thể đang tự đánh giá lại model: theo dõi để tải lại khi xong.
+      if (nextStatus.evaluationJob?.status === 'RUNNING') {
+        watchedEvaluation.current = nextStatus.evaluationJob.startedAt
+      }
       setJobs(nextJobs)
       setEvaluation(nextEvaluation)
       setRealAccuracy(nextReal)
@@ -154,6 +163,19 @@ export function AnomalyModelPage() {
       const next = await anomalyModelApi.getStatus()
       setStatus(next)
       pollFailing.current = false
+      const evaluated = next.evaluationJob
+      if (evaluated?.status === 'RUNNING') {
+        watchedEvaluation.current = evaluated.startedAt
+      } else if (evaluated && evaluated.startedAt === watchedEvaluation.current) {
+        watchedEvaluation.current = null
+        notify(
+          evaluated.status === 'SUCCEEDED'
+            ? t('anomalyModel.provenance.done')
+            : t('anomalyModel.provenance.failed', { message: evaluated.message ?? '—' }),
+          evaluated.status === 'SUCCEEDED' ? 'success' : 'error',
+        )
+        void loadAll()
+      }
       const finished = next.job
       if (finished && finished.id === watchedJobId.current && finished.status !== 'RUNNING') {
         watchedJobId.current = null
@@ -183,10 +205,10 @@ export function AnomalyModelPage() {
   }, [loadAll])
 
   useEffect(() => {
-    if (!running) return
+    if (!running && !evaluating) return
     const timer = window.setInterval(() => void pollStatus(), POLL_INTERVAL_MS)
     return () => window.clearInterval(timer)
-  }, [running, pollStatus])
+  }, [running, evaluating, pollStatus])
 
   const handleRetrain = async () => {
     setStarting(true)
@@ -199,6 +221,20 @@ export function AnomalyModelPage() {
       notify(errorText(error), 'error')
     } finally {
       setStarting(false)
+    }
+  }
+
+  const handleRefreshEvaluation = async () => {
+    setStartingEvaluation(true)
+    try {
+      const started = await anomalyModelApi.refreshEvaluation()
+      watchedEvaluation.current = started.startedAt
+      notify(t('anomalyModel.provenance.started'), 'success')
+      await pollStatus()
+    } catch (error) {
+      notify(errorText(error), 'error')
+    } finally {
+      setStartingEvaluation(false)
     }
   }
 
@@ -354,12 +390,19 @@ export function AnomalyModelPage() {
         </Card>
       </div>
 
-      {(summary || evaluationMismatch) && (
+      {status?.verified && (
         <section className="flex shrink-0 flex-col gap-3">
           <h2 className="text-app px-2 text-sm font-semibold">
             {t('anomalyModel.sections.reliability')}
           </h2>
-          {evaluation && <EvaluationProvenance evaluation={evaluation} />}
+          <EvaluationProvenance
+            evaluation={evaluation}
+            activeVersion={status.activeVersion}
+            evaluationJob={evaluationJob}
+            canRefresh={canRetrain && !running}
+            starting={startingEvaluation}
+            onRefresh={() => void handleRefreshEvaluation()}
+          />
         </section>
       )}
 
