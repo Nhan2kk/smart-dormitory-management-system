@@ -3962,6 +3962,7 @@ export const en = {
         applyAll: 'Apply to all floors',
       },
       addModal: {
+        floorPlaceholder: '— Choose floor —',
         title: 'Add New Floor',
         step1: 'Floor Info',
         step2: 'Room Map',

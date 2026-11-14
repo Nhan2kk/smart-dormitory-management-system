@@ -3947,6 +3947,7 @@ export const vi = {
         applyAll: 'Áp dụng cho tất cả tầng',
       },
       addModal: {
+        floorPlaceholder: '— Chọn tầng —',
         title: 'Thêm tầng mới',
         step1: 'Thông tin tầng',
         step2: 'Sơ đồ phòng',

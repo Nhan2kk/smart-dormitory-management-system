@@ -124,7 +124,7 @@ export function RoomUtilityBills({
       render: (r) => {
         const style = STAGE_STYLE[r.stage]
         return (
-          <span className="flex flex-col items-start gap-1">
+          <span className="flex flex-col items-center gap-1">
             <span className={`status-badge ${style.tone}`}>
               {t(`roomUtility.stages.${r.stage}`)}
             </span>

@@ -68,6 +68,17 @@ function compareValues(a: unknown, b: unknown, collator: Intl.Collator): number 
   return collator.compare(String(a), String(b))
 }
 
+/** Cột Thao tác hoặc cột Trạng thái (theo dataColumn hoặc key kết thúc bằng "status"/là "stage"). */
+function isCenteredColumn(column: { key: string; dataColumn?: string }) {
+  return (
+    column.dataColumn === 'actions' ||
+    column.dataColumn === 'status' ||
+    column.key === 'actions' ||
+    column.key === 'stage' ||
+    /status$/i.test(column.key)
+  )
+}
+
 export function DataTable<T>({
   rows,
   columns,
@@ -145,7 +156,13 @@ export function DataTable<T>({
     return saved === 'left' || saved === 'right' || saved === false ? saved : defaultPin(column)
   }
   const visibleColumns = useMemo(
-    () => columns.filter((column) => isSpecialColumn(column) || !layout.hidden?.[column.key]),
+    () =>
+      columns
+        .filter((column) => isSpecialColumn(column) || !layout.hidden?.[column.key])
+        // Cột Thao tác và cột Trạng thái luôn canh giữa ở mọi bảng.
+        .map((column) =>
+          isCenteredColumn(column) ? { ...column, align: 'center' as const } : column,
+        ),
     [columns, layout.hidden],
   )
   // STT luôn là cột đầu tiên: khi có cột ghim trái thì STT ghim theo để vẫn đứng trước chúng.
