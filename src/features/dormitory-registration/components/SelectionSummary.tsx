@@ -299,14 +299,13 @@ function ActiveRegistrationPanel({
   const { status } = registration
   const isPendingPayment = status === 'pending_payment'
   const isReadyForCheckIn = status === 'approved' || status === 'paid'
-  const isRejected = status === 'rejected'
   const isCancelled = status === 'cancelled'
   const isExpired = status === 'expired'
 
   const totalAmount = new Intl.NumberFormat(
     i18n.resolvedLanguage === 'en' ? 'en-US' : 'vi-VN',
   ).format(registration.totalAmount)
-  // Đơn theo kỳ đã duyệt nhưng chưa tới ngày bắt đầu ở: nhận phòng từ ngày đó.
+  // Đơn theo kỳ đã đăng ký thành công nhưng chưa tới ngày bắt đầu ở: nhận phòng từ ngày đó.
   const notStarted =
     status === 'approved' && registration.stayStartDate && registration.stayStartDate > todayVn()
 
@@ -344,18 +343,6 @@ function ActiveRegistrationPanel({
               {remainingMs !== null ? formatRegistrationCountdown(remainingMs) : '--:--:--'}
             </span>
           </div>
-        </div>
-      )}
-
-      {isRejected && (
-        <div className="soft-danger rounded-lg p-3 text-left text-[13px]">
-          <p className="flex items-center gap-1.5 font-semibold">
-            <XCircle size={14} />
-            {t('dormRegistration.existing.rejectedReasonLabel')}
-          </p>
-          <p className="mt-1">
-            {registration.processedNote || t('dormRegistration.existing.rejectedNoReason')}
-          </p>
         </div>
       )}
 
@@ -426,7 +413,7 @@ function ActiveRegistrationPanel({
         </Button>
       )}
 
-      {(isCancelled || isRejected) && (
+      {isCancelled && (
         <Button
           onClick={onStartNew}
           className="flex cursor-pointer items-center justify-center gap-2"

@@ -11,7 +11,7 @@ import {
 import type { RegistrationPaymentEvent } from '../../../common/types/registration-payment.type'
 import { registrationApi } from '../api/registration.api'
 
-const CLOSED_STATUSES = ['EXPIRED', 'CANCELLED', 'REJECTED']
+const CLOSED_STATUSES = ['EXPIRED', 'CANCELLED']
 
 /** Thanh toán phí đăng ký KTX: QR 15 phút trong thời gian giữ chỗ 24 giờ. */
 export function RegistrationPaymentModal({

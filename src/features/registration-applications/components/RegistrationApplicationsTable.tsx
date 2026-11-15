@@ -89,7 +89,7 @@ export function RegistrationApplicationsTable({
       header: t('roomUtility.status'),
       render: (r) => (
         <span
-          className={`status-badge ${r.status === 'approved' ? 'soft-success' : r.status === 'cancelled' || r.status === 'rejected' || r.status === 'expired' ? 'soft-danger' : 'soft-warning'}`}
+          className={`status-badge ${r.status === 'approved' ? 'soft-success' : r.status === 'cancelled' || r.status === 'expired' ? 'soft-danger' : 'soft-warning'}`}
         >
           {t(`registrationApplications.status.${r.status}`)}
         </span>

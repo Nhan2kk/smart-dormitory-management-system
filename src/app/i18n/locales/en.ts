@@ -74,8 +74,7 @@ export const en = {
     status: {
       pending_payment: 'Awaiting payment',
       paid: 'Paid',
-      approved: 'Approved',
-      rejected: 'Rejected',
+      approved: 'Registered',
       cancelled: 'Cancelled',
       expired: 'Expired',
       completed: 'Completed',
@@ -2777,7 +2776,7 @@ export const en = {
     paymentWarning:
       'If payment is not completed within 24 hours, the registration will be cancelled and the bed will be released.',
     payNowConfirm: 'Registration recorded and ready for the payment step.',
-    paymentConfirmed: 'Payment successful! Your registration was approved automatically.',
+    paymentConfirmed: 'Payment successful! Your dormitory registration is complete.',
     paymentModalTitle: 'Registration payment: Room {{room}} - Bed {{bed}}',
     payment: {
       title: 'Dorm registration payment',
@@ -2854,8 +2853,6 @@ export const en = {
       countdownExpiredNotice: 'Your reservation hold has expired.',
       registerAgain: 'Register again',
       newRegistration: 'Create new registration',
-      rejectedReasonLabel: 'Rejection reason',
-      rejectedNoReason: 'No note provided by staff.',
       expiredTitle: 'Registration expired',
       expiredMessage:
         'Payment was not completed within the reservation hold, so the registration was cancelled and the bed was released.',
@@ -3211,7 +3208,7 @@ export const en = {
         RESOLVED: 'Resolved',
       },
       reasons: {
-        MATCHED: 'Code and amount matched, registration approved',
+        MATCHED: 'Code and amount matched, registration complete',
         AMOUNT_MISMATCH: 'Amount does not match the charge',
         REGISTRATION_NOT_PENDING: 'Registration expired or cancelled before the money arrived',
         ALREADY_PAID: 'This charge was already paid',
@@ -3667,7 +3664,7 @@ export const en = {
       chosenPlaceHint: 'From your registration',
       stepHints: {
         register: 'Pick a building, room and bed while a campaign is open.',
-        payment: 'Pay before the deadline to keep your bed; the office reviews it.',
+        payment: 'Pay before the deadline to keep your bed; once paid, your registration is complete.',
         checkIn: 'Check the room assets and sign the handover record here.',
       },
       checkedIn: {
@@ -3678,16 +3675,16 @@ export const en = {
       processing: {
         title: 'Your registration is being processed',
         pending_payment:
-          'Your bed is on hold but not paid yet. Pay before the deadline so the office can create your check-in record.',
-        paid: 'Payment received. The office is reviewing your registration; the check-in record will appear here once created.',
+          'Your bed is on hold but not paid yet. Pay before the deadline to complete your registration.',
+        paid: 'Payment received. Your registration is being recorded; the check-in record will appear here.',
         approved:
-          'Your registration is approved. The office will create your check-in record; then you check the assets and sign here.',
+          'Your registration is complete. On your check-in date, check the assets and sign the check-in record here.',
         action: 'View registration',
       },
       notRegistered: {
         title: 'You have not registered for the dormitory',
         description:
-          'Register and pay first. After the office approves it, your check-in record will appear here.',
+          'Register and pay. Once the payment succeeds, your check-in record will appear here.',
         previous:
           'Latest registration: {{status}}. You can register again while a campaign is open.',
         action: 'Register',
@@ -4192,7 +4189,7 @@ export const en = {
       vacantRooms: 'Which rooms still have vacant beds?',
       iotIncidents: 'Are there unresolved IoT incidents?',
       pendingRequests: 'How many requests are waiting to be handled?',
-      pendingRegistrations: 'How many registrations are waiting for approval?',
+      pendingRegistrations: 'How are registrations doing in the open campaigns?',
       studentStatistics: 'What are the current student statistics?',
     },
     data: {
@@ -4227,7 +4224,7 @@ export const en = {
         vacantRooms: 'Rooms with vacant beds',
         iotIncidents: 'Unresolved IoT incidents',
         pendingRequests: 'Requests awaiting handling',
-        pendingRegistrations: 'Registrations awaiting approval',
+        pendingRegistrations: 'Registrations in open campaigns',
         studentStatistics: 'Student statistics',
         studentLookup: 'Student lookup results',
       },
@@ -5286,7 +5283,7 @@ export const en = {
       registrationSubmitted: 'Dormitory registration received',
       registrationCancelled: 'Dormitory registration cancelled',
       registrationCancelledContent: 'You cancelled your dormitory registration.',
-      registrationApproved: 'Dormitory registration approved',
+      registrationApproved: 'Dormitory registration successful',
       registrationApprovedContent: 'You can continue with the check-in procedure.',
       registrationRejected: 'Dormitory registration rejected',
       registrationExpired: 'Dormitory registration expired',

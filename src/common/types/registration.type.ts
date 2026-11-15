@@ -60,7 +60,7 @@ export interface DormRegistrationSelection {
 }
 
 export type RegistrationStatus =
-  'pending_payment' | 'paid' | 'approved' | 'rejected' | 'cancelled' | 'expired' | 'completed'
+  'pending_payment' | 'paid' | 'approved' | 'cancelled' | 'expired' | 'completed'
 
 export interface RegistrationRecord {
   id: string

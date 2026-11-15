@@ -1,9 +1,9 @@
 import type { RegistrationStatus } from '../../../common/types'
 
 /** Trạng thái thanh toán chỉ có 2 giá trị: chờ thanh toán hoặc đã thanh toán.
- * `paid`, `approved` và `rejected` đều xảy ra sau khi sinh viên đã thanh toán. */
+ * `paid` và `approved` (đăng ký thành công) đều xảy ra sau khi sinh viên đã thanh toán. */
 export function isRegistrationPaid(status: RegistrationStatus): boolean {
-  return status === 'paid' || status === 'approved' || status === 'rejected'
+  return status === 'paid' || status === 'approved'
 }
 
 export function formatRegistrationCountdown(ms: number): string {

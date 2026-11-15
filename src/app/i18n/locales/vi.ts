@@ -74,8 +74,7 @@ export const vi = {
     status: {
       pending_payment: 'Chờ thanh toán',
       paid: 'Đã thanh toán',
-      approved: 'Đã duyệt',
-      rejected: 'Từ chối',
+      approved: 'Đăng ký thành công',
       cancelled: 'Đã hủy',
       expired: 'Hết hạn',
       completed: 'Đã hoàn tất',
@@ -2775,7 +2774,7 @@ export const vi = {
     paymentWarning:
       'Nếu không thanh toán trong 24 giờ, hồ sơ sẽ bị hủy và giường sẽ được giải phóng.',
     payNowConfirm: 'Đã ghi nhận đăng ký và sẵn sàng chuyển đến bước thanh toán.',
-    paymentConfirmed: 'Thanh toán thành công! Đăng ký của bạn đã được duyệt tự động.',
+    paymentConfirmed: 'Thanh toán thành công! Bạn đã đăng ký ký túc xá thành công.',
     paymentModalTitle: 'Thanh toán đăng ký: Phòng {{room}} - Giường {{bed}}',
     payment: {
       title: 'Thanh toán đăng ký KTX',
@@ -2852,8 +2851,6 @@ export const vi = {
       countdownExpiredNotice: 'Đơn đăng ký đã hết hạn giữ chỗ.',
       registerAgain: 'Đăng ký lại',
       newRegistration: 'Tạo đăng ký mới',
-      rejectedReasonLabel: 'Lý do từ chối',
-      rejectedNoReason: 'Không có ghi chú từ nhân viên.',
       expiredTitle: 'Đơn đăng ký đã hết hạn',
       expiredMessage:
         'Bạn chưa thanh toán trong vòng thời gian giữ chỗ nên đơn đã bị hủy và giường đã được giải phóng.',
@@ -3206,7 +3203,7 @@ export const vi = {
         RESOLVED: 'Đã xử lý',
       },
       reasons: {
-        MATCHED: 'Khớp mã và số tiền, đã duyệt đơn',
+        MATCHED: 'Khớp mã và số tiền, đăng ký thành công',
         AMOUNT_MISMATCH: 'Số tiền không khớp khoản cần thu',
         REGISTRATION_NOT_PENDING: 'Đơn đã hết hạn hoặc đã huỷ khi tiền về',
         ALREADY_PAID: 'Khoản này đã được thanh toán trước đó',
@@ -3652,7 +3649,7 @@ export const vi = {
       chosenPlaceHint: 'Theo đơn đăng ký của bạn',
       stepHints: {
         register: 'Chọn tòa, phòng, giường trong đợt đăng ký đang mở.',
-        payment: 'Thanh toán trước hạn để giữ chỗ; BQL xét duyệt đơn.',
+        payment: 'Thanh toán trước hạn để giữ chỗ; thanh toán xong là đăng ký thành công.',
         checkIn: 'Kiểm tra tài sản trong phòng và ký biên bản bàn giao tại đây.',
       },
       checkedIn: {
@@ -3663,16 +3660,16 @@ export const vi = {
       processing: {
         title: 'Đơn đăng ký đang được xử lý',
         pending_payment:
-          'Bạn đã giữ chỗ nhưng chưa thanh toán. Hãy thanh toán trước hạn để BQL tạo biên bản nhận phòng.',
-        paid: 'Bạn đã thanh toán. BQL đang xét duyệt đơn, biên bản nhận phòng sẽ hiện ở đây khi được tạo.',
+          'Bạn đã giữ chỗ nhưng chưa thanh toán. Hãy thanh toán trước hạn để hoàn tất đăng ký.',
+        paid: 'Bạn đã thanh toán. Hệ thống đang ghi nhận đăng ký, biên bản nhận phòng sẽ hiện ở đây.',
         approved:
-          'Đơn đã được duyệt. BQL sẽ tạo biên bản nhận phòng; khi có, bạn kiểm tra tài sản và ký xác nhận tại đây.',
+          'Bạn đã đăng ký thành công. Tới ngày nhận phòng, bạn kiểm tra tài sản và ký biên bản nhận phòng tại đây.',
         action: 'Xem đơn đăng ký',
       },
       notRegistered: {
         title: 'Bạn chưa đăng ký ký túc xá',
         description:
-          'Đăng ký chỗ ở và thanh toán trước. Sau khi BQL duyệt, biên bản nhận phòng sẽ xuất hiện tại đây.',
+          'Đăng ký chỗ ở và thanh toán. Thanh toán thành công thì biên bản nhận phòng sẽ xuất hiện tại đây.',
         previous:
           'Đơn đăng ký gần nhất: {{status}}. Bạn có thể đăng ký lại khi đợt đăng ký đang mở.',
         action: 'Đăng ký KTX',
@@ -4178,7 +4175,7 @@ export const vi = {
       vacantRooms: 'Còn những phòng nào trống?',
       iotIncidents: 'Có sự cố IoT nào chưa xử lý không?',
       pendingRequests: 'Có bao nhiêu yêu cầu đang chờ xử lý?',
-      pendingRegistrations: 'Có bao nhiêu đơn đăng ký đang chờ duyệt?',
+      pendingRegistrations: 'Tình hình đơn đăng ký trong các đợt đang mở?',
       studentStatistics: 'Thống kê sinh viên hiện tại?',
     },
     data: {
@@ -4213,7 +4210,7 @@ export const vi = {
         vacantRooms: 'Phòng còn giường trống',
         iotIncidents: 'Sự cố IoT chưa xử lý',
         pendingRequests: 'Yêu cầu chờ tiếp nhận',
-        pendingRegistrations: 'Đơn đăng ký chờ duyệt',
+        pendingRegistrations: 'Đơn đăng ký trong đợt đang mở',
         studentStatistics: 'Thống kê sinh viên',
         studentLookup: 'Kết quả tra cứu sinh viên',
       },
@@ -5272,7 +5269,7 @@ export const vi = {
       registrationSubmitted: 'Đăng ký KTX đã được ghi nhận',
       registrationCancelled: 'Đăng ký KTX đã được hủy',
       registrationCancelledContent: 'Bạn đã hủy đăng ký KTX.',
-      registrationApproved: 'Đăng ký KTX đã được duyệt',
+      registrationApproved: 'Đăng ký KTX thành công',
       registrationApprovedContent: 'Bạn có thể tiếp tục thủ tục nhận phòng.',
       registrationRejected: 'Đăng ký KTX bị từ chối',
       registrationExpired: 'Đăng ký KTX đã hết hạn',

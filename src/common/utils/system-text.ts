@@ -22,6 +22,8 @@ const FIXED_TEXTS: Record<string, string> = {
   'Đăng ký KTX đã được ghi nhận': 'registrationSubmitted',
   'Đăng ký KTX đã được hủy': 'registrationCancelled',
   'Bạn đã hủy đăng ký KTX.': 'registrationCancelledContent',
+  'Đăng ký KTX thành công': 'registrationApproved',
+  // Câu cũ vẫn còn trong các thông báo đã lưu trước khi đổi chữ.
   'Đăng ký KTX đã được duyệt': 'registrationApproved',
   'Bạn có thể tiếp tục thủ tục nhận phòng.': 'registrationApprovedContent',
   'Đăng ký KTX bị từ chối': 'registrationRejected',
