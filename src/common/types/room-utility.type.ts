@@ -211,6 +211,14 @@ export type RoomUtilityManagementFilters = {
   debtOnly: boolean
 }
 
+/** Sự kiện `/user/queue/room-utility-accounts`: trưởng phòng hoặc đề nghị bàn giao của phòng vừa đổi. */
+export interface RoomUtilityAccountEvent {
+  roomId: string
+  action: 'PROPOSED' | 'ACCEPTED' | 'REJECTED' | 'CANCELLED' | 'APPOINTED' | 'CHECK_IN'
+  representativeId: string | null
+  proposedRepresentativeId: string | null
+}
+
 /** Sự kiện `/user/queue/room-utility-payments`: hóa đơn điện nước phòng vừa được thanh toán. */
 export interface RoomUtilityPaymentEvent {
   billId: string

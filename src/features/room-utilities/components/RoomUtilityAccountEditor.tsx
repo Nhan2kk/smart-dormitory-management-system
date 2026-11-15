@@ -1,12 +1,19 @@
+import { Dropdown } from '../../../common/components'
 import { DateTimePicker } from '../../../common/components/DateTimePicker'
 import { Skeleton } from '../../../common/components/Motion'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { getAuthAccessToken } from '../../../app/auth/auth.session'
 import { useAppStore } from '../../../app/store'
 import { useAuthStore } from '../../../app/store/auth.store'
 import { getErrorMessage } from '../../../common/services/interceptor'
+import { StompConnection } from '../../../common/services/stomp-connection'
 import { localizeSystemText } from '../../../common/utils/system-text'
-import type { RoomUtilityAccount, RoomUtilityHandover } from '../../../common/types'
+import type {
+  RoomUtilityAccount,
+  RoomUtilityAccountEvent,
+  RoomUtilityHandover,
+} from '../../../common/types'
 import { roomUtilityApi } from '../api/room-utility.api'
 export function RoomUtilityAccountEditor({
   roomId,
@@ -48,6 +55,31 @@ export function RoomUtilityAccountEditor({
     const timer = window.setTimeout(() => void load(), 0)
     return () => window.clearTimeout(timer)
   }, [load])
+  // Realtime: đề nghị / chấp nhận / từ chối / hủy bàn giao trưởng phòng → tải lại ngay, không cần F5.
+  const onChangedRef = useRef(onChanged)
+  const loadRef = useRef(load)
+  useEffect(() => {
+    onChangedRef.current = onChanged
+    loadRef.current = load
+  })
+  useEffect(() => {
+    const token = getAuthAccessToken()
+    if (!token) return
+    return StompConnection.open(
+      token,
+      [
+        {
+          destination: '/user/queue/room-utility-accounts',
+          onMessage: (body) => {
+            if ((body as RoomUtilityAccountEvent).roomId !== roomId) return
+            void loadRef.current()
+            onChangedRef.current?.()
+          },
+        },
+      ],
+      { onReconnect: () => void loadRef.current() },
+    )
+  }, [roomId])
   const run = async (fn: () => Promise<unknown>) => {
     setBusy(true)
     try {
@@ -76,29 +108,25 @@ export function RoomUtilityAccountEditor({
       <div className="mt-2 flex flex-wrap items-end gap-2">
         {canHandover && (
           <>
-            <label className="text-app flex flex-col gap-1">
-              {t('roomUtility.member')}
-              <select
+            <div className="text-app flex flex-col gap-1">
+              <span>{t('roomUtility.member')}</span>
+              <Dropdown
                 value={target}
-                onChange={(e) => setTarget(e.target.value)}
-                className="border-app-border bg-surface rounded border p-2"
-              >
-                <option value="">{t('roomUtility.selectMember')}</option>
-                {a.members
+                onChange={setTarget}
+                ariaLabel={t('roomUtility.member')}
+                placeholder={t('roomUtility.selectMember')}
+                className="min-w-48"
+                options={a.members
                   .filter((m) => m.id !== a.representativeId)
-                  .map((m) => (
-                    <option key={m.id} value={m.id}>
-                      {m.name}
-                    </option>
-                  ))}
-              </select>
-            </label>
+                  .map((m) => ({ value: m.id, label: m.name }))}
+              />
+            </div>
             <button
               disabled={busy || !target}
               // Nút mờ khi chưa chọn thành viên: ghi rõ lý do để không bị hiểu là chức năng bị khóa.
               title={!target ? t('roomUtility.selectMember') : undefined}
               onClick={() => void run(() => roomUtilityApi.propose(roomId, target))}
-              className="bg-primary text-on-primary rounded px-3 py-2 disabled:opacity-50"
+              className="bg-primary text-on-primary rounded-xl px-3 py-2 text-sm disabled:opacity-50"
             >
               {t(student ? 'roomUtility.propose' : 'roomUtility.assign')}
             </button>
