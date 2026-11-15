@@ -35,7 +35,11 @@ export const registrationApi = {
 
   async getMine(): Promise<RegistrationRecord | null> {
     try {
-      return await httpClient<RegistrationRecord>('/student/registrations/mine', { method: 'POST' })
+      // Chưa có đơn: BE trả 200 body rỗng; vẫn nhận 404 của bản BE cũ.
+      const record = await httpClient<RegistrationRecord | ''>('/student/registrations/mine', {
+        method: 'POST',
+      })
+      return record || null
     } catch (error) {
       if (isNotFoundError(error)) return null
       throw error
