@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { Button } from '../../../common/components'
 import { todayIso } from '../../../common/components/RoomTransferRequest/RoomTransferFields'
 import type { RoomTransferRequest } from '../../../common/types'
+import { RequiredMark } from '../../../common/components/RequiredMark'
 
 /**
  * Modal BQL tiếp nhận yêu cầu chuyển phòng: xem ngày sinh viên đề xuất, chốt (hoặc đổi) ngày kiểm tra tài
@@ -72,7 +73,8 @@ export function TransferScheduleModal({
           </dl>
           <label className="block">
             <span className="text-app mb-1 flex items-center gap-1.5 font-semibold">
-              <CalendarDays size={15} /> {t('roomTransfer.details.inspectionDate')} *
+              <CalendarDays size={15} /> {t('roomTransfer.details.inspectionDate')}
+              <RequiredMark />
             </span>
             <DatePicker
               min={min}

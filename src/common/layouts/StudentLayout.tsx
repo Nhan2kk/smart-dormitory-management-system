@@ -1,5 +1,5 @@
 import './student-portal/student-portal.css'
-import { useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Outlet, useLocation, useNavigate } from 'react-router'
 import { ROUTE_PATHS } from '../../app/router/route.constants'
@@ -36,6 +36,12 @@ export function StudentLayout({ navigationItems }: { navigationItems?: SidebarNa
     SidebarNavigationItem & { path: string }
   >
   const viewportPage = VIEWPORT_PAGES.includes(pathname)
+  // Khung cuộn của cổng là div ngoài cùng (không phải window) nên trình duyệt không tự về đầu trang khi
+  // đổi trang. Chỉ theo dõi pathname: đổi bộ lọc/tab trên query string thì giữ nguyên vị trí đang xem.
+  const scrollRef = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    scrollRef.current?.scrollTo({ top: 0, left: 0 })
+  }, [pathname])
   // Nhóm menu của trang hiện tại (vd "residency"): CSS dùng để đổi khung thẻ sang kiểu website.
   const section = STUDENT_MENU.find((entry) =>
     entry.children?.some((id) =>
@@ -44,7 +50,7 @@ export function StudentLayout({ navigationItems }: { navigationItems?: SidebarNa
   )?.id
 
   return (
-    <div className="student-portal app-scrollbar h-screen overflow-y-auto">
+    <div ref={scrollRef} className="student-portal app-scrollbar h-screen overflow-y-auto">
       <div className="flex min-h-full flex-col">
         <StudentPortalHeader
           navigation={navigation}

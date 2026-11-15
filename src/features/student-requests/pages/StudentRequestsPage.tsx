@@ -3,6 +3,7 @@ import { TabButton } from '../../../common/components/Tabs'
 import { DatePicker } from '../../../common/components/DateTimePicker'
 import { FilePreviewLink } from '../../../common/components/FilePreview/FilePreview'
 import { MultiFileUpload } from '../../../common/components/MultiFileUpload/MultiFileUpload'
+import { RequiredMark } from '../../../common/components/RequiredMark'
 /*eslint-disable */
 import {
   ArrowLeftRight,
@@ -933,7 +934,8 @@ function RoomCheckoutFields({
       <CurrentLocationFields location={currentLocation} />
       <label className="block">
         <span className="text-app mb-1 block font-semibold">
-          {t('studentRequests.form.checkoutDate')} *
+          {t('studentRequests.form.checkoutDate')}
+          <RequiredMark />
         </span>
         <DatePicker
           required
@@ -946,7 +948,8 @@ function RoomCheckoutFields({
       </label>
       <label className="block">
         <span className="text-app mb-1 block font-semibold">
-          {t('studentRequests.form.preferredInspectionDate')} *
+          {t('studentRequests.form.preferredInspectionDate')}
+          <RequiredMark />
         </span>
         <DatePicker
           required
@@ -1006,7 +1009,8 @@ function SupportFields({
     <div className="space-y-4">
       <label className="block">
         <span className="text-app mb-1 block font-semibold">
-          {t('studentRequests.form.subject')} *
+          {t('studentRequests.form.subject')}
+          <RequiredMark />
         </span>
         <input
           required
@@ -1037,7 +1041,8 @@ function SupportFields({
       <CurrentLocationFields location={currentLocation} />
       <fieldset>
         <legend className="text-app mb-2 font-semibold">
-          {t('studentRequests.form.priority')} *
+          {t('studentRequests.form.priority')}
+          <RequiredMark />
         </legend>
         <div className="flex gap-6">
           {(['low', 'medium', 'high'] as const).map((value) => (

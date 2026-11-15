@@ -1,4 +1,5 @@
 export { Button } from './Button/button'
+export { RequiredMark } from './RequiredMark'
 export { Sidebar } from './Sidebar'
 export { NotificationCenter } from './NotificationCenter'
 export { Pagination } from './Pagination'

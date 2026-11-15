@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import type { RoomTransferPlace } from '../../types'
 import { Dropdown } from '../Dropdown'
+import { RequiredMark } from '../RequiredMark'
 
 export function ReadOnlyField({ label, value }: { label: string; value: string }) {
   return (
@@ -69,7 +70,9 @@ export function DescriptionField({
   const { t } = useTranslation()
   return (
     <label className="block">
-      <span className="text-app mb-1 block font-semibold">{label} *</span>
+      <span className="text-app mb-1 block font-semibold">{label}
+        <RequiredMark />
+      </span>
       <textarea
         required
         aria-invalid={!!error}

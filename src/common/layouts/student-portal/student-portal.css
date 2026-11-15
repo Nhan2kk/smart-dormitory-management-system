@@ -121,6 +121,47 @@
   animation: student-portal-pop 160ms ease-out;
 }
 
+/* Bảng menu nhóm: bo tròn lớn, mũi nhọn ở giữa cạnh trên chỉ lên mục menu đang mở. */
+.student-portal-mega {
+  position: relative;
+  border-radius: 20px;
+}
+
+.student-portal-mega::before {
+  content: '';
+  position: absolute;
+  top: -7px;
+  left: 50%;
+  width: 14px;
+  height: 14px;
+  border-top: 1px solid var(--color-app-border);
+  border-left: 1px solid var(--color-app-border);
+  border-top-left-radius: 3px;
+  background: var(--color-surface);
+  transform: translateX(-50%) rotate(45deg);
+}
+
+/* Ô biểu tượng của từng mục: gradient của màu hệ thống người dùng chọn (sáng ở góc trên, đậm ở góc
+   dưới), icon trắng. Mọi mục cùng một màu để menu đồng bộ với giao diện. */
+.student-menu-tile {
+  --tile-color: var(--app-sidebar-color, var(--palette-navy));
+  color: var(--palette-white);
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--tile-color) 72%, var(--palette-white)),
+    var(--tile-color) 55%,
+    color-mix(in srgb, var(--tile-color) 82%, var(--palette-black))
+  );
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--palette-white) 30%, transparent),
+    0 6px 14px -8px color-mix(in srgb, var(--tile-color) 70%, transparent);
+}
+
+/* Nền tối: nâng sáng màu để ô không chìm vào bảng menu. */
+[data-theme='dark'] .student-menu-tile {
+  --tile-color: color-mix(in srgb, var(--app-sidebar-color, var(--palette-navy)) 78%, var(--palette-white));
+}
+
 .student-portal-menu-item {
   transition: background-color 140ms ease;
 }

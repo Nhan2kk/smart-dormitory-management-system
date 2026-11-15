@@ -1,5 +1,9 @@
 import { localizeRoomUtilityText } from './room-utility-system-text'
+import { formatDateTime } from './date'
 import type { TFunction } from 'i18next'
+
+/** Mốc thời gian ISO 8601 mà server cũ in thẳng vào nội dung thông báo. */
+const ISO_INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:?\d{2})$/
 
 /**
  * Server, IoT và AI service lưu sẵn câu tiếng Việt (tiêu đề/nội dung thông báo, lý do cảnh báo,
@@ -161,7 +165,9 @@ const RULES: Rule[] = [
   {
     pattern: /^Vui lòng thanh toán trước (.+)\.$/,
     key: 'registrationPayBefore',
-    params: (m) => ({ date: m[1] }),
+    // Thông báo cũ lưu hạn dạng ISO UTC (2026-11-16T10:24:27.97Z): đổi sang "HH:mm dd/MM/yyyy" giờ Việt Nam.
+    // Thông báo mới server đã viết sẵn dạng này nên giữ nguyên.
+    params: (m) => ({ date: ISO_INSTANT.test(m[1]) ? formatDateTime(m[1]) : m[1] }),
   },
   {
     pattern: /^Lý do: (.*)$/s,

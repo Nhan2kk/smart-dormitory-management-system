@@ -50,6 +50,7 @@ import { registrationApi } from '../../dormitory-registration/api/registration.a
 import { residencyRecordApi } from '../../records/api/residency-record.api'
 import { formatDate, formatDateTime } from '../../../common/utils/date'
 import { formatYmd } from '../../../common/utils/stayTerm'
+import { RequiredMark } from '../../../common/components/RequiredMark'
 
 /** Số ảnh minh chứng tối đa cho một tài sản báo sự cố (= giới hạn 1 lần tải batch). */
 const MAX_EVIDENCE = 10
@@ -625,7 +626,8 @@ function IssueModal({
           <ReadOnly label={t('checkIn.asset')} value={asset.name} />
           <label className="block">
             <span className="text-app mb-1 block font-semibold">
-              {t('checkIn.issueCondition')} *
+              {t('checkIn.issueCondition')}
+              <RequiredMark />
             </span>
             <Dropdown
               value={type}
@@ -638,7 +640,8 @@ function IssueModal({
           </label>
           <label className="block">
             <span className="text-app mb-1 block font-semibold">
-              {t('checkIn.issueDescriptionLabel')} *
+              {t('checkIn.issueDescriptionLabel')}
+              <RequiredMark />
             </span>
             <textarea
               required

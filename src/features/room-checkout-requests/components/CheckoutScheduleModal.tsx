@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { Button } from '../../../common/components'
 import type { RoomCheckoutRequest } from '../../../common/types'
 import { getInspectionDateRange } from '../utils/inspectionDate'
+import { RequiredMark } from '../../../common/components/RequiredMark'
 
 /**
  * Modal BQL tiếp nhận yêu cầu trả phòng: xem ngày sinh viên đề xuất, chốt (hoặc đổi) ngày kiểm tra
@@ -79,7 +80,8 @@ export function CheckoutScheduleModal({
           ) : (
             <label className="block">
               <span className="text-app mb-1 flex items-center gap-1.5 font-semibold">
-                <CalendarDays size={15} /> {t('roomCheckout.details.inspectionDate')} *
+                <CalendarDays size={15} /> {t('roomCheckout.details.inspectionDate')}
+                <RequiredMark />
               </span>
               <DatePicker
                 min={min}

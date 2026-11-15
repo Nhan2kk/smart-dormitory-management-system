@@ -1,4 +1,5 @@
 import { DatePicker } from '../DateTimePicker'
+import { RequiredMark } from '../RequiredMark'
 /*eslint-disable */
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -216,7 +217,8 @@ export function RoomTransferFields({
       )}
       <label className="block">
         <span className="text-app mb-1 block font-semibold">
-          {t('studentRequests.form.preferredInspectionDate')} *
+          {t('studentRequests.form.preferredInspectionDate')}
+          <RequiredMark />
         </span>
         <DatePicker
           required

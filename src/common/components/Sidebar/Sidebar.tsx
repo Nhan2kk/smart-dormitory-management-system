@@ -3,6 +3,7 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
+  EllipsisVertical,
   ImageOff,
   KeyRound,
   LogOut,
@@ -13,6 +14,7 @@ import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { NavLink, useLocation } from 'react-router'
 import logo from '../../../assets/images/logo.png'
+import sidebarScene from '../../../assets/images/dormitory-login-hero-wide.jpg'
 import { useAuthStore } from '../../../app/store/auth.store'
 import { useAvatarChange } from '../../hooks/useAvatarChange'
 import { useMediaQuery } from '../../hooks/useMediaQuery'
@@ -361,12 +363,12 @@ export function Sidebar({
     ? position === 'top'
       ? 'top-full right-0 mt-2 w-56 origin-top'
       : 'bottom-full right-0 mb-2 w-56'
-    : `bottom-11 ${collapsed ? (side === 'right' ? 'right-0 lg:w-52' : 'left-0 lg:w-52') : 'right-0 left-0'}`
+    : `bottom-full mb-2 ${collapsed ? (side === 'right' ? 'right-0 lg:w-52' : 'left-0 lg:w-52') : 'right-0 left-0'}`
 
   const account = (
     <div
       ref={accountAreaRef}
-      className={`sidebar-account-area relative ${horizontal ? 'shrink-0' : 'mt-1 border-t pt-1'}`}
+      className={`sidebar-account-area relative ${horizontal ? 'shrink-0' : 'z-10 mt-2'}`}
     >
       {accountMenuOpen && (
         <div
@@ -450,29 +452,37 @@ export function Sidebar({
           hideTooltip()
           setAccountMenuOpen((current) => !current)
         }}
-        className={`sidebar-account-trigger interactive-muted flex items-center gap-2 rounded-xl px-1.5 py-1 text-left ${horizontal ? 'max-w-60' : 'mt-1 w-full'} ${collapsed ? 'lg:justify-center lg:px-0' : ''}`}
+        className={`sidebar-account-trigger interactive-muted flex items-center text-left ${horizontal ? 'max-w-60 gap-2 rounded-xl px-1.5 py-1' : 'sidebar-account-card w-full gap-3 rounded-2xl p-2.5'} ${collapsed ? 'lg:justify-center lg:p-1' : ''}`}
       >
         {avatar.avatarUrl ? (
           <img
             src={avatar.avatarUrl}
             alt={user?.fullName ?? ''}
-            className="h-8 w-8 shrink-0 rounded-full object-cover"
+            className={`sidebar-account-avatar shrink-0 rounded-full object-cover ${horizontal ? 'h-8 w-8' : 'h-10 w-10'}`}
           />
         ) : (
-          <div className="soft-accent grid h-8 w-8 shrink-0 place-items-center rounded-full text-[13px] font-bold">
+          <div
+            className={`sidebar-account-avatar soft-accent grid shrink-0 place-items-center rounded-full text-[13px] font-bold ${horizontal ? 'h-8 w-8' : 'h-10 w-10'}`}
+          >
             {initials}
           </div>
         )}
         <div className={`min-w-0 flex-1 ${identityVisibility}`}>
-          <p className="text-app truncate text-[13px] leading-4 font-semibold">
+          <p
+            className={`text-app truncate font-semibold ${horizontal ? 'text-[13px] leading-4' : 'text-sm leading-5'}`}
+          >
             {user?.fullName ?? t('common.administrator')}
           </p>
           <p className="text-app-muted truncate text-xs leading-4">{t(roleLabelKey)}</p>
         </div>
-        <ChevronDown
-          className={`sidebar-chevron text-app-muted ${identityVisibility} ${accountMenuOpen !== (horizontal && position === 'top') ? '' : 'rotate-180'}`}
-          size={16}
-        />
+        {horizontal ? (
+          <ChevronDown
+            className={`sidebar-chevron text-app-muted ${identityVisibility} ${accountMenuOpen !== (position === 'top') ? '' : 'rotate-180'}`}
+            size={16}
+          />
+        ) : (
+          <EllipsisVertical className={`text-app-muted shrink-0 ${identityVisibility}`} size={18} />
+        )}
       </button>
     </div>
   )
@@ -531,8 +541,18 @@ export function Sidebar({
               <ChevronLeft size={18} />
             )}
           </button>
+          {/* Cảnh tòa nhà mờ ở chân sidebar, hòa vào màu hệ thống (ẩn khi thu gọn còn icon). */}
+          {!iconOnly && (
+            <div aria-hidden="true" className="sidebar-scene pointer-events-none absolute inset-x-0 bottom-0">
+              <img src={sidebarScene} alt="" className="sidebar-scene-photo" />
+              <svg className="sidebar-scene-waves" viewBox="0 0 272 90" preserveAspectRatio="none">
+                <path d="M0 46 C 60 22 120 70 190 44 C 228 30 252 28 272 34 L272 90 L0 90 Z" />
+                <path d="M0 70 C 70 50 140 86 210 64 C 238 56 258 56 272 60 L272 90 L0 90 Z" />
+              </svg>
+            </div>
+          )}
           <div
-            className={`sidebar-brand mb-5 flex min-h-12 items-center gap-3 px-1 ${collapsed ? 'lg:justify-center lg:px-0' : ''}`}
+            className={`sidebar-brand relative z-10 mb-5 flex min-h-12 items-center gap-3 px-1 ${collapsed ? 'lg:justify-center lg:px-0' : ''}`}
           >
             {brand}
             <button
@@ -545,7 +565,7 @@ export function Sidebar({
             </button>
           </div>
           <nav
-            className="sidebar-nav sidebar-scroll min-h-0 flex-1 space-y-1 overflow-x-hidden overflow-y-auto"
+            className="sidebar-nav sidebar-scroll relative z-10 min-h-0 flex-1 space-y-1 overflow-x-hidden overflow-y-auto"
             aria-label={t('common.managementSystem')}
           >
             {items.map(renderItem)}

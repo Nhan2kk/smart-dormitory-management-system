@@ -11,6 +11,7 @@ import type {
   RoomTransferPricePreview,
   RoomTransferRefundProof,
 } from '../api/room-transfer-request.api'
+import { RequiredMark } from '../../../common/components/RequiredMark'
 
 const MAX_PROOFS = 5
 
@@ -106,7 +107,8 @@ export function RefundProofModal({
 
           <div>
             <p className="text-app mb-1.5 font-semibold">
-              {t('roomTransfer.refundProofModal.proofLabel')} *
+              {t('roomTransfer.refundProofModal.proofLabel')}
+              <RequiredMark />
             </p>
             <label
               className={`border-primary text-primary flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-dashed p-3 font-semibold ${proofs.length >= MAX_PROOFS ? 'pointer-events-none opacity-50' : ''}`}

@@ -7,6 +7,7 @@ import { getErrorMessage } from '../../../common/services/interceptor'
 import type { AttachmentRecord, RoomCheckoutRequest } from '../../../common/types'
 import { attachmentApi } from '../../attachments/api/attachment.api'
 import type { RoomCheckoutApproveBody } from '../api/room-checkout-request.api'
+import { RequiredMark } from '../../../common/components/RequiredMark'
 
 const MAX_PROOFS = 5
 
@@ -157,7 +158,8 @@ export function CheckoutRefundModal({
             <section className="border-app-border space-y-3 rounded-lg border p-3">
               <div>
                 <p className="text-app mb-1.5 font-semibold">
-                  {t('roomCheckout.approveModal.proofLabel')} *
+                  {t('roomCheckout.approveModal.proofLabel')}
+                  <RequiredMark />
                 </p>
                 <label
                   className={`border-primary text-primary flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-dashed p-3 font-semibold ${proofs.length >= MAX_PROOFS ? 'pointer-events-none opacity-50' : ''}`}

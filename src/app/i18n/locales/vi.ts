@@ -2015,7 +2015,7 @@ export const vi = {
     missingCredentials: 'Vui lòng nhập đầy đủ tên đăng nhập và mật khẩu.',
     title: 'Chào mừng bạn trở lại!',
     subtitle: 'Đăng nhập để tiếp tục sử dụng hệ thống',
-    heroTitle: 'HỆ THỐNG QUẢN LÝ KÝ TÚC XÁ',
+    heroTitle: 'HỆ THỐNG QUẢN LÝ\nKÝ TÚC XÁ',
     heroDescription: 'Quản lý phòng ở, hợp đồng, hóa đơn và các dịch vụ ký túc xá',
     username: 'Tên đăng nhập',
     usernamePlaceholder: 'Nhập tên đăng nhập',

@@ -13,6 +13,7 @@ import {
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { NotificationCenterProps } from '../../types'
+import { useNow } from '../../hooks/useNow'
 import { formatNotificationTime } from '../../utils/relativeTime'
 import './NotificationCenter.css'
 
@@ -49,6 +50,8 @@ export function NotificationCenter({
 }: NotificationCenterProps) {
   const { t, i18n } = useTranslation()
   const [open, setOpen] = useState(false)
+  // Nhãn "… giây/phút trước" chạy theo đồng hồ khi bảng thông báo đang mở.
+  const now = useNow(10_000, open)
   const [tab, setTab] = useState<NotificationTab>('all')
   // Ids already marked read on the server whose dot is still waiting for its stagger slot.
   const [staggered, setStaggered] = useState<Set<string>>(() => new Set())
@@ -239,7 +242,7 @@ export function NotificationCenter({
                       </button>
                       <div className="u074-meta">
                         <time className="shrink-0 whitespace-nowrap" dateTime={notification.sentAt}>
-                          {formatNotificationTime(notification.sentAt, i18n.resolvedLanguage)}
+                          {formatNotificationTime(notification.sentAt, i18n.resolvedLanguage, now)}
                         </time>
                         <div className="flex max-w-full flex-wrap items-center justify-end gap-2">
                           {notification.requiresAcknowledgement && !notification.acknowledgedAt && (

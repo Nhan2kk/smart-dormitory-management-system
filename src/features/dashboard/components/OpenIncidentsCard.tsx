@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { ROUTE_PATHS } from '../../../app/router/route.constants'
 import type { AdminDashboardIncident, IotIncidentType } from '../../../common/types'
+import { useNow } from '../../../common/hooks/useNow'
 import { formatNotificationTime } from '../../../common/utils/relativeTime'
 import { DashboardCard } from './DashboardCard'
 
@@ -30,6 +31,7 @@ type OpenIncidentsCardProps = {
 /** Tối đa 4 sự cố IoT chưa xử lý, ưu tiên mức nguy hiểm. */
 export function OpenIncidentsCard({ incidents, total, className }: OpenIncidentsCardProps) {
   const { t, i18n } = useTranslation()
+  const now = useNow(30_000)
   const visible = incidents.slice(0, MAX_VISIBLE)
 
   return (
@@ -71,7 +73,7 @@ export function OpenIncidentsCard({ incidents, total, className }: OpenIncidents
                     </span>
                   </span>
                   <span className="text-app-muted shrink-0 text-[13px]">
-                    {formatNotificationTime(incident.detectedAt, i18n.resolvedLanguage)}
+                    {formatNotificationTime(incident.detectedAt, i18n.resolvedLanguage, now)}
                   </span>
                 </Link>
               </li>

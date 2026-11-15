@@ -11,7 +11,13 @@ import {
   UserRound,
   X,
 } from 'lucide-react'
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import {
+  useEffect,
+  useRef,
+  useState,
+  type PointerEvent as ReactPointerEvent,
+  type ReactNode,
+} from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router'
 import logo from '../../../assets/images/logo.png'
@@ -92,6 +98,24 @@ export function StudentPortalHeader({
 
   const toggle = (id: string) => setOpenMenu((current) => (current === id ? null : id))
 
+  // Menu nhóm mở khi rê chuột vào; rời chuột thì chờ một chút mới đóng để kịp đưa chuột xuống bảng menu.
+  // Chỉ áp dụng cho chuột: trên màn hình cảm ứng vẫn bấm để mở/đóng như cũ.
+  const closeTimer = useRef<number | undefined>(undefined)
+  const hoverOpen = (id: string) => (event: ReactPointerEvent) => {
+    if (event.pointerType !== 'mouse') return
+    window.clearTimeout(closeTimer.current)
+    setOpenMenu(id)
+  }
+  const hoverClose = (id: string) => (event: ReactPointerEvent) => {
+    if (event.pointerType !== 'mouse') return
+    window.clearTimeout(closeTimer.current)
+    closeTimer.current = window.setTimeout(
+      () => setOpenMenu((current) => (current === id ? null : current)),
+      150,
+    )
+  }
+  useEffect(() => () => window.clearTimeout(closeTimer.current), [])
+
   const accountActions = [
     {
       key: 'profile',
@@ -160,7 +184,12 @@ export function StudentPortalHeader({
                 {t(entry.labelKey)}
               </NavLink>
             ) : (
-              <div key={entry.id} className="relative flex">
+              <div
+                key={entry.id}
+                className="relative flex"
+                onPointerEnter={hoverOpen(entry.id)}
+                onPointerLeave={hoverClose(entry.id)}
+              >
                 <button
                   type="button"
                   aria-expanded={openMenu === entry.id}
@@ -373,33 +402,43 @@ export function StudentPortalHeader({
   )
 }
 
-/** Menu thả xuống của một nhóm: mỗi mục có biểu tượng, tên và mô tả ngắn. */
+/**
+ * Menu thả xuống của một nhóm: bảng nổi có mũi nhọn chỉ lên mục menu; mỗi mục là một ô gradient màu
+ * hệ thống kèm tên đậm và mô tả ngắn. Lớp bọc ngoài có khoảng đệm phía trên làm "cầu nối"
+ * để rê chuột từ mục menu xuống bảng mà không bị đóng.
+ */
 function MegaMenu({ entry, items }: { entry: StudentMenuEntry; items: NavItem[] }) {
   const { t } = useTranslation()
   return (
-    <div
-      className={`student-portal-dropdown absolute top-full left-1/2 mt-1 -translate-x-1/2 p-2 ${items.length > 3 ? 'grid w-[34rem] grid-cols-2 gap-1' : 'w-80'}`}
-      aria-label={t(entry.labelKey)}
-    >
-      {items.map((item) => (
-        <NavLink
-          key={item.id}
-          to={item.path}
-          className={({ isActive }) =>
-            `student-portal-menu-item flex items-start gap-3 rounded-xl p-2.5 ${isActive ? 'is-active' : ''}`
-          }
-        >
-          <span className="soft-primary grid h-9 w-9 shrink-0 place-items-center rounded-lg">
-            <item.icon size={18} />
-          </span>
-          <span className="min-w-0">
-            <span className="text-app block text-sm font-semibold">{t(item.labelKey)}</span>
-            <span className="text-app-muted block text-xs leading-4">
-              {t(`studentPortal.menuDescriptions.${item.id}`)}
+    <div className="absolute top-full left-1/2 z-50 -translate-x-1/2 pt-3">
+      <div
+        className={`student-portal-dropdown student-portal-mega p-2.5 ${items.length > 3 ? 'grid w-[36rem] grid-cols-2 gap-1' : 'flex w-80 flex-col gap-1'}`}
+        aria-label={t(entry.labelKey)}
+      >
+        {items.map((item) => (
+          <NavLink
+            key={item.id}
+            to={item.path}
+            className={({ isActive }) =>
+              `student-portal-menu-item flex items-center gap-3.5 rounded-xl p-2.5 ${isActive ? 'is-active' : ''}`
+            }
+          >
+            <span
+              className="student-menu-tile grid h-12 w-12 shrink-0 place-items-center rounded-2xl"
+            >
+              <item.icon size={20} strokeWidth={2.2} />
             </span>
-          </span>
-        </NavLink>
-      ))}
+            <span className="min-w-0">
+              <span className="text-app block text-[15px] leading-5 font-bold">
+                {t(item.labelKey)}
+              </span>
+              <span className="text-app-muted mt-0.5 block text-[13px] leading-[18px]">
+                {t(`studentPortal.menuDescriptions.${item.id}`)}
+              </span>
+            </span>
+          </NavLink>
+        ))}
+      </div>
     </div>
   )
 }

@@ -8,6 +8,7 @@ import type { DataTableColumn, RoomUtilityBill, RoomUtilityReport } from '../../
 import { roomUtilityApi } from '../api/room-utility.api'
 import { REPORT_TONE, formatVnDateTime } from '../utils/bill-stage'
 import { DialogShell } from './RoomUtilityDialogs'
+import { RequiredMark } from '../../../common/components/RequiredMark'
 
 /**
  * Sinh viên gửi báo cáo tách trách nhiệm: chọn người bị báo (trưởng phòng hoặc thành viên), loại
@@ -67,7 +68,8 @@ export function ReportMemberModal({
       </p>
       <label className="block">
         <span className="text-app mb-1 block font-semibold">
-          {t('roomUtility.reportAccused')} *
+          {t('roomUtility.reportAccused')}
+          <RequiredMark />
         </span>
         <select
           value={accused}
@@ -90,7 +92,8 @@ export function ReportMemberModal({
       </label>
       <label className="block">
         <span className="text-app mb-1 block font-semibold">
-          {t('roomUtility.reportContent')} *
+          {t('roomUtility.reportContent')}
+          <RequiredMark />
         </span>
         <textarea
           value={content}

@@ -2024,7 +2024,7 @@ export const en = {
     missingCredentials: 'Enter both your username and password.',
     title: 'Welcome back!',
     subtitle: 'Sign in to continue using the system',
-    heroTitle: 'DORMITORY MANAGEMENT SYSTEM',
+    heroTitle: 'DORMITORY\nMANAGEMENT SYSTEM',
     heroDescription: 'Manage rooms, contracts, invoices, and dormitory services',
     username: 'Username',
     usernamePlaceholder: 'Enter your username',

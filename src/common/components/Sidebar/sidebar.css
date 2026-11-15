@@ -389,3 +389,64 @@
     animation: none;
   }
 }
+
+/* ---- Chân sidebar dọc: cảnh tòa nhà hòa vào màu hệ thống + thẻ tài khoản dạng kính ---- */
+.sidebar-scene {
+  z-index: 0;
+  height: 280px;
+  overflow: hidden;
+  /* Mờ dần lên trên để không đè lên danh sách menu. */
+  mask-image: linear-gradient(to top, #000 55%, transparent);
+}
+
+/* Ảnh đen trắng, trộn "luminosity" để tòa nhà mang đúng sắc màu sidebar đang chọn. */
+.sidebar-scene-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 30% 55%;
+  filter: grayscale(1) contrast(1.05) brightness(1.15);
+  mix-blend-mode: luminosity;
+  opacity: 0.38;
+}
+
+.sidebar-scene-waves {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  width: 100%;
+  height: 90px;
+}
+.sidebar-scene-waves path:first-child {
+  fill: rgb(255 255 255 / 7%);
+}
+.sidebar-scene-waves path:last-child {
+  fill: rgb(255 255 255 / 10%);
+}
+
+/* Thẻ kính sáng hơn nền sidebar để nổi lên trên cảnh tòa nhà (nền tối hơn sẽ bị chìm). */
+.sidebar-surface .sidebar-account-card {
+  border: 1px solid rgb(255 255 255 / 32%);
+  background: linear-gradient(
+    135deg,
+    rgb(255 255 255 / 22%),
+    rgb(255 255 255 / 10%)
+  );
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 35%),
+    0 12px 28px -12px rgb(0 0 0 / 60%);
+  backdrop-filter: blur(14px) saturate(1.4);
+}
+.sidebar-surface .sidebar-account-card:hover {
+  background: linear-gradient(
+    135deg,
+    rgb(255 255 255 / 30%),
+    rgb(255 255 255 / 16%)
+  );
+}
+
+.sidebar-account-card .sidebar-account-avatar {
+  box-shadow: 0 0 0 2px rgb(255 255 255 / 85%);
+}

@@ -10,6 +10,7 @@ import { localizeSystemText } from '../../../common/utils/system-text'
 import type { AttachmentRecord, RoomUtilityAccount, RoomUtilityBill } from '../../../common/types'
 import { attachmentApi } from '../../attachments/api/attachment.api'
 import { roomUtilityApi } from '../api/room-utility.api'
+import { RequiredMark } from '../../../common/components/RequiredMark'
 
 const MAX_PROOFS = 5
 
@@ -165,7 +166,9 @@ export function CashPaymentModal({
         </p>
       </div>
       <label className="block">
-        <span className="text-app mb-1 block font-semibold">{t('roomUtility.receiptNo')} *</span>
+        <span className="text-app mb-1 block font-semibold">{t('roomUtility.receiptNo')}
+          <RequiredMark />
+        </span>
         <input
           value={receiptNo}
           maxLength={60}
@@ -191,7 +194,9 @@ export function CashPaymentModal({
         </select>
       </label>
       <div>
-        <p className="text-app mb-1.5 font-semibold">{t('roomUtility.proofs')} *</p>
+        <p className="text-app mb-1.5 font-semibold">{t('roomUtility.proofs')}
+          <RequiredMark />
+        </p>
         <label
           className={`border-primary text-primary flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-dashed p-3 font-semibold ${proofs.length >= MAX_PROOFS ? 'pointer-events-none opacity-50' : ''}`}
         >

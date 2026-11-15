@@ -89,7 +89,7 @@ input.login-input#password {
 input.login-input:-webkit-autofill,
 input.login-input:-webkit-autofill:hover,
 input.login-input:-webkit-autofill:focus {
-  -webkit-text-fill-color: var(--color-on-primary);
+  -webkit-text-fill-color: var(--palette-white);
   transition:
     background-color 600000s ease-in-out 0s,
     color 600000s ease-in-out 0s;
@@ -886,3 +886,94 @@ a.bg-primary:hover {
   color: var(--color-primary);
   background: color-mix(in srgb, var(--color-primary) 10%, var(--color-surface));
 }
+
+/* ---- Trang đăng nhập: thẻ kính sáng, mọi điểm nhấn theo màu chủ đạo (.system-accent trên <main>) ---- */
+.login-page {
+  background: color-mix(in srgb, var(--color-primary) 35%, var(--palette-white));
+}
+
+.login-hero-tint {
+  /* Lớp tối đều trên toàn ảnh nền (làm tranh dịu lại, thẻ đăng nhập nổi hơn) + tối thêm nhẹ ở góc
+     trên trái cho tiêu đề trắng. Màu trung tính nên tranh không bị ngả màu. */
+  background-color: rgb(15 23 42 / 28%);
+  background-image: radial-gradient(
+    ellipse 45% 38% at 18% 14%,
+    rgb(15 23 42 / 20%),
+    transparent 70%
+  );
+}
+
+.login-hero-title {
+  text-shadow: 0 2px 12px rgb(15 23 42 / 45%);
+}
+
+.login-hero-bar {
+  background: var(--palette-white);
+}
+
+
+
+.login-card {
+  position: relative;
+  /* Kính tối như trang khôi phục mật khẩu: pha màu chủ đạo trong suốt, viền và chữ trắng. */
+  /* Luôn dùng bản đậm của màu hệ thống (như sidebar): ở chế độ tối --color-primary bị pha sáng,
+     sẽ làm thẻ sáng lên và chữ trắng bị chìm. */
+  --login-deep: var(--app-sidebar-dark, var(--palette-navy));
+  --login-light: color-mix(in srgb, var(--login-deep) 22%, var(--palette-white));
+  color: var(--palette-white);
+  border-color: rgb(255 255 255 / 55%);
+  background: color-mix(in srgb, var(--login-deep) 24%, transparent);
+  box-shadow: 0 30px 70px -30px rgb(15 23 42 / 55%);
+}
+
+/* Chữ trong thẻ kính tối luôn trắng (nhãn, tiêu đề, mô tả, icon). */
+.login-card .text-app {
+  color: var(--palette-white);
+}
+.login-card .text-app-muted {
+  color: rgb(255 255 255 / 75%);
+}
+.login-card .text-primary {
+  color: var(--login-light);
+}
+.login-card .border-app-border {
+  border-color: rgb(255 255 255 / 22%);
+}
+
+
+/* Ô logo: kính trong, viền trắng mờ. */
+.login-logo-badge {
+  border: 1px solid rgb(255 255 255 / 40%);
+  background: rgb(255 255 255 / 10%);
+}
+
+.login-field {
+  border-color: rgb(255 255 255 / 60%);
+  background: rgb(255 255 255 / 10%);
+  transition:
+    border-color 160ms ease,
+    background-color 160ms ease;
+}
+.login-field:focus-within {
+  border-color: var(--login-light);
+  background: rgb(255 255 255 / 15%);
+}
+
+.login-input::placeholder {
+  color: rgb(255 255 255 / 50%);
+}
+
+.login-checkbox {
+  accent-color: var(--login-light);
+}
+
+/* Nút đăng nhập: một màu đặc sáng (màu chủ đạo pha trắng), chữ màu chủ đạo, như trang khôi phục mật khẩu. */
+.login-submit {
+  color: var(--login-deep);
+  background: var(--login-light);
+  box-shadow: 0 12px 24px -12px rgb(15 23 42 / 55%);
+}
+.login-submit:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+
