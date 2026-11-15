@@ -5,6 +5,8 @@ import type { RoomUtilityCharge, RoomUtilityChargeLine } from '../../../common/t
 import { formatMoney } from '../utils/bill-stage'
 
 const ICONS = { ELECTRICITY: Zap, WATER: Droplets } as const
+/** Ô biểu tượng theo loại: điện tông vàng, nước tông xanh (cùng tông với thẻ thống kê). */
+const ICON_TONE = { ELECTRICITY: 'soft-warning', WATER: 'soft-secondary' } as const
 
 /**
  * Bảng tách tiền của hóa đơn: tiền điện, tiền nước (sản lượng và thành tiền, mở được từng bậc giá),
@@ -23,8 +25,8 @@ export function BillChargeBreakdown({
     new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 3 }).format(v ?? 0)
 
   return (
-    <section className="border-app-border rounded-lg border">
-      <h3 className="text-app border-app-border border-b px-3 py-2 font-semibold">
+    <section className="border-app-border overflow-hidden rounded-xl border">
+      <h3 className="text-app border-app-border border-b px-4 py-2.5 font-semibold">
         {t('roomUtility.charges.title')}
       </h3>
       <ul className="divide-app-border divide-y">
@@ -32,9 +34,9 @@ export function BillChargeBreakdown({
           <ChargeRow key={c.commodity} charge={c} money={money} number={number} />
         ))}
       </ul>
-      <div className="border-app-border bg-surface-muted flex items-center justify-between rounded-b-lg border-t px-3 py-2">
+      <div className="border-app-border bg-primary/8 flex items-center justify-between border-t px-4 py-3">
         <span className="text-app font-semibold">{t('roomUtility.charges.total')}</span>
-        <span className="text-app text-lg font-semibold">{money(total)}</span>
+        <span className="text-primary text-xl font-semibold">{money(total)}</span>
       </div>
     </section>
   )
@@ -56,55 +58,71 @@ function ChargeRow({
   const hasTiers = charge.lines.length > 0
 
   return (
-    <li className="px-3 py-2">
+    <li className="px-4 py-3">
       <div className="flex items-center justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-2">
-          <Icon size={16} className="text-app-muted shrink-0" aria-hidden="true" />
+        <div className="flex min-w-0 items-center gap-3">
+          <span
+            className={`${ICON_TONE[charge.commodity] ?? 'soft-secondary'} grid h-9 w-9 shrink-0 place-items-center rounded-lg`}
+          >
+            <Icon size={17} aria-hidden="true" />
+          </span>
           <div className="min-w-0">
             <p className="text-app font-medium">{t(`roomUtility.charges.${charge.commodity}`)}</p>
-            <p className="text-app-muted text-sm">
+            <p className="text-app-muted text-[13px]">
               {number(charge.consumption)} {charge.unit}
             </p>
           </div>
         </div>
-        <span className="text-app shrink-0 font-semibold">{money(charge.amount)}</span>
+        <div className="flex shrink-0 items-center gap-2">
+          <span className="text-app font-semibold">{money(charge.amount)}</span>
+          {hasTiers && (
+            <button
+              type="button"
+              onClick={() => setOpen((v) => !v)}
+              aria-expanded={open}
+              aria-label={t(open ? 'roomUtility.charges.hideTiers' : 'roomUtility.charges.showTiers')}
+              title={t(open ? 'roomUtility.charges.hideTiers' : 'roomUtility.charges.showTiers')}
+              className={`grid h-7 w-7 place-items-center rounded-full transition-colors ${open ? 'bg-primary text-on-primary' : 'bg-surface-muted text-app-muted hover:text-app'}`}
+            >
+              <ChevronDown
+                size={15}
+                className={`transition-transform duration-200 ${open ? 'rotate-180' : ''}`}
+                aria-hidden="true"
+              />
+            </button>
+          )}
+        </div>
       </div>
       {hasTiers && (
-        <>
-          <button
-            type="button"
-            onClick={() => setOpen((v) => !v)}
-            aria-expanded={open}
-            className="text-primary mt-1 flex items-center gap-1 text-sm"
-          >
-            <ChevronDown
-              size={14}
-              className={`transition-transform ${open ? 'rotate-180' : ''}`}
-              aria-hidden="true"
-            />
-            {t(open ? 'roomUtility.charges.hideTiers' : 'roomUtility.charges.showTiers')}
-          </button>
-          {open && (
-            <table className="mt-2 w-full text-sm">
-              <tbody>
-                {charge.lines.map((line, index) => (
-                  <tr key={index} className="text-app-muted">
-                    <td className="py-0.5 pr-2">
+        <div
+          className={`grid transition-[grid-template-rows] duration-200 ease-out ${open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}
+        >
+          <div className="overflow-hidden">
+            <ol className="bg-surface-muted mt-3 space-y-1 rounded-lg p-2 text-[13px]">
+              {charge.lines.map((line, index) => (
+                <li
+                  key={index}
+                  className="bg-surface flex items-center justify-between gap-3 rounded-md px-3 py-2"
+                >
+                  <div className="min-w-0">
+                    <p className="text-app font-medium">
                       {t('roomUtility.charges.tier', { index: index + 1 })}
-                      <span className="block text-xs">{tierRange(line, charge.unit, number, t)}</span>
-                    </td>
-                    <td className="py-0.5 pr-2 text-right whitespace-nowrap">
+                    </p>
+                    <p className="text-app-muted text-xs">
+                      {tierRange(line, charge.unit, number, t)}
+                    </p>
+                  </div>
+                  <div className="shrink-0 text-right">
+                    <p className="text-app font-semibold">{money(line.amount)}</p>
+                    <p className="text-app-muted text-xs whitespace-nowrap">
                       {number(line.quantity)} × {money(line.unitPrice)}
-                    </td>
-                    <td className="text-app py-0.5 text-right whitespace-nowrap">
-                      {money(line.amount)}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
-        </>
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </div>
       )}
     </li>
   )

@@ -1,5 +1,5 @@
 import { Users } from 'lucide-react'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
 import { AnimatedNumber, Button } from '../../../common/components'
@@ -57,18 +57,47 @@ export function BillDetailDialog({
     }
   }
 
+  const summary: { label: string; value: ReactNode; strong?: boolean }[] = [
+    {
+      label: t('roomUtility.period'),
+      value: `${date(bill.periodFrom)} – ${date(bill.periodTo)}`,
+    },
+    {
+      label: t('roomUtility.amount'),
+      value: <AnimatedNumber value={bill.amount} format={money} />,
+      strong: true,
+    },
+    { label: t('roomUtility.dueAt'), value: date(bill.dueAt) },
+    { label: t('roomUtility.representative'), value: bill.representativeName || '—' },
+    ...(bill.paidAt
+      ? [
+          {
+            label: t('roomUtility.paidAt'),
+            value: `${date(bill.paidAt)}${bill.paidByName ? ` · ${bill.paidByName}` : ''}`,
+          },
+        ]
+      : []),
+  ]
+  const hasSide = bill.milestones.length > 0 || Boolean(bill.myReport) || bill.reportedAgainstMe
+
   return (
-    <DialogShell title={t('roomUtility.detailTitle', { room: bill.roomCode })} onClose={onClose}>
+    <DialogShell
+      title={t('roomUtility.detailTitle', { room: bill.roomCode })}
+      onClose={onClose}
+      size={hasSide ? 'xl' : 'lg'}
+    >
       {/* Giai đoạn hiện tại và giải thích bằng lời */}
-      <div className={`${style.tone} flex items-start gap-2 rounded-lg p-3`}>
-        <StageIcon size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
-        <div>
+      <div className={`${style.tone} flex items-start gap-3 rounded-xl p-3.5`}>
+        <span className="bg-surface/70 grid h-9 w-9 shrink-0 place-items-center rounded-lg">
+          <StageIcon size={18} aria-hidden="true" />
+        </span>
+        <div className="min-w-0">
           <p className="font-semibold">
             {t(`roomUtility.stages.${bill.stage}`)}
             {bill.overdueDays > 0 &&
               ` · ${t('roomUtility.overdueBy', { count: bill.overdueDays })}`}
           </p>
-          <p>
+          <p className="text-[13px] opacity-90">
             {bill.stage === 'UNPAID' && bill.overdueDays > 0
               ? t('roomUtility.lateUntil', { time: date(bill.lateUntil) })
               : t(`roomUtility.stageHints.${bill.stage}`)}
@@ -76,87 +105,89 @@ export function BillDetailDialog({
         </div>
       </div>
 
-      {/* Tóm tắt hóa đơn */}
-      <dl className="grid grid-cols-2 gap-x-4 gap-y-2">
-        <dt className="text-app-muted">{t('roomUtility.period')}</dt>
-        <dd className="text-app">
-          {date(bill.periodFrom)} – {date(bill.periodTo)}
-        </dd>
-        <dt className="text-app-muted">{t('roomUtility.amount')}</dt>
-        <dd className="text-app font-semibold">
-          <AnimatedNumber value={bill.amount} format={money} />
-        </dd>
-        <dt className="text-app-muted">{t('roomUtility.dueAt')}</dt>
-        <dd className="text-app">{date(bill.dueAt)}</dd>
-        <dt className="text-app-muted">{t('roomUtility.representative')}</dt>
-        <dd className="text-app">{bill.representativeName || '—'}</dd>
-        {bill.paidAt && (
-          <>
-            <dt className="text-app-muted">{t('roomUtility.paidAt')}</dt>
-            <dd className="text-app">
-              {date(bill.paidAt)}
-              {bill.paidByName ? ` · ${bill.paidByName}` : ''}
-            </dd>
-          </>
-        )}
-      </dl>
+      <div className={hasSide ? 'grid gap-5 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]' : ''}>
+        <div className="min-w-0 space-y-4">
+          {/* Tóm tắt hóa đơn: các ô thông tin */}
+          <dl className="grid gap-2 sm:grid-cols-2">
+            {summary.map((item, index) => (
+              <div
+                key={item.label}
+                className={`bg-surface-muted rounded-xl px-3 py-2.5 ${index === 0 ? 'sm:col-span-2' : ''}`}
+              >
+                <dt className="text-app-muted text-[13px]">{item.label}</dt>
+                <dd
+                  className={`text-app mt-0.5 ${item.strong ? 'text-primary text-lg font-semibold' : 'font-medium'}`}
+                >
+                  {item.value}
+                </dd>
+              </div>
+            ))}
+          </dl>
 
-      {/* Tiền điện, tiền nước rồi tổng cộng */}
-      {bill.charges?.length > 0 && <BillChargeBreakdown charges={bill.charges} total={bill.amount} />}
-
-      {/* Chia tiền tham khảo và quyền thanh toán */}
-      {bill.status !== 'PAID' && (
-        <div className="border-app-border rounded-lg border p-3">
-          <p className="text-app flex items-center gap-2 font-semibold">
-            <Users size={16} aria-hidden="true" />
-            {t('roomUtility.sharePerMember')}: {money(bill.sharePerMember)}
-          </p>
-          <p className="text-app-muted mt-1">
-            {t('roomUtility.shareHint', { count: bill.memberCount })}
-          </p>
-          <p className="text-app mt-2">{t('roomUtility.anyMemberCanPay')}</p>
-        </div>
-      )}
-
-      {/* Dòng thời gian */}
-      {bill.milestones.length > 0 && (
-        <section>
-          <h3 className="text-app mb-2 font-semibold">{t('roomUtility.milestonesTitle')}</h3>
-          <BillTimeline bill={bill} animate={animate} />
-        </section>
-      )}
-
-      {/* Báo cáo của người xem */}
-      {bill.myReport && (
-        <section className="border-app-border rounded-lg border p-3">
-          <p className="flex flex-wrap items-center gap-2">
-            <span className="text-app font-semibold">{t('roomUtility.myReport')}:</span>
-            <span>{bill.myReport.accusedName}</span>
-            <span className={`status-badge ${REPORT_TONE[bill.myReport.status]}`}>
-              {t(`roomUtility.reportStatuses.${bill.myReport.status}`)}
-            </span>
-          </p>
-          <p className="text-app-muted mt-1 whitespace-pre-line">{bill.myReport.content}</p>
-          {bill.myReport.reviewNote && (
-            <p className="text-app mt-1">
-              {t('roomUtility.reviewedBy', {
-                name: bill.myReport.reviewedByName ?? '',
-                note: bill.myReport.reviewNote,
-              })}
-            </p>
+          {/* Tiền điện, tiền nước rồi tổng cộng */}
+          {bill.charges?.length > 0 && (
+            <BillChargeBreakdown charges={bill.charges} total={bill.amount} />
           )}
-          {bill.myReport.status === 'PENDING' && (
-            <div className="mt-2 flex justify-end">
-              <Button variant="secondary" disabled={busy} onClick={() => void withdraw()}>
-                {t('roomUtility.withdrawReport')}
-              </Button>
+
+          {/* Chia tiền tham khảo và quyền thanh toán */}
+          {bill.status !== 'PAID' && (
+            <div className="border-app-border rounded-xl border p-3.5">
+              <p className="text-app flex items-center gap-2 font-semibold">
+                <Users size={16} aria-hidden="true" />
+                {t('roomUtility.sharePerMember')}: {money(bill.sharePerMember)}
+              </p>
+              <p className="text-app-muted mt-1 text-[13px]">
+                {t('roomUtility.shareHint', { count: bill.memberCount })}
+              </p>
+              <p className="text-app mt-2 text-[13px]">{t('roomUtility.anyMemberCanPay')}</p>
             </div>
           )}
-        </section>
-      )}
-      {bill.reportedAgainstMe && bill.status !== 'PAID' && (
-        <p className="soft-warning rounded-lg p-3">{t('roomUtility.reportedAgainstMe')}</p>
-      )}
+        </div>
+
+        {hasSide && (
+          <div className="mt-5 min-w-0 space-y-4 lg:mt-0">
+            {/* Dòng thời gian */}
+            {bill.milestones.length > 0 && (
+              <section className="border-app-border rounded-xl border p-4">
+                <h3 className="text-app mb-3 font-semibold">{t('roomUtility.milestonesTitle')}</h3>
+                <BillTimeline bill={bill} animate={animate} />
+              </section>
+            )}
+
+            {/* Báo cáo của người xem */}
+            {bill.myReport && (
+              <section className="border-app-border rounded-xl border p-3.5">
+                <p className="flex flex-wrap items-center gap-2">
+                  <span className="text-app font-semibold">{t('roomUtility.myReport')}:</span>
+                  <span>{bill.myReport.accusedName}</span>
+                  <span className={`status-badge ${REPORT_TONE[bill.myReport.status]}`}>
+                    {t(`roomUtility.reportStatuses.${bill.myReport.status}`)}
+                  </span>
+                </p>
+                <p className="text-app-muted mt-1 whitespace-pre-line">{bill.myReport.content}</p>
+                {bill.myReport.reviewNote && (
+                  <p className="text-app mt-1">
+                    {t('roomUtility.reviewedBy', {
+                      name: bill.myReport.reviewedByName ?? '',
+                      note: bill.myReport.reviewNote,
+                    })}
+                  </p>
+                )}
+                {bill.myReport.status === 'PENDING' && (
+                  <div className="mt-2 flex justify-end">
+                    <Button variant="secondary" disabled={busy} onClick={() => void withdraw()}>
+                      {t('roomUtility.withdrawReport')}
+                    </Button>
+                  </div>
+                )}
+              </section>
+            )}
+            {bill.reportedAgainstMe && bill.status !== 'PAID' && (
+              <p className="soft-warning rounded-xl p-3">{t('roomUtility.reportedAgainstMe')}</p>
+            )}
+          </div>
+        )}
+      </div>
     </DialogShell>
   )
 }

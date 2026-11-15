@@ -19,14 +19,17 @@ export function DialogShell({
   onClose,
   children,
   footer,
+  size = 'md',
 }: {
   title: string
   onClose: () => void
   children: ReactNode
   footer?: ReactNode
+  /** Độ rộng hộp thoại; hóa đơn chi tiết dùng `xl` để chia hai cột. */
+  size?: 'md' | 'lg' | 'xl'
 }) {
   return (
-    <Modal title={title} onClose={onClose} footer={footer} size="md" bodyClassName="space-y-4">
+    <Modal title={title} onClose={onClose} footer={footer} size={size} bodyClassName="space-y-4">
       {children}
     </Modal>
   )
