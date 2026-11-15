@@ -563,12 +563,16 @@ function Meter({
   label: string
   value: number
 }) {
+  const { i18n } = useTranslation()
   return (
     <div className="border-app-border bg-surface-muted flex items-center gap-2 rounded-lg border p-3">
       <span className={`${tone} grid h-8 w-8 place-items-center rounded-full`}>{icon}</span>
       <div>
         <p className="text-app-muted">{label}</p>
-        <strong className="text-app text-sm">{value}</strong>
+        <strong className="text-app text-sm">
+          {/* Chỉ số công tơ có số lẻ (kWh, m³): hiện tối đa 1 chữ số thập phân theo ngôn ngữ đang chọn. */}
+          {new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 1 }).format(value)}
+        </strong>
       </div>
     </div>
   )
