@@ -28,7 +28,7 @@ export function DashboardKpiRow({
       size="sm"
       loading={loading}
       className="is-elevated h-full"
-      tone="blue"
+      tone="primary"
       icon={Users}
       label={t('dashboard.admin.kpis.residents')}
       value={number(snapshot.residents)}

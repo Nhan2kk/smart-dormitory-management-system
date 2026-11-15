@@ -56,8 +56,8 @@ export function BuildingOccupancyCard({ buildings, className }: BuildingOccupanc
       className={className}
     >
       <div className="flex h-full min-h-0 flex-col gap-3">
-        <div className="bg-surface-muted flex shrink-0 items-center gap-3 rounded-xl px-3 py-2.5">
-          <span className="bg-surface text-primary grid h-10 w-10 shrink-0 place-items-center rounded-lg">
+        <div className="bg-primary/8 flex shrink-0 items-center gap-3 rounded-xl px-3 py-2.5">
+          <span className="bg-primary text-on-primary grid h-10 w-10 shrink-0 place-items-center rounded-lg">
             <Building2 size={20} />
           </span>
           <div className="min-w-0 flex-1">
@@ -77,7 +77,7 @@ export function BuildingOccupancyCard({ buildings, className }: BuildingOccupanc
               </span>
             </p>
           </div>
-          <strong className="text-app shrink-0 text-[22px] leading-tight font-semibold">
+          <strong className="text-primary shrink-0 text-[22px] leading-tight font-semibold">
             {number(totalRate, 1)}%
           </strong>
         </div>

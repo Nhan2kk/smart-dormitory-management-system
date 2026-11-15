@@ -1,7 +1,7 @@
 import type { LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 
-export type StatCardTone = 'blue' | 'green' | 'orange' | 'red' | 'violet' | 'neutral'
+export type StatCardTone = 'primary' | 'blue' | 'green' | 'orange' | 'red' | 'violet' | 'neutral'
 
 export type StatCardTrend = {
   /** Phần trăm thay đổi; dấu quyết định mũi tên lên/xuống. */

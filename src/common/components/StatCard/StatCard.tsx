@@ -4,6 +4,7 @@ import type { StatCardProps, StatCardTone, StatCardTrend } from '../../types'
 import '../Motion/motion.css'
 
 const TONE_CLASS: Record<StatCardTone, string> = {
+  primary: 'stat-tone-primary',
   blue: 'stat-tone-blue',
   green: 'stat-tone-green',
   orange: 'stat-tone-orange',

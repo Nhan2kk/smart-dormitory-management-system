@@ -29,7 +29,7 @@ export function DashboardPage() {
   const updatedAt = new Date(data.updatedAt)
 
   return (
-    <section className="app-scrollbar flex min-h-full flex-col overflow-x-hidden overflow-y-auto px-1.5 text-[13px] xl:h-full xl:min-h-0 xl:overflow-y-hidden">
+    <section className="system-accent dashboard-page app-scrollbar flex min-h-full flex-col overflow-x-hidden overflow-y-auto px-1.5 text-[13px] xl:h-full xl:min-h-0 xl:overflow-y-hidden">
       <header className="flex shrink-0 flex-wrap items-center justify-between gap-3 !pb-0">
         <div className="flex min-w-0 items-center gap-3">
           <h1 className="text-app text-[22px] font-semibold">{t('dashboard.admin.title')}</h1>

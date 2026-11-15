@@ -18,7 +18,7 @@ const TYPE_ICONS: Partial<Record<IotIncidentType, LucideIcon>> = {
 const SEVERITY_CLASS = {
   DANGER: 'soft-danger',
   WARNING: 'soft-warning',
-  INFO: 'bg-surface-muted text-primary',
+  INFO: 'bg-primary/10 text-primary',
 } as const
 
 type OpenIncidentsCardProps = {

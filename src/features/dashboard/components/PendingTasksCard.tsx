@@ -39,7 +39,7 @@ export function PendingTasksCard({ tasks, className }: PendingTasksCardProps) {
                 to={to}
                 className="hover:bg-surface-muted group flex items-center gap-3 rounded-xl px-2 py-1.5"
               >
-                <span className="bg-surface-muted text-primary group-hover:bg-surface grid h-8 w-8 shrink-0 place-items-center rounded-lg">
+                <span className="bg-primary/10 text-primary group-hover:bg-primary/15 grid h-8 w-8 shrink-0 place-items-center rounded-lg">
                   <Icon size={16} />
                 </span>
                 <span className="text-app min-w-0 flex-1 truncate text-[13px]">

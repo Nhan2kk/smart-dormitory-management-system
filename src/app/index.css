@@ -660,6 +660,10 @@ a.bg-primary:hover {
   color: color-mix(in srgb, var(--stat-tone) 62%, var(--palette-white));
 }
 
+/* Theo màu chủ đạo hiện tại (trong .system-accent là màu hệ thống người dùng chọn). */
+.stat-tone-primary {
+  --stat-tone: var(--color-primary);
+}
 .stat-tone-blue {
   --stat-tone: var(--palette-denim);
 }
@@ -693,6 +697,28 @@ a.bg-primary:hover {
 
 .dashboard-segment-indicator {
   box-shadow: var(--shadow-card);
+}
+
+/* Dashboard admin: nền phụ (tab, ô tổng, rãnh thanh tiến độ) và viền lưới biểu đồ pha từ màu hệ thống
+   đang chọn để hợp tông với nền trang; màu trạng thái (đã thu, quá hạn, nguy hiểm...) giữ nguyên. */
+:root:not([data-theme='dark']) .dashboard-page {
+  --app-color-surface-muted: color-mix(
+    in srgb,
+    var(--app-sidebar-dark, var(--palette-navy)) 5%,
+    #fafafa
+  );
+  --color-surface-muted: var(--app-color-surface-muted);
+  --app-color-border: color-mix(in srgb, var(--app-sidebar-dark, var(--palette-navy)) 12%, #e4e4e7);
+  --color-app-border: var(--app-color-border);
+}
+
+[data-theme='dark'] .dashboard-page {
+  --app-color-surface-muted: color-mix(
+    in srgb,
+    var(--app-sidebar-dark, var(--palette-navy)) 30%,
+    var(--palette-black)
+  );
+  --color-surface-muted: var(--app-color-surface-muted);
 }
 
 /* Thanh toán thành công (chạy một lần): vẽ vòng tròn → vẽ dấu check → một vòng sóng lan ra; nội dung trồi lên lần lượt. */
