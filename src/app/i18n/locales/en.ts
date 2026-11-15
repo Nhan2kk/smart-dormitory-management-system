@@ -2946,6 +2946,7 @@ export const en = {
       'Your room for this past month cannot be verified, so no reference cost is shown.',
     notCheckedIn: 'You have not completed room check-in yet, so there is no usage data.',
     usageSince: 'Readings counted from {{time}} (check-in time).',
+    usageSinceRoom: 'Room readings counted from {{time}} (first check-in in the room).',
     beforeStay: 'Before stay',
     changeFromPrevious: '{{value}}% from previous month',
     usageStatus: 'Usage status',

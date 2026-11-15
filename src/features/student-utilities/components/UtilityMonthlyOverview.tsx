@@ -23,12 +23,14 @@ export function UtilityMonthlyOverview({
   const isElectricity = metric === 'electricity'
   const getConsumption = (record: UtilityConsumptionRecord) =>
     isElectricity ? record.electricityConsumptionKwh : record.waterConsumptionM3
-  const highest = records.reduce<UtilityConsumptionRecord | undefined>(
+  // Ngày nhiều/ít nhất chỉ có nghĩa khi có từ 2 ngày số liệu; ít hơn thì thẻ vẫn hiện nhưng để trống.
+  const ranked = records.length >= 2 ? records : []
+  const highest = ranked.reduce<UtilityConsumptionRecord | undefined>(
     (selected, record) =>
       !selected || getConsumption(record) > getConsumption(selected) ? record : selected,
     undefined,
   )
-  const lowest = records.reduce<UtilityConsumptionRecord | undefined>(
+  const lowest = ranked.reduce<UtilityConsumptionRecord | undefined>(
     (selected, record) =>
       !selected || getConsumption(record) < getConsumption(selected) ? record : selected,
     undefined,
@@ -41,8 +43,7 @@ export function UtilityMonthlyOverview({
       : summary.waterChangePercent
     : null
   const unit = isElectricity ? 'kWh' : 'm³'
-  const date = (value?: string) =>
-    value ? formatDate(new Date(`${value}T12:00:00+07:00`)) : t('common.noData')
+  const date = (value?: string) => (value ? formatDate(new Date(`${value}T12:00:00+07:00`)) : '—')
   const number = (value: number) =>
     new Intl.NumberFormat(locale, { maximumFractionDigits: isElectricity ? 2 : 3 }).format(value)
 
@@ -50,7 +51,7 @@ export function UtilityMonthlyOverview({
   const label = (key: string) => t(`studentUtilities.overview.${key}`, { resource })
 
   return (
-    <StatCardGrid count={loading || records.length >= 2 ? 4 : 2} className="motion-stagger">
+    <StatCardGrid count={4} className="motion-stagger">
       <StatCard
         size="sm"
         loading={loading}
@@ -94,33 +95,28 @@ export function UtilityMonthlyOverview({
             : undefined
         }
       />
-      {/* Ngày nhiều/ít nhất chỉ có nghĩa khi có từ 2 ngày số liệu trở lên. */}
-      {(loading || records.length >= 2) && (
-        <>
-          <StatCard
-            size="sm"
-            loading={loading}
-            tone="neutral"
-            icon={CalendarDays}
-            label={label('highest')}
-            value={date(highest?.date)}
-            note={{
-              text: highest ? `${number(getConsumption(highest))} ${unit}` : t('common.noData'),
-            }}
-          />
-          <StatCard
-            size="sm"
-            loading={loading}
-            tone="neutral"
-            icon={CalendarDays}
-            label={label('lowest')}
-            value={date(lowest?.date)}
-            note={{
-              text: lowest ? `${number(getConsumption(lowest))} ${unit}` : t('common.noData'),
-            }}
-          />
-        </>
-      )}
+      <StatCard
+        size="sm"
+        loading={loading}
+        tone="neutral"
+        icon={CalendarDays}
+        label={label('highest')}
+        value={date(highest?.date)}
+        note={{
+          text: highest ? `${number(getConsumption(highest))} ${unit}` : t('common.noData'),
+        }}
+      />
+      <StatCard
+        size="sm"
+        loading={loading}
+        tone="neutral"
+        icon={CalendarDays}
+        label={label('lowest')}
+        value={date(lowest?.date)}
+        note={{
+          text: lowest ? `${number(getConsumption(lowest))} ${unit}` : t('common.noData'),
+        }}
+      />
     </StatCardGrid>
   )
 }

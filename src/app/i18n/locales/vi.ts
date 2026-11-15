@@ -2940,6 +2940,7 @@ export const vi = {
       'Chưa thể xác nhận phòng của bạn trong tháng cũ nên không hiển thị chi phí tham khảo.',
     notCheckedIn: 'Bạn chưa hoàn tất nhận phòng, chưa có dữ liệu tiêu thụ.',
     usageSince: 'Số đo tính từ {{time}} (ngày nhận phòng).',
+    usageSinceRoom: 'Số đo của phòng tính từ {{time}} (lúc phòng có người nhận đầu tiên).',
     beforeStay: 'Chưa ở',
     changeFromPrevious: '{{value}}% so với tháng trước',
     usageStatus: 'Tình trạng sử dụng',

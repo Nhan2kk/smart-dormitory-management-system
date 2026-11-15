@@ -247,12 +247,17 @@ export function StudentUtilitiesPage() {
                     : t('studentUtilities.roomEstimateNote')}
               {usage.residencyStatus !== 'NOT_CHECKED_IN' &&
                 usage.visibleFrom &&
-                ` ${t('studentUtilities.usageSince', { time: formatDateTime(usage.visibleFrom) })}`}
+                ` ${t(
+                  usage.visibleFromSource === 'ROOM_CHECK_IN'
+                    ? 'studentUtilities.usageSinceRoom'
+                    : 'studentUtilities.usageSince',
+                  { time: formatDateTime(usage.visibleFrom) },
+                )}`}
             </p>
           )}
 
           <div
-            className={`shrink-0 ${loading || records.length >= 2 ? 'lg:[&>div]:grid-cols-4' : 'lg:[&>div]:grid-cols-2'}`}
+            className="shrink-0 lg:[&>div]:grid-cols-4"
           >
             <UtilityMonthlyOverview
               loading={loading}
