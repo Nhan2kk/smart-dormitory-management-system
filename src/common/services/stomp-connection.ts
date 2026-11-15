@@ -62,16 +62,22 @@ export class StompConnection {
     })
   }
 
-  /** Mở kết nối; trả về hàm đóng (dùng làm cleanup của `useEffect`). */
+  /**
+   * Mở kết nối; trả về hàm đóng (dùng làm cleanup của `useEffect`).
+   *
+   * Kích hoạt lùi một nhịp: effect chạy rồi dọn ngay (StrictMode, phụ thuộc đổi liên tiếp khi trang vừa
+   * tải) thì chưa tạo socket nào, tránh lỗi "WebSocket is closed before the connection is established".
+   */
   static open(
     token: string,
     subscriptions: StompSubscription[],
     handlers: StompConnectionHandlers = {},
   ) {
     const connection = new StompConnection(token, subscriptions, handlers)
-    connection.client.activate()
+    const timer = window.setTimeout(() => connection.client.activate(), 0)
     return () => {
-      void connection.client.deactivate()
+      window.clearTimeout(timer)
+      if (connection.client.active) void connection.client.deactivate()
     }
   }
 

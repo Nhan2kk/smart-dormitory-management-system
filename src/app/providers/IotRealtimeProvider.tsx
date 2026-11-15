@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../store'
+import { getAuthAccessToken } from '../auth/auth.session'
 import { useAuthStore } from '../store/auth.store'
 import { IotRealtimeContext } from '../store/iot-realtime.store'
 import { StompConnection } from '../../common/services/stomp-connection'
@@ -24,16 +25,23 @@ export function IotRealtimeProvider({ children }: { children: ReactNode }) {
   const announced = useRef(new Set<string>())
   const translate = useRef(t)
   const toast = useRef(notify)
+  const refreshSession = useRef(refresh)
 
   useEffect(() => {
     translate.current = t
     toast.current = notify
+    refreshSession.current = refresh
   })
 
-  const token = session?.accessToken
+  // Chỉ mở lại kết nối khi đăng nhập/đăng xuất hoặc đổi vai trò. Làm mới token (thường ngay sau khi tải
+  // trang) không cần nối lại: StompConnection tự lấy token mới nhất mỗi lần kết nối. Phụ thuộc vào giá
+  // trị token sẽ đóng socket đang bắt tay → trình duyệt báo "WebSocket is closed before the connection
+  // is established".
+  const signedIn = Boolean(session?.accessToken)
   const role = user?.role
   useEffect(() => {
-    if (!token || !role) return
+    const token = getAuthAccessToken()
+    if (!signedIn || !token || !role) return
     const staff = role !== 'STUDENT'
     const announce = (incident: IotIncident) => {
       setLastIncident(incident)
@@ -61,10 +69,10 @@ export function IotRealtimeProvider({ children }: { children: ReactNode }) {
       ],
       {
         onConnected: setConnected,
-        onAuthError: () => void refresh().catch(() => undefined),
+        onAuthError: () => void refreshSession.current().catch(() => undefined),
       },
     )
-  }, [refresh, role, token])
+  }, [role, signedIn])
 
   const value = useMemo(
     () => ({ connected, lastTelemetryUpdate, lastIncident }),
