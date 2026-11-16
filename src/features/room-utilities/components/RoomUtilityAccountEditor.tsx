@@ -17,50 +17,74 @@ import type {
 import { roomUtilityApi } from '../api/room-utility.api'
 export function RoomUtilityAccountEditor({
   roomId,
+  account,
   student = false,
   bare = false,
-  onChanged,
+  onAccountChange,
 }: {
   roomId: string
+  /**
+   * Thông tin đại diện cha đã tải sẵn (vd. từ `/mine`). Có giá trị thì không gọi `/detail` lúc mở;
+   * bản mới (từ realtime hoặc kết quả thao tác) được trả lên qua `onAccountChange`.
+   */
+  account?: RoomUtilityAccount
   student?: boolean
   /** Bỏ khung viền riêng (khi đặt trong một thẻ khác, ví dụ trang điện nước sinh viên). */
   bare?: boolean
-  onChanged?: () => void
+  /** Tài khoản điện nước vừa đổi (realtime hoặc sau thao tác); cha dùng để cập nhật `account`. */
+  onAccountChange?: (account: RoomUtilityAccount) => void
 }) {
   const { t } = useTranslation()
   const { notify } = useAppStore()
   const { user } = useAuthStore()
-  const [a, setA] = useState<RoomUtilityAccount | null>(null)
+  const controlled = account !== undefined
+  const [loaded, setLoaded] = useState<RoomUtilityAccount | null>(null)
+  const a = controlled ? account : loaded
   const [history, setHistory] = useState<RoomUtilityHandover[]>([])
   const [target, setTarget] = useState('')
   const [from, setFrom] = useState('')
   const [note, setNote] = useState('')
   const [busy, setBusy] = useState(false)
-  const load = useCallback(async () => {
+  // Áp bản tài khoản mới: tự giữ (không có cha) và báo lên cha.
+  const onAccountChangeRef = useRef(onAccountChange)
+  useEffect(() => {
+    onAccountChangeRef.current = onAccountChange
+  })
+  const apply = useCallback(
+    (next: RoomUtilityAccount) => {
+      if (!controlled) setLoaded(next)
+      onAccountChangeRef.current?.(next)
+    },
+    [controlled],
+  )
+  // Lịch sử bàn giao chỉ BQL xem.
+  const loadHistory = useCallback(async () => {
+    if (student) return
     try {
-      const [account, items] = await Promise.all([
-        roomUtilityApi.detail(roomId, student),
-        // Sinh viên không xem lịch sử nên không gọi API này.
-        student
-          ? Promise.resolve([] as RoomUtilityHandover[])
-          : roomUtilityApi.history(roomId, student),
-      ])
-      setA(account)
-      setHistory(items)
+      setHistory(await roomUtilityApi.history(roomId, student))
     } catch (e) {
       notify(localizeSystemText(getErrorMessage(e), t), 'error')
     }
   }, [roomId, student, notify, t])
+  /** Tải tài khoản từ server: lúc mở (khi cha chưa có) và khi kết nối realtime vừa nối lại. */
+  const fetchAccount = useCallback(async () => {
+    try {
+      apply(await roomUtilityApi.detail(roomId, student))
+    } catch (e) {
+      notify(localizeSystemText(getErrorMessage(e), t), 'error')
+    }
+  }, [apply, roomId, student, notify, t])
   useEffect(() => {
-    const timer = window.setTimeout(() => void load(), 0)
+    const timer = window.setTimeout(() => {
+      if (!controlled) void fetchAccount()
+      void loadHistory()
+    }, 0)
     return () => window.clearTimeout(timer)
-  }, [load])
-  // Realtime: đề nghị / chấp nhận / từ chối / hủy bàn giao trưởng phòng → tải lại ngay, không cần F5.
-  const onChangedRef = useRef(onChanged)
-  const loadRef = useRef(load)
+  }, [controlled, fetchAccount, loadHistory])
+  // Realtime: sự kiện kèm sẵn tài khoản mới → cập nhật thẳng, không gọi lại API.
+  const realtimeRef = useRef({ apply, fetchAccount, loadHistory })
   useEffect(() => {
-    onChangedRef.current = onChanged
-    loadRef.current = load
+    realtimeRef.current = { apply, fetchAccount, loadHistory }
   })
   useEffect(() => {
     const token = getAuthAccessToken()
@@ -71,21 +95,31 @@ export function RoomUtilityAccountEditor({
         {
           destination: '/user/queue/room-utility-accounts',
           onMessage: (body) => {
-            if ((body as RoomUtilityAccountEvent).roomId !== roomId) return
-            void loadRef.current()
-            onChangedRef.current?.()
+            const event = body as RoomUtilityAccountEvent
+            if (event.roomId !== roomId) return
+            const { apply, fetchAccount, loadHistory } = realtimeRef.current
+            // Server cũ chưa gửi kèm tài khoản: đành tải lại.
+            if (event.account) apply(event.account)
+            else void fetchAccount()
+            void loadHistory()
           },
         },
       ],
-      { onReconnect: () => void loadRef.current() },
+      {
+        // Rớt mạng có thể đã lỡ sự kiện: đồng bộ lại một lần.
+        onReconnect: () => {
+          void realtimeRef.current.fetchAccount()
+          void realtimeRef.current.loadHistory()
+        },
+      },
     )
   }, [roomId])
-  const run = async (fn: () => Promise<unknown>) => {
+  const run = async (fn: () => Promise<RoomUtilityAccount>) => {
     setBusy(true)
     try {
-      await fn()
-      await load()
-      onChanged?.()
+      // API trả về tài khoản sau thao tác: dùng luôn, không gọi lại /detail.
+      apply(await fn())
+      void loadHistory()
       notify(t('roomUtility.saved'), 'success')
     } catch (e) {
       notify(localizeSystemText(getErrorMessage(e), t), 'error')

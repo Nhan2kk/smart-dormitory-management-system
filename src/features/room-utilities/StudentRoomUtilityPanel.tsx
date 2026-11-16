@@ -139,8 +139,9 @@ export function StudentRoomUtilityPanel({
                 <RoomUtilityAccountEditor
                   bare
                   roomId={account.roomId}
+                  account={account}
                   student
-                  onChanged={() => void load()}
+                  onAccountChange={setAccount}
                 />
               ) : (
                 <Skeleton className="mt-0.5 h-4 w-44" />
@@ -181,8 +182,9 @@ export function StudentRoomUtilityPanel({
             <div className="max-h-[35vh] shrink-0 overflow-auto">
               <RoomUtilityAccountEditor
                 roomId={account.roomId}
+                account={account}
                 student
-                onChanged={() => void load()}
+                onAccountChange={setAccount}
               />
             </div>
           )}

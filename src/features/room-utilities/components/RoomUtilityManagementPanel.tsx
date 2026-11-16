@@ -207,7 +207,8 @@ export function RoomUtilityManagementPanel() {
           <RoomUtilityAccountEditor
             key={roomId}
             roomId={roomId}
-            onChanged={() => {
+            onAccountChange={() => {
+              // Trạng thái chốt và danh sách phòng phụ thuộc trưởng phòng / mốc đầu kỳ: tải lại màn BQL.
               setPreview(null)
               void load()
             }}

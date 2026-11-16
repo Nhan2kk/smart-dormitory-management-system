@@ -217,6 +217,8 @@ export interface RoomUtilityAccountEvent {
   action: 'PROPOSED' | 'ACCEPTED' | 'REJECTED' | 'CANCELLED' | 'APPOINTED' | 'CHECK_IN'
   representativeId: string | null
   proposedRepresentativeId: string | null
+  /** Tài khoản điện nước của phòng sau thay đổi; server cũ không gửi trường này. */
+  account?: RoomUtilityAccount
 }
 
 /** Sự kiện `/user/queue/room-utility-payments`: hóa đơn điện nước phòng vừa được thanh toán. */
