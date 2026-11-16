@@ -667,6 +667,8 @@ export const vi = {
   },
   common: {
     itemCount: '{{count}} mục',
+    dropdownSearch: 'Tìm lựa chọn…',
+    dropdownNoMatch: 'Không có lựa chọn phù hợp.',
     exportData: 'Xuất dữ liệu',
     actions: 'Thao tác',
     bedValue: 'Giường {{code}}',

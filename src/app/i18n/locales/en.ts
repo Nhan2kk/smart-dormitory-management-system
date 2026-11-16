@@ -667,6 +667,8 @@ export const en = {
   },
   common: {
     itemCount_one: '{{count}} item',
+    dropdownSearch: 'Search options…',
+    dropdownNoMatch: 'No matching options.',
     exportData: 'Export',
     itemCount_other: '{{count}} items',
     actions: 'Actions',

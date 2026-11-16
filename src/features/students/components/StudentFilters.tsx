@@ -4,7 +4,7 @@ import { SearchSelect, SearchToolbar } from '../../../common/components'
 import type { ActiveFilterChip } from '../../../common/components'
 import type { StudentFilters as Filters } from '../../../common/types'
 import { roomApi } from '../../rooms/api/room.api'
-import { currentSchoolYear, schoolYearOptions } from '../../records/utils/school-year'
+import { currentSchoolYear } from '../../records/utils/school-year'
 import { studentApi } from '../api/student.api'
 import { DEFAULT_STUDENT_FILTERS } from '../constants'
 
@@ -29,27 +29,26 @@ async function fetchAll<T>(
 }
 
 /**
- * Lựa chọn cho dropdown "Khoa" và "Phòng", nạp một lần khi mở trang.
- * BE chưa có danh mục khoa nên lấy các khoa đang có trong hồ sơ sinh viên.
+ * Lựa chọn cho dropdown "Khoa", "Khóa" và "Phòng", nạp một lần khi mở trang.
+ * Khoa/khóa lấy đủ từ API filter-options (DISTINCT trên toàn bộ hồ sơ sinh viên);
+ * khóa luôn kèm niên khóa hiện tại vì đó là bộ lọc mặc định.
  */
 function useFilterOptions() {
   const [faculties, setFaculties] = useState<string[]>([])
+  const [courses, setCourses] = useState<string[]>([currentSchoolYear()])
   const [rooms, setRooms] = useState<string[]>([])
   useEffect(() => {
     let cancelled = false
-    fetchAll((page, size) =>
-      studentApi.getAll({
-        page,
-        size,
-        keyword: '',
-        faculty: '',
-        course: '',
-        room: '',
-        residencyStatus: 'all',
-      }),
-    )
-      .then((students) => {
-        if (!cancelled) setFaculties(distinctSorted(students.map((student) => student.faculty)))
+    studentApi
+      .getFilterOptions()
+      .then((options) => {
+        if (cancelled) return
+        setFaculties(distinctSorted(options.faculties))
+        setCourses(
+          [...new Set([currentSchoolYear(), ...distinctSorted(options.courses)])].sort((a, b) =>
+            b.localeCompare(a),
+          ),
+        )
       })
       .catch(() => undefined)
     fetchAll((page, size) => roomApi.getAll({ page, size }))
@@ -61,7 +60,7 @@ function useFilterOptions() {
       cancelled = true
     }
   }, [])
-  return { faculties, rooms }
+  return { faculties, courses, rooms }
 }
 
 export function StudentFilters({
@@ -73,7 +72,7 @@ export function StudentFilters({
 }) {
   const { t } = useTranslation()
   const { keyword, ...advanced } = filters
-  const { faculties, rooms } = useFilterOptions()
+  const { faculties, courses, rooms } = useFilterOptions()
 
   /** Khóa = niên khóa nhập học ("2024-2025"), hiển thị theo năm nhập học: "Khóa 2024". */
   const courseLabel = (course: string) =>
@@ -122,7 +121,7 @@ export function StudentFilters({
             onChange={(value) => setField('course', value)}
             options={[
               { value: '', label: t('students.filterControls.allCourses') },
-              ...schoolYearOptions(currentSchoolYear()).map((value) => ({
+              ...courses.map((value) => ({
                 value,
                 label: `${courseLabel(value)} (${value})`,
               })),

@@ -94,6 +94,14 @@ export const studentApi = {
     })
   },
 
+  /** Toàn bộ khoa và khóa đang có trong hồ sơ sinh viên (BE trả đủ, không phân trang). */
+  getFilterOptions() {
+    return httpClient<{ faculties: string[]; courses: string[] }>(
+      '/management/students/filter-options',
+      { method: 'POST' },
+    )
+  },
+
   async getStatistics() {
     return httpClient<{
       totalStudents: number
