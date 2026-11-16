@@ -59,6 +59,9 @@ export function StudentUtilitiesPage() {
   const [selectedDate, setSelectedDate] = useState('')
   const [usage, setUsage] = useState<StudentMonthlyUsage | null>(null)
   const [loading, setLoading] = useState(true)
+  // Lần tải đầu đã xong: từ đó đổi tháng / làm mới không thay cả trang bằng khung chờ, để khung hóa
+  // đơn phòng không bị gỡ ra gắn lại (gắn lại sẽ gọi lại /mine, /search, /policy và mở lại WebSocket).
+  const [ready, setReady] = useState(false)
   // Quy định đóng tiền do khung hóa đơn tải về, hiển thị ở thẻ dưới lịch.
   const [policy, setPolicy] = useState<RoomUtilityPolicy | null>(null)
   // Bấm nút làm mới ở header: tải lại số liệu tháng và khung hóa đơn phòng.
@@ -110,7 +113,9 @@ export function StudentUtilitiesPage() {
           notify(cause instanceof Error ? cause.message : t('studentUtilities.loadFailed'), 'error')
       })
       .finally(() => {
-        if (!cancelled) setLoading(false)
+        if (cancelled) return
+        setLoading(false)
+        setReady(true)
       })
     return () => {
       cancelled = true
@@ -155,7 +160,7 @@ export function StudentUtilitiesPage() {
       className="flex min-h-full flex-col gap-2 text-[13px] lg:h-[var(--utilities-height,100%)] lg:min-h-0 lg:overflow-hidden"
     >
       {/* Đang tải số liệu tháng: cả trang hiện khung chờ (wireframe), không giữ lại phần nào. */}
-      {loading && !usage ? (
+      {!ready ? (
         <StudentUtilitiesSkeleton month={selectedMonth} metric={metric} locale={locale} />
       ) : (
         <>
