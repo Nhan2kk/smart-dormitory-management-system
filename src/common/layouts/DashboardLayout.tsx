@@ -57,7 +57,7 @@ export function DashboardLayout({
     void i18n.changeLanguage(i18n.resolvedLanguage === 'en' ? 'vi' : 'en')
 
   return (
-    <div className="bg-canvas h-screen overflow-hidden">
+    <div className="bg-canvas h-dvh overflow-hidden">
       <Sidebar
         items={navigation}
         mobileOpen={mobileOpen}
@@ -68,7 +68,7 @@ export function DashboardLayout({
         onChangePasswordRequest={() => setChangePasswordOpen(true)}
         onLogoutRequest={() => setLogoutDialogOpen(true)}
       />
-      <div className={`flex h-screen min-w-0 flex-col overflow-hidden ${sidebar.contentClassName}`}>
+      <div className={`flex h-dvh min-w-0 flex-col overflow-hidden ${sidebar.contentClassName}`}>
         <header className="app-topbar border-app-border z-30 h-16 shrink-0 border-b">
           <div className="flex h-full items-center gap-3 px-5">
             <button

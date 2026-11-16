@@ -50,7 +50,7 @@ export function StudentLayout({ navigationItems }: { navigationItems?: SidebarNa
   )?.id
 
   return (
-    <div ref={scrollRef} className="student-portal app-scrollbar h-screen overflow-y-auto">
+    <div ref={scrollRef} className="student-portal app-scrollbar h-dvh overflow-y-auto">
       <div className="flex min-h-full flex-col">
         <StudentPortalHeader
           navigation={navigation}
