@@ -9,7 +9,7 @@ import { formatMonth, formatVnDateTime } from '../utils/bill-stage'
 /** Các con số quy định lấy từ cấu hình thật; chưa có cấu hình thì dùng mặc định giống backend. */
 function rulesOf(policy: RoomUtilityPolicy) {
   const s = policy.schedule
-  return { reminderDays: s?.reminderDays ?? 3, lateDays: s?.lateDays ?? 5 }
+  return { reminderDays: s?.reminderDays ?? 3, lateDays: s?.lateDays ?? 0 }
 }
 
 /**

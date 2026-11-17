@@ -17,11 +17,11 @@ import { formatVnDateTime } from '../utils/bill-stage'
 type Form = Omit<RoomUtilityScheduleInput, 'effectiveFrom'> & { effectiveFrom: string }
 type NumberKey = 'closeDay' | 'dueDay' | 'lateDays' | 'reminderDays'
 
-/** Mặc định: chốt ngày 01, thanh toán tới ngày 10, được đóng trễ 5 ngày, nhắc trước 3 ngày (= backend). */
+/** Mặc định: chốt ngày 01, thanh toán tới ngày 10, không cho đóng trễ (0 ngày), nhắc trước 3 ngày (= backend). */
 const DEFAULTS: Form = {
   closeDay: 1,
   dueDay: 10,
-  lateDays: 5,
+  lateDays: 0,
   reminderDays: 3,
   automaticIssue: false,
   effectiveFrom: '',
