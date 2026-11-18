@@ -24,7 +24,7 @@ export function ChangePasswordDialog({
   const [currentPassword, setCurrentPassword] = useState('')
   const [newPassword, setNewPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
-  const [showPasswords, setShowPasswords] = useState(false)
+  const [visibleFields, setVisibleFields] = useState<Record<string, boolean>>({})
   const [submitting, setSubmitting] = useState(false)
   const formId = useId()
 
@@ -32,7 +32,7 @@ export function ChangePasswordDialog({
     setCurrentPassword('')
     setNewPassword('')
     setConfirmPassword('')
-    setShowPasswords(false)
+    setVisibleFields({})
     onClose()
   }, [onClose])
 
@@ -112,7 +112,7 @@ export function ChangePasswordDialog({
             <div className="focus-group border-app-border bg-surface-muted flex h-11 items-center rounded-xl border px-3">
               <input
                 id={field.id}
-                type={showPasswords ? 'text' : 'password'}
+                type={visibleFields[field.id] ? 'text' : 'password'}
                 autoComplete={field.autoComplete}
                 minLength={field.id === 'current-password' ? undefined : 8}
                 maxLength={72}
@@ -121,17 +121,17 @@ export function ChangePasswordDialog({
                 onChange={(event) => field.setter(event.target.value)}
                 className="text-app min-w-0 flex-1 bg-transparent text-sm outline-none"
               />
+              <button
+                type="button"
+                aria-label={visibleFields[field.id] ? t('auth.hidePassword') : t('auth.showPassword')}
+                className="text-app-muted hover:text-primary rounded-lg p-1.5 transition"
+                onClick={() => setVisibleFields((current) => ({ ...current, [field.id]: !current[field.id] }))}
+              >
+                {visibleFields[field.id] ? <EyeOff size={18} /> : <Eye size={18} />}
+              </button>
             </div>
           </label>
         ))}
-        <button
-          type="button"
-          onClick={() => setShowPasswords((current) => !current)}
-          className="text-primary interactive-muted inline-flex items-center gap-2 rounded-lg px-2 py-1 text-sm font-medium"
-        >
-          {showPasswords ? <EyeOff size={16} /> : <Eye size={16} />}
-          {showPasswords ? t('auth.hidePassword') : t('auth.showPassword')}
-        </button>
         <p className="text-app-muted text-xs leading-5">{t('auth.passwordPolicy')}</p>
       </form>
     </Modal>

@@ -1817,7 +1817,7 @@ export const en = {
       fixErrors: 'Please check the fields marked in red.',
       notResident:
         'You do not have a dormitory room yet, so you cannot create room transfer, checkout or maintenance requests.',
-      checkoutDatePast: 'The expected checkout date cannot be in the past.',
+      checkoutDatePast: 'The expected checkout date must be tomorrow or later.',
       inspectionDateInvalid:
         'Inspection date must be today or later and before the expected checkout date.',
       created: 'Request submitted successfully.',
@@ -1990,6 +1990,8 @@ export const en = {
     },
   },
   auth: {
+    showPassword: 'Show password',
+    hidePassword: 'Hide password',
     forgotPassword: 'Forgot password?',
     forgotPasswordTitle: 'Recover password',
     forgotPasswordDescription:
@@ -2305,6 +2307,11 @@ export const en = {
     messages: { disabled: 'Disabled successfully.', saved: 'Permission changes saved.' },
   },
   registrationCampaign: {
+    overlap: {
+      title: 'Stay term overlaps another campaign',
+      message: '{{detail}}. Do you still want to save?',
+      confirm: 'Save anyway',
+    },
     title: 'Dorm registration campaigns',
     description:
       'Manage registration and check-in schedules, quotas and eligible student groups for each campaign.',
@@ -3657,6 +3664,16 @@ export const en = {
     },
   },
   checkIn: {
+    assetTypes: {
+      AC: 'Air conditioner',
+      FAN: 'Fan',
+      WARDROBE: 'Wardrobe',
+      TABLE: 'Table',
+      FIRE_EXTINGUISHER: 'Fire extinguisher',
+      GENERATOR: 'Generator',
+      WATER_PUMP: 'Water pump',
+      OTHER: 'Other',
+    },
     notStarted:
       'Check-in opens on {{date}}. You can preview the room assets; the handover form opens on your stay start date.',
     handoverPending:

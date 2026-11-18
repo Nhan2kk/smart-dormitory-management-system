@@ -114,6 +114,13 @@ function todayIso() {
   const pad = (value: number) => String(value).padStart(2, '0')
   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`
 }
+/** Ngày mai theo giờ máy (yyyy-MM-dd). */
+function tomorrowIso() {
+  const date = new Date()
+  date.setDate(date.getDate() + 1)
+  const pad = (value: number) => String(value).padStart(2, '0')
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
+}
 function dayBefore(iso: string) {
   const date = new Date(`${iso}T00:00:00`)
   date.setDate(date.getDate() - 1)
@@ -151,7 +158,11 @@ function validateDraft(
     errors.inspectionDate = checkDate(draft.preferredInspectionDate)
   }
   if (kind === 'roomCheckout') {
-    errors.checkoutDate = checkDate(draft.checkoutDate)
+    errors.checkoutDate = !draft.checkoutDate
+      ? t('studentRequests.messages.dateRequired')
+      : draft.checkoutDate <= today
+        ? t('studentRequests.messages.checkoutDatePast')
+        : undefined
     errors.inspectionDate =
       checkDate(draft.preferredInspectionDate) ??
       (draft.checkoutDate && draft.preferredInspectionDate >= draft.checkoutDate
@@ -939,7 +950,7 @@ function RoomCheckoutFields({
         </span>
         <DatePicker
           required
-          min={todayIso()}
+          min={tomorrowIso()}
           value={draft.checkoutDate}
           onChange={(value) => update('checkoutDate', value)}
           className={`border-app-border bg-surface-muted text-app focus-token w-full rounded-lg border p-2.5 ${errors.checkoutDate ? 'is-invalid' : ''}`}

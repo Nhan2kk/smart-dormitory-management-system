@@ -1811,7 +1811,7 @@ export const vi = {
       fixErrors: 'Vui lòng kiểm tra lại các ô được đánh dấu đỏ.',
       notResident:
         'Bạn chưa đăng ký/nhận phòng KTX nên chưa thể tạo yêu cầu chuyển phòng, trả phòng hoặc hỗ trợ bảo trì.',
-      checkoutDatePast: 'Ngày trả phòng dự kiến không được ở quá khứ.',
+      checkoutDatePast: 'Ngày trả phòng dự kiến phải từ ngày mai.',
       inspectionDateInvalid: 'Ngày kiểm tra phòng phải từ hôm nay và trước ngày dự kiến trả phòng.',
       created: 'Đã gửi yêu cầu thành công.',
     },
@@ -1983,6 +1983,8 @@ export const vi = {
     },
   },
   auth: {
+    showPassword: 'Hiện mật khẩu',
+    hidePassword: 'Ẩn mật khẩu',
     forgotPassword: 'Quên mật khẩu?',
     forgotPasswordTitle: 'Khôi phục mật khẩu',
     forgotPasswordDescription: 'Nhập địa chỉ email đã đăng ký để nhận mã xác thực.',
@@ -2296,6 +2298,11 @@ export const vi = {
     messages: { disabled: 'Đã vô hiệu hóa thành công.', saved: 'Đã lưu thay đổi phân quyền.' },
   },
   registrationCampaign: {
+    overlap: {
+      title: 'Kỳ lưu trú trùng đợt khác',
+      message: '{{detail}}. Bạn vẫn muốn lưu?',
+      confirm: 'Vẫn lưu',
+    },
     title: 'Cấu hình đợt đăng ký KTX',
     description:
       'Quản lý thời gian đăng ký, thời gian nhận phòng, chỉ tiêu và đối tượng sinh viên theo từng đợt.',
@@ -3642,6 +3649,16 @@ export const vi = {
     },
   },
   checkIn: {
+    assetTypes: {
+      AC: 'Điều hòa',
+      FAN: 'Quạt',
+      WARDROBE: 'Tủ quần áo',
+      TABLE: 'Bàn',
+      FIRE_EXTINGUISHER: 'Bình chữa cháy',
+      GENERATOR: 'Máy phát điện',
+      WATER_PUMP: 'Máy bơm nước',
+      OTHER: 'Khác',
+    },
     notStarted:
       'Nhận phòng từ ngày {{date}}. Bạn có thể xem trước tài sản phòng, biên bản mở từ ngày bắt đầu ở.',
     handoverPending:

@@ -124,7 +124,7 @@ export function RegistrationCampaignTable({
           key: 'edit',
           label: t('common.edit'),
           icon: Pencil,
-          hidden: item.status !== 'upcoming' || item.hasRegistrations,
+          hidden: (item.status !== 'upcoming' && item.status !== 'open') || item.hasRegistrations,
           onClick: () => onEdit(item),
         },
         {

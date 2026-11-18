@@ -27,6 +27,8 @@ export type CampaignSaveBody = {
   /** Kỳ lưu trú cố định (yyyy-MM-dd); ngày kết thúc kỳ tính là ngày ở. */
   stayStartDate: string
   stayEndDate: string
+  /** true khi người dùng đã xác nhận lưu dù kỳ lưu trú trùng đợt khác. */
+  confirmOverlap?: boolean
 }
 
 /** Tham số gợi ý cho đợt kỳ sau (POST /{id}/next-suggestion). */

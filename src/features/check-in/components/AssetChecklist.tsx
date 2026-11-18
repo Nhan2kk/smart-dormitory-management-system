@@ -24,6 +24,11 @@ interface AssetChecklistProps {
 }
 
 const CATEGORY_ICONS = {
+  AC: Zap,
+  FAN: Zap,
+  WARDROBE: Armchair,
+  TABLE: Armchair,
+  OTHER: Package,
   'Nội thất': Armchair,
   'Thiết bị điện': Zap,
   'Thiết bị vệ sinh': Droplets,
@@ -180,7 +185,7 @@ export function AssetChecklist({
               >
                 {isOpen ? <ChevronDown size={15} /> : <ChevronRight size={15} />}
                 <Icon className="text-primary" size={16} />
-                <span className="flex-1">{category}</span>
+                <span className="flex-1">{t(`checkIn.assetTypes.${category}`, { defaultValue: category })}</span>
                 <span className="text-app-muted font-normal">({items.length})</span>
               </button>
               {isOpen && (

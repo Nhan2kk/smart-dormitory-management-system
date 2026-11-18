@@ -609,7 +609,8 @@ function DetailsModal({
                 </span>
               </Button>
             )}
-            {campaign.status === 'upcoming' && !campaign.hasRegistrations && (
+            {(campaign.status === 'upcoming' || campaign.status === 'open') &&
+              !campaign.hasRegistrations && (
               <Button variant="secondary" onClick={onEdit}>
                 <span className="flex items-center gap-2">
                   <Pencil size={15} /> {t('common.edit')}
@@ -952,6 +953,10 @@ function CreateCampaignModal({
   ]
   const [buildings, setBuildings] = useState<BuildingRecord[]>([])
   const [saving, setSaving] = useState(false)
+  const [overlapPrompt, setOverlapPrompt] = useState<{
+    message: string
+    body: CampaignSaveBody
+  } | null>(null)
   useEffect(() => {
     let active = true
     buildingApi
@@ -1039,10 +1044,18 @@ function CreateCampaignModal({
       stayStartDate,
       stayEndDate,
     }
+    await persist(body)
+  }
+
+  const persist = async (body: CampaignSaveBody) => {
     setSaving(true)
     try {
       await onSave(body)
     } catch (cause) {
+      if ((cause as { code?: string }).code === 'RB04_CONFIRM_REQUIRED' && cause instanceof Error) {
+        setOverlapPrompt({ message: cause.message, body })
+        return
+      }
       notify(
         cause instanceof Error ? cause.message : t('registrationCampaign.messages.saveError'),
         'error',
@@ -1055,6 +1068,21 @@ function CreateCampaignModal({
   // Không đóng khi bấm ra ngoài: form dài, đóng nhầm là mất hết dữ liệu đã nhập.
   return (
     <div className="mobile-overlay fixed inset-0 z-50 grid place-items-center p-4">
+      <ConfirmDialog
+        open={overlapPrompt !== null}
+        tone="warning"
+        title={t('registrationCampaign.overlap.title')}
+        message={t('registrationCampaign.overlap.message', { detail: overlapPrompt?.message ?? '' })}
+        confirmLabel={t('registrationCampaign.overlap.confirm')}
+        cancelLabel={t('common.cancel')}
+        loading={saving}
+        onCancel={() => setOverlapPrompt(null)}
+        onConfirm={async () => {
+          const pending = overlapPrompt
+          setOverlapPrompt(null)
+          if (pending) await persist({ ...pending.body, confirmOverlap: true })
+        }}
+      />
       <form
         className="border-app-border bg-surface flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-xl border shadow-2xl"
         onSubmit={(event) => {
