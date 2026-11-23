@@ -14,7 +14,7 @@ import {
   Button,
   PageSkeleton,
   Pagination,
-  SkeletonCard,
+  ResponsiveTable,
   SkeletonPageHeader,
   SkeletonStatCards,
   SkeletonTablePanel,
@@ -22,7 +22,7 @@ import {
   StatCardGrid,
 } from '../../../common/components'
 import { usePagedResource, useRemoteResource } from '../../../common/hooks/useRemoteResource'
-import type { StudentDebt, StudentDebtGroup } from '../../../common/types'
+import type { DataTableColumn, StudentDebt, StudentDebtGroup } from '../../../common/types'
 import { RegistrationPaymentModal } from '../../dormitory-registration/components/RegistrationPaymentModal'
 import { debtApi } from '../api/debt.api'
 import { BillPaymentModal } from '../components/BillPaymentModal'
@@ -173,6 +173,59 @@ export function StudentBillsPage() {
     </div>
   )
 
+  // Bảng công nợ (màn rộng); màn hẹp ResponsiveTable tự đổi sang thẻ `renderCard`.
+  const columns: DataTableColumn<StudentDebt>[] = [
+    {
+      key: 'index',
+      dataColumn: 'index',
+      header: t('studentDebts.table.index'),
+      render: (_, index) => (page - 1) * pageSize + index + 1,
+    },
+    {
+      key: 'item',
+      header: t('studentDebts.table.item'),
+      align: 'left',
+      minWidth: 260,
+      cellClassName: 'whitespace-normal',
+      render: itemCell,
+    },
+    {
+      key: 'amount',
+      header: t('studentDebts.table.amount'),
+      align: 'right',
+      minWidth: 120,
+      render: (debt) => <strong className="text-app">{money(debt.amount)}</strong>,
+    },
+    {
+      key: 'dueDate',
+      header: t('studentDebts.table.dueDate'),
+      align: 'left',
+      minWidth: 150,
+      render: dueCell,
+    },
+    {
+      key: 'paidAt',
+      header: t('studentDebts.table.paidAt'),
+      align: 'left',
+      minWidth: 170,
+      render: paidCell,
+    },
+    {
+      key: 'status',
+      dataColumn: 'status',
+      header: t('studentDebts.table.status'),
+      minWidth: 130,
+      render: statusBadge,
+    },
+    {
+      key: 'actions',
+      dataColumn: 'actions',
+      header: t('studentDebts.table.actions'),
+      minWidth: 130,
+      render: (debt) => action(debt, true) ?? <span className="text-app-muted">—</span>,
+    },
+  ]
+
   const year = new Date().getFullYear()
   const cards = [
     {
@@ -313,11 +366,7 @@ export function StudentBillsPage() {
 
         <div className="flex min-h-0 flex-1 flex-col overflow-visible md:overflow-hidden">
           {debts.isLoading && debts.items.length === 0 ? (
-            <div className="grid gap-3 p-3 lg:grid-cols-2">
-              {[0, 1, 2, 3].map((index) => (
-                <SkeletonCard key={index} lines={3} label={t('common.loading')} />
-              ))}
-            </div>
+            <SkeletonTablePanel tabs={0} columns={6} className="flex-1" />
           ) : debts.items.length === 0 ? (
             <div className="flex flex-1 flex-col items-center justify-center gap-2 px-6 py-12 text-center">
               <span
@@ -342,11 +391,15 @@ export function StudentBillsPage() {
             </div>
           ) : (
             <>
-              <ul className="app-scrollbar grid min-h-0 flex-1 content-start gap-3 overflow-y-auto p-3 lg:grid-cols-2">
-                {debts.items.map((debt) => (
-                  <li key={`${debt.sourceType}-${debt.id}`}>{renderCard(debt)}</li>
-                ))}
-              </ul>
+              <div className="app-scrollbar min-h-0 flex-1 overflow-auto p-3 md:p-0">
+                <ResponsiveTable
+                  columns={columns}
+                  rows={debts.items}
+                  getRowKey={(debt) => `${debt.sourceType}-${debt.id}`}
+                  minWidth={960}
+                  renderCard={renderCard}
+                />
+              </div>
               <div className="border-app-border shrink-0 border-t px-3 py-2.5">
                 <Pagination
                   currentPage={page}
