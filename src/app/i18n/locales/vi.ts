@@ -3408,6 +3408,11 @@ export const vi = {
     },
   },
   adminNotifications: {
+    stopRecurrenceSuccess: 'Đã dừng lặp lại thông báo.',
+    recurrence: { NONE: 'Không lặp', DAILY: 'Mỗi ngày', WEEKLY: 'Mỗi tuần', MONTHLY: 'Mỗi tháng', YEARLY: 'Mỗi năm' },
+    recurrenceNext: '{{period}} · đã gửi {{count}} lần · lần tới {{time}}',
+    recurrenceWaiting: '{{period}} · bắt đầu lặp sau lần gửi đầu tiên',
+    recurrenceOccurrence: 'Bản gửi lặp tự động của một thông báo định kỳ',
     loadError: 'Không thể tải danh sách thông báo.',
     publishSuccess: 'Đã phát hành thông báo thành công.',
     cancelSuccess: 'Đã hủy thông báo.',
@@ -3496,6 +3501,7 @@ export const vi = {
       scheduled: 'Thông báo lên lịch được gửi đúng thời gian đã chọn.',
     },
     actions: {
+      stopRecurrence: 'Dừng lặp',
       recipients: 'Danh sách người nhận',
       view: 'Xem',
       duplicate: 'Nhân bản',
@@ -3520,6 +3526,10 @@ export const vi = {
       },
     },
     compose: {
+      repeat: 'Lặp lại',
+      repeatEndsAt: 'Lặp đến (không bắt buộc)',
+      repeatHint: 'Thông báo sẽ tự gửi lại {{period}} vào đúng giờ của lần gửi đầu, không cần soạn lại (vd. chúc mừng ngày lễ mỗi năm). Có thể dừng lặp trong trang quản lý thông báo.',
+      repeatEndsAfterSend: 'Ngày dừng lặp phải sau lần gửi đầu tiên.',
       messageMode: 'Loại nội dung gửi',
       mode: { announcement: 'Thông báo chung', notify: 'Gửi trực tiếp' },
       modeDescription: {

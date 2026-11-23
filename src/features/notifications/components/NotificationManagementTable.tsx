@@ -1,4 +1,4 @@
-import { Eye, Radio, Users, XCircle } from 'lucide-react'
+import { Eye, Radio, Repeat, Users, XCircle } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { createActionsColumn, DataTable } from '../../../common/components'
 import { PERMISSIONS } from '../../../common/constants/permissions'
@@ -69,7 +69,17 @@ export function NotificationManagementTable({
       cellClassName: 'max-w-sm',
       render: (item) => (
         <>
-          <p className="text-app truncate font-semibold">{item.title}</p>
+          <p className="text-app flex items-center gap-1.5 font-semibold">
+            <span className="truncate">{item.title}</span>
+            {item.recurrence !== 'NONE' && item.recurrence && (
+              <span
+                title={t(`adminNotifications.recurrence.${item.recurrence}`)}
+                className="bg-primary/10 text-primary inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold"
+              >
+                <Repeat size={11} /> {t(`adminNotifications.recurrence.${item.recurrence}`)}
+              </span>
+            )}
+          </p>
           <p className="text-app-muted mt-0.5 line-clamp-1">{item.content}</p>
         </>
       ),

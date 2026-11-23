@@ -109,6 +109,13 @@ export const announcementApi = {
     return httpClient<Announcement>(`/management/announcements/${id}/cancel`, { method: 'POST' })
   },
 
+  /** Dừng lặp lại: không gửi thêm lần nào, các lần đã gửi giữ nguyên. */
+  stopRecurrence(id: string) {
+    return httpClient<Announcement>(`/management/announcements/${id}/stop-recurrence`, {
+      method: 'POST',
+    })
+  },
+
   /** Người nhận (mã, họ tên, đã đọc); thông báo chưa gửi trả người sẽ nhận. */
   getRecipients(id: string, page = 0, size = 20) {
     return httpClient<PaginatedResponse<AnnouncementRecipient>>(

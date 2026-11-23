@@ -61,6 +61,9 @@ export type NotificationAudience = {
   targetIds: string[]
 }
 
+/** Chu kỳ lặp lại của thông báo chung. */
+export type AnnouncementRecurrence = 'NONE' | 'DAILY' | 'WEEKLY' | 'MONTHLY' | 'YEARLY'
+
 export type Announcement = {
   id: string
   code: string
@@ -77,6 +80,13 @@ export type Announcement = {
   scheduledAt: string | null
   publishedAt: string | null
   expiresAt: string | null
+  recurrence: AnnouncementRecurrence
+  recurrenceEndsAt: string | null
+  /** Lần gửi lặp tiếp theo; null khi không lặp hoặc đã dừng. */
+  nextRunAt: string | null
+  recurrenceRunCount: number
+  /** Thông báo gốc đã sinh ra bản gửi lặp này. */
+  recurrenceParentId: string | null
   createdById: string
   createdByName: string
   createdByRole: string
@@ -101,11 +111,13 @@ export type AnnouncementInput = {
   targetPath: string | null
   scheduledAt: string | null
   expiresAt: string | null
+  recurrence: AnnouncementRecurrence
+  recurrenceEndsAt: string | null
 }
 
 export type DirectNotifyInput = Omit<
   AnnouncementInput,
-  'type' | 'attachments' | 'scheduledAt' | 'expiresAt'
+  'type' | 'attachments' | 'scheduledAt' | 'expiresAt' | 'recurrence' | 'recurrenceEndsAt'
 >
 
 export type AdminNotificationTemplate = {

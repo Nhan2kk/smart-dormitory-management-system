@@ -1,6 +1,6 @@
 import { ExportButton } from '../../../common/components/ExportButton/ExportButton'
 import { useReportExportSource } from '../../../common/hooks/useReportExportSource'
-import { CheckCheck, Search, Users, X } from 'lucide-react'
+import { CheckCheck, Repeat, Search, Users, X } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
@@ -98,11 +98,15 @@ export function NotificationManagementPage() {
     )
   }, [items, locale, search])
 
-  const perform = async (id: string, action: 'publish' | 'cancel') => {
+  const perform = async (id: string, action: 'publish' | 'cancel' | 'stopRecurrence') => {
     setWorkingId(id)
     try {
       if (action === 'publish') await announcementApi.publish(id)
-      else await announcementApi.cancel(id)
+      else if (action === 'cancel') await announcementApi.cancel(id)
+      else {
+        const updated = await announcementApi.stopRecurrence(id)
+        setSelected((current) => (current?.id === id ? updated : current))
+      }
       notify(t(`adminNotifications.${action}Success`), 'success')
       await load()
     } catch (error) {
@@ -296,6 +300,35 @@ export function NotificationManagementPage() {
                     {formatDate(selected.publishedAt ?? selected.scheduledAt)}
                   </dd>
                 </div>
+                {(selected.recurrence !== 'NONE' || selected.recurrenceParentId) && (
+                  <div className="sm:col-span-2">
+                    <dt className="text-app-muted">{t('adminNotifications.compose.repeat')}</dt>
+                    <dd className="text-app mt-1 flex flex-wrap items-center gap-2 font-medium">
+                      <Repeat size={15} className="text-primary" />
+                      {selected.recurrenceParentId
+                        ? t('adminNotifications.recurrenceOccurrence')
+                        : selected.nextRunAt
+                          ? t('adminNotifications.recurrenceNext', {
+                              period: t(`adminNotifications.recurrence.${selected.recurrence}`),
+                              time: formatDate(selected.nextRunAt),
+                              count: selected.recurrenceRunCount,
+                            })
+                          : t('adminNotifications.recurrenceWaiting', {
+                              period: t(`adminNotifications.recurrence.${selected.recurrence}`),
+                            })}
+                      {selected.recurrence !== 'NONE' && !selected.recurrenceParentId && (
+                        <button
+                          type="button"
+                          disabled={workingId === selected.id}
+                          onClick={() => void perform(selected.id, 'stopRecurrence')}
+                          className="text-danger interactive-muted rounded-md px-1.5 py-0.5 text-[13px] font-semibold disabled:opacity-50"
+                        >
+                          {t('adminNotifications.actions.stopRecurrence')}
+                        </button>
+                      )}
+                    </dd>
+                  </div>
+                )}
               </dl>
               {selected.audience.type === 'USERS' && (
                 <div className="mt-4">

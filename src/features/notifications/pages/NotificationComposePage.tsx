@@ -10,6 +10,7 @@ import {
   Layers,
   Loader2,
   Radio,
+  Repeat,
   Save,
   Send,
   UserRound,
@@ -25,6 +26,7 @@ import { useAuthStore } from '../../../app/store/auth.store'
 import { Button, Dropdown, Skeleton } from '../../../common/components'
 import { PERMISSIONS } from '../../../common/constants'
 import type {
+  AnnouncementRecurrence,
   AudiencePreview,
   NotificationAudienceType,
   NotificationKind,
@@ -70,6 +72,7 @@ const PRIORITY_TONES: Record<NotificationPriority, string> = {
 }
 // Nội dung thông báo tối đa 300 ký tự (khớp giới hạn ở server).
 const CONTENT_LIMIT = 300
+const RECURRENCES: AnnouncementRecurrence[] = ['NONE', 'DAILY', 'WEEKLY', 'MONTHLY', 'YEARLY']
 
 function Field({
   label,
@@ -117,6 +120,8 @@ export function NotificationComposePage() {
   const [scheduleMode, setScheduleMode] = useState<'now' | 'scheduled'>('now')
   const [sendAt, setSendAt] = useState('')
   const [expiresAt, setExpiresAt] = useState('')
+  const [recurrence, setRecurrence] = useState<AnnouncementRecurrence>('NONE')
+  const [recurrenceEndsAt, setRecurrenceEndsAt] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [preview, setPreview] = useState<AudiencePreview | null>(null)
   const [previewLoading, setPreviewLoading] = useState(false)
@@ -170,6 +175,8 @@ export function NotificationComposePage() {
     setScheduleMode('now')
     setSendAt('')
     setExpiresAt('')
+    setRecurrence('NONE')
+    setRecurrenceEndsAt('')
   }
 
   const validate = () => {
@@ -191,6 +198,12 @@ export function NotificationComposePage() {
     if (scheduled && !sendAt) return t('adminNotifications.compose.scheduleRequired')
     if (scheduled && Date.parse(sendAt) <= Date.now()) {
       return t('adminNotifications.compose.scheduleFuture')
+    }
+    if (isAnnouncement && recurrence !== 'NONE' && recurrenceEndsAt) {
+      const firstSend = scheduled && sendAt ? Date.parse(sendAt) : Date.now()
+      if (Date.parse(recurrenceEndsAt) <= firstSend) {
+        return t('adminNotifications.compose.repeatEndsAfterSend')
+      }
     }
     if (isAnnouncement && expiresAt) {
       const expires = Date.parse(expiresAt)
@@ -231,6 +244,11 @@ export function NotificationComposePage() {
           attachments: [],
           scheduledAt: scheduled && sendAt ? new Date(sendAt).toISOString() : null,
           expiresAt: expiresAt ? new Date(expiresAt).toISOString() : null,
+          recurrence,
+          recurrenceEndsAt:
+            recurrence !== 'NONE' && recurrenceEndsAt
+              ? new Date(recurrenceEndsAt).toISOString()
+              : null,
         })
         if (!draft) await announcementApi.publish(announcement.id)
         notify(
@@ -472,6 +490,36 @@ export function NotificationComposePage() {
                   className={INPUT}
                 />
               </Field>
+            )}
+            {isAnnouncement && (
+              <div className="grid gap-3 sm:grid-cols-2 md:col-span-4">
+                <Field label={t('adminNotifications.compose.repeat')}>
+                  <Dropdown
+                    value={recurrence}
+                    onChange={(value) => setRecurrence(value as AnnouncementRecurrence)}
+                    options={RECURRENCES.map((value) => ({
+                      value,
+                      label: t(`adminNotifications.recurrence.${value}`),
+                    }))}
+                  />
+                </Field>
+                <Field label={t('adminNotifications.compose.repeatEndsAt')}>
+                  <DateTimePicker
+                    value={recurrenceEndsAt}
+                    disabled={recurrence === 'NONE'}
+                    onChange={(value) => setRecurrenceEndsAt(value)}
+                    className={`${INPUT} disabled:opacity-50`}
+                  />
+                </Field>
+                {recurrence !== 'NONE' && (
+                  <p className="text-app-muted flex items-start gap-2 text-[13px] leading-5 sm:col-span-2">
+                    <Repeat size={15} className="text-primary mt-0.5 shrink-0" />
+                    {t('adminNotifications.compose.repeatHint', {
+                      period: t(`adminNotifications.recurrence.${recurrence}`).toLowerCase(),
+                    })}
+                  </p>
+                )}
+              </div>
             )}
             <label
               className={`text-app flex h-10 items-center gap-2 font-medium ${isAnnouncement ? 'md:col-span-4' : ''}`}

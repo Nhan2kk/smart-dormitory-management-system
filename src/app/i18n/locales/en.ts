@@ -3413,6 +3413,11 @@ export const en = {
     },
   },
   adminNotifications: {
+    stopRecurrenceSuccess: 'Announcement will no longer repeat.',
+    recurrence: { NONE: 'Does not repeat', DAILY: 'Daily', WEEKLY: 'Weekly', MONTHLY: 'Monthly', YEARLY: 'Yearly' },
+    recurrenceNext: '{{period}} · sent {{count}} times · next {{time}}',
+    recurrenceWaiting: '{{period}} · repeats after the first send',
+    recurrenceOccurrence: 'Automatic repeat of a recurring announcement',
     loadError: 'Could not load announcements.',
     publishSuccess: 'Announcement published successfully.',
     cancelSuccess: 'Announcement cancelled.',
@@ -3501,6 +3506,7 @@ export const en = {
       scheduled: 'Scheduled notifications are sent at the selected time.',
     },
     actions: {
+      stopRecurrence: 'Stop repeating',
       recipients: 'Recipients',
       view: 'View',
       duplicate: 'Duplicate',
@@ -3526,6 +3532,10 @@ export const en = {
       },
     },
     compose: {
+      repeat: 'Repeat',
+      repeatEndsAt: 'Repeat until (optional)',
+      repeatHint: 'The announcement is sent again {{period}} at the time of the first send, with no need to write it again (e.g. yearly holiday greetings). You can stop it from the announcement management page.',
+      repeatEndsAfterSend: 'The repeat end date must be after the first send.',
       messageMode: 'Message type',
       mode: { announcement: 'Announcement', notify: 'Notify' },
       modeDescription: {
