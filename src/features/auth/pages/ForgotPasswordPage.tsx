@@ -1,4 +1,4 @@
-import { ArrowLeft, CheckCircle2, Eye, EyeOff, KeyRound, Mail, ShieldCheck } from 'lucide-react'
+import { ArrowLeft, CheckCircle2, Eye, EyeOff, KeyRound, Mail, ShieldCheck, UserRound } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router'
@@ -13,6 +13,7 @@ export function ForgotPasswordPage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const { notify } = useAppStore()
+  const [username, setUsername] = useState('')
   const [email, setEmail] = useState('')
   const [request, setRequest] = useState<PasswordResetStartResponse | null>(null)
   const [otp, setOtp] = useState('')
@@ -26,7 +27,7 @@ export function ForgotPasswordPage() {
     if (submitting) return
     setSubmitting(true)
     try {
-      const response = await requestPasswordReset(email.trim())
+      const response = await requestPasswordReset(username.trim(), email.trim())
       setRequest(response)
       notify(t('auth.otpSent'), 'success')
     } catch (requestError) {
@@ -87,7 +88,24 @@ export function ForgotPasswordPage() {
           </div>
 
           {!request ? (
-            <form className="mt-7" onSubmit={startReset}>
+            <form className="mt-7 space-y-4" onSubmit={startReset}>
+              <label htmlFor="recovery-username" className="block">
+                <span className="mb-2 block text-sm font-semibold">{t('auth.username')}</span>
+                <div className="flex h-14 items-center rounded-xl border border-white/60 bg-white/10 px-4 focus-within:border-white">
+                  <UserRound size={19} className="shrink-0 text-white/75" />
+                  <input
+                    id="recovery-username"
+                    autoFocus
+                    autoComplete="username"
+                    required
+                    maxLength={100}
+                    value={username}
+                    onChange={(event) => setUsername(event.target.value)}
+                    placeholder={t('auth.usernamePlaceholder')}
+                    className="login-input h-full min-w-0 flex-1 bg-transparent px-3 outline-none placeholder:text-white/50"
+                  />
+                </div>
+              </label>
               <label htmlFor="recovery-email" className="block">
                 <span className="mb-2 block text-sm font-semibold">{t('auth.recoveryEmail')}</span>
                 <div className="flex h-14 items-center rounded-xl border border-white/60 bg-white/10 px-4 focus-within:border-white">
@@ -95,7 +113,6 @@ export function ForgotPasswordPage() {
                   <input
                     id="recovery-email"
                     type="email"
-                    autoFocus
                     autoComplete="email"
                     required
                     value={email}
@@ -105,13 +122,13 @@ export function ForgotPasswordPage() {
                   />
                 </div>
               </label>
-              <p className="mt-3 text-xs leading-5 text-white/70">
+              <p className="text-xs leading-5 text-white/70">
                 {t('auth.recoveryChannelHint')}
               </p>
               <button
                 type="submit"
                 disabled={submitting}
-                className="mt-6 inline-flex h-13 w-full items-center justify-center gap-2 rounded-xl login-submit px-5 font-semibold disabled:opacity-60"
+                className="mt-2 inline-flex h-13 w-full items-center justify-center gap-2 rounded-xl login-submit px-5 font-semibold disabled:opacity-60"
               >
                 <ShieldCheck size={18} />
                 {submitting ? t('auth.sendingOtp') : t('auth.sendOtp')}

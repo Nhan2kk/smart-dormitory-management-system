@@ -104,8 +104,9 @@ export async function logout(refreshToken: string, accessToken: string) {
   await parseJsonResponse<void>(response)
 }
 
-export function requestPasswordReset(email: string) {
-  return postJson<PasswordResetStartResponse>('/auth/password-reset/request', { email })
+/** Gửi mã đặt lại mật khẩu; server kiểm tra email đúng là email của tài khoản `username` rồi mới gửi. */
+export function requestPasswordReset(username: string, email: string) {
+  return postJson<PasswordResetStartResponse>('/auth/password-reset/request', { username, email })
 }
 
 export function confirmPasswordReset(input: {

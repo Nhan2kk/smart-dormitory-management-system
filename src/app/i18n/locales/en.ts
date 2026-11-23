@@ -1995,10 +1995,10 @@ export const en = {
     forgotPassword: 'Forgot password?',
     forgotPasswordTitle: 'Recover password',
     forgotPasswordDescription:
-      'Enter your registered email address to receive a verification code.',
+      'Enter your username and registered email address to receive a verification code.',
     recoveryEmail: 'Email address',
     recoveryEmailPlaceholder: 'name@example.com',
-    recoveryChannelHint: 'The verification code will be sent to your registered email address.',
+    recoveryChannelHint: 'We only send the code if the email is the one registered to this account.',
     sendOtp: 'Send verification code',
     sendingOtp: 'Sending code...',
     otpSent: 'Verification code sent.',
