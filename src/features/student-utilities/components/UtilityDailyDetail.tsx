@@ -73,20 +73,7 @@ export function UtilityDailyDetail({ metric, record, series, locale }: UtilityDa
           <BarChart3 className="text-primary" size={19} />
           {t('studentUtilities.daily.title', { date: dateLabel })}
         </h2>
-        <div className="bg-surface-muted flex rounded-lg p-1">
-          {(['hour', 'halfHour'] as const).map((item) => (
-            <button
-              key={item}
-              type="button"
-              disabled={item === 'halfHour'}
-              aria-pressed={item === 'hour'}
-              title={item === 'halfHour' ? t('studentUtilities.hourlyOnly') : undefined}
-              className={`rounded-md px-3 py-1 font-medium ${item === 'hour' ? 'bg-primary text-on-primary' : 'text-app-muted opacity-50'}`}
-            >
-              {t(`studentUtilities.daily.${item}`)}
-            </button>
-          ))}
-        </div>
+        {/* Dữ liệu IoT chỉ có theo giờ nên không còn nút chuyển "Theo giờ / Theo 30 phút". */}
       </div>
 
       <div className="grid shrink-0 grid-cols-1 gap-2 px-3">
