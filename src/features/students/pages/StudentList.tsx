@@ -259,7 +259,7 @@ export function StudentList() {
           onMouseDown={() => setPanel(null)}
         >
           <div
-            className="bg-surface w-full max-w-2xl overflow-hidden rounded-xl shadow-2xl flex flex-col max-h-[90vh]"
+            className="bg-surface w-full max-w-6xl overflow-hidden rounded-xl shadow-2xl flex flex-col max-h-[92vh]"
             onMouseDown={(event) => event.stopPropagation()}
           >
             <div className="flex items-center justify-between border-b border-app-border px-5 py-4 shrink-0">

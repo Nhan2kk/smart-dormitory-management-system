@@ -37,7 +37,7 @@ function CopyButton({ value }: { value: string }) {
 
 function Section({ title, items }: { title: string; items: FieldItem[] }) {
   return (
-    <div className="flex flex-col gap-3">
+    <div className="mb-5 flex break-inside-avoid flex-col gap-3">
       <h3 className="text-sm font-semibold text-app border-b border-app-border pb-2">{title}</h3>
       <div className="grid grid-cols-2 gap-4">
         {items.map((item) => (
@@ -76,7 +76,8 @@ export function StudentDetails({ student: listStudent }: { student: Student }) {
   const date = (value?: string | null) => (value ? formatDate(value) : '')
 
   return (
-    <div className="flex flex-col gap-5">
+    // Màn rộng: các nhóm thông tin xếp thành 2 cột (không cắt ngang một nhóm) để bớt phải cuộn.
+    <div className="lg:columns-2 lg:gap-8">
       <Section
         title="Thông tin cá nhân"
         items={[
@@ -116,7 +117,7 @@ export function StudentDetails({ student: listStudent }: { student: Student }) {
       />
 
       {student.emergencyContacts && student.emergencyContacts.length > 0 && (
-        <div className="flex flex-col gap-3">
+        <div className="mb-5 flex break-inside-avoid flex-col gap-3">
           <h3 className="text-sm font-semibold text-app border-b border-app-border pb-2">
             Người liên hệ khẩn cấp
           </h3>
@@ -160,7 +161,7 @@ export function StudentDetails({ student: listStudent }: { student: Student }) {
         ]}
       />
 
-      <div className="flex flex-col gap-3">
+      <div className="mb-5 flex break-inside-avoid flex-col gap-3">
         <h3 className="text-sm font-semibold text-app border-b border-app-border pb-2">
           Thông tin lưu trú
         </h3>
@@ -215,7 +216,7 @@ export function StudentDetails({ student: listStudent }: { student: Student }) {
       </div>
 
       {student.notes && (
-        <div className="flex flex-col gap-3">
+        <div className="mb-5 flex break-inside-avoid flex-col gap-3">
           <h3 className="text-sm font-semibold text-app border-b border-app-border pb-2">
             Ghi chú
           </h3>
