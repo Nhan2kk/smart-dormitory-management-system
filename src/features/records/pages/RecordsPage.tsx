@@ -79,7 +79,7 @@ export function RecordsPage() {
       <section className="border-app-border bg-surface flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border">
         {/* Tìm kiếm và lọc trên cùng một hàng; ô từ khóa ngắn như các màn danh sách khác. */}
         <div className="border-app-border flex shrink-0 flex-wrap gap-2 border-b p-3 sm:flex-nowrap">
-          <label className="focus-group border-app-border bg-surface flex h-10 w-full min-w-0 items-center rounded-lg border px-3 sm:w-[300px] sm:flex-none">
+          <label className="focus-group border-app-border bg-surface flex w-full min-w-0 items-center h-[var(--control-height)] rounded-[var(--control-radius)] border px-3 sm:w-[300px] sm:flex-none">
             <Search size={16} className="text-app-muted shrink-0" />
             <input
               type="text"
@@ -98,7 +98,7 @@ export function RecordsPage() {
               setSchoolYear(val)
               setPage(1)
             }}
-            className="h-10 w-full min-w-0 sm:w-56 sm:flex-none"
+            className="w-full min-w-0 sm:w-56 sm:flex-none"
             options={[
               { value: 'all', label: t('records.filters.allSchoolYears') },
               ...schoolYearOptions(thisSchoolYear).map((year) => ({
@@ -118,7 +118,7 @@ export function RecordsPage() {
               setRecordType(val)
               setPage(1)
             }}
-            className="h-10 w-full min-w-0 sm:w-64 sm:flex-none"
+            className="w-full min-w-0 sm:w-64 sm:flex-none"
             options={[
               { value: 'all', label: `${t('records.filters.allTypes')} (${totals.all})` },
               ...(['new', 'room_transfer', 'checkout'] as const).map((value) => ({

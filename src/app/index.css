@@ -473,14 +473,25 @@ a.bg-primary:hover {
   }
 }
 
+/* Kích thước chung của ô nhập (.form-input) và ô chọn (Dropdown): sửa ở đây để cả hai đổi cùng lúc. */
+:root {
+  --control-height: 40px;
+  --control-radius: 10px;
+}
+
 .form-input {
   width: 100%;
   border: 1px solid var(--color-app-border);
-  border-radius: 8px;
+  border-radius: var(--control-radius);
   background: var(--color-surface);
   color: var(--color-app);
   padding: 8px 12px;
   outline: none;
+}
+
+/* Ô một dòng cao bằng Dropdown; textarea giữ chiều cao theo số dòng. */
+.form-input:not(textarea) {
+  height: var(--control-height);
 }
 
 /* Focus dùng màu secondary (xanh da trời / tím nhạt khi tối): primary navy trông như viền đen. */

@@ -127,7 +127,6 @@ export function StudentNotificationInbox() {
         <Dropdown
           icon={Megaphone}
           prefix={`${t('studentPortal.inbox.source')}:`}
-          className="h-12"
           value={source}
           options={[
             { value: 'all', label: t('studentPortal.inbox.all') },
@@ -141,7 +140,6 @@ export function StudentNotificationInbox() {
         <Dropdown
           icon={CalendarClock}
           prefix={`${t('studentPortal.inbox.time')}:`}
-          className="h-12"
           value={period}
           options={PERIODS.map((value) => ({
             value,

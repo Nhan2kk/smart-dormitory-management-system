@@ -74,7 +74,7 @@ export function Dropdown({
         aria-expanded={isOpen}
         aria-label={ariaLabel}
         onClick={() => (isOpen ? close() : setIsOpen(true))}
-        className="flex h-full w-full items-center justify-between gap-3 rounded-xl border border-app-border bg-surface py-2 pr-4 pl-3 text-sm text-app-muted focus:outline-none focus:ring-2 focus:ring-app-border"
+        className="focus-token flex h-[var(--control-height)] w-full items-center justify-between gap-3 rounded-[var(--control-radius)] border border-app-border bg-surface py-2 pr-4 pl-3 text-sm text-app-muted"
       >
         <div className="flex items-center gap-3 truncate">
           {Icon && (

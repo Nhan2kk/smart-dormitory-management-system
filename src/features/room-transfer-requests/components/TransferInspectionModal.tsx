@@ -233,7 +233,7 @@ export function TransferInspectionModal({
                               updateDraft(asset.id, { costAmount: event.target.value })
                             }
                             placeholder={t('roomTransfer.inspectModal.costAmount')}
-                            className="border-app-border bg-surface-muted text-app focus-token w-40 rounded-lg border p-2"
+                            className="border-app-border bg-surface-muted text-app focus-token w-40 h-[var(--control-height)] rounded-[var(--control-radius)] border px-2"
                           />
                           {(['none', 'student', 'dormitory'] as const).map((value) => (
                             <label key={value} className="text-app flex items-center gap-1.5">

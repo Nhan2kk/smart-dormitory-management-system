@@ -755,7 +755,7 @@ function AddRoomModal({ onClose, onSuccess }: { onClose: () => void; onSuccess: 
               type="text"
               value={code}
               onChange={(e) => setCode(e.target.value)}
-              className="rounded-xl border border-app-border px-3 py-2.5 text-[13px] placeholder:text-app-muted focus:outline-none focus:ring-2 focus:ring-app-border"
+              className="h-[var(--control-height)] rounded-[var(--control-radius)] border border-app-border px-3 text-[13px] placeholder:text-app-muted focus:outline-none focus:ring-2 focus:ring-app-border"
               placeholder={t('facilities.rooms.addModal.codePlaceholder')}
             />
           </div>
@@ -769,7 +769,7 @@ function AddRoomModal({ onClose, onSuccess }: { onClose: () => void; onSuccess: 
                 type="number"
                 value={capacity}
                 onChange={(e) => setCapacity(parseInt(e.target.value) || 1)}
-                className="rounded-xl border border-app-border px-3 py-2.5 text-[13px] focus:outline-none focus:ring-2 focus:ring-app-border"
+                className="h-[var(--control-height)] rounded-[var(--control-radius)] border border-app-border px-3 text-[13px] focus:outline-none focus:ring-2 focus:ring-app-border"
               />
             </div>
             <div className="flex flex-col gap-1.5">
@@ -780,7 +780,7 @@ function AddRoomModal({ onClose, onSuccess }: { onClose: () => void; onSuccess: 
                 type="number"
                 value={area}
                 onChange={(e) => setArea(parseInt(e.target.value) || 0)}
-                className="rounded-xl border border-app-border px-3 py-2.5 text-[13px] focus:outline-none focus:ring-2 focus:ring-app-border"
+                className="h-[var(--control-height)] rounded-[var(--control-radius)] border border-app-border px-3 text-[13px] focus:outline-none focus:ring-2 focus:ring-app-border"
               />
             </div>
           </div>

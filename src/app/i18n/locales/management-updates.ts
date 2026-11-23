@@ -77,7 +77,7 @@ export const managementUpdatesVi = {
     blankNotice: 'Ô trống sẽ xóa dữ liệu tùy chọn.',
     preserveNotice: 'Trạng thái, tình trạng và vai trò trống được giữ nguyên.',
     employeeNotice:
-      'Tòa phụ trách trống sẽ bị xóa. Để trống mã nhân viên để thêm mới; mật khẩu mặc định là 123456789.',
+      'Chỉ cần cột Họ và tên (và Phòng ban nếu có). Để trống mã nhân viên để thêm mới; mật khẩu mặc định là 123456789.',
     validateFirst: 'Kiểm tra dữ liệu trước khi nhập',
     ready: 'Dữ liệu đã được kiểm tra, sẵn sàng nhập',
     checking: 'Đang kiểm tra…',
@@ -226,7 +226,7 @@ export const managementUpdatesEn = {
     blankNotice: 'Blank optional fields will be cleared.',
     preserveNotice: 'Blank status, condition and role fields are preserved.',
     employeeNotice:
-      'Blank building assignments are cleared. Leave the employee code blank to add a new employee; the default password is 123456789.',
+      'Only the Full name column is needed (plus Department if any). Leave the employee code blank to add a new employee; the default password is 123456789.',
     validateFirst: 'Validate your data before importing',
     ready: 'Data validated and ready to import',
     checking: 'Validating…',

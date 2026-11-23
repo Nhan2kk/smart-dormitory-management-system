@@ -19,7 +19,6 @@ import {
 import {
   FormDialog,
   FormField,
-  FormSection,
   formInputClass,
 } from '../../../common/components/FormDialog/FormDialog'
 import { ManagementDialog, managementButton } from '../../../common/components/ManagementDialog'
@@ -27,7 +26,6 @@ import { FacilityImportDialog } from '../../../common/components/FacilityImportD
 import { useAppStore } from '../../../app/store'
 import { getErrorMessage } from '../../../common/services/interceptor'
 import { useFirstLoad } from '../../../common/hooks/useFirstLoad'
-import { useBuildings } from '../../buildings/hooks/useBuildings'
 import { EmployeePermissionModal } from '../../access-control/components/EmployeePermissionModal'
 import {
   accessControlApi,
@@ -57,8 +55,7 @@ export function EmployeesPage() {
     role: '',
     buildingId: '',
   })
-  const { employees, total, statistics, loading, reload } = useEmployees(query),
-    { buildings } = useBuildings({ size: 100 })
+  const { employees, total, statistics, loading, reload } = useEmployees(query)
   const [form, setForm] = useState<Employee | 'new' | null>(null),
     [detail, setDetail] = useState<Employee | null>(null)
   const [status, setStatus] = useState<Employee | null>(null),
@@ -171,28 +168,18 @@ export function EmployeesPage() {
           ))}
         </StatCardGrid>
         <div className="border-app-border bg-surface flex flex-none flex-col overflow-visible rounded-xl border shadow-sm md:min-h-0 md:flex-1 md:overflow-hidden">
-          <SearchToolbar<Pick<EmployeeSearch, 'role' | 'buildingId'>>
+          <SearchToolbar<Pick<EmployeeSearch, 'role'>>
             inline
             className="border-app-border shrink-0 border-b px-4 py-3"
             keyword={query.keyword}
             onSearch={(keyword) => setQuery((current) => ({ ...current, keyword, page: 0 }))}
             placeholder={t('employees.search')}
-            filters={{ role: query.role, buildingId: query.buildingId }}
-            defaultFilters={{ role: '', buildingId: '' }}
+            filters={{ role: query.role }}
+            defaultFilters={{ role: '' }}
             onApply={(filters) => setQuery((current) => ({ ...current, ...filters, page: 0 }))}
             activeChips={[
               ...(query.role
                 ? [{ key: 'role' as const, label: t(`employees.${query.role}`) }]
-                : []),
-              ...(query.buildingId
-                ? [
-                    {
-                      key: 'buildingId' as const,
-                      label:
-                        buildings.find((building) => building.id === query.buildingId)?.name ??
-                        query.buildingId,
-                    },
-                  ]
                 : []),
             ]}
             renderFields={(draft, setField) => (
@@ -207,15 +194,6 @@ export function EmployeesPage() {
                       value: role,
                       label: t(`employees.${role}`),
                     })),
-                  ]}
-                />
-                <SearchSelect
-                  label={t('employees.buildings')}
-                  value={draft.buildingId}
-                  onChange={(value) => setField('buildingId', value)}
-                  options={[
-                    { value: '', label: t('employees.allBuildings') },
-                    ...buildings.map((building) => ({ value: building.id, label: building.name })),
                   ]}
                 />
               </>
@@ -257,7 +235,6 @@ export function EmployeesPage() {
         <EmployeeForm
           key={form === 'new' ? 'new' : form.id}
           initial={form === 'new' ? null : form}
-          buildings={buildings}
           onClose={() => setForm(null)}
           onSaved={(result) => {
             setForm(null)
@@ -279,21 +256,7 @@ export function EmployeesPage() {
       {detail && (
         <ManagementDialog title={detail.fullName} onClose={() => setDetail(null)}>
           <dl className="grid gap-4 sm:grid-cols-2">
-            {(
-              [
-                'employeeCode',
-                'username',
-                'email',
-                'phone',
-                'position',
-                'department',
-                'gender',
-                'birthDate',
-                'hiredDate',
-                'address',
-                'lastLoginAt',
-              ] as const
-            ).map((key) => (
+            {(['employeeCode', 'department', 'lastLoginAt'] as const).map((key) => (
               <div key={key}>
                 <dt className="text-sm text-app-muted">
                   {t(`employees.${key === 'employeeCode' ? 'code' : key}`)}
@@ -302,8 +265,8 @@ export function EmployeesPage() {
               </div>
             ))}
             <div>
-              <dt>{t('employees.buildings')}</dt>
-              <dd>{detail.buildings.map((item) => item.name).join(', ') || '—'}</dd>
+              <dt className="text-sm text-app-muted">{t('employees.role')}</dt>
+              <dd>{t(`employees.${detail.role}`)}</dd>
             </div>
           </dl>
         </ManagementDialog>
@@ -408,12 +371,10 @@ export function EmployeesPage() {
 
 function EmployeeForm({
   initial,
-  buildings,
   onClose,
   onSaved,
 }: {
   initial: Employee | null
-  buildings: { id: string; name: string }[]
   onClose: () => void
   onSaved: (result: EmployeeCreated) => void
 }) {
@@ -422,26 +383,12 @@ function EmployeeForm({
     [busy, setBusy] = useState(false)
   const [data, setData] = useState<EmployeeRequest>({
     fullName: initial?.fullName ?? '',
-    email: initial?.email ?? '',
-    phone: initial?.phone ?? '',
-    position: initial?.position ?? '',
-    department: initial?.department ?? '',
     role: initial?.role ?? 'EMPLOYEE',
-    gender: initial?.gender ?? null,
-    birthDate: initial?.birthDate ?? null,
-    hiredDate: initial?.hiredDate ?? null,
-    address: initial?.address ?? '',
-    buildingIds: initial?.buildings.map((item) => item.id) ?? [],
   })
   const submit = async () => {
     setBusy(true)
     try {
-      const payload = {
-        ...data,
-        email: data.email || null,
-        phone: data.phone || null,
-        gender: data.gender || null,
-      }
+      const payload = { ...data, fullName: data.fullName.trim() }
       onSaved(
         initial
           ? { employee: await employeeApi.update(initial.id, payload), temporaryPassword: null }
@@ -453,19 +400,6 @@ function EmployeeForm({
       setBusy(false)
     }
   }
-  const input = (
-    field: Exclude<keyof EmployeeRequest, 'role' | 'gender' | 'buildingIds'>,
-    props: { type?: string; maxLength?: number; required?: boolean } = {},
-  ) => (
-    <input
-      type={props.type ?? 'text'}
-      maxLength={props.maxLength}
-      required={props.required}
-      value={data[field] ?? ''}
-      onChange={(event) => setData({ ...data, [field]: event.target.value || null })}
-      className={formInputClass}
-    />
-  )
   return (
     <FormDialog
       title={t(initial ? 'employees.edit' : 'employees.add')}
@@ -475,36 +409,16 @@ function EmployeeForm({
       saving={busy}
       note={initial ? undefined : t('employees.accountHint')}
     >
-      <FormSection>{t('employees.personal')}</FormSection>
-      <FormField label={t('employees.fullName')} required>
-        {input('fullName', { maxLength: 150, required: true })}
-      </FormField>
-      <FormField label={t('employees.gender')}>
-        <Dropdown
-          value={data.gender ?? ''}
-          placeholder={t('students.createDialog.chooseGender')}
-          onChange={(value) => setData({ ...data, gender: value })}
-          options={(['male', 'female', 'other'] as const).map((value) => ({
-            value,
-            label: t(`employees.${value}`),
-          }))}
+      <FormField label={t('employees.fullName')} required wide>
+        <input
+          type="text"
+          maxLength={150}
+          required
+          value={data.fullName}
+          onChange={(event) => setData({ ...data, fullName: event.target.value })}
+          className={formInputClass}
         />
       </FormField>
-      <FormField label={t('employees.birthDate')}>{input('birthDate', { type: 'date' })}</FormField>
-      <FormField label={t('employees.phone')}>{input('phone', { maxLength: 20 })}</FormField>
-      <FormField label={t('employees.email')}>
-        {input('email', { type: 'email', maxLength: 150 })}
-      </FormField>
-      <FormField label={t('employees.address')}>{input('address', { maxLength: 255 })}</FormField>
-
-      <FormSection>{t('employees.work')}</FormSection>
-      <FormField label={t('employees.position')} required>
-        {input('position', { maxLength: 100, required: true })}
-      </FormField>
-      <FormField label={t('employees.department')}>
-        {input('department', { maxLength: 100 })}
-      </FormField>
-      <FormField label={t('employees.hiredDate')}>{input('hiredDate', { type: 'date' })}</FormField>
       <FormField label={t('employees.role')} required>
         <Dropdown
           value={data.role}
@@ -515,31 +429,6 @@ function EmployeeForm({
           }))}
         />
       </FormField>
-      <div className="col-span-full flex flex-col gap-1 text-[13px]">
-        <span className="text-app font-medium">{t('employees.buildings')}</span>
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-          {buildings.map((building) => (
-            <label
-              key={building.id}
-              className="border-app-border text-app flex items-center gap-2 rounded-lg border px-3 py-2"
-            >
-              <input
-                type="checkbox"
-                checked={data.buildingIds.includes(building.id)}
-                onChange={(event) =>
-                  setData({
-                    ...data,
-                    buildingIds: event.target.checked
-                      ? [...data.buildingIds, building.id]
-                      : data.buildingIds.filter((id) => id !== building.id),
-                  })
-                }
-              />
-              {building.name}
-            </label>
-          ))}
-        </div>
-      </div>
     </FormDialog>
   )
 }

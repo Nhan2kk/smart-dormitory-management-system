@@ -155,14 +155,14 @@ export function StudentRegulationsPage() {
             {/* Màn nhỏ không có cột danh mục: chọn danh mục bằng hộp chọn. */}
             <Dropdown
               icon={FolderOpen}
-              className="h-11 min-w-0 flex-1 basis-40 lg:hidden"
+              className="min-w-0 flex-1 basis-40 lg:hidden"
               value={categoryId}
               options={categoryOptions.map(({ value, label }) => ({ value, label }))}
               onChange={(value) => changeCategory(String(value))}
             />
             <Dropdown
               icon={ArrowUpDown}
-              className="h-11 w-44 shrink-0"
+              className="w-44 shrink-0"
               value={sort}
               options={SORTS.map((value) => ({
                 value,

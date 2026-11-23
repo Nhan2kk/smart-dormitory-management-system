@@ -143,7 +143,7 @@ export function NotifyInboxPage() {
       </header>
 
       <div className="flex shrink-0 flex-wrap gap-3 lg:flex-nowrap">
-        <label className="focus-group border-app-border bg-surface flex h-10 min-w-0 flex-1 basis-full items-center rounded-xl border px-3 shadow-sm lg:max-w-md lg:basis-auto">
+        <label className="focus-group border-app-border bg-surface flex min-w-0 flex-1 basis-full items-center h-[var(--control-height)] rounded-[var(--control-radius)] border px-3 shadow-sm lg:max-w-md lg:basis-auto">
           <Search className="text-app-muted shrink-0" size={17} />
           <input
             value={search}

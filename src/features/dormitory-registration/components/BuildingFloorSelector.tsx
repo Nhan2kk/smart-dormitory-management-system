@@ -52,7 +52,6 @@ export function BuildingFloorSelector({
             value={selectedBuilding?.id ?? ''}
             options={buildingOptions}
             placeholder={t('dormRegistration.selectBuilding')}
-            className="h-[46px]"
             onChange={(val) => {
               const b = buildings.find((b) => b.id === val)
               if (b) onSelectBuilding(b)
@@ -71,7 +70,6 @@ export function BuildingFloorSelector({
             value={selectedFloor?.id ?? ''}
             options={floorOptions}
             placeholder={t('dormRegistration.selectFloor')}
-            className="h-[46px]"
             onChange={(val) => {
               const f = floors.find((f) => f.id === val)
               if (f) onSelectFloor(f)

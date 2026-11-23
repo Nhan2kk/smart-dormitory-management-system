@@ -171,7 +171,7 @@ export function TariffConfigModal({
                 value={mode}
                 disabled={readonly}
                 onChange={(event) => changeMode(event.target.value as UtilityPricingMode)}
-                className="border-app-border bg-surface text-app rounded-lg border px-3 py-2"
+                className="border-app-border bg-surface text-app h-[var(--control-height)] rounded-[var(--control-radius)] border px-3"
               >
                 <option value="PROGRESSIVE">{t('utilityTariff.progressive')}</option>
                 <option value="FLAT_PER_UNIT">{t('utilityTariff.flat')}</option>
@@ -189,7 +189,7 @@ export function TariffConfigModal({
                   setEffectiveFrom(`${event.target.value}-01`)
                   setPreview(null)
                 }}
-                className="border-app-border bg-surface text-app rounded-lg border px-3 py-2"
+                className="border-app-border bg-surface text-app h-[var(--control-height)] rounded-[var(--control-radius)] border px-3"
               />
             </label>
           </div>
@@ -232,7 +232,7 @@ export function TariffConfigModal({
                     setConsumption(Number(event.target.value))
                     setPreview(null)
                   }}
-                  className="border-app-border bg-surface text-app rounded-lg border px-3 py-2"
+                  className="border-app-border bg-surface text-app h-[var(--control-height)] rounded-[var(--control-radius)] border px-3"
                 />
               </label>
               <button

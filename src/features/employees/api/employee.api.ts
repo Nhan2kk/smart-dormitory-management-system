@@ -21,19 +21,8 @@ export type Employee = {
   createdAt: string
   lastLoginAt: string | null
 }
-export type EmployeeRequest = Pick<
-  Employee,
-  | 'fullName'
-  | 'email'
-  | 'phone'
-  | 'position'
-  | 'department'
-  | 'role'
-  | 'gender'
-  | 'birthDate'
-  | 'hiredDate'
-  | 'address'
-> & { buildingIds: string[] }
+/** Chỉ họ tên và vai trò; mã nhân viên (tên đăng nhập) do hệ thống sinh. */
+export type EmployeeRequest = Pick<Employee, 'fullName' | 'role'>
 export type EmployeeStatistics = {
   total: number
   active: number

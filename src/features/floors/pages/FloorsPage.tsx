@@ -705,7 +705,7 @@ function AddFloorModal({ onClose, onSuccess }: { onClose: () => void; onSuccess:
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder={t('facilities.floors.addModal.namePlaceholder')}
-                      className="rounded-xl border border-app-border px-3 py-2.5 text-[13px] placeholder:text-app-muted focus:outline-none focus:ring-2 focus:ring-app-border"
+                      className="h-[var(--control-height)] rounded-[var(--control-radius)] border border-app-border px-3 text-[13px] placeholder:text-app-muted focus:outline-none focus:ring-2 focus:ring-app-border"
                     />
                   </div>
                   <div className="flex flex-col gap-1.5">
@@ -718,7 +718,7 @@ function AddFloorModal({ onClose, onSuccess }: { onClose: () => void; onSuccess:
                       value={symbol}
                       onChange={(e) => setSymbol(e.target.value)}
                       placeholder={t('facilities.floors.addModal.symbolPlaceholder')}
-                      className="rounded-xl border border-app-border px-3 py-2.5 text-[13px] placeholder:text-app-muted focus:outline-none focus:ring-2 focus:ring-app-border"
+                      className="h-[var(--control-height)] rounded-[var(--control-radius)] border border-app-border px-3 text-[13px] placeholder:text-app-muted focus:outline-none focus:ring-2 focus:ring-app-border"
                     />
                   </div>
                 </div>
@@ -734,7 +734,7 @@ function AddFloorModal({ onClose, onSuccess }: { onClose: () => void; onSuccess:
                       value={expectedRooms}
                       onChange={(e) => setExpectedRooms(parseInt(e.target.value) || 0)}
                       min={1}
-                      className="rounded-xl border border-app-border px-3 py-2.5 text-[13px] placeholder:text-app-muted focus:outline-none focus:ring-2 focus:ring-app-border"
+                      className="h-[var(--control-height)] rounded-[var(--control-radius)] border border-app-border px-3 text-[13px] placeholder:text-app-muted focus:outline-none focus:ring-2 focus:ring-app-border"
                     />
                   </div>
                   <div className="flex flex-col gap-1.5">
@@ -745,7 +745,7 @@ function AddFloorModal({ onClose, onSuccess }: { onClose: () => void; onSuccess:
                     <MoneyInput
                       value={basePrice}
                       onChange={(value) => setBasePrice(value ?? 0)}
-                      className="w-full rounded-xl border border-app-border px-3 py-2.5 text-[13px] placeholder:text-app-muted focus:outline-none focus:ring-2 focus:ring-app-border"
+                      className="w-full h-[var(--control-height)] rounded-[var(--control-radius)] border border-app-border px-3 text-[13px] placeholder:text-app-muted focus:outline-none focus:ring-2 focus:ring-app-border"
                     />
                   </div>
                 </div>
@@ -776,7 +776,7 @@ function AddFloorModal({ onClose, onSuccess }: { onClose: () => void; onSuccess:
                       value={bedsPerRoom}
                       onChange={(e) => setBedsPerRoom(parseInt(e.target.value) || 0)}
                       min={1}
-                      className="rounded-xl border border-app-border px-3 py-2.5 text-[13px] placeholder:text-app-muted focus:outline-none focus:ring-2 focus:ring-app-border"
+                      className="h-[var(--control-height)] rounded-[var(--control-radius)] border border-app-border px-3 text-[13px] placeholder:text-app-muted focus:outline-none focus:ring-2 focus:ring-app-border"
                     />
                   </div>
                 </div>

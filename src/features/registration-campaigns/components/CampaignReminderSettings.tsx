@@ -175,7 +175,7 @@ export function CampaignReminderSettings({ onClose }: { onClose: () => void }) {
                                     current.map((item, i) => (i === index ? value : item)),
                                   )
                                 }}
-                                className={`bg-surface text-app h-10 w-28 rounded-lg border px-3 text-right tabular-nums ${rowError ? 'border-danger' : 'border-app-border'}`}
+                                className={`bg-surface text-app w-28 h-[var(--control-height)] rounded-[var(--control-radius)] border px-3 text-right tabular-nums ${rowError ? 'border-danger' : 'border-app-border'}`}
                               />
                               <span className="text-app-muted">{t(`${key}.days`)}</span>
                             </div>

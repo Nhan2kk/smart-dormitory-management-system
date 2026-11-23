@@ -202,9 +202,13 @@
   border: 1px solid var(--color-app-border);
   background: var(--color-surface);
   color: var(--color-app);
-  border-radius: 8px;
+  border-radius: var(--control-radius);
   padding: 8px 10px;
   font-size: 13px;
+}
+/* Ô một dòng cao bằng ô nhập/Dropdown chung; textarea giữ chiều cao theo số dòng. */
+.support-input:not(textarea) {
+  height: var(--control-height);
 }
 .support-button {
   display: inline-flex;

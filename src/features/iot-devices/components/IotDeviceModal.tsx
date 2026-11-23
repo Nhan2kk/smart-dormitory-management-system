@@ -141,7 +141,7 @@ export function IotDeviceModal({
                 value={form.deviceId}
                 onChange={(e) => setForm({ ...form, deviceId: e.target.value })}
                 placeholder="ESP32_IOT_01"
-                className="border-app-border bg-surface text-app w-full rounded-lg border px-3 py-2 text-xs outline-none focus:border-primary font-mono disabled:opacity-60"
+                className="border-app-border bg-surface text-app w-full h-[var(--control-height)] rounded-[var(--control-radius)] border px-3 text-xs outline-none focus:border-primary font-mono disabled:opacity-60"
               />
             </div>
             <div>
@@ -154,7 +154,7 @@ export function IotDeviceModal({
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
                 placeholder="Bộ đo P.ROOM_01"
-                className="border-app-border bg-surface text-app w-full rounded-lg border px-3 py-2 text-xs outline-none focus:border-primary"
+                className="border-app-border bg-surface text-app w-full h-[var(--control-height)] rounded-[var(--control-radius)] border px-3 text-xs outline-none focus:border-primary"
               />
             </div>
           </div>
@@ -169,7 +169,7 @@ export function IotDeviceModal({
                 value={form.roomCode || ''}
                 onChange={(e) => setForm({ ...form, roomCode: e.target.value.toUpperCase() })}
                 placeholder="ROOM_01"
-                className="border-app-border bg-surface text-app w-full rounded-lg border px-3 py-2 text-xs outline-none focus:border-primary font-mono"
+                className="border-app-border bg-surface text-app w-full h-[var(--control-height)] rounded-[var(--control-radius)] border px-3 text-xs outline-none focus:border-primary font-mono"
               />
             </div>
             <div>
@@ -179,7 +179,7 @@ export function IotDeviceModal({
               <select
                 value={form.buildingCode || 'A'}
                 onChange={(e) => setForm({ ...form, buildingCode: e.target.value })}
-                className="border-app-border bg-surface text-app w-full rounded-lg border px-3 py-2 text-xs outline-none focus:border-primary"
+                className="border-app-border bg-surface text-app w-full h-[var(--control-height)] rounded-[var(--control-radius)] border px-3 text-xs outline-none focus:border-primary"
               >
                 <option value="A">Tòa A</option>
                 <option value="B">Tòa B</option>
@@ -197,7 +197,7 @@ export function IotDeviceModal({
                 max={20}
                 value={form.floor || 1}
                 onChange={(e) => setForm({ ...form, floor: Number(e.target.value) })}
-                className="border-app-border bg-surface text-app w-full rounded-lg border px-3 py-2 text-xs outline-none focus:border-primary"
+                className="border-app-border bg-surface text-app w-full h-[var(--control-height)] rounded-[var(--control-radius)] border px-3 text-xs outline-none focus:border-primary"
               />
             </div>
           </div>
@@ -212,7 +212,7 @@ export function IotDeviceModal({
                 value={form.ipAddress || ''}
                 onChange={(e) => setForm({ ...form, ipAddress: e.target.value })}
                 placeholder="192.168.1.101"
-                className="border-app-border bg-surface text-app w-full rounded-lg border px-3 py-2 text-xs outline-none focus:border-primary font-mono"
+                className="border-app-border bg-surface text-app w-full h-[var(--control-height)] rounded-[var(--control-radius)] border px-3 text-xs outline-none focus:border-primary font-mono"
               />
             </div>
             <div>
@@ -224,7 +224,7 @@ export function IotDeviceModal({
                 value={form.macAddress || ''}
                 onChange={(e) => setForm({ ...form, macAddress: e.target.value })}
                 placeholder="24:6F:28:XX:YY:ZZ"
-                className="border-app-border bg-surface text-app w-full rounded-lg border px-3 py-2 text-xs outline-none focus:border-primary font-mono"
+                className="border-app-border bg-surface text-app w-full h-[var(--control-height)] rounded-[var(--control-radius)] border px-3 text-xs outline-none focus:border-primary font-mono"
               />
             </div>
           </div>
@@ -237,7 +237,7 @@ export function IotDeviceModal({
               <select
                 value={form.type || 'ENERGY_WATER_METER'}
                 onChange={(e) => setForm({ ...form, type: e.target.value })}
-                className="border-app-border bg-surface text-app w-full rounded-lg border px-3 py-2 text-xs outline-none focus:border-primary"
+                className="border-app-border bg-surface text-app w-full h-[var(--control-height)] rounded-[var(--control-radius)] border px-3 text-xs outline-none focus:border-primary"
               >
                 <option value="ENERGY_WATER_METER">Đo Điện & Nước (Combo)</option>
                 <option value="ELECTRICITY_METER">Chỉ đo Điện (PZEM-004T)</option>
@@ -253,7 +253,7 @@ export function IotDeviceModal({
                 value={form.firmwareVersion || ''}
                 onChange={(e) => setForm({ ...form, firmwareVersion: e.target.value })}
                 placeholder="v1.2.0"
-                className="border-app-border bg-surface text-app w-full rounded-lg border px-3 py-2 text-xs outline-none focus:border-primary font-mono"
+                className="border-app-border bg-surface text-app w-full h-[var(--control-height)] rounded-[var(--control-radius)] border px-3 text-xs outline-none focus:border-primary font-mono"
               />
             </div>
           </div>

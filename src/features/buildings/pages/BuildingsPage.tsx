@@ -568,7 +568,7 @@ function AddBuildingModal({ onClose, onSuccess }: { onClose: () => void; onSucce
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder={t('facilities.buildings.addModal.namePlaceholder')}
-              className="w-full rounded-xl border border-app-border bg-surface-muted px-3 py-2 focus:bg-surface focus:outline-none focus:ring-2 focus:ring-app-border"
+              className="w-full h-[var(--control-height)] rounded-[var(--control-radius)] border border-app-border bg-surface-muted px-3 focus:bg-surface focus:outline-none focus:ring-2 focus:ring-app-border"
             />
           </div>
           <div className="flex flex-col gap-1.5">
@@ -579,7 +579,7 @@ function AddBuildingModal({ onClose, onSuccess }: { onClose: () => void; onSucce
               value={baseRoomPrice}
               onChange={(value) => setBaseRoomPrice(value ?? 0)}
               placeholder={t('facilities.buildings.addModal.pricePlaceholder')}
-              className="w-full rounded-xl border border-app-border bg-surface-muted px-3 py-2 focus:bg-surface focus:outline-none focus:ring-2 focus:ring-app-border"
+              className="w-full h-[var(--control-height)] rounded-[var(--control-radius)] border border-app-border bg-surface-muted px-3 focus:bg-surface focus:outline-none focus:ring-2 focus:ring-app-border"
             />
           </div>
           <div className="flex flex-col gap-1.5">
@@ -817,7 +817,7 @@ export function BuildingsPage() {
                       setSearch(e.target.value)
                       setCurrentPage(1)
                     }}
-                    className="w-full rounded-xl border border-app-border bg-surface-muted py-2 pl-8 pr-3 text-[13px] text-app placeholder:text-app-muted focus:bg-surface focus:outline-none focus:ring-2 focus:ring-app-border"
+                    className="h-[var(--control-height)] w-full rounded-[var(--control-radius)] border border-app-border bg-surface-muted pl-8 pr-3 text-[13px] text-app placeholder:text-app-muted focus:bg-surface focus:outline-none focus:ring-2 focus:ring-app-border"
                   />
                 </div>
                 <div className="w-44">

@@ -174,7 +174,7 @@ export function CashPaymentModal({
           maxLength={60}
           onChange={(event) => setReceiptNo(event.target.value)}
           placeholder={t('roomUtility.receiptNoPlaceholder')}
-          className="border-app-border bg-surface-muted text-app focus-token w-full rounded-lg border p-2.5"
+          className="border-app-border bg-surface-muted text-app focus-token w-full h-[var(--control-height)] rounded-[var(--control-radius)] border px-3"
         />
       </label>
       <label className="block">
@@ -182,7 +182,7 @@ export function CashPaymentModal({
         <select
           value={collectedFrom}
           onChange={(event) => setCollectedFrom(event.target.value)}
-          className="border-app-border bg-surface-muted text-app w-full rounded-lg border p-2.5"
+          className="border-app-border bg-surface-muted text-app w-full h-[var(--control-height)] rounded-[var(--control-radius)] border px-3"
         >
           <option value="">{t('roomUtility.collectedFromNone')}</option>
           {(account?.members ?? []).map((member) => (

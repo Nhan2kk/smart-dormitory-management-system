@@ -70,18 +70,6 @@ export function EmployeeTable({
       ),
     },
     {
-      key: 'position',
-      header: t('employees.position'),
-      width: 160,
-      render: (row) => row.position,
-    },
-    {
-      key: 'department',
-      header: t('employees.department'),
-      width: 160,
-      render: (row) => row.department || '—',
-    },
-    {
       key: 'role',
       header: t('employees.role'),
       width: 160,
@@ -105,20 +93,6 @@ export function EmployeeTable({
           {t(`employees.${row.status}`)}
         </span>
       ),
-    },
-    {
-      key: 'buildings',
-      header: t('employees.buildings'),
-      width: 200,
-      mobileSpan: 2,
-      render: (row) => {
-        const names = row.buildings.map((building) => building.name).join(', ') || '—'
-        return (
-          <span className="block truncate" title={names}>
-            {names}
-          </span>
-        )
-      },
     },
     createActionsColumn<Employee>({
       header: t('dataTable.actions'),

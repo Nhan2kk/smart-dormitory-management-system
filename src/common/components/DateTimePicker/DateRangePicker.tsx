@@ -62,7 +62,7 @@ export function DateRangePicker(props: DateRangePickerProps) {
         aria-busy={props.loading}
         disabled={props.loading}
         onClick={() => setOpen(!open)}
-        className="border-app-border bg-surface text-app focus-token flex w-full min-w-0 items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left disabled:cursor-progress"
+        className="border-app-border bg-surface text-app focus-token flex w-full min-w-0 items-center justify-between gap-2 h-[var(--control-height)] rounded-[var(--control-radius)] border px-3 text-left disabled:cursor-progress"
       >
         <span className={`relative truncate ${display ? '' : 'text-app-muted'}`}>
           <span className={props.loading ? 'invisible' : ''}>

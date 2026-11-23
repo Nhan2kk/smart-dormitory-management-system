@@ -69,32 +69,16 @@ const HEADERS: Record<ImportKind, Record<string, string>> = {
     'ho va ten': 'fullName',
     'ho ten': 'fullName',
     fullname: 'fullName',
-    email: 'email',
-    'so dien thoai': 'phone',
-    sdt: 'phone',
-    phone: 'phone',
-    'chuc vu': 'position',
-    position: 'position',
     'phong ban': 'department',
     department: 'department',
-    'ngay vao lam': 'hiredDate',
-    hireddate: 'hiredDate',
     'vai tro': 'role',
     role: 'role',
-    'toa phu trach': 'buildings',
-    buildings: 'buildings',
-    'ngay sinh': 'birthDate',
-    birthdate: 'birthDate',
-    'gioi tinh': 'gender',
-    gender: 'gender',
-    'dia chi': 'address',
-    address: 'address',
   },
 }
 const REQUIRED: Record<ImportKind, string[]> = {
   assets: ['code', 'name', 'type'],
   rooms: ['code', 'building', 'floor', 'capacity'],
-  employees: ['fullName', 'position'],
+  employees: ['fullName'],
 }
 
 export class FacilityImportParser {

@@ -432,7 +432,7 @@ function DocumentModal({
             value={title}
             maxLength={255}
             onChange={(e) => setTitle(e.target.value)}
-            className="focus-token border-app-border bg-surface-muted text-app w-full rounded-lg border px-3 py-2.5 outline-none"
+            className="focus-token border-app-border bg-surface-muted text-app w-full h-[var(--control-height)] rounded-[var(--control-radius)] border px-3 outline-none"
           />
         </Field>
         <Field as="div" label={t('regulations.modal.category')}>
@@ -501,7 +501,7 @@ function CategoryModal({
           autoFocus
           value={name}
           onChange={(e) => setName(e.target.value)}
-          className="focus-token border-app-border bg-surface-muted text-app w-full rounded-lg border px-3 py-2.5 outline-none"
+          className="focus-token border-app-border bg-surface-muted text-app w-full h-[var(--control-height)] rounded-[var(--control-radius)] border px-3 outline-none"
         />
       </Field>
       <div className="mt-5 flex justify-end gap-2">

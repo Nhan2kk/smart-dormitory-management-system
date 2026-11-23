@@ -581,7 +581,7 @@ function AddAssetModal({ onClose, onSuccess }: { onClose: () => void; onSuccess:
                   value={code}
                   onChange={(e) => setCode(e.target.value)}
                   placeholder={t('facilities.assets.addModal.codePlaceholder')}
-                  className="w-full rounded-xl border border-app-border px-3 py-2 text-[13px] text-app focus:border-app-border focus:outline-none focus:ring-1 focus:ring-app-border"
+                  className="w-full h-[var(--control-height)] rounded-[var(--control-radius)] border border-app-border px-3 text-[13px] text-app focus:border-app-border focus:outline-none focus:ring-1 focus:ring-app-border"
                 />
               </div>
               <div className="flex flex-col gap-1.5">
@@ -593,7 +593,7 @@ function AddAssetModal({ onClose, onSuccess }: { onClose: () => void; onSuccess:
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder={t('facilities.assets.addModal.namePlaceholder')}
-                  className="w-full rounded-xl border border-app-border px-3 py-2 text-[13px] text-app focus:border-app-border focus:outline-none focus:ring-1 focus:ring-app-border"
+                  className="w-full h-[var(--control-height)] rounded-[var(--control-radius)] border border-app-border px-3 text-[13px] text-app focus:border-app-border focus:outline-none focus:ring-1 focus:ring-app-border"
                 />
               </div>
               <div className="flex flex-col gap-1.5">
@@ -605,7 +605,7 @@ function AddAssetModal({ onClose, onSuccess }: { onClose: () => void; onSuccess:
                   value={type}
                   onChange={(e) => setType(e.target.value)}
                   placeholder={t('facilities.assets.addModal.typePlaceholder')}
-                  className="w-full rounded-xl border border-app-border px-3 py-2 text-[13px] text-app focus:border-app-border focus:outline-none focus:ring-1 focus:ring-app-border"
+                  className="w-full h-[var(--control-height)] rounded-[var(--control-radius)] border border-app-border px-3 text-[13px] text-app focus:border-app-border focus:outline-none focus:ring-1 focus:ring-app-border"
                 />
               </div>
               <div className="flex flex-col gap-1.5">

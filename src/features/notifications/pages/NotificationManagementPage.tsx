@@ -165,7 +165,7 @@ export function NotificationManagementPage() {
 
       <section className="border-app-border bg-surface flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border">
         <div className="border-app-border flex shrink-0 flex-wrap items-center gap-2 border-b p-3">
-          <label className="focus-group border-app-border bg-surface flex h-10 w-full items-center rounded-lg border px-3 sm:w-[300px]">
+          <label className="focus-group border-app-border bg-surface flex w-full items-center h-[var(--control-height)] rounded-[var(--control-radius)] border px-3 sm:w-[300px]">
             <Search className="text-app-muted shrink-0" size={16} />
             <input
               value={search}
@@ -175,7 +175,7 @@ export function NotificationManagementPage() {
             />
           </label>
           <Dropdown
-            className="h-10 w-full sm:w-56"
+            className="w-full sm:w-56"
             value={status}
             onChange={(value) => {
               setStatus(value as typeof status)

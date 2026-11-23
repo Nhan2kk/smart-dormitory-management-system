@@ -683,7 +683,7 @@ function RequestDetails({
                                 onCostAmountChange(event.target.value.replace(/\D/g, ''))
                               }
                               placeholder="0"
-                              className="border-app-border bg-surface text-app focus-token w-full rounded-lg border p-2.5 pr-9"
+                              className="border-app-border bg-surface text-app focus-token w-full h-[var(--control-height)] rounded-[var(--control-radius)] border px-3 pr-9"
                             />
                             <span className="text-app-muted pointer-events-none absolute inset-y-0 right-3 flex items-center">
                               đ

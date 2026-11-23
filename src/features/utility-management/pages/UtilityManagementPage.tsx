@@ -134,7 +134,7 @@ export function UtilityManagementPage() {
 
       {/* Tìm kiếm và lọc dưới tiêu đề: tòa và tháng áp cho cả trang, từ khóa và trạng thái cho bảng phòng. */}
       <div className="flex shrink-0 flex-wrap items-center gap-2">
-        <label className="focus-group border-app-border bg-surface flex h-10 w-full min-w-0 items-center rounded-lg border px-3 sm:w-[300px]">
+        <label className="focus-group border-app-border bg-surface flex w-full min-w-0 items-center h-[var(--control-height)] rounded-[var(--control-radius)] border px-3 sm:w-[300px]">
           <Search className="text-app-muted shrink-0" size={16} aria-hidden="true" />
           <input
             value={keyword}
@@ -147,7 +147,7 @@ export function UtilityManagementPage() {
         <Dropdown
           value={building}
           onChange={setBuilding}
-          className="h-10 w-full sm:w-48"
+          className="w-full sm:w-48"
           options={[
             { value: 'all', label: t('utilityManagement.filters.allBuildings') },
             ...BUILDINGS.map((value) => ({
@@ -166,7 +166,7 @@ export function UtilityManagementPage() {
         <Dropdown
           value={status}
           onChange={setStatus}
-          className="h-10 w-full sm:w-48"
+          className="w-full sm:w-48"
           options={[
             { value: 'all', label: t('utilityManagement.filters.allStatuses') },
             { value: 'normal', label: t('utilityManagement.status.normal') },

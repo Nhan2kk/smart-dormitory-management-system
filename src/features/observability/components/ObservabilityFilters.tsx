@@ -9,7 +9,7 @@ import type { LogFilters, LogTab } from '../../../common/types'
 import { DEFAULT_LOG_FILTERS, EVENT_TYPES, LOG_LEVELS } from '../utils/observability'
 
 const inputClass =
-  'border-app-border bg-surface text-app min-w-0 rounded-lg border px-3 py-2 outline-none focus:ring-2 focus:ring-primary/20'
+  'border-app-border bg-surface text-app min-w-0 h-[var(--control-height)] rounded-[var(--control-radius)] border px-3 outline-none focus:ring-2 focus:ring-primary/20'
 
 export function ObservabilityFilters({
   tab,

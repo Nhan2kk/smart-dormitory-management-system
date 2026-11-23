@@ -201,7 +201,7 @@ export function RoomUtilityAccountEditor({
                 step="3600"
                 value={from}
                 onChange={(value) => setFrom(value)}
-                className="border-app-border bg-surface rounded border p-2"
+                className="border-app-border bg-surface h-[var(--control-height)] rounded-[var(--control-radius)] border px-2"
               />
             </label>
             <button

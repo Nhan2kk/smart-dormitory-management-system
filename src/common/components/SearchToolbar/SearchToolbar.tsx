@@ -99,7 +99,7 @@ export function SearchToolbar<F>({
             className={`flex min-w-0 flex-wrap items-center gap-2 sm:flex-nowrap ${compact ? 'flex-1' : `w-full ${fullWidth ? 'sm:flex-1' : 'sm:w-auto'}`}`}
           >
             <div
-              className={`border-app-border bg-surface focus-within:ring-primary/30 flex min-w-0 flex-1 items-center gap-2 rounded-lg border px-3 focus-within:ring-2 ${fullWidth || compact ? '' : 'sm:w-[300px] sm:flex-none'}`}
+              className={`border-app-border bg-surface focus-within:ring-primary/30 flex h-[var(--control-height)] min-w-0 flex-1 items-center gap-2 rounded-[var(--control-radius)] border px-3 focus-within:ring-2 ${fullWidth || compact ? '' : 'sm:w-[300px] sm:flex-none'}`}
             >
               <Search className="text-app-muted shrink-0" size={16} />
               <input
@@ -107,7 +107,7 @@ export function SearchToolbar<F>({
                 onChange={(event) => setText(event.target.value)}
                 placeholder={placeholder}
                 aria-label={placeholder}
-                className="text-app min-w-0 flex-1 bg-transparent py-2 outline-none"
+                className="text-app h-full min-w-0 flex-1 bg-transparent outline-none"
               />
               {text && (
                 <button
@@ -128,7 +128,7 @@ export function SearchToolbar<F>({
               type="submit"
               aria-label={compact ? t('searchToolbar.search') : undefined}
               title={compact ? t('searchToolbar.search') : undefined}
-              className={`btn-sidebar shrink-0 rounded-lg py-2 font-medium transition ${compact ? 'px-2.5' : 'px-4'}`}
+              className={`btn-sidebar h-[var(--control-height)] shrink-0 rounded-[var(--control-radius)] font-medium transition ${compact ? 'px-2.5' : 'px-4'}`}
             >
               {compact ? <Search size={17} /> : t('searchToolbar.search')}
             </button>
@@ -142,7 +142,7 @@ export function SearchToolbar<F>({
             onClick={openAdvanced}
             aria-label={compact ? title : undefined}
             title={compact ? title : undefined}
-            className={`border-app-border bg-surface text-app hover:bg-surface-muted flex shrink-0 items-center gap-2 rounded-lg border py-2 font-medium ${compact ? 'px-2.5' : 'px-3'}`}
+            className={`border-app-border bg-surface text-app hover:bg-surface-muted flex h-[var(--control-height)] shrink-0 items-center gap-2 rounded-[var(--control-radius)] border font-medium ${compact ? 'px-2.5' : 'px-3'}`}
           >
             <SlidersHorizontal size={16} />
             {!compact && (

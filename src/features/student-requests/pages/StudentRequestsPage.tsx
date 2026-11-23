@@ -1029,7 +1029,7 @@ function SupportFields({
           maxLength={200}
           value={draft.title}
           onChange={(event) => update('title', event.target.value)}
-          className={`border-app-border bg-surface-muted text-app focus-token w-full rounded-lg border p-2.5 ${errors.title ? 'is-invalid' : ''}`}
+          className={`border-app-border bg-surface-muted text-app focus-token w-full h-[var(--control-height)] rounded-[var(--control-radius)] border px-3 ${errors.title ? 'is-invalid' : ''}`}
         />
         <FieldError message={errors.title} />
       </label>

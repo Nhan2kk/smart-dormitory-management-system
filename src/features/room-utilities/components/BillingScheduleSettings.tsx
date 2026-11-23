@@ -124,7 +124,7 @@ function Field({
         </span>
       </span>
       <span
-        className={`border-app-border focus-within:border-primary mt-auto flex h-10 shrink-0 overflow-hidden rounded-md border`}
+        className={`border-app-border focus-within:border-primary mt-auto flex h-[var(--control-height)] shrink-0 overflow-hidden rounded-[var(--control-radius)] border`}
       >
         {children}
         {unit && (
@@ -479,7 +479,7 @@ export function BillingScheduleSettings() {
                     disabled={busy}
                     value={form.effectiveFrom}
                     onChange={(value) => set('effectiveFrom', value)}
-                    className="h-10 rounded-md"
+                    className="h-[var(--control-height)] rounded-[var(--control-radius)]"
                   />
                 </label>
                 <div className="col-span-full">

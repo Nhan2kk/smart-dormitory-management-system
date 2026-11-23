@@ -74,7 +74,7 @@ export function ReportMemberModal({
         <select
           value={accused}
           onChange={(event) => setAccused(event.target.value)}
-          className="border-app-border bg-surface-muted text-app w-full rounded-lg border p-2.5"
+          className="border-app-border bg-surface-muted text-app w-full h-[var(--control-height)] rounded-[var(--control-radius)] border px-3"
         >
           <option value="">{t('roomUtility.reportAccusedPlaceholder')}</option>
           {bill.reportableMembers.map((member) => (

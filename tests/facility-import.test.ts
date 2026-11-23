@@ -49,7 +49,7 @@ test('invalid calendar dates, duplicate identities and missing values are shown 
   assert.ok(drafts[1].errors.includes('imports.errors.duplicate'))
   assert.ok(drafts[1].errors.includes('imports.errors.required:name'))
 })
-test('room import requires a capacity and employee import requires a position', () => {
+test('room import requires a capacity and employee import only needs a name', () => {
   assert.throws(
     () =>
       new FacilityImportParser('rooms').rows([
@@ -59,12 +59,12 @@ test('room import requires a capacity and employee import requires a position', 
     /imports.errors.header/,
   )
   const employee = new FacilityImportParser('employees').rows([
-    ['Mã nhân viên', 'Họ và tên', 'Chức vụ', 'Số điện thoại'],
-    ['26110001', 'Nguyễn An', 'Bảo vệ', '0901234567'],
-    ['', 'Trần Bình', 'Bảo vệ', ''],
-    ['', 'Lê Chi', 'Bảo vệ', ''],
+    ['Mã nhân viên', 'Họ và tên', 'Vai trò'],
+    ['26110001', 'Nguyễn An', 'Nhân viên'],
+    ['', 'Trần Bình', ''],
+    ['', 'Lê Chi', ''],
   ])
-  assert.equal(employee[0].values.phone, '0901234567')
+  assert.equal(employee[0].values.fullName, 'Nguyễn An')
   assert.equal(employee[0].values.employeeCode, '26110001')
   assert.deepEqual(
     employee.map((row) => row.errors),

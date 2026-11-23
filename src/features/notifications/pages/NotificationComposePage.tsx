@@ -89,7 +89,7 @@ function Field({
 }
 
 const INPUT =
-  'focus-token border-app-border bg-surface text-app h-10 w-full min-w-0 rounded-lg border px-3'
+  'focus-token border-app-border bg-surface text-app w-full min-w-0 h-[var(--control-height)] rounded-[var(--control-radius)] border px-3'
 
 /**
  * Soạn và gửi thông báo từ admin / nhân viên tới sinh viên hoặc nhân viên.
