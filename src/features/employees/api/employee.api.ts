@@ -24,7 +24,11 @@ export type Employee = {
 /**
  * Họ tên và vai trò; mã nhân viên (cũng là tên đăng nhập) chỉ gửi khi thêm mới, để trống thì hệ thống tự sinh.
  */
-export type EmployeeRequest = Pick<Employee, 'fullName' | 'role'> & { employeeCode?: string }
+export type EmployeeRequest = Pick<Employee, 'fullName' | 'role'> & {
+  employeeCode?: string
+  /** Phòng ban; để trống khi sửa thì xoá phòng ban hiện có. */
+  department?: string
+}
 export type EmployeeStatistics = {
   total: number
   active: number

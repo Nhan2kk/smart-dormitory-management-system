@@ -385,6 +385,7 @@ function EmployeeForm({
     employeeCode: initial?.employeeCode ?? '',
     fullName: initial?.fullName ?? '',
     role: initial?.role ?? 'EMPLOYEE',
+    department: initial?.department ?? '',
   })
   const submit = async () => {
     setBusy(true)
@@ -393,6 +394,7 @@ function EmployeeForm({
         ...data,
         employeeCode: initial ? undefined : data.employeeCode?.trim() || undefined,
         fullName: data.fullName.trim(),
+        department: data.department?.trim() ?? '',
       }
       onSaved(
         initial
@@ -445,6 +447,16 @@ function EmployeeForm({
             value,
             label: t(`employees.${value}`),
           }))}
+        />
+      </FormField>
+      <FormField label={t('employees.department')}>
+        <input
+          type="text"
+          maxLength={100}
+          placeholder={t('employees.departmentPlaceholder')}
+          value={data.department ?? ''}
+          onChange={(event) => setData({ ...data, department: event.target.value })}
+          className={formInputClass}
         />
       </FormField>
     </FormDialog>
