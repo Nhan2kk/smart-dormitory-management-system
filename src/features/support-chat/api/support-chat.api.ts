@@ -37,6 +37,9 @@ export const supportChatApi = {
       `${student ? '/student/chat/read' : '/management/chat/conversations/read'}`,
       { id },
     ),
+  /** Báo đang soạn tin để bên kia thấy dấu ba chấm. */
+  typing: (student: boolean, id?: string) =>
+    post<void>(student ? '/student/chat/typing' : '/management/chat/conversations/typing', { id }),
   unread: (student: boolean) =>
     post<{ unreadCount: number }>(`${student ? '/student' : '/management'}/chat/unread-count`),
   rate: (rating: number, comment?: string) =>

@@ -1,6 +1,7 @@
 import { Check, CheckCheck, FileText, Headset, LockKeyhole } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
+import { TypingDots } from '../../../common/components/TypingDots/TypingDots'
 import { FilePreviewLink } from '../../../common/components'
 import type { ChatConversation, ChatMessage } from '../../../common/types'
 import { localizeSystemText } from '../../../common/utils/system-text'
@@ -17,6 +18,7 @@ export function ChatThread({
   onRetry,
   greeting,
   active = true,
+  peerTyping = null,
 }: {
   messages: ChatMessage[]
   conversation: ChatConversation | null
@@ -27,6 +29,8 @@ export function ChatThread({
   onRetry: (message: ChatMessage) => void
   greeting?: string
   active?: boolean
+  /** Tên bên kia đang soạn tin; có thì hiện dấu ba chấm cuối khung chat. */
+  peerTyping?: string | null
 }) {
   const { t, i18n } = useTranslation()
   const area = useRef<HTMLDivElement>(null)
@@ -231,6 +235,13 @@ export function ChatThread({
           </div>
         )
       })}
+      {peerTyping && (
+        <div className="flex items-end gap-2 px-1 pt-1">
+          <div className="bg-surface-muted text-primary flex h-9 items-center rounded-2xl rounded-bl-sm px-3.5">
+            <TypingDots label={t('supportChat.typing', { name: peerTyping })} />
+          </div>
+        </div>
+      )}
     </div>
   )
 }

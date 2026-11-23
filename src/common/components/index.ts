@@ -56,5 +56,6 @@ export {
   rise,
 } from './Motion'
 export { TabButton } from './Tabs'
+export { TypingDots } from './TypingDots/TypingDots'
 export { MoneyInput } from './MoneyInput/MoneyInput'
 export { PriceSourceBadge } from './MoneyInput/PriceSourceBadge'

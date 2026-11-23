@@ -45,6 +45,7 @@ export function ChatComposer({
   replies = [],
   otherAssignee,
   active = true,
+  onTyping,
 }: {
   onSend: (text: string, attachmentIds: string[], note: boolean, confirm: boolean) => Promise<void>
   staff?: boolean
@@ -52,6 +53,8 @@ export function ChatComposer({
   replies?: ChatQuickReply[]
   otherAssignee?: string | null
   active?: boolean
+  /** Người dùng đang gõ tin (không tính ghi chú nội bộ). */
+  onTyping?: () => void
 }) {
   const { t } = useTranslation()
   const { notify } = useAppStore()
@@ -222,7 +225,10 @@ export function ChatComposer({
             rows={1}
             maxLength={2000}
             value={text}
-            onChange={(e) => setText(e.target.value)}
+            onChange={(e) => {
+              setText(e.target.value)
+              if (!note && e.target.value.trim()) onTyping?.()
+            }}
             disabled={disabled || busy}
             placeholder={t(staff ? 'supportChat.placeholder' : 'supportChat.studentPlaceholder')}
             onKeyDown={(e) => {

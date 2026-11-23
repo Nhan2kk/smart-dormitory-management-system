@@ -9,6 +9,7 @@ import {
   ThumbsDown,
   ThumbsUp,
 } from 'lucide-react'
+import { TypingDots } from '../../../common/components/TypingDots/TypingDots'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ChatAiBootstrap, ChatAiConversation } from '../../../common/types'
@@ -257,9 +258,8 @@ export function ChatWorkspace({
               <span className="soft-primary flex size-8 items-center justify-center rounded-full">
                 <Bot size={17} />
               </span>
-              <div className="bg-surface-muted text-app-muted flex items-center gap-2 rounded-xl rounded-tl-sm px-3 py-2.5">
-                <Loader2 size={15} className="animate-spin" />
-                {t('chatAssistant.thinking')}
+              <div className="bg-surface-muted text-primary flex h-9 items-center rounded-xl rounded-tl-sm px-3.5">
+                <TypingDots label={t('chatAssistant.thinking')} />
               </div>
             </div>
           )}

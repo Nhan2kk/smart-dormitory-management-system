@@ -1,4 +1,5 @@
 export const supportChatVi = {
+  typing: '{{name}} đang soạn tin…',
   permissionUse: 'Sinh viên nhắn ban quản lý',
   permissionRead: 'Xem hộp thư hỗ trợ',
   permissionReply: 'Trả lời và xử lý cuộc trò chuyện',
@@ -158,6 +159,7 @@ export const supportChatEn: {
     ? string
     : Record<keyof (typeof supportChatVi)[K], string>
 } = {
+  typing: '{{name}} is typing…',
   notificationTitle: 'Dorm staff have replied',
   permissionUse: 'Students can message dorm staff',
   permissionRead: 'View support inbox',

@@ -153,7 +153,12 @@ export function StudentSupportChatPopup({
       {chat.conversation?.status === 'CLOSED' && (
         <RatingCard conversation={chat.conversation} onRated={chat.setConversation} />
       )}
-      <ChatComposer onSend={chat.send} disabled={chat.loading} active={open} />
+      <ChatComposer
+        onSend={chat.send}
+        onTyping={chat.notifyTyping}
+        disabled={chat.loading}
+        active={open}
+      />
       {open && emergencyOpen && info && (
         <Modal
           className="system-accent"

@@ -113,6 +113,7 @@ export function SupportChatWorkspace({
               <ChatComposer
                 staff
                 onSend={chat.send}
+                onTyping={chat.notifyTyping}
                 replies={replies}
                 disabled={!active || chat.conversation.status === 'CLOSED'}
                 otherAssignee={

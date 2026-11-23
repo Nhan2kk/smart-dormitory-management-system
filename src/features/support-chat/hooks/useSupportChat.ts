@@ -11,6 +11,10 @@ import { supportChatApi } from '../api/support-chat.api'
 import { connectSupportChat } from '../api/support-chat.socket'
 import { mergeChatMessages } from '../utils/chat-state'
 
+/** Gửi tín hiệu đang soạn tối đa mỗi 3 giây; phía nhận giữ dấu ba chấm 5 giây sau tín hiệu cuối. */
+const TYPING_SEND_INTERVAL_MS = 3000
+const TYPING_VISIBLE_MS = 5000
+
 export function useSupportChat(student: boolean, conversationId?: string, enabled = true) {
   const { user, session, refresh: refreshAuth } = useAuthStore()
   const { notify } = useAppStore()
@@ -24,6 +28,14 @@ export function useSupportChat(student: boolean, conversationId?: string, enable
   const pending = useRef(new Map<string, { body: ChatSend; note: boolean }>())
   const currentId = useRef<string | undefined>(conversationId)
   const loadingOlder = useRef(false)
+  /** Tên bên kia đang soạn tin (hiện dấu ba chấm); tự ẩn sau vài giây không có tín hiệu mới. */
+  const [peerTyping, setPeerTyping] = useState<string | null>(null)
+  const typingTimer = useRef<number | undefined>(undefined)
+  const lastTypingSent = useRef(0)
+  const clearPeerTyping = useCallback(() => {
+    window.clearTimeout(typingTimer.current)
+    setPeerTyping(null)
+  }, [])
   const refresh = useCallback(async () => {
     if (!enabled || (!student && !conversationId)) return
     const version = generation.current
@@ -60,6 +72,7 @@ export function useSupportChat(student: boolean, conversationId?: string, enable
           session.accessToken,
           (event) => {
             if (event.conversationId !== currentId.current) return
+            if (event.message?.senderRole === (student ? 'STAFF' : 'STUDENT')) clearPeerTyping()
             setState((s) => ({
               ...s,
               conversation: event.conversation,
@@ -80,14 +93,31 @@ export function useSupportChat(student: boolean, conversationId?: string, enable
           () => {
             void refreshAuth()
           },
+          undefined,
+          (event) => {
+            if (event.conversationId !== currentId.current) return
+            if (event.from !== (student ? 'STAFF' : 'STUDENT')) return
+            setPeerTyping(event.name)
+            window.clearTimeout(typingTimer.current)
+            typingTimer.current = window.setTimeout(() => setPeerTyping(null), TYPING_VISIBLE_MS)
+          },
         )
       : undefined
     return () => {
       generation.current = {}
+      window.clearTimeout(typingTimer.current)
       disconnect?.()
       document.removeEventListener('visibilitychange', visible)
     }
-  }, [conversationId, enabled, student, session?.accessToken, refresh, refreshAuth, notify])
+  }, [conversationId, enabled, student, session?.accessToken, refresh, refreshAuth, notify, clearPeerTyping])
+  /** Gọi khi người dùng gõ; gửi tín hiệu tối đa mỗi vài giây một lần, lỗi thì bỏ qua. */
+  const notifyTyping = useCallback(() => {
+    const now = Date.now()
+    if (now - lastTypingSent.current < TYPING_SEND_INTERVAL_MS) return
+    if (!student && !currentId.current) return
+    lastTypingSent.current = now
+    void supportChatApi.typing(student, currentId.current).catch(() => undefined)
+  }, [student])
   const deliver = useCallback(
     async (body: ChatSend, note: boolean) => {
       try {
@@ -181,5 +211,5 @@ export function useSupportChat(student: boolean, conversationId?: string, enable
   }
   const setConversation = (conversation: ChatConversation) =>
     setState((s) => ({ ...s, conversation }))
-  return { ...state, send, retry, loadMore, refresh, setConversation }
+  return { ...state, peerTyping, notifyTyping, send, retry, loadMore, refresh, setConversation }
 }
