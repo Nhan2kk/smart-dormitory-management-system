@@ -109,7 +109,8 @@ export function ChangePasswordDialog({
         {fields.map((field) => (
           <label key={field.id} className="block" htmlFor={field.id}>
             <span className="text-app mb-1.5 block text-sm font-medium">{field.label}</span>
-            <div className="focus-group border-app-border bg-surface-muted flex h-11 items-center rounded-xl border px-3">
+            {/* Ô nhập dùng chung `.form-input` (cùng viền, nền, focus với các form khác); con mắt nằm trong ô. */}
+            <div className="relative">
               <input
                 id={field.id}
                 type={visibleFields[field.id] ? 'text' : 'password'}
@@ -119,12 +120,12 @@ export function ChangePasswordDialog({
                 required
                 value={field.value}
                 onChange={(event) => field.setter(event.target.value)}
-                className="text-app min-w-0 flex-1 bg-transparent text-sm outline-none"
+                className="form-input pr-10 text-sm"
               />
               <button
                 type="button"
                 aria-label={visibleFields[field.id] ? t('auth.hidePassword') : t('auth.showPassword')}
-                className="text-app-muted hover:text-primary rounded-lg p-1.5 transition"
+                className="text-app-muted hover:text-primary absolute top-1/2 right-1.5 -translate-y-1/2 rounded-lg p-1.5 transition"
                 onClick={() => setVisibleFields((current) => ({ ...current, [field.id]: !current[field.id] }))}
               >
                 {visibleFields[field.id] ? <EyeOff size={18} /> : <Eye size={18} />}
