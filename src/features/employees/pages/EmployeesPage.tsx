@@ -382,13 +382,18 @@ function EmployeeForm({
     { notify } = useAppStore(),
     [busy, setBusy] = useState(false)
   const [data, setData] = useState<EmployeeRequest>({
+    employeeCode: initial?.employeeCode ?? '',
     fullName: initial?.fullName ?? '',
     role: initial?.role ?? 'EMPLOYEE',
   })
   const submit = async () => {
     setBusy(true)
     try {
-      const payload = { ...data, fullName: data.fullName.trim() }
+      const payload = {
+        ...data,
+        employeeCode: initial ? undefined : data.employeeCode?.trim() || undefined,
+        fullName: data.fullName.trim(),
+      }
       onSaved(
         initial
           ? { employee: await employeeApi.update(initial.id, payload), temporaryPassword: null }
@@ -409,6 +414,19 @@ function EmployeeForm({
       saving={busy}
       note={initial ? undefined : t('employees.accountHint')}
     >
+      <FormField label={t('employees.code')}>
+        <input
+          type="text"
+          maxLength={30}
+          pattern="[A-Za-z0-9._\-]{3,30}"
+          title={t('employees.codeHint')}
+          placeholder={initial ? undefined : t('employees.codePlaceholder')}
+          disabled={Boolean(initial)}
+          value={data.employeeCode ?? ''}
+          onChange={(event) => setData({ ...data, employeeCode: event.target.value })}
+          className={formInputClass}
+        />
+      </FormField>
       <FormField label={t('employees.fullName')} required wide>
         <input
           type="text"

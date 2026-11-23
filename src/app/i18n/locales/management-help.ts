@@ -3,7 +3,7 @@ export const managementHelpVi = {
     title: 'Quản lý nhân viên',
     steps: [
       'Quản trị viên mở Quản lý người dùng → Nhân viên trên menu chính.',
-      'Tạo nhân viên với họ tên, chức vụ, vai trò và các tòa phụ trách; mã nhân viên được tự sinh.',
+      'Tạo nhân viên với mã nhân viên, họ tên và vai trò; để trống mã thì hệ thống tự sinh. Có thể nhập hàng loạt từ file Excel: mã đã có thì cập nhật, mã mới thì thêm mới.',
       'Nhân viên đăng nhập bằng mã nhân viên với mật khẩu mặc định 123456789 và nên đổi mật khẩu ngay.',
       'Dùng menu để sửa hồ sơ, đổi trạng thái, phân quyền, đặt lại mật khẩu hoặc xóa mềm tài khoản.',
     ],
@@ -27,7 +27,7 @@ export const managementHelpEn = {
     title: 'Employee management',
     steps: [
       'An administrator opens User management → Employees in the main menu.',
-      'Create an employee with full name, position, role and assigned buildings; the employee code is generated.',
+      'Create an employee with an employee code, full name and role; leave the code blank to auto-generate it. Bulk import from Excel updates existing codes and adds new ones.',
       'Employees sign in with their employee code and the default password 123456789, then change it.',
       'Use the action menu to edit, change status, manage permissions, reset the password or soft-delete the account.',
     ],

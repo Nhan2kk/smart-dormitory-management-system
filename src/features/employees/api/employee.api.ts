@@ -21,8 +21,10 @@ export type Employee = {
   createdAt: string
   lastLoginAt: string | null
 }
-/** Chỉ họ tên và vai trò; mã nhân viên (tên đăng nhập) do hệ thống sinh. */
-export type EmployeeRequest = Pick<Employee, 'fullName' | 'role'>
+/**
+ * Họ tên và vai trò; mã nhân viên (cũng là tên đăng nhập) chỉ gửi khi thêm mới, để trống thì hệ thống tự sinh.
+ */
+export type EmployeeRequest = Pick<Employee, 'fullName' | 'role'> & { employeeCode?: string }
 export type EmployeeStatistics = {
   total: number
   active: number
