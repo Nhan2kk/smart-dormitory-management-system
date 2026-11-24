@@ -1,130 +1,185 @@
 <div align="center">
-  <img src="src/assets/images/logo.png" alt="Smart Dormitory logo" width="90" />
+
+<img src=".github/assets/sdms-logo.png" alt="SDMS logo" width="120" />
 
 # Smart Dormitory Management System
 
-**Hệ thống quản lý ký túc xá thông minh**
+### Hệ thống quản lý ký túc xá thông minh — Ứng dụng Web
 
-Nền tảng hỗ trợ số hóa công tác quản lý sinh viên, phòng ở và hoạt động vận hành
-trong ký túc xá.
+Trung tâm điều hành ký túc xá dành cho Ban quản lý, nhân viên — và cổng thông tin trực tuyến cho sinh viên.
 
-Tiếng Việt · English &nbsp; | &nbsp; Light · Dark
+<p>
+  <img src="https://img.shields.io/badge/React-19-149ECA?style=for-the-badge&logo=react&logoColor=white" alt="React 19" />
+  <img src="https://img.shields.io/badge/TypeScript-6-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript 6" />
+  <img src="https://img.shields.io/badge/Vite-8-646CFF?style=for-the-badge&logo=vite&logoColor=white" alt="Vite 8" />
+  <img src="https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white" alt="Tailwind CSS 4" />
+  <img src="https://img.shields.io/badge/i18n-VI_%7C_EN-0d1e4c?style=for-the-badge" alt="i18n VI | EN" />
+</p>
+
+[Giới thiệu](#gioi-thieu) · [Điểm nổi bật](#diem-noi-bat) · [Chức năng](#chuc-nang) · [Kiến trúc](#kien-truc) · [Hệ sinh thái](#he-sinh-thai) · [Công nghệ](#cong-nghe)
+
 </div>
 
 ---
 
+<a id="gioi-thieu"></a>
+
 ## Giới thiệu
 
-Smart Dormitory Management System là đồ án xây dựng hệ thống quản lý ký túc xá trên nền tảng web. Hệ thống giúp ban quản lý theo dõi thông tin sinh viên, tình trạng phòng, thiết bị IoT, cảnh báo, thanh toán và các hoạt động vận hành tại một nơi duy nhất.
+**SDMS – Smart Dormitory Management System** là hệ thống quản lý ký túc xá thông minh, số hóa toàn bộ vòng đời lưu trú của sinh viên: từ **đăng ký, xếp phòng, nhận phòng, đóng tiền, theo dõi điện nước** cho đến **chuyển phòng, trả phòng và hoàn tiền**. Hệ thống kết hợp **thiết bị IoT** đo điện nước tại từng phòng và **trí tuệ nhân tạo** để tự động hóa vận hành, phát hiện sớm sự cố và hỗ trợ sinh viên 24/7.
 
-Giao diện được thiết kế hiện đại, dễ sử dụng, hỗ trợ tiếng Việt và tiếng Anh, hoạt động tốt trên nhiều kích thước màn hình. Project hiện sử dụng dữ liệu mock để có thể trình diễn đầy đủ các luồng chính trước khi kết nối backend thực tế.
+Repository này là **ứng dụng web** của SDMS, gồm hai phân hệ trên cùng một nền tảng:
+
+- **Trang quản trị** — nơi Ban quản lý và nhân viên điều hành toàn bộ hoạt động ký túc xá.
+- **Cổng thông tin sinh viên** — nơi sinh viên tự phục vụ mọi thủ tục lưu trú, không cần đến văn phòng.
+
+<a id="diem-noi-bat"></a>
+
+## Điểm nổi bật
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+**Điều hành tập trung**<br/>
+Sinh viên, phòng ở, tài chính, điện nước và sự cố trên một bảng điều khiển duy nhất.
+
+</td>
+<td width="50%" valign="top">
+
+**Cập nhật thời gian thực**<br/>
+Thông báo, cảnh báo IoT và tin nhắn hỗ trợ hiển thị ngay, không cần tải lại trang.
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+**Phân quyền chi tiết**<br/>
+Mỗi vai trò chỉ thấy và thao tác đúng những chức năng được cấp.
+
+</td>
+<td width="50%" valign="top">
+
+**Trải nghiệm hiện đại**<br/>
+Giao diện sáng/tối, song ngữ Việt–Anh, hiển thị tốt trên mọi kích thước màn hình.
+
+</td>
+</tr>
+</table>
+
+<a id="doi-tuong"></a>
+
+## Đối tượng sử dụng
+
+| Vai trò | Công việc chính trên hệ thống |
+|---|---|
+| **Ban quản lý (BQL)** | Điều hành ký túc xá, mở đợt đăng ký, duyệt hồ sơ, cấu hình giá, theo dõi doanh thu và báo cáo |
+| **Nhân viên** | Xử lý yêu cầu sửa chữa, kiểm tra phòng, xác minh sự cố IoT, hỗ trợ sinh viên |
+| **Sinh viên** | Đăng ký ở, đóng tiền, theo dõi điện nước, gửi yêu cầu, trò chuyện với nhân viên và trợ lý AI |
+
+<a id="chuc-nang"></a>
 
 ## Chức năng chính
 
-### Tổng quan hệ thống
+### Phân hệ quản trị (BQL & nhân viên)
 
-- Theo dõi tổng số sinh viên và tỷ lệ lấp đầy ký túc xá.
-- Hiển thị doanh thu và số sự cố đang chờ xử lý.
-- Biểu đồ theo dõi mức tiêu thụ điện và nước.
-- Lọc biểu đồ theo ngày, tuần, tháng, năm hoặc khoảng thời gian tùy chọn.
-- Bật hoặc tắt từng loại dữ liệu Điện/Nước.
-- Theo dõi cảnh báo hệ thống và lịch sự kiện sắp tới.
+| Nhóm chức năng | Mô tả |
+|---|---|
+| **Tổng quan** | Bảng điều khiển: số sinh viên, tỷ lệ lấp đầy, doanh thu, sự cố đang chờ; biểu đồ điện nước theo ngày, tuần, tháng, năm |
+| **Sinh viên & nhân sự** | Hồ sơ sinh viên, hồ sơ lưu trú; quản lý nhân viên theo vai trò và phòng ban |
+| **Phân quyền** | Cấp quyền chi tiết theo từng chức năng, lưu nhật ký mọi thay đổi quyền |
+| **Đăng ký ký túc xá** | Mở đợt đăng ký theo đối tượng, tòa nhà, chỉ tiêu; xét duyệt đơn; nhắc hạn tự động |
+| **Cơ sở vật chất** | Tòa nhà, tầng, phòng, giường, sơ đồ chỗ trống; tài sản và lịch sử bảo trì; nhập dữ liệu từ Excel |
+| **Lưu trú** | Nhận phòng kèm kiểm tra tài sản; duyệt chuyển phòng, trả phòng; tất toán; hợp đồng và nội quy |
+| **Tài chính** | Hóa đơn, thanh toán, công nợ, hoàn tiền; đối soát giao dịch chuyển khoản ngân hàng |
+| **Điện nước** | Biểu giá theo thời kỳ; lịch chốt chỉ số; trạng thái chốt từng phòng; phát hành hóa đơn; báo cáo tiêu thụ |
+| **IoT & sự cố** | Theo dõi thiết bị đo tại phòng; tiếp nhận cảnh báo bất thường; phân công và xử lý sự cố |
+| **Trí tuệ nhân tạo** | Trợ lý AI; quản lý tài liệu nội quy; quản lý và huấn luyện lại mô hình phát hiện bất thường |
+| **Hỗ trợ** | Tiếp nhận yêu cầu sửa chữa; trò chuyện trực tiếp với sinh viên |
+| **Báo cáo & giám sát** | Báo cáo tổng hợp, xuất Excel; nhật ký kiểm toán; giám sát tình trạng hệ thống |
 
-### Quản lý sinh viên
+### Cổng thông tin sinh viên
 
-- Xem danh sách và thông tin chi tiết sinh viên.
-- Tìm kiếm theo mã sinh viên, họ tên hoặc email.
-- Lọc sinh viên theo trạng thái và phòng ở.
-- Thêm, cập nhật và xóa hồ sơ sinh viên.
-- Kiểm tra dữ liệu nhập và cảnh báo mã sinh viên trùng.
-- Phân trang danh sách sinh viên.
+| Nhóm chức năng | Mô tả |
+|---|---|
+| **Trang chủ** | Tổng quan phòng ở, hóa đơn cần đóng và thông báo mới |
+| **Đăng ký ký túc xá** | Chọn đợt, chọn phòng, giữ chỗ và thanh toán phí bằng mã QR |
+| **Hóa đơn & công nợ** | Xem chi tiết hóa đơn, thanh toán và lịch sử giao dịch |
+| **Điện nước** | Theo dõi mức tiêu thụ của phòng theo thời gian |
+| **Yêu cầu** | Sửa chữa, chuyển phòng, trả phòng và theo dõi tiến độ xử lý |
+| **Hỗ trợ** | Trò chuyện trực tiếp với nhân viên ký túc xá |
+| **Trợ lý AI** | Hỏi đáp nội quy và thông tin cá nhân bằng ngôn ngữ tự nhiên |
+| **Thông báo** | Thông báo thời gian thực và thông báo đẩy trên trình duyệt |
+| **Hồ sơ cá nhân** | Cập nhật thông tin, ảnh đại diện, đổi mật khẩu |
 
-### Thông báo
+<a id="kien-truc"></a>
 
-- Hiển thị số lượng thông báo chưa đọc.
-- Xem tiêu đề, nội dung và thời gian gửi thông báo.
-- Hiển thị thời gian tương đối như “59 phút trước” hoặc “2 giờ trước”.
-- Chuyển đến trang liên quan khi thông báo có đường dẫn.
-- Hỗ trợ thông báo hệ thống không cần điều hướng.
-- Đánh dấu từng thông báo hoặc toàn bộ thông báo là đã đọc.
+## Kiến trúc tổng thể
 
-### Giao diện và trải nghiệm
+Ứng dụng Web nằm trong hệ sinh thái SDMS như sau *(khối tô đậm là repository này)*:
 
-- Sidebar dùng chung có thể mở rộng hoặc thu gọn.
-- Ghi nhớ trạng thái sidebar sau khi tải lại trang.
-- Hỗ trợ giao diện sáng và tối.
-- Chuyển đổi nhanh giữa tiếng Việt và tiếng Anh.
-- Giao diện responsive cho desktop, tablet và mobile.
-- Dashboard được tối ưu để hiển thị trong một màn hình desktop.
-- Biểu đồ có animation, tooltip và hiệu ứng hover.
+```mermaid
+flowchart LR
+    SV([Sinh viên])
+    QL([BQL / Nhân viên])
+    WEB[Ứng dụng Web]
+    MOB[Ứng dụng Di động]
+    SRV[Máy chủ nghiệp vụ]
+    IOT[Dịch vụ IoT]
+    AI[Dịch vụ AI]
+    DEV[Thiết bị đo tại phòng]
 
-### Các phân hệ đang phát triển
+    QL --> WEB
+    SV --> WEB
+    SV --> MOB
+    WEB --> SRV
+    MOB --> SRV
+    DEV --> SRV
+    SRV <--> IOT
+    IOT --> AI
+    SRV --> AI
 
-- Quản lý sơ đồ phòng và tòa nhà.
-- Theo dõi thiết bị IoT.
-- Cảnh báo và xử lý sự cố bằng AI.
-- Quản lý thanh toán.
-- Quản lý bưu kiện.
-- Báo cáo và thống kê hệ thống.
-- Đăng nhập và phân quyền người dùng.
+    classDef current fill:#0d1e4c,stroke:#0d1e4c,color:#ffffff,font-weight:bold
+    classDef other fill:#eef2fb,stroke:#9aa8c7,color:#0d1e4c
+    class WEB,MOB,SRV,IOT,AI,DEV other
+    class WEB current
+```
+
+<a id="he-sinh-thai"></a>
+
+## Hệ sinh thái SDMS
+
+| Thành phần | Repository | Vai trò |
+|---|---|---|
+| **Ứng dụng Web** | **smart-dormitory-management-system** *(repository này)* | Trang quản trị cho BQL, nhân viên và cổng thông tin sinh viên |
+| Máy chủ nghiệp vụ | [smart-dormitory-management-system-server](https://github.com/Nhan2kk/smart-dormitory-management-system-server) | Xử lý nghiệp vụ, phân quyền và dữ liệu trung tâm |
+| Ứng dụng Di động | [smart-dormitory-management-system-mobile](https://github.com/Nhan2kk/smart-dormitory-management-system-mobile) | Ứng dụng dành cho sinh viên trên Android, iOS |
+| Dịch vụ IoT | [smart-dormitory-management-system-iot](https://github.com/Nhan2kk/smart-dormitory-management-system-iot) | Thiết bị đo tại phòng, xử lý số liệu và đánh giá rủi ro điện nước |
+| Dịch vụ AI | [smart-dormitory-management-system-ai](https://github.com/Nhan2kk/smart-dormitory-management-system-ai) | Trợ lý nội quy, tra cứu theo quyền và phát hiện bất thường |
+
+<a id="cong-nghe"></a>
 
 ## Công nghệ sử dụng
 
-| Công nghệ         | Vai trò                                                |
-| ----------------- | ------------------------------------------------------ |
-| React             | Xây dựng giao diện người dùng                          |
-| TypeScript        | Kiểm soát kiểu dữ liệu và tăng độ an toàn của mã nguồn |
-| Vite              | Khởi chạy và đóng gói ứng dụng                         |
-| Tailwind CSS      | Thiết kế giao diện và responsive layout                |
-| React Router      | Quản lý route và điều hướng                            |
-| i18next           | Hỗ trợ tiếng Việt và tiếng Anh                         |
-| Recharts          | Hiển thị biểu đồ và dữ liệu thống kê                   |
-| Lucide React      | Bộ icon dùng trong hệ thống                            |
-| ESLint & Prettier | Kiểm tra và định dạng mã nguồn                         |
-
-## Các trang hiện có
-
-| Trang        | Đường dẫn      | Trạng thái                                |
-| ------------ | -------------- | ----------------------------------------- |
-| Dashboard    | `/dashboard`   | Hoàn thiện giao diện và dữ liệu mẫu       |
-| Sinh viên    | `/students`    | Hoàn thiện luồng quản lý bằng dữ liệu mẫu |
-| Sơ đồ phòng  | `/rooms`       | Đang phát triển                           |
-| Thiết bị IoT | `/iot-devices` | Đang phát triển                           |
-| Cảnh báo AI  | `/ai-alerts`   | Đang phát triển                           |
-| Thanh toán   | `/payments`    | Đang phát triển                           |
-| Bưu kiện     | `/packages`    | Đang phát triển                           |
-| Báo cáo      | `/reports`     | Đang phát triển                           |
-
-## Chạy project
-
-Yêu cầu: Node.js 20.19 trở lên và npm.
-
-```bash
-git clone <repository-url>
-cd smart-dormitory-management-system
-npm install
-npm run dev
-```
-
-Sau khi khởi chạy, truy cập địa chỉ Vite hiển thị trên terminal, thông thường là:
-
-```text
-http://localhost:5173
-```
-
-## Kiểm tra project
-
-```bash
-npm run format:check
-npm run lint
-npm run build
-```
-
-> Project đang sử dụng mock data nên có thể chạy và trải nghiệm giao diện mà không cần backend. Dữ liệu chỉnh sửa trong phiên làm việc sẽ trở về trạng thái ban đầu khi tải lại trang.
+| Hạng mục | Công nghệ |
+|---|---|
+| Ngôn ngữ | TypeScript |
+| Framework giao diện | React · React Router |
+| Đóng gói & phát triển | Vite |
+| Giao diện | Tailwind CSS · Lucide Icons |
+| Biểu đồ | Recharts |
+| Đa ngôn ngữ | i18next (Tiếng Việt · English) |
+| Thời gian thực | WebSocket · STOMP |
+| Chất lượng mã nguồn | ESLint · Prettier |
 
 ---
 
 <div align="center">
-  <strong>Smart Dormitory Management System</strong><br />
-  <sub>Graduation Project · Hệ thống quản lý ký túc xá thông minh</sub>
+
+<img src=".github/assets/sdms-logo.png" alt="SDMS" width="40" />
+
+**Smart Dormitory Management System**<br/>
+<sub>Khóa luận tốt nghiệp · Hệ thống quản lý ký túc xá thông minh · 2026</sub>
+
 </div>
