@@ -63,9 +63,7 @@ export function ReportMemberModal({
         </>
       }
     >
-      <p className="soft-warning rounded-lg p-3">
-        {t('roomUtility.reportHint')}
-      </p>
+      <p className="soft-warning rounded-lg p-3">{t('roomUtility.reportHint')}</p>
       <label className="block">
         <span className="text-app mb-1 block font-semibold">
           {t('roomUtility.reportAccused')}
@@ -271,6 +269,7 @@ export function PendingReportsTable({
     {
       key: 'createdAt',
       header: t('roomUtility.createdAt'),
+      align: 'center',
       render: (r) => formatVnDateTime(r.createdAt, i18n.language),
     },
     {
