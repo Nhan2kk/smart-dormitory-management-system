@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { BookOpen } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { useSearchParams } from 'react-router'
 import { useAppStore } from '../../../app/store'
 import { useAuthStore } from '../../../app/store/auth.store'
 import { Button } from '../../../common/components'
@@ -13,6 +12,7 @@ import { HelpArticleView } from '../components/HelpArticleView'
 import { HelpSupportCard } from '../components/HelpSupportCard'
 import { StudentHelpCenter } from '../components/StudentHelpCenter'
 import { HELP_ARTICLES } from '../data/articles'
+import { useHelpTopic } from '../hooks/useHelpTopic'
 import { HelpIcon } from '../components/HelpIcon'
 import { HelpIllustration } from '../components/HelpIllustration'
 import '../help.css'
@@ -22,27 +22,14 @@ export function HelpPage() {
   const { user } = useAuthStore()
   const { notify } = useAppStore()
   const { t } = useTranslation()
-  const [params, setParams] = useSearchParams()
+  const { topic, select, back } = useHelpTopic()
+  const [keyword, setKeyword] = useState('')
   const [feedback, setFeedback] = useState<HelpFeedback>({})
   if (!user) return null
   // Sinh viên dùng trung tâm trợ giúp dạng website; quản lý và nhân viên giữ màn hình cũ.
   if (user.role === 'STUDENT') return <StudentHelpCenter user={user} />
   const articles = HELP_ARTICLES.filter((article) => article.role === user.role)
-  const topic = params.get('topic')
   const selected = articles.find((article) => article.id === topic)
-  const keyword = params.get('q') ?? ''
-  const select = (id: string) =>
-    setParams((previous) => {
-      const next = new URLSearchParams(previous)
-      next.set('topic', id)
-      return next
-    })
-  const back = () =>
-    setParams((previous) => {
-      const next = new URLSearchParams(previous)
-      next.delete('topic')
-      return next
-    })
   return (
     <div className="help-page flex h-full min-h-0 flex-col gap-4 text-[13px]">
       {!selected && <HelpIllustration />}
@@ -88,17 +75,7 @@ export function HelpPage() {
                   articles={articles}
                   keyword={keyword}
                   onSelect={select}
-                  onSearch={(value) =>
-                    setParams(
-                      (previous) => {
-                        const next = new URLSearchParams(previous)
-                        if (value) next.set('q', value)
-                        else next.delete('q')
-                        return next
-                      },
-                      { replace: true },
-                    )
-                  }
+                  onSearch={setKeyword}
                 />
               </>
             )}

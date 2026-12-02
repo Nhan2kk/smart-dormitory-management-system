@@ -6,6 +6,7 @@ import { ROUTE_PATHS } from '../../../app/router/route.constants'
 import { useAuthStore } from '../../../app/store/auth.store'
 import { hasPermission } from '../../../common/utils/permission'
 import { HELP_ARTICLES } from '../../help/data/articles'
+import type { HelpLocationState } from '../../help/hooks/useHelpTopic'
 import { EditorialHeading } from './EditorialHeading'
 
 /** Câu hỏi thường gặp lấy từ các bài trợ giúp của sinh viên; mỗi câu mở ra lưu ý chính và liên kết bài đầy đủ. */
@@ -48,7 +49,8 @@ export function HomeFaq() {
                 <div className="text-app-muted pb-5 text-sm leading-relaxed">
                   <p>{t(`help.articles.${article.id}.note`)}</p>
                   <Link
-                    to={`${ROUTE_PATHS.studentHelp}?topic=${article.id}`}
+                    to={ROUTE_PATHS.studentHelp}
+                    state={{ topic: article.id } satisfies HelpLocationState}
                     className="student-home-link mt-2.5"
                   >
                     {t('studentPortal.home.faq.guide')}

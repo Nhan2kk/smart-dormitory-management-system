@@ -13,12 +13,13 @@ import {
 } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useSearchParams } from 'react-router'
+import { Link } from 'react-router'
 import { ROUTE_PATHS } from '../../../app/router/route.constants'
 import { useAppStore } from '../../../app/store'
 import type { AuthUser, HelpArticle, HelpFeedback } from '../../../common/types'
 import { hasPermission } from '../../../common/utils/permission'
 import { HELP_ARTICLES } from '../data/articles'
+import { useHelpTopic } from '../hooks/useHelpTopic'
 import { matchesHelpSearch } from '../utils/search'
 import { StudentHelpArticle } from './StudentHelpArticle'
 
@@ -29,30 +30,12 @@ import { StudentHelpArticle } from './StudentHelpArticle'
 export function StudentHelpCenter({ user }: { user: AuthUser }) {
   const { t } = useTranslation()
   const { notify } = useAppStore()
-  const [params, setParams] = useSearchParams()
+  const { topic, select, back } = useHelpTopic()
+  const [keyword, setKeyword] = useState('')
   const [feedback, setFeedback] = useState<HelpFeedback>({})
   const articles = HELP_ARTICLES.filter((article) => article.role === 'STUDENT')
-  const topic = params.get('topic')
-  const keyword = params.get('q') ?? ''
   const selected = articles.find((article) => article.id === topic)
-
-  const update = (change: (next: URLSearchParams) => void, replace = false) =>
-    setParams(
-      (previous) => {
-        const next = new URLSearchParams(previous)
-        change(next)
-        return next
-      },
-      { replace },
-    )
-  const select = (id: string) => update((next) => next.set('topic', id))
-  const back = () => update((next) => next.delete('topic'))
-  const search = (value: string) =>
-    update((next) => {
-      next.delete('topic')
-      if (value.trim()) next.set('q', value.trim())
-      else next.delete('q')
-    }, true)
+  const search = (value: string) => setKeyword(value.trim())
 
   return (
     <div className="student-help">
