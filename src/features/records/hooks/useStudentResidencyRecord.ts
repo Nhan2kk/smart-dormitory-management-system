@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useAuthStore } from '../../../app/store/auth.store'
 import { getErrorMessage } from '../../../common/services/interceptor'
-import type { ResidencyRecordResponse } from '../../../common/types'
+import type { DataTableSort, ResidencyRecordResponse } from '../../../common/types'
+import { sortQuery } from '../../../common/utils/search-body'
 import { residencyRecordApi } from '../api/residency-record.api'
 
 export function useStudentResidencyRecord() {
@@ -11,6 +12,7 @@ export function useStudentResidencyRecord() {
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(20)
   const [totalElements, setTotalElements] = useState(0)
+  const [sort, setSort] = useState<DataTableSort>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [hasLoaded, setHasLoaded] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -40,6 +42,7 @@ export function useStudentResidencyRecord() {
               page: page - 1,
               size: pageSize,
               studentId: studentQueryId,
+              ...sortQuery(sort),
             })
             if (searchRes && searchRes.content && searchRes.content.length > 0) {
               historyList = searchRes.content
@@ -79,7 +82,7 @@ export function useStudentResidencyRecord() {
     return () => {
       isCancelled = true
     }
-  }, [user, page, pageSize, reloadKey])
+  }, [user, page, pageSize, sort, reloadKey])
 
   return {
     activeRecord,
@@ -87,6 +90,8 @@ export function useStudentResidencyRecord() {
     page,
     pageSize,
     totalElements,
+    sort,
+    setSort,
     setPage,
     setPageSize,
     isLoading,

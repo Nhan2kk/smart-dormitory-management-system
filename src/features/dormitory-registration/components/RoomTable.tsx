@@ -1,7 +1,7 @@
 import { BedDouble } from 'lucide-react'
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { DataTableColumn, DormFloor, DormRoom } from '../../../common/types'
+import type { DataTableColumn, DataTableSort, DormFloor, DormRoom } from '../../../common/types'
 import { Pagination, ResponsiveTable } from '../../../common/components'
 
 interface RoomTableProps {
@@ -13,6 +13,16 @@ interface RoomTableProps {
 }
 
 const PAGE_SIZE = 20
+
+/** Thứ tự trạng thái khi sắp xếp: còn chỗ → đầy → bảo trì. */
+const STATUS_ORDER: Record<DormRoom['status'], number> = { available: 0, full: 1, maintenance: 2 }
+
+/** Giá trị so sánh theo khóa cột của bảng chọn phòng. */
+const ROOM_SORT_VALUES: Record<string, (room: DormRoom) => string | number> = {
+  roomCode: (room) => room.code,
+  capacity: (room) => room.capacity,
+  status: (room) => STATUS_ORDER[room.status],
+}
 
 function StatusBadge({ status }: { status: DormRoom['status'] }) {
   const { t } = useTranslation()
@@ -46,9 +56,25 @@ export function RoomTable({
   const { t } = useTranslation()
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(PAGE_SIZE)
+  const [sort, setSort] = useState<DataTableSort>(null)
   const pageCount = Math.max(1, Math.ceil(rooms.length / pageSize))
   const safePage = Math.min(page, pageCount)
-  const visibleRooms = rooms.slice((safePage - 1) * pageSize, safePage * pageSize)
+  // Sắp xếp toàn bộ danh sách phòng của tầng rồi mới cắt trang, để thứ tự đúng trên mọi trang.
+  const sortedRooms = useMemo(() => {
+    const value = sort ? ROOM_SORT_VALUES[sort.key] : undefined
+    if (!sort || !value) return rooms
+    const direction = sort.order === 'desc' ? -1 : 1
+    return [...rooms].sort((left, right) => {
+      const a = value(left)
+      const b = value(right)
+      const result =
+        typeof a === 'number' && typeof b === 'number'
+          ? a - b
+          : String(a).localeCompare(String(b), undefined, { numeric: true })
+      return result * direction
+    })
+  }, [rooms, sort])
+  const visibleRooms = sortedRooms.slice((safePage - 1) * pageSize, safePage * pageSize)
 
   const columns: DataTableColumn<DormRoom>[] = [
     {
@@ -78,6 +104,7 @@ export function RoomTable({
     {
       key: 'roomCode',
       header: t('dormRegistration.table.roomCode'),
+      sortKey: 'roomCode',
       align: 'center',
       cellClassName: 'text-app-muted',
       render: (room) => room.code,
@@ -85,6 +112,7 @@ export function RoomTable({
     {
       key: 'capacity',
       header: t('dormRegistration.table.capacity'),
+      sortKey: 'capacity',
       align: 'center',
       cellClassName: 'text-app-muted',
       render: (room) => room.capacity,
@@ -92,6 +120,7 @@ export function RoomTable({
     {
       key: 'status',
       header: t('dormRegistration.table.status'),
+      sortKey: 'status',
       dataColumn: 'status',
       align: 'center',
       render: (room) => <StatusBadge status={room.status} />,
@@ -149,6 +178,13 @@ export function RoomTable({
             minWidth={412}
             renderCard={renderRoomCard}
             emptyContent={t('dormRegistration.noRooms')}
+            sorting={{
+              value: sort,
+              onChange: (next) => {
+                setSort(next)
+                setPage(1)
+              },
+            }}
           />
         </div>
       </div>

@@ -49,6 +49,8 @@ export function StudentResidencyRecordPage() {
     page,
     pageSize,
     totalElements,
+    sort,
+    setSort,
     setPage,
     setPageSize,
     isLoading,
@@ -132,12 +134,14 @@ export function StudentResidencyRecordPage() {
     {
       key: 'id',
       header: t('records.table.id'),
+      sortKey: 'id',
       cellClassName: 'text-app font-semibold',
       render: (record) => record.code ?? record.id,
     },
     {
       key: 'type',
       header: t('records.table.type'),
+      sortKey: 'type',
       dataColumn: 'status',
       align: 'center',
       render: (record) => (
@@ -149,6 +153,7 @@ export function StudentResidencyRecordPage() {
     {
       key: 'location',
       header: t('records.table.location'),
+      sortKey: 'location',
       render: (record) => (
         <>
           <p className="text-app font-medium">
@@ -161,6 +166,7 @@ export function StudentResidencyRecordPage() {
     {
       key: 'effectiveDate',
       header: t('records.table.effectiveDate'),
+      sortKey: 'effectiveDate',
       align: 'center',
       cellClassName: 'text-app',
       render: (record) => formatDate(record.effectiveDate),
@@ -449,6 +455,15 @@ export function StudentResidencyRecordPage() {
               features={{
                 pinning: { enabled: true },
                 resizing: { enabled: true },
+                sorting: {
+                  enabled: true,
+                  mode: 'server',
+                  value: sort,
+                  onChange: (next) => {
+                    setSort(next)
+                    setPage(1)
+                  },
+                },
               }}
               mobileGridColumns={3}
               renderCard={renderHistoryCard}

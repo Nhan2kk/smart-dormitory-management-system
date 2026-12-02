@@ -12,6 +12,9 @@ export interface StudentDebtQuery {
   size: number
   group: StudentDebtGroup
   chargeType?: ChargeType
+  /** Khóa cột của bảng: item | amount | dueDate | paidAt | status. */
+  sortBy?: string
+  sortDirection?: 'asc' | 'desc'
 }
 
 /** Màn công nợ của sinh viên: tổng hợp và danh sách khoản phải trả / đã trả. */

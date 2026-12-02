@@ -22,7 +22,13 @@ import {
   StatCardGrid,
 } from '../../../common/components'
 import { usePagedResource, useRemoteResource } from '../../../common/hooks/useRemoteResource'
-import type { DataTableColumn, StudentDebt, StudentDebtGroup } from '../../../common/types'
+import type {
+  DataTableColumn,
+  DataTableSort,
+  StudentDebt,
+  StudentDebtGroup,
+} from '../../../common/types'
+import { sortQuery } from '../../../common/utils/search-body'
 import { RegistrationPaymentModal } from '../../dormitory-registration/components/RegistrationPaymentModal'
 import { debtApi } from '../api/debt.api'
 import { BillPaymentModal } from '../components/BillPaymentModal'
@@ -57,8 +63,9 @@ export function StudentBillsPage() {
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(20)
   const [paying, setPaying] = useState<StudentDebt | null>(null)
+  const [sort, setSort] = useState<DataTableSort>(null)
 
-  const query = { page: page - 1, size: pageSize, group }
+  const query = { page: page - 1, size: pageSize, group, ...sortQuery(sort) }
   const debts = usePagedResource(JSON.stringify(query), true, () => debtApi.search(query))
   const summaryResource = useRemoteResource('student-debt-summary', true, () => debtApi.summary())
   const summary = summaryResource.data
@@ -184,6 +191,7 @@ export function StudentBillsPage() {
     {
       key: 'item',
       header: t('studentDebts.table.item'),
+      sortKey: 'item',
       align: 'left',
       minWidth: 260,
       cellClassName: 'whitespace-normal',
@@ -192,6 +200,7 @@ export function StudentBillsPage() {
     {
       key: 'amount',
       header: t('studentDebts.table.amount'),
+      sortKey: 'amount',
       align: 'right',
       minWidth: 120,
       render: (debt) => <strong className="text-app">{money(debt.amount)}</strong>,
@@ -199,6 +208,7 @@ export function StudentBillsPage() {
     {
       key: 'dueDate',
       header: t('studentDebts.table.dueDate'),
+      sortKey: 'dueDate',
       align: 'left',
       minWidth: 150,
       render: dueCell,
@@ -206,6 +216,7 @@ export function StudentBillsPage() {
     {
       key: 'paidAt',
       header: t('studentDebts.table.paidAt'),
+      sortKey: 'paidAt',
       align: 'left',
       minWidth: 170,
       render: paidCell,
@@ -214,6 +225,7 @@ export function StudentBillsPage() {
       key: 'status',
       dataColumn: 'status',
       header: t('studentDebts.table.status'),
+      sortKey: 'status',
       minWidth: 130,
       render: statusBadge,
     },
@@ -398,6 +410,13 @@ export function StudentBillsPage() {
                   getRowKey={(debt) => `${debt.sourceType}-${debt.id}`}
                   minWidth={960}
                   renderCard={renderCard}
+                  sorting={{
+                    value: sort,
+                    onChange: (next) => {
+                      setSort(next)
+                      setPage(1)
+                    },
+                  }}
                 />
               </div>
               <div className="border-app-border shrink-0 border-t px-3 py-2.5">
