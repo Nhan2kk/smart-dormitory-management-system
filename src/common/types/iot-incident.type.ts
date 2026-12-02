@@ -51,6 +51,8 @@ export interface IotIncidentFilterParams {
   roomCode?: string
   status?: IotIncidentStatus | 'all'
   severity?: IotIncidentSeverity | 'all'
+  sortBy?: string
+  sortDirection?: 'asc' | 'desc'
 }
 
 /** Kết luận khi đóng sự cố; dùng để đo độ chính xác thực tế và để model AI học lại. */

@@ -13,6 +13,8 @@ export interface RegulationQuery {
   keyword?: string
   categoryId?: string
   status?: RegulationStatus | ''
+  sortBy?: string
+  sortDirection?: 'asc' | 'desc'
 }
 
 export const regulationApi = {

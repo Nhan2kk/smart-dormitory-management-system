@@ -125,6 +125,8 @@ export interface SupportMaintenanceSearchQuery {
   priority?: string
   issueType?: string
   buildingId?: string
+  sortBy?: string
+  sortDirection?: 'asc' | 'desc'
 }
 
 export const supportMaintenanceRequestApi = {

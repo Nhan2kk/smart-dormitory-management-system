@@ -78,16 +78,16 @@ export function FloorTable({
     },
     {
       key: 'buildingName',
+      sortKey: 'buildingName',
       header: t('facilities.floors.table.building'),
-      sortable: false,
       width: 160,
       render: (floor) => floor.buildingName,
     },
     {
       key: 'gender',
+      sortKey: 'gender',
       align: 'center',
       header: t('facilities.floors.table.gender'),
-      sortable: false,
       width: 140,
       render: (floor) => (
         <span className={`status-badge ${GENDER_CLASSES[floor.gender ?? 'none']}`}>
@@ -97,16 +97,16 @@ export function FloorTable({
     },
     {
       key: 'rooms',
+      sortKey: 'rooms',
       header: t('facilities.floors.table.rooms'),
-      sortable: false,
       width: 90,
       align: 'center',
       render: (floor) => floor.rooms,
     },
     {
       key: 'beds',
+      sortKey: 'beds',
       header: t('facilities.floors.table.beds'),
-      sortable: false,
       width: 90,
       align: 'center',
       render: (floor) => floor.beds,

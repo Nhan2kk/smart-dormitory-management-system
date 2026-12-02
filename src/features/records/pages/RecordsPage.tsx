@@ -13,7 +13,12 @@ import {
 import { DetailDialog } from '../../../common/components/DetailDialog'
 import { useDebounce } from '../../../common/hooks/useDebounce'
 import { getErrorMessage } from '../../../common/services/interceptor'
-import type { ResidencyRecordResponse, ResidencyRecordType } from '../../../common/types'
+import type {
+  DataTableSort,
+  ResidencyRecordResponse,
+  ResidencyRecordType,
+} from '../../../common/types'
+import { sortQuery } from '../../../common/utils/search-body'
 import { RecordsTable } from '../components'
 import { useResidencyRecordsAdmin } from '../hooks/useResidencyRecordsAdmin'
 import { formatDate as formatDay, formatDateTime } from '../../../common/utils/date'
@@ -36,6 +41,7 @@ export function RecordsPage() {
   const [schoolYear, setSchoolYear] = useState('all')
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(20)
+  const [sort, setSort] = useState<DataTableSort>(null)
   const [selectedId, setSelectedId] = useState('')
   const locale = i18n.resolvedLanguage === 'en' ? 'en-US' : 'vi-VN'
   const debouncedKeyword = useDebounce(keyword.trim(), 350)
@@ -46,6 +52,7 @@ export function RecordsPage() {
     keyword: debouncedKeyword || undefined,
     recordType: recordType === 'all' ? undefined : recordType,
     schoolYear: schoolYear === 'all' ? undefined : schoolYear,
+    ...sortQuery(sort),
   })
 
   useEffect(() => {
@@ -140,6 +147,11 @@ export function RecordsPage() {
           onSelect={(record) => setSelectedId(record.id)}
           onPageChange={setPage}
           onPageSizeChange={setPageSize}
+          sort={sort}
+          onSortChange={(next) => {
+            setSort(next)
+            setPage(1)
+          }}
         />
       </section>
 

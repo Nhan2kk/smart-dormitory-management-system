@@ -7,7 +7,7 @@ import {
   SearchSelect,
   SearchToolbar,
 } from '../../../common/components'
-import type { DataTableColumn } from '../../../common/types'
+import type { DataTableColumn, DataTableSort } from '../../../common/types'
 import type { IotDevice } from '../../../common/types/iot-device.type'
 import { formatDateTime } from '../../../common/utils/date'
 
@@ -18,6 +18,8 @@ interface IotDeviceTableProps {
   pageSize: number
   onPageChange: (page: number) => void
   onPageSizeChange: (size: number) => void
+  sort: DataTableSort
+  onSortChange: (sort: DataTableSort) => void
   keyword: string
   onKeywordChange: (val: string) => void
   building: string
@@ -37,6 +39,8 @@ export function IotDeviceTable({
   pageSize,
   onPageChange,
   onPageSizeChange,
+  sort,
+  onSortChange,
   keyword,
   onKeywordChange,
   building,
@@ -70,6 +74,7 @@ export function IotDeviceTable({
     },
     {
       key: 'deviceId',
+      sortKey: 'deviceId',
       header: t('iotDevices.table.deviceId'),
       render: (dev) => (
         <div>
@@ -85,6 +90,7 @@ export function IotDeviceTable({
     },
     {
       key: 'name',
+      sortKey: 'name',
       header: t('iotDevices.table.name'),
       render: (dev) => (
         <div>
@@ -102,6 +108,7 @@ export function IotDeviceTable({
     },
     {
       key: 'room',
+      sortKey: 'room',
       header: t('iotDevices.table.room'),
       render: (dev) => (
         <div>
@@ -117,6 +124,7 @@ export function IotDeviceTable({
     },
     {
       key: 'network',
+      sortKey: 'network',
       header: t('iotDevices.table.network'),
       render: (dev) => (
         <div className="font-mono text-xs">
@@ -128,6 +136,7 @@ export function IotDeviceTable({
     },
     {
       key: 'status',
+      sortKey: 'status',
       header: t('iotDevices.table.status'),
       render: (dev) => {
         if (dev.status === 'ONLINE') {
@@ -155,6 +164,7 @@ export function IotDeviceTable({
     },
     {
       key: 'lastPing',
+      sortKey: 'lastPing',
       header: t('iotDevices.table.lastPing'),
       align: 'center',
       render: (dev) => (
@@ -257,6 +267,9 @@ export function IotDeviceTable({
         columns={columns}
         getRowKey={(dev) => dev.id}
         minWidth={980}
+        features={{
+          sorting: { enabled: true, mode: 'server', value: sort, onChange: onSortChange },
+        }}
         pagination={{
           currentPage: currentPage + 1,
           pageSize,

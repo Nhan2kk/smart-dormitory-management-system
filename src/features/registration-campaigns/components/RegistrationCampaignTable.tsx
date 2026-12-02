@@ -1,7 +1,7 @@
 import { Ban, CalendarX2, Eye, Pencil } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { createActionsColumn, DataTable } from '../../../common/components'
-import type { DataTableColumn, RegistrationCampaign } from '../../../common/types'
+import type { DataTableColumn, DataTableSort, RegistrationCampaign } from '../../../common/types'
 import { CAMPAIGN_STATUS_CLASS } from '../constants'
 import { formatMonths, formatYmd } from '../../../common/utils/stayTerm'
 
@@ -13,6 +13,8 @@ type RegistrationCampaignTableProps = {
   totalItems: number
   onPageChange: (page: number) => void
   onPageSizeChange: (pageSize: number) => void
+  sort: DataTableSort
+  onSortChange: (sort: DataTableSort) => void
   locale: string
   formatDateTime: (value: string) => string
   onView: (campaign: RegistrationCampaign) => void
@@ -28,6 +30,8 @@ export function RegistrationCampaignTable({
   totalItems,
   onPageChange,
   onPageSizeChange,
+  sort,
+  onSortChange,
   locale,
   formatDateTime,
   onView,
@@ -47,6 +51,7 @@ export function RegistrationCampaignTable({
     },
     {
       key: 'code',
+      sortKey: 'code',
       header: t('registrationCampaign.table.code'),
       width: 130,
       mobileRole: 'subtitle',
@@ -55,6 +60,7 @@ export function RegistrationCampaignTable({
     },
     {
       key: 'name',
+      sortKey: 'name',
       header: t('registrationCampaign.table.name'),
       width: 240,
       mobileRole: 'title',
@@ -62,6 +68,7 @@ export function RegistrationCampaignTable({
     },
     {
       key: 'registrationTime',
+      sortKey: 'registrationTime',
       header: t('registrationCampaign.table.registrationTime'),
       align: 'center',
       width: 300,
@@ -70,6 +77,7 @@ export function RegistrationCampaignTable({
     },
     {
       key: 'stayTerm',
+      sortKey: 'stayTerm',
       header: t('registrationCampaign.table.stayTerm'),
       align: 'center',
       width: 230,
@@ -92,6 +100,7 @@ export function RegistrationCampaignTable({
     },
     {
       key: 'quota',
+      sortKey: 'quota',
       header: t('registrationCampaign.table.quota'),
       align: 'center',
       width: 100,
@@ -99,6 +108,7 @@ export function RegistrationCampaignTable({
     },
     {
       key: 'registered',
+      sortKey: 'registered',
       header: t('registrationCampaign.table.registered'),
       align: 'center',
       width: 110,
@@ -106,6 +116,7 @@ export function RegistrationCampaignTable({
     },
     {
       key: 'status',
+      sortKey: 'status',
       dataColumn: 'status',
       header: t('registrationCampaign.table.status'),
       align: 'center',
@@ -155,6 +166,7 @@ export function RegistrationCampaignTable({
       isLoading={loading}
       emptyContent={t('registrationCampaign.empty')}
       onRowClick={onView}
+      features={{ sorting: { enabled: true, mode: 'server', value: sort, onChange: onSortChange } }}
       pagination={{
         currentPage: page,
         pageSize,

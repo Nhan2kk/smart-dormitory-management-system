@@ -2,7 +2,7 @@ import { AlertTriangle } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { RefreshButton } from '../../../common/components'
-import type { LogFilters, LogTab } from '../../../common/types'
+import type { DataTableSort, LogFilters, LogTab } from '../../../common/types'
 import { formatDateTime } from '../../../common/utils/date'
 import { ObservabilityFilters } from '../components/ObservabilityFilters'
 import { ObservabilityStatusCards } from '../components/ObservabilityStatusCards'
@@ -16,12 +16,15 @@ export function ObservabilityPage() {
   const [filters, setFilters] = useState<LogFilters>(DEFAULT_LOG_FILTERS)
   const [page, setPage] = useState(0)
   const [size, setSize] = useState(20)
+  // Hai tab có bộ cột khác nhau nên đổi tab thì bỏ sắp xếp đang chọn.
+  const [sort, setSort] = useState<DataTableSort>(null)
   const [autoRefresh, setAutoRefresh] = useState(true)
   const { events, redisLogs, status, loading, updatedAt, refresh } = useObservability(
     tab,
     filters,
     page,
     size,
+    sort,
     autoRefresh,
   )
   return (
@@ -63,6 +66,7 @@ export function ObservabilityPage() {
             aria-controls={`log-panel-${item}`}
             onClick={() => {
               setTab(item)
+              setSort(null)
               setFilters((current) => ({
                 ...current,
                 apiKey: '',
@@ -132,6 +136,11 @@ export function ObservabilityPage() {
           onPageChange={setPage}
           onSizeChange={(value) => {
             setSize(value)
+            setPage(0)
+          }}
+          sort={sort}
+          onSortChange={(next) => {
+            setSort(next)
             setPage(0)
           }}
         />

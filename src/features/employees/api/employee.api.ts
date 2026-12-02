@@ -42,6 +42,8 @@ export type EmployeeSearch = {
   status: string
   role: string
   buildingId: string
+  sortBy?: string
+  sortDirection?: 'asc' | 'desc'
 }
 class EmployeeApi {
   private post<T>(path: string, body?: unknown): Promise<T> {

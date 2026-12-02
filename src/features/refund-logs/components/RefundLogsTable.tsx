@@ -41,6 +41,7 @@ export function RefundLogsTable({
     {
       key: 'refundedAt',
       header: t('refundLogs.columns.refundedAt'),
+      align: 'center',
       render: (r) => formatRefundTime(r.refundedAt, i18n.language),
       sortValue: (r) => r.refundedAt,
     },

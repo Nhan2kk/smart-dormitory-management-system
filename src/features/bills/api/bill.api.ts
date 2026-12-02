@@ -15,6 +15,8 @@ export interface BillSearchQuery {
   status?: string
   billType?: string
   keyword?: string
+  sortBy?: string
+  sortDirection?: 'asc' | 'desc'
 }
 
 export const billApi = {

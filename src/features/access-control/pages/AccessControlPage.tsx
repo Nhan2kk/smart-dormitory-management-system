@@ -12,7 +12,7 @@ import {
   SkeletonTablePanel,
   RefreshButton,
 } from '../../../common/components'
-import type { UserRole } from '../../../common/types'
+import type { DataTableSort, UserRole } from '../../../common/types'
 import {
   accessControlApi,
   type PermissionDto,
@@ -28,6 +28,18 @@ import {
   EmployeePermissionModal,
 } from '../components'
 
+const USER_COLLATOR = new Intl.Collator('vi-VN', { numeric: true, sensitivity: 'base' })
+
+/** Giá trị dùng để sắp từng cột của bảng người dùng (khóa trùng khóa cột). */
+const USER_SORT_VALUES: Record<string, (user: UserAccessDto) => string | number> = {
+  fullName: (user) => user.fullName,
+  username: (user) => user.username,
+  role: (user) => user.role,
+  permissions: (user) =>
+    user.role === 'ADMIN' ? Number.MAX_SAFE_INTEGER : user.permissionCodes.length,
+  active: (user) => (user.active ? 1 : 0),
+}
+
 export function AccessControlPage() {
   const { t } = useTranslation()
   const { notify } = useAppStore()
@@ -42,6 +54,7 @@ export function AccessControlPage() {
   const [keyword, setKeyword] = useState('')
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(20)
+  const [sort, setSort] = useState<DataTableSort>(null)
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [applyScopeOpen, setApplyScopeOpen] = useState(false)
@@ -110,7 +123,23 @@ export function AccessControlPage() {
     totalPages: 1,
   }))
 
-  const pageUsers = filteredUsers.slice((page - 1) * pageSize, page * pageSize)
+  // Danh sách đã tải đủ ở client: sắp toàn bộ rồi mới cắt trang, để thứ tự đúng trên mọi trang.
+  const sortedUsers = useMemo(() => {
+    if (!sort) return filteredUsers
+    const value = USER_SORT_VALUES[sort.key]
+    if (!value) return filteredUsers
+    const direction = sort.order === 'desc' ? -1 : 1
+    return [...filteredUsers].sort((left, right) => {
+      const a = value(left)
+      const b = value(right)
+      const order =
+        typeof a === 'number' && typeof b === 'number'
+          ? a - b
+          : USER_COLLATOR.compare(String(a), String(b))
+      return order * direction
+    })
+  }, [filteredUsers, sort])
+  const pageUsers = sortedUsers.slice((page - 1) * pageSize, page * pageSize)
 
   const refreshAuditLogs = () => {
     void accessControlApi
@@ -382,6 +411,11 @@ export function AccessControlPage() {
           page={page}
           pageSize={pageSize}
           total={filteredUsers.length}
+          sort={sort}
+          onSortChange={(next) => {
+            setSort(next)
+            setPage(1)
+          }}
           onKeywordChange={(value) => {
             setKeyword(value)
             setPage(1)

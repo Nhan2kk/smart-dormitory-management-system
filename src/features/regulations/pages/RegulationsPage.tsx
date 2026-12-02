@@ -30,11 +30,13 @@ import {
 } from '../../../common/components'
 import { PERMISSIONS } from '../../../common/constants'
 import type {
+  DataTableSort,
   PaginatedResponse,
   RegulationCategory,
   RegulationDocument,
   RegulationStatus,
 } from '../../../common/types'
+import { sortQuery } from '../../../common/utils/search-body'
 import { regulationApi } from '../api/regulation.api'
 import { RegulationsTable } from '../components/RegulationsTable'
 import { useFirstLoad } from '../../../common/hooks/useFirstLoad'
@@ -60,6 +62,7 @@ export function RegulationsPage() {
   const [categoryId, setCategoryId] = useState('')
   const [status, setStatus] = useState<RegulationStatus | ''>('')
   const [loading, setLoading] = useState(true)
+  const [sort, setSort] = useState<DataTableSort>(null)
   const [uploadOpen, setUploadOpen] = useState(false)
   const [editing, setEditing] = useState<RegulationDocument | null>(null)
   const [deleting, setDeleting] = useState<RegulationDocument | null>(null)
@@ -87,6 +90,7 @@ export function RegulationsPage() {
           keyword: keyword.trim(),
           categoryId,
           status,
+          ...sortQuery(sort),
         }),
       )
     } catch (error) {
@@ -95,7 +99,7 @@ export function RegulationsPage() {
     } finally {
       setLoading(false)
     }
-  }, [categoryId, keyword, notify, page, pageSize, status, t])
+  }, [categoryId, keyword, notify, page, pageSize, sort, status, t])
 
   useEffect(() => {
     const timer = window.setTimeout(() => void loadCategories(), 0)
@@ -257,6 +261,11 @@ export function RegulationsPage() {
             totalItems={data.totalElements}
             onPageChange={setPage}
             onPageSizeChange={setPageSize}
+            sort={sort}
+            onSortChange={(next) => {
+              setSort(next)
+              setPage(1)
+            }}
             onEdit={setEditing}
             onDelete={setDeleting}
           />

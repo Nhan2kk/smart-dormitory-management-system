@@ -6,7 +6,7 @@ import {
   SearchSelect,
   SearchToolbar,
 } from '../../../common/components'
-import type { DataTableColumn } from '../../../common/types'
+import type { DataTableColumn, DataTableSort } from '../../../common/types'
 import type { IotIncident } from '../../../common/types/iot-incident.type'
 import { iotIncidentTypeLabel, localizeSystemText } from '../../../common/utils/system-text'
 import { IotSeverityBadge, IotStatusBadge } from './IotIncidentBadges'
@@ -19,6 +19,8 @@ interface IotIncidentTableProps {
   pageSize: number
   onPageChange: (page: number) => void
   onPageSizeChange: (size: number) => void
+  sort: DataTableSort
+  onSortChange: (sort: DataTableSort) => void
   roomCode: string
   onRoomCodeChange: (val: string) => void
   status: string
@@ -40,6 +42,8 @@ export function IotIncidentTable({
   pageSize,
   onPageChange,
   onPageSizeChange,
+  sort,
+  onSortChange,
   roomCode,
   onRoomCodeChange,
   status,
@@ -65,6 +69,7 @@ export function IotIncidentTable({
     },
     {
       key: 'roomCode',
+      sortKey: 'roomCode',
       header: t('iotIncidents.table.room'),
       render: (row) => (
         <div className="flex flex-col">
@@ -78,6 +83,7 @@ export function IotIncidentTable({
     },
     {
       key: 'type',
+      sortKey: 'type',
       header: t('iotIncidents.table.type'),
       render: (row) => {
         const reasons = (row.reasons ?? []).map((reason) => localizeSystemText(reason, t))
@@ -103,12 +109,14 @@ export function IotIncidentTable({
     },
     {
       key: 'severity',
+      sortKey: 'severity',
       header: t('iotIncidents.table.severity'),
       render: (row) => <IotSeverityBadge severity={row.severity} />,
       width: 110,
     },
     {
       key: 'riskScore',
+      sortKey: 'riskScore',
       header: t('iotIncidents.table.risk'),
       render: (row) => {
         const score = row.riskScore || 0
@@ -130,6 +138,7 @@ export function IotIncidentTable({
     },
     {
       key: 'status',
+      sortKey: 'status',
       align: 'center',
       header: t('iotIncidents.table.status'),
       render: (row) => <IotStatusBadge status={row.status} />,
@@ -137,6 +146,7 @@ export function IotIncidentTable({
     },
     {
       key: 'occurrenceCount',
+      sortKey: 'occurrenceCount',
       header: t('iotIncidents.table.occurrences'),
       render: (row) => (
         <span className="text-app text-[13px] font-semibold">
@@ -148,6 +158,7 @@ export function IotIncidentTable({
     },
     {
       key: 'lastDetectedAt',
+      sortKey: 'lastDetectedAt',
       header: t('iotIncidents.table.time'),
       align: 'center',
       render: (row) => (
@@ -261,6 +272,9 @@ export function IotIncidentTable({
         columns={columns}
         getRowKey={(inc) => inc.id}
         minWidth={980}
+        features={{
+          sorting: { enabled: true, mode: 'server', value: sort, onChange: onSortChange },
+        }}
         isLoading={loading}
         emptyContent={t('iotIncidents.table.empty')}
         pagination={{

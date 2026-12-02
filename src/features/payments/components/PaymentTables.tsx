@@ -4,6 +4,7 @@ import type {
   Bill,
   DataTableColumn,
   DataTablePagination,
+  DataTableServerSorting,
   ManagedPaymentStatus,
   PaymentTransaction,
   Receivable,
@@ -14,6 +15,7 @@ type ServerTableProps<T> = {
   rows: T[]
   isLoading: boolean
   pagination: DataTablePagination
+  sorting: DataTableServerSorting
   money: (value: number) => string
   dateTime: (value: string) => string
 }
@@ -37,6 +39,7 @@ export function ReceivablesTable({
   rows,
   isLoading,
   pagination,
+  sorting,
   money,
   dateTime,
 }: ServerTableProps<Receivable>) {
@@ -51,12 +54,14 @@ export function ReceivablesTable({
     },
     {
       key: 'code',
+      sortKey: 'code',
       header: t('paymentManagement.table.code'),
       width: 150,
       render: (row) => <span className="font-medium">{row.code}</span>,
     },
     {
       key: 'studentCode',
+      sortKey: 'studentCode',
       header: t('paymentManagement.table.studentCode'),
       width: 110,
       mobileRole: 'subtitle',
@@ -64,6 +69,7 @@ export function ReceivablesTable({
     },
     {
       key: 'student',
+      sortKey: 'student',
       header: t('paymentManagement.table.student'),
       width: 170,
       mobileRole: 'title',
@@ -71,6 +77,7 @@ export function ReceivablesTable({
     },
     {
       key: 'room',
+      sortKey: 'room',
       header: t('paymentManagement.table.room'),
       align: 'center',
       width: 90,
@@ -78,12 +85,14 @@ export function ReceivablesTable({
     },
     {
       key: 'charge',
+      sortKey: 'charge',
       header: t('paymentManagement.table.charge'),
       width: 170,
       render: (row) => t(`paymentManagement.chargeTypes.${row.chargeType}`),
     },
     {
       key: 'amount',
+      sortKey: 'amount',
       header: t('paymentManagement.table.amount'),
       align: 'right',
       width: 120,
@@ -91,6 +100,7 @@ export function ReceivablesTable({
     },
     {
       key: 'collected',
+      sortKey: 'collected',
       header: t('paymentManagement.table.collected'),
       align: 'right',
       width: 120,
@@ -98,6 +108,7 @@ export function ReceivablesTable({
     },
     {
       key: 'remaining',
+      sortKey: 'remaining',
       header: t('paymentManagement.table.remaining'),
       align: 'right',
       width: 120,
@@ -105,6 +116,7 @@ export function ReceivablesTable({
     },
     {
       key: 'dueDate',
+      sortKey: 'dueDate',
       header: t('paymentManagement.table.dueDate'),
       align: 'center',
       width: 140,
@@ -112,6 +124,7 @@ export function ReceivablesTable({
     },
     {
       key: 'status',
+      sortKey: 'status',
       dataColumn: 'status',
       header: t('paymentManagement.table.status'),
       align: 'center',
@@ -129,6 +142,7 @@ export function ReceivablesTable({
       isLoading={isLoading}
       emptyContent={t('paymentManagement.empty')}
       pagination={pagination}
+      features={{ sorting: { enabled: true, mode: 'server', ...sorting } }}
     />
   )
 }
@@ -137,6 +151,7 @@ export function TransactionsTable({
   rows,
   isLoading,
   pagination,
+  sorting,
   money,
   dateTime,
 }: ServerTableProps<PaymentTransaction>) {
@@ -151,6 +166,7 @@ export function TransactionsTable({
     },
     {
       key: 'transactionCode',
+      sortKey: 'transactionCode',
       header: t('paymentManagement.table.transactionCode'),
       width: 140,
       mobileRole: 'subtitle',
@@ -158,6 +174,7 @@ export function TransactionsTable({
     },
     {
       key: 'time',
+      sortKey: 'time',
       header: t('paymentManagement.table.time'),
       align: 'center',
       width: 140,
@@ -165,12 +182,14 @@ export function TransactionsTable({
     },
     {
       key: 'studentCode',
+      sortKey: 'studentCode',
       header: t('paymentManagement.table.studentCode'),
       width: 110,
       render: (row) => dash(row.studentCode),
     },
     {
       key: 'student',
+      sortKey: 'student',
       header: t('paymentManagement.table.student'),
       width: 170,
       mobileRole: 'title',
@@ -178,6 +197,7 @@ export function TransactionsTable({
     },
     {
       key: 'room',
+      sortKey: 'room',
       header: t('paymentManagement.table.room'),
       align: 'center',
       width: 90,
@@ -185,12 +205,14 @@ export function TransactionsTable({
     },
     {
       key: 'charge',
+      sortKey: 'charge',
       header: t('paymentManagement.table.charge'),
       width: 170,
       render: (row) => t(`paymentManagement.chargeTypes.${row.chargeType}`),
     },
     {
       key: 'amount',
+      sortKey: 'amount',
       header: t('paymentManagement.table.amount'),
       align: 'right',
       width: 120,
@@ -198,12 +220,14 @@ export function TransactionsTable({
     },
     {
       key: 'method',
+      sortKey: 'method',
       header: t('paymentManagement.table.method'),
       width: 130,
       render: (row) => t(`paymentManagement.methods.${row.method}`),
     },
     {
       key: 'reference',
+      sortKey: 'reference',
       header: t('paymentManagement.table.reference'),
       width: 140,
       render: (row) => dash(row.referenceCode),
@@ -227,6 +251,7 @@ export function TransactionsTable({
       isLoading={isLoading}
       emptyContent={t('paymentManagement.empty')}
       pagination={pagination}
+      features={{ sorting: { enabled: true, mode: 'server', ...sorting } }}
     />
   )
 }
@@ -235,12 +260,14 @@ export function BillsTable({
   rows,
   isLoading,
   pagination,
+  sorting,
   money,
   dateTime,
 }: {
   rows: Bill[]
   isLoading: boolean
   pagination: DataTablePagination
+  sorting: DataTableServerSorting
   money: (value: number) => string
   dateTime: (value: string) => string
 }) {
@@ -257,6 +284,7 @@ export function BillsTable({
     },
     {
       key: 'id',
+      sortKey: 'id',
       header: t('bills.table.id'),
       width: 130,
       mobileRole: 'subtitle',
@@ -264,12 +292,14 @@ export function BillsTable({
     },
     {
       key: 'billType',
+      sortKey: 'billType',
       header: t('bills.table.billType'),
       width: 150,
       render: (row) => t(`bills.type.${row.billType}`),
     },
     {
       key: 'student',
+      sortKey: 'student',
       header: t('bills.table.student'),
       width: 160,
       mobileRole: 'title',
@@ -277,18 +307,21 @@ export function BillsTable({
     },
     {
       key: 'studentCode',
+      sortKey: 'studentCode',
       header: t('bills.table.studentCode'),
       width: 120,
       render: (row) => row.studentCode,
     },
     {
       key: 'title',
+      sortKey: 'title',
       header: t('bills.table.title'),
       width: 260,
       render: (row) => row.title,
     },
     {
       key: 'amount',
+      sortKey: 'amount',
       header: t('bills.table.amount'),
       align: 'right',
       width: 120,
@@ -296,6 +329,7 @@ export function BillsTable({
     },
     {
       key: 'date',
+      sortKey: 'date',
       header: t('bills.table.date'),
       align: 'center',
       width: 150,
@@ -303,6 +337,7 @@ export function BillsTable({
     },
     {
       key: 'status',
+      sortKey: 'status',
       dataColumn: 'status',
       header: t('bills.table.status'),
       align: 'center',
@@ -324,6 +359,7 @@ export function BillsTable({
       isLoading={isLoading}
       emptyContent={t('paymentManagement.empty')}
       pagination={pagination}
+      features={{ sorting: { enabled: true, mode: 'server', ...sorting } }}
     />
   )
 }

@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { DataTable } from '../../../common/components'
 import type {
   DataTableColumn,
+  DataTableSort,
   LogPage,
   LogTab,
   RateLimitEvent,
@@ -20,6 +21,8 @@ export function ObservabilityTable({
   size,
   onPageChange,
   onSizeChange,
+  sort,
+  onSortChange,
 }: {
   tab: LogTab
   events: LogPage<RateLimitEvent>
@@ -29,6 +32,8 @@ export function ObservabilityTable({
   size: number
   onPageChange: (value: number) => void
   onSizeChange: (value: number) => void
+  sort: DataTableSort
+  onSortChange: (sort: DataTableSort) => void
 }) {
   const { t } = useTranslation()
   const pagination = {
@@ -38,6 +43,9 @@ export function ObservabilityTable({
     onPageChange: (value: number) => onPageChange(value - 1),
     onPageSizeChange: onSizeChange,
     pageSizeOptions: [10, 20, 50, 100, 200, 500],
+  }
+  const sorting = {
+    sorting: { enabled: true, mode: 'server' as const, value: sort, onChange: onSortChange },
   }
   const eventColumns: DataTableColumn<RateLimitEvent>[] = [
     {
@@ -50,12 +58,15 @@ export function ObservabilityTable({
     },
     {
       key: 'time',
+      sortKey: 'time',
       header: t('observability.time'),
+      align: 'center',
       minWidth: 170,
       render: (row) => formatDateTime(row.occurredAt, { seconds: true }),
     },
     {
       key: 'type',
+      sortKey: 'type',
       header: t('observability.event'),
       align: 'center',
       minWidth: 180,
@@ -67,6 +78,7 @@ export function ObservabilityTable({
     },
     {
       key: 'api',
+      sortKey: 'api',
       mobileSpan: 2,
       header: 'API',
       minWidth: 260,
@@ -83,6 +95,7 @@ export function ObservabilityTable({
     },
     {
       key: 'detail',
+      sortKey: 'detail',
       mobileSpan: 2,
       header: t('observability.detail'),
       minWidth: 320,
@@ -101,12 +114,15 @@ export function ObservabilityTable({
     },
     {
       key: 'time',
+      sortKey: 'time',
       header: t('observability.time'),
+      align: 'center',
       minWidth: 170,
       render: (row) => formatDateTime(row.occurredAt, { seconds: true }),
     },
     {
       key: 'level',
+      sortKey: 'level',
       header: t('observability.level'),
       align: 'center',
       minWidth: 120,
@@ -118,6 +134,7 @@ export function ObservabilityTable({
     },
     {
       key: 'instance',
+      sortKey: 'instance',
       header: t('observability.instance'),
       minWidth: 180,
       cellClassName: 'break-all whitespace-normal',
@@ -130,6 +147,7 @@ export function ObservabilityTable({
     },
     {
       key: 'message',
+      sortKey: 'message',
       mobileSpan: 2,
       header: t('observability.message'),
       minWidth: 580,
@@ -152,6 +170,7 @@ export function ObservabilityTable({
       emptyContent={t('observability.eventsEmpty')}
       minWidth={1000}
       reportExport={false}
+      features={sorting}
       rowClassName="align-top"
     />
   ) : (
@@ -165,6 +184,7 @@ export function ObservabilityTable({
       emptyContent={t('observability.redisEmpty')}
       minWidth={1060}
       reportExport={false}
+      features={sorting}
       rowClassName="align-top"
     />
   )

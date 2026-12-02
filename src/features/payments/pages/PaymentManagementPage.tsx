@@ -25,6 +25,7 @@ import type {
   BillStatus,
   BillType,
   ChargeType,
+  DataTableSort,
   ManagedPaymentStatus,
   PaymentLedgerQuery,
   PaymentMethod,
@@ -39,6 +40,7 @@ import { BillsTable, ReceivablesTable, TransactionsTable } from '../components/P
 import { SepayReconciliationPanel } from '../components/SepayReconciliationPanel'
 import { usePagedResource, useRemoteResource } from '../../../common/hooks/useRemoteResource'
 import { formatDateTime } from '../../../common/utils/date'
+import { sortQuery } from '../../../common/utils/search-body'
 import { useFirstLoad } from '../../../common/hooks/useFirstLoad'
 
 type PaymentFilters = {
@@ -99,6 +101,16 @@ export function PaymentManagementPage() {
   const [filters, setFilters] = useState<PaymentFilters>(DEFAULT_PAYMENT_FILTERS)
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(20)
+  // Mỗi tab có bộ cột riêng nên chỉ gửi sắp xếp cho tab đang mở; đổi tab thì bỏ sắp xếp.
+  const [sort, setSort] = useState<DataTableSort>(null)
+  const sortFor = (...tabs: PaymentTab[]) => (tabs.includes(tab) ? sortQuery(sort) : {})
+  const sorting = {
+    value: sort,
+    onChange: (next: DataTableSort) => {
+      setSort(next)
+      setPage(1)
+    },
+  }
   const debouncedKeyword = useDebounce(keyword, 350)
 
   const ledgerQuery: PaymentLedgerQuery = {
@@ -111,6 +123,7 @@ export function PaymentManagementPage() {
     method: tab === 'transactions' ? optional(filters.method) : undefined,
     dateFrom: filters.dateFrom || undefined,
     dateTo: filters.dateTo || undefined,
+    ...sortFor('receivables', 'transactions'),
   }
   useReportExportSource('payments.receivables', (page) =>
     paymentApi.searchReceivables({ ...ledgerQuery, page, size: 100 }),
@@ -130,6 +143,7 @@ export function PaymentManagementPage() {
     size: pageSize,
     keyword: debouncedKeyword.trim() || undefined,
     processingStatus: optional(filters.reconciliationStatus),
+    ...sortFor('reconciliation'),
   }
   useReportExportSource('payments.reconciliation', (page) =>
     paymentApi.searchReconciliation({ ...reconciliationQuery, page, size: 100 }),
@@ -152,6 +166,7 @@ export function PaymentManagementPage() {
     keyword: tab === 'bills' ? debouncedKeyword || undefined : undefined,
     status: filters.billStatus === 'all' ? undefined : filters.billStatus,
     billType: filters.billType === 'all' ? undefined : filters.billType,
+    ...sortFor('bills'),
   })
 
   // Tòa có khoản thu (lấy từ dữ liệu thanh toán) cho bộ lọc.
@@ -243,6 +258,7 @@ export function PaymentManagementPage() {
     setTab(value)
     setKeyword('')
     setFilters(DEFAULT_PAYMENT_FILTERS)
+    setSort(null)
     setPage(1)
   }
   const setStatusFilter = (status: 'all' | ManagedPaymentStatus) => {
@@ -507,6 +523,7 @@ export function PaymentManagementPage() {
             rows={receivables.items}
             isLoading={receivables.isLoading}
             pagination={pagination(receivables.totalElements)}
+            sorting={sorting}
             money={money}
             dateTime={dateTime}
           />
@@ -516,6 +533,7 @@ export function PaymentManagementPage() {
             rows={transactions.items}
             isLoading={transactions.isLoading}
             pagination={pagination(transactions.totalElements)}
+            sorting={sorting}
             money={money}
             dateTime={dateTime}
           />
@@ -525,6 +543,7 @@ export function PaymentManagementPage() {
             rows={billItems}
             isLoading={isBillsLoading}
             pagination={pagination(billTotalElements)}
+            sorting={sorting}
             money={money}
             dateTime={dateTime}
           />
@@ -534,6 +553,7 @@ export function PaymentManagementPage() {
             rows={reconciliation.items}
             isLoading={reconciliation.isLoading}
             pagination={pagination(reconciliation.totalElements)}
+            sorting={sorting}
             money={money}
             dateTime={dateTime}
             onResolved={() => {

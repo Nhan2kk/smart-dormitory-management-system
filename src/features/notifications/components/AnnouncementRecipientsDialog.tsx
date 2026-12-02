@@ -4,7 +4,13 @@ import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
 import { DataTable } from '../../../common/components'
 import { DetailDialog } from '../../../common/components/DetailDialog'
-import type { Announcement, AnnouncementRecipient, DataTableColumn } from '../../../common/types'
+import type {
+  Announcement,
+  AnnouncementRecipient,
+  DataTableColumn,
+  DataTableSort,
+} from '../../../common/types'
+import { sortQuery } from '../../../common/utils/search-body'
 import { localizeSystemText } from '../../../common/utils/system-text'
 import { announcementApi } from '../api/notification.api'
 
@@ -25,13 +31,14 @@ export function AnnouncementRecipientsDialog({
   const [rows, setRows] = useState<AnnouncementRecipient[]>([])
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(20)
+  const [sort, setSort] = useState<DataTableSort>(null)
   const [totalItems, setTotalItems] = useState(0)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     let active = true
     announcementApi
-      .getRecipients(announcement.id, page - 1, pageSize)
+      .getRecipients(announcement.id, page - 1, pageSize, sortQuery(sort))
       .then((response) => {
         if (!active) return
         setRows(response.content)
@@ -52,7 +59,7 @@ export function AnnouncementRecipientsDialog({
     return () => {
       active = false
     }
-  }, [announcement.id, notify, page, pageSize, t])
+  }, [announcement.id, notify, page, pageSize, sort, t])
 
   // Chưa gửi thì đây là người "sẽ nhận": không có cột đã đọc.
   const delivered = rows.some((row) => row.delivered)
@@ -68,24 +75,28 @@ export function AnnouncementRecipientsDialog({
     },
     {
       key: 'code',
+      sortKey: 'code',
       header: t('adminNotifications.recipients.code'),
       minWidth: 130,
       render: (row) => <span className="text-sidebar-tone font-medium">{row.code}</span>,
     },
     {
       key: 'name',
+      sortKey: 'name',
       header: t('adminNotifications.recipients.name'),
       minWidth: 200,
       render: (row) => row.fullName ?? '—',
     },
     {
       key: 'role',
+      sortKey: 'role',
       header: t('adminNotifications.recipients.role'),
       minWidth: 120,
       render: (row) => (row.role ? t(`adminNotifications.recipients.roles.${row.role}`) : '—'),
     },
     {
       key: 'status',
+      sortKey: 'status',
       header: t('adminNotifications.recipients.status'),
       minWidth: 140,
       align: 'center',
@@ -115,6 +126,7 @@ export function AnnouncementRecipientsDialog({
       ? [
           {
             key: 'readAt',
+            sortKey: 'readAt',
             header: t('adminNotifications.recipients.readAt'),
             minWidth: 150,
             align: 'center' as const,
@@ -163,6 +175,18 @@ export function AnnouncementRecipientsDialog({
             isLoading={loading}
             emptyContent={t('adminNotifications.recipients.empty')}
             columnTools={false}
+            features={{
+              sorting: {
+                enabled: true,
+                mode: 'server',
+                value: sort,
+                onChange: (next) => {
+                  setLoading(true)
+                  setSort(next)
+                  setPage(1)
+                },
+              },
+            }}
             pagination={{
               currentPage: page,
               pageSize,

@@ -30,6 +30,8 @@ import type {
 import { buildingApi } from '../../buildings/api/building.api'
 import { supportMaintenanceRequestApi } from '../api/support-maintenance-request.api'
 import { SupportMaintenanceTable } from '../components/SupportMaintenanceTable'
+import type { DataTableSort } from '../../../common/types'
+import { sortQuery } from '../../../common/utils/search-body'
 import { BILL_STATUS_CLASS, STATUS_CLASS } from '../constants'
 import { useSupportMaintenanceRequestsAdmin } from '../hooks/useSupportMaintenanceRequestsAdmin'
 import { formatDateTime } from '../../../common/utils/date'
@@ -70,6 +72,7 @@ export function SupportMaintenanceRequestsPage() {
   const [building, setBuilding] = useState('all')
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(20)
+  const [sort, setSort] = useState<DataTableSort>(null)
   const [note, setNote] = useState('')
   const [isProcessing, setIsProcessing] = useState(false)
   const locale = i18n.resolvedLanguage === 'en' ? 'en-US' : 'vi-VN'
@@ -90,6 +93,7 @@ export function SupportMaintenanceRequestsPage() {
     issueType: issueType === 'all' ? undefined : issueType,
     priority: priority === 'all' ? undefined : priority,
     buildingId: building === 'all' ? undefined : building,
+    ...sortQuery(sort),
   })
 
   useEffect(() => {
@@ -318,6 +322,11 @@ export function SupportMaintenanceRequestsPage() {
             onPageChange={setPage}
             onPageSizeChange={(size) => {
               setPageSize(size)
+              setPage(1)
+            }}
+            sort={sort}
+            onSortChange={(next) => {
+              setSort(next)
               setPage(1)
             }}
           />

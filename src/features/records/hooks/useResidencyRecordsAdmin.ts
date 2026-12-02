@@ -14,7 +14,7 @@ export function useResidencyRecordsAdmin(query: ResidencyRecordSearchQuery) {
   useReportExportSource('records.list', (page) =>
     residencyRecordApi.search({ ...query, page, size: 100 }),
   )
-  const { page, size, keyword, recordType, schoolYear } = query
+  const { page, size, keyword, recordType, schoolYear, sortBy, sortDirection } = query
   const [items, setItems] = useState<ResidencyRecordResponse[]>([])
   const [totalElements, setTotalElements] = useState(0)
   const [totalPages, setTotalPages] = useState(0)
@@ -26,7 +26,15 @@ export function useResidencyRecordsAdmin(query: ResidencyRecordSearchQuery) {
     setIsLoading(true)
     setError(null)
     try {
-      const result = await residencyRecordApi.search({ page, size, keyword, recordType, schoolYear })
+      const result = await residencyRecordApi.search({
+        page,
+        size,
+        keyword,
+        recordType,
+        schoolYear,
+        sortBy,
+        sortDirection,
+      })
       setItems(result.content)
       setTotalElements(result.totalElements)
       setTotalPages(result.totalPages)
@@ -35,7 +43,7 @@ export function useResidencyRecordsAdmin(query: ResidencyRecordSearchQuery) {
     } finally {
       setIsLoading(false)
     }
-  }, [page, size, keyword, recordType, schoolYear])
+  }, [page, size, keyword, recordType, schoolYear, sortBy, sortDirection])
 
   const loadTotals = useCallback(async () => {
     try {

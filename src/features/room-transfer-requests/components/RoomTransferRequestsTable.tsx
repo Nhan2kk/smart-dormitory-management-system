@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { Eye } from 'lucide-react'
 import { createActionsColumn, DataTable } from '../../../common/components'
-import type { DataTableColumn, RoomTransferRequest } from '../../../common/types'
+import type { DataTableColumn, DataTableSort, RoomTransferRequest } from '../../../common/types'
 import { STATUS_CLASS } from '../constants'
 import { formatDateTime } from '../../../common/utils/date'
 
@@ -16,6 +16,8 @@ type RoomTransferRequestsTableProps = {
   onSelect: (id: string) => void
   onPageChange: (page: number) => void
   onPageSizeChange: (size: number) => void
+  sort: DataTableSort
+  onSortChange: (sort: DataTableSort) => void
 }
 
 export function RoomTransferRequestsTable({
@@ -28,6 +30,8 @@ export function RoomTransferRequestsTable({
   onSelect,
   onPageChange,
   onPageSizeChange,
+  sort,
+  onSortChange,
 }: RoomTransferRequestsTableProps) {
   const { t } = useTranslation()
 
@@ -43,6 +47,7 @@ export function RoomTransferRequestsTable({
     },
     {
       key: 'requestId',
+      sortKey: 'requestId',
       header: t('roomTransfer.table.requestId'),
       width: 170,
       pinned: 'left',
@@ -51,6 +56,7 @@ export function RoomTransferRequestsTable({
     },
     {
       key: 'student',
+      sortKey: 'student',
       header: t('roomTransfer.table.student'),
       minWidth: 170,
       render: (request) => (
@@ -62,6 +68,7 @@ export function RoomTransferRequestsTable({
     },
     {
       key: 'currentRoom',
+      sortKey: 'currentRoom',
       header: t('roomTransfer.table.currentRoom'),
       minWidth: 170,
       render: (request) => (
@@ -77,6 +84,7 @@ export function RoomTransferRequestsTable({
     },
     {
       key: 'desiredRoom',
+      sortKey: 'desiredRoom',
       header: t('roomTransfer.table.desiredRoom'),
       minWidth: 170,
       render: (request) => (
@@ -92,6 +100,7 @@ export function RoomTransferRequestsTable({
     },
     {
       key: 'submittedAt',
+      sortKey: 'submittedAt',
       header: t('roomTransfer.table.submittedAt'),
       align: 'center',
       minWidth: 170,
@@ -99,6 +108,7 @@ export function RoomTransferRequestsTable({
     },
     {
       key: 'status',
+      sortKey: 'status',
       header: t('roomTransfer.table.status'),
       minWidth: 130,
       align: 'center',
@@ -130,6 +140,7 @@ export function RoomTransferRequestsTable({
       features={{
         pinning: { enabled: true },
         resizing: { enabled: true },
+        sorting: { enabled: true, mode: 'server', value: sort, onChange: onSortChange },
       }}
       mobileGridColumns={3}
       pagination={{ currentPage: page, pageSize, totalItems, onPageChange, onPageSizeChange }}

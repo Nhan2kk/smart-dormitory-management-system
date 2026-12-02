@@ -12,7 +12,8 @@ export function useSupportMaintenanceRequestsAdmin(query: SupportMaintenanceSear
   useReportExportSource('support-maintenance.list', (page) =>
     supportMaintenanceRequestApi.search({ ...query, page, size: 100 }),
   )
-  const { page, size, keyword, status, priority, issueType, buildingId } = query
+  const { page, size, keyword, status, priority, issueType, buildingId, sortBy, sortDirection } =
+    query
   const [items, setItems] = useState<SupportMaintenanceRequest[]>([])
   const [totalElements, setTotalElements] = useState(0)
   const [totalPages, setTotalPages] = useState(0)
@@ -33,6 +34,8 @@ export function useSupportMaintenanceRequestsAdmin(query: SupportMaintenanceSear
         priority,
         issueType,
         buildingId,
+        sortBy,
+        sortDirection,
       })
       if (sequence !== requestSequence.current) return
       setItems(pageResult.content)
@@ -43,7 +46,7 @@ export function useSupportMaintenanceRequestsAdmin(query: SupportMaintenanceSear
     } finally {
       if (sequence === requestSequence.current) setIsLoading(false)
     }
-  }, [page, size, keyword, status, priority, issueType, buildingId])
+  }, [page, size, keyword, status, priority, issueType, buildingId, sortBy, sortDirection])
 
   useEffect(() => {
     void load()

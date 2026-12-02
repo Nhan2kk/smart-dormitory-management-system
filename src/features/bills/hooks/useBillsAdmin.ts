@@ -7,7 +7,7 @@ import type { Bill } from '../../../common/types'
 
 export function useBillsAdmin(query: BillSearchQuery) {
   useReportExportSource('payments.bills', (page) => billApi.search({ ...query, page, size: 100 }))
-  const { page, size, keyword, status, billType, studentId } = query
+  const { page, size, keyword, status, billType, studentId, sortBy, sortDirection } = query
   const [items, setItems] = useState<Bill[]>([])
   const [totalElements, setTotalElements] = useState(0)
   const [totalPages, setTotalPages] = useState(0)
@@ -18,7 +18,16 @@ export function useBillsAdmin(query: BillSearchQuery) {
     setIsLoading(true)
     setError(null)
     try {
-      const res = await billApi.search({ page, size, keyword, status, billType, studentId })
+      const res = await billApi.search({
+        page,
+        size,
+        keyword,
+        status,
+        billType,
+        studentId,
+        sortBy,
+        sortDirection,
+      })
       setItems(res.content)
       setTotalElements(res.totalElements)
       setTotalPages(res.totalPages)
@@ -27,7 +36,7 @@ export function useBillsAdmin(query: BillSearchQuery) {
     } finally {
       setIsLoading(false)
     }
-  }, [page, size, keyword, status, billType, studentId])
+  }, [page, size, keyword, status, billType, studentId, sortBy, sortDirection])
 
   useEffect(() => {
     void load()

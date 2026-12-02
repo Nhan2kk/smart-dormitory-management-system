@@ -1,7 +1,7 @@
 import { Eye, KeyRound, Pencil, ShieldCheck, Trash2, UserRoundCog } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { createActionsColumn, DataTable } from '../../../common/components'
-import type { DataTableColumn } from '../../../common/types'
+import type { DataTableColumn, DataTableSort } from '../../../common/types'
 import type { Employee } from '../api/employee.api'
 
 type Props = {
@@ -12,6 +12,8 @@ type Props = {
   isLoading: boolean
   onPageChange: (page: number) => void
   onPageSizeChange: (size: number) => void
+  sort: DataTableSort
+  onSortChange: (sort: DataTableSort) => void
   onView: (employee: Employee) => void
   onEdit: (employee: Employee) => void
   onChangeStatus: (employee: Employee) => void
@@ -33,6 +35,8 @@ export function EmployeeTable({
   isLoading,
   onPageChange,
   onPageSizeChange,
+  sort,
+  onSortChange,
   onView,
   onEdit,
   onChangeStatus,
@@ -52,6 +56,7 @@ export function EmployeeTable({
     },
     {
       key: 'code',
+      sortKey: 'code',
       header: t('employees.code'),
       width: 145,
       mobileRole: 'subtitle',
@@ -59,6 +64,7 @@ export function EmployeeTable({
     },
     {
       key: 'name',
+      sortKey: 'name',
       header: t('employees.fullName'),
       width: 220,
       mobileRole: 'title',
@@ -71,6 +77,7 @@ export function EmployeeTable({
     },
     {
       key: 'role',
+      sortKey: 'role',
       header: t('employees.role'),
       width: 160,
       align: 'center',
@@ -84,6 +91,7 @@ export function EmployeeTable({
     },
     {
       key: 'status',
+      sortKey: 'status',
       dataColumn: 'status',
       header: t('employees.status'),
       width: 160,
@@ -139,6 +147,7 @@ export function EmployeeTable({
       loadingContent={t('common.loading')}
       emptyContent={t('employees.noResults')}
       tableId="employees"
+      features={{ sorting: { enabled: true, mode: 'server', value: sort, onChange: onSortChange } }}
       pagination={{
         currentPage,
         pageSize,

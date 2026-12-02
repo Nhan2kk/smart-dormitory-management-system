@@ -222,6 +222,19 @@ export function EmployeesPage() {
             isLoading={loading}
             onPageChange={(page) => setQuery((current) => ({ ...current, page: page - 1 }))}
             onPageSizeChange={(size) => setQuery((current) => ({ ...current, size, page: 0 }))}
+            sort={
+              query.sortBy && query.sortDirection
+                ? { key: query.sortBy, order: query.sortDirection }
+                : null
+            }
+            onSortChange={(sort) =>
+              setQuery((current) => ({
+                ...current,
+                sortBy: sort?.key,
+                sortDirection: sort?.order,
+                page: 0,
+              }))
+            }
             onView={setDetail}
             onEdit={setForm}
             onChangeStatus={setStatus}

@@ -15,6 +15,8 @@ export interface ReconciliationQuery {
   size: number
   processingStatus?: ReconciliationStatus
   keyword?: string
+  sortBy?: string
+  sortDirection?: 'asc' | 'desc'
 }
 
 const post = <T>(path: string, body?: unknown) =>

@@ -174,6 +174,8 @@ export interface RoomTransferSearchQuery {
   desiredBuilding?: string
   fromDate?: string
   toDate?: string
+  sortBy?: string
+  sortDirection?: 'asc' | 'desc'
 }
 
 export const roomTransferRequestApi = {

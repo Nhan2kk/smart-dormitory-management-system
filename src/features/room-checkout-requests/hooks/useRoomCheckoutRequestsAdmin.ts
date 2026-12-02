@@ -12,7 +12,7 @@ export function useRoomCheckoutRequestsAdmin(query: RoomCheckoutSearchQuery) {
   useReportExportSource('room-checkout-requests.list', (page) =>
     roomCheckoutRequestApi.search({ ...query, page, size: 100 }),
   )
-  const { page, size, keyword, status, building, room, requestType } = query
+  const { page, size, keyword, status, building, room, requestType, sortBy, sortDirection } = query
   const [items, setItems] = useState<RoomCheckoutRequest[]>([])
   const [totalElements, setTotalElements] = useState(0)
   const [totalPages, setTotalPages] = useState(0)
@@ -33,6 +33,8 @@ export function useRoomCheckoutRequestsAdmin(query: RoomCheckoutSearchQuery) {
         building,
         room,
         requestType,
+        sortBy,
+        sortDirection,
       })
       if (sequence !== requestSequence.current) return
       setItems(pageResult.content)
@@ -43,7 +45,7 @@ export function useRoomCheckoutRequestsAdmin(query: RoomCheckoutSearchQuery) {
     } finally {
       if (sequence === requestSequence.current) setIsLoading(false)
     }
-  }, [page, size, keyword, status, building, room, requestType])
+  }, [page, size, keyword, status, building, room, requestType, sortBy, sortDirection])
 
   useEffect(() => {
     void load()

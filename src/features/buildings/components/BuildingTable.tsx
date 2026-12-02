@@ -56,8 +56,8 @@ export function BuildingTable({
     },
     {
       key: 'floors',
+      sortKey: 'floors',
       header: t('facilities.buildings.table.floors'),
-      sortable: false,
       width: 110,
       render: (building) => (
         <span className="bg-surface-muted text-app-muted rounded-md px-2 py-0.5 font-bold">
@@ -67,16 +67,16 @@ export function BuildingTable({
     },
     {
       key: 'rooms',
+      sortKey: 'rooms',
       header: t('facilities.buildings.table.rooms'),
-      sortable: false,
       width: 110,
       render: (building) => building.rooms,
     },
     {
       key: 'gender',
+      sortKey: 'gender',
       align: 'center',
       header: t('facilities.buildings.table.gender'),
-      sortable: false,
       width: 170,
       render: (building) => (
         <span className={`status-badge ${GENDER_CLASSES[building.genderSummary ?? 'none']}`}>
@@ -86,8 +86,8 @@ export function BuildingTable({
     },
     {
       key: 'occupancyRate',
+      sortKey: 'occupancyRate',
       header: t('facilities.buildings.table.occupancyRate'),
-      sortable: false,
       width: 210,
       render: (building) => (
         <div className="mx-auto flex w-full max-w-48 flex-col gap-1.5 py-1">

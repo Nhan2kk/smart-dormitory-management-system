@@ -36,7 +36,8 @@ import {
 import { PERMISSIONS } from '../../../common/constants/permissions'
 import { useDebounce } from '../../../common/hooks/useDebounce'
 import { getErrorMessage } from '../../../common/services/interceptor'
-import type { BuildingRecord, RoomTransferRequest } from '../../../common/types'
+import type { BuildingRecord, DataTableSort, RoomTransferRequest } from '../../../common/types'
+import { sortQuery } from '../../../common/utils/search-body'
 import { buildingApi } from '../../buildings/api/building.api'
 import {
   isTransferAwaitingProcessing,
@@ -89,6 +90,7 @@ export function RoomTransferRequestsPage() {
   const [toDate, setToDate] = useState('')
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(20)
+  const [sort, setSort] = useState<DataTableSort>(null)
   const [note, setNote] = useState('')
   const [isProcessing, setIsProcessing] = useState(false)
   const [refundModal, setRefundModal] = useState<'approve' | 'markRefunded' | null>(null)
@@ -115,6 +117,7 @@ export function RoomTransferRequestsPage() {
     desiredBuilding: desiredBuilding === 'all' ? undefined : desiredBuilding,
     fromDate: fromDate || undefined,
     toDate: toDate || undefined,
+    ...sortQuery(sort),
   })
 
   useEffect(() => {
@@ -385,6 +388,11 @@ export function RoomTransferRequestsPage() {
             onPageChange={setPage}
             onPageSizeChange={(size) => {
               setPageSize(size)
+              setPage(1)
+            }}
+            sort={sort}
+            onSortChange={(next) => {
+              setSort(next)
               setPage(1)
             }}
           />

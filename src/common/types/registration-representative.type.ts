@@ -27,6 +27,8 @@ export type RegistrationRepresentativeQuery = {
   studentName: string
   campaign: string
   room: string
+  sortBy?: string
+  sortDirection?: 'asc' | 'desc'
 }
 
 export type RegistrationRepresentativeOptions = {

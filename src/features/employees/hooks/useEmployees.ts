@@ -10,7 +10,7 @@ import {
 } from '../api/employee.api'
 
 export function useEmployees(query: EmployeeSearch) {
-  const { page, size, keyword, status, role, buildingId } = query
+  const { page, size, keyword, status, role, buildingId, sortBy, sortDirection } = query
   const { t } = useTranslation()
   const { notify } = useAppStore(),
     [revision, setRevision] = useState(0)
@@ -18,13 +18,23 @@ export function useEmployees(query: EmployeeSearch) {
     [statistics, setStatistics] = useState<EmployeeStatistics | null>(null)
   const [total, setTotal] = useState(0)
   const [settledRequest, setSettledRequest] = useState<string | null>(null)
-  const requestKey = JSON.stringify([page, size, keyword, status, role, buildingId, revision])
+  const requestKey = JSON.stringify([
+    page,
+    size,
+    keyword,
+    status,
+    role,
+    buildingId,
+    sortBy,
+    sortDirection,
+    revision,
+  ])
   const loading = settledRequest !== requestKey
   const reload = useCallback(() => setRevision((value) => value + 1), [])
   useEffect(() => {
     let active = true
     void Promise.all([
-      employeeApi.search({ page, size, keyword, status, role, buildingId }),
+      employeeApi.search({ page, size, keyword, status, role, buildingId, sortBy, sortDirection }),
       employeeApi.statistics(),
     ])
       .then(([result, stats]) => {
@@ -43,6 +53,6 @@ export function useEmployees(query: EmployeeSearch) {
     return () => {
       active = false
     }
-  }, [page, size, keyword, status, role, buildingId, requestKey, notify, t])
+  }, [page, size, keyword, status, role, buildingId, sortBy, sortDirection, requestKey, notify, t])
   return { employees, total, statistics, loading, reload }
 }

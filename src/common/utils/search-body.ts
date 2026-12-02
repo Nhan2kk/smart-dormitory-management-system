@@ -26,3 +26,11 @@ export function filterBody(query: object = {}) {
     ),
   )
 }
+
+/** Tham số sắp xếp theo cột gửi kèm API danh sách (`sortBy` là khóa cột của bảng). */
+export type ListSortQuery = { sortBy?: string; sortDirection?: 'asc' | 'desc' }
+
+/** Đổi trạng thái sắp xếp của DataTable thành tham số `sortBy`/`sortDirection` cho API. */
+export function sortQuery(sort: { key: string; order: 'asc' | 'desc' } | null): ListSortQuery {
+  return sort ? { sortBy: sort.key, sortDirection: sort.order } : {}
+}

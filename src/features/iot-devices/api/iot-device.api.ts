@@ -12,6 +12,8 @@ export interface IotDeviceQuery {
   keyword?: string
   buildingCode?: string
   status?: string
+  sortBy?: string
+  sortDirection?: 'asc' | 'desc'
 }
 
 export const iotDeviceApi = {
@@ -23,6 +25,8 @@ export const iotDeviceApi = {
       buildingCode:
         query.buildingCode && query.buildingCode !== 'all' ? query.buildingCode : undefined,
       status: query.status && query.status !== 'all' ? query.status : undefined,
+      sortBy: query.sortBy,
+      sortDirection: query.sortDirection,
     }
 
     const response = await httpClient<PaginatedResponse<IotDevice>>(

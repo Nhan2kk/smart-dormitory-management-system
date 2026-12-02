@@ -48,6 +48,12 @@ export type DataTablePagination = {
 
 export type DataTableSort = { key: string; order: 'asc' | 'desc' } | null
 
+/** Trạng thái sắp xếp phía server do trang cha giữ, truyền xuống bảng. */
+export type DataTableServerSorting = {
+  value: DataTableSort
+  onChange: (sort: DataTableSort) => void
+}
+
 export type DataTableSelectionAction = {
   key: string
   label: ReactNode
@@ -128,4 +134,9 @@ export type ResponsiveTableProps<T> = {
   className?: string
   /** Tự dựng nội dung card mobile thay cho layout sinh tự động từ `columns` (bảng desktop không đổi). */
   renderCard?: (row: T, index: number) => ReactNode
+  /**
+   * Sắp xếp theo cột do trang cha giữ (thường gửi lên API): cột có `sortKey` thì bấm tiêu đề để
+   * đổi tăng dần → giảm dần → bỏ sắp xếp.
+   */
+  sorting?: DataTableServerSorting
 }

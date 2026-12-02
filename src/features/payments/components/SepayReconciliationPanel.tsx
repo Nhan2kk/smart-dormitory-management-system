@@ -7,6 +7,7 @@ import { getErrorMessage } from '../../../common/services/interceptor'
 import type {
   DataTableColumn,
   DataTablePagination,
+  DataTableServerSorting,
   ReconciliationStatus,
   SepayReconciliation,
 } from '../../../common/types'
@@ -23,6 +24,7 @@ export function SepayReconciliationPanel({
   rows,
   isLoading,
   pagination,
+  sorting,
   money,
   dateTime,
   onResolved,
@@ -30,6 +32,7 @@ export function SepayReconciliationPanel({
   rows: SepayReconciliation[]
   isLoading: boolean
   pagination: DataTablePagination
+  sorting: DataTableServerSorting
   money: (value: number) => string
   dateTime: (value: string) => string
   onResolved: () => void
@@ -51,6 +54,7 @@ export function SepayReconciliationPanel({
     },
     {
       key: 'transaction',
+      sortKey: 'transaction',
       header: t('paymentManagement.reconciliation.table.transaction'),
       width: 150,
       mobileRole: 'subtitle',
@@ -84,6 +88,7 @@ export function SepayReconciliationPanel({
     },
     {
       key: 'paymentCode',
+      sortKey: 'paymentCode',
       header: t('paymentManagement.reconciliation.table.paymentCode'),
       width: 140,
       render: (row) => (
@@ -95,6 +100,7 @@ export function SepayReconciliationPanel({
     },
     {
       key: 'amount',
+      sortKey: 'amount',
       header: t('paymentManagement.reconciliation.table.amount'),
       align: 'right',
       width: 150,
@@ -118,6 +124,7 @@ export function SepayReconciliationPanel({
     },
     {
       key: 'status',
+      sortKey: 'status',
       dataColumn: 'status',
       header: t('paymentManagement.table.status'),
       align: 'center',
@@ -130,6 +137,7 @@ export function SepayReconciliationPanel({
     },
     {
       key: 'reason',
+      sortKey: 'reason',
       header: t('paymentManagement.reconciliation.table.reason'),
       width: 220,
       render: (row) => {
@@ -178,6 +186,7 @@ export function SepayReconciliationPanel({
         isLoading={isLoading}
         emptyContent={t('paymentManagement.reconciliation.empty')}
         pagination={pagination}
+        features={{ sorting: { enabled: true, mode: 'server', ...sorting } }}
       />
       {resolving && (
         <ResolveDialog

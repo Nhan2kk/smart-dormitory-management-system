@@ -51,6 +51,8 @@ import { CheckoutScheduleModal } from '../components/CheckoutScheduleModal'
 import { CheckoutForceCompleteModal } from '../components/CheckoutForceCompleteModal'
 import { CheckoutRefundSummary } from '../components/CheckoutRefundSummary'
 import { RoomCheckoutRequestsTable } from '../components/RoomCheckoutRequestsTable'
+import type { DataTableSort } from '../../../common/types'
+import { sortQuery } from '../../../common/utils/search-body'
 import { CHECKOUT_STATUS_CLASS as STATUS_CLASS, CHECKOUT_STATUS_VALUES } from '../constants'
 import { useRoomCheckoutRequestsAdmin } from '../hooks/useRoomCheckoutRequestsAdmin'
 import { formatDate, formatDateTime } from '../../../common/utils/date'
@@ -75,6 +77,7 @@ export function RoomCheckoutRequestsPage() {
   const [requestType, setRequestType] = useState(() => searchParams.get('requestType') ?? 'all')
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(20)
+  const [sort, setSort] = useState<DataTableSort>(null)
   const [note, setNote] = useState('')
   const [isProcessing, setIsProcessing] = useState(false)
   const [scheduleOpen, setScheduleOpen] = useState(false)
@@ -110,6 +113,7 @@ export function RoomCheckoutRequestsPage() {
     building: building === 'all' ? undefined : building,
     room: room === 'all' ? undefined : room,
     requestType: requestType === 'all' ? undefined : requestType,
+    ...sortQuery(sort),
   })
 
   useEffect(() => {
@@ -371,6 +375,11 @@ export function RoomCheckoutRequestsPage() {
             totalItems={totalElements}
             onPageChange={setPage}
             onPageSizeChange={setPageSize}
+            sort={sort}
+            onSortChange={(next) => {
+              setSort(next)
+              setPage(1)
+            }}
             layoutScope={user?.id ?? ''}
             onSelect={setSelectedId}
             formatDate={formatDate}

@@ -12,6 +12,8 @@ export interface ResidencyRecordSearchQuery {
   recordType?: string
   /** Niên khóa (khóa nhập học của sinh viên) dạng "2023-2024"; bỏ trống = mọi niên khóa. */
   schoolYear?: string
+  sortBy?: string
+  sortDirection?: 'asc' | 'desc'
 }
 
 /** Sinh viên đang ở cùng phòng (gồm cả chính mình). */

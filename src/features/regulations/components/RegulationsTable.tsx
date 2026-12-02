@@ -5,7 +5,12 @@ import { Download, FileText, Pencil, Trash2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { createActionsColumn, DataTable } from '../../../common/components'
 import { PERMISSIONS } from '../../../common/constants'
-import type { DataTableColumn, RegulationDocument, RegulationStatus } from '../../../common/types'
+import type {
+  DataTableColumn,
+  DataTableSort,
+  RegulationDocument,
+  RegulationStatus,
+} from '../../../common/types'
 import { formatBytes } from '../utils'
 import { formatDate } from '../../../common/utils/date'
 
@@ -17,6 +22,8 @@ type RegulationsTableProps = {
   totalItems: number
   onPageChange: (page: number) => void
   onPageSizeChange: (pageSize: number) => void
+  sort: DataTableSort
+  onSortChange: (sort: DataTableSort) => void
   onEdit: (document: RegulationDocument) => void
   onDelete: (document: RegulationDocument) => void
 }
@@ -29,6 +36,8 @@ export function RegulationsTable({
   totalItems,
   onPageChange,
   onPageSizeChange,
+  sort,
+  onSortChange,
   onEdit,
   onDelete,
 }: RegulationsTableProps) {
@@ -45,6 +54,7 @@ export function RegulationsTable({
     },
     {
       key: 'title',
+      sortKey: 'title',
       header: t('regulations.table.title'),
       width: 320,
       mobileRole: 'title',
@@ -72,6 +82,7 @@ export function RegulationsTable({
     },
     {
       key: 'category',
+      sortKey: 'category',
       header: t('regulations.table.category'),
       align: 'center',
       width: 176,
@@ -84,6 +95,7 @@ export function RegulationsTable({
     },
     {
       key: 'updated',
+      sortKey: 'updated',
       header: t('regulations.table.updated'),
       align: 'center',
       width: 120,
@@ -92,6 +104,7 @@ export function RegulationsTable({
     },
     {
       key: 'status',
+      sortKey: 'status',
       dataColumn: 'status',
       header: t('regulations.table.status'),
       align: 'center',
@@ -144,6 +157,7 @@ export function RegulationsTable({
       getRowKey={(document) => document.id}
       isLoading={loading}
       loadingContent={t('regulations.loading')}
+      features={{ sorting: { enabled: true, mode: 'server', value: sort, onChange: onSortChange } }}
       emptyContent={
         <>
           <FileText className="text-app-muted mx-auto mb-3" size={34} />

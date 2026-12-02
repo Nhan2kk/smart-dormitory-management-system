@@ -2,7 +2,12 @@ import { Eye, Radio, Repeat, Users, XCircle } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { createActionsColumn, DataTable } from '../../../common/components'
 import { PERMISSIONS } from '../../../common/constants/permissions'
-import type { Announcement, AnnouncementStatus, DataTableColumn } from '../../../common/types'
+import type {
+  Announcement,
+  AnnouncementStatus,
+  DataTableColumn,
+  DataTableSort,
+} from '../../../common/types'
 
 type NotificationManagementTableProps = {
   items: Announcement[]
@@ -18,6 +23,8 @@ type NotificationManagementTableProps = {
   onCancel: (id: string) => void
   onPageChange: (page: number) => void
   onPageSizeChange: (size: number) => void
+  sort: DataTableSort
+  onSortChange: (sort: DataTableSort) => void
 }
 
 const STATUS_CLASS: Record<AnnouncementStatus, string> = {
@@ -44,6 +51,8 @@ export function NotificationManagementTable({
   onCancel,
   onPageChange,
   onPageSizeChange,
+  sort,
+  onSortChange,
 }: NotificationManagementTableProps) {
   const { t } = useTranslation()
   const columns: DataTableColumn<Announcement>[] = [
@@ -57,6 +66,7 @@ export function NotificationManagementTable({
     },
     {
       key: 'code',
+      sortKey: 'code',
       header: t('adminNotifications.table.code'),
       minWidth: 120,
       cellClassName: 'text-app-muted font-mono',
@@ -64,6 +74,7 @@ export function NotificationManagementTable({
     },
     {
       key: 'title',
+      sortKey: 'title',
       header: t('adminNotifications.table.title'),
       minWidth: 270,
       cellClassName: 'max-w-sm',
@@ -86,6 +97,7 @@ export function NotificationManagementTable({
     },
     {
       key: 'audience',
+      sortKey: 'audience',
       header: t('adminNotifications.table.audience'),
       minWidth: 170,
       render: (item) => (
@@ -101,6 +113,7 @@ export function NotificationManagementTable({
     },
     {
       key: 'sendAt',
+      sortKey: 'sendAt',
       header: t('adminNotifications.table.sendAt'),
       align: 'center',
       minWidth: 165,
@@ -108,6 +121,7 @@ export function NotificationManagementTable({
     },
     {
       key: 'sender',
+      sortKey: 'sender',
       header: t('adminNotifications.table.sender'),
       minWidth: 160,
       render: (item) => (
@@ -119,6 +133,7 @@ export function NotificationManagementTable({
     },
     {
       key: 'status',
+      sortKey: 'status',
       header: t('adminNotifications.table.status'),
       minWidth: 140,
       align: 'center',
@@ -180,6 +195,7 @@ export function NotificationManagementTable({
       loadingContent={t('adminNotifications.loading')}
       emptyContent={t('adminNotifications.table.noResults')}
       minWidth={1120}
+      features={{ sorting: { enabled: true, mode: 'server', value: sort, onChange: onSortChange } }}
       pagination={{
         currentPage: page,
         pageSize,

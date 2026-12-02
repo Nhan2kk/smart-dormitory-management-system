@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
 import type {
   ApiError,
+  DataTableSort,
   LogPage,
   ObservabilityStatus,
   RateLimitEvent,
@@ -10,6 +11,7 @@ import type {
   LogFilters,
   LogTab,
 } from '../../../common/types'
+import { sortQuery } from '../../../common/utils/search-body'
 import { localizeSystemText } from '../../../common/utils/system-text'
 import { observabilityApi } from '../api/observability.api'
 import { logSearch, nextLogPollDelay, shouldPollLogs } from '../utils/observability'
@@ -29,6 +31,7 @@ export function useObservability(
   filters: LogFilters,
   page: number,
   size: number,
+  sort: DataTableSort,
   autoRefresh: boolean,
 ) {
   const { t } = useTranslation()
@@ -54,7 +57,7 @@ export function useObservability(
       inFlight = true
       controller = new AbortController()
       setLoading(true)
-      const query = logSearch(filters, page, size)
+      const query = { ...logSearch(filters, page, size), ...sortQuery(sort) }
       const results = await Promise.allSettled([
         tab === 'rate-limit'
           ? observabilityApi.events(query, controller.signal)
@@ -115,7 +118,7 @@ export function useObservability(
       controller?.abort()
       document.removeEventListener('visibilitychange', visibilityChanged)
     }
-  }, [tab, filters, page, size, autoRefresh, revision, notify, t])
+  }, [tab, filters, page, size, sort, autoRefresh, revision, notify, t])
 
   return {
     events,

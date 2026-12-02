@@ -1,7 +1,11 @@
 import { UserRoundCheck } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { DataTable, createActionsColumn } from '../../../common/components'
-import type { DataTableColumn, RegistrationRepresentativeRow } from '../../../common/types'
+import type {
+  DataTableColumn,
+  DataTableSort,
+  RegistrationRepresentativeRow,
+} from '../../../common/types'
 import { formatMonths, formatYmd } from '../../../common/utils/stayTerm'
 export function RegistrationApplicationsTable({
   rows,
@@ -13,6 +17,8 @@ export function RegistrationApplicationsTable({
   canAssign,
   onPage,
   onSize,
+  sort,
+  onSortChange,
   onAssign,
 }: {
   rows: RegistrationRepresentativeRow[]
@@ -24,6 +30,8 @@ export function RegistrationApplicationsTable({
   canAssign: boolean
   onPage: (page: number) => void
   onSize: (size: number) => void
+  sort: DataTableSort
+  onSortChange: (sort: DataTableSort) => void
   onAssign: (row: RegistrationRepresentativeRow) => void
 }) {
   const { t } = useTranslation()
@@ -36,22 +44,27 @@ export function RegistrationApplicationsTable({
     },
     {
       key: 'studentCode',
+      sortKey: 'studentCode',
       header: t('registrationApplications.studentCode'),
       render: (r) => r.studentCode || '—',
     },
     {
       key: 'studentName',
+      sortKey: 'studentName',
       header: t('registrationApplications.studentName'),
       render: (r) => r.studentName,
       mobileRole: 'title',
     },
     {
       key: 'campaign',
+      sortKey: 'campaign',
       header: t('registrationApplications.campaign'),
       render: (r) => [r.campaignCode, r.campaignName].filter(Boolean).join(' · ') || '—',
     },
     {
       key: 'stayTerm',
+      sortKey: 'stayTerm',
+      align: 'center',
       header: t('registrationApplications.stayTerm'),
       render: (r) =>
         r.stayStartDate && r.stayEndDate ? (
@@ -68,9 +81,10 @@ export function RegistrationApplicationsTable({
           '—'
         ),
     },
-    { key: 'room', header: t('roomUtility.room'), render: (r) => r.roomCode },
+    { key: 'room', sortKey: 'room', header: t('roomUtility.room'), render: (r) => r.roomCode },
     {
       key: 'bed',
+      sortKey: 'bed',
       header: t('registrationApplications.bed'),
       render: (r) => (
         <span className="flex flex-wrap items-center gap-1.5">
@@ -85,6 +99,7 @@ export function RegistrationApplicationsTable({
     },
     {
       key: 'status',
+      sortKey: 'status',
       dataColumn: 'status',
       header: t('roomUtility.status'),
       render: (r) => (
@@ -97,11 +112,13 @@ export function RegistrationApplicationsTable({
     },
     {
       key: 'representative',
+      sortKey: 'representative',
       header: t('roomUtility.representative'),
       render: (r) => r.representativeName || t('registrationApplications.unassigned'),
     },
     {
       key: 'resident',
+      sortKey: 'resident',
       header: t('registrationApplications.residency'),
       render: (r) =>
         t(
@@ -144,6 +161,7 @@ export function RegistrationApplicationsTable({
       getRowKey={(r) => r.id}
       isLoading={loading}
       emptyContent={t('common.noData')}
+      features={{ sorting: { enabled: true, mode: 'server', value: sort, onChange: onSortChange } }}
       pagination={{
         currentPage: page,
         pageSize: size,

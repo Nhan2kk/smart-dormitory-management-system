@@ -79,6 +79,7 @@ export function RoomTable({
     {
       // Sĩ số = sinh viên đang ở (giường OCCUPIED); đặt chỗ, chờ nhận phòng không tính.
       key: 'occupants',
+      sortKey: 'occupants',
       header: t('facilities.rooms.table.occupants'),
       width: 140,
       align: 'center',

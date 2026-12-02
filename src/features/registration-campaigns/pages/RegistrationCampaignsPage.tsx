@@ -23,7 +23,8 @@ import {
   SkeletonTablePanel,
   RefreshButton,
 } from '../../../common/components'
-import type { BuildingRecord, RegistrationCampaign } from '../../../common/types'
+import type { BuildingRecord, DataTableSort, RegistrationCampaign } from '../../../common/types'
+import { sortQuery } from '../../../common/utils/search-body'
 import { buildingApi } from '../../buildings/api/building.api'
 import {
   registrationCampaignApi,
@@ -77,6 +78,7 @@ export function RegistrationCampaignsPage() {
   const [toDate, setToDate] = useState('')
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(20)
+  const [sort, setSort] = useState<DataTableSort>(null)
   const [selected, setSelected] = useState<RegistrationCampaign | null>(null)
   const [showCreate, setShowCreate] = useState(false)
   const [showReminders, setShowReminders] = useState(false)
@@ -155,6 +157,7 @@ export function RegistrationCampaignsPage() {
             status: status === 'all' ? undefined : status.toUpperCase(),
             fromDate: fromDate || undefined,
             toDate: toDate || undefined,
+            ...sortQuery(sort),
           })
           .then((result) => {
             if (!active) return
@@ -177,7 +180,7 @@ export function RegistrationCampaignsPage() {
       active = false
       window.clearTimeout(timer)
     }
-  }, [fromDate, keyword, notify, page, pageSize, refreshKey, status, toDate, t])
+  }, [fromDate, keyword, notify, page, pageSize, refreshKey, sort, status, toDate, t])
   useEffect(() => {
     const timer = window.setInterval(() => setRefreshKey((value) => value + 1), 60_000)
     return () => window.clearInterval(timer)
@@ -354,6 +357,11 @@ export function RegistrationCampaignsPage() {
             totalItems={totalItems}
             onPageChange={setPage}
             onPageSizeChange={setPageSize}
+            sort={sort}
+            onSortChange={(next) => {
+              setSort(next)
+              setPage(1)
+            }}
             locale={locale}
             formatDateTime={formatDateTime}
             onView={(item) => void openDetails(item)}
@@ -611,12 +619,12 @@ function DetailsModal({
             )}
             {(campaign.status === 'upcoming' || campaign.status === 'open') &&
               !campaign.hasRegistrations && (
-              <Button variant="secondary" onClick={onEdit}>
-                <span className="flex items-center gap-2">
-                  <Pencil size={15} /> {t('common.edit')}
-                </span>
-              </Button>
-            )}
+                <Button variant="secondary" onClick={onEdit}>
+                  <span className="flex items-center gap-2">
+                    <Pencil size={15} /> {t('common.edit')}
+                  </span>
+                </Button>
+              )}
           </div>
           <div className="mt-5 grid gap-4 md:grid-cols-2">
             <dl className="space-y-3">
@@ -1072,7 +1080,9 @@ function CreateCampaignModal({
         open={overlapPrompt !== null}
         tone="warning"
         title={t('registrationCampaign.overlap.title')}
-        message={t('registrationCampaign.overlap.message', { detail: overlapPrompt?.message ?? '' })}
+        message={t('registrationCampaign.overlap.message', {
+          detail: overlapPrompt?.message ?? '',
+        })}
         confirmLabel={t('registrationCampaign.overlap.confirm')}
         cancelLabel={t('common.cancel')}
         loading={saving}

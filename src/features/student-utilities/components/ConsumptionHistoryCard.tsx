@@ -5,6 +5,7 @@ import { Pagination } from '../../../common/components/Pagination'
 import { DataTable } from '../../../common/components/DataTable'
 import type {
   DataTableColumn,
+  DataTableSort,
   UtilityConsumptionRecord,
   UtilityMetric,
 } from '../../../common/types'
@@ -26,10 +27,22 @@ export function ConsumptionHistoryCard({
   const { t } = useTranslation()
   const [currentPage, setCurrentPage] = useState(1)
   const [pageSize, setPageSize] = useState(10)
-  const visibleRows = [...records]
-    .sort((left, right) => right.date.localeCompare(left.date))
-    .slice((currentPage - 1) * pageSize, currentPage * pageSize)
+  const [sort, setSort] = useState<DataTableSort>(null)
   const isElectricity = metric === 'electricity'
+  // Có đủ dữ liệu ở client: sắp toàn bộ theo cột đang chọn (mặc định ngày mới nhất) rồi cắt trang.
+  const sortValue: Record<string, (row: UtilityConsumptionRecord) => number> = {
+    date: (row) => Date.parse(row.date),
+    consumption: (row) => (isElectricity ? row.electricityConsumptionKwh : row.waterConsumptionM3),
+    average: (row) => (isElectricity ? row.electricityAverageKw : row.waterAverageLiterPerHour),
+    peak: (row) => (isElectricity ? row.electricityPeakKw : row.waterPeakLiterPerHour),
+  }
+  const activeSort = sort ?? { key: 'date', order: 'desc' as const }
+  const valueOf = sortValue[activeSort.key] ?? sortValue.date
+  const visibleRows = [...records]
+    .sort(
+      (left, right) => (valueOf(left) - valueOf(right)) * (activeSort.order === 'desc' ? -1 : 1),
+    )
+    .slice((currentPage - 1) * pageSize, currentPage * pageSize)
   const number = (value: number, digits = 2) =>
     new Intl.NumberFormat(locale, { maximumFractionDigits: digits }).format(value)
   const date = (value: string) => formatDate(new Date(`${value}T12:00:00+07:00`))
@@ -81,6 +94,7 @@ export function ConsumptionHistoryCard({
     },
     {
       key: 'date',
+      sortKey: 'date',
       header: t('studentUtilities.history.date'),
       render: (row) => date(row.date),
       minWidth: 110,
@@ -88,6 +102,7 @@ export function ConsumptionHistoryCard({
     },
     {
       key: 'consumption',
+      sortKey: 'consumption',
       header: t('studentUtilities.history.resourceConsumption', {
         resource: t(`studentUtilities.${metric}`),
       }),
@@ -100,6 +115,7 @@ export function ConsumptionHistoryCard({
     },
     {
       key: 'average',
+      sortKey: 'average',
       header: t('studentUtilities.history.averageRate'),
       render: (row) =>
         `${number(isElectricity ? row.electricityAverageKw : row.waterAverageLiterPerHour)} ${rateUnit}`,
@@ -108,6 +124,7 @@ export function ConsumptionHistoryCard({
     },
     {
       key: 'peak',
+      sortKey: 'peak',
       header: t('studentUtilities.history.peakRate'),
       render: (row) =>
         `${number(isElectricity ? row.electricityPeakKw : row.waterPeakLiterPerHour)} ${rateUnit}`,
@@ -130,6 +147,17 @@ export function ConsumptionHistoryCard({
         <DataTable
           pagination={false}
           columnTools={false}
+          features={{
+            sorting: {
+              enabled: true,
+              mode: 'server',
+              value: sort,
+              onChange: (next) => {
+                setSort(next)
+                setCurrentPage(1)
+              },
+            },
+          }}
           rows={visibleRows}
           columns={columns}
           getRowKey={(row) => row.id}

@@ -4,6 +4,8 @@ import { CheckCheck, Repeat, Search, Users, X } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
+import type { DataTableSort } from '../../../common/types'
+import { sortQuery } from '../../../common/utils/search-body'
 import {
   Dropdown,
   PageSkeleton,
@@ -36,6 +38,7 @@ export function NotificationManagementPage() {
   const [status, setStatus] = useState<'all' | AnnouncementStatus>('all')
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(20)
+  const [sort, setSort] = useState<DataTableSort>(null)
   const [totalItems, setTotalItems] = useState(0)
   const [loading, setLoading] = useState(true)
   const [workingId, setWorkingId] = useState<string | null>(null)
@@ -51,7 +54,12 @@ export function NotificationManagementPage() {
   const locale = i18n.resolvedLanguage === 'en' ? 'en-US' : 'vi-VN'
 
   useReportExportSource('notifications.management', async (page) => {
-    const result = await announcementApi.getAll(page, 100, status === 'all' ? undefined : status)
+    const result = await announcementApi.getAll(
+      page,
+      100,
+      status === 'all' ? undefined : status,
+      sortQuery(sort),
+    )
     const keyword = search.trim().toLocaleLowerCase(locale)
     return {
       ...result,
@@ -72,6 +80,7 @@ export function NotificationManagementPage() {
         page - 1,
         pageSize,
         status === 'all' ? undefined : status,
+        sortQuery(sort),
       )
       setItems(response.content)
       setTotalItems(response.totalElements)
@@ -80,7 +89,7 @@ export function NotificationManagementPage() {
     } finally {
       setLoading(false)
     }
-  }, [notify, page, pageSize, status, t])
+  }, [notify, page, pageSize, sort, status, t])
 
   useEffect(() => {
     const timer = window.setTimeout(() => void load(), 0)
@@ -220,6 +229,11 @@ export function NotificationManagementPage() {
           onPageChange={setPage}
           onPageSizeChange={(value) => {
             setPageSize(value)
+            setPage(1)
+          }}
+          sort={sort}
+          onSortChange={(next) => {
+            setSort(next)
             setPage(1)
           }}
         />

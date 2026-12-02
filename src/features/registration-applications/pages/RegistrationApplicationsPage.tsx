@@ -16,9 +16,11 @@ import { hasPermission } from '../../../common/utils/permission'
 import { getErrorMessage } from '../../../common/services/interceptor'
 import { localizeSystemText } from '../../../common/utils/system-text'
 import type {
+  DataTableSort,
   RegistrationRepresentativeOptions,
   RegistrationRepresentativeRow,
 } from '../../../common/types'
+import { sortQuery } from '../../../common/utils/search-body'
 import { registrationApplicationsApi } from '../api/registration-applications.api'
 import { RegistrationApplicationsTable } from '../components/RegistrationApplicationsTable'
 import { useFirstLoad } from '../../../common/hooks/useFirstLoad'
@@ -53,6 +55,7 @@ export function RegistrationApplicationsPage() {
   const [filters, setFilters] = useState({ campaign: '', room: '' })
   const [page, setPage] = useState(1)
   const [size, setSize] = useState(20)
+  const [sort, setSort] = useState<DataTableSort>(null)
   const [rows, setRows] = useState<RegistrationRepresentativeRow[]>([])
   const [total, setTotal] = useState(0)
   const [loading, setLoading] = useState(true)
@@ -70,6 +73,7 @@ export function RegistrationApplicationsPage() {
           size,
           studentName: keyword,
           ...filters,
+          ...sortQuery(sort),
         })
         if (id === sequence.current && !signal?.aborted) {
           setRows(result.content)
@@ -85,7 +89,7 @@ export function RegistrationApplicationsPage() {
         if (id === sequence.current && !signal?.aborted) setLoading(false)
       }
     },
-    [page, size, keyword, filters, notify, t],
+    [page, size, keyword, filters, sort, notify, t],
   )
   useEffect(() => {
     const controller = new AbortController()
@@ -219,6 +223,11 @@ export function RegistrationApplicationsPage() {
           onPage={setPage}
           onSize={(next) => {
             setSize(next)
+            setPage(1)
+          }}
+          sort={sort}
+          onSortChange={(next) => {
+            setSort(next)
             setPage(1)
           }}
           onAssign={(row) => {

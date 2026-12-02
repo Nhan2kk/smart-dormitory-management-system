@@ -22,7 +22,18 @@ export function useRoomTransferRequestsAdmin(query: RoomTransferSearchQuery) {
   useReportExportSource('room-transfer-requests.list', (page) =>
     roomTransferRequestApi.search({ ...query, page, size: 100 }),
   )
-  const { page, size, keyword, status, currentBuilding, desiredBuilding, fromDate, toDate } = query
+  const {
+    page,
+    size,
+    keyword,
+    status,
+    currentBuilding,
+    desiredBuilding,
+    fromDate,
+    toDate,
+    sortBy,
+    sortDirection,
+  } = query
   const [items, setItems] = useState<RoomTransferRequest[]>([])
   const [totalElements, setTotalElements] = useState(0)
   const [totalPages, setTotalPages] = useState(0)
@@ -44,6 +55,8 @@ export function useRoomTransferRequestsAdmin(query: RoomTransferSearchQuery) {
         desiredBuilding,
         fromDate,
         toDate,
+        sortBy,
+        sortDirection,
       })
       if (sequence !== requestSequence.current) return
       setItems(pageResult.content)
@@ -54,7 +67,18 @@ export function useRoomTransferRequestsAdmin(query: RoomTransferSearchQuery) {
     } finally {
       if (sequence === requestSequence.current) setIsLoading(false)
     }
-  }, [page, size, keyword, status, currentBuilding, desiredBuilding, fromDate, toDate])
+  }, [
+    page,
+    size,
+    keyword,
+    status,
+    currentBuilding,
+    desiredBuilding,
+    fromDate,
+    toDate,
+    sortBy,
+    sortDirection,
+  ])
 
   useEffect(() => {
     void load()

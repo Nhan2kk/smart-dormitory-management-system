@@ -62,6 +62,8 @@ export type LogSearch = {
   eventType?: string
   level?: string
   instance?: string
+  sortBy?: string
+  sortDirection?: 'asc' | 'desc'
 }
 
 export type LogTab = 'rate-limit' | 'redis'

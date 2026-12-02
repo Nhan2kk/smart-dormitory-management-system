@@ -20,6 +20,8 @@ import { connectIotIncidentSocket } from '../api/iot-incident.socket'
 import { IotIncidentDetailModal } from '../components/IotIncidentDetailModal'
 import { IotIncidentSummary } from '../components/IotIncidentSummary'
 import { IotIncidentTable } from '../components/IotIncidentTable'
+import type { DataTableSort } from '../../../common/types'
+import { sortQuery } from '../../../common/utils/search-body'
 import {
   PageSkeleton,
   SkeletonPageHeader,
@@ -40,6 +42,7 @@ export function IotIncidentsPage() {
   const [totalItems, setTotalItems] = useState(0)
   const [currentPage, setCurrentPage] = useState(0)
   const [pageSize, setPageSize] = useState(10)
+  const [sort, setSort] = useState<DataTableSort>(null)
 
   // Filters
   const [roomCode, setRoomCode] = useState('')
@@ -93,6 +96,7 @@ export function IotIncidentsPage() {
         roomCode: roomCode || undefined,
         status: status === 'all' ? undefined : (status as IotIncidentStatus),
         severity: severity === 'all' ? undefined : (severity as IotIncidentSeverity),
+        ...sortQuery(sort),
       })
 
       setIncidents(res.content)
@@ -103,7 +107,7 @@ export function IotIncidentsPage() {
     } finally {
       setLoading(false)
     }
-  }, [currentPage, pageSize, roomCode, status, severity, notify, t])
+  }, [currentPage, pageSize, roomCode, status, severity, sort, notify, t])
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -268,6 +272,11 @@ export function IotIncidentsPage() {
         pageSize={pageSize}
         onPageChange={setCurrentPage}
         onPageSizeChange={setPageSize}
+        sort={sort}
+        onSortChange={(next) => {
+          setSort(next)
+          setCurrentPage(0)
+        }}
         roomCode={roomCode}
         onRoomCodeChange={setRoomCode}
         status={status}

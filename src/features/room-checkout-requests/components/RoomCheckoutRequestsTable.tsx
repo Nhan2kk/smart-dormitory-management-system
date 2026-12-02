@@ -1,7 +1,7 @@
 import { Eye } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { createActionsColumn, DataTable } from '../../../common/components'
-import type { DataTableColumn, RoomCheckoutRequest } from '../../../common/types'
+import type { DataTableColumn, DataTableSort, RoomCheckoutRequest } from '../../../common/types'
 import { CHECKOUT_STATUS_CLASS } from '../constants'
 
 type RoomCheckoutRequestsTableProps = {
@@ -12,6 +12,8 @@ type RoomCheckoutRequestsTableProps = {
   totalItems: number
   onPageChange: (page: number) => void
   onPageSizeChange: (pageSize: number) => void
+  sort: DataTableSort
+  onSortChange: (sort: DataTableSort) => void
   layoutScope: string
   onSelect: (id: string) => void
   formatDate: (value: string) => string
@@ -26,6 +28,8 @@ export function RoomCheckoutRequestsTable({
   totalItems,
   onPageChange,
   onPageSizeChange,
+  sort,
+  onSortChange,
   layoutScope,
   onSelect,
   formatDate,
@@ -44,6 +48,7 @@ export function RoomCheckoutRequestsTable({
     },
     {
       key: 'id',
+      sortKey: 'id',
       header: t('roomCheckout.table.requestId'),
       width: 150,
       mobileRole: 'subtitle',
@@ -61,6 +66,7 @@ export function RoomCheckoutRequestsTable({
     },
     {
       key: 'student',
+      sortKey: 'student',
       header: t('roomCheckout.table.student'),
       width: 200,
       mobileRole: 'title',
@@ -73,6 +79,7 @@ export function RoomCheckoutRequestsTable({
     },
     {
       key: 'currentRoom',
+      sortKey: 'currentRoom',
       header: t('roomCheckout.table.currentRoom'),
       width: 170,
       render: (request) => (
@@ -86,6 +93,7 @@ export function RoomCheckoutRequestsTable({
     },
     {
       key: 'expectedDate',
+      sortKey: 'expectedDate',
       header: t('roomCheckout.table.expectedDate'),
       align: 'center',
       width: 130,
@@ -94,6 +102,7 @@ export function RoomCheckoutRequestsTable({
     },
     {
       key: 'submittedAt',
+      sortKey: 'submittedAt',
       header: t('roomCheckout.table.submittedAt'),
       align: 'center',
       width: 150,
@@ -102,6 +111,7 @@ export function RoomCheckoutRequestsTable({
     },
     {
       key: 'status',
+      sortKey: 'status',
       dataColumn: 'status',
       header: t('roomCheckout.table.status'),
       align: 'center',
@@ -133,6 +143,7 @@ export function RoomCheckoutRequestsTable({
       features={{
         pinning: { enabled: true },
         resizing: { enabled: true },
+        sorting: { enabled: true, mode: 'server', value: sort, onChange: onSortChange },
       }}
       mobileGridColumns={3}
       pagination={{

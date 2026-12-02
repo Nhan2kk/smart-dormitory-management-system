@@ -1,4 +1,5 @@
 import { httpClient } from '../../../common/services/axios'
+import type { ListSortQuery } from '../../../common/utils/search-body'
 import type {
   Announcement,
   AnnouncementInput,
@@ -74,9 +75,11 @@ export const notifyApi = {
 }
 
 export const announcementApi = {
-  getAll(page = 0, size = 20, status?: AnnouncementStatus) {
+  getAll(page = 0, size = 20, status?: AnnouncementStatus, sort?: ListSortQuery) {
     const params = new URLSearchParams({ page: String(page), size: String(size) })
     if (status) params.set('status', status)
+    if (sort?.sortBy) params.set('sortBy', sort.sortBy)
+    if (sort?.sortDirection) params.set('sortDirection', sort.sortDirection)
     return httpClient<PaginatedResponse<Announcement>>(
       `/management/announcements/search?${params.toString()}`,
       { method: 'POST' },
@@ -117,9 +120,12 @@ export const announcementApi = {
   },
 
   /** Người nhận (mã, họ tên, đã đọc); thông báo chưa gửi trả người sẽ nhận. */
-  getRecipients(id: string, page = 0, size = 20) {
+  getRecipients(id: string, page = 0, size = 20, sort?: ListSortQuery) {
+    const params = new URLSearchParams({ page: String(page), size: String(size) })
+    if (sort?.sortBy) params.set('sortBy', sort.sortBy)
+    if (sort?.sortDirection) params.set('sortDirection', sort.sortDirection)
     return httpClient<PaginatedResponse<AnnouncementRecipient>>(
-      `/management/announcements/${id}/recipients?page=${page}&size=${size}`,
+      `/management/announcements/${id}/recipients?${params.toString()}`,
       { method: 'POST' },
     )
   },

@@ -1,7 +1,11 @@
 import { useTranslation } from 'react-i18next'
 import { Eye } from 'lucide-react'
 import { createActionsColumn, DataTable } from '../../../common/components'
-import type { DataTableColumn, SupportMaintenanceRequest } from '../../../common/types'
+import type {
+  DataTableColumn,
+  DataTableSort,
+  SupportMaintenanceRequest,
+} from '../../../common/types'
 import { BILL_STATUS_CLASS, PRIORITY_CLASS, STATUS_CLASS } from '../constants'
 import { formatDateTime } from '../../../common/utils/date'
 
@@ -16,6 +20,8 @@ type SupportMaintenanceTableProps = {
   onSelect: (id: string) => void
   onPageChange: (page: number) => void
   onPageSizeChange: (size: number) => void
+  sort: DataTableSort
+  onSortChange: (sort: DataTableSort) => void
 }
 
 export function SupportMaintenanceTable({
@@ -28,6 +34,8 @@ export function SupportMaintenanceTable({
   onSelect,
   onPageChange,
   onPageSizeChange,
+  sort,
+  onSortChange,
 }: SupportMaintenanceTableProps) {
   const { t } = useTranslation()
   const formatDate = (value: string) => formatDateTime(new Date(value))
@@ -44,6 +52,7 @@ export function SupportMaintenanceTable({
     },
     {
       key: 'requestId',
+      sortKey: 'requestId',
       header: t('supportMaintenance.table.requestId'),
       width: 170,
       pinned: 'left',
@@ -52,6 +61,7 @@ export function SupportMaintenanceTable({
     },
     {
       key: 'title',
+      sortKey: 'title',
       header: t('supportMaintenance.table.title'),
       minWidth: 155,
       cellClassName: 'text-app font-medium',
@@ -59,12 +69,14 @@ export function SupportMaintenanceTable({
     },
     {
       key: 'issueType',
+      sortKey: 'issueType',
       header: t('supportMaintenance.table.issueType'),
       minWidth: 135,
       render: (request) => t(`supportMaintenance.issueType.${request.issueType}`),
     },
     {
       key: 'location',
+      sortKey: 'location',
       header: t('supportMaintenance.table.location'),
       minWidth: 150,
       cellClassName: 'text-app',
@@ -72,6 +84,7 @@ export function SupportMaintenanceTable({
     },
     {
       key: 'sender',
+      sortKey: 'sender',
       header: t('supportMaintenance.table.sender'),
       minWidth: 175,
       render: (request) => (
@@ -83,6 +96,7 @@ export function SupportMaintenanceTable({
     },
     {
       key: 'submittedAt',
+      sortKey: 'submittedAt',
       header: t('supportMaintenance.table.submittedAt'),
       align: 'center',
       minWidth: 165,
@@ -91,6 +105,7 @@ export function SupportMaintenanceTable({
     },
     {
       key: 'priority',
+      sortKey: 'priority',
       header: t('supportMaintenance.table.priority'),
       minWidth: 110,
       align: 'center',
@@ -103,6 +118,7 @@ export function SupportMaintenanceTable({
     },
     {
       key: 'status',
+      sortKey: 'status',
       header: t('supportMaintenance.table.status'),
       minWidth: 130,
       align: 'center',
@@ -115,6 +131,7 @@ export function SupportMaintenanceTable({
     },
     {
       key: 'paymentStatus',
+      sortKey: 'paymentStatus',
       header: t('supportMaintenance.table.paymentStatus'),
       minWidth: 160,
       align: 'center',
@@ -145,6 +162,7 @@ export function SupportMaintenanceTable({
       emptyContent={t('supportMaintenance.table.noResults')}
       minWidth={1280}
       isRowSelected={(request) => selectedId === request.id}
+      features={{ sorting: { enabled: true, mode: 'server', value: sort, onChange: onSortChange } }}
       pagination={{
         currentPage: page,
         pageSize,

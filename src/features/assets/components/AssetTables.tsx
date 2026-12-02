@@ -77,8 +77,8 @@ export function AssetTable({
     },
     {
       key: 'location',
+      sortKey: 'location',
       header: t('facilities.assets.detailModal.location'),
-      sortable: false,
       width: 190,
       render: (asset) =>
         asset.buildingName

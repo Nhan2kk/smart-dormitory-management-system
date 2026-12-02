@@ -23,6 +23,8 @@ import { iotDeviceApi } from '../api/iot-device.api'
 import { IotDeviceModal } from '../components/IotDeviceModal'
 import { IotDeviceSummary } from '../components/IotDeviceSummary'
 import { IotDeviceTable } from '../components/IotDeviceTable'
+import type { DataTableSort } from '../../../common/types'
+import { sortQuery } from '../../../common/utils/search-body'
 import { useFirstLoad } from '../../../common/hooks/useFirstLoad'
 
 export function IotDevicesPage() {
@@ -34,6 +36,7 @@ export function IotDevicesPage() {
   const [totalItems, setTotalItems] = useState(0)
   const [currentPage, setCurrentPage] = useState(0)
   const [pageSize, setPageSize] = useState(10)
+  const [sort, setSort] = useState<DataTableSort>(null)
   const [keyword, setKeyword] = useState('')
   const [building, setBuilding] = useState('all')
   const [status, setStatus] = useState('all')
@@ -76,6 +79,7 @@ export function IotDevicesPage() {
           keyword: keyword.trim() || undefined,
           buildingCode: building === 'all' ? undefined : building,
           status: status === 'all' ? undefined : status,
+          ...sortQuery(sort),
         }),
         iotDeviceApi.getSummary(),
       ])
@@ -88,7 +92,7 @@ export function IotDevicesPage() {
     } finally {
       setLoading(false)
     }
-  }, [currentPage, pageSize, keyword, building, status, notify, t])
+  }, [currentPage, pageSize, keyword, building, status, sort, notify, t])
 
   useEffect(() => {
     void loadData()
@@ -197,6 +201,11 @@ export function IotDevicesPage() {
         onPageChange={setCurrentPage}
         onPageSizeChange={(size) => {
           setPageSize(size)
+          setCurrentPage(0)
+        }}
+        sort={sort}
+        onSortChange={(next) => {
+          setSort(next)
           setCurrentPage(0)
         }}
         keyword={keyword}

@@ -150,6 +150,8 @@ export interface RoomCheckoutSearchQuery {
   room?: string
   /** normal | term_end (Hết kỳ) */
   requestType?: string
+  sortBy?: string
+  sortDirection?: 'asc' | 'desc'
 }
 
 /** Chứng từ BQL đính kèm khi KTX còn phải chi trả tiền hoàn cho sinh viên sau cấn trừ nợ. */

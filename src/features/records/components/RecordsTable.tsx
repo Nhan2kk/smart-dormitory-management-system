@@ -1,7 +1,7 @@
 import { Eye } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { createActionsColumn, DataTable } from '../../../common/components'
-import type { DataTableColumn, ResidencyRecordResponse } from '../../../common/types'
+import type { DataTableColumn, DataTableSort, ResidencyRecordResponse } from '../../../common/types'
 import { formatDate as formatDay, formatDateTime } from '../../../common/utils/date'
 
 const TYPE_CLASS = {
@@ -21,6 +21,8 @@ type RecordsTableProps = {
   onSelect: (record: ResidencyRecordResponse) => void
   onPageChange: (page: number) => void
   onPageSizeChange: (pageSize: number) => void
+  sort: DataTableSort
+  onSortChange: (sort: DataTableSort) => void
 }
 
 export function RecordsTable({
@@ -33,6 +35,8 @@ export function RecordsTable({
   onSelect,
   onPageChange,
   onPageSizeChange,
+  sort,
+  onSortChange,
 }: RecordsTableProps) {
   const { t } = useTranslation()
   const formatDate = (value: string | null) => (value ? formatDateTime(new Date(value)) : '—')
@@ -48,6 +52,7 @@ export function RecordsTable({
     },
     {
       key: 'id',
+      sortKey: 'id',
       header: t('records.table.id'),
       minWidth: 160,
       cellClassName: 'font-semibold text-app',
@@ -55,6 +60,7 @@ export function RecordsTable({
     },
     {
       key: 'student',
+      sortKey: 'student',
       header: t('records.table.student'),
       minWidth: 180,
       render: (record) => (
@@ -66,6 +72,7 @@ export function RecordsTable({
     },
     {
       key: 'type',
+      sortKey: 'type',
       header: t('records.table.type'),
       minWidth: 150,
       align: 'center',
@@ -78,6 +85,7 @@ export function RecordsTable({
     },
     {
       key: 'location',
+      sortKey: 'location',
       header: t('records.table.location'),
       minWidth: 210,
       render: (record) => (
@@ -93,6 +101,7 @@ export function RecordsTable({
     },
     {
       key: 'effectiveDate',
+      sortKey: 'effectiveDate',
       header: t('records.table.effectiveDate'),
       minWidth: 170,
       align: 'center',
@@ -100,6 +109,7 @@ export function RecordsTable({
     },
     {
       key: 'expectedEndDate',
+      sortKey: 'expectedEndDate',
       header: t('records.table.expectedEnd'),
       minWidth: 150,
       align: 'center',
@@ -138,6 +148,7 @@ export function RecordsTable({
       minWidth={900}
       onRowClick={onSelect}
       isRowSelected={(record) => selectedId === record.id}
+      features={{ sorting: { enabled: true, mode: 'server', value: sort, onChange: onSortChange } }}
       pagination={{
         currentPage,
         pageSize,

@@ -20,6 +20,8 @@ export const iotIncidentApi = {
           roomCode: params.roomCode?.trim().toUpperCase() || null,
           status: params.status === 'all' ? null : (params.status ?? null),
           severity: params.severity === 'all' ? null : (params.severity ?? null),
+          sortBy: params.sortBy ?? null,
+          sortDirection: params.sortDirection ?? null,
         }),
       },
     )

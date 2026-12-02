@@ -56,6 +56,8 @@ export interface PaymentLedgerQuery {
   method?: PaymentMethod
   dateFrom?: string
   dateTo?: string
+  sortBy?: string
+  sortDirection?: 'asc' | 'desc'
 }
 
 /** Đã khớp (thành công) | Cần xử lý | Đã xử lý thủ công */

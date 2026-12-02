@@ -1,7 +1,7 @@
 import { KeyRound, Search, ShieldCheck } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { createActionsColumn, DataTable, Dropdown } from '../../../common/components'
-import type { DataTableColumn } from '../../../common/types'
+import type { DataTableColumn, DataTableSort } from '../../../common/types'
 import type { UserAccessDto } from '../api/access-control.api'
 
 const STAFF_ROLE_OPTIONS = [
@@ -20,6 +20,8 @@ type AccessControlUsersTableProps = {
   onUserGroupChange: (group: 'students' | 'staff') => void
   onPageChange: (page: number) => void
   onPageSizeChange: (size: number) => void
+  sort: DataTableSort
+  onSortChange: (sort: DataTableSort) => void
   onRoleChange: (user: UserAccessDto, role: string) => void
   onPermissions: (user: UserAccessDto) => void
   onStatusChange: (user: UserAccessDto) => void
@@ -36,6 +38,8 @@ export function AccessControlUsersTable({
   onUserGroupChange,
   onPageChange,
   onPageSizeChange,
+  sort,
+  onSortChange,
   onRoleChange,
   onPermissions,
   onStatusChange,
@@ -52,6 +56,7 @@ export function AccessControlUsersTable({
     },
     {
       key: 'fullName',
+      sortKey: 'fullName',
       header: 'Người dùng',
       minWidth: 190,
       cellClassName: 'whitespace-normal',
@@ -64,12 +69,14 @@ export function AccessControlUsersTable({
     },
     {
       key: 'username',
+      sortKey: 'username',
       header: 'Tài khoản',
       minWidth: 150,
       render: (user) => user.username,
     },
     {
       key: 'role',
+      sortKey: 'role',
       header: 'Vai trò',
       minWidth: 155,
       render: (user) =>
@@ -85,6 +92,7 @@ export function AccessControlUsersTable({
     },
     {
       key: 'permissions',
+      sortKey: 'permissions',
       header: 'Quyền hiệu lực',
       minWidth: 150,
       align: 'center',
@@ -97,6 +105,7 @@ export function AccessControlUsersTable({
     },
     {
       key: 'active',
+      sortKey: 'active',
       header: 'Trạng thái',
       minWidth: 140,
       align: 'center',
@@ -164,6 +173,9 @@ export function AccessControlUsersTable({
         getRowKey={(user) => user.id}
         emptyContent="Không tìm thấy người dùng phù hợp."
         minWidth={900}
+        features={{
+          sorting: { enabled: true, mode: 'server', value: sort, onChange: onSortChange },
+        }}
         pagination={{
           currentPage: page,
           pageSize,

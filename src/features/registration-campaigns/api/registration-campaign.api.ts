@@ -105,6 +105,8 @@ export type CampaignSearch = {
   status?: string
   fromDate?: string
   toDate?: string
+  sortBy?: string
+  sortDirection?: 'asc' | 'desc'
 }
 
 export function toCampaign(dto: CampaignDto): RegistrationCampaign {
