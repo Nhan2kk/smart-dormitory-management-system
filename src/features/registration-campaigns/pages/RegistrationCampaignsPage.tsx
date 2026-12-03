@@ -181,10 +181,6 @@ export function RegistrationCampaignsPage() {
       window.clearTimeout(timer)
     }
   }, [fromDate, keyword, notify, page, pageSize, refreshKey, sort, status, toDate, t])
-  useEffect(() => {
-    const timer = window.setInterval(() => setRefreshKey((value) => value + 1), 60_000)
-    return () => window.clearInterval(timer)
-  }, [])
 
   const reload = () => setRefreshKey((value) => value + 1)
   const openDetails = async (campaign: RegistrationCampaign) => {

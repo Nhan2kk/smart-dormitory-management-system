@@ -32,20 +32,14 @@ export function StudentSupportLauncher({ aiAllowed }: { aiAllowed: boolean }) {
     setPopup(kind)
     setMenu(false)
   }
+  // Giờ làm việc chỉ hiện trong menu nên chỉ tải khi mở menu.
   useEffect(() => {
-    if (!allowed) return
+    if (!allowed || !menu) return
     void supportChatApi
       .info()
       .then(setInfo)
       .catch(() => undefined)
-    const id = setInterval(() => {
-      void supportChatApi
-        .info()
-        .then(setInfo)
-        .catch(() => undefined)
-    }, 60000)
-    return () => clearInterval(id)
-  }, [allowed])
+  }, [allowed, menu])
   useEffect(() => {
     if (allowed && search.get('supportChat') === '1') {
       const timer = setTimeout(() => {

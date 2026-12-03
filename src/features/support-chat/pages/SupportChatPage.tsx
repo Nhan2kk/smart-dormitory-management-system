@@ -85,9 +85,6 @@ export function SupportChatPage() {
       if (document.visibilityState === 'visible') load()
     }
     document.addEventListener('visibilitychange', visible)
-    const id = setInterval(() => {
-      if (document.visibilityState === 'visible') load()
-    }, 60000)
     const disconnect = connectSupportChat(
       session.accessToken,
       load,
@@ -101,7 +98,6 @@ export function SupportChatPage() {
     )
     return () => {
       active = false
-      clearInterval(id)
       disconnect()
       document.removeEventListener('visibilitychange', visible)
     }
