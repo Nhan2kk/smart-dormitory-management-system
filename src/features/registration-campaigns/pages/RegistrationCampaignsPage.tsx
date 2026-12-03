@@ -34,7 +34,8 @@ import {
   type QuotaUsage,
 } from '../api/registration-campaign.api'
 import { RegistrationCampaignTable } from '../components/RegistrationCampaignTable'
-import { CampaignReminderSettings } from '../components/CampaignReminderSettings'
+// Tạm ẩn nút "Cấu hình thời gian thông báo": muốn hiện lại thì bỏ ghi chú 4 chỗ có CampaignReminderSettings / showReminders.
+// import { CampaignReminderSettings } from '../components/CampaignReminderSettings'
 import { CAMPAIGN_STATUS_CLASS } from '../constants'
 import { ALL_AUDIENCE_CODE, cohortLabel, cohortOptions } from '../utils/cohort'
 import { formatDateTime } from '../../../common/utils/date'
@@ -81,7 +82,7 @@ export function RegistrationCampaignsPage() {
   const [sort, setSort] = useState<DataTableSort>(null)
   const [selected, setSelected] = useState<RegistrationCampaign | null>(null)
   const [showCreate, setShowCreate] = useState(false)
-  const [showReminders, setShowReminders] = useState(false)
+  // const [showReminders, setShowReminders] = useState(false)
   const [editing, setEditing] = useState<RegistrationCampaign | null>(null)
   // "Tạo đợt kỳ sau": form tạo đợt điền sẵn tham số gợi ý của đợt nguồn.
   const [nextPrefill, setNextPrefill] = useState<NextCampaignSuggestion | null>(null)
@@ -283,11 +284,11 @@ export function RegistrationCampaignsPage() {
             setPage(1)
           }}
           placeholder={t('registrationCampaign.filters.search')}
-          actions={
-            <Button variant="secondary" onClick={() => setShowReminders(true)}>
-              {t('registrationCampaign.reminderSettings.open')}
-            </Button>
-          }
+          // actions={
+          //   <Button variant="secondary" onClick={() => setShowReminders(true)}>
+          //     {t('registrationCampaign.reminderSettings.open')}
+          //   </Button>
+          // }
           hideActiveChips
           filters={{ status, fromDate, toDate }}
           defaultFilters={{ status: 'open', fromDate: '', toDate: '' }}
@@ -386,7 +387,7 @@ export function RegistrationCampaignsPage() {
         )}
       </section>
 
-      {showReminders && <CampaignReminderSettings onClose={() => setShowReminders(false)} />}
+      {/* {showReminders && <CampaignReminderSettings onClose={() => setShowReminders(false)} />} */}
       {selected && (
         <DetailsModal
           campaign={selected}
