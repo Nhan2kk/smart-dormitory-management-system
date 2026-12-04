@@ -24,6 +24,7 @@ const NUMBER = '([\\d.,]+)'
 const FIXED_TEXTS: Record<string, string> = {
   // Thông báo đăng ký KTX
   'Đăng ký KTX đã được ghi nhận': 'registrationSubmitted',
+  'Ban quản lý đã đăng ký KTX cho bạn': 'registrationByStaff',
   'Đăng ký KTX đã được hủy': 'registrationCancelled',
   'Bạn đã hủy đăng ký KTX.': 'registrationCancelledContent',
   'Đăng ký KTX thành công': 'registrationApproved',
@@ -161,6 +162,11 @@ const RULES: Rule[] = [
       severity: t(`iotIncidents.severities.${m[1]}`, { defaultValue: m[1] }),
       score: Math.round(Number(m[2].replace(',', '.')) * 100),
     }),
+  },
+  {
+    pattern: /^(.+ · Phòng .+)\. Vui lòng thanh toán trước (.+)\.$/,
+    key: 'registrationByStaffContent',
+    params: (m) => ({ place: m[1], date: m[2] }),
   },
   {
     pattern: /^Vui lòng thanh toán trước (.+)\.$/,

@@ -1,10 +1,11 @@
-import { UserRoundCheck } from 'lucide-react'
+import { QrCode, UserRoundCheck } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { DataTable, createActionsColumn } from '../../../common/components'
 import type {
   DataTableColumn,
   DataTableSort,
   RegistrationRepresentativeRow,
+  RowAction,
 } from '../../../common/types'
 import { formatMonths, formatYmd } from '../../../common/utils/stayTerm'
 export function RegistrationApplicationsTable({
@@ -15,11 +16,13 @@ export function RegistrationApplicationsTable({
   loading,
   busy,
   canAssign,
+  canCollect,
   onPage,
   onSize,
   sort,
   onSortChange,
   onAssign,
+  onCollect,
 }: {
   rows: RegistrationRepresentativeRow[]
   total: number
@@ -28,13 +31,40 @@ export function RegistrationApplicationsTable({
   loading: boolean
   busy: boolean
   canAssign: boolean
+  /** Thu tiền đơn chờ thanh toán tại quầy. */
+  canCollect: boolean
   onPage: (page: number) => void
   onSize: (size: number) => void
   sort: DataTableSort
   onSortChange: (sort: DataTableSort) => void
   onAssign: (row: RegistrationRepresentativeRow) => void
+  onCollect: (row: RegistrationRepresentativeRow) => void
 }) {
   const { t } = useTranslation()
+  const assignAction = (r: RegistrationRepresentativeRow): RowAction => ({
+    key: 'representative',
+    label: t(
+      r.representativeId === r.studentId
+        ? 'registrationApplications.isRepresentative'
+        : 'registrationApplications.chooseRepresentative',
+    ),
+    icon: UserRoundCheck,
+    onClick: () => onAssign(r),
+    disabled: busy || !r.currentResident || r.representativeId === r.studentId,
+    disabledReason: t(
+      !r.currentResident
+        ? 'registrationApplications.onlyResidents'
+        : 'registrationApplications.isRepresentative',
+    ),
+  })
+  const collectAction = (r: RegistrationRepresentativeRow): RowAction => ({
+    key: 'collect',
+    label: t('registrationApplications.desk.collect'),
+    icon: QrCode,
+    onClick: () => onCollect(r),
+    disabled: r.status !== 'pending_payment',
+    disabledReason: t('registrationApplications.desk.notPending'),
+  })
   const columns: DataTableColumn<RegistrationRepresentativeRow>[] = [
     {
       key: 'index',
@@ -127,27 +157,13 @@ export function RegistrationApplicationsTable({
             : 'registrationApplications.notResident',
         ),
     },
-    ...(canAssign
+    ...(canAssign || canCollect
       ? [
           createActionsColumn<RegistrationRepresentativeRow>({
             header: t('registrationApplications.actions'),
             getActions: (r) => [
-              {
-                key: 'representative',
-                label: t(
-                  r.representativeId === r.studentId
-                    ? 'registrationApplications.isRepresentative'
-                    : 'registrationApplications.chooseRepresentative',
-                ),
-                icon: UserRoundCheck,
-                onClick: () => onAssign(r),
-                disabled: busy || !r.currentResident || r.representativeId === r.studentId,
-                disabledReason: t(
-                  !r.currentResident
-                    ? 'registrationApplications.onlyResidents'
-                    : 'registrationApplications.isRepresentative',
-                ),
-              },
+              ...(canAssign ? [assignAction(r)] : []),
+              ...(canCollect ? [collectAction(r)] : []),
             ],
           }),
         ]

@@ -18,6 +18,7 @@ export const PERMISSIONS = {
   RESIDENCY_READ: 'ho_so_cu_tru.xem',
   REGISTRATION_READ: 'dang_ky.xem',
   REGISTRATION_PROCESS: 'dang_ky.xu_ly',
+  REGISTRATION_DESK: 'dang_ky.dang_ky_ho',
   REGISTRATION_CAMPAIGN_READ: 'dot_dang_ky.xem',
   REGISTRATION_CAMPAIGN_MANAGE: 'dot_dang_ky.quan_ly',
   CHECK_IN_READ: 'nhan_phong.xem',

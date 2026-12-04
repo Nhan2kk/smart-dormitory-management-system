@@ -1,8 +1,10 @@
+import { UserPlus } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
 import { useAuthStore } from '../../../app/store/auth.store'
 import {
+  Button,
   ConfirmDialog,
   PageSkeleton,
   SearchSelect,
@@ -17,11 +19,14 @@ import { getErrorMessage } from '../../../common/services/interceptor'
 import { localizeSystemText } from '../../../common/utils/system-text'
 import type {
   DataTableSort,
+  RegistrationRecord,
   RegistrationRepresentativeOptions,
   RegistrationRepresentativeRow,
 } from '../../../common/types'
 import { sortQuery } from '../../../common/utils/search-body'
 import { registrationApplicationsApi } from '../api/registration-applications.api'
+import { DeskPaymentDialog, type DeskPayment } from '../components/DeskPaymentDialog'
+import { DeskRegistrationDialog } from '../components/DeskRegistrationDialog'
 import { RegistrationApplicationsTable } from '../components/RegistrationApplicationsTable'
 import { useFirstLoad } from '../../../common/hooks/useFirstLoad'
 export function RegistrationApplicationsPage() {
@@ -29,6 +34,9 @@ export function RegistrationApplicationsPage() {
   const { notify } = useAppStore()
   const { user } = useAuthStore()
   const canAssign = hasPermission(user, PERMISSIONS.REGISTRATION_PROCESS)
+  const canRegister = hasPermission(user, PERMISSIONS.REGISTRATION_DESK)
+  const [registering, setRegistering] = useState(false)
+  const [payment, setPayment] = useState<DeskPayment | null>(null)
   const [optionsLoading, setOptionsLoading] = useState(true)
   const [options, setOptions] = useState<RegistrationRepresentativeOptions>({
     campaigns: [],
@@ -120,6 +128,19 @@ export function RegistrationApplicationsPage() {
       setBusy(false)
     }
   }
+  /** Hiện đơn vừa tạo trong danh sách (lọc theo đợt của đơn) và mở QR để thu tiền. */
+  const handleRegistered = (registration: RegistrationRecord) => {
+    setRegistering(false)
+    setKeyword('')
+    setFilters({ campaign: registration.campaignId, room: '' })
+    setPage(1)
+    setPayment({
+      registrationId: registration.id,
+      room: registration.roomCode,
+      bed: registration.bedCode,
+    })
+    notify(t('registrationApplications.desk.registered'), 'success')
+  }
   // Lần tải đầu đã xong; trước đó cả trang là khung chờ.
   const ready = useFirstLoad(loading)
   if (!ready)
@@ -136,7 +157,19 @@ export function RegistrationApplicationsPage() {
         <h1 className="text-app text-[22px] font-semibold">
           {t('registrationApplications.title')}
         </h1>
-        <RefreshButton onClick={() => void load()} loading={loading} />
+        <div className="flex items-center gap-2">
+          {canRegister && (
+            <Button
+              variant="sidebar"
+              className="inline-flex items-center gap-2"
+              onClick={() => setRegistering(true)}
+            >
+              <UserPlus size={16} />
+              {t('registrationApplications.desk.title')}
+            </Button>
+          )}
+          <RefreshButton onClick={() => void load()} loading={loading} />
+        </div>
       </header>
       <div className="border-app-border bg-surface flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border">
         <SearchToolbar<{ campaign: string; room: string }>
@@ -220,6 +253,7 @@ export function RegistrationApplicationsPage() {
           loading={loading}
           busy={busy}
           canAssign={canAssign}
+          canCollect={canRegister}
           onPage={setPage}
           onSize={(next) => {
             setSize(next)
@@ -234,8 +268,24 @@ export function RegistrationApplicationsPage() {
             if (row.representativeId) setSelection(row)
             else void assign(row, false)
           }}
+          onCollect={(row) =>
+            setPayment({ registrationId: row.id, room: row.roomCode, bed: row.bedCode })
+          }
         />
       </div>
+      {registering && (
+        <DeskRegistrationDialog
+          onClose={() => setRegistering(false)}
+          onRegistered={handleRegistered}
+        />
+      )}
+      {payment && (
+        <DeskPaymentDialog
+          payment={payment}
+          onClose={() => setPayment(null)}
+          onPaid={() => void load()}
+        />
+      )}
       <ConfirmDialog
         open={!!selection}
         title={t('registrationApplications.confirmTitle')}
