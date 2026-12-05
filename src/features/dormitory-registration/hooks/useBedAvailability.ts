@@ -42,6 +42,7 @@ export function useBedAvailability({
   const [counts, setCounts] = useState<BedAvailabilityCounts | null>(null)
   const [preBookable, setPreBookable] = useState<Record<string, string>>({})
   const preBookableRef = useRef<Record<string, string>>({})
+  const termGendersRef = useRef(false)
   const campaignIdRef = useRef(campaignId)
   const snapshotTimerRef = useRef<number | null>(null)
   const [heldBedIds, setHeldBedIds] = useState<Set<string>>(() => new Set())
@@ -68,6 +69,7 @@ export function useBedAvailability({
     const snapshot = await registrationApi.getAvailability(campaignIdRef.current)
     setCounts({ rooms: snapshot.rooms, floors: snapshot.floors, buildings: snapshot.buildings })
     preBookableRef.current = snapshot.preBookableBeds ?? {}
+    termGendersRef.current = Boolean(snapshot.termGenders)
     setPreBookable(preBookableRef.current)
     setHeldBedIds(new Set(snapshot.heldBedIds))
     if (lastOpRef.current === 'hold') updateHold(snapshot.myHold)
@@ -83,10 +85,14 @@ export function useBedAvailability({
           ? {
               rooms: { ...prev.rooms, [event.roomId]: event.roomAvailable },
               floors: { ...prev.floors, [event.floorId]: event.floorAvailable },
-              buildings: {
-                ...prev.buildings,
-                [event.buildingId]: event.buildingAvailable[buildingKey] ?? 0,
-              },
+              // Kỳ có giới tính riêng: số theo tòa trong sự kiện tính theo giới tính hiện tại → giữ số của
+              // ảnh chụp, ảnh chụp tải lại ngay sau đây.
+              buildings: termGendersRef.current
+                ? prev.buildings
+                : {
+                    ...prev.buildings,
+                    [event.buildingId]: event.buildingAvailable[buildingKey] ?? 0,
+                  },
             }
           : prev,
       )
@@ -105,8 +111,12 @@ export function useBedAvailability({
         updateHold(null)
       }
       onEventRef.current?.(event)
-      // Số chỗ trong sự kiện không gồm giường đặt trước: tải lại ảnh chụp (gộp nhiều sự kiện liền nhau).
-      if (Object.keys(preBookableRef.current).length && snapshotTimerRef.current === null) {
+      // Số chỗ trong sự kiện không gồm giường đặt trước và không theo giới tính của kỳ: tải lại ảnh chụp
+      // (gộp nhiều sự kiện liền nhau).
+      if (
+        (Object.keys(preBookableRef.current).length || termGendersRef.current) &&
+        snapshotTimerRef.current === null
+      ) {
         snapshotTimerRef.current = window.setTimeout(() => {
           snapshotTimerRef.current = null
           void reload().catch(() => undefined)

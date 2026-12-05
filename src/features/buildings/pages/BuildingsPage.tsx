@@ -38,6 +38,7 @@ import { useBuildings } from '../hooks/useBuildings'
 import { buildingApi, type BuildingGenderValue, type FloorGenderValue } from '../api/building.api'
 import { floorApi } from '../../floors/api/floor.api'
 import { BuildingTable } from '../components/BuildingTable'
+import { TermFloorGenderSection } from '../components/TermFloorGenderSection'
 import { useFirstLoad } from '../../../common/hooks/useFirstLoad'
 
 // ─── Helpers ───────────────────────────────────────────────────────────────
@@ -464,6 +465,9 @@ function BuildingDetailPanel({
             </div>
           )}
         </div>
+
+        {/* Phân khu giới tính cho kỳ lưu trú sắp tới */}
+        <TermFloorGenderSection buildingId={building.id} />
 
         {/* Status toggle */}
         <PermissionGate permission={PERMISSIONS.BUILDING_MANAGE}>

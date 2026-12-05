@@ -22,6 +22,11 @@ export interface BedAvailabilitySnapshot {
   at: string
   /** Giường đang có người nhưng đặt trước được cho kỳ của đợt: bedId → ngày trống (yyyy-MM-dd). */
   preBookableBeds?: Record<string, string>
+  /**
+   * Kỳ của đợt có tầng đặt giới tính riêng: số theo tòa trong sự kiện realtime vẫn theo giới tính hiện tại,
+   * nên không dùng mà tải lại ảnh chụp.
+   */
+  termGenders?: boolean
 }
 
 /** Sự kiện `/topic/registration/beds`. */

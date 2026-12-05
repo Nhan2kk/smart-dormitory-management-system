@@ -363,6 +363,22 @@ export function DormRegistrationPage() {
     }
   }, [notify])
 
+  // Giới tính tòa/tầng theo kỳ lưu trú của đợt đang đăng ký (kỳ sau có thể phân khu khác kỳ hiện tại).
+  const activeCampaignId = activeCampaign?.id ?? null
+  useEffect(() => {
+    if (!activeCampaignId) return
+    let cancelled = false
+    buildingApi
+      .getAvailableForStudent({ size: 100, status: 'active', campaignId: activeCampaignId })
+      .then((res) => {
+        if (!cancelled) setBuildings(sortBuildings(res.content.map(mapBuilding)))
+      })
+      .catch((e: unknown) => notify(getErrorMessage(e), 'error'))
+    return () => {
+      cancelled = true
+    }
+  }, [activeCampaignId, notify])
+
   // Campaign state is computed by the server clock, so re-ask it when the current
   // window ends (open -> closed, or upcoming -> open) instead of trusting local time.
   const campaignBoundary = campaignState?.campaign
@@ -422,7 +438,11 @@ export function DormRegistrationPage() {
     }
     let cancelled = false
     floorApi
-      .getAvailableForStudent({ buildingId: displayBuilding.id, size: 100 })
+      .getAvailableForStudent({
+        buildingId: displayBuilding.id,
+        size: 100,
+        campaignId: activeCampaignId,
+      })
       .then((res) => {
         if (!cancelled)
           setFloorsForBuilding(
@@ -433,7 +453,7 @@ export function DormRegistrationPage() {
     return () => {
       cancelled = true
     }
-  }, [displayBuilding, genderAllowed, notify])
+  }, [activeCampaignId, displayBuilding, genderAllowed, notify])
 
   useEffect(() => {
     if (!displayFloor) {

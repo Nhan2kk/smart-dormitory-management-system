@@ -9,6 +9,40 @@ export type BuildingGenderValue = 'male' | 'female' | 'by_floor'
 /** Phân khu của 1 tầng: 'none' = không phân khu. */
 export type FloorGenderValue = 'male' | 'female' | 'none'
 
+/** Giới tính của tầng trong một kỳ: 'default' = theo giới tính hiện tại của tầng. */
+export type TermFloorGenderValue = FloorGenderValue | 'default'
+
+export interface TermGenderStayTerm {
+  id: string
+  code: string
+  name: string
+  startDate: string
+  endDate: string
+}
+
+export interface TermFloorGenders {
+  stayTermId: string
+  stayTermName: string
+  startDate: string
+  endDate: string
+  /** Kỳ đã bắt đầu: không chỉnh theo kỳ được nữa. */
+  started: boolean
+  buildingId: string
+  buildingName: string
+  floors: {
+    floorId: string
+    floorName: string
+    /** Giới tính hiện tại của tầng. */
+    defaultGender: 'male' | 'female' | null
+    /** Giới tính đặt riêng cho kỳ; null = theo hiện tại. */
+    termGender: FloorGenderValue | null
+    /** Giới tính áp dụng trong kỳ. */
+    gender: 'male' | 'female' | null
+    /** Số đơn đang giữ chỗ của kỳ trên tầng. */
+    registrations: number
+  }[]
+}
+
 export interface BuildingCreateBody {
   name: string
   status?: 'active' | 'inactive'
@@ -29,6 +63,8 @@ export interface BuildingQuery {
   size?: number
   keyword?: string
   status?: 'active' | 'inactive' | ''
+  /** API sinh viên: đợt đang đăng ký — giới tính tòa trả về theo kỳ lưu trú của đợt. */
+  campaignId?: string | null
   sortBy?: string
   sortDirection?: 'asc' | 'desc'
 }
@@ -70,6 +106,33 @@ export const buildingApi = {
     return httpClient<BuildingRecord>('/management/buildings/floor-genders', {
       method: 'POST',
       body: JSON.stringify({ buildingId, floors }),
+    })
+  },
+
+  /** Kỳ lưu trú chưa bắt đầu, để đặt giới tính theo kỳ. */
+  async getTermGenderStayTerms(): Promise<TermGenderStayTerm[]> {
+    return httpClient<TermGenderStayTerm[]>('/management/buildings/term-floor-genders/terms', {
+      method: 'POST',
+    })
+  },
+
+  /** Giới tính các tầng của tòa trong một kỳ lưu trú. */
+  async getTermFloorGenders(stayTermId: string, buildingId: string): Promise<TermFloorGenders> {
+    return httpClient<TermFloorGenders>('/management/buildings/term-floor-genders', {
+      method: 'POST',
+      body: JSON.stringify({ stayTermId, buildingId }),
+    })
+  },
+
+  /** Đặt giới tính các tầng của tòa cho kỳ chưa bắt đầu ('default' = theo giới tính hiện tại của tầng). */
+  async updateTermFloorGenders(
+    stayTermId: string,
+    buildingId: string,
+    floors: { floorId: string; gender: TermFloorGenderValue }[],
+  ): Promise<TermFloorGenders> {
+    return httpClient<TermFloorGenders>('/management/buildings/term-floor-genders/update', {
+      method: 'POST',
+      body: JSON.stringify({ stayTermId, buildingId, floors }),
     })
   },
 

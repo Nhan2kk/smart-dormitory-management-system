@@ -29,6 +29,8 @@ export interface FloorQuery {
   status?: string
   /** 'male' | 'female' | 'none' (chưa phân khu); bỏ trống = tất cả. */
   gender?: string
+  /** API sinh viên: đợt đang đăng ký — giới tính tầng trả về theo kỳ lưu trú của đợt. */
+  campaignId?: string | null
   sortBy?: string
   sortDirection?: 'asc' | 'desc'
 }
