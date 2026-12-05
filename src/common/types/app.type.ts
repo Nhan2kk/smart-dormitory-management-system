@@ -90,6 +90,7 @@ export type AppRoutePath =
   | '/requests/refund-logs'
   | '/requests/support-maintenance'
   | '/registrations/campaigns'
+  | '/registrations/stay-terms'
   | '/registrations/applications'
   | '/settings/access-control'
   | '/settings/audit-logs'

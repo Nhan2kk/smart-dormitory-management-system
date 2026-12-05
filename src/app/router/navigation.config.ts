@@ -19,6 +19,7 @@ import {
   LogOut,
   Wrench,
   CalendarCog,
+  CalendarRange,
   ListChecks,
   Settings,
   Settings2,
@@ -103,6 +104,26 @@ export const MAIN_NAVIGATION: (SidebarNavigationItem & { path: AppRoutePath })[]
     path: ROUTE_PATHS.registrationApplications,
     icon: ListChecks,
     children: [
+      {
+        id: 'stay-terms',
+        labelKey: 'common.stayTerms',
+        path: ROUTE_PATHS.stayTerms,
+        icon: CalendarRange,
+        anyPermissions: [
+          PERMISSIONS.REGISTRATION_CAMPAIGN_READ,
+          PERMISSIONS.REGISTRATION_CAMPAIGN_MANAGE,
+        ],
+      },
+      {
+        id: 'registration-campaigns',
+        labelKey: 'common.registrationCampaigns',
+        path: ROUTE_PATHS.registrationCampaigns,
+        icon: CalendarCog,
+        anyPermissions: [
+          PERMISSIONS.REGISTRATION_CAMPAIGN_READ,
+          PERMISSIONS.REGISTRATION_CAMPAIGN_MANAGE,
+        ],
+      },
       {
         id: 'registration-applications',
         labelKey: 'common.registrationApplications',
@@ -312,16 +333,6 @@ export const MAIN_NAVIGATION: (SidebarNavigationItem & { path: AppRoutePath })[]
         path: ROUTE_PATHS.accessControl,
         icon: ShieldCheck,
         permission: PERMISSIONS.ACCESS_CONTROL_MANAGE,
-      },
-      {
-        id: 'registration-campaigns',
-        labelKey: 'common.registrationCampaigns',
-        path: ROUTE_PATHS.registrationCampaigns,
-        icon: CalendarCog,
-        anyPermissions: [
-          PERMISSIONS.REGISTRATION_CAMPAIGN_READ,
-          PERMISSIONS.REGISTRATION_CAMPAIGN_MANAGE,
-        ],
       },
       {
         id: 'utility-tariff',

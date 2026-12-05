@@ -43,6 +43,7 @@ import { RoomCheckoutRequestsPage } from '../../features/room-checkout-requests'
 import { SupportMaintenanceRequestsPage } from '../../features/support-maintenance-requests'
 import { StudentRequestsPage } from '../../features/student-requests'
 import { RegistrationCampaignsPage } from '../../features/registration-campaigns'
+import { StayTermsPage } from '../../features/stay-terms'
 import { AccessControlPage } from '../../features/access-control'
 import { AuditLogsPage } from '../../features/audit-logs'
 import { ObservabilityPage } from '../../features/observability'
@@ -313,6 +314,10 @@ export const appRoutes: RouteObject[] = [
                           {
                             path: ROUTE_SEGMENTS.registrationCampaigns,
                             Component: RegistrationCampaignsPage,
+                          },
+                          {
+                            path: ROUTE_SEGMENTS.stayTerms,
+                            Component: StayTermsPage,
                           },
                         ],
                       },
