@@ -84,6 +84,9 @@ export function RegistrationCampaignTable({
       render: (item) =>
         item.stayStartDate && item.stayEndDate ? (
           <span>
+            {item.stayTermName && (
+              <span className="text-app block text-xs font-semibold">{item.stayTermName}</span>
+            )}
             {formatYmd(item.stayStartDate)} – {formatYmd(item.stayEndDate)}
             <span className="text-app-muted block text-xs">
               {t('registrationCampaign.stayTerm.months', {

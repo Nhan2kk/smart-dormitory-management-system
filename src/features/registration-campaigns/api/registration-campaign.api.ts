@@ -24,11 +24,12 @@ export type CampaignSaveBody = {
   version?: number
   /** Chỉ tiêu theo tòa — bắt buộc cho từng tòa khi scopeType = SELECTED_BUILDINGS. */
   buildingQuotas: Array<{ buildingId: string; quota: number }>
-  /** Kỳ lưu trú cố định (yyyy-MM-dd); ngày kết thúc kỳ tính là ngày ở. */
+  /** Kỳ lưu trú của đợt (bắt buộc); một kỳ có nhiều đợt đăng ký. */
+  stayTermId: string
+  /** Ngày bắt đầu ở của đợt (yyyy-MM-dd), nằm trong kỳ; mặc định ngày đầu kỳ. */
   stayStartDate: string
+  /** Luôn là ngày cuối kỳ (backend tự lấy theo kỳ); ngày kết thúc tính là ngày ở. */
   stayEndDate: string
-  /** true khi người dùng đã xác nhận lưu dù kỳ lưu trú trùng đợt khác. */
-  confirmOverlap?: boolean
 }
 
 /** Tham số gợi ý cho đợt kỳ sau (POST /{id}/next-suggestion). */
@@ -90,6 +91,9 @@ type CampaignDto = Omit<
   stayMonths: number | null
   stayStatus: RegistrationCampaign['stayStatus']
   warnings: string[] | null
+  stayTermId: string | null
+  stayTermCode: string | null
+  stayTermName: string | null
   audiences: Array<
     Omit<CampaignSaveBody['audiences'][number], 'checkInStart' | 'checkInEnd'> & {
       checkInStart: string | null
@@ -144,6 +148,9 @@ export function toCampaign(dto: CampaignDto): RegistrationCampaign {
     stayMonths: dto.stayMonths ?? null,
     stayStatus: dto.stayStatus ?? null,
     warnings: dto.warnings ?? [],
+    stayTermId: dto.stayTermId ?? null,
+    stayTermCode: dto.stayTermCode ?? null,
+    stayTermName: dto.stayTermName ?? null,
   }
 }
 

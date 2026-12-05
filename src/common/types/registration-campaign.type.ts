@@ -42,6 +42,10 @@ export type RegistrationCampaign = {
   stayStatus?: StayTermStatus | null
   /** Cảnh báo không chặn lưu (vd ngày bắt đầu kỳ 29–31). */
   warnings?: string[]
+  /** Kỳ lưu trú chứa đợt (null với dữ liệu chưa gắn kỳ). */
+  stayTermId?: string | null
+  stayTermCode?: string | null
+  stayTermName?: string | null
 }
 
 export type StudentCampaignAudience = {

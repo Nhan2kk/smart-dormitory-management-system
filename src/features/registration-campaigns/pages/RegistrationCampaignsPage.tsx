@@ -23,7 +23,13 @@ import {
   SkeletonTablePanel,
   RefreshButton,
 } from '../../../common/components'
-import type { BuildingRecord, DataTableSort, RegistrationCampaign } from '../../../common/types'
+import type {
+  BuildingRecord,
+  DataTableSort,
+  RegistrationCampaign,
+  StayTerm,
+} from '../../../common/types'
+import { stayTermApi } from '../../stay-terms/api/stay-term.api'
 import { sortQuery } from '../../../common/utils/search-body'
 import { buildingApi } from '../../buildings/api/building.api'
 import {
@@ -632,11 +638,11 @@ function DetailsModal({
               <div>
                 <Detail
                   label={t('registrationCampaign.stayTerm.label')}
-                  value={stayTermText(
+                  value={`${campaign.stayTermName ? `${campaign.stayTermName} · ` : ''}${stayTermText(
                     campaign,
                     (count) => t('registrationCampaign.stayTerm.months', { count }),
                     locale,
-                  )}
+                  )}`}
                 />
                 {campaign.stayStatus && (
                   <span
@@ -834,6 +840,7 @@ function CreateCampaignModal({
           buildingQuotas: suggestion.buildingQuotas.map((item) => ({ ...item, buildingName: '' })),
           stayStartDate: suggestion.stayStartDate,
           stayEndDate: suggestion.stayEndDate,
+          stayTermId: suggestion.stayTermId,
           audiences: suggestion.audiences.map((audience) => ({
             id: audience.audienceCode,
             code: audience.audienceCode,
@@ -871,9 +878,19 @@ function CreateCampaignModal({
   const [quota, setQuota] = useState(initial?.quota ?? 0)
   const [description, setDescription] = useState(initial?.description ?? '')
   const [checkInInstructions, setCheckInInstructions] = useState(initial?.checkInInstructions ?? '')
-  // Kỳ lưu trú cố định của đợt; số tháng N do hệ thống tính (ngày kết thúc kỳ tính là ngày ở).
+  // Đợt thuộc một kỳ lưu trú: ngày bắt đầu ở nằm trong kỳ (mặc định đầu kỳ), ngày kết thúc = cuối kỳ.
+  // Số tháng N do hệ thống tính (ngày kết thúc kỳ tính là ngày ở).
+  const [stayTerms, setStayTerms] = useState<StayTerm[] | null>(null)
+  const [stayTermId, setStayTermId] = useState(initial?.stayTermId ?? '')
   const [stayStartDate, setStayStartDate] = useState(initial?.stayStartDate ?? '')
-  const [stayEndDate, setStayEndDate] = useState(initial?.stayEndDate ?? '')
+  const selectedTerm = stayTerms?.find((term) => term.id === stayTermId) ?? null
+  const stayEndDate = selectedTerm?.endDate ?? initial?.stayEndDate ?? ''
+  const chooseTerm = (id: string) => {
+    setStayTermId(id)
+    const term = stayTerms?.find((item) => item.id === id)
+    if (term && (!stayStartDate || stayStartDate < term.startDate || stayStartDate > term.endDate))
+      setStayStartDate(term.startDate)
+  }
   const stayMonths =
     stayStartDate && stayEndDate ? monthsInclusive(stayStartDate, stayEndDate) : null
   // Mỗi dòng là 1 khóa (năm học nhập học) được đăng ký, có chỉ tiêu riêng; hoặc 1 dòng "ALL" cho mọi
@@ -958,10 +975,25 @@ function CreateCampaignModal({
   ]
   const [buildings, setBuildings] = useState<BuildingRecord[]>([])
   const [saving, setSaving] = useState(false)
-  const [overlapPrompt, setOverlapPrompt] = useState<{
-    message: string
-    body: CampaignSaveBody
-  } | null>(null)
+  useEffect(() => {
+    let active = true
+    stayTermApi
+      .all()
+      .then((terms) => {
+        if (active) setStayTerms(terms)
+      })
+      .catch((cause) => {
+        if (!active) return
+        setStayTerms([])
+        notify(
+          cause instanceof Error ? cause.message : t('stayTermPage.messages.loadError'),
+          'error',
+        )
+      })
+    return () => {
+      active = false
+    }
+  }, [notify, t])
   useEffect(() => {
     let active = true
     buildingApi
@@ -980,8 +1012,14 @@ function CreateCampaignModal({
   /** Lỗi đầu tiên của form (báo bằng toast khi lưu), hoặc rỗng nếu hợp lệ. */
   const firstError = (): string => {
     const m = (key: string) => t(`registrationCampaign.messages.${key}`)
+    if (!stayTermId) return t('registrationCampaign.stayTerm.errors.noTerm')
     if (!name.trim() || !registrationStart || !registrationEnd || !stayStartDate || !stayEndDate)
       return m('invalidForm')
+    if (
+      selectedTerm &&
+      (stayStartDate < selectedTerm.startDate || stayStartDate > selectedTerm.endDate)
+    )
+      return t('registrationCampaign.stayTerm.errors.startOutsideTerm')
     if (stayEndDate <= stayStartDate)
       return t('registrationCampaign.stayTerm.errors.endBeforeStart')
     if (stayMonths !== null && stayMonths < 1)
@@ -1046,21 +1084,14 @@ function CreateCampaignModal({
         }
       }),
       description,
+      stayTermId,
       stayStartDate,
       stayEndDate,
     }
-    await persist(body)
-  }
-
-  const persist = async (body: CampaignSaveBody) => {
     setSaving(true)
     try {
       await onSave(body)
     } catch (cause) {
-      if ((cause as { code?: string }).code === 'RB04_CONFIRM_REQUIRED' && cause instanceof Error) {
-        setOverlapPrompt({ message: cause.message, body })
-        return
-      }
       notify(
         cause instanceof Error ? cause.message : t('registrationCampaign.messages.saveError'),
         'error',
@@ -1073,23 +1104,6 @@ function CreateCampaignModal({
   // Không đóng khi bấm ra ngoài: form dài, đóng nhầm là mất hết dữ liệu đã nhập.
   return (
     <div className="mobile-overlay fixed inset-0 z-50 grid place-items-center p-4">
-      <ConfirmDialog
-        open={overlapPrompt !== null}
-        tone="warning"
-        title={t('registrationCampaign.overlap.title')}
-        message={t('registrationCampaign.overlap.message', {
-          detail: overlapPrompt?.message ?? '',
-        })}
-        confirmLabel={t('registrationCampaign.overlap.confirm')}
-        cancelLabel={t('common.cancel')}
-        loading={saving}
-        onCancel={() => setOverlapPrompt(null)}
-        onConfirm={async () => {
-          const pending = overlapPrompt
-          setOverlapPrompt(null)
-          if (pending) await persist({ ...pending.body, confirmOverlap: true })
-        }}
-      />
       <form
         className="border-app-border bg-surface flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-xl border shadow-2xl"
         onSubmit={(event) => {
@@ -1156,6 +1170,22 @@ function CreateCampaignModal({
             <h3 className="text-app text-sm font-semibold">
               {t('registrationCampaign.form.timeSection')}
             </h3>
+            <Field label={t('registrationCampaign.stayTerm.select')} required>
+              <Dropdown
+                value={stayTermId}
+                onChange={chooseTerm}
+                placeholder={t('registrationCampaign.stayTerm.selectPlaceholder')}
+                options={(stayTerms ?? [])
+                  .filter((term) => term.status !== 'ENDED' || term.id === stayTermId)
+                  .map((term) => ({
+                    value: term.id,
+                    label: `${term.name} (${formatYmd(term.startDate)} – ${formatYmd(term.endDate)})`,
+                  }))}
+              />
+            </Field>
+            {stayTerms !== null && stayTerms.length === 0 && (
+              <p className="text-warning text-xs">{t('registrationCampaign.stayTerm.noTerms')}</p>
+            )}
             <div className="grid gap-3 sm:grid-cols-2">
               <Field label={t('registrationCampaign.table.fromDate')} required>
                 <DateTimePicker
@@ -1167,22 +1197,26 @@ function CreateCampaignModal({
               <Field label={t('registrationCampaign.table.toDate')} required>
                 <DateTimePicker
                   min={registrationStart || nowInput}
+                  max={latestRegistrationEnd || undefined}
                   value={registrationEnd}
                   onChange={setRegistrationEnd}
                 />
               </Field>
-              <Field label={t('registrationCampaign.stayTerm.start')} required>
+              <Field label={t('registrationCampaign.stayTerm.stayStart')} required>
                 <DatePicker
+                  min={selectedTerm?.startDate}
+                  max={selectedTerm?.endDate}
                   value={stayStartDate}
                   onChange={setStayStartDate}
-                  aria-label={t('registrationCampaign.stayTerm.start')}
+                  disabled={!selectedTerm}
+                  aria-label={t('registrationCampaign.stayTerm.stayStart')}
                 />
               </Field>
-              <Field label={t('registrationCampaign.stayTerm.end')} required>
-                <DatePicker
-                  min={stayStartDate || undefined}
-                  value={stayEndDate}
-                  onChange={setStayEndDate}
+              <Field label={t('registrationCampaign.stayTerm.end')}>
+                <input
+                  className="form-input"
+                  readOnly
+                  value={stayEndDate ? formatYmd(stayEndDate) : '—'}
                   aria-label={t('registrationCampaign.stayTerm.end')}
                 />
               </Field>
@@ -1197,6 +1231,10 @@ function CreateCampaignModal({
                   : '—'}
               </span>
               <span className="text-app-muted"> · {t('registrationCampaign.stayTerm.rule')}</span>
+            </p>
+            <p className="text-app-muted text-xs">
+              {t('registrationCampaign.stayTerm.stayStartHint')} ·{' '}
+              {t('registrationCampaign.stayTerm.registrationRule')}
             </p>
             {stayStartWarning && <p className="text-warning text-xs">{stayStartWarning}</p>}
           </section>
