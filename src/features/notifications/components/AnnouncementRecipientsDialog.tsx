@@ -77,7 +77,6 @@ export function AnnouncementRecipientsDialog({
       key: 'code',
       sortKey: 'code',
       header: t('adminNotifications.recipients.code'),
-      minWidth: 130,
       render: (row) => <span className="text-sidebar-tone font-medium">{row.code}</span>,
     },
     {

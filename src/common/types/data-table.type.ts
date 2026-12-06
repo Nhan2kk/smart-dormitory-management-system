@@ -11,6 +11,11 @@ export type DataTableColumn<T> = {
   width?: CSSProperties['width']
   minWidth?: CSSProperties['minWidth']
   maxWidth?: number
+  /**
+   * Cột có được nới thêm khi bảng còn dư chiều ngang không. Mặc định: có, trừ cột giá trị ngắn (key `code`, kết thúc
+   * bằng `Code`, hoặc `room`/`bed`/`floor`/`gender`) co vừa nội dung.
+   */
+  grow?: boolean
   align?: DataTableColumnAlign
   /**
    * `index` (STT) và `actions` (Thao tác) là cột đặc biệt: không sắp xếp, không đổi độ rộng,

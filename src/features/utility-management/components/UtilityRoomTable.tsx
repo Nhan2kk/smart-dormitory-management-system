@@ -111,7 +111,6 @@ export function UtilityRoomTable({ filter, reloadKey, locale }: UtilityRoomTable
       header: t('utilityManagement.table.room'),
       render: (room) => <strong className="text-app font-semibold">{room.room}</strong>,
       sortKey: 'room',
-      minWidth: 90,
       align: 'center',
     },
     {

@@ -68,7 +68,6 @@ export function NotificationManagementTable({
       key: 'code',
       sortKey: 'code',
       header: t('adminNotifications.table.code'),
-      minWidth: 120,
       cellClassName: 'text-app-muted font-mono',
       render: (item) => item.code,
     },

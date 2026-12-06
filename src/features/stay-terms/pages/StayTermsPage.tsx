@@ -145,7 +145,7 @@ export function StayTermsPage() {
       key: 'code',
       sortKey: 'code',
       header: t('stayTermPage.table.code'),
-      width: 170,
+      width: 150,
       mobileRole: 'subtitle',
       cellClassName: 'text-app font-semibold',
       render: (item) => item.code,
