@@ -1,21 +1,21 @@
 import {
   Camera,
   ChevronDown,
-  ChevronLeft,
-  ChevronRight,
   EllipsisVertical,
   ImageOff,
-  KeyRound,
+  LockKeyhole,
   LogOut,
+  Settings,
   X,
 } from 'lucide-react'
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useContext, useEffect, useRef, useState, type CSSProperties } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
-import { NavLink, useLocation } from 'react-router'
+import { NavLink, useLocation, useNavigate } from 'react-router'
+import { ROUTE_PATHS } from '../../../app/router/route.constants'
 import logo from '../../../assets/images/logo.png'
-import sidebarScene from '../../../assets/images/dormitory-login-hero-wide.jpg'
 import { useAuthStore } from '../../../app/store/auth.store'
+import { NotificationStoreContext } from '../../../app/store/notification.store'
 import { useAvatarChange } from '../../hooks/useAvatarChange'
 import { useMediaQuery } from '../../hooks/useMediaQuery'
 import type { SidebarNavigationItem, SidebarProps } from '../../types'
@@ -34,10 +34,13 @@ const AUTH_ROLE_LABEL_KEYS: Record<string, string> = {
 
 /** Độ rộng sidebar dọc khi thu gọn (ô 44px + lề 12px mỗi bên): menu bay mở sát mép này. */
 const COMPACT_WIDTH = 68
-const FLYOUT_WIDTH = 240
+const FLYOUT_WIDTH = 256
 /** Khoảng hở giữa sidebar/thanh ngang và menu bay (có cầu nối vô hình để rê chuột không bị đóng). */
 const FLYOUT_GAP = 10
 /** Mục điều hướng khi thu gọn: ô vuông 44px canh giữa (chỉ biểu tượng), cả sidebar dọc lẫn dock. */
+// Mục của menu tài khoản: cao 46px, icon trong ô nhỏ, hover là viên nền nhạt; Đăng xuất màu đỏ.
+const ACCOUNT_ITEM =
+  'account-menu-item text-app flex w-full items-center gap-3 rounded-xl px-2 text-left text-sm font-semibold disabled:opacity-60'
 const COMPACT_ITEM = 'lg:mx-auto lg:size-11 lg:shrink-0 lg:justify-center lg:p-0'
 const VIEWPORT_GAP = 12
 
@@ -64,14 +67,16 @@ export function Sidebar({
   collapsed,
   position,
   onMobileClose,
-  onToggleCollapse,
   onChangePasswordRequest,
   onLogoutRequest,
 }: SidebarProps) {
   const { t } = useTranslation()
+  const navigate = useNavigate()
   const { user } = useAuthStore()
   const avatar = useAvatarChange()
   const supportUnread = useChatBadge(false)
+  // Số thông báo chưa đọc hiện trên nhóm "Thông báo" (không có provider thì bỏ qua).
+  const notifyUnread = useContext(NotificationStoreContext)?.unreadCount ?? 0
   const location = useLocation()
   // A nested route may match several links; only the most specific leaf wins.
   const activeItem = items
@@ -92,7 +97,12 @@ export function Sidebar({
     ? (AUTH_ROLE_LABEL_KEYS[user.role.toUpperCase()] ?? 'common.roles.user')
     : 'common.roles.user'
   // `sidebar-label` hiện dần mỗi lần nhãn xuất hiện lại (mở rộng sidebar).
-  const labelVisibility = `sidebar-label ${collapsed ? 'lg:hidden' : ''}`
+  // Sidebar dọc: nhãn không bị gỡ khi thu gọn mà mờ dần (CSS theo data-collapsed) và không xuống dòng,
+  // để lúc thu/giãn chỉ có độ rộng chạy, không có gì nhảy bố cục.
+  const labelVisibility = horizontal
+    ? `sidebar-label ${collapsed ? 'lg:hidden' : ''}`
+    : 'sidebar-label whitespace-nowrap'
+  const compactItem = horizontal && collapsed ? COMPACT_ITEM : ''
   // Nhãn tên/vai trò của logo và tài khoản: ẩn hẳn trong dock để dock gọn.
   const identityVisibility = dock ? 'hidden' : labelVisibility
   const [accountMenuOpen, setAccountMenuOpen] = useState(false)
@@ -189,8 +199,8 @@ export function Sidebar({
     cancelFlyoutClose()
     setTooltip(null)
     const rect = target.getBoundingClientRect()
-    // Đầu menu ~56px, mỗi mục ~42px, đệm 12px: dùng để giữ menu trong màn hình.
-    const estimatedHeight = 68 + (item.children?.length ?? 0) * 42
+    // Thẻ đầu menu ~64px, mỗi mục ~46px, đệm 16px: dùng để giữ menu trong màn hình.
+    const estimatedHeight = 84 + (item.children?.length ?? 0) * 46
     if (horizontal) {
       const left = Math.max(
         VIEWPORT_GAP,
@@ -265,7 +275,7 @@ export function Sidebar({
               }
               toggleExpanded(item.id)
             }}
-            className={`relative flex items-center gap-3 rounded-xl text-[13px] font-medium transition ${horizontal ? 'px-3 py-2 whitespace-nowrap' : 'w-full px-3 py-2.5'} ${collapsed ? COMPACT_ITEM : ''} ${parentActive ? 'sidebar-active' : 'text-app-muted interactive-muted'} ${usesFlyout && flyout?.item.id === item.id ? 'is-flyout-open' : ''}`}
+            className={`relative flex items-center gap-3 rounded-xl text-[13px] font-medium transition ${horizontal ? 'px-3 py-2 whitespace-nowrap' : 'sidebar-link is-group w-full px-3 py-2.5'} ${compactItem} ${parentActive ? 'sidebar-active' : 'text-app-muted interactive-muted'} ${isExpanded && !usesFlyout ? 'is-expanded' : ''} ${usesFlyout && flyout?.item.id === item.id ? 'is-flyout-open' : ''}`}
           >
             <Icon className="shrink-0" size={19} strokeWidth={1.9} />
             <span
@@ -273,12 +283,37 @@ export function Sidebar({
             >
               {t(item.labelKey)}
             </span>
+            {item.id === 'notifications' && notifyUnread > 0 && (
+              <span className="sidebar-count" aria-label={String(notifyUnread)}>
+                {Math.min(notifyUnread, 99)}
+              </span>
+            )}
             {/* Mũi tên xoay khi mở/đóng; luôn hiện trên mobile, ẩn khi sidebar thu gọn. */}
             <ChevronDown
               size={14}
-              className={`sidebar-chevron shrink-0 ${collapsed ? 'lg:hidden' : ''} ${(usesFlyout ? flyout?.item.id === item.id : isExpanded) !== (position === 'bottom' && horizontal) ? 'rotate-180' : ''}`}
+              className={`sidebar-chevron shrink-0 ${horizontal && collapsed ? 'lg:hidden' : ''} ${(usesFlyout ? flyout?.item.id === item.id : isExpanded) !== (position === 'bottom' && horizontal) ? 'rotate-180' : ''}`}
             />
           </button>
+
+          {/* Thu gọn: nhóm đang mở hiện các chấm của menu con dưới biểu tượng (bấm để chuyển trang). */}
+          {!horizontal && collapsed && !mobileOpen && parentActive && (
+            <div className="sidebar-mini-tree hidden lg:flex">
+              {item.children.map((child) => (
+                <NavLink
+                  key={child.id}
+                  to={child.path}
+                  end={child.end || activeItem?.id !== child.id}
+                  aria-label={t(child.labelKey)}
+                  onMouseEnter={(event) => showTooltip(t(child.labelKey), event.currentTarget)}
+                  onMouseLeave={hideTooltip}
+                  onClick={hideTooltip}
+                  className={({ isActive }) => `sidebar-mini-dot ${isActive ? 'is-active' : ''}`}
+                >
+                  <span aria-hidden="true" />
+                </NavLink>
+              ))}
+            </div>
+          )}
 
           {/* Menu con: luôn render để trượt mở/đóng; `inert` chặn tab vào khi đang đóng. */}
           {!horizontal && (
@@ -287,25 +322,23 @@ export function Sidebar({
               inert={!isExpanded || (collapsed && !mobileOpen)}
             >
               <div>
-                <div className="mt-0.5 ml-3 space-y-0.5 border-l border-current/10 pl-3">
-                  {item.children.map((child) => {
-                    const ChildIcon = child.icon
-                    return (
-                      <NavLink
-                        key={child.id}
-                        to={child.path}
-                        end={child.end || activeItem?.id !== child.id}
-                        title={collapsed ? t(child.labelKey) : undefined}
-                        onClick={onMobileClose}
-                        className={({ isActive }) =>
-                          `flex items-center gap-3 rounded-xl px-3 py-2 text-[13px] font-medium transition ${isActive ? 'sidebar-active' : 'text-app-muted interactive-muted'}`
-                        }
-                      >
-                        <ChildIcon className="shrink-0" size={16} strokeWidth={1.9} />
-                        <span>{t(child.labelKey)}</span>
-                      </NavLink>
-                    )
-                  })}
+                {/* Dạng cây: đường dọc nối các chấm, mục đang mở là viên nhấn sáng. */}
+                <div className="sidebar-tree">
+                  {item.children.map((child, index) => (
+                    <NavLink
+                      key={child.id}
+                      to={child.path}
+                      end={child.end || activeItem?.id !== child.id}
+                      onClick={onMobileClose}
+                      style={{ '--item-index': index } as CSSProperties}
+                      className={({ isActive }) =>
+                        `sidebar-tree-item ${isActive ? 'is-active' : ''}`
+                      }
+                    >
+                      <span className="sidebar-tree-dot" aria-hidden="true" />
+                      <span className="truncate">{t(child.labelKey)}</span>
+                    </NavLink>
+                  ))}
                 </div>
               </div>
             </div>
@@ -330,15 +363,13 @@ export function Sidebar({
           onMobileClose()
         }}
         className={({ isActive }) =>
-          `relative flex items-center gap-3 rounded-xl text-[13px] font-medium transition ${horizontal ? 'shrink-0 px-3 py-2 whitespace-nowrap' : 'px-3 py-2.5'} ${collapsed ? COMPACT_ITEM : ''} ${isActive ? 'sidebar-active' : 'text-app-muted interactive-muted'}`
+          `relative flex items-center gap-3 rounded-xl text-[13px] font-medium transition ${horizontal ? 'shrink-0 px-3 py-2 whitespace-nowrap' : 'sidebar-link px-3 py-2.5'} ${compactItem} ${isActive ? 'sidebar-active' : 'text-app-muted interactive-muted'}`
         }
       >
         <Icon className="shrink-0" size={19} strokeWidth={1.9} />
         <span className={labelVisibility}>{t(item.labelKey)}</span>
         {item.id === 'support-chat' && supportUnread > 0 && (
-          <span className="bg-danger text-on-primary ml-auto rounded-full px-1.5 text-xs">
-            {Math.min(supportUnread, 99)}
-          </span>
+          <span className="sidebar-count">{Math.min(supportUnread, 99)}</span>
         )}
       </NavLink>
     )
@@ -349,7 +380,9 @@ export function Sidebar({
       <div className="brand-logo grid h-11 w-11 shrink-0 place-items-center rounded-xl">
         <img src={logo} alt={t('common.systemName')} className="h-8 w-8 object-contain" />
       </div>
-      <div className={`min-w-0 ${identityVisibility}`}>
+      <div
+        className={`${horizontal ? 'min-w-0' : 'sidebar-brand-text w-[150px] shrink-0'} ${identityVisibility}`}
+      >
         <p className="text-app text-sm leading-5 font-extrabold">{t('common.systemName')}</p>
         <p className="text-app-muted mt-0.5 text-[13px]">
           {t(user?.role === 'STUDENT' ? 'common.studentArea' : 'common.adminArea')}
@@ -372,64 +405,86 @@ export function Sidebar({
     >
       {accountMenuOpen && (
         <div
+          role="menu"
           data-direction={horizontal && position === 'top' ? 'down' : 'up'}
-          className={`sidebar-account-menu border-app-border bg-surface absolute z-20 rounded-xl border p-1.5 shadow-lg ${accountMenuPlacement}`}
+          className={`sidebar-account-menu border-app-border bg-surface absolute z-20 rounded-2xl border p-2 shadow-lg ${accountMenuPlacement}`}
         >
           <button
             type="button"
-            onClick={() => {
-              setAccountMenuOpen(false)
-              onMobileClose()
-              onChangePasswordRequest()
-            }}
-            className="text-app interactive-muted flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left text-sm font-semibold"
-          >
-            <span className="soft-primary grid h-7 w-7 shrink-0 place-items-center rounded-lg">
-              <KeyRound size={15} />
-            </span>
-            <span>{t('common.changePassword')}</span>
-          </button>
-          <button
-            type="button"
+            role="menuitem"
             disabled={avatar.busy}
             onClick={() => {
               setAccountMenuOpen(false)
               avatar.pick()
             }}
-            className="text-app interactive-muted flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left text-sm font-semibold"
+            className={ACCOUNT_ITEM}
           >
-            <span className="soft-primary grid h-7 w-7 shrink-0 place-items-center rounded-lg">
-              <Camera size={15} />
+            <span className="account-menu-icon">
+              <Camera size={18} />
             </span>
             <span>{avatar.busy ? t('avatar.uploading') : t('avatar.change')}</span>
           </button>
           {avatar.avatarUrl && (
             <button
               type="button"
+              role="menuitem"
               disabled={avatar.busy}
               onClick={() => {
                 setAccountMenuOpen(false)
                 void avatar.remove()
               }}
-              className="text-app interactive-muted flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left text-sm font-semibold"
+              className={ACCOUNT_ITEM}
             >
-              <span className="soft-primary grid h-7 w-7 shrink-0 place-items-center rounded-lg">
-                <ImageOff size={15} />
+              <span className="account-menu-icon">
+                <ImageOff size={18} />
               </span>
               <span>{t('avatar.remove')}</span>
             </button>
           )}
           <button
             type="button"
+            role="menuitem"
+            onClick={() => {
+              setAccountMenuOpen(false)
+              onMobileClose()
+              onChangePasswordRequest()
+            }}
+            className={ACCOUNT_ITEM}
+          >
+            <span className="account-menu-icon">
+              <LockKeyhole size={18} />
+            </span>
+            <span>{t('common.changePassword')}</span>
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => {
+              setAccountMenuOpen(false)
+              onMobileClose()
+              void navigate(ROUTE_PATHS.preferences)
+            }}
+            className={ACCOUNT_ITEM}
+          >
+            <span className="account-menu-icon">
+              <Settings size={18} />
+            </span>
+            <span>{t('common.settings')}</span>
+          </button>
+          <div role="separator" className="account-menu-divider" />
+          <button
+            type="button"
+            role="menuitem"
+            data-tone="danger"
             onClick={() => {
               setAccountMenuOpen(false)
               onMobileClose()
               onLogoutRequest()
             }}
-            className="text-danger interactive-muted flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left text-sm font-semibold"
+            className={ACCOUNT_ITEM}
           >
-            <span className="soft-danger grid h-7 w-7 shrink-0 place-items-center rounded-lg">
-              <LogOut size={15} />
+            <span className="account-menu-icon">
+              <LogOut size={18} />
             </span>
             <span>{t('common.logout')}</span>
           </button>
@@ -452,7 +507,7 @@ export function Sidebar({
           hideTooltip()
           setAccountMenuOpen((current) => !current)
         }}
-        className={`sidebar-account-trigger interactive-muted flex items-center text-left ${horizontal ? 'max-w-60 gap-2 rounded-xl px-1.5 py-1' : 'sidebar-account-card w-full gap-3 rounded-2xl p-2.5'} ${collapsed ? 'lg:justify-center lg:p-1' : ''}`}
+        className={`sidebar-account-trigger interactive-muted flex items-center text-left ${horizontal ? 'max-w-60 gap-2 rounded-xl px-1.5 py-1' : 'sidebar-account-card w-full gap-3 rounded-2xl p-2.5'} ${horizontal && collapsed ? 'lg:justify-center lg:p-1' : ''}`}
       >
         {avatar.avatarUrl ? (
           <img
@@ -522,38 +577,23 @@ export function Sidebar({
       ) : (
         <aside
           data-position={side}
-          className={`sidebar-surface sidebar-shell fixed inset-y-0 z-50 flex w-[272px] flex-col px-3 py-5 shadow-sm lg:translate-x-0 ${side === 'right' ? 'right-0 border-l' : 'left-0 border-r'} ${collapsed ? 'lg:w-[68px]' : 'lg:w-[272px]'} ${mobileOpen ? 'translate-x-0' : side === 'right' ? 'translate-x-full' : '-translate-x-full'}`}
+          data-layout="vertical"
+          data-collapsed={iconOnly || undefined}
+          className={`sidebar-surface sidebar-shell fixed inset-y-0 z-50 flex w-[272px] flex-col overflow-clip px-3 py-5 shadow-sm lg:translate-x-0 ${side === 'right' ? 'right-0 border-l' : 'left-0 border-r'} ${collapsed ? 'lg:w-[68px]' : 'lg:w-[272px]'} ${mobileOpen ? 'translate-x-0' : side === 'right' ? 'translate-x-full' : '-translate-x-full'}`}
         >
-          <button
-            type="button"
-            onClick={() => {
-              setFlyout(null)
-              setAccountMenuOpen(false)
-              onToggleCollapse()
-            }}
-            title={t(collapsed ? 'common.expandSidebar' : 'common.collapseSidebar')}
-            className="collapse-trigger hidden lg:grid"
-          >
-            {/* Mũi tên luôn chỉ hướng sidebar sẽ di chuyển (thu vào mép hoặc giãn ra). */}
-            {collapsed === (side === 'left') ? (
-              <ChevronRight size={18} />
-            ) : (
-              <ChevronLeft size={18} />
-            )}
-          </button>
-          {/* Cảnh tòa nhà mờ ở chân sidebar, hòa vào màu hệ thống (ẩn khi thu gọn còn icon). */}
-          {!iconOnly && (
-            <div aria-hidden="true" className="sidebar-scene pointer-events-none absolute inset-x-0 bottom-0">
-              <img src={sidebarScene} alt="" className="sidebar-scene-photo" />
-              <svg className="sidebar-scene-waves" viewBox="0 0 272 90" preserveAspectRatio="none">
-                <path d="M0 46 C 60 22 120 70 190 44 C 228 30 252 28 272 34 L272 90 L0 90 Z" />
-                <path d="M0 70 C 70 50 140 86 210 64 C 238 56 258 56 272 60 L272 90 L0 90 Z" />
-              </svg>
-            </div>
-          )}
+          {/* Trang trí: mảng sáng góc trên và sóng sáng ở chân, cùng màu hệ thống. */}
+          <div aria-hidden="true" className="sidebar-glow-top pointer-events-none absolute" />
           <div
-            className={`sidebar-brand relative z-10 mb-5 flex min-h-12 items-center gap-3 px-1 ${collapsed ? 'lg:justify-center lg:px-0' : ''}`}
+            aria-hidden="true"
+            className="sidebar-scene pointer-events-none absolute bottom-0 left-0 w-[272px]"
           >
+            <svg className="sidebar-scene-waves" viewBox="0 0 272 120" preserveAspectRatio="none">
+              <path d="M0 78 C 70 60 120 104 190 70 C 226 52 252 46 272 50 L272 120 L0 120 Z" />
+              <path d="M0 104 C 80 84 150 118 214 92 C 240 82 258 80 272 82 L272 120 L0 120 Z" />
+              <path className="sidebar-scene-line" d="M60 120 C 120 92 180 70 272 56" />
+            </svg>
+          </div>
+          <div className="sidebar-brand relative z-10 mb-5 flex min-h-12 items-center gap-3">
             {brand}
             <button
               type="button"
@@ -597,23 +637,33 @@ export function Sidebar({
             data-direction={flyout.direction}
             onMouseEnter={cancelFlyoutClose}
             onMouseLeave={closeFlyoutLater}
-            className="sidebar-flyout border-app-border bg-surface fixed z-[70] w-60 rounded-2xl border p-1.5"
+            className="sidebar-flyout fixed z-[70] w-64 rounded-2xl p-2"
             style={flyout.style}
           >
-            <div className="sidebar-flyout-head flex items-center gap-2.5 px-2 pt-1.5 pb-2.5">
-              <span className="sidebar-flyout-badge grid size-8 shrink-0 place-items-center rounded-lg">
-                <flyout.item.icon size={16} strokeWidth={2} aria-hidden="true" />
+            {/* Thẻ đầu: biểu tượng nhóm + tên + số mục, sóng nhạt trang trí theo màu hệ thống. */}
+            <div className="sidebar-flyout-head relative flex items-center gap-3 overflow-hidden rounded-xl p-2.5">
+              <svg
+                aria-hidden="true"
+                className="sidebar-flyout-wave pointer-events-none absolute right-0 bottom-0 h-full w-3/5"
+                viewBox="0 0 160 80"
+                preserveAspectRatio="none"
+              >
+                <path d="M0 80 C 40 62 70 66 100 44 C 122 28 140 18 160 16 L160 80 Z" />
+                <path d="M30 80 C 70 70 110 72 160 46 L160 80 Z" />
+              </svg>
+              <span className="sidebar-flyout-badge relative grid size-10 shrink-0 place-items-center rounded-xl">
+                <flyout.item.icon size={18} strokeWidth={2} aria-hidden="true" />
               </span>
-              <div className="min-w-0">
-                <p className="text-app truncate text-[13px] font-semibold">
+              <div className="relative min-w-0">
+                <p className="sidebar-flyout-title truncate text-sm leading-5 font-bold">
                   {t(flyout.item.labelKey)}
                 </p>
-                <p className="text-app-muted text-[11px]">
+                <p className="sidebar-flyout-count text-xs font-semibold">
                   {t('common.itemCount', { count: flyout.item.children.length })}
                 </p>
               </div>
             </div>
-            <div className="flex flex-col gap-0.5">
+            <div className="mt-1 flex flex-col">
               {flyout.item.children.map((child, index) => {
                 const ChildIcon = child.icon
                 return (
@@ -629,11 +679,11 @@ export function Sidebar({
                       onMobileClose()
                     }}
                     className={({ isActive }) =>
-                      `sidebar-flyout-item flex items-center gap-2.5 rounded-xl px-2 py-1.5 text-[13px] font-medium ${isActive ? 'is-active' : ''}`
+                      `sidebar-flyout-item flex items-center gap-3 rounded-lg px-1.5 py-1.5 text-[13px] font-semibold ${isActive ? 'is-active' : ''}`
                     }
                   >
-                    <span className="sidebar-flyout-icon grid size-7 shrink-0 place-items-center rounded-lg">
-                      <ChildIcon size={15} strokeWidth={1.9} aria-hidden="true" />
+                    <span className="sidebar-flyout-icon grid size-8 shrink-0 place-items-center rounded-lg">
+                      <ChildIcon size={16} strokeWidth={1.9} aria-hidden="true" />
                     </span>
                     <span className="min-w-0 flex-1 truncate">{t(child.labelKey)}</span>
                   </NavLink>

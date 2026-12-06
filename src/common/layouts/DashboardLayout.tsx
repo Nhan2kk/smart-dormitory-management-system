@@ -1,4 +1,13 @@
-import { HelpCircle, Languages, Menu, Moon, Search, Sun } from 'lucide-react'
+import {
+  ChevronsLeft,
+  ChevronsRight,
+  HelpCircle,
+  Languages,
+  Menu,
+  Moon,
+  Search,
+  Sun,
+} from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Outlet, useLocation, useNavigate } from 'react-router'
@@ -64,7 +73,6 @@ export function DashboardLayout({
         collapsed={sidebar.collapsed}
         position={sidebar.position}
         onMobileClose={() => setMobileOpen(false)}
-        onToggleCollapse={sidebar.toggleCollapsed}
         onChangePasswordRequest={() => setChangePasswordOpen(true)}
         onLogoutRequest={() => setLogoutDialogOpen(true)}
       />
@@ -79,6 +87,24 @@ export function DashboardLayout({
             >
               <Menu size={21} />
             </button>
+            {/* Thu gọn/mở rộng sidebar dọc: nằm ngay trái ô tìm kiếm; mũi tên chỉ hướng sidebar sẽ đi. */}
+            {(sidebar.position === 'left' || sidebar.position === 'right') && (
+              <button
+                type="button"
+                onClick={sidebar.toggleCollapsed}
+                title={t(sidebar.collapsed ? 'common.expandSidebar' : 'common.collapseSidebar')}
+                aria-label={t(
+                  sidebar.collapsed ? 'common.expandSidebar' : 'common.collapseSidebar',
+                )}
+                className="text-app-muted interactive-muted hidden shrink-0 rounded-lg p-2 lg:inline-flex"
+              >
+                {sidebar.collapsed === (sidebar.position === 'left') ? (
+                  <ChevronsRight size={19} />
+                ) : (
+                  <ChevronsLeft size={19} />
+                )}
+              </button>
+            )}
             <div className="focus-group bg-surface hidden max-w-md flex-1 items-center rounded-full px-3 sm:flex">
               <Search className="text-app-muted shrink-0" size={18} />
               <input

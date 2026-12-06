@@ -28,7 +28,6 @@ export type SidebarProps = {
   /** Vị trí trên màn rộng; màn nhỏ luôn là ngăn kéo (trái, hoặc phải nếu chọn bên phải). */
   position: SidebarPosition
   onMobileClose: () => void
-  onToggleCollapse: () => void
   onChangePasswordRequest: () => void
   onLogoutRequest: () => void
 }

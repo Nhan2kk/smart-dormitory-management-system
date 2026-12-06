@@ -393,23 +393,10 @@
 /* ---- Chân sidebar dọc: cảnh tòa nhà hòa vào màu hệ thống + thẻ tài khoản dạng kính ---- */
 .sidebar-scene {
   z-index: 0;
-  height: 280px;
+  height: 200px;
   overflow: hidden;
   /* Mờ dần lên trên để không đè lên danh sách menu. */
   mask-image: linear-gradient(to top, #000 55%, transparent);
-}
-
-/* Ảnh đen trắng, trộn "luminosity" để tòa nhà mang đúng sắc màu sidebar đang chọn. */
-.sidebar-scene-photo {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 30% 55%;
-  filter: grayscale(1) contrast(1.05) brightness(1.15);
-  mix-blend-mode: luminosity;
-  opacity: 0.38;
 }
 
 .sidebar-scene-waves {
@@ -417,36 +404,705 @@
   inset-inline: 0;
   bottom: 0;
   width: 100%;
-  height: 90px;
+  height: 120px;
 }
-.sidebar-scene-waves path:first-child {
-  fill: rgb(255 255 255 / 7%);
+.sidebar-scene-waves path:nth-child(1) {
+  fill: color-mix(in srgb, var(--sb-accent, #7c3aed) 22%, transparent);
 }
-.sidebar-scene-waves path:last-child {
-  fill: rgb(255 255 255 / 10%);
+.sidebar-scene-waves path:nth-child(2) {
+  fill: color-mix(in srgb, var(--sb-accent, #7c3aed) 34%, transparent);
+}
+.sidebar-scene-waves .sidebar-scene-line {
+  fill: none;
+  stroke: color-mix(in srgb, var(--sb-accent, #7c3aed) 65%, #ffffff);
+  stroke-width: 1.5;
+  opacity: 0.7;
+  filter: drop-shadow(0 0 6px var(--sb-accent, #7c3aed));
 }
 
 /* Thẻ kính sáng hơn nền sidebar để nổi lên trên cảnh tòa nhà (nền tối hơn sẽ bị chìm). */
 .sidebar-surface .sidebar-account-card {
   border: 1px solid rgb(255 255 255 / 32%);
-  background: linear-gradient(
-    135deg,
-    rgb(255 255 255 / 22%),
-    rgb(255 255 255 / 10%)
-  );
+  background: linear-gradient(135deg, rgb(255 255 255 / 22%), rgb(255 255 255 / 10%));
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 35%),
     0 12px 28px -12px rgb(0 0 0 / 60%);
   backdrop-filter: blur(14px) saturate(1.4);
 }
 .sidebar-surface .sidebar-account-card:hover {
-  background: linear-gradient(
-    135deg,
-    rgb(255 255 255 / 30%),
-    rgb(255 255 255 / 16%)
-  );
+  background: linear-gradient(135deg, rgb(255 255 255 / 30%), rgb(255 255 255 / 16%));
 }
 
 .sidebar-account-card .sidebar-account-avatar {
   box-shadow: 0 0 0 2px rgb(255 255 255 / 85%);
+}
+
+/* ════ Sidebar dọc: nền tối ánh màu hệ thống, mục bo tròn, menu con dạng cây ════ */
+.sidebar-shell[data-layout='vertical'] {
+  /* Màu nhấn = màu hệ thống người dùng chọn (Tùy chỉnh giao diện → Màu). */
+  --sb-accent: var(--app-sidebar-color, #7c3aed);
+  --sb-accent-soft: color-mix(in srgb, var(--sb-accent) 62%, #ffffff);
+  --sb-ease: cubic-bezier(0.32, 0.72, 0, 1);
+}
+/* Màu hệ thống quá tối (vd. navy) sẽ chìm trên nền tối: giữ sắc độ nhưng nâng độ sáng/độ tươi. */
+@supports (color: oklch(from red l c h)) {
+  .sidebar-shell[data-layout='vertical'] {
+    --sb-accent: oklch(from var(--app-sidebar-color, #7c3aed) max(l, 0.58) max(c, 0.17) h);
+  }
+}
+:root:not([data-sidebar-gradient='true']) .sidebar-shell[data-layout='vertical'] {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--sb-accent) 16%, #0b0a1d) 0%,
+    color-mix(in srgb, var(--sb-accent) 9%, #090817) 55%,
+    color-mix(in srgb, var(--sb-accent) 20%, #0b0a1d) 100%
+  );
+}
+
+/* Mảng sáng cong ở góc trên phải. */
+.sidebar-glow-top {
+  z-index: 0;
+  top: -70px;
+  right: -80px;
+  width: 210px;
+  height: 190px;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--sb-accent) 70%, transparent),
+    color-mix(in srgb, var(--sb-accent) 28%, transparent) 65%,
+    transparent
+  );
+  opacity: 0.85;
+  transition: opacity 300ms ease;
+}
+.sidebar-shell[data-collapsed] .sidebar-glow-top {
+  opacity: 0.45;
+}
+
+/* Nền ô logo theo màu hệ thống (logo giữ nguyên). */
+.sidebar-shell[data-layout='vertical'] .brand-logo {
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--sb-accent) 85%, #ffffff),
+    color-mix(in srgb, var(--sb-accent) 85%, #000000)
+  );
+  border: 1px solid color-mix(in srgb, var(--sb-accent-soft) 55%, transparent);
+  box-shadow:
+    0 8px 22px -6px color-mix(in srgb, var(--sb-accent) 70%, transparent),
+    inset 0 1px 0 rgb(255 255 255 / 25%);
+}
+/* Vạch ngăn giữa logo và tên hệ thống. */
+.sidebar-shell[data-layout='vertical'] .sidebar-brand .brand-logo + div {
+  border-left: 1px solid rgb(255 255 255 / 16%);
+  padding-left: 12px;
+}
+
+/* Mục cấp 1. */
+.sidebar-shell[data-layout='vertical'] .sidebar-link {
+  min-height: 42px;
+  gap: 14px;
+  font-size: 13px;
+  border: 1px solid transparent;
+  transition:
+    background-color 220ms ease,
+    border-color 220ms ease,
+    color 220ms ease,
+    box-shadow 260ms ease,
+    transform 260ms var(--sb-ease);
+}
+.sidebar-shell[data-layout='vertical'] .sidebar-link svg {
+  transition: transform 260ms var(--sb-ease);
+}
+.sidebar-shell[data-layout='vertical'] .sidebar-nav .sidebar-link.interactive-muted:hover {
+  background: rgb(255 255 255 / 7%);
+  color: #ffffff;
+}
+.sidebar-shell[data-layout='vertical'] .sidebar-link:hover > svg:first-child {
+  transform: scale(1.08);
+}
+.sidebar-shell[data-layout='vertical'] .sidebar-link.is-expanded:not(.sidebar-active) {
+  color: #ffffff;
+}
+
+/* Trang đang mở (mục đơn): nền kính nhạt ánh màu hệ thống. */
+.sidebar-shell[data-layout='vertical'] .sidebar-nav .sidebar-link.sidebar-active {
+  color: #ffffff;
+  background: color-mix(in srgb, var(--sb-accent) 32%, rgb(255 255 255 / 6%));
+  border-color: rgb(255 255 255 / 10%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 10%);
+}
+/* Nhóm chứa trang đang mở: dải màu đậm + viền sáng + quầng sáng. */
+.sidebar-shell[data-layout='vertical'] .sidebar-nav .sidebar-link.is-group.sidebar-active {
+  font-weight: 700;
+  background: transparent;
+  border-color: color-mix(in srgb, var(--sb-accent-soft) 70%, transparent);
+  box-shadow:
+    0 10px 26px -12px var(--sb-accent),
+    inset 0 1px 0 rgb(255 255 255 / 18%);
+}
+
+/* Số chưa đọc. */
+.sidebar-count {
+  margin-left: auto;
+  display: grid;
+  min-width: 22px;
+  height: 22px;
+  place-items: center;
+  border-radius: 9999px;
+  padding: 0 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #ffffff;
+  background: var(--sb-accent, var(--color-danger));
+  box-shadow:
+    0 0 0 2px rgb(255 255 255 / 10%),
+    0 4px 12px -2px var(--sb-accent, transparent);
+}
+.sidebar-link.is-group .sidebar-count + .sidebar-chevron {
+  margin-left: 0;
+}
+/* Thu gọn: số nằm ở góc trên phải biểu tượng. */
+.sidebar-shell[data-collapsed] .sidebar-count {
+  position: absolute;
+  /* Nằm trong ô 44px: danh sách menu cắt mọi thứ tràn ra ngoài mép phải. */
+  top: 1px;
+  right: 1px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  font-size: 10px;
+}
+
+/* ── Menu con dạng cây ── */
+.sidebar-tree {
+  position: relative;
+  margin: 4px 0 6px;
+  padding-left: 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.sidebar-tree::before {
+  content: '';
+  position: absolute;
+  left: 21px;
+  top: -2px;
+  bottom: 20px;
+  width: 2px;
+  border-radius: 9999px;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--sb-accent) 80%, transparent),
+    color-mix(in srgb, var(--sb-accent) 45%, transparent)
+  );
+}
+.sidebar-tree-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: rgb(255 255 255 / 76%);
+  transition:
+    background-color 220ms ease,
+    color 220ms ease,
+    box-shadow 260ms ease,
+    border-color 260ms ease,
+    transform 260ms var(--sb-ease);
+}
+.sidebar-submenu.is-open .sidebar-tree-item {
+  animation: sidebar-tree-in 340ms var(--sb-ease) both;
+  animation-delay: calc(var(--item-index, 0) * 45ms + 60ms);
+}
+@keyframes sidebar-tree-in {
+  from {
+    opacity: 0;
+    transform: translateX(-8px);
+  }
+}
+.sidebar-tree-item:hover {
+  color: #ffffff;
+  background: rgb(255 255 255 / 6%);
+}
+.sidebar-tree-dot {
+  position: absolute;
+  left: -24px;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  translate: 0 -50%;
+  border-radius: 9999px;
+  border: 2px solid var(--sb-accent-soft);
+  background: color-mix(in srgb, var(--sb-accent) 20%, #0e0b22);
+  transition:
+    background-color 260ms ease,
+    border-color 260ms ease,
+    box-shadow 260ms ease,
+    width 320ms var(--sb-ease),
+    height 320ms var(--sb-ease),
+    left 320ms var(--sb-ease),
+    scale 260ms var(--sb-ease);
+}
+.sidebar-tree-item:not(.is-active):hover .sidebar-tree-dot {
+  scale: 1.2;
+  background: var(--sb-accent-soft);
+}
+.sidebar-tree-item.is-active {
+  color: #ffffff;
+  font-weight: 700;
+  background: transparent;
+  border-color: color-mix(in srgb, var(--sb-accent-soft) 45%, transparent);
+  box-shadow: 0 8px 22px -10px var(--sb-accent);
+}
+.sidebar-tree-item.is-active .sidebar-tree-dot {
+  left: -26px;
+  width: 14px;
+  height: 14px;
+  border-color: var(--sb-accent);
+  background: #ffffff;
+  scale: 1;
+  animation: sidebar-dot-glow 2.4s ease-in-out infinite;
+}
+@keyframes sidebar-dot-glow {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 3px color-mix(in srgb, var(--sb-accent) 45%, transparent),
+      0 0 10px var(--sb-accent);
+  }
+  50% {
+    box-shadow:
+      0 0 0 5px color-mix(in srgb, var(--sb-accent) 30%, transparent),
+      0 0 16px var(--sb-accent);
+  }
+}
+
+/* ── Thu gọn: chấm của menu con dưới biểu tượng nhóm đang mở ── */
+.sidebar-mini-tree {
+  position: relative;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 0 4px;
+  animation: sidebar-tree-in 300ms var(--sb-ease) both;
+}
+.sidebar-mini-tree::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 12px;
+  left: 50%;
+  width: 2px;
+  translate: -50% 0;
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--sb-accent) 60%, transparent);
+}
+.sidebar-mini-dot {
+  position: relative;
+  display: grid;
+  width: 22px;
+  height: 22px;
+  place-items: center;
+}
+.sidebar-mini-dot > span {
+  width: 10px;
+  height: 10px;
+  border-radius: 9999px;
+  border: 2px solid var(--sb-accent-soft);
+  background: color-mix(in srgb, var(--sb-accent) 20%, #0e0b22);
+  transition:
+    scale 220ms var(--sb-ease),
+    background-color 220ms ease;
+}
+.sidebar-mini-dot:hover > span {
+  scale: 1.25;
+  background: var(--sb-accent-soft);
+}
+.sidebar-mini-dot.is-active > span {
+  width: 14px;
+  height: 14px;
+  border-color: var(--sb-accent);
+  background: #ffffff;
+  animation: sidebar-dot-glow 2.4s ease-in-out infinite;
+}
+
+/* Thẻ tài khoản: kính tối ánh màu hệ thống. */
+.sidebar-shell[data-layout='vertical'] .sidebar-account-card {
+  border-color: color-mix(in srgb, var(--sb-accent-soft) 35%, transparent);
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--sb-accent) 28%, rgb(255 255 255 / 8%)),
+    rgb(255 255 255 / 5%)
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar-tree-item,
+  .sidebar-tree-dot,
+  .sidebar-mini-tree,
+  .sidebar-mini-dot > span,
+  .sidebar-shell[data-layout='vertical'] .sidebar-link {
+    animation: none !important;
+    transition: none;
+  }
+}
+
+/* Danh sách menu: không tự nhảy cuộn khi nhóm mở/đóng; mờ dần ở mép trên/dưới khi cuộn thay vì cắt
+   cứng ngay dưới phần đầu sidebar. */
+.sidebar-shell[data-layout='vertical'] .sidebar-nav {
+  overflow-anchor: none;
+  padding-block: 6px;
+  mask-image: linear-gradient(to bottom, transparent, #000 14px, #000 calc(100% - 14px), transparent);
+}
+
+/* ── Thu gọn/mở rộng mượt (sidebar dọc) ──
+   Không gỡ hay đổi bố cục các phần tử khi bật/tắt: chỉ độ rộng sidebar chạy, nhãn mờ dần, phần tràn
+   bị mép sidebar cắt. Thu gọn thì nhãn tắt ngay; mở rộng thì chờ độ rộng giãn ra rồi mới hiện. */
+.sidebar-shell[data-layout='vertical'] .sidebar-label,
+.sidebar-shell[data-layout='vertical'] .sidebar-chevron,
+.sidebar-shell[data-layout='vertical'] .sidebar-account-card > :not(.sidebar-account-avatar),
+.sidebar-shell[data-layout='vertical'] .sidebar-scene {
+  animation: none;
+  transition:
+    opacity 240ms ease 120ms,
+    rotate 320ms var(--sb-ease);
+}
+.sidebar-shell[data-collapsed] .sidebar-label,
+.sidebar-shell[data-collapsed] .sidebar-chevron,
+.sidebar-shell[data-collapsed] .sidebar-account-card > :not(.sidebar-account-avatar),
+.sidebar-shell[data-collapsed] .sidebar-scene {
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 140ms ease,
+    rotate 320ms var(--sb-ease);
+}
+
+/* Thu gọn: nhãn và mũi tên rời khỏi luồng nhưng đặt đúng chỗ cũ (viền 1 + đệm 12 + icon 19 + khe 14),
+   để ô mục chỉ còn icon vừa khít 44px mà không có gì xê dịch. */
+.sidebar-shell[data-collapsed] .sidebar-nav .sidebar-link > .sidebar-label {
+  position: absolute;
+  top: 50%;
+  left: 46px;
+  translate: 0 -50%;
+}
+.sidebar-shell[data-collapsed] .sidebar-nav .sidebar-link > .sidebar-chevron {
+  position: absolute;
+  top: 50%;
+  right: 13px;
+  margin-top: -7px;
+}
+
+/* Thẻ tài khoản thu dần về đúng ô avatar. */
+.sidebar-shell[data-layout='vertical'] .sidebar-account-card {
+  overflow: hidden;
+  transition:
+    padding 380ms var(--sb-ease),
+    background-color 220ms ease;
+}
+.sidebar-shell[data-collapsed] .sidebar-account-card {
+  padding: 1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar-shell[data-layout='vertical'] .sidebar-label,
+  .sidebar-shell[data-layout='vertical'] .sidebar-chevron,
+  .sidebar-shell[data-layout='vertical'] .sidebar-account-card,
+  .sidebar-shell[data-layout='vertical'] .sidebar-account-card > * {
+    transition: none;
+  }
+}
+
+/* Chuyển trang: dải màu của mục đang mở hiện/mờ dần (gradient không tự chuyển được nên đặt ở lớp
+   ::before và đổi độ mờ), mục cũ tắt dần cùng lúc mục mới sáng lên. */
+.sidebar-tree-item,
+.sidebar-shell[data-layout='vertical'] .sidebar-nav .sidebar-link.is-group {
+  isolation: isolate;
+}
+.sidebar-tree-item::before,
+.sidebar-shell[data-layout='vertical'] .sidebar-nav .sidebar-link.is-group::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  border-radius: inherit;
+  opacity: 0;
+  transform: scaleX(0.92);
+  transform-origin: left center;
+  transition:
+    opacity 320ms ease,
+    transform 380ms var(--sb-ease);
+  pointer-events: none;
+}
+.sidebar-tree-item::before {
+  background: linear-gradient(
+    100deg,
+    color-mix(in srgb, var(--sb-accent) 95%, #ffffff 5%),
+    color-mix(in srgb, var(--sb-accent) 70%, transparent)
+  );
+}
+.sidebar-shell[data-layout='vertical'] .sidebar-nav .sidebar-link.is-group::before {
+  background: linear-gradient(
+    100deg,
+    color-mix(in srgb, var(--sb-accent) 92%, #ffffff 8%),
+    color-mix(in srgb, var(--sb-accent) 42%, transparent)
+  );
+}
+.sidebar-tree-item.is-active::before,
+.sidebar-shell[data-layout='vertical'] .sidebar-nav .sidebar-link.is-group.sidebar-active::before {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sidebar-tree-item::before,
+  .sidebar-shell[data-layout='vertical'] .sidebar-nav .sidebar-link.is-group::before {
+    transition: none;
+  }
+}
+
+/* ── Menu tài khoản ── */
+.account-menu-item {
+  min-height: 46px;
+  transition:
+    background-color 200ms ease,
+    color 200ms ease;
+}
+.account-menu-item:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--sb-accent, var(--color-primary)) 12%, transparent);
+}
+.account-menu-icon {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 10px;
+  color: var(--color-muted, currentColor);
+  transition:
+    background-color 200ms ease,
+    color 200ms ease;
+}
+.account-menu-item:hover:not(:disabled) .account-menu-icon {
+  background: color-mix(in srgb, var(--sb-accent, var(--color-primary)) 16%, transparent);
+  color: inherit;
+}
+.account-menu-item[data-tone='danger'],
+.account-menu-item[data-tone='danger'] .account-menu-icon {
+  color: #f43f5e;
+}
+.account-menu-item[data-tone='danger']:hover {
+  background: rgb(244 63 94 / 12%);
+}
+.account-menu-item[data-tone='danger']:hover .account-menu-icon {
+  background: rgb(244 63 94 / 14%);
+  color: #f43f5e;
+}
+.account-menu-divider {
+  height: 1px;
+  margin: 6px 8px;
+  background: var(--color-app-border, rgb(0 0 0 / 10%));
+}
+
+/* Sidebar dọc: menu kính tối ánh màu hệ thống, nổi trên thẻ tài khoản. */
+.sidebar-shell[data-layout='vertical'] .sidebar-account-menu {
+  margin-bottom: 10px;
+  border-color: color-mix(in srgb, var(--sb-accent-soft) 40%, rgb(255 255 255 / 14%));
+  background: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--sb-accent) 30%, #15102e),
+    color-mix(in srgb, var(--sb-accent) 18%, #0d0a1f)
+  );
+  box-shadow:
+    0 18px 40px -12px rgb(0 0 0 / 60%),
+    0 0 0 1px rgb(255 255 255 / 4%) inset,
+    0 10px 30px -18px var(--sb-accent);
+  backdrop-filter: blur(14px);
+}
+.sidebar-shell[data-layout='vertical'] .account-menu-item {
+  color: rgb(255 255 255 / 92%);
+}
+.sidebar-shell[data-layout='vertical'] .account-menu-icon {
+  color: rgb(255 255 255 / 85%);
+  background: rgb(255 255 255 / 6%);
+}
+.sidebar-shell[data-layout='vertical'] .account-menu-item:hover:not(:disabled) {
+  color: #ffffff;
+  background: color-mix(in srgb, var(--sb-accent) 26%, rgb(255 255 255 / 6%));
+}
+.sidebar-shell[data-layout='vertical'] .account-menu-item:hover:not(:disabled) .account-menu-icon {
+  color: #ffffff;
+  background: color-mix(in srgb, var(--sb-accent) 40%, rgb(255 255 255 / 8%));
+}
+.sidebar-shell[data-layout='vertical'] .account-menu-item[data-tone='danger'],
+.sidebar-shell[data-layout='vertical'] .account-menu-item[data-tone='danger'] .account-menu-icon {
+  color: #fb7185;
+}
+.sidebar-shell[data-layout='vertical'] .account-menu-item[data-tone='danger'] .account-menu-icon {
+  background: transparent;
+}
+.sidebar-shell[data-layout='vertical'] .account-menu-item[data-tone='danger']:hover {
+  color: #fda4af;
+  background: rgb(244 63 94 / 14%);
+}
+.sidebar-shell[data-layout='vertical'] .account-menu-divider {
+  background: rgb(255 255 255 / 12%);
+}
+
+/* ── Menu bay kiểu thẻ kính (sidebar thu gọn) ──
+   Nền trắng mờ ánh màu hệ thống, thẻ đầu có sóng nhạt, mỗi mục có ô biểu tượng và vạch ngăn mảnh. */
+.sidebar-flyout {
+  --fx: var(--app-sidebar-color, #7c3aed);
+  --fx-soft: color-mix(in srgb, var(--fx) 10%, var(--color-surface));
+  color: var(--color-app);
+  background: linear-gradient(
+    165deg,
+    color-mix(in srgb, var(--fx) 4%, var(--color-surface)),
+    color-mix(in srgb, var(--fx) 9%, var(--color-surface))
+  );
+  border: 1px solid color-mix(in srgb, var(--fx) 14%, rgb(255 255 255 / 70%));
+  box-shadow:
+    0 2px 6px rgb(20 10 60 / 6%),
+    0 26px 60px -18px color-mix(in srgb, var(--fx) 55%, transparent),
+    inset 0 1px 0 rgb(255 255 255 / 80%);
+  backdrop-filter: blur(16px);
+}
+@supports (color: oklch(from red l c h)) {
+  .sidebar-flyout {
+    --fx: oklch(from var(--app-sidebar-color, #7c3aed) clamp(0.5, l, 0.62) max(c, 0.17) h);
+  }
+}
+[data-theme='dark'] .sidebar-flyout {
+  background: linear-gradient(
+    165deg,
+    color-mix(in srgb, var(--fx) 14%, var(--color-surface)),
+    color-mix(in srgb, var(--fx) 22%, var(--color-surface))
+  );
+  border-color: color-mix(in srgb, var(--fx) 30%, rgb(255 255 255 / 10%));
+  box-shadow:
+    0 26px 60px -16px rgb(0 0 0 / 70%),
+    inset 0 1px 0 rgb(255 255 255 / 6%);
+}
+.sidebar-flyout::after {
+  width: 12px;
+  height: 12px;
+  background: color-mix(in srgb, var(--fx) 4%, var(--color-surface));
+  border-color: color-mix(in srgb, var(--fx) 14%, rgb(255 255 255 / 70%));
+}
+.sidebar-flyout[data-direction='right']::after {
+  left: -7px;
+  top: calc(var(--flyout-arrow, 22px) - 6px);
+}
+.sidebar-flyout[data-direction='left']::after {
+  right: -7px;
+  top: calc(var(--flyout-arrow, 22px) - 6px);
+}
+[data-theme='dark'] .sidebar-flyout::after {
+  background: color-mix(in srgb, var(--fx) 14%, var(--color-surface));
+  border-color: color-mix(in srgb, var(--fx) 30%, rgb(255 255 255 / 10%));
+}
+
+.sidebar-flyout .sidebar-flyout-head {
+  margin-bottom: 0;
+  border: 1px solid color-mix(in srgb, var(--fx) 12%, rgb(255 255 255 / 80%));
+  background: linear-gradient(
+    110deg,
+    color-mix(in srgb, var(--fx) 7%, var(--color-surface)),
+    color-mix(in srgb, var(--fx) 16%, var(--color-surface))
+  );
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 70%);
+}
+[data-theme='dark'] .sidebar-flyout .sidebar-flyout-head {
+  border-color: rgb(255 255 255 / 8%);
+  background: linear-gradient(
+    110deg,
+    color-mix(in srgb, var(--fx) 18%, var(--color-surface)),
+    color-mix(in srgb, var(--fx) 32%, var(--color-surface))
+  );
+  box-shadow: none;
+}
+.sidebar-flyout-wave path:nth-child(1) {
+  fill: color-mix(in srgb, var(--fx) 14%, transparent);
+}
+.sidebar-flyout-wave path:nth-child(2) {
+  fill: color-mix(in srgb, var(--fx) 12%, transparent);
+}
+.sidebar-flyout .sidebar-flyout-badge {
+  color: #ffffff;
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--fx) 80%, #ffffff),
+    color-mix(in srgb, var(--fx) 88%, #000000)
+  );
+  box-shadow:
+    0 10px 22px -8px color-mix(in srgb, var(--fx) 80%, transparent),
+    inset 0 1px 0 rgb(255 255 255 / 30%);
+}
+.sidebar-flyout-title {
+  color: var(--color-app);
+}
+.sidebar-flyout-count {
+  color: var(--fx);
+}
+[data-theme='dark'] .sidebar-flyout-count {
+  color: color-mix(in srgb, var(--fx) 55%, #ffffff);
+}
+
+.sidebar-flyout .sidebar-flyout-item {
+  color: var(--color-app);
+}
+/* Vạch ngăn mảnh giữa các mục (canh từ sau ô biểu tượng tới mép phải). */
+.sidebar-flyout .sidebar-flyout-item + .sidebar-flyout-item::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 6px;
+  right: 6px;
+  height: 1px;
+  background: color-mix(in srgb, var(--fx) 12%, var(--color-app-border));
+}
+.sidebar-flyout .sidebar-flyout-icon {
+  color: color-mix(in srgb, var(--fx) 55%, var(--color-app));
+  background: color-mix(in srgb, var(--fx) 10%, var(--color-surface));
+}
+[data-theme='dark'] .sidebar-flyout .sidebar-flyout-icon {
+  color: color-mix(in srgb, var(--fx) 40%, #ffffff);
+  background: color-mix(in srgb, var(--fx) 20%, var(--color-surface));
+}
+.sidebar-flyout .sidebar-flyout-item:hover,
+.sidebar-flyout .sidebar-flyout-item:focus-visible {
+  color: var(--color-app);
+  background: color-mix(in srgb, var(--fx) 8%, transparent);
+}
+.sidebar-flyout .sidebar-flyout-item:hover .sidebar-flyout-icon,
+.sidebar-flyout .sidebar-flyout-item:focus-visible .sidebar-flyout-icon,
+.sidebar-flyout .sidebar-flyout-item.is-active .sidebar-flyout-icon {
+  color: #ffffff;
+  background: var(--fx);
+  box-shadow: 0 8px 18px -8px var(--fx);
+}
+.sidebar-flyout .sidebar-flyout-item.is-active {
+  color: var(--fx);
+  font-weight: 700;
+  background: color-mix(in srgb, var(--fx) 10%, transparent);
+}
+[data-theme='dark'] .sidebar-flyout .sidebar-flyout-item.is-active {
+  color: color-mix(in srgb, var(--fx) 45%, #ffffff);
+}
+.sidebar-flyout .sidebar-flyout-item.is-active::before {
+  left: -8px;
+  top: 10px;
+  bottom: 10px;
+  background: var(--fx);
+}
+/* Mục đang hover/đang mở thì ẩn vạch ngăn quanh nó cho gọn. */
+.sidebar-flyout .sidebar-flyout-item:hover::after,
+.sidebar-flyout .sidebar-flyout-item.is-active::after,
+.sidebar-flyout .sidebar-flyout-item:hover + .sidebar-flyout-item::after,
+.sidebar-flyout .sidebar-flyout-item.is-active + .sidebar-flyout-item::after {
+  opacity: 0;
 }
