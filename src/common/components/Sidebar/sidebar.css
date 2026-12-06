@@ -473,23 +473,23 @@
     color-mix(in srgb, var(--sb-accent) 28%, transparent) 65%,
     transparent
   );
-  opacity: 0.85;
+  opacity: 0.5;
   transition: opacity 300ms ease;
 }
 .sidebar-shell[data-collapsed] .sidebar-glow-top {
-  opacity: 0.45;
+  opacity: 0.3;
 }
 
 /* Nền ô logo theo màu hệ thống (logo giữ nguyên). */
 .sidebar-shell[data-layout='vertical'] .brand-logo {
   background: linear-gradient(
     145deg,
-    color-mix(in srgb, var(--sb-accent) 85%, #ffffff),
-    color-mix(in srgb, var(--sb-accent) 85%, #000000)
+    color-mix(in srgb, var(--sb-accent) 72%, #1a1530),
+    color-mix(in srgb, var(--sb-accent) 55%, #0b0a1d)
   );
-  border: 1px solid color-mix(in srgb, var(--sb-accent-soft) 55%, transparent);
+  border: 1px solid color-mix(in srgb, var(--sb-accent-soft) 35%, transparent);
   box-shadow:
-    0 8px 22px -6px color-mix(in srgb, var(--sb-accent) 70%, transparent),
+    0 8px 20px -8px color-mix(in srgb, var(--sb-accent) 45%, transparent),
     inset 0 1px 0 rgb(255 255 255 / 25%);
 }
 /* Vạch ngăn giữa logo và tên hệ thống. */
@@ -528,7 +528,7 @@
 /* Trang đang mở (mục đơn): nền kính nhạt ánh màu hệ thống. */
 .sidebar-shell[data-layout='vertical'] .sidebar-nav .sidebar-link.sidebar-active {
   color: #ffffff;
-  background: color-mix(in srgb, var(--sb-accent) 32%, rgb(255 255 255 / 6%));
+  background: color-mix(in srgb, var(--sb-accent) 22%, rgb(255 255 255 / 5%));
   border-color: rgb(255 255 255 / 10%);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 10%);
 }
@@ -536,10 +536,10 @@
 .sidebar-shell[data-layout='vertical'] .sidebar-nav .sidebar-link.is-group.sidebar-active {
   font-weight: 700;
   background: transparent;
-  border-color: color-mix(in srgb, var(--sb-accent-soft) 70%, transparent);
+  border-color: color-mix(in srgb, var(--sb-accent-soft) 30%, transparent);
   box-shadow:
-    0 10px 26px -12px var(--sb-accent),
-    inset 0 1px 0 rgb(255 255 255 / 18%);
+    0 8px 20px -14px var(--sb-accent),
+    inset 0 1px 0 rgb(255 255 255 / 10%);
 }
 
 /* Số chưa đọc. */
@@ -656,8 +656,8 @@
   color: #ffffff;
   font-weight: 700;
   background: transparent;
-  border-color: color-mix(in srgb, var(--sb-accent-soft) 45%, transparent);
-  box-shadow: 0 8px 22px -10px var(--sb-accent);
+  border-color: color-mix(in srgb, var(--sb-accent-soft) 25%, transparent);
+  box-shadow: 0 6px 18px -12px var(--sb-accent);
 }
 .sidebar-tree-item.is-active .sidebar-tree-dot {
   left: -26px;
@@ -733,11 +733,11 @@
 
 /* Thẻ tài khoản: kính tối ánh màu hệ thống. */
 .sidebar-shell[data-layout='vertical'] .sidebar-account-card {
-  border-color: color-mix(in srgb, var(--sb-accent-soft) 35%, transparent);
+  border-color: color-mix(in srgb, var(--sb-accent-soft) 18%, rgb(255 255 255 / 8%));
   background: linear-gradient(
     135deg,
-    color-mix(in srgb, var(--sb-accent) 28%, rgb(255 255 255 / 8%)),
-    rgb(255 255 255 / 5%)
+    color-mix(in srgb, var(--sb-accent) 16%, rgb(255 255 255 / 6%)),
+    rgb(255 255 255 / 4%)
   );
 }
 
@@ -842,15 +842,15 @@
 .sidebar-tree-item::before {
   background: linear-gradient(
     100deg,
-    color-mix(in srgb, var(--sb-accent) 95%, #ffffff 5%),
-    color-mix(in srgb, var(--sb-accent) 70%, transparent)
+    color-mix(in srgb, var(--sb-accent) 62%, transparent),
+    color-mix(in srgb, var(--sb-accent) 30%, transparent)
   );
 }
 .sidebar-shell[data-layout='vertical'] .sidebar-nav .sidebar-link.is-group::before {
   background: linear-gradient(
     100deg,
-    color-mix(in srgb, var(--sb-accent) 92%, #ffffff 8%),
-    color-mix(in srgb, var(--sb-accent) 42%, transparent)
+    color-mix(in srgb, var(--sb-accent) 42%, transparent),
+    color-mix(in srgb, var(--sb-accent) 12%, transparent)
   );
 }
 .sidebar-tree-item.is-active::before,
