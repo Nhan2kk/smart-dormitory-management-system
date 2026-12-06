@@ -8,6 +8,27 @@ import type {
   RowAction,
 } from '../../../common/types'
 import { formatMonths, formatYmd } from '../../../common/utils/stayTerm'
+
+/** Màu trạng thái đơn: mỗi trạng thái một màu để phân biệt nhanh. */
+const STATUS_CLASS: Record<string, string> = {
+  pending_payment: 'soft-warning',
+  paid: 'soft-primary',
+  approved: 'soft-success',
+  completed: 'soft-secondary',
+  expired: 'soft-accent',
+  cancelled: 'soft-danger',
+}
+
+/** Mã in đậm màu hệ thống ở trên, tên ở dưới. */
+function CodeName({ code, name }: { code?: string | null; name?: string | null }) {
+  if (!code && !name) return <>—</>
+  return (
+    <span className="flex flex-col">
+      {code && <span className="text-primary font-semibold">{code}</span>}
+      {name && <span className="text-app">{name}</span>}
+    </span>
+  )
+}
 export function RegistrationApplicationsTable({
   rows,
   total,
@@ -73,32 +94,30 @@ export function RegistrationApplicationsTable({
       render: (_, index) => (page - 1) * size + index + 1,
     },
     {
-      key: 'studentCode',
+      key: 'student',
       sortKey: 'studentCode',
-      header: t('registrationApplications.studentCode'),
-      render: (r) => r.studentCode || '—',
-    },
-    {
-      key: 'studentName',
-      sortKey: 'studentName',
-      header: t('registrationApplications.studentName'),
-      render: (r) => r.studentName,
+      width: 190,
+      header: t('registrationApplications.student'),
+      render: (r) => <CodeName code={r.studentCode} name={r.studentName} />,
       mobileRole: 'title',
     },
     {
       key: 'campaign',
       sortKey: 'campaign',
+      width: 260,
       header: t('registrationApplications.campaign'),
-      render: (r) => [r.campaignCode, r.campaignName].filter(Boolean).join(' · ') || '—',
+      render: (r) => <CodeName code={r.campaignCode} name={r.campaignName} />,
     },
     {
       key: 'stayTerm',
       sortKey: 'stayTerm',
+      width: 210,
       align: 'center',
       header: t('registrationApplications.stayTerm'),
       render: (r) =>
         r.stayStartDate && r.stayEndDate ? (
           <span>
+            {r.stayTermName && <span className="block font-semibold">{r.stayTermName}</span>}
             {formatYmd(r.stayStartDate)} – {formatYmd(r.stayEndDate)}
             <span className="text-app-muted block text-xs">
               {t('registrationApplications.billedMonths', {
@@ -111,13 +130,20 @@ export function RegistrationApplicationsTable({
           '—'
         ),
     },
-    { key: 'room', sortKey: 'room', header: t('roomUtility.room'), render: (r) => r.roomCode },
+    {
+      key: 'room',
+      sortKey: 'room',
+      align: 'center',
+      header: t('roomUtility.room'),
+      render: (r) => r.roomCode,
+    },
     {
       key: 'bed',
       sortKey: 'bed',
+      align: 'center',
       header: t('registrationApplications.bed'),
       render: (r) => (
-        <span className="flex flex-wrap items-center gap-1.5">
+        <span className="flex flex-wrap items-center justify-center gap-1.5">
           {r.bedCode}
           {r.bedHandoverPending && (
             <span className="soft-danger status-badge">
@@ -131,11 +157,10 @@ export function RegistrationApplicationsTable({
       key: 'status',
       sortKey: 'status',
       dataColumn: 'status',
+      align: 'center',
       header: t('roomUtility.status'),
       render: (r) => (
-        <span
-          className={`status-badge ${r.status === 'approved' ? 'soft-success' : r.status === 'cancelled' || r.status === 'expired' ? 'soft-danger' : 'soft-warning'}`}
-        >
+        <span className={`status-badge ${STATUS_CLASS[r.status] ?? 'soft-warning'}`}>
           {t(`registrationApplications.status.${r.status}`)}
         </span>
       ),
