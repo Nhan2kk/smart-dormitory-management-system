@@ -3,6 +3,7 @@ import { DataTable } from '../../../common/components'
 import type { DataTableColumn } from '../../../common/types'
 import type { RefundLogItem } from '../api/refund-log.api'
 import { formatRefundMoney, formatRefundTime, refundParts } from '../utils/refund-format'
+import { formatAmount, moneyHeader } from '../../../common/utils/money'
 
 /** Bảng nhật ký hoàn tiền: mỗi dòng là một lần KTX chuyển tiền hoàn cho sinh viên. */
 export function RefundLogsTable({
@@ -96,9 +97,9 @@ export function RefundLogsTable({
     },
     {
       key: 'amount',
-      header: t('refundLogs.columns.amount'),
+      header: moneyHeader(t('refundLogs.columns.amount')),
       align: 'right',
-      render: (r) => <span className="text-app font-semibold">{money(r.amount)}</span>,
+      render: (r) => <span className="text-app font-semibold">{formatAmount(r.amount)}</span>,
       exportValue: (r) => r.amount,
       exportType: 'number',
       sortValue: (r) => r.amount,

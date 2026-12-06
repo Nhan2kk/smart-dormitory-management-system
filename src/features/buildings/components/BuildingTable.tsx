@@ -2,6 +2,7 @@ import { Eye } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { createActionsColumn, DataTable } from '../../../common/components'
 import type { BuildingRecord, DataTableColumn, DataTableSort } from '../../../common/types'
+import { formatAmount, moneyHeader } from '../../../common/utils/money'
 
 type Props = {
   buildings: BuildingRecord[]
@@ -56,6 +57,7 @@ export function BuildingTable({
     },
     {
       key: 'floors',
+      align: 'right',
       sortKey: 'floors',
       header: t('facilities.buildings.table.floors'),
       width: 110,
@@ -67,6 +69,7 @@ export function BuildingTable({
     },
     {
       key: 'rooms',
+      align: 'right',
       sortKey: 'rooms',
       header: t('facilities.buildings.table.rooms'),
       width: 110,
@@ -112,10 +115,10 @@ export function BuildingTable({
     {
       key: 'baseRoomPrice',
       align: 'right',
-      header: t('facilities.buildings.table.basePrice'),
+      header: moneyHeader(t('facilities.buildings.table.basePrice')),
       sortKey: 'baseRoomPrice',
       width: 170,
-      render: (building) => `${new Intl.NumberFormat('vi-VN').format(building.baseRoomPrice)} đ`,
+      render: (building) => formatAmount(building.baseRoomPrice),
     },
     {
       key: 'status',

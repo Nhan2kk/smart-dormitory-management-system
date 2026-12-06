@@ -562,18 +562,14 @@ export function RevenueReportPage() {
           <h2 className="text-app border-app-border border-b p-3 text-sm font-semibold">
             {t('revenueReport.table.topRooms')}
           </h2>
-          <RevenueTopRoomsTable
-            rows={topRooms}
-            currency={currency}
-            displayBuilding={displayBuilding}
-          />
+          <RevenueTopRoomsTable rows={topRooms} displayBuilding={displayBuilding} />
         </article>
 
         <article className="border-app-border bg-surface flex h-[245px] flex-col overflow-hidden rounded-xl border xl:h-full">
           <h2 className="text-app border-app-border border-b p-3 text-sm font-semibold">
             {t('revenueReport.table.byCategory')}
           </h2>
-          <RevenueCategoryTable rows={categoryRows} currency={currency} />
+          <RevenueCategoryTable rows={categoryRows} />
         </article>
       </div>
     </section>

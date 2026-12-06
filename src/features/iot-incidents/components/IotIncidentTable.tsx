@@ -109,6 +109,7 @@ export function IotIncidentTable({
     },
     {
       key: 'severity',
+      align: 'center',
       sortKey: 'severity',
       header: t('iotIncidents.table.severity'),
       render: (row) => <IotSeverityBadge severity={row.severity} />,
@@ -154,7 +155,7 @@ export function IotIncidentTable({
         </span>
       ),
       width: 70,
-      align: 'center',
+      align: 'right',
     },
     {
       key: 'lastDetectedAt',

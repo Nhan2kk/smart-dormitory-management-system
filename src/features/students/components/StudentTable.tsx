@@ -49,7 +49,7 @@ export function StudentTable({
     {
       key: 'studentCode',
       header: t('students.fields.studentCode'),
-      align: 'center',
+      align: 'left',
       pinned: 'left',
       cellClassName: 'font-medium text-app',
       sortKey: 'studentCode',
@@ -69,7 +69,7 @@ export function StudentTable({
     {
       key: 'gender',
       header: t('students.fields.gender'),
-      align: 'center',
+      align: 'left',
       sortKey: 'gender',
       mobileOrder: 1,
       render: (student) => t(GENDER_LABELS[student.gender]),
@@ -86,7 +86,7 @@ export function StudentTable({
       key: 'course',
       header: t('students.fields.course'),
       minWidth: 110,
-      align: 'center',
+      align: 'left',
       sortKey: 'course',
       mobileOrder: 2,
       render: (student) => student.course ?? '—',
@@ -94,7 +94,7 @@ export function StudentTable({
     {
       key: 'room',
       header: t('students.fields.room'),
-      align: 'center',
+      align: 'left',
       cellClassName: 'font-medium text-app',
       sortKey: 'roomNumber',
       mobileOrder: 3,

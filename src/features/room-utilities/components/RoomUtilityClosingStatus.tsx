@@ -40,6 +40,9 @@ export function RoomUtilityClosingStatus({
   const [confirming, setConfirming] = useState(false)
   const [busy, setBusy] = useState(false)
   const date = (v: string | null) => (v ? formatVnDateTime(v, i18n.language) : '—')
+  // Chỉ phòng chưa có mốc đầu kỳ (và có mốc gợi ý) mới chọn để khởi tạo được.
+  const needsStart = (r: ClosingStatus) => !r.lastClosedAt && !!r.suggestedStart
+  const anyNeedsStart = rows.some(needsStart)
   const chosen = rows.filter((r) => selected.includes(r.roomId) && r.suggestedStart)
 
   const initialize = async () => {
@@ -69,6 +72,9 @@ export function RoomUtilityClosingStatus({
     { key: 'roomCode', header: t('roomUtility.room'), render: (r) => r.roomCode },
     {
       key: 'members',
+      // Giá trị ngắn dạng "3/3": co vừa tiêu đề, không nhận phần chiều ngang dư.
+      align: 'center',
+      grow: false,
       header: t('roomUtility.closing.checkedIn'),
       render: (r) => `${r.checkedInCount}/${r.memberCount}`,
       exportValue: (r) => `${r.checkedInCount}/${r.memberCount}`,
@@ -80,6 +86,7 @@ export function RoomUtilityClosingStatus({
     },
     {
       key: 'start',
+      align: 'center',
       header: t('roomUtility.closing.periodStart'),
       render: (r) =>
         r.lastClosedAt ? (
@@ -95,18 +102,21 @@ export function RoomUtilityClosingStatus({
     },
     {
       key: 'nextCutoff',
+      align: 'center',
       header: t('roomUtility.closing.nextCutoff'),
       render: (r) => date(r.nextCutoff),
     },
     {
       key: 'issue',
+      align: 'center',
       header: t('roomUtility.closing.status'),
       render: (r) => (
-        <span className="flex flex-col items-start gap-1">
+        <span className="flex flex-col items-center gap-1">
           <span className={`status-badge ${TONE[r.issue] ?? 'soft-warning'}`}>
             {t(`roomUtility.closing.issues.${r.issue}`, { defaultValue: r.message })}
           </span>
-          {r.issue !== 'ROOM_UTILITY_READY' && (
+          {/* Badge đã đủ nghĩa với phòng sẵn sàng/phòng trống; các trường hợp khác mới cần giải thích thêm. */}
+          {r.issue !== 'ROOM_UTILITY_READY' && r.issue !== 'ROOM_UTILITY_NO_MEMBERS' && (
             <span className="text-app-muted text-[12px]">{localizeSystemText(r.message, t)}</span>
           )}
         </span>
@@ -119,14 +129,16 @@ export function RoomUtilityClosingStatus({
     <>
       <div className="border-app-border flex shrink-0 flex-wrap items-center justify-between gap-3 border-b px-4 py-3">
         <p className="text-app-muted">{t('roomUtility.closing.hint')}</p>
-        <button
-          type="button"
-          disabled={chosen.length === 0 || busy}
-          onClick={() => setConfirming(true)}
-          className="bg-primary text-on-primary rounded-lg px-4 py-2 font-medium disabled:opacity-50"
-        >
-          {t('roomUtility.closing.initialize', { count: chosen.length })}
-        </button>
+        {anyNeedsStart && (
+          <button
+            type="button"
+            disabled={chosen.length === 0 || busy}
+            onClick={() => setConfirming(true)}
+            className="bg-primary text-on-primary rounded-lg px-4 py-2 font-medium disabled:opacity-50"
+          >
+            {t('roomUtility.closing.initialize', { count: chosen.length })}
+          </button>
+        )}
       </div>
       <DataTable
         rows={rows}
@@ -138,11 +150,12 @@ export function RoomUtilityClosingStatus({
         reportExport={{ title: t('roomUtility.closing.title') }}
         features={{
           selection: {
-            enabled: true,
+            // Không còn phòng nào cần khởi tạo mốc thì ẩn hẳn cột chọn.
+            enabled: anyNeedsStart,
             type: 'checkbox',
             selectedKeys: selected,
             onChange: (keys) => setSelected(keys.map(String)),
-            isRowSelectable: (r) => !r.lastClosedAt && !!r.suggestedStart,
+            isRowSelectable: needsStart,
             showToolbar: false,
           },
         }}

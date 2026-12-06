@@ -73,14 +73,14 @@ export function RoomResidentsDialog({ room, onClose }: Props) {
       key: 'bed',
       header: t('facilities.rooms.residents.bed'),
       width: 110,
-      align: 'center',
+      align: 'left',
       render: (row) => t('facilities.rooms.residents.bedValue', { code: row.bedCode }),
     },
     {
       key: 'gender',
       header: t('students.fields.gender'),
       width: 100,
-      align: 'center',
+      align: 'left',
       render: (row) => t(`students.gender.${row.gender}`),
     },
     {

@@ -1,3 +1,5 @@
+import i18n from '../../app/i18n'
+
 /** Số tiền VNĐ dạng nhập liệu: chỉ giữ chữ số, nhóm hàng nghìn bằng dấu chấm (vd 1500000 → "1.500.000"). */
 export function formatMoneyInput(value: number | null | undefined): string {
   if (value === null || value === undefined || !Number.isFinite(value)) return ''
@@ -23,4 +25,20 @@ export function caretAfterFormat(formatted: string, digitsBeforeCaret: number): 
     }
   }
   return formatted.length
+}
+
+/** Số tiền trong ô bảng: chỉ có số, nhóm hàng nghìn (đơn vị "đ" nằm ở tiêu đề cột, xem moneyHeader). */
+export function formatAmount(
+  value: number | null | undefined,
+  language: string = i18n.resolvedLanguage ?? 'vi',
+): string {
+  if (value === null || value === undefined || !Number.isFinite(value)) return '—'
+  return new Intl.NumberFormat(language.startsWith('en') ? 'en-US' : 'vi-VN', {
+    maximumFractionDigits: 0,
+  }).format(value)
+}
+
+/** Tiêu đề cột tiền kèm đơn vị: "Số tiền" → "Số tiền (đ)"; đã có đơn vị thì giữ nguyên. */
+export function moneyHeader(label: string): string {
+  return /\((đ|₫|vnd|vnđ)\)\s*$/i.test(label) ? label : `${label} (đ)`
 }

@@ -481,7 +481,6 @@ export function DebtReportPage() {
         <DebtReportTable
           rows={sortedRows}
           loading={loading}
-          currency={currency}
           pagination={{
             currentPage: safePage,
             pageSize,

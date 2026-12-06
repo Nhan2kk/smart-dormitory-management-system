@@ -133,7 +133,7 @@ export function RegistrationApplicationsTable({
       grow: false,
       // Cột mã ngắn: bỏ menu ba chấm để cột vừa khít mã (vẫn sắp xếp được).
       showColumnMenu: false,
-      align: 'center',
+      align: 'left',
       header: t('roomUtility.room'),
       render: (r) => r.roomCode,
     },
@@ -144,10 +144,10 @@ export function RegistrationApplicationsTable({
       grow: false,
       // Cột mã ngắn: bỏ menu ba chấm để cột vừa khít mã (vẫn sắp xếp được).
       showColumnMenu: false,
-      align: 'center',
+      align: 'left',
       header: t('registrationApplications.bed'),
       render: (r) => (
-        <span className="flex flex-wrap items-center justify-center gap-1.5">
+        <span className="flex flex-wrap items-center gap-1.5">
           {r.bedCode}
           {r.bedHandoverPending && (
             <span className="soft-danger status-badge">

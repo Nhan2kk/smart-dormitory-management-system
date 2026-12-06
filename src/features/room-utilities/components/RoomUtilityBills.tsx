@@ -2,7 +2,8 @@ import { Banknote, Eye, Files, MessageSquare } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { createActionsColumn, DataTable } from '../../../common/components'
 import type { RoomUtilityBill, RoomUtilityCharge, DataTableColumn } from '../../../common/types'
-import { STAGE_STYLE, formatMoney, formatVnDateTime } from '../utils/bill-stage'
+import { formatAmount, moneyHeader } from '../../../common/utils/money'
+import { STAGE_STYLE, formatVnDateTime } from '../utils/bill-stage'
 
 /** Tiền điện hoặc tiền nước của hóa đơn (hóa đơn quyết toán 0 ₫ không có chi tiết). */
 function chargeOf(bill: RoomUtilityBill, commodity: RoomUtilityCharge['commodity']) {
@@ -42,7 +43,11 @@ export function RoomUtilityBills({
 }) {
   const { t, i18n } = useTranslation()
   const date = (v: string) => formatVnDateTime(v, i18n.language)
-  const money = (v: number) => formatMoney(v, i18n.language)
+  const money = (v: number) => formatAmount(v, i18n.language)
+  const quantity = (v: number) =>
+    new Intl.NumberFormat(i18n.language.startsWith('en') ? 'en-US' : 'vi-VN', {
+      maximumFractionDigits: 4,
+    }).format(v)
   const button = 'border-app-border text-primary rounded border px-2.5 py-1.5 whitespace-nowrap'
   const columns: DataTableColumn<RoomUtilityBill>[] = [
     {
@@ -54,6 +59,7 @@ export function RoomUtilityBills({
     { key: 'roomCode', header: t('roomUtility.room'), render: (r) => r.roomCode },
     {
       key: 'period',
+      align: 'center',
       header: t('roomUtility.period'),
       render: (r) => (
         <span className="flex flex-col whitespace-nowrap">
@@ -65,13 +71,15 @@ export function RoomUtilityBills({
     },
     {
       key: 'electricityKwh',
+      align: 'right',
       header: t('roomUtility.electricity'),
-      render: (r) => r.electricityKwh,
+      render: (r) => quantity(r.electricityKwh),
       exportType: 'number',
     },
     {
       key: 'electricityAmount',
-      header: t('roomUtility.charges.ELECTRICITY'),
+      align: 'right',
+      header: moneyHeader(t('roomUtility.charges.ELECTRICITY')),
       render: (r) => {
         const charge = chargeOf(r, 'ELECTRICITY')
         return charge ? money(charge.amount) : '—'
@@ -81,13 +89,15 @@ export function RoomUtilityBills({
     },
     {
       key: 'waterM3',
+      align: 'right',
       header: t('roomUtility.water'),
-      render: (r) => r.waterM3,
+      render: (r) => quantity(r.waterM3),
       exportType: 'number',
     },
     {
       key: 'waterAmount',
-      header: t('roomUtility.charges.WATER'),
+      align: 'right',
+      header: moneyHeader(t('roomUtility.charges.WATER')),
       render: (r) => {
         const charge = chargeOf(r, 'WATER')
         return charge ? money(charge.amount) : '—'
@@ -97,9 +107,10 @@ export function RoomUtilityBills({
     },
     {
       key: 'amount',
-      header: t('roomUtility.amount'),
+      align: 'right',
+      header: moneyHeader(t('roomUtility.amount')),
       render: (r) => (
-        <span className="flex flex-col">
+        <span className="flex flex-col items-end">
           <span className="font-semibold">{money(r.amount)}</span>
           {r.status !== 'PAID' && r.memberCount > 1 && (
             <span className="text-app-muted text-[12px] whitespace-nowrap">
@@ -111,7 +122,7 @@ export function RoomUtilityBills({
       exportValue: (r) => r.amount,
       exportType: 'number',
     },
-    { key: 'dueAt', header: t('roomUtility.dueAt'), render: (r) => date(r.dueAt) },
+    { key: 'dueAt', align: 'center', header: t('roomUtility.dueAt'), render: (r) => date(r.dueAt) },
     {
       key: 'representativeName',
       header: t('roomUtility.representative'),

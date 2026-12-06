@@ -10,13 +10,13 @@ import type {
   Receivable,
 } from '../../../common/types'
 import { BILL_STATUS_CLASS, PAYMENT_STATUS_CLASS } from '../constants'
+import { formatAmount, moneyHeader } from '../../../common/utils/money'
 
 type ServerTableProps<T> = {
   rows: T[]
   isLoading: boolean
   pagination: DataTablePagination
   sorting: DataTableServerSorting
-  money: (value: number) => string
   dateTime: (value: string) => string
 }
 
@@ -40,7 +40,6 @@ export function ReceivablesTable({
   isLoading,
   pagination,
   sorting,
-  money,
   dateTime,
 }: ServerTableProps<Receivable>) {
   const { t } = useTranslation()
@@ -79,7 +78,7 @@ export function ReceivablesTable({
       key: 'room',
       sortKey: 'room',
       header: t('paymentManagement.table.room'),
-      align: 'center',
+      align: 'left',
       width: 90,
       render: (row) => (row.building ? `${dash(row.room)} · ${row.building}` : dash(row.room)),
     },
@@ -93,26 +92,26 @@ export function ReceivablesTable({
     {
       key: 'amount',
       sortKey: 'amount',
-      header: t('paymentManagement.table.amount'),
+      header: moneyHeader(t('paymentManagement.table.amount')),
       align: 'right',
       width: 120,
-      render: (row) => money(row.amount),
+      render: (row) => formatAmount(row.amount),
     },
     {
       key: 'collected',
       sortKey: 'collected',
-      header: t('paymentManagement.table.collected'),
+      header: moneyHeader(t('paymentManagement.table.collected')),
       align: 'right',
       width: 120,
-      render: (row) => money(row.collected),
+      render: (row) => formatAmount(row.collected),
     },
     {
       key: 'remaining',
       sortKey: 'remaining',
-      header: t('paymentManagement.table.remaining'),
+      header: moneyHeader(t('paymentManagement.table.remaining')),
       align: 'right',
       width: 120,
-      render: (row) => money(row.amount - row.collected),
+      render: (row) => formatAmount(row.amount - row.collected),
     },
     {
       key: 'dueDate',
@@ -152,7 +151,6 @@ export function TransactionsTable({
   isLoading,
   pagination,
   sorting,
-  money,
   dateTime,
 }: ServerTableProps<PaymentTransaction>) {
   const { t } = useTranslation()
@@ -199,7 +197,7 @@ export function TransactionsTable({
       key: 'room',
       sortKey: 'room',
       header: t('paymentManagement.table.room'),
-      align: 'center',
+      align: 'left',
       width: 90,
       render: (row) => (row.building ? `${dash(row.room)} · ${row.building}` : dash(row.room)),
     },
@@ -213,10 +211,10 @@ export function TransactionsTable({
     {
       key: 'amount',
       sortKey: 'amount',
-      header: t('paymentManagement.table.amount'),
+      header: moneyHeader(t('paymentManagement.table.amount')),
       align: 'right',
       width: 120,
-      render: (row) => money(row.amount),
+      render: (row) => formatAmount(row.amount),
     },
     {
       key: 'method',
@@ -261,14 +259,12 @@ export function BillsTable({
   isLoading,
   pagination,
   sorting,
-  money,
   dateTime,
 }: {
   rows: Bill[]
   isLoading: boolean
   pagination: DataTablePagination
   sorting: DataTableServerSorting
-  money: (value: number) => string
   dateTime: (value: string) => string
 }) {
   const { t } = useTranslation()
@@ -322,10 +318,10 @@ export function BillsTable({
     {
       key: 'amount',
       sortKey: 'amount',
-      header: t('bills.table.amount'),
+      header: moneyHeader(t('bills.table.amount')),
       align: 'right',
       width: 120,
-      render: (row) => money(row.amount),
+      render: (row) => formatAmount(row.amount),
     },
     {
       key: 'date',

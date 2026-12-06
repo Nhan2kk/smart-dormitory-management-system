@@ -32,6 +32,7 @@ import { sortQuery } from '../../../common/utils/search-body'
 import { RegistrationPaymentModal } from '../../dormitory-registration/components/RegistrationPaymentModal'
 import { debtApi } from '../api/debt.api'
 import { BillPaymentModal } from '../components/BillPaymentModal'
+import { formatAmount, moneyHeader } from '../../../common/utils/money'
 
 type DebtBadge = 'paid' | 'overdue' | 'dueSoon' | 'unpaid'
 
@@ -199,17 +200,19 @@ export function StudentBillsPage() {
     },
     {
       key: 'amount',
-      header: t('studentDebts.table.amount'),
+      header: moneyHeader(t('studentDebts.table.amount')),
       sortKey: 'amount',
       align: 'right',
       minWidth: 120,
-      render: (debt) => <strong className="text-app">{money(debt.amount)}</strong>,
+      render: (debt) => (
+        <strong className="text-app">{formatAmount(debt.amount, i18n.language)}</strong>
+      ),
     },
     {
       key: 'dueDate',
       header: t('studentDebts.table.dueDate'),
       sortKey: 'dueDate',
-      align: 'left',
+      align: 'center',
       minWidth: 150,
       render: dueCell,
     },
@@ -217,7 +220,7 @@ export function StudentBillsPage() {
       key: 'paidAt',
       header: t('studentDebts.table.paidAt'),
       sortKey: 'paidAt',
-      align: 'left',
+      align: 'center',
       minWidth: 170,
       render: paidCell,
     },

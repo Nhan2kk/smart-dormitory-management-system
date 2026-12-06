@@ -524,7 +524,6 @@ export function PaymentManagementPage() {
             isLoading={receivables.isLoading}
             pagination={pagination(receivables.totalElements)}
             sorting={sorting}
-            money={money}
             dateTime={dateTime}
           />
         )}
@@ -534,7 +533,6 @@ export function PaymentManagementPage() {
             isLoading={transactions.isLoading}
             pagination={pagination(transactions.totalElements)}
             sorting={sorting}
-            money={money}
             dateTime={dateTime}
           />
         )}
@@ -544,7 +542,6 @@ export function PaymentManagementPage() {
             isLoading={isBillsLoading}
             pagination={pagination(billTotalElements)}
             sorting={sorting}
-            money={money}
             dateTime={dateTime}
           />
         )}

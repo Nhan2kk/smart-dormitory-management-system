@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { createActionsColumn, DataTable, PriceSourceBadge } from '../../../common/components'
 import type { DataTableColumn, DataTableSort } from '../../../common/types'
 import type { RoomRecord } from '../../../common/types/room.type'
+import { formatAmount, moneyHeader } from '../../../common/utils/money'
 
 type Props = {
   selection?: {
@@ -73,7 +74,7 @@ export function RoomTable({
       header: t('facilities.rooms.detailPanel.bedCount'),
       sortKey: 'capacity',
       width: 110,
-      align: 'center',
+      align: 'right',
       render: (room) => room.capacity,
     },
     {
@@ -98,14 +99,14 @@ export function RoomTable({
     {
       key: 'price',
       align: 'right',
-      header: t('facilities.rooms.table.price'),
+      header: moneyHeader(t('facilities.rooms.table.price')),
       sortKey: 'price',
       width: 170,
       exportValue: (room) => room.price || 0,
       exportType: 'number',
       render: (room) => (
         <div className="flex flex-col items-end gap-0.5">
-          <span>{`${new Intl.NumberFormat('vi-VN').format(room.price || 0)} đ`}</span>
+          <span>{formatAmount(room.price || 0)}</span>
           <PriceSourceBadge source={room.priceSource} />
         </div>
       ),

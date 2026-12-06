@@ -146,6 +146,8 @@ export function DataTable<T>({
   const [headerMinWidths, setHeaderMinWidths] = useState<Record<string, number>>({})
   /** Độ rộng nội dung dài nhất (đã cộng padding ô) của từng cột mã/cột grow=false trên trang đang xem. */
   const [contentWidths, setContentWidths] = useState<Record<string, number>>({})
+  // Độ rộng nội dung thật của mọi cột (trang hiện tại): cột khai báo rộng hơn nội dung thì co lại cho vừa.
+  const [cellWidths, setCellWidths] = useState<Record<string, number>>({})
   const tbodyRef = useRef<HTMLTableSectionElement>(null)
   const viewportRef = useRef<HTMLDivElement>(null)
   const headerRefs = useRef<Record<string, HTMLTableCellElement | null>>({})
@@ -202,13 +204,25 @@ export function DataTable<T>({
     const saved = layout.widths[column.key]
     // Cột mã vừa khớp nội dung đã đo (trần maxWidth); người dùng tự kéo độ rộng thì theo độ rộng đã lưu.
     const content = isFitColumn(column) ? contentWidths[column.key] : undefined
-    const requested =
-      Number.isFinite(saved) && saved >= 48 && saved <= 1200
-        ? saved
-        : content !== undefined
-          ? Math.min(content, column.maxWidth ?? FIT_MAX_WIDTH)
-          : (px(column.width) ?? px(column.minWidth) ?? 140)
-    return Math.max(minimum, requested)
+    if (Number.isFinite(saved) && saved >= 48 && saved <= 1200) return Math.max(minimum, saved)
+    if (content !== undefined)
+      return Math.max(minimum, Math.min(content, column.maxWidth ?? FIT_MAX_WIDTH))
+    const declared = px(column.width) ?? px(column.minWidth) ?? 140
+    // Nội dung hẹp hơn độ rộng khai báo: co về vừa nội dung (không nhỏ hơn tiêu đề) để bảng vừa một
+    // màn hình khi có thể; phần dư vẫn được chia lại cho các cột nên bảng luôn đầy ngang.
+    // Bảng trống (chỉ có dòng "Không có dữ liệu") thì cột chỉ cần vừa tiêu đề.
+    const measured = !isStretchable(column)
+      ? undefined
+      : rows.length === 0
+        ? 0
+        : cellWidths[column.key]
+    // Nội dung rộng hơn khai báo thì nới theo nội dung (trần 360px hoặc độ rộng khai báo) để không bị cắt.
+    if (measured !== undefined)
+      return Math.max(
+        headerMinWidths[column.key] ?? 0,
+        Math.min(measured, Math.max(declared, FIT_MAX_WIDTH)),
+      )
+    return Math.max(minimum, declared)
   }
   const ordered = useMemo(() => {
     const index: DataTableColumn<T>[] = []
@@ -254,14 +268,30 @@ export function DataTable<T>({
   // STT và Thao tác giữ độ rộng cố định; phần dư chia cho các cột dữ liệu để bảng luôn đầy ngang.
   const stretchableCount = ordered.filter((column) => isStretchable(column)).length
   const stretchAll = stretchableCount === 0
+  // Chừa 2px: viền ngoài của bảng (border-collapse) làm bảng rộng hơn tổng cột ~1px, nếu không trừ ra
+  // thì bảng nào cũng hiện thanh cuộn ngang dù các cột vừa khít.
+  const spare = Math.max(0, viewportWidth - 2 - tableWidth)
+  // Cột co vừa nội dung (mã, sinh viên, phòng...) cũng được nới nhẹ (tối đa 24px) cho thoáng, phần còn
+  // lại mới chia đều cho các cột giãn được.
+  const fitCount = stretchAll
+    ? 0
+    : ordered.filter((column) => isFitColumn(column) && !isSpecialColumn(column)).length
+  const fitExtra = fitCount > 0 ? Math.min(24, spare / (fitCount + stretchableCount)) : 0
   const extraPerColumn =
     ordered.length > 0
-      ? Math.max(0, viewportWidth - tableWidth) / (stretchAll ? ordered.length : stretchableCount)
+      ? (spare - fitExtra * fitCount) / (stretchAll ? ordered.length : stretchableCount)
       : 0
   const displayWidth = (column: DataTableColumn<T>) =>
-    widthFor(column) + (stretchAll || isStretchable(column) ? extraPerColumn : 0)
+    widthFor(column) +
+    (stretchAll || isStretchable(column)
+      ? extraPerColumn
+      : isFitColumn(column) && !isSpecialColumn(column)
+        ? fitExtra
+        : 0)
   const expandedTableWidth =
-    tableWidth + extraPerColumn * (stretchAll ? ordered.length : stretchableCount)
+    tableWidth +
+    fitExtra * fitCount +
+    extraPerColumn * (stretchAll ? ordered.length : stretchableCount)
   const pinStyle = (column: DataTableColumn<T>): CSSProperties | undefined => {
     const side = pinFor(column)
     return side ? { [side]: offsets[column.key] } : undefined
@@ -359,27 +389,31 @@ export function DataTable<T>({
     // Bảng đang ẩn (giao diện mobile) thì chưa đo, đo lại khi bảng hiện ra (viewportWidth đổi).
     if (!enabledLayout || !body || body.getBoundingClientRect().width === 0) return
     const next: Record<string, number> = {}
-    for (const content of body.querySelectorAll<HTMLElement>('[data-fit-content]')) {
-      const key = content.dataset.fitContent as string
+    const all: Record<string, number> = {}
+    const contents = [...body.querySelectorAll<HTMLElement>('[data-measure]')]
+    // Đặt max-content cho tất cả rồi mới đọc: chỉ tính bố cục một lần thay vì mỗi ô một lần.
+    const previousWidths = contents.map((content) => content.style.width)
+    for (const content of contents) content.style.width = 'max-content'
+    contents.forEach((content) => {
       const cell = content.parentElement as HTMLElement
       const style = getComputedStyle(cell)
-      const previousWidth = content.style.width
-      content.style.width = 'max-content'
       const width = Math.ceil(
         content.getBoundingClientRect().width +
           parseFloat(style.paddingLeft) +
           parseFloat(style.paddingRight) +
           2,
       )
-      content.style.width = previousWidth
-      next[key] = Math.max(next[key] ?? 0, width)
-    }
-    setContentWidths((previous) =>
-      Object.keys(next).length === Object.keys(previous).length &&
-      Object.entries(next).every(([key, width]) => previous[key] === width)
-        ? previous
-        : next,
-    )
+      const key = content.dataset.measure as string
+      // Ô cho xuống dòng (ghi chú, tiêu đề dài) thì giữ độ rộng khai báo, không đo theo một dòng dài.
+      if (style.whiteSpace === 'nowrap') all[key] = Math.max(all[key] ?? 0, width)
+      if (content.dataset.fitContent) next[key] = Math.max(next[key] ?? 0, width)
+    })
+    contents.forEach((content, index) => (content.style.width = previousWidths[index]))
+    const same = (a: Record<string, number>, b: Record<string, number>) =>
+      Object.keys(a).length === Object.keys(b).length &&
+      Object.entries(a).every(([key, width]) => b[key] === width)
+    setContentWidths((previous) => (same(next, previous) ? previous : next))
+    setCellWidths((previous) => (same(all, previous) ? previous : all))
   }, [enabledLayout, visibleRows, ordered, viewportWidth, i18n.resolvedLanguage])
   const selectableRows = selectionEnabled
     ? visibleRows.filter((row) => features?.selection?.isRowSelectable?.(row) !== false)
@@ -408,12 +442,11 @@ export function DataTable<T>({
               // Cột mã chỉ chừa chỗ menu một bên để cột hẹp vừa nhãn; cột khác chừa hai bên để nhãn ở giữa.
               (cell.dataset.headerMenu === 'true'
                 ? cell.dataset.headerFit === 'true'
-                  ? 24
-                  : 48
+                  ? 16
+                  : 32
                 : 0) +
-              // Cột mã chỉ chừa chỗ mũi tên sắp xếp khi đang sắp xếp theo cột đó.
-              (cell.dataset.headerSortable === 'true' &&
-              (cell.dataset.headerFit !== 'true' || cell.dataset.headerSorted === 'true')
+              // Chỉ chừa chỗ mũi tên sắp xếp cho cột đang được sắp xếp.
+              (cell.dataset.headerSortable === 'true' && cell.dataset.headerSorted === 'true'
                 ? 18
                 : 0) +
               2,
@@ -623,7 +656,7 @@ export function DataTable<T>({
         className={`app-scrollbar overflow-visible md:min-h-0 md:flex-1 md:overflow-auto`}
       >
         <table
-          className={`sticky-head hidden border-collapse whitespace-nowrap text-[13px] md:table ${enabledLayout ? '' : tableLayout === 'fixed' ? 'w-full' : 'w-max min-w-full'}`}
+          className={`sticky-head hidden border-collapse whitespace-nowrap text-[13px] md:table ${enabledLayout ? '' : 'w-full'}`}
           style={
             enabledLayout
               ? { width: expandedTableWidth, tableLayout: 'fixed' }
@@ -647,10 +680,12 @@ export function DataTable<T>({
                     ? displayWidth(column)
                     : isIndexColumn(column)
                       ? widthFor(column)
-                      : // Bảng tự co giãn: cột mã đặt 1% để co vừa nội dung, phần dư dồn cho cột khác.
-                        isFitColumn(column)
+                      : // Bảng tự co giãn: cột mã/Thao tác đặt 1% để co vừa nội dung. Các cột còn lại không
+                        // khoá độ rộng (width khai báo chỉ là tối thiểu, đặt ở ô tiêu đề) để phần dư được
+                        // chia theo nội dung, không dồn hết vào một cột.
+                        isFitColumn(column) || isSpecialColumn(column)
                         ? '1%'
-                        : column.width,
+                        : undefined,
                   minWidth: enabledLayout ? widthFor(column) : column.minWidth,
                 }}
               />
@@ -687,7 +722,15 @@ export function DataTable<T>({
                   ref={(node) => {
                     headerRefs.current[column.key] = node
                   }}
-                  style={pinStyle(column)}
+                  style={
+                    enabledLayout || isIndexColumn(column)
+                      ? pinStyle(column)
+                      : {
+                          ...pinStyle(column),
+                          // Cột ngắn (phòng, giường, mã) chỉ cần đủ thoáng; cột khác giữ độ rộng khai báo làm tối thiểu.
+                          minWidth: isFitColumn(column) ? 64 : (column.width ?? column.minWidth),
+                        }
+                  }
                   data-header-menu={hasColumnMenu(column)}
                   data-header-fit={isFitColumn(column)}
                   data-header-sorted={
@@ -707,7 +750,7 @@ export function DataTable<T>({
                   className={`group ${isIndexColumn(column) ? 'px-1' : 'px-3'} py-2.5 font-semibold text-center ${pinClass(column)} ${column.headerClassName ?? ''}`}
                 >
                   <div
-                    className={`relative flex items-center justify-center ${hasColumnMenu(column) ? (isFitColumn(column) ? 'pr-6' : 'px-6') : ''}`}
+                    className={`relative flex items-center justify-center ${hasColumnMenu(column) ? (isFitColumn(column) ? 'pr-4' : 'px-4') : ''}`}
                   >
                     {canSort(column) ? (
                       <button
@@ -734,7 +777,7 @@ export function DataTable<T>({
                       </span>
                     )}
                     {hasColumnMenu(column) && (
-                      <div className="absolute top-1/2 right-0 -translate-y-1/2">
+                      <div className="absolute top-1/2 -right-2 -translate-y-1/2">
                         <button
                           type="button"
                           className={`column-menu-trigger text-app-muted rounded p-0.5 hover:bg-secondary/20 focus:opacity-100 group-hover:opacity-100 group-focus-within:opacity-100 ${openMenu === column.key ? 'opacity-100' : 'opacity-0'}`}
@@ -957,6 +1000,7 @@ export function DataTable<T>({
                         {/* py-px: chừa chỗ cho viền ngoài (ring/shadow) của badge, tránh bị overflow cắt trên dưới. */}
                         <div
                           data-fit-content={isFitColumn(column) ? column.key : undefined}
+                          data-measure={column.key}
                           className={
                             enabledLayout ? '-my-px overflow-hidden py-px text-ellipsis' : undefined
                           }

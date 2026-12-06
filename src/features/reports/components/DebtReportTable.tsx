@@ -3,15 +3,15 @@ import { DataTable } from '../../../common/components'
 import type { DataTableColumn, DataTablePagination, DebtReportEntry } from '../../../common/types'
 import { formatDate } from '../../../common/utils/date'
 import { DEBT_STATUS_CLASS } from '../constants'
+import { formatAmount, moneyHeader } from '../../../common/utils/money'
 
 type DebtReportTableProps = {
   rows: DebtReportEntry[]
   loading: boolean
   pagination: DataTablePagination
-  currency: (value: number) => string
 }
 
-export function DebtReportTable({ rows, loading, pagination, currency }: DebtReportTableProps) {
+export function DebtReportTable({ rows, loading, pagination }: DebtReportTableProps) {
   const { t } = useTranslation()
 
   const columns: DataTableColumn<DebtReportEntry>[] = [
@@ -26,7 +26,7 @@ export function DebtReportTable({ rows, loading, pagination, currency }: DebtRep
     {
       key: 'studentCode',
       header: t('debtReport.table.studentCode'),
-      align: 'center',
+      align: 'left',
       width: 120,
       mobileRole: 'subtitle',
       cellClassName: 'font-semibold',
@@ -42,7 +42,7 @@ export function DebtReportTable({ rows, loading, pagination, currency }: DebtRep
     {
       key: 'room',
       header: t('debtReport.table.room'),
-      align: 'center',
+      align: 'left',
       width: 100,
       render: (row) => row.room,
     },
@@ -55,12 +55,12 @@ export function DebtReportTable({ rows, loading, pagination, currency }: DebtRep
     },
     {
       key: 'amount',
-      header: t('debtReport.table.amount'),
+      header: moneyHeader(t('debtReport.table.amount')),
       align: 'right',
       width: 140,
       cellClassName: 'font-semibold',
       sortValue: (row) => row.amount,
-      render: (row) => currency(row.amount),
+      render: (row) => formatAmount(row.amount),
     },
     {
       key: 'issuedDate',
@@ -115,7 +115,7 @@ export function DebtReportTable({ rows, loading, pagination, currency }: DebtRep
       pagination={pagination}
       summaryRow={{
         student: t('common.total'),
-        amount: currency(rows.reduce((total, row) => total + row.amount, 0)),
+        amount: formatAmount(rows.reduce((total, row) => total + row.amount, 0)),
       }}
     />
   )

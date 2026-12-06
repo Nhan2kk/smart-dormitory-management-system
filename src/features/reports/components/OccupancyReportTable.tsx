@@ -48,7 +48,7 @@ export function OccupancyReportTable({
     {
       key: 'totalRooms',
       header: t('occupancyReport.table.totalRooms'),
-      align: 'center',
+      align: 'right',
       width: 130,
       sortValue: (item) => item.totalRooms,
       render: (item) => formatNumber(item.totalRooms),
@@ -56,7 +56,7 @@ export function OccupancyReportTable({
     {
       key: 'totalBeds',
       header: t('occupancyReport.table.totalBeds'),
-      align: 'center',
+      align: 'right',
       width: 130,
       sortValue: (item) => item.totalBeds,
       render: (item) => formatNumber(item.totalBeds),
@@ -64,7 +64,7 @@ export function OccupancyReportTable({
     {
       key: 'occupied',
       header: t('occupancyReport.table.occupied'),
-      align: 'center',
+      align: 'right',
       width: 140,
       sortValue: (item) => item.occupiedBeds,
       render: (item) => formatNumber(item.occupiedBeds),
@@ -72,7 +72,7 @@ export function OccupancyReportTable({
     {
       key: 'vacant',
       header: t('occupancyReport.table.vacant'),
-      align: 'center',
+      align: 'right',
       width: 130,
       sortValue: (item) => item.vacantBeds,
       render: (item) => formatNumber(item.vacantBeds),
@@ -80,7 +80,7 @@ export function OccupancyReportTable({
     {
       key: 'occupancy',
       header: t('occupancyReport.table.occupancy'),
-      align: 'center',
+      align: 'right',
       width: 140,
       cellClassName: 'font-semibold',
       sortValue: (item) => item.occupancyRate,

@@ -36,14 +36,14 @@ export function RoomReportTable({
     {
       key: 'building',
       header: t('roomReport.table.building'),
-      align: 'center',
+      align: 'left',
       width: 120,
       render: (row) => displayBuilding(row.building),
     },
     {
       key: 'floor',
       header: t('roomReport.table.floor'),
-      align: 'center',
+      align: 'left',
       width: 85,
       sortValue: (row) => row.floor,
       render: (row) => row.floor || '—',
@@ -51,7 +51,7 @@ export function RoomReportTable({
     {
       key: 'room',
       header: t('roomReport.table.room'),
-      align: 'center',
+      align: 'left',
       width: 105,
       mobileRole: 'title',
       cellClassName: 'text-app font-semibold',
@@ -66,7 +66,7 @@ export function RoomReportTable({
     {
       key: 'capacity',
       header: t('roomReport.table.capacity'),
-      align: 'center',
+      align: 'right',
       width: 100,
       sortValue: (row) => row.capacity,
       render: (row) => row.capacity,
@@ -74,7 +74,7 @@ export function RoomReportTable({
     {
       key: 'occupied',
       header: t('roomReport.table.occupied'),
-      align: 'center',
+      align: 'right',
       width: 95,
       sortValue: (row) => row.occupants,
       render: (row) => row.occupants,
@@ -82,7 +82,7 @@ export function RoomReportTable({
     {
       key: 'vacant',
       header: t('roomReport.table.vacant'),
-      align: 'center',
+      align: 'right',
       width: 105,
       sortValue: (row) => Math.max(0, row.capacity - row.occupants),
       render: (row) => Math.max(0, row.capacity - row.occupants),

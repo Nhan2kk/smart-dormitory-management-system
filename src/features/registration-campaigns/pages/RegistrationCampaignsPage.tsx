@@ -505,14 +505,14 @@ function TimelineView({
                             {item.name}
                             <p className="text-app-muted">{item.code}</p>
                           </td>
-                          <td className="text-app px-3 py-2.5">
+                          <td className="text-app px-3 py-2.5 text-center">
                             {formatDateTime(item.registrationStart)} –{' '}
                             {formatDateTime(item.registrationEnd)}
                           </td>
-                          <td className="text-app px-3 py-2.5 text-center">
+                          <td className="text-app px-3 py-2.5 text-right">
                             {item.quota.toLocaleString(locale)}
                           </td>
-                          <td className="text-app px-3 py-2.5 text-center">
+                          <td className="text-app px-3 py-2.5 text-right">
                             {item.registered.toLocaleString(locale)}
                           </td>
                           <td className="text-app px-3 py-2.5">
@@ -522,12 +522,12 @@ function TimelineView({
                               locale,
                             )}
                           </td>
-                          <td data-column="status" className="px-3 py-2.5">
+                          <td data-column="status" className="px-3 py-2.5 text-center">
                             <span className={`${CAMPAIGN_STATUS_CLASS[item.status]} status-badge`}>
                               {t(`registrationCampaign.status.${item.status}`)}
                             </span>
                           </td>
-                          <td className="px-3 py-2.5">
+                          <td className="px-3 py-2.5 text-center">
                             <IconButton icon={<Eye size={15} />} label={t('common.view')} />
                           </td>
                         </tr>
@@ -718,14 +718,14 @@ function DetailsModal({
                       <td className="px-3 py-2.5">
                         {cohortLabel(audience.code ?? audience.id, t)}
                       </td>
-                      <td className="px-3 py-2.5">
+                      <td className="px-3 py-2.5 text-center">
                         {range(audience.registrationStart, audience.registrationEnd)}
                       </td>
-                      <td className="px-3 py-2.5 text-center">
+                      <td className="px-3 py-2.5 text-right">
                         {audience.quota.toLocaleString(locale)}
                       </td>
-                      <td className="px-3 py-2.5 text-center">{usageText(usage)}</td>
-                      <td className="px-3 py-2.5 text-center font-semibold">
+                      <td className="px-3 py-2.5 text-right">{usageText(usage)}</td>
+                      <td className="px-3 py-2.5 text-right font-semibold">
                         {usage?.remaining?.toLocaleString(locale) ?? '—'}
                       </td>
                     </tr>
@@ -756,15 +756,15 @@ function DetailsModal({
                     {stats.buildings.map((building) => (
                       <tr key={building.buildingId}>
                         <td className="px-3 py-2.5 font-semibold">{building.buildingName}</td>
-                        <td className="px-3 py-2.5 text-center">
+                        <td className="px-3 py-2.5 text-right">
                           {building.usage.quota?.toLocaleString(locale) ??
                             t('registrationCampaign.stats.noLimit')}
                         </td>
-                        <td className="px-3 py-2.5 text-center">{usageText(building.usage)}</td>
-                        <td className="px-3 py-2.5 text-center font-semibold">
+                        <td className="px-3 py-2.5 text-right">{usageText(building.usage)}</td>
+                        <td className="px-3 py-2.5 text-right font-semibold">
                           {building.usage.remaining?.toLocaleString(locale) ?? '—'}
                         </td>
-                        <td className="px-3 py-2.5 text-center">
+                        <td className="px-3 py-2.5 text-right">
                           {building.freeBeds.toLocaleString(locale)}
                         </td>
                         <td className="text-app-muted px-3 py-2.5">

@@ -2,6 +2,7 @@ import { Eye } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { createActionsColumn, DataTable, PriceSourceBadge } from '../../../common/components'
 import type { DataTableColumn, DataTableSort, FloorRecord } from '../../../common/types'
+import { formatAmount, moneyHeader } from '../../../common/utils/money'
 
 type Props = {
   floors: FloorRecord[]
@@ -100,7 +101,7 @@ export function FloorTable({
       sortKey: 'rooms',
       header: t('facilities.floors.table.rooms'),
       width: 90,
-      align: 'center',
+      align: 'right',
       render: (floor) => floor.rooms,
     },
     {
@@ -108,20 +109,20 @@ export function FloorTable({
       sortKey: 'beds',
       header: t('facilities.floors.table.beds'),
       width: 90,
-      align: 'center',
+      align: 'right',
       render: (floor) => floor.beds,
     },
     {
       key: 'baseRoomPrice',
       align: 'right',
-      header: t('facilities.floors.detailPanel.basePrice'),
+      header: moneyHeader(t('facilities.floors.detailPanel.basePrice')),
       sortKey: 'baseRoomPrice',
       width: 170,
       exportValue: (floor) => floor.baseRoomPrice || 0,
       exportType: 'number',
       render: (floor) => (
         <div className="flex flex-col items-end gap-0.5">
-          <span>{`${new Intl.NumberFormat('vi-VN').format(floor.baseRoomPrice || 0)} đ`}</span>
+          <span>{formatAmount(floor.baseRoomPrice || 0)}</span>
           <PriceSourceBadge source={floor.priceSource} />
         </div>
       ),

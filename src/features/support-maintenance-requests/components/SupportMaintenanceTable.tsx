@@ -63,9 +63,14 @@ export function SupportMaintenanceTable({
       key: 'title',
       sortKey: 'title',
       header: t('supportMaintenance.table.title'),
-      minWidth: 155,
-      cellClassName: 'text-app font-medium',
-      render: (request) => request.title,
+      minWidth: 200,
+      // Tiêu đề dài xuống dòng (tối đa 2 dòng) thay vì kéo bảng phải cuộn ngang.
+      cellClassName: 'text-app font-medium whitespace-normal',
+      render: (request) => (
+        <span className="line-clamp-2" title={request.title}>
+          {request.title}
+        </span>
+      ),
     },
     {
       key: 'issueType',

@@ -12,6 +12,7 @@ import type {
   SepayReconciliation,
 } from '../../../common/types'
 import { paymentApi } from '../api/payment.api'
+import { moneyHeader } from '../../../common/utils/money'
 
 const STATUS_CLASS: Record<ReconciliationStatus, string> = {
   MATCHED: 'soft-success',
@@ -82,7 +83,7 @@ export function SepayReconciliationPanel({
     {
       key: 'room',
       header: t('paymentManagement.table.room'),
-      align: 'center',
+      align: 'left',
       width: 100,
       render: (row) => (row.room ? `${row.room}${row.building ? ` · ${row.building}` : ''}` : '—'),
     },
@@ -101,7 +102,7 @@ export function SepayReconciliationPanel({
     {
       key: 'amount',
       sortKey: 'amount',
-      header: t('paymentManagement.reconciliation.table.amount'),
+      header: moneyHeader(t('paymentManagement.reconciliation.table.amount')),
       align: 'right',
       width: 150,
       render: (row) => {

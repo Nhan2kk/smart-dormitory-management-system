@@ -105,11 +105,11 @@ export function CampaignBanner({
                 {campaign.audiences.map((audience) => (
                   <tr key={audience.audienceCode}>
                     <td className="text-app px-3 py-2">{cohortLabel(audience.audienceCode, t)}</td>
-                    <td className="text-app px-3 py-2">
+                    <td className="text-app px-3 py-2 text-center">
                       {dateTime(audience.registrationStart)} – {dateTime(audience.registrationEnd)}
                     </td>
                     {!campaign.stayStartDate && (
-                      <td className="text-app px-3 py-2">
+                      <td className="text-app px-3 py-2 text-center">
                         {dateTime(audience.checkInStart)} – {dateTime(audience.checkInEnd)}
                       </td>
                     )}

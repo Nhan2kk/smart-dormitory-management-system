@@ -7,6 +7,7 @@ import { createActionsColumn, DataTable } from '../../../common/components'
 import type { DataTableColumn, DataTableSort, UtilityManagementRoom } from '../../../common/types'
 import { utilityApi, type UtilityFilterPayload } from '../api/utility.api'
 import { RoomTelemetryDetailModal } from './RoomTelemetryDetailModal'
+import { moneyHeader } from '../../../common/utils/money'
 
 type UtilityRoomTableProps = {
   /** Tòa nhà / tháng / năm, từ khóa và trạng thái đang chọn ở hàng lọc dưới tiêu đề trang. */
@@ -85,7 +86,7 @@ export function UtilityRoomTable({ filter, reloadKey, locale }: UtilityRoomTable
     room: UtilityManagementRoom,
     commodity?: 'ELECTRICITY' | 'WATER',
   ) => {
-    if (value != null) return `${number.format(value)} ${t('utilityManagement.currency')}`
+    if (value != null) return number.format(value)
     const status = room.priceStatus ?? 'MISSING_TARIFF'
     const tariffMissing =
       status === 'MISSING_TARIFF' || (commodity && status === `MISSING_${commodity}_TARIFF`)
@@ -111,7 +112,7 @@ export function UtilityRoomTable({ filter, reloadKey, locale }: UtilityRoomTable
       header: t('utilityManagement.table.room'),
       render: (room) => <strong className="text-app font-semibold">{room.room}</strong>,
       sortKey: 'room',
-      align: 'center',
+      align: 'left',
     },
     {
       key: 'building',
@@ -119,7 +120,7 @@ export function UtilityRoomTable({ filter, reloadKey, locale }: UtilityRoomTable
       render: (room) => t('utilityManagement.building', { name: room.building }),
       sortKey: 'building',
       minWidth: 100,
-      align: 'center',
+      align: 'left',
     },
     {
       key: 'occupants',
@@ -127,7 +128,7 @@ export function UtilityRoomTable({ filter, reloadKey, locale }: UtilityRoomTable
       render: (room) => room.occupants,
       sortKey: 'occupants',
       minWidth: 105,
-      align: 'center',
+      align: 'right',
     },
     {
       key: 'electricity',
@@ -147,7 +148,7 @@ export function UtilityRoomTable({ filter, reloadKey, locale }: UtilityRoomTable
     },
     {
       key: 'electricityCost',
-      header: t('utilityManagement.table.electricityCost'),
+      header: moneyHeader(t('utilityManagement.table.electricityCost')),
       render: (room) => currency(room.electricityCost, room, 'ELECTRICITY'),
       exportValue: (room) => room.electricityCost ?? '',
       sortKey: 'electricityCost',
@@ -156,7 +157,7 @@ export function UtilityRoomTable({ filter, reloadKey, locale }: UtilityRoomTable
     },
     {
       key: 'waterCost',
-      header: t('utilityManagement.table.waterCost'),
+      header: moneyHeader(t('utilityManagement.table.waterCost')),
       render: (room) => currency(room.waterCost, room, 'WATER'),
       exportValue: (room) => room.waterCost ?? '',
       sortKey: 'waterCost',
@@ -165,7 +166,7 @@ export function UtilityRoomTable({ filter, reloadKey, locale }: UtilityRoomTable
     },
     {
       key: 'total',
-      header: t('utilityManagement.table.total'),
+      header: moneyHeader(t('utilityManagement.table.total')),
       render: (room) => currency(totalCost(room), room),
       exportValue: (room) => totalCost(room) ?? '',
       sortKey: 'total',

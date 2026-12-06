@@ -35,6 +35,7 @@ export function TariffListTable({ tariffs, loading, onSelect }: Props) {
     },
     {
       key: 'effectiveFrom',
+      align: 'center',
       header: t('utilityTariff.table.effectiveFrom'),
       minWidth: 150,
       pinned: 'left',
@@ -44,6 +45,7 @@ export function TariffListTable({ tariffs, loading, onSelect }: Props) {
     },
     {
       key: 'effectiveTo',
+      align: 'center',
       header: t('utilityTariff.table.effectiveTo'),
       minWidth: 150,
       sortValue: (tariff) => tariff.effectiveTo,
@@ -63,7 +65,7 @@ export function TariffListTable({ tariffs, loading, onSelect }: Props) {
       key: 'tierCount',
       header: t('utilityTariff.table.tierCount'),
       minWidth: 90,
-      align: 'center',
+      align: 'right',
       sortValue: (tariff) => tariff.tiers.length,
       mobileOrder: 3,
       render: (tariff) => tariff.tiers.length,

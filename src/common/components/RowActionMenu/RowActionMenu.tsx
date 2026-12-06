@@ -20,8 +20,9 @@ const CLOSE_DELAY_MS = 200
 // Mỗi lúc chỉ mở một menu: mở menu mới thì đóng menu đang mở.
 let closeActiveMenu: (() => void) | null = null
 
+// Kiểu dáng menu (bo góc 12px, bóng nhẹ, mục cao 44px, hover theo màu hệ thống): xem .row-action-* trong index.css.
 const ITEM_CLASS =
-  'flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[13px] transition-colors focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50'
+  'row-action-item flex w-full items-center gap-3 rounded-lg px-3 text-left text-[13px] font-medium transition-colors focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50'
 
 type RowActionMenuProps = {
   actions: RowAction[]
@@ -161,7 +162,7 @@ function ActionMenu({ actions, label }: { actions: RowAction[]; label: string })
           if (open) close()
           else show()
         }}
-        className={`${open ? 'bg-surface-muted text-primary' : 'text-app-muted'} hover:bg-surface-muted hover:text-primary inline-flex h-8 w-8 items-center justify-center rounded-lg transition-colors`}
+        className="row-action-trigger text-app-muted inline-flex h-8 w-8 items-center justify-center rounded-lg transition-colors"
       >
         <Ellipsis size={18} />
       </button>
@@ -172,7 +173,7 @@ function ActionMenu({ actions, label }: { actions: RowAction[]; label: string })
         placement="bottom-end"
         role="menu"
         aria-label={label}
-        className="w-max min-w-44 max-w-64 p-1"
+        className="row-action-menu w-max min-w-48 max-w-72"
         onPointerEnter={hoverIn}
         onPointerLeave={hoverOut}
         onKeyDown={onMenuKeyDown}
@@ -197,9 +198,10 @@ function ActionMenu({ actions, label }: { actions: RowAction[]; label: string })
                     close()
                     action.onClick()
                   }}
-                  className={`${ITEM_CLASS} ${danger ? 'text-danger hover:bg-danger/10 focus-visible:bg-danger/10' : 'text-app hover:bg-secondary/20 hover:text-primary focus-visible:bg-secondary/20 focus-visible:text-primary'}`}
+                  data-tone={danger ? 'danger' : undefined}
+                  className={`${ITEM_CLASS} ${danger ? 'text-danger' : 'text-app'}`}
                 >
-                  {Icon && <Icon size={15} className="shrink-0" aria-hidden="true" />}
+                  {Icon && <Icon size={18} className="shrink-0" aria-hidden="true" />}
                   <span className="truncate">{action.label}</span>
                 </button>
               </div>

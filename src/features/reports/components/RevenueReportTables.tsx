@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { DataTable } from '../../../common/components'
 import type { DataTableColumn, RevenueCategory } from '../../../common/types'
+import { formatAmount, moneyHeader } from '../../../common/utils/money'
 
 export type RevenueTopRoom = { room: string; building: string; amount: number }
 
@@ -13,11 +14,9 @@ export type RevenueCategoryRow = {
 
 export function RevenueTopRoomsTable({
   rows,
-  currency,
   displayBuilding,
 }: {
   rows: RevenueTopRoom[]
-  currency: (value: number) => string
   displayBuilding: (value: string) => string
 }) {
   const { t } = useTranslation()
@@ -32,7 +31,7 @@ export function RevenueTopRoomsTable({
     {
       key: 'room',
       header: t('revenueReport.table.room'),
-      align: 'center',
+      align: 'left',
       mobileRole: 'title',
       cellClassName: 'font-semibold',
       render: (item) => item.room,
@@ -40,15 +39,15 @@ export function RevenueTopRoomsTable({
     {
       key: 'building',
       header: t('revenueReport.table.building'),
-      align: 'center',
+      align: 'left',
       render: (item) => displayBuilding(item.building),
     },
     {
       key: 'amount',
-      header: t('revenueReport.table.amount'),
+      header: moneyHeader(t('revenueReport.table.amount')),
       align: 'right',
       cellClassName: 'text-primary font-semibold tabular-nums',
-      render: (item) => currency(item.amount),
+      render: (item) => formatAmount(item.amount),
     },
   ]
 
@@ -64,13 +63,7 @@ export function RevenueTopRoomsTable({
   )
 }
 
-export function RevenueCategoryTable({
-  rows,
-  currency,
-}: {
-  rows: RevenueCategoryRow[]
-  currency: (value: number) => string
-}) {
+export function RevenueCategoryTable({ rows }: { rows: RevenueCategoryRow[] }) {
   const { t } = useTranslation()
   const columns: DataTableColumn<RevenueCategoryRow>[] = [
     {
@@ -88,15 +81,15 @@ export function RevenueCategoryTable({
     },
     {
       key: 'amount',
-      header: t('revenueReport.table.amount'),
+      header: moneyHeader(t('revenueReport.table.amount')),
       align: 'right',
       cellClassName: 'text-primary font-semibold tabular-nums',
-      render: (item) => currency(item.amount),
+      render: (item) => formatAmount(item.amount),
     },
     {
       key: 'ratio',
       header: t('revenueReport.table.ratio'),
-      align: 'center',
+      align: 'right',
       render: (item) => `${item.ratio.toFixed(1)}%`,
     },
     {

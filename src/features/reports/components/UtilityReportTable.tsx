@@ -6,6 +6,7 @@ import type {
   UtilityRoomReading,
 } from '../../../common/types'
 import { electricityChange, electricityUsage, totalCost, waterUsage } from '../utils'
+import { moneyHeader } from '../../../common/utils/money'
 
 type UtilityReportTableProps = {
   rows: UtilityRoomReading[]
@@ -45,7 +46,7 @@ export function UtilityReportTable({
     {
       key: 'room',
       header: t('utilityReport.table.room'),
-      align: 'center',
+      align: 'left',
       width: 100,
       mobileRole: 'title',
       cellClassName: 'text-app font-semibold',
@@ -54,14 +55,14 @@ export function UtilityReportTable({
     {
       key: 'building',
       header: t('utilityReport.table.building'),
-      align: 'center',
+      align: 'left',
       width: 100,
       render: (row) => displayBuilding(row.building),
     },
     {
       key: 'floor',
       header: t('utilityReport.table.floor'),
-      align: 'center',
+      align: 'left',
       width: 80,
       sortValue: (row) => row.floor,
       render: (row) => row.floor || '—',
@@ -69,7 +70,7 @@ export function UtilityReportTable({
     {
       key: 'previousElectricity',
       header: t('utilityReport.table.previousElectricity'),
-      align: 'center',
+      align: 'right',
       width: 140,
       sortValue: (row) => row.previousElectricity ?? -1,
       render: (row) => formatReading(row.previousElectricity),
@@ -77,7 +78,7 @@ export function UtilityReportTable({
     {
       key: 'currentElectricity',
       header: t('utilityReport.table.currentElectricity'),
-      align: 'center',
+      align: 'right',
       width: 140,
       sortValue: (row) => row.currentElectricity ?? -1,
       render: (row) => formatReading(row.currentElectricity),
@@ -85,7 +86,7 @@ export function UtilityReportTable({
     {
       key: 'electricityUsage',
       header: t('utilityReport.table.electricityUsage'),
-      align: 'center',
+      align: 'right',
       width: 130,
       cellClassName: 'font-semibold',
       sortValue: electricityUsage,
@@ -118,7 +119,7 @@ export function UtilityReportTable({
     {
       key: 'previousWater',
       header: t('utilityReport.table.previousWater'),
-      align: 'center',
+      align: 'right',
       width: 140,
       sortValue: (row) => row.previousWater ?? -1,
       render: (row) => formatReading(row.previousWater),
@@ -126,7 +127,7 @@ export function UtilityReportTable({
     {
       key: 'currentWater',
       header: t('utilityReport.table.currentWater'),
-      align: 'center',
+      align: 'right',
       width: 125,
       sortValue: (row) => row.currentWater ?? -1,
       render: (row) => formatReading(row.currentWater),
@@ -134,7 +135,7 @@ export function UtilityReportTable({
     {
       key: 'waterUsage',
       header: t('utilityReport.table.waterUsage'),
-      align: 'center',
+      align: 'right',
       width: 140,
       cellClassName: 'font-semibold',
       sortValue: waterUsage,
@@ -142,12 +143,12 @@ export function UtilityReportTable({
     },
     {
       key: 'amount',
-      header: t('utilityReport.table.amount'),
+      header: moneyHeader(t('utilityReport.table.amount')),
       align: 'right',
       width: 150,
       cellClassName: 'font-semibold',
       sortValue: totalCost,
-      render: (row) => `${formatNumber(totalCost(row))} ${t('utilityReport.currency')}`,
+      render: (row) => formatNumber(totalCost(row)),
     },
     {
       key: 'status',

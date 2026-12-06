@@ -120,7 +120,7 @@ export function IotDeviceTable({
         </div>
       ),
       minWidth: 110,
-      align: 'center',
+      align: 'left',
     },
     {
       key: 'network',
