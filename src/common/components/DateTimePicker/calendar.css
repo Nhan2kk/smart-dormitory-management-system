@@ -269,3 +269,195 @@
     animation: none;
   }
 }
+
+/* ── Giao diện kính theo màu hệ thống (bộ chọn ngày) ──
+   Thẻ Từ/Đến có biểu tượng, thẻ đang chọn tô gradient; ô ngày tròn nền nhạt, ngày chọn là vòng tròn
+   gradient phát sáng. */
+.calendar-panel,
+.date-range-popover {
+  --cal: var(--app-sidebar-color, var(--color-primary));
+}
+@supports (color: oklch(from red l c h)) {
+  .calendar-panel,
+  .date-range-popover {
+    --cal: oklch(from var(--app-sidebar-color, var(--color-primary)) clamp(0.48, l, 0.6) max(c, 0.16) h);
+  }
+}
+.date-range-popover {
+  position: relative;
+  width: 344px;
+  border-radius: 28px;
+  border: 1px solid color-mix(in srgb, var(--cal) 14%, rgb(255 255 255 / 70%));
+  background:
+    radial-gradient(
+      120px 90px at 100% 0%,
+      color-mix(in srgb, var(--cal) 22%, transparent),
+      transparent 70%
+    ),
+    linear-gradient(
+      165deg,
+      color-mix(in srgb, var(--cal) 4%, var(--color-surface)),
+      color-mix(in srgb, var(--cal) 9%, var(--color-surface))
+    );
+  box-shadow:
+    0 2px 6px rgb(20 10 60 / 6%),
+    0 30px 64px -24px color-mix(in srgb, var(--cal) 55%, transparent),
+    inset 0 1px 0 rgb(255 255 255 / 75%);
+}
+[data-theme='dark'] .date-range-popover {
+  border-color: color-mix(in srgb, var(--cal) 30%, rgb(255 255 255 / 10%));
+  background:
+    radial-gradient(
+      120px 90px at 100% 0%,
+      color-mix(in srgb, var(--cal) 30%, transparent),
+      transparent 70%
+    ),
+    linear-gradient(
+      165deg,
+      color-mix(in srgb, var(--cal) 12%, var(--color-surface)),
+      color-mix(in srgb, var(--cal) 20%, var(--color-surface))
+    );
+  box-shadow:
+    0 30px 64px -20px rgb(0 0 0 / 70%),
+    inset 0 1px 0 rgb(255 255 255 / 6%);
+}
+
+/* Thẻ Từ ngày / Đến ngày. */
+.date-range-pills {
+  gap: 10px;
+  padding: 16px 16px 0;
+}
+.date-range-pill {
+  grid-template-columns: auto 1fr;
+  column-gap: 10px;
+  row-gap: 1px;
+  align-items: center;
+  padding: 10px 12px;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--cal) 5%, var(--color-surface));
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--cal) 10%, var(--color-app-border)),
+    0 4px 12px -8px color-mix(in srgb, var(--cal) 40%, transparent);
+}
+.date-range-pill-icon {
+  grid-row: span 2;
+  color: color-mix(in srgb, var(--cal) 60%, var(--color-app));
+}
+.date-range-pill > span:last-child {
+  font-size: 14.5px;
+}
+.date-range-pill.date-range-active {
+  background: linear-gradient(
+    120deg,
+    color-mix(in srgb, var(--cal) 85%, #000000),
+    color-mix(in srgb, var(--cal) 80%, #ffffff)
+  );
+  box-shadow:
+    0 12px 24px -12px color-mix(in srgb, var(--cal) 90%, transparent),
+    inset 0 1px 0 rgb(255 255 255 / 25%);
+}
+.date-range-pill.date-range-active,
+.date-range-pill.date-range-active > span,
+.date-range-pill.date-range-active > span.text-app-muted,
+.date-range-pill.date-range-active .date-range-pill-icon {
+  color: #ffffff;
+}
+.date-range-pill.date-range-active > span:first-child {
+  color: rgb(255 255 255 / 82%);
+}
+
+/* Đầu lịch: mũi tên tròn hai bên, tên tháng ở giữa. */
+.calendar-head .calendar-nav,
+.date-range-content .calendar-head .calendar-nav {
+  width: 36px;
+  height: 36px;
+  color: var(--cal);
+  background: color-mix(in srgb, var(--cal) 7%, var(--color-surface));
+  box-shadow:
+    0 6px 14px -8px color-mix(in srgb, var(--cal) 60%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--cal) 10%, transparent);
+}
+.calendar-head .calendar-nav:not(:disabled):hover,
+.date-range-content .calendar-head .calendar-nav:not(:disabled):hover {
+  background: color-mix(in srgb, var(--cal) 14%, var(--color-surface));
+}
+[data-theme='dark'] .calendar-head .calendar-nav {
+  color: color-mix(in srgb, var(--cal) 45%, #ffffff);
+}
+.calendar-month-title {
+  flex: 1;
+  font-size: 16px;
+}
+.calendar-month-title span {
+  display: block;
+}
+.calendar-title-icon {
+  color: var(--cal);
+}
+[data-theme='dark'] .calendar-title-icon {
+  color: color-mix(in srgb, var(--cal) 45%, #ffffff);
+}
+
+/* Hàng thứ: dải nền nhạt bo tròn, Chủ nhật màu đỏ trên nền hồng nhạt. */
+.calendar-weekdays {
+  margin-bottom: 6px;
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--cal) 7%, var(--color-surface));
+  overflow: hidden;
+}
+.calendar-weekdays span {
+  padding-block: 6px;
+}
+.calendar-weekdays span:last-child {
+  color: var(--color-danger);
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--color-danger) 12%, transparent));
+}
+
+/* Ô ngày tròn, nền nhạt; ngoài tháng thì mờ. */
+.calendar-day,
+.date-range-content .calendar-day {
+  width: min(36px, 100%);
+  height: 36px;
+  border-radius: 9999px;
+  font-size: 13.5px;
+  font-weight: 600;
+  /* Chưa chọn thì không nền; chỉ hiện nền nhạt khi rê chuột. */
+  background: transparent;
+  box-shadow: none;
+}
+.calendar-day:not(:disabled):not(.calendar-selected):hover {
+  background: color-mix(in srgb, var(--cal) 14%, var(--color-surface));
+  color: var(--color-app);
+}
+.calendar-in-range .calendar-day:not(.calendar-selected) {
+  background: transparent;
+  box-shadow: none;
+}
+.calendar-cell::before {
+  background: color-mix(in srgb, var(--cal) 14%, var(--color-surface));
+}
+.calendar-day.calendar-selected,
+.date-range-content .calendar-selected {
+  color: #ffffff;
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--cal) 78%, #ffffff),
+    color-mix(in srgb, var(--cal) 88%, #000000)
+  );
+  box-shadow:
+    0 10px 18px -8px color-mix(in srgb, var(--cal) 90%, transparent),
+    inset 0 1px 0 rgb(255 255 255 / 25%);
+}
+.calendar-today {
+  background: var(--cal);
+}
+.calendar-selected .calendar-today {
+  background: #ffffff;
+}
+@media (max-height: 450px) {
+  .calendar-day,
+  .date-range-content .calendar-day {
+    width: min(26px, 100%);
+    height: 26px;
+  }
+}

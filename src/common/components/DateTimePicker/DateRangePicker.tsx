@@ -126,6 +126,7 @@ export function DateRangeCalendar({
             key={part}
             className={`date-range-pill ${mode === 'single' || (draft.from && !draft.to ? part === 'to' : part === 'from') ? 'date-range-active' : ''}`}
           >
+            <CalendarDays size={20} className="date-range-pill-icon" aria-hidden="true" />
             <span className="text-app-muted text-xs">
               {t(
                 mode === 'single'

@@ -1,6 +1,6 @@
 // Lucian UX/UI Prompt #030 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#030
 // Chuyển sang React và token dự án; dùng ngày thật, giới hạn nghiệp vụ và tuần bắt đầu thứ Hai.
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react'
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -93,32 +93,33 @@ export function CalendarPanel({
       aria-busy={loading}
       aria-label={loading ? t('common.loading') : undefined}
     >
-      <div className="mb-3 flex items-center justify-between gap-2">
-        <h3 className="calendar-month-title text-app relative">
-          <span key={month} className={loading ? 'invisible' : ''}>
+      {/* Mũi tên hai bên, tên tháng ở giữa (kèm biểu tượng lịch). */}
+      <div className="calendar-head mb-3 flex items-center justify-between gap-2">
+        <button
+          type="button"
+          aria-label={t('dateTimePicker.prevMonth')}
+          disabled={loading || Boolean(min && month <= min.slice(0, 7))}
+          onClick={() => navigate(shiftMonth(`${month}-01`, -1))}
+          className="calendar-nav bg-surface-muted text-app grid h-8 w-8 shrink-0 place-items-center rounded-full disabled:opacity-30"
+        >
+          {<ChevronLeft size={18} />}
+        </button>
+        <h3 className="calendar-month-title text-app relative flex min-w-0 items-center justify-center gap-2">
+          <CalendarDays size={18} className="calendar-title-icon shrink-0" aria-hidden="true" />
+          <span key={month} className={`truncate ${loading ? 'invisible' : ''}`}>
             {monthName(monthNumber)} {year}
           </span>
           {loading && <Skeleton className="absolute inset-x-0 top-1/2 h-4 -translate-y-1/2" />}
         </h3>
-        <div className="flex shrink-0 gap-1">
-          {[-1, 1].map((delta) => (
-            <button
-              key={delta}
-              type="button"
-              aria-label={t(delta < 0 ? 'dateTimePicker.prevMonth' : 'dateTimePicker.nextMonth')}
-              disabled={
-                loading ||
-                (delta < 0
-                  ? Boolean(min && month <= min.slice(0, 7))
-                  : Boolean(max && month >= max.slice(0, 7)))
-              }
-              onClick={() => navigate(shiftMonth(`${month}-01`, delta))}
-              className="calendar-nav bg-surface-muted text-app grid h-8 w-8 place-items-center rounded-full disabled:opacity-30"
-            >
-              {delta < 0 ? <ChevronLeft size={16} /> : <ChevronRight size={16} />}
-            </button>
-          ))}
-        </div>
+        <button
+          type="button"
+          aria-label={t('dateTimePicker.nextMonth')}
+          disabled={loading || Boolean(max && month >= max.slice(0, 7))}
+          onClick={() => navigate(shiftMonth(`${month}-01`, 1))}
+          className="calendar-nav bg-surface-muted text-app grid h-8 w-8 shrink-0 place-items-center rounded-full disabled:opacity-30"
+        >
+          {<ChevronRight size={18} />}
+        </button>
       </div>
       <span className="sr-only" aria-live="polite">
         {monthName(monthNumber)} {year}
