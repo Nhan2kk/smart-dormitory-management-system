@@ -32,6 +32,7 @@ import { DEFAULT_STUDENT_FILTERS, RESIDENCY_STATUSES } from '../constants'
 import { useStudents, useStudentStats } from '../hooks/useStudents'
 
 import type { DataTableSort, StudentFilters as Filters, StudentPanel } from '../../../common/types'
+import { useKeywordFromUrl } from '../../../common/hooks/useKeywordFromUrl'
 
 export function StudentList() {
   const { t } = useTranslation()
@@ -47,6 +48,10 @@ export function StudentList() {
   const [sort, setSort] = useState<DataTableSort>(null)
   const [creating, setCreating] = useState(false)
   const [importOpen, setImportOpen] = useState(false)
+  useKeywordFromUrl((keyword) => {
+    setFilters((current) => ({ ...current, keyword }))
+    setCurrentPage(1)
+  })
 
   const query = useMemo(
     () => ({

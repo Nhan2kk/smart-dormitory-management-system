@@ -42,6 +42,7 @@ import { usePagedResource, useRemoteResource } from '../../../common/hooks/useRe
 import { formatDateTime } from '../../../common/utils/date'
 import { sortQuery } from '../../../common/utils/search-body'
 import { useFirstLoad } from '../../../common/hooks/useFirstLoad'
+import { useKeywordFromUrl } from '../../../common/hooks/useKeywordFromUrl'
 
 type PaymentFilters = {
   billStatus: 'all' | BillStatus
@@ -101,6 +102,12 @@ export function PaymentManagementPage() {
   const [filters, setFilters] = useState<PaymentFilters>(DEFAULT_PAYMENT_FILTERS)
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(20)
+  // Từ ô tìm kiếm nhanh: mở tab khoản thu với từ khóa (mã khoản thu / sinh viên).
+  useKeywordFromUrl((value) => {
+    setTab('receivables')
+    setKeyword(value)
+    setPage(1)
+  })
   // Mỗi tab có bộ cột riêng nên chỉ gửi sắp xếp cho tab đang mở; đổi tab thì bỏ sắp xếp.
   const [sort, setSort] = useState<DataTableSort>(null)
   const sortFor = (...tabs: PaymentTab[]) => (tabs.includes(tab) ? sortQuery(sort) : {})

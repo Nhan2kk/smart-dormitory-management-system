@@ -26,6 +26,7 @@ import { IotDeviceTable } from '../components/IotDeviceTable'
 import type { DataTableSort } from '../../../common/types'
 import { sortQuery } from '../../../common/utils/search-body'
 import { useFirstLoad } from '../../../common/hooks/useFirstLoad'
+import { useKeywordFromUrl } from '../../../common/hooks/useKeywordFromUrl'
 
 export function IotDevicesPage() {
   const { t, i18n } = useTranslation()
@@ -40,6 +41,10 @@ export function IotDevicesPage() {
   const [keyword, setKeyword] = useState('')
   const [building, setBuilding] = useState('all')
   const [status, setStatus] = useState('all')
+  useKeywordFromUrl((value) => {
+    setKeyword(value)
+    setCurrentPage(0)
+  })
   const [loading, setLoading] = useState(false)
 
   const [summary, setSummary] = useState<IotDeviceSummaryType>({

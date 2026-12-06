@@ -5,7 +5,6 @@ import {
   Languages,
   Menu,
   Moon,
-  Search,
   Sun,
 } from 'lucide-react'
 import { useEffect, useState } from 'react'
@@ -25,6 +24,7 @@ import { filterNavigationByPermission } from '../utils/permission'
 import { ChangePasswordDialog } from '../../features/auth/components/ChangePasswordDialog'
 import { useSidebarLayout } from '../hooks/useSidebarLayout'
 import { PageLayout } from './PageLayout'
+import { GlobalSearch } from '../../features/global-search/components/GlobalSearch'
 
 export function DashboardLayout({
   navigationItems,
@@ -105,13 +105,7 @@ export function DashboardLayout({
                 )}
               </button>
             )}
-            <div className="focus-group bg-surface hidden max-w-md flex-1 items-center rounded-full px-3 sm:flex">
-              <Search className="text-app-muted shrink-0" size={18} />
-              <input
-                className="text-app w-full border-0 bg-transparent px-2 py-2 text-sm outline-none"
-                placeholder={t('common.search')}
-              />
-            </div>
+            <GlobalSearch navigation={navigation} />
             <div className="ml-auto flex items-center gap-1">
               <button
                 type="button"

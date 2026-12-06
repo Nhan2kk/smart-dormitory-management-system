@@ -54,6 +54,7 @@ import { FacilityImportDialog } from '../../../common/components/FacilityImportD
 import { useAuthStore } from '../../../app/store/auth.store'
 import { hasPermission } from '../../../common/utils/permission'
 import type { RoomDeletability } from '../api/room.api'
+import { useKeywordFromUrl } from '../../../common/hooks/useKeywordFromUrl'
 
 const STATUS_MAP = (
   t: any,
@@ -842,6 +843,12 @@ export function RoomsPage() {
   const [currentPage, setCurrentPage] = useState(1)
   const [pageSize, setPageSize] = useState(20)
   const [sort, setSort] = useState<DataTableSort>(null)
+  // Từ ô tìm kiếm nhanh: tìm ở tab "Tất cả" để thấy cả phòng trống/bảo trì.
+  useKeywordFromUrl((value) => {
+    setSearch(value)
+    setActiveTab('all')
+    setCurrentPage(1)
+  })
 
   const queryStatus = activeTab === 'all' ? '' : activeTab
 
