@@ -1,4 +1,4 @@
-import { Eye, Radio, Repeat, Users, XCircle } from 'lucide-react'
+import { Eye, Pencil, Radio, Repeat, RotateCcw, Users, XCircle } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { createActionsColumn, DataTable } from '../../../common/components'
 import { PERMISSIONS } from '../../../common/constants/permissions'
@@ -21,6 +21,10 @@ type NotificationManagementTableProps = {
   onRecipients: (item: Announcement) => void
   onPublish: (id: string) => void
   onCancel: (id: string) => void
+  /** Mở màn soạn với nội dung của thông báo này điền sẵn (gửi thành thông báo mới). */
+  onResend: (item: Announcement) => void
+  /** Mở màn soạn để sửa thông báo chưa gửi (nháp / đã hẹn giờ). */
+  onEdit: (item: Announcement) => void
   onPageChange: (page: number) => void
   onPageSizeChange: (size: number) => void
   sort: DataTableSort
@@ -49,6 +53,8 @@ export function NotificationManagementTable({
   onRecipients,
   onPublish,
   onCancel,
+  onResend,
+  onEdit,
   onPageChange,
   onPageSizeChange,
   sort,
@@ -160,6 +166,23 @@ export function NotificationManagementTable({
             label: t('adminNotifications.actions.recipients'),
             icon: Users,
             onClick: () => onRecipients(item),
+          },
+          {
+            key: 'edit',
+            label: t('adminNotifications.managementActions.edit'),
+            icon: Pencil,
+            hidden: item.status !== 'DRAFT' && item.status !== 'SCHEDULED',
+            permission: PERMISSIONS.NOTIFICATION_SEND,
+            disabled: workingId === item.id,
+            onClick: () => onEdit(item),
+          },
+          {
+            key: 'resend',
+            label: t('adminNotifications.managementActions.resend'),
+            icon: RotateCcw,
+            hidden: item.status === 'DRAFT' || item.status === 'SCHEDULED',
+            permission: PERMISSIONS.NOTIFICATION_SEND,
+            onClick: () => onResend(item),
           },
           {
             key: 'publish',

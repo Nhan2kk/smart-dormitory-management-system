@@ -1,8 +1,13 @@
 import { ExportButton } from '../../../common/components/ExportButton/ExportButton'
 import { useReportExportSource } from '../../../common/hooks/useReportExportSource'
-import { CheckCheck, Repeat, Search, Users, X } from 'lucide-react'
+import { CheckCheck, Repeat, RotateCcw, Search, Users, X } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useNavigate } from 'react-router'
+import { ROUTE_PATHS } from '../../../app/router/route.constants'
+import { useAuthStore } from '../../../app/store/auth.store'
+import { PERMISSIONS } from '../../../common/constants'
+import { hasPermission } from '../../../common/utils/permission'
 import { useAppStore } from '../../../app/store'
 import type { DataTableSort } from '../../../common/types'
 import { sortQuery } from '../../../common/utils/search-body'
@@ -33,6 +38,11 @@ const TARGET_PREVIEW_SIZE = 5
 export function NotificationManagementPage() {
   const { t, i18n } = useTranslation()
   const { notify } = useAppStore()
+  const { user } = useAuthStore()
+  const navigate = useNavigate()
+  const canSend = hasPermission(user, PERMISSIONS.NOTIFICATION_SEND)
+  const openCompose = (purpose: 'resend' | 'edit', id: string) =>
+    void navigate(`${ROUTE_PATHS.notificationCreate}?${purpose}=${encodeURIComponent(id)}`)
   const [items, setItems] = useState<Announcement[]>([])
   const [search, setSearch] = useState('')
   const [status, setStatus] = useState<'all' | AnnouncementStatus>('all')
@@ -226,6 +236,8 @@ export function NotificationManagementPage() {
           onRecipients={setRecipientsOf}
           onPublish={(id) => void perform(id, 'publish')}
           onCancel={(id) => void perform(id, 'cancel')}
+          onResend={(item) => openCompose('resend', item.id)}
+          onEdit={(item) => openCompose('edit', item.id)}
           onPageChange={setPage}
           onPageSizeChange={(value) => {
             setPageSize(value)
@@ -255,6 +267,15 @@ export function NotificationManagementPage() {
                 <p className="text-app-muted font-mono text-[12px]">{selected.code}</p>
                 <h2 className="text-app mt-1 text-lg font-semibold">{selected.title}</h2>
               </div>
+              {canSend && selected.status !== 'DRAFT' && selected.status !== 'SCHEDULED' && (
+                <button
+                  type="button"
+                  onClick={() => openCompose('resend', selected.id)}
+                  className="text-primary interactive-muted ml-auto flex h-9 shrink-0 items-center gap-1.5 rounded-lg px-2.5 font-semibold"
+                >
+                  <RotateCcw size={15} /> {t('adminNotifications.managementActions.resend')}
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => setSelected(null)}

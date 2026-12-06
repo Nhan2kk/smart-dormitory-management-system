@@ -3534,7 +3534,7 @@ export const vi = {
       SYSTEM: 'Hệ thống',
     },
     priority: { NORMAL: 'Bình thường', IMPORTANT: 'Quan trọng', URGENT: 'Khẩn cấp' },
-    managementActions: { publish: 'Phát hành', cancel: 'Hủy' },
+    managementActions: { publish: 'Phát hành', cancel: 'Hủy', resend: 'Gửi lại', edit: 'Sửa' },
     details: {
       specificUsers: 'Người nhận cụ thể',
       moreUsers: '+{{count}} người khác',
@@ -3609,6 +3609,15 @@ export const vi = {
       },
     },
     compose: {
+      prefill: {
+        resend: 'Gửi lại thông báo {{code}}: nội dung và người nhận đã được điền sẵn, chỉnh sửa nếu cần rồi bấm Gửi.',
+        edit: 'Đang sửa thông báo {{code}} (chưa gửi). Lưu nháp hoặc gửi để cập nhật.',
+        loading: 'Đang tải thông báo cũ...',
+        loadError: 'Không tải được thông báo cần gửi lại.',
+        notEditable: 'Thông báo này đã gửi nên không sửa được; chuyển sang gửi lại thành thông báo mới.',
+        clear: 'Soạn mới',
+      },
+      announcementUpdatedSuccess: 'Đã cập nhật thông báo.',
       repeat: 'Lặp lại',
       repeatEndsAt: 'Lặp đến (không bắt buộc)',
       repeatHint: 'Thông báo sẽ tự gửi lại {{period}} vào đúng giờ của lần gửi đầu, không cần soạn lại (vd. chúc mừng ngày lễ mỗi năm). Có thể dừng lặp trong trang quản lý thông báo.',

@@ -65,6 +65,14 @@ export const notifyApi = {
     })
   },
 
+  /** Nhãn hiển thị của các đối tượng đã chọn theo id (khi gửi lại / sửa thông báo cũ). */
+  resolveTargets(type: NotificationAudienceType, ids: string[]) {
+    return httpClient<NotificationTargetOption[]>('/management/notifications/targets/resolve', {
+      method: 'POST',
+      body: JSON.stringify({ type, ids }),
+    })
+  },
+
   /** Số người sẽ nhận với phạm vi đã chọn (chưa gửi). */
   previewAudience(audience: NotificationAudience) {
     return httpClient<AudiencePreview>('/management/notifications/audience/preview', {

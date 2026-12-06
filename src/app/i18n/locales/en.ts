@@ -3539,7 +3539,7 @@ export const en = {
       SYSTEM: 'System',
     },
     priority: { NORMAL: 'Normal', IMPORTANT: 'Important', URGENT: 'Urgent' },
-    managementActions: { publish: 'Publish', cancel: 'Cancel' },
+    managementActions: { publish: 'Publish', cancel: 'Cancel', resend: 'Resend', edit: 'Edit' },
     details: {
       specificUsers: 'Specific recipients',
       moreUsers: '+{{count}} more',
@@ -3615,6 +3615,15 @@ export const en = {
       },
     },
     compose: {
+      prefill: {
+        resend: 'Resending announcement {{code}}: content and recipients are filled in, adjust if needed and press Send.',
+        edit: 'Editing announcement {{code}} (not sent yet). Save as draft or send to update it.',
+        loading: 'Loading the previous announcement...',
+        loadError: 'Could not load the announcement to resend.',
+        notEditable: 'This announcement was already sent, so it cannot be edited; switched to resending it as a new one.',
+        clear: 'Start fresh',
+      },
+      announcementUpdatedSuccess: 'Announcement updated.',
       repeat: 'Repeat',
       repeatEndsAt: 'Repeat until (optional)',
       repeatHint: 'The announcement is sent again {{period}} at the time of the first send, with no need to write it again (e.g. yearly holiday greetings). You can stop it from the announcement management page.',

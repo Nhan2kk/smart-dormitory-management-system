@@ -6,6 +6,7 @@ import {
   Building2,
   Clock3,
   DoorOpen,
+  History,
   GraduationCap,
   Layers,
   Loader2,
@@ -15,17 +16,19 @@ import {
   Send,
   UserRound,
   Users,
+  X,
   type LucideIcon,
 } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from 'react-router'
+import { useNavigate, useSearchParams } from 'react-router'
 import { ROUTE_PATHS } from '../../../app/router/route.constants'
 import { useAppStore } from '../../../app/store'
 import { useAuthStore } from '../../../app/store/auth.store'
 import { Button, Dropdown, Skeleton } from '../../../common/components'
 import { PERMISSIONS } from '../../../common/constants'
 import type {
+  Announcement,
   AnnouncementRecurrence,
   AudiencePreview,
   NotificationAudienceType,
@@ -41,6 +44,17 @@ import { formatDateTime } from '../../../common/utils/date'
 
 type MessageMode = 'announcement' | 'notify'
 type Kind = Exclude<Uppercase<NotificationKind>, 'CHAT'>
+/** Thông báo cũ đang dùng để điền sẵn form: gửi lại (tạo mới) hoặc sửa (thông báo chưa gửi). */
+type PrefillSource = { announcement: Announcement; purpose: 'resend' | 'edit' }
+
+/** ISO → giá trị ô chọn ngày giờ (giờ máy, dạng YYYY-MM-DDTHH:mm). */
+function toPickerValue(iso: string | null) {
+  if (!iso) return ''
+  const date = new Date(iso)
+  if (Number.isNaN(date.getTime())) return ''
+  const pad = (value: number) => String(value).padStart(2, '0')
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`
+}
 
 const AUDIENCES: { type: NotificationAudienceType; icon: LucideIcon }[] = [
   { type: 'ALL_STUDENTS', icon: GraduationCap },
@@ -105,6 +119,10 @@ export function NotificationComposePage() {
   const { notify } = useAppStore()
   const { user } = useAuthStore()
   const navigate = useNavigate()
+  // ?resend=<id>: gửi lại thông báo cũ thành thông báo mới; ?edit=<id>: sửa thông báo chưa gửi.
+  const [searchParams, setSearchParams] = useSearchParams()
+  const editId = searchParams.get('edit')
+  const sourceId = editId ?? searchParams.get('resend')
   const canManage = hasPermission(user, PERMISSIONS.NOTIFICATION_MANAGE)
 
   const [mode, setMode] = useState<MessageMode>('announcement')
@@ -126,6 +144,9 @@ export function NotificationComposePage() {
   const [preview, setPreview] = useState<AudiencePreview | null>(null)
   const [previewLoading, setPreviewLoading] = useState(false)
   const [previewFailed, setPreviewFailed] = useState(false)
+  const [prefill, setPrefill] = useState<PrefillSource | null>(null)
+  const [prefillLoading, setPrefillLoading] = useState(false)
+  const editing = prefill?.purpose === 'edit'
 
   const scopedAudienceType =
     audienceType === 'ALL_STUDENTS' || audienceType === 'ALL_STAFF' ? null : audienceType
@@ -159,6 +180,87 @@ export function NotificationComposePage() {
       window.clearTimeout(timer)
     }
   }, [audienceType, scopedAudienceType, targetIds])
+
+  const fillFrom = (announcement: Announcement, purpose: PrefillSource['purpose']) => {
+    setPrefill({ announcement, purpose })
+    setMode('announcement')
+    setTitle(announcement.title)
+    setContent(announcement.content.slice(0, CONTENT_LIMIT))
+    setType(announcement.type || 'GENERAL')
+    setKind(announcement.kind === 'CHAT' ? 'INFO' : announcement.kind)
+    setPriority(announcement.priority)
+    setAudienceType(announcement.audience.type)
+    setTargetIds(announcement.audience.targetIds ?? [])
+    setPreview(null)
+    setPreviewFailed(false)
+    setTargetPath(announcement.targetPath ?? '')
+    setRequiresAcknowledgement(announcement.requiresAcknowledgement)
+    if (purpose === 'edit') {
+      // Sửa: giữ nguyên lịch gửi, hạn hiển thị và chu kỳ lặp đã đặt.
+      setScheduleMode(announcement.scheduledAt ? 'scheduled' : 'now')
+      setSendAt(toPickerValue(announcement.scheduledAt))
+      setExpiresAt(toPickerValue(announcement.expiresAt))
+      setRecurrence(announcement.recurrence ?? 'NONE')
+      setRecurrenceEndsAt(toPickerValue(announcement.recurrenceEndsAt))
+    } else {
+      // Gửi lại: một lần gửi mới ngay bây giờ; mốc thời gian cũ đã qua nên bỏ.
+      setScheduleMode('now')
+      setSendAt('')
+      setExpiresAt('')
+      setRecurrence('NONE')
+      setRecurrenceEndsAt('')
+    }
+  }
+
+  // Tải thông báo cũ và điền sẵn form khi mở từ nút "Gửi lại" / "Sửa".
+  useEffect(() => {
+    if (!sourceId) return
+    let active = true
+    const timer = window.setTimeout(() => {
+      setPrefillLoading(true)
+      announcementApi
+        .getById(sourceId)
+        .then((announcement) => {
+          if (!active) return
+          const editable =
+            editId !== null &&
+            (announcement.status === 'DRAFT' || announcement.status === 'SCHEDULED')
+          if (editId !== null && !editable) {
+            notify(t('adminNotifications.compose.prefill.notEditable'), 'warning')
+          }
+          fillFrom(announcement, editable ? 'edit' : 'resend')
+        })
+        .catch((error: unknown) => {
+          if (!active) return
+          notify(
+            error instanceof Error && !(error instanceof TypeError)
+              ? localizeSystemText(error.message, t)
+              : t('adminNotifications.compose.prefill.loadError'),
+            'error',
+          )
+        })
+        .finally(() => {
+          if (active) setPrefillLoading(false)
+        })
+    }, 0)
+    return () => {
+      active = false
+      window.clearTimeout(timer)
+    }
+    // fillFrom chỉ gọi các setter ổn định; chạy lại theo id nguồn.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sourceId, editId])
+
+  /** Bỏ thông báo cũ đang điền sẵn và về form trống. */
+  const startFresh = () => {
+    setPrefill(null)
+    setSearchParams({}, { replace: true })
+    resetForm()
+    setType('GENERAL')
+    setKind('INFO')
+    setPriority('NORMAL')
+    changeAudience('ALL_STUDENTS')
+  }
 
   const changeAudience = (value: NotificationAudienceType) => {
     setAudienceType(value)
@@ -238,7 +340,7 @@ export function NotificationComposePage() {
           'success',
         )
       } else {
-        const announcement = await announcementApi.create({
+        const input = {
           ...common,
           type,
           attachments: [],
@@ -249,12 +351,18 @@ export function NotificationComposePage() {
             recurrence !== 'NONE' && recurrenceEndsAt
               ? new Date(recurrenceEndsAt).toISOString()
               : null,
-        })
+        }
+        const announcement =
+          editing && prefill
+            ? await announcementApi.update(prefill.announcement.id, input)
+            : await announcementApi.create(input)
         if (!draft) await announcementApi.publish(announcement.id)
         notify(
           t(
             draft
-              ? 'adminNotifications.compose.announcementDraftSuccess'
+              ? editing
+                ? 'adminNotifications.compose.announcementUpdatedSuccess'
+                : 'adminNotifications.compose.announcementDraftSuccess'
               : scheduled
                 ? 'adminNotifications.compose.announcementScheduledSuccess'
                 : 'adminNotifications.compose.announcementSentSuccess',
@@ -264,7 +372,7 @@ export function NotificationComposePage() {
       }
       // Người chỉ có quyền gửi (không có quyền quản lý) ở lại màn soạn với form trống.
       if (canManage) void navigate(ROUTE_PATHS.notificationManagement)
-      else resetForm()
+      else startFresh()
     } catch (error) {
       notify(
         error instanceof Error ? localizeSystemText(error.message, t) : t('common.unknownError'),
@@ -307,6 +415,7 @@ export function NotificationComposePage() {
                 type="button"
 
                 title={t(`adminNotifications.compose.modeDescription.${value}`)}
+                disabled={editing && value === 'notify'}
                 onClick={() => {
                   setMode(value)
                   if (value === 'notify') setScheduleMode('now')
@@ -321,13 +430,17 @@ export function NotificationComposePage() {
         </div>
         <div className="flex shrink-0 gap-2">
           {isAnnouncement && (
-            <Button variant="secondary" disabled={submitting} onClick={() => void submit(true)}>
+            <Button
+              variant="secondary"
+              disabled={submitting || prefillLoading}
+              onClick={() => void submit(true)}
+            >
               <span className="flex items-center gap-2">
                 <Save size={15} /> {t('adminNotifications.compose.saveDraft')}
               </span>
             </Button>
           )}
-          <Button disabled={submitting} onClick={() => void submit(false)}>
+          <Button disabled={submitting || prefillLoading} onClick={() => void submit(false)}>
             <span className="flex items-center gap-2">
               {submitting ? <Loader2 size={15} className="animate-spin" /> : <Send size={15} />}
               {t(
@@ -339,6 +452,35 @@ export function NotificationComposePage() {
           </Button>
         </div>
       </header>
+
+      {(prefillLoading || prefill) && (
+        <div
+          role="status"
+          className="soft-primary flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 font-medium"
+        >
+          {prefillLoading ? (
+            <Loader2 size={15} className="shrink-0 animate-spin" />
+          ) : (
+            <History size={15} className="shrink-0" />
+          )}
+          <span className="min-w-0 flex-1 truncate">
+            {prefillLoading || !prefill
+              ? t('adminNotifications.compose.prefill.loading')
+              : t(`adminNotifications.compose.prefill.${prefill.purpose}`, {
+                  code: prefill.announcement.code,
+                })}
+          </span>
+          {prefill && !prefillLoading && (
+            <button
+              type="button"
+              onClick={startFresh}
+              className="interactive-muted flex shrink-0 items-center gap-1 rounded-md px-2 py-0.5"
+            >
+              <X size={14} /> {t('adminNotifications.compose.prefill.clear')}
+            </button>
+          )}
+        </div>
+      )}
 
       <div className="grid min-h-0 flex-1 gap-3 lg:grid-cols-[minmax(0,1fr)_320px]">
         <section className="border-app-border bg-surface flex min-h-0 flex-col gap-3 rounded-xl border p-4">

@@ -75,6 +75,31 @@ export function AudienceTargetPicker({
     }
   }, [audienceType, group, keyword, notify, open, t])
 
+  // Id đã chọn sẵn (gửi lại / sửa thông báo cũ) chưa có nhãn: hỏi server tên hiển thị.
+  const unlabeled = selectedIds.filter((id) => !(id in labels))
+  const unlabeledKey = unlabeled.join(',')
+  useEffect(() => {
+    if (!unlabeledKey) return
+    let active = true
+    const ids = unlabeledKey.split(',')
+    notifyApi
+      .resolveTargets(audienceType, ids)
+      .then((result) => {
+        if (!active) return
+        setLabels((current) => {
+          const next = { ...current }
+          // Id không còn tồn tại vẫn ghi lại để không hỏi lại mãi.
+          for (const id of ids) next[id] = current[id] ?? id.slice(0, 8)
+          for (const option of result) next[option.id] = option.label
+          return next
+        })
+      })
+      .catch(() => undefined)
+    return () => {
+      active = false
+    }
+  }, [audienceType, unlabeledKey])
+
   const toggle = (option: NotificationTargetOption) => {
     setLabels((current) => ({ ...current, [option.id]: option.label }))
     onChange(
