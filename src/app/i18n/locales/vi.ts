@@ -63,7 +63,6 @@ export const vi = {
       paidHint: 'Sinh viên đã nhận thông báo và có thể làm thủ tục nhận phòng.',
     },
     stayTerm: 'Kỳ lưu trú',
-    billedMonths: 'Đóng {{billed}}/{{total}} tháng',
     bedHandoverPending: 'Chờ bàn giao giường',
     allCampaigns: 'Tất cả đợt đăng ký',
     allStayTerms: 'Tất cả kỳ lưu trú',

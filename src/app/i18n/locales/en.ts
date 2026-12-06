@@ -63,7 +63,6 @@ export const en = {
       paidHint: 'The student has been notified and can proceed with check-in.',
     },
     stayTerm: 'Stay term',
-    billedMonths: 'Paid {{billed}}/{{total}} months',
     bedHandoverPending: 'Bed handover pending',
     allCampaigns: 'All registration campaigns',
     allStayTerms: 'All stay terms',

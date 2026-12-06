@@ -7,7 +7,7 @@ import type {
   RegistrationRepresentativeRow,
   RowAction,
 } from '../../../common/types'
-import { formatMonths, formatYmd } from '../../../common/utils/stayTerm'
+import { formatYmd } from '../../../common/utils/stayTerm'
 
 /** Màu trạng thái đơn: mỗi trạng thái một màu để phân biệt nhanh. */
 const STATUS_CLASS: Record<string, string> = {
@@ -96,7 +96,8 @@ export function RegistrationApplicationsTable({
     {
       key: 'student',
       sortKey: 'studentCode',
-      width: 190,
+      width: 170,
+      grow: false,
       header: t('registrationApplications.student'),
       render: (r) => <CodeName code={r.studentCode} name={r.studentName} />,
       mobileRole: 'title',
@@ -104,7 +105,8 @@ export function RegistrationApplicationsTable({
     {
       key: 'campaign',
       sortKey: 'campaign',
-      width: 260,
+      width: 250,
+      grow: false,
       header: t('registrationApplications.campaign'),
       render: (r) => <CodeName code={r.campaignCode} name={r.campaignName} />,
     },
@@ -119,12 +121,6 @@ export function RegistrationApplicationsTable({
           <span>
             {r.stayTermName && <span className="block font-semibold">{r.stayTermName}</span>}
             {formatYmd(r.stayStartDate)} – {formatYmd(r.stayEndDate)}
-            <span className="text-app-muted block text-xs">
-              {t('registrationApplications.billedMonths', {
-                billed: formatMonths(r.billedMonths),
-                total: formatMonths(r.totalMonths),
-              })}
-            </span>
           </span>
         ) : (
           '—'
@@ -133,6 +129,10 @@ export function RegistrationApplicationsTable({
     {
       key: 'room',
       sortKey: 'room',
+      width: 90,
+      grow: false,
+      // Cột mã ngắn: bỏ menu ba chấm để cột vừa khít mã (vẫn sắp xếp được).
+      showColumnMenu: false,
       align: 'center',
       header: t('roomUtility.room'),
       render: (r) => r.roomCode,
@@ -140,6 +140,10 @@ export function RegistrationApplicationsTable({
     {
       key: 'bed',
       sortKey: 'bed',
+      width: 90,
+      grow: false,
+      // Cột mã ngắn: bỏ menu ba chấm để cột vừa khít mã (vẫn sắp xếp được).
+      showColumnMenu: false,
       align: 'center',
       header: t('registrationApplications.bed'),
       render: (r) => (
@@ -156,6 +160,7 @@ export function RegistrationApplicationsTable({
     {
       key: 'status',
       sortKey: 'status',
+      minWidth: 170,
       dataColumn: 'status',
       align: 'center',
       header: t('roomUtility.status'),
