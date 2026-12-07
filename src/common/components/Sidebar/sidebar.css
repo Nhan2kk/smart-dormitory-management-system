@@ -534,12 +534,10 @@
 }
 /* Nhóm chứa trang đang mở: dải màu đậm + viền sáng + quầng sáng. */
 .sidebar-shell[data-layout='vertical'] .sidebar-nav .sidebar-link.is-group.sidebar-active {
-  font-weight: 700;
+  font-weight: 600;
   background: transparent;
-  border-color: color-mix(in srgb, var(--sb-accent-soft) 30%, transparent);
-  box-shadow:
-    0 8px 20px -14px var(--sb-accent),
-    inset 0 1px 0 rgb(255 255 255 / 10%);
+  border-color: color-mix(in srgb, var(--sb-accent-soft) 12%, transparent);
+  box-shadow: none;
 }
 
 /* Số chưa đọc. */
@@ -654,31 +652,27 @@
 }
 .sidebar-tree-item.is-active {
   color: #ffffff;
-  font-weight: 700;
+  font-weight: 600;
   background: transparent;
-  border-color: color-mix(in srgb, var(--sb-accent-soft) 25%, transparent);
-  box-shadow: 0 6px 18px -12px var(--sb-accent);
+  border-color: color-mix(in srgb, var(--sb-accent-soft) 14%, transparent);
+  box-shadow: none;
 }
 .sidebar-tree-item.is-active .sidebar-tree-dot {
-  left: -26px;
-  width: 14px;
-  height: 14px;
-  border-color: var(--sb-accent);
-  background: #ffffff;
+  left: -25px;
+  width: 12px;
+  height: 12px;
+  border-color: var(--sb-accent-soft);
+  background: color-mix(in srgb, var(--sb-accent-soft) 70%, #ffffff);
   scale: 1;
   animation: sidebar-dot-glow 2.4s ease-in-out infinite;
 }
 @keyframes sidebar-dot-glow {
   0%,
   100% {
-    box-shadow:
-      0 0 0 3px color-mix(in srgb, var(--sb-accent) 45%, transparent),
-      0 0 10px var(--sb-accent);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--sb-accent) 22%, transparent);
   }
   50% {
-    box-shadow:
-      0 0 0 5px color-mix(in srgb, var(--sb-accent) 30%, transparent),
-      0 0 16px var(--sb-accent);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--sb-accent) 14%, transparent);
   }
 }
 
@@ -842,15 +836,15 @@
 .sidebar-tree-item::before {
   background: linear-gradient(
     100deg,
-    color-mix(in srgb, var(--sb-accent) 62%, transparent),
-    color-mix(in srgb, var(--sb-accent) 30%, transparent)
+    color-mix(in srgb, var(--sb-accent) 26%, transparent),
+    color-mix(in srgb, var(--sb-accent) 8%, transparent)
   );
 }
 .sidebar-shell[data-layout='vertical'] .sidebar-nav .sidebar-link.is-group::before {
   background: linear-gradient(
     100deg,
-    color-mix(in srgb, var(--sb-accent) 42%, transparent),
-    color-mix(in srgb, var(--sb-accent) 12%, transparent)
+    color-mix(in srgb, var(--sb-accent) 16%, transparent),
+    color-mix(in srgb, var(--sb-accent) 4%, transparent)
   );
 }
 .sidebar-tree-item.is-active::before,
