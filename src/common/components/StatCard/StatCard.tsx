@@ -2,6 +2,7 @@ import { ArrowDown, ArrowRight, ArrowUp } from 'lucide-react'
 import type { ReactNode } from 'react'
 import type { StatCardProps, StatCardTone, StatCardTrend } from '../../types'
 import '../Motion/motion.css'
+import { CardWaves } from './CardWaves'
 
 const TONE_CLASS: Record<StatCardTone, string> = {
   primary: 'stat-tone-primary',
@@ -25,29 +26,6 @@ function Pill({ tone, children }: { tone?: StatCardTone; children: ReactNode }) 
     >
       {children}
     </span>
-  )
-}
-
-/** Sóng trang trí mờ ở góc dưới phải, dùng `currentColor` nên đổi màu theo tone. */
-function Wave() {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 200 80"
-      preserveAspectRatio="none"
-      className="stat-card-wave pointer-events-none absolute right-0 bottom-0 -z-10 h-[55%] w-[70%]"
-    >
-      <path
-        d="M0 80 C60 75 90 40 140 30 C170 24 190 10 200 0 L200 80 Z"
-        fill="currentColor"
-        opacity="0.1"
-      />
-      <path
-        d="M40 80 C90 74 120 52 160 46 C180 43 194 34 200 26 L200 80 Z"
-        fill="currentColor"
-        opacity="0.12"
-      />
-    </svg>
   )
 }
 
@@ -95,7 +73,7 @@ export function StatCard({
 
   const content = (
     <>
-      {decoration && <Wave />}
+      {decoration && <CardWaves />}
       <span
         className={`stat-card-icon grid shrink-0 place-items-center rounded-xl ${compact ? 'h-10 w-10' : 'h-12 w-12'}`}
       >
