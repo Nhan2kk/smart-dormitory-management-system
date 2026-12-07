@@ -18,14 +18,14 @@ export function CardWaves({ className = '' }: { className?: string }) {
       <defs>
         <linearGradient id={id} x1="0" y1="0" x2="1" y2="0">
           <stop offset="0%" style={stop('var(--card-wave-light)', 0.25)} />
-          <stop offset="100%" style={stop('var(--card-wave-strong)', 0.7)} />
+          <stop offset="100%" style={stop('var(--card-wave-strong)', 0.55)} />
         </linearGradient>
       </defs>
       {/* Lớp sóng phía sau */}
       <path
         d="M0 155 C100 70 180 150 260 105 S380 45 440 35 L440 155 Z"
         style={{ fill: 'var(--card-wave-light)' }}
-        opacity="0.65"
+        opacity="0.6"
       />
       {/* Lớp sóng ở giữa */}
       <path

@@ -706,8 +706,8 @@ a.bg-primary:hover {
 
 /* ---- StatCard: thẻ thống kê dùng chung; màu lấy từ --stat-tone của từng tone ---- */
 .stat-card {
-  --card-wave-light: color-mix(in srgb, var(--stat-tone) 14%, var(--color-surface));
-  --card-wave-strong: color-mix(in srgb, var(--stat-tone) 42%, var(--color-surface));
+  --card-wave-light: color-mix(in srgb, var(--stat-tone) 7%, var(--color-surface));
+  --card-wave-strong: color-mix(in srgb, var(--stat-tone) 20%, var(--color-surface));
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -755,7 +755,7 @@ a.bg-primary:hover {
 }
 
 [data-theme='dark'] .stat-card {
-  --card-wave-strong: color-mix(in srgb, var(--stat-tone) 34%, var(--color-surface));
+  --card-wave-strong: color-mix(in srgb, var(--stat-tone) 22%, var(--color-surface));
 }
 
 [data-theme='dark'] .stat-card-icon,
@@ -831,8 +831,8 @@ a.bg-primary:hover {
 
 /* Nền thẻ: trắng ở góc trên trái, pha dần màu tone về góc dưới phải; sóng dùng 2 sắc độ của tone. */
 .dashboard-kpi {
-  --card-wave-light: color-mix(in srgb, var(--stat-tone) 14%, var(--color-surface));
-  --card-wave-strong: color-mix(in srgb, var(--stat-tone) 42%, var(--color-surface));
+  --card-wave-light: color-mix(in srgb, var(--stat-tone) 7%, var(--color-surface));
+  --card-wave-strong: color-mix(in srgb, var(--stat-tone) 20%, var(--color-surface));
   border: 1px solid color-mix(in srgb, var(--stat-tone) 10%, var(--color-app-border));
   background: linear-gradient(
     135deg,
@@ -846,7 +846,7 @@ a.bg-primary:hover {
 }
 
 [data-theme='dark'] .dashboard-kpi {
-  --card-wave-strong: color-mix(in srgb, var(--stat-tone) 34%, var(--color-surface));
+  --card-wave-strong: color-mix(in srgb, var(--stat-tone) 22%, var(--color-surface));
 }
 
 .dashboard-kpi .card-waves {
