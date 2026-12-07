@@ -32,7 +32,14 @@ export function DashboardPage() {
     <section className="system-accent dashboard-page app-scrollbar flex min-h-full flex-col overflow-x-hidden overflow-y-auto px-1.5 text-[13px] xl:h-full xl:min-h-0 xl:overflow-y-hidden">
       <header className="flex shrink-0 flex-wrap items-center justify-between gap-3 !pb-0">
         <div className="flex min-w-0 items-center gap-3">
-          <h1 className="text-app text-[22px] font-semibold">{t('dashboard.admin.title')}</h1>
+          <div className="min-w-0">
+            <h1 className="text-app text-[24px] leading-tight font-bold tracking-tight">
+              {t('dashboard.admin.title')}
+            </h1>
+            <p className="text-app-muted mt-0.5 truncate text-[13px]">
+              {t('dashboard.admin.subtitle')}
+            </p>
+          </div>
           {data.campaign && (
             <Link
               to={ROUTE_PATHS.registrationCampaigns}
@@ -45,11 +52,12 @@ export function DashboardPage() {
           )}
         </div>
         <div className="flex min-w-0 items-center gap-3">
-          <span className="text-app-muted hidden text-[13px] whitespace-nowrap 2xl:inline">
+          <span className="text-app-muted hidden text-[13px] whitespace-nowrap xl:inline">
             {t('dashboard.admin.updatedAt', {
-              time: new Intl.DateTimeFormat(locale, { timeStyle: 'short' }).format(updatedAt),
+              time: `${new Intl.DateTimeFormat(locale, { timeStyle: 'short' }).format(updatedAt)}, ${new Intl.DateTimeFormat(locale, { day: '2-digit', month: '2-digit', year: 'numeric' }).format(updatedAt)}`,
             })}
           </span>
+          <RefreshButton onClick={() => void reload()} loading={loading} />
           <DashboardPeriodFilter
             range={range}
             onPresetChange={(period) => setSearchParams({ period }, { replace: true })}
@@ -57,7 +65,6 @@ export function DashboardPage() {
               setSearchParams({ period: 'custom', from, to }, { replace: true })
             }
           />
-          <RefreshButton onClick={() => void reload()} loading={loading} />
         </div>
       </header>
 
@@ -67,7 +74,7 @@ export function DashboardPage() {
       {!ready ? (
         <DashboardGridSkeleton />
       ) : (
-        <div className="grid min-h-0 flex-1 !gap-3 mt-1 md:grid-cols-2 xl:grid-cols-12 xl:grid-rows-[minmax(0,1.15fr)_minmax(0,1fr)]">
+        <div className="grid min-h-0 flex-1 !gap-4 mt-1 md:grid-cols-2 xl:grid-cols-12 xl:grid-rows-[minmax(0,1.1fr)_minmax(0,1fr)]">
           <DashboardTrendCard
             range={range}
             points={data.trend}

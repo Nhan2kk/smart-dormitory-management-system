@@ -55,31 +55,30 @@ export function BuildingOccupancyCard({ buildings, className }: BuildingOccupanc
       action={{ to: ROUTE_PATHS.buildings, label: t('dashboard.admin.buildings.viewAll') }}
       className={className}
     >
-      <div className="flex h-full min-h-0 flex-col gap-3">
-        <div className="bg-primary/8 flex shrink-0 items-center gap-3 rounded-xl px-3 py-2.5">
-          <span className="bg-primary text-on-primary grid h-10 w-10 shrink-0 place-items-center rounded-lg">
-            <Building2 size={20} />
+      <div className="flex h-full min-h-0 flex-col gap-2.5">
+        <div className="bg-primary/8 flex shrink-0 items-center gap-3 rounded-xl px-3 py-2">
+          <span className="bg-primary/15 text-primary grid h-10 w-10 shrink-0 place-items-center rounded-xl">
+            <Building2 size={22} strokeWidth={1.9} />
           </span>
           <div className="min-w-0 flex-1">
             <p className="text-app-muted truncate text-[13px]">
               {t('dashboard.admin.buildings.overall')}
             </p>
-            <p className="text-app truncate text-[13px]">
+            <strong className="text-app block text-[22px] leading-tight font-bold tracking-tight">
+              {number(totalRate, 1)}%
+            </strong>
+          </div>
+          <div className="min-w-0 shrink-0 text-right">
+            <p className="text-app text-[13px] font-medium">
               {t('dashboard.admin.buildings.beds', {
                 occupied: number(totalOccupied),
                 capacity: number(totalCapacity),
               })}
-              <span className="text-app-muted">
-                {' · '}
-                {t('dashboard.admin.buildings.vacant', {
-                  count: totalVacant,
-                })}
-              </span>
+            </p>
+            <p className="text-app-muted text-[12px]">
+              {t('dashboard.admin.buildings.vacant', { count: totalVacant })}
             </p>
           </div>
-          <strong className="text-primary shrink-0 text-[22px] leading-tight font-semibold">
-            {number(totalRate, 1)}%
-          </strong>
         </div>
 
         {buildings.length === 0 ? (
@@ -87,45 +86,40 @@ export function BuildingOccupancyCard({ buildings, className }: BuildingOccupanc
             {t('dashboard.admin.buildings.empty')}
           </p>
         ) : (
-          <ul className="app-scrollbar -mr-1 flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto pr-1">
+          <ul className="app-scrollbar -mr-1 flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto pr-1 [&>li:first-child]:mt-auto [&>li:last-child]:mb-auto">
             {buildings.map((item) => {
               const rate = rateOf(item.occupied, item.capacity)
               return (
-                <li key={item.building} className="shrink-0">
-                  <div className="flex items-baseline justify-between gap-3">
-                    <span className="text-app truncate text-[13px] font-medium">
-                      {buildingLabel(item.building)}
-                    </span>
-                    <span className="text-app shrink-0 text-[13px] font-semibold">
-                      {number(rate, 1)}%
-                    </span>
-                  </div>
+                <li
+                  key={item.building}
+                  title={t('dashboard.admin.buildings.vacant', { count: vacantOf(item) })}
+                  className="grid shrink-0 grid-cols-[minmax(3.5rem,auto)_1fr_auto_auto] items-center gap-3"
+                >
+                  <span className="text-app truncate text-[13px] font-medium">
+                    {buildingLabel(item.building)}
+                  </span>
                   <div
                     role="meter"
                     aria-valuemin={0}
                     aria-valuemax={100}
                     aria-valuenow={rate}
                     aria-label={buildingLabel(item.building)}
-                    className="bg-surface-muted mt-1.5 h-2 overflow-hidden rounded-full"
+                    className="bg-surface-muted h-2 overflow-hidden rounded-full"
                   >
                     <div
                       className={`h-full rounded-full ${LEVEL_BAR[levelOf(rate)]}`}
                       style={{ width: `${Math.min(rate, 100)}%` }}
                     />
                   </div>
-                  <div className="text-app-muted mt-1 flex justify-between gap-3 text-[13px]">
-                    <span className="truncate">
-                      {t('dashboard.admin.buildings.beds', {
-                        occupied: number(item.occupied),
-                        capacity: number(item.capacity),
-                      })}
-                    </span>
-                    <span className="shrink-0">
-                      {t('dashboard.admin.buildings.vacant', {
-                        count: vacantOf(item),
-                      })}
-                    </span>
-                  </div>
+                  <span className="text-app w-14 text-right text-[13px] font-semibold">
+                    {number(rate, 1)}%
+                  </span>
+                  <span className="text-app-muted border-app-border border-l pl-3 text-[12px] whitespace-nowrap">
+                    {t('dashboard.admin.buildings.beds', {
+                      occupied: number(item.occupied),
+                      capacity: number(item.capacity),
+                    })}
+                  </span>
                 </li>
               )
             })}

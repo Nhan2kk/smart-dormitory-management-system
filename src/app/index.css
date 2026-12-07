@@ -800,6 +800,74 @@ a.bg-primary:hover {
 
 .dashboard-segment-indicator {
   box-shadow: var(--shadow-card);
+  transition:
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 160ms ease;
+}
+
+/* Thẻ KPI dashboard admin: icon tròn nền nhạt + nền sóng theo --stat-tone. */
+.dashboard-kpi {
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.dashboard-kpi:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    var(--shadow-card),
+    0 12px 28px -14px color-mix(in srgb, var(--stat-tone) 45%, transparent);
+}
+
+.dashboard-kpi-icon {
+  color: color-mix(in srgb, var(--stat-tone) 82%, var(--color-app));
+  background: color-mix(in srgb, var(--stat-tone) 12%, var(--color-surface));
+}
+
+.dashboard-kpi-pill {
+  color: color-mix(in srgb, var(--stat-tone) 75%, var(--color-app));
+  background: color-mix(in srgb, var(--stat-tone) 14%, var(--color-surface));
+}
+
+/* Nền thẻ: trắng ở góc trên trái, pha dần màu tone về góc dưới phải; sóng dùng 2 sắc độ của tone. */
+.dashboard-kpi {
+  --card-wave-light: color-mix(in srgb, var(--stat-tone) 14%, var(--color-surface));
+  --card-wave-strong: color-mix(in srgb, var(--stat-tone) 42%, var(--color-surface));
+  border: 1px solid color-mix(in srgb, var(--stat-tone) 10%, var(--color-app-border));
+  background: linear-gradient(
+    135deg,
+    var(--color-surface) 0%,
+    color-mix(in srgb, var(--stat-tone) 4%, var(--color-surface)) 55%,
+    color-mix(in srgb, var(--stat-tone) 8%, var(--color-surface)) 100%
+  );
+  box-shadow:
+    0 2px 6px rgb(15 23 42 / 0.04),
+    0 6px 16px rgb(15 23 42 / 0.05);
+}
+
+[data-theme='dark'] .dashboard-kpi {
+  --card-wave-strong: color-mix(in srgb, var(--stat-tone) 34%, var(--color-surface));
+}
+
+.dashboard-kpi .card-waves {
+  color: var(--stat-tone);
+  transition: transform 400ms cubic-bezier(0.22, 1, 0.36, 1);
+  transform-origin: bottom right;
+}
+
+.dashboard-kpi:hover .card-waves {
+  transform: scaleY(1.08);
+}
+
+[data-theme='dark'] .dashboard-kpi-icon,
+[data-theme='dark'] .dashboard-kpi-pill {
+  color: color-mix(in srgb, var(--stat-tone) 62%, var(--palette-white));
+}
+
+/* Nút đang chọn của các nhóm tab trên dashboard: nền màu hệ thống đặc. */
+.dashboard-segment-indicator.is-solid {
+  background: var(--color-primary);
+  box-shadow: 0 4px 12px -4px color-mix(in srgb, var(--color-primary) 55%, transparent);
 }
 
 /* Dashboard admin: nền phụ (tab, ô tổng, rãnh thanh tiến độ) và viền lưới biểu đồ pha từ màu hệ thống

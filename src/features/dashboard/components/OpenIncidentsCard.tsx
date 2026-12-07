@@ -49,14 +49,14 @@ export function OpenIncidentsCard({ incidents, total, className }: OpenIncidents
           <span className="text-[13px]">{t('dashboard.admin.incidents.empty')}</span>
         </div>
       ) : (
-        <ul className="flex h-full flex-col gap-1">
+        <ul className="divide-app-border app-scrollbar -mr-1 flex h-full flex-col divide-y overflow-y-auto pr-1">
           {visible.map((incident) => {
             const Icon = TYPE_ICONS[incident.type] ?? Zap
             return (
-              <li key={incident.id}>
+              <li key={incident.id} className="flex-1">
                 <Link
                   to={ROUTE_PATHS.iotIncidents}
-                  className="hover:bg-surface-muted flex items-center gap-3 rounded-xl px-2 py-1.5"
+                  className="hover:bg-surface-muted flex h-full items-center gap-3 rounded-xl px-2 py-0.5"
                 >
                   <span
                     className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg ${SEVERITY_CLASS[incident.severity]}`}
@@ -64,15 +64,15 @@ export function OpenIncidentsCard({ incidents, total, className }: OpenIncidents
                     <Icon size={16} />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="text-app block truncate text-[13px] font-medium">
+                    <span className="text-app block truncate text-[13px] leading-snug font-semibold">
                       {t(`iotIncidents.types.${incident.type}`)}
                     </span>
-                    <span className="text-app-muted block truncate text-[13px]">
+                    <span className="text-app-muted block truncate text-[12px] leading-snug">
                       {t('dashboard.admin.incidents.room', { code: incident.roomCode })} ·{' '}
                       {t(`iotIncidents.severities.${incident.severity}`)}
                     </span>
                   </span>
-                  <span className="text-app-muted shrink-0 text-[13px]">
+                  <span className="text-app-muted shrink-0 text-[12px]">
                     {formatNotificationTime(incident.detectedAt, i18n.resolvedLanguage, now)}
                   </span>
                 </Link>

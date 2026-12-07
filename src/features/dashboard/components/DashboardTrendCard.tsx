@@ -139,11 +139,11 @@ export function DashboardTrendCard({
   }
 
   const tabs = (
-    <div className="bg-surface-muted relative grid grid-cols-3 rounded-xl p-1">
+    <div className="bg-surface border-app-border relative grid shrink-0 grid-cols-3 rounded-xl border p-1">
       <span
         aria-hidden="true"
         style={{ transform: `translateX(${activeIndex * 100}%)` }}
-        className="dashboard-segment-indicator bg-surface absolute top-1 bottom-1 left-1 w-[calc((100%-0.5rem)/3)] rounded-lg"
+        className="dashboard-segment-indicator is-solid absolute top-1 bottom-1 left-1 w-[calc((100%-0.5rem)/3)] rounded-lg"
       />
       {METRICS.map((item) => (
         <button
@@ -151,7 +151,7 @@ export function DashboardTrendCard({
           type="button"
           aria-pressed={metric === item}
           onClick={() => setMetric(item)}
-          className={`relative z-10 rounded-lg px-3 py-1 text-[13px] font-medium whitespace-nowrap ${metric === item ? 'text-primary' : 'text-app-muted hover:text-app'}`}
+          className={`relative z-10 rounded-lg px-3.5 py-1 text-[13px] font-medium whitespace-nowrap ${metric === item ? 'text-on-primary' : 'text-app-muted hover:text-app'}`}
         >
           {t(`dashboard.admin.trend.metrics.${item}`)}
         </button>
@@ -160,15 +160,20 @@ export function DashboardTrendCard({
   )
 
   const legend = (
-    <ul className={`flex min-w-0 items-center gap-4 text-[13px] ${METRIC_TONE[metric]}`}>
+    <ul
+      className={`border-app-border hidden min-w-0 items-stretch rounded-xl border text-[13px] lg:flex ${METRIC_TONE[metric]}`}
+    >
       {[
         { key: 'current', span: currentSpan, dashed: false },
         { key: 'previous', span: previousSpan, dashed: true },
       ].map((item) => (
-        <li key={item.key} className="flex min-w-0 items-center gap-1.5 whitespace-nowrap">
+        <li
+          key={item.key}
+          className="border-app-border flex min-w-0 items-center gap-1.5 px-3 py-1.5 whitespace-nowrap not-first:border-l"
+        >
           <LegendSwatch dashed={item.dashed} />
           <span className="text-app">{t(`dashboard.admin.trend.${item.key}`)}</span>
-          <span className="text-app-muted hidden 2xl:inline">({item.span})</span>
+          <span className="text-app-muted hidden xl:inline">({item.span})</span>
         </li>
       ))}
     </ul>
@@ -178,7 +183,7 @@ export function DashboardTrendCard({
     <DashboardCard
       title={t('dashboard.admin.trend.title')}
       headerExtra={
-        <div className="flex min-w-0 flex-1 items-center justify-end gap-4">
+        <div className="flex min-w-0 flex-1 items-center justify-end gap-3">
           {legend}
           {tabs}
         </div>
@@ -195,7 +200,13 @@ export function DashboardTrendCard({
           {axisUnit}
         </span>
         <ResponsiveContainer width="100%" height="100%">
-          <ComposedChart data={points} margin={{ top: 28, right: 8, left: 0, bottom: 0 }}>
+          <ComposedChart data={points} margin={{ top: 28, right: 12, left: 0, bottom: 0 }}>
+            <defs>
+              <linearGradient id="dashboard-trend-fill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="currentColor" stopOpacity={0.32} />
+                <stop offset="100%" stopColor="currentColor" stopOpacity={0.02} />
+              </linearGradient>
+            </defs>
             <CartesianGrid vertical={false} strokeDasharray="4 4" className="stroke-app-border" />
             <XAxis
               dataKey="timestamp"
@@ -216,7 +227,7 @@ export function DashboardTrendCard({
             />
             <Tooltip
               content={renderTooltip}
-              cursor={{ strokeDasharray: '4 4' }}
+              cursor={{ stroke: 'currentColor', strokeOpacity: 0.5, strokeDasharray: '4 4' }}
               wrapperClassName="outline-none"
             />
             <Line
@@ -236,10 +247,13 @@ export function DashboardTrendCard({
               dataKey={metric}
               stroke="currentColor"
               strokeWidth={2.5}
-              fill="currentColor"
-              fillOpacity={0.1}
-              dot={false}
-              activeDot={{ r: 4, strokeWidth: 2, className: 'stroke-surface' }}
+              fill="url(#dashboard-trend-fill)"
+              dot={
+                points.length <= 31
+                  ? { r: 3.5, strokeWidth: 2, stroke: 'currentColor', className: 'fill-surface' }
+                  : false
+              }
+              activeDot={{ r: 6, strokeWidth: 3, className: 'stroke-surface' }}
               animationDuration={800}
               animationEasing="ease-out"
             />

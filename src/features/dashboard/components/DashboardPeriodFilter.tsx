@@ -63,12 +63,12 @@ export function DashboardPeriodFilter({
       <div
         role="radiogroup"
         aria-label={t('dashboard.admin.customRange.title')}
-        className="bg-surface-muted relative hidden grid-cols-5 rounded-xl p-1 md:grid"
+        className="bg-surface border-app-border relative hidden grid-cols-5 rounded-xl border p-1 md:grid"
       >
         <span
           aria-hidden="true"
           style={{ transform: `translateX(${Math.max(activeIndex, 0) * 100}%)` } as CSSProperties}
-          className={`dashboard-segment-indicator bg-surface absolute top-1 bottom-1 left-1 w-[calc((100%-0.5rem)/5)] rounded-lg ${isCustom ? 'opacity-0' : 'opacity-100'}`}
+          className={`dashboard-segment-indicator is-solid absolute top-1 bottom-1 left-1 w-[calc((100%-0.5rem)/5)] rounded-lg ${isCustom ? 'opacity-0' : 'opacity-100'}`}
         />
         {DASHBOARD_PRESET_PERIODS.map((period) => {
           const active = range.period === period
@@ -79,7 +79,7 @@ export function DashboardPeriodFilter({
               role="radio"
               aria-checked={active}
               onClick={() => onPresetChange(period)}
-              className={`relative z-10 rounded-lg px-3 py-1.5 text-[13px] font-medium whitespace-nowrap ${active ? 'text-primary' : 'text-app-muted hover:text-app'}`}
+              className={`relative z-10 rounded-lg px-3 py-1.5 text-[13px] font-medium whitespace-nowrap ${active ? 'text-on-primary' : 'text-app-muted hover:text-app'}`}
             >
               {t(`dashboard.admin.periods.${period}`)}
             </button>
@@ -92,7 +92,7 @@ export function DashboardPeriodFilter({
         type="button"
         onClick={openCustom}
         aria-expanded={open}
-        className={`flex items-center gap-2 rounded-xl px-3 py-2 text-[13px] font-medium whitespace-nowrap ${isCustom ? 'bg-primary text-on-primary' : 'bg-surface-muted text-app-muted hover:text-app'}`}
+        className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-[13px] font-medium whitespace-nowrap ${isCustom ? 'bg-primary text-on-primary border-transparent' : 'bg-surface border-app-border text-app-muted hover:text-app'}`}
       >
         <CalendarDays size={16} />
         <span>

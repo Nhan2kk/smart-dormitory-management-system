@@ -14,8 +14,8 @@ import { formatMoney, formatMoneyShort, toIntlLocale } from '../utils/format'
 import { DashboardCard } from './DashboardCard'
 
 const SEGMENTS = [
-  { key: 'paid', fill: 'fill-success', dot: 'bg-success' },
-  { key: 'pending', fill: 'fill-warning', dot: 'bg-warning' },
+  { key: 'paid', fill: 'fill-primary', dot: 'bg-primary' },
+  { key: 'pending', fill: 'fill-primary/35', dot: 'bg-primary/35' },
   { key: 'overdue', fill: 'fill-danger', dot: 'bg-danger' },
 ] as const
 
@@ -64,7 +64,7 @@ export function PaymentStatusCard({ payments, className }: PaymentStatusCardProp
                 data={data}
                 dataKey="value"
                 nameKey="key"
-                innerRadius="70%"
+                innerRadius="74%"
                 outerRadius="100%"
                 paddingAngle={2}
                 cornerRadius={6}
@@ -81,7 +81,7 @@ export function PaymentStatusCard({ payments, className }: PaymentStatusCardProp
             </PieChart>
           </ResponsiveContainer>
           <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-            <strong className="text-app text-[22px] leading-tight font-semibold">
+            <strong className="text-app text-[24px] leading-tight font-bold">
               {percent(payments.paid)}
             </strong>
             <span className="text-app-muted text-[13px]">
@@ -89,9 +89,12 @@ export function PaymentStatusCard({ payments, className }: PaymentStatusCardProp
             </span>
           </div>
         </div>
-        <dl className="flex min-w-0 flex-1 flex-col gap-2 text-[13px]">
+        <dl className="flex min-w-0 flex-1 flex-col text-[13px]">
           {data.map((item) => (
-            <div key={item.key} className="flex items-center justify-between gap-2">
+            <div
+              key={item.key}
+              className="border-app-border flex items-center justify-between gap-2 py-2 not-first:border-t"
+            >
               <dt className="text-app-muted flex min-w-0 items-center gap-2">
                 <span className={`h-2 w-2 shrink-0 rounded-full ${item.dot}`} />
                 <span className="truncate">{t(`dashboard.admin.payments.${item.key}`)}</span>
@@ -101,7 +104,7 @@ export function PaymentStatusCard({ payments, className }: PaymentStatusCardProp
               </dd>
             </div>
           ))}
-          <div className="bg-surface-muted mt-1 flex items-center justify-between gap-2 rounded-lg px-2 py-1.5">
+          <div className="bg-surface-muted mt-2 flex items-center justify-between gap-2 rounded-lg px-3 py-2">
             <dt className="text-app-muted truncate">{t('dashboard.admin.payments.total')}</dt>
             <dd className="text-app font-semibold whitespace-nowrap">
               {formatMoneyShort(total, locale, t)}
