@@ -26,7 +26,7 @@ export function DashboardKpiRow({
     <StatCardGrid count={5} className="!gap-4">
       <DashboardKpiCard
         loading={loading}
-        tone="primary"
+        tone="blue"
         icon={Users}
         label={t('dashboard.admin.kpis.residents')}
         value={number(snapshot.residents)}
@@ -36,7 +36,7 @@ export function DashboardKpiRow({
       />
       <DashboardKpiCard
         loading={loading}
-        tone="blue"
+        tone="green"
         icon={BedDouble}
         label={t('dashboard.admin.kpis.vacantBeds')}
         value={number(snapshot.vacantBeds)}
@@ -46,7 +46,7 @@ export function DashboardKpiRow({
       />
       <DashboardKpiCard
         loading={loading}
-        tone="primary"
+        tone="violet"
         icon={WalletCards}
         label={t('dashboard.admin.kpis.revenue')}
         value={formatMoneyShort(data.revenue, locale, t)}
