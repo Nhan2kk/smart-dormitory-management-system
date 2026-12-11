@@ -253,10 +253,9 @@ export function StayTermsPage() {
         onCancel={() => setDeleting(null)}
         loading={busy}
       />
-      <header className="flex shrink-0 flex-wrap items-start justify-between gap-3">
+      <header className="flex shrink-0 flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-app text-[22px] font-semibold">{t('stayTermPage.title')}</h1>
-          <p className="text-app-muted mt-1">{t('stayTermPage.subtitle')}</p>
         </div>
         <div className="flex items-center gap-2">
           <Button onClick={() => setCreating(true)}>

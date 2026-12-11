@@ -2336,7 +2336,6 @@ export const en = {
   },
   stayTermPage: {
     title: 'Stay terms',
-    subtitle: 'Stay periods by academic year/semester; they never overlap. Each term can have several registration campaigns.',
     create: 'Create stay term',
     empty: 'No stay terms yet',
     types: { FULL_YEAR: 'Full year', SEMESTER_1: 'Semester 1', SEMESTER_2: 'Semester 2', SUMMER: 'Summer' },

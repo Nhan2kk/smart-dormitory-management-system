@@ -2327,7 +2327,6 @@ export const vi = {
   },
   stayTermPage: {
     title: 'Kỳ lưu trú',
-    subtitle: 'Các kỳ ở theo năm học/học kỳ, không trùng và không cắt nhau. Mỗi kỳ có thể có nhiều đợt đăng ký.',
     create: 'Tạo kỳ lưu trú',
     empty: 'Chưa có kỳ lưu trú nào',
     types: { FULL_YEAR: 'Cả năm học', SEMESTER_1: 'Học kỳ 1', SEMESTER_2: 'Học kỳ 2', SUMMER: 'Học kỳ hè' },
