@@ -23,8 +23,11 @@ export async function parseHttpResponse<T>(
     ? await response.json().catch(() => null)
     : await response.text().catch(() => '')
   if (response.ok) return body as T
+  // 403 nghiệp vụ (có mã lỗi, vd. COHORT_NOT_ELIGIBLE) giữ nguyên lời nhắn của server;
+  // chỉ 403 của tầng phân quyền (không mã) mới đổi thành "Không có quyền truy cập".
+  const businessCode = body && typeof body === 'object' && typeof body.code === 'string'
   const message =
-    options.translateAuthErrors && response.status === 403
+    options.translateAuthErrors && response.status === 403 && !businessCode
       ? 'common.requestForbidden'
       : options.translateAuthErrors && response.status === 401
         ? 'common.sessionExpired'
