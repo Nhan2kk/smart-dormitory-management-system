@@ -1105,7 +1105,7 @@ function CreateCampaignModal({
   return (
     <div className="mobile-overlay fixed inset-0 z-50 grid place-items-center p-4">
       <form
-        className="border-app-border bg-surface flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-xl border shadow-2xl"
+        className="border-app-border bg-surface flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-xl border shadow-2xl"
         onSubmit={(event) => {
           event.preventDefault()
           void submit()
@@ -1147,22 +1147,24 @@ function CreateCampaignModal({
                 placeholder={t('registrationCampaign.form.namePlaceholder')}
               />
             </Field>
-            <Field label={t('registrationCampaign.details.description')}>
-              <textarea
-                value={description}
-                onChange={(event) => setDescription(event.target.value)}
-                rows={2}
-                className="form-input resize-none"
-              />
-            </Field>
-            <Field label={t('registrationCampaign.form.checkInInstructions')}>
-              <textarea
-                value={checkInInstructions}
-                onChange={(event) => setCheckInInstructions(event.target.value)}
-                rows={2}
-                className="form-input resize-none"
-              />
-            </Field>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Field label={t('registrationCampaign.details.description')}>
+                <textarea
+                  value={description}
+                  onChange={(event) => setDescription(event.target.value)}
+                  rows={2}
+                  className="form-input resize-none"
+                />
+              </Field>
+              <Field label={t('registrationCampaign.form.checkInInstructions')}>
+                <textarea
+                  value={checkInInstructions}
+                  onChange={(event) => setCheckInInstructions(event.target.value)}
+                  rows={2}
+                  className="form-input resize-none"
+                />
+              </Field>
+            </div>
           </section>
 
           {/* 2. Thời gian: đăng ký rồi tới kỳ lưu trú */}
