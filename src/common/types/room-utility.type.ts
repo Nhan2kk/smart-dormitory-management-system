@@ -187,7 +187,9 @@ export type RoomUtilityHandover = {
   id: string
   previousRepresentativeId: string | null
   representativeId: string
+  representativeName?: string | null
   actorId: string
+  actorName?: string | null
   action: string
   createdAt: string
 }

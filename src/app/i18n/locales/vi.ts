@@ -315,6 +315,12 @@ export const vi = {
     initialize: 'Khởi tạo mốc đầu kỳ',
     debtNote: 'Phương án xử lý nợ và người tiếp tục phụ trách',
     confirmDebt: 'Xác nhận xử lý công nợ',
+    recordDebt: 'Ghi nhận xử lý công nợ',
+    debtHint:
+      'Dùng khi một thành viên trả phòng mà phòng còn hóa đơn chưa đóng: ghi cách xử lý và ai tiếp tục phụ trách (ít nhất 10 ký tự).',
+    cancelDebt: 'Hủy',
+    historyEmpty: 'Chưa có lịch sử',
+    historyBy: 'bởi {{name}}',
     pendingHandover: 'Đang chờ {{name}} chấp nhận bàn giao',
     lastClosed: 'Đã chốt đến',
     history: 'Lịch sử đại diện và xử lý công nợ',

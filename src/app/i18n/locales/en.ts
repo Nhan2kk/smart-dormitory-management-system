@@ -315,6 +315,12 @@ export const en = {
     initialize: 'Initialize billing baseline',
     debtNote: 'Debt handling and continuing representative',
     confirmDebt: 'Confirm debt responsibility',
+    recordDebt: 'Record debt handling',
+    debtHint:
+      'Use when a member checks out while the room still has unpaid bills: describe the handling and who stays responsible (at least 10 characters).',
+    cancelDebt: 'Cancel',
+    historyEmpty: 'No history yet',
+    historyBy: 'by {{name}}',
     pendingHandover: 'Waiting for {{name}} to accept handover',
     lastClosed: 'Last closed at',
     history: 'Representative and debt handling history',
