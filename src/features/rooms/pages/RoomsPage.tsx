@@ -261,12 +261,9 @@ function RoomDetailPanel({
               title={
                 eligibility?.deletable
                   ? t('facilities.rooms.detailPanel.deleteRoom')
-                  : eligibility?.usages
-                      .map(
-                        (usage) =>
-                          `${t(`roomDeletion.usage.${usage.code}`, { defaultValue: usage.label })}: ${usage.count}`,
-                      )
-                      .join('; ') || t('roomDeletion.checking')
+                  : eligibility
+                    ? t('roomDeletion.blocked')
+                    : t('roomDeletion.checking')
               }
             >
               <Trash2 size={15} />
@@ -302,14 +299,6 @@ function RoomDetailPanel({
         {eligibility && !eligibility.deletable && (
           <div className="rounded-lg bg-warning/10 p-3 text-sm">
             <p className="font-semibold">{t('roomDeletion.blocked')}</p>
-            <ul>
-              {eligibility.usages.map((usage) => (
-                <li key={usage.code}>
-                  {t(`roomDeletion.usage.${usage.code}`, { defaultValue: usage.label })}:{' '}
-                  {usage.count}
-                </li>
-              ))}
-            </ul>
             <button
               type="button"
               className="mt-2 font-semibold text-primary"
