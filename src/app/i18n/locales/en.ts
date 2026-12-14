@@ -4106,8 +4106,6 @@ export const en = {
         bedCount: 'Bed Count',
         basePrice: 'Base Price',
         template: 'Structure Template',
-        roomMap: 'Room Map',
-        viewDetails: 'View Details',
         cancel: 'Cancel',
         save: 'Save Changes',
         applyAll: 'Apply to all floors',

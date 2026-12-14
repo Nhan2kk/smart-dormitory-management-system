@@ -4091,8 +4091,6 @@ export const vi = {
         bedCount: 'Số giường',
         basePrice: 'Giá cơ bản',
         template: 'Mẫu cấu trúc',
-        roomMap: 'Sơ đồ phòng',
-        viewDetails: 'Xem chi tiết',
         cancel: 'Hủy bỏ',
         save: 'Lưu thay đổi',
         applyAll: 'Áp dụng cho tất cả tầng',

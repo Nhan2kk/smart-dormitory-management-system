@@ -7,7 +7,6 @@ import {
   ChevronLeft,
   ChevronRight,
   DoorOpen,
-  ExternalLink,
   Gauge,
   Layers,
   Loader2,
@@ -47,22 +46,6 @@ import { useBuildings } from '../../buildings/hooks/useBuildings'
 import { FloorTable } from '../components/FloorTable'
 import { FloorRoomDraftTable, type DraftRoom } from '../components/FloorRoomDraftTable'
 import { useFirstLoad } from '../../../common/hooks/useFirstLoad'
-
-// Room codes displayed in the floor grid
-const ROOM_CODES = [
-  'A101',
-  'A102',
-  'A103',
-  'A104',
-  'A105',
-  'A106',
-  'A107',
-  'A108',
-  'A109',
-  'A110',
-  'A111',
-  'A112',
-]
 
 // ─── Helpers ───────────────────────────────────────────────────────────────
 const STATUS_MAP = (
@@ -435,31 +418,6 @@ function FloorDetailPanel({
                 <div className="text-[13px] font-semibold text-app text-right flex-1 flex justify-end">
                   {isEditing && row.editable ? row.renderEdit!() : row.value}
                 </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Room grid */}
-        <div>
-          <div className="mb-2.5 flex items-center justify-between">
-            <span className="text-sm font-semibold text-app">
-              {t('facilities.floors.detailPanel.roomMap')}
-            </span>
-            <button
-              type="button"
-              className="flex items-center gap-1 text-[13px] font-medium text-app-muted transition hover:text-app"
-            >
-              {t('facilities.floors.detailPanel.viewDetails')} <ExternalLink size={11} />
-            </button>
-          </div>
-          <div className="grid grid-cols-3 gap-1.5 rounded-xl border border-app-border bg-surface-muted p-3">
-            {ROOM_CODES.map((code) => (
-              <div
-                key={code}
-                className="flex items-center justify-center rounded-lg border border-primary bg-surface py-1.5 text-[13px] font-bold tracking-wide text-primary transition hover:border-primary hover:bg-primary/10"
-              >
-                {code}
               </div>
             ))}
           </div>
