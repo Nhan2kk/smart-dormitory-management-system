@@ -4174,6 +4174,7 @@ export const en = {
         contact: 'Contact',
         period: 'Stay period',
         empty: 'No student is staying in this room.',
+        leader: 'Room leader',
       },
       table: {
         occupants: 'Occupancy',

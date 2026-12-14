@@ -1,7 +1,4 @@
-import { RoomUtilityAccountEditor } from '../../room-utilities/components/RoomUtilityAccountEditor'
-import { PermissionGate } from '../../../common/components'
-import { PERMISSIONS } from '../../../common/constants'
-import { X } from 'lucide-react'
+import { Crown, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
@@ -18,7 +15,7 @@ type Props = {
   onClose: () => void
 }
 
-/** Sinh viên đang ở phòng (giường OCCUPIED): mã, họ tên, giường, liên hệ, thời gian ở. */
+/** Sinh viên đang ở phòng (giường OCCUPIED): mã, họ tên, giường, liên hệ, thời gian ở; đánh dấu trưởng phòng. */
 export function RoomResidentsDialog({ room, onClose }: Props) {
   const { t } = useTranslation()
   const { notify } = useAppStore()
@@ -65,7 +62,15 @@ export function RoomResidentsDialog({ room, onClose }: Props) {
       render: (row) => (
         <div className="flex flex-col">
           <span className="text-sidebar-tone font-medium">{row.studentCode}</span>
-          <span className="text-app">{row.fullName}</span>
+          <span className="text-app flex flex-wrap items-center gap-1.5">
+            {row.fullName}
+            {row.representative && (
+              <span className="bg-primary/10 text-primary inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[12px] font-medium">
+                <Crown size={12} aria-hidden="true" />
+                {t('facilities.rooms.residents.leader')}
+              </span>
+            )}
+          </span>
         </div>
       ),
     },
@@ -142,11 +147,6 @@ export function RoomResidentsDialog({ room, onClose }: Props) {
           >
             <X size={16} />
           </button>
-        </div>
-        <div className="max-h-64 shrink-0 overflow-auto">
-          <PermissionGate permission={PERMISSIONS.BILL_MANAGE}>
-            <RoomUtilityAccountEditor roomId={room.id} />
-          </PermissionGate>
         </div>
         <div className="flex min-h-0 flex-1 flex-col">
           <DataTable

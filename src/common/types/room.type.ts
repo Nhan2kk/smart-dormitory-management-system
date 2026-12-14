@@ -22,6 +22,8 @@ export interface RoomResident {
   bedCode: string
   startDate: string | null
   endDate: string | null
+  /** Là trưởng phòng (đại diện điện nước). */
+  representative?: boolean
 }
 
 export interface RoomRecord {

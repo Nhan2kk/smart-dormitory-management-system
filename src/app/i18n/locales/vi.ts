@@ -4160,6 +4160,7 @@ export const vi = {
         contact: 'Liên hệ',
         period: 'Thời gian ở',
         empty: 'Phòng chưa có sinh viên đang ở.',
+        leader: 'Trưởng phòng',
       },
       table: {
         occupants: 'Sĩ số đăng ký',
