@@ -46,6 +46,8 @@ export type RegistrationRepresentativeOptions = {
   stayTerms: { value: string; label: string }[]
   /** Kỳ chọn sẵn: kỳ đang diễn ra, không có thì kỳ đã qua gần nhất. */
   defaultStayTerm: string | null
+  /** Đợt chọn sẵn: đợt đang mở, không có thì đợt đã kết thúc gần nhất. */
+  defaultCampaign: string | null
   buildings: { value: string; label: string }[]
 }
 

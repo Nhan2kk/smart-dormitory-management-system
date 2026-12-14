@@ -81,6 +81,7 @@ export function RegistrationApplicationsPage() {
     rooms: [],
     stayTerms: [],
     defaultStayTerm: null,
+    defaultCampaign: null,
     buildings: [],
   })
   useEffect(() => {
@@ -90,8 +91,14 @@ export function RegistrationApplicationsPage() {
       .then((data) => {
         if (!active) return
         setOptions(data)
-        // Mặc định xem kỳ đang diễn ra (không có thì kỳ đã qua gần nhất); "Tất cả kỳ" để xem mọi kỳ.
-        setFilters((current) => ({ ...current, stayTerm: data.defaultStayTerm ?? '' }))
+        // Mặc định xem đợt đang mở (không có thì đợt đã kết thúc gần nhất) cùng kỳ của đợt đó;
+        // chưa có đợt nào thì xem kỳ đang diễn ra.
+        const campaign = data.campaigns.find((item) => item.value === data.defaultCampaign)
+        setFilters((current) => ({
+          ...current,
+          stayTerm: campaign?.stayTermId ?? data.defaultStayTerm ?? '',
+          campaign: campaign?.value ?? '',
+        }))
       })
       .catch((error) => {
         if (active) notify(localizeSystemText(getErrorMessage(error), t), 'error')
