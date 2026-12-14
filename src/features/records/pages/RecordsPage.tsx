@@ -9,6 +9,7 @@ import {
   SkeletonPageHeader,
   SkeletonTablePanel,
   RefreshButton,
+  StayTermDropdown,
 } from '../../../common/components'
 import { DetailDialog } from '../../../common/components/DetailDialog'
 import { useDebounce } from '../../../common/hooks/useDebounce'
@@ -24,6 +25,7 @@ import { useResidencyRecordsAdmin } from '../hooks/useResidencyRecordsAdmin'
 import { formatDate as formatDay, formatDateTime } from '../../../common/utils/date'
 import { currentSchoolYear, schoolYearOptions } from '../utils/school-year'
 import { useFirstLoad } from '../../../common/hooks/useFirstLoad'
+import { useStayTermFilter } from '../../../common/hooks/useStayTermFilter'
 
 const TYPE_CLASS: Record<ResidencyRecordType, string> = {
   new: 'soft-primary',
@@ -39,6 +41,8 @@ export function RecordsPage() {
   // Mặc định hiển thị tất cả niên khóa; chọn niên khóa cụ thể (vd "2023-2024") để lọc theo khóa nhập học của sinh viên.
   const thisSchoolYear = currentSchoolYear()
   const [schoolYear, setSchoolYear] = useState('all')
+  const [stayTerm, setStayTerm] = useState('')
+  const stayTerms = useStayTermFilter(setStayTerm)
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(20)
   const [sort, setSort] = useState<DataTableSort>(null)
@@ -46,14 +50,18 @@ export function RecordsPage() {
   const locale = i18n.resolvedLanguage === 'en' ? 'en-US' : 'vi-VN'
   const debouncedKeyword = useDebounce(keyword.trim(), 350)
 
-  const { items, totalElements, totals, isLoading, error, reload } = useResidencyRecordsAdmin({
-    page: page - 1,
-    size: pageSize,
-    keyword: debouncedKeyword || undefined,
-    recordType: recordType === 'all' ? undefined : recordType,
-    schoolYear: schoolYear === 'all' ? undefined : schoolYear,
-    ...sortQuery(sort),
-  })
+  const { items, totalElements, totals, isLoading, error, reload } = useResidencyRecordsAdmin(
+    {
+      page: page - 1,
+      size: pageSize,
+      keyword: debouncedKeyword || undefined,
+      recordType: recordType === 'all' ? undefined : recordType,
+      schoolYear: schoolYear === 'all' ? undefined : schoolYear,
+      stayTermId: stayTerm || undefined,
+      ...sortQuery(sort),
+    },
+    stayTerms.ready,
+  )
 
   useEffect(() => {
     if (error) notify(getErrorMessage(error), 'error')
@@ -99,6 +107,14 @@ export function RecordsPage() {
               className="text-app min-w-0 flex-1 bg-transparent px-2 py-2 outline-none"
             />
           </label>
+          <StayTermDropdown
+            filter={stayTerms}
+            value={stayTerm}
+            onChange={(value) => {
+              setStayTerm(value)
+              setPage(1)
+            }}
+          />
           <Dropdown
             value={schoolYear}
             onChange={(val) => {

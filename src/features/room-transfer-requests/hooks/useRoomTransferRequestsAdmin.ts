@@ -18,7 +18,8 @@ export const TRANSFER_STATUS_VALUES: RoomTransferRequestStatus[] = [
   'expired',
 ]
 
-export function useRoomTransferRequestsAdmin(query: RoomTransferSearchQuery) {
+/** Danh sách yêu cầu chuyển phòng (quản lý); chưa gọi API khi `enabled` là false (đang chờ bộ lọc mặc định). */
+export function useRoomTransferRequestsAdmin(query: RoomTransferSearchQuery, enabled = true) {
   useReportExportSource('room-transfer-requests.list', (page) =>
     roomTransferRequestApi.search({ ...query, page, size: 100 }),
   )
@@ -81,11 +82,12 @@ export function useRoomTransferRequestsAdmin(query: RoomTransferSearchQuery) {
   ])
 
   useEffect(() => {
+    if (!enabled) return
     void load()
     return () => {
       requestSequence.current += 1
     }
-  }, [load])
+  }, [enabled, load])
 
   return { items, totalElements, totalPages, isLoading, error, reload: load }
 }

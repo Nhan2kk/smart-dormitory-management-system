@@ -13,6 +13,7 @@ import {
   SkeletonTablePanel,
   StatCard,
   StatCardGrid,
+  StayTermDropdown,
 } from '../../../common/components'
 import { ExportButton } from '../../../common/components/ExportButton/ExportButton'
 import { getErrorMessage } from '../../../common/services/interceptor'
@@ -27,6 +28,7 @@ import { RefundLogDetailDialog } from '../components/RefundLogDetailDialog'
 import { RefundLogsTable } from '../components/RefundLogsTable'
 import { formatRefundMoney } from '../utils/refund-format'
 import { useFirstLoad } from '../../../common/hooks/useFirstLoad'
+import { useStayTermFilter } from '../../../common/hooks/useStayTermFilter'
 
 const DEFAULT_PAGE_SIZE = 20
 
@@ -36,7 +38,7 @@ const DEFAULT_FILTERS: Filters = { source: '', fromDate: '', toDate: '' }
 /**
  * Nhật ký hoàn tiền (admin): mọi lần KTX chuyển tiền hoàn cho sinh viên khi trả phòng / chuyển phòng,
  * kèm mã hoàn tiền, sinh viên, tài khoản nhận, hoàn cho khoản nào, số tiền, người hoàn, thời điểm và
- * minh chứng. Lọc theo từ khóa, nguồn, khoảng ngày; xuất Excel; xem chi tiết.
+ * minh chứng. Lọc theo từ khóa, kỳ lưu trú (mặc định kỳ hiện tại), nguồn, khoảng ngày; xuất Excel; xem chi tiết.
  */
 export function RefundLogsPage() {
   const { t, i18n } = useTranslation()
@@ -48,16 +50,21 @@ export function RefundLogsPage() {
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE)
   const [detail, setDetail] = useState<RefundLogItem | null>(null)
+  const [stayTerm, setStayTerm] = useState('')
+  const stayTerms = useStayTermFilter(setStayTerm)
+  const { ready: stayTermsReady, dateRange } = stayTerms
 
   const load = useCallback(async () => {
+    if (!stayTermsReady) return
     setLoading(true)
+    const range = dateRange(stayTerm, filters.fromDate, filters.toDate)
     try {
       setResult(
         await refundLogApi.search({
           keyword: keyword || undefined,
           source: filters.source || undefined,
-          fromDate: filters.fromDate || undefined,
-          toDate: filters.toDate || undefined,
+          fromDate: range.from,
+          toDate: range.to,
         }),
       )
     } catch (e) {
@@ -65,7 +72,7 @@ export function RefundLogsPage() {
     } finally {
       setLoading(false)
     }
-  }, [keyword, filters, notify, t])
+  }, [stayTermsReady, dateRange, stayTerm, keyword, filters, notify, t])
 
   useEffect(() => {
     const timer = window.setTimeout(() => void load(), 0)
@@ -167,6 +174,16 @@ export function RefundLogsPage() {
             setPage(1)
           }}
           placeholder={t('refundLogs.searchPlaceholder')}
+          leading={
+            <StayTermDropdown
+              filter={stayTerms}
+              value={stayTerm}
+              onChange={(value) => {
+                setStayTerm(value)
+                setPage(1)
+              }}
+            />
+          }
           filters={filters}
           defaultFilters={DEFAULT_FILTERS}
           onApply={(next) => {

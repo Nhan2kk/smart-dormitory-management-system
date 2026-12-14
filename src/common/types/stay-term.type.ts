@@ -24,3 +24,17 @@ export type StayTerm = {
   updatedAt: string
   version: number
 }
+
+/** Một kỳ trong ô lọc kỳ lưu trú của các màn quản lý. Ngày dạng yyyy-MM-dd. */
+export type StayTermFilterTerm = Pick<
+  StayTerm,
+  'id' | 'code' | 'name' | 'startDate' | 'endDate' | 'status'
+>
+
+/** Giá trị cho ô lọc kỳ lưu trú dùng chung. */
+export type StayTermFilterOptions = {
+  /** Các kỳ, mới nhất trước. */
+  terms: StayTermFilterTerm[]
+  /** Kỳ chọn sẵn: kỳ đang diễn ra, không có thì kỳ đã kết thúc gần nhất; null khi chưa có kỳ nào. */
+  defaultStayTerm: string | null
+}

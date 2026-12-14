@@ -16,6 +16,7 @@ import {
   SkeletonPageHeader,
   SkeletonTablePanel,
   RefreshButton,
+  StayTermDropdown,
 } from '../../../common/components'
 import { PERMISSIONS } from '../../../common/constants/permissions'
 import { useDebounce } from '../../../common/hooks/useDebounce'
@@ -36,6 +37,7 @@ import { BILL_STATUS_CLASS, STATUS_CLASS } from '../constants'
 import { useSupportMaintenanceRequestsAdmin } from '../hooks/useSupportMaintenanceRequestsAdmin'
 import { formatDateTime } from '../../../common/utils/date'
 import { useFirstLoad } from '../../../common/hooks/useFirstLoad'
+import { useStayTermFilter } from '../../../common/hooks/useStayTermFilter'
 
 const STATUS_VALUES: SupportMaintenanceStatus[] = [
   'pending',
@@ -77,6 +79,8 @@ export function SupportMaintenanceRequestsPage() {
   const [isProcessing, setIsProcessing] = useState(false)
   const locale = i18n.resolvedLanguage === 'en' ? 'en-US' : 'vi-VN'
   const debouncedKeyword = useDebounce(keyword, 350)
+  const [stayTerm, setStayTerm] = useState('')
+  const stayTerms = useStayTermFilter(setStayTerm)
 
   useEffect(() => {
     buildingApi
@@ -85,16 +89,20 @@ export function SupportMaintenanceRequestsPage() {
       .catch(() => {})
   }, [])
 
-  const { items, totalElements, isLoading, error, reload } = useSupportMaintenanceRequestsAdmin({
-    page: page - 1,
-    size: pageSize,
-    keyword: debouncedKeyword || undefined,
-    status: status === 'all' ? undefined : status,
-    issueType: issueType === 'all' ? undefined : issueType,
-    priority: priority === 'all' ? undefined : priority,
-    buildingId: building === 'all' ? undefined : building,
-    ...sortQuery(sort),
-  })
+  const { items, totalElements, isLoading, error, reload } = useSupportMaintenanceRequestsAdmin(
+    {
+      page: page - 1,
+      size: pageSize,
+      keyword: debouncedKeyword || undefined,
+      status: status === 'all' ? undefined : status,
+      issueType: issueType === 'all' ? undefined : issueType,
+      priority: priority === 'all' ? undefined : priority,
+      buildingId: building === 'all' ? undefined : building,
+      stayTermId: stayTerm || undefined,
+      ...sortQuery(sort),
+    },
+    stayTerms.ready,
+  )
 
   useEffect(() => {
     if (error) notify(getErrorMessage(error), 'error')
@@ -216,6 +224,16 @@ export function SupportMaintenanceRequestsPage() {
               setPage(1)
             }}
             placeholder={t('supportMaintenance.filters.search')}
+            leading={
+              <StayTermDropdown
+                filter={stayTerms}
+                value={stayTerm}
+                onChange={(value) => {
+                  setStayTerm(value)
+                  setPage(1)
+                }}
+              />
+            }
             filters={{ status, issueType, priority, building }}
             defaultFilters={{
               status: 'pending',

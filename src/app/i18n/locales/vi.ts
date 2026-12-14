@@ -691,6 +691,11 @@ export const vi = {
     now: 'Hiện tại',
     done: 'Xong',
   },
+  stayTermFilter: {
+    label: 'Kỳ lưu trú',
+    all: 'Tất cả kỳ lưu trú',
+    current: '{{name}} (đang diễn ra)',
+  },
   common: {
     itemCount: '{{count}} mục',
     dropdownSearch: 'Tìm lựa chọn…',

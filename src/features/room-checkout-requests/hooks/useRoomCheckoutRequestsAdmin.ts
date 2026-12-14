@@ -8,11 +8,23 @@ import {
 } from '../api/room-checkout-request.api'
 import type { RoomCheckoutRequest } from '../../../common/types'
 
-export function useRoomCheckoutRequestsAdmin(query: RoomCheckoutSearchQuery) {
+/** Danh sách yêu cầu trả phòng (quản lý); chưa gọi API khi `enabled` là false (đang chờ bộ lọc mặc định). */
+export function useRoomCheckoutRequestsAdmin(query: RoomCheckoutSearchQuery, enabled = true) {
   useReportExportSource('room-checkout-requests.list', (page) =>
     roomCheckoutRequestApi.search({ ...query, page, size: 100 }),
   )
-  const { page, size, keyword, status, building, room, requestType, sortBy, sortDirection } = query
+  const {
+    page,
+    size,
+    keyword,
+    status,
+    building,
+    room,
+    requestType,
+    stayTermId,
+    sortBy,
+    sortDirection,
+  } = query
   const [items, setItems] = useState<RoomCheckoutRequest[]>([])
   const [totalElements, setTotalElements] = useState(0)
   const [totalPages, setTotalPages] = useState(0)
@@ -33,6 +45,7 @@ export function useRoomCheckoutRequestsAdmin(query: RoomCheckoutSearchQuery) {
         building,
         room,
         requestType,
+        stayTermId,
         sortBy,
         sortDirection,
       })
@@ -45,14 +58,15 @@ export function useRoomCheckoutRequestsAdmin(query: RoomCheckoutSearchQuery) {
     } finally {
       if (sequence === requestSequence.current) setIsLoading(false)
     }
-  }, [page, size, keyword, status, building, room, requestType, sortBy, sortDirection])
+  }, [page, size, keyword, status, building, room, requestType, stayTermId, sortBy, sortDirection])
 
   useEffect(() => {
+    if (!enabled) return
     void load()
     return () => {
       requestSequence.current += 1
     }
-  }, [load])
+  }, [enabled, load])
 
   return { items, totalElements, totalPages, isLoading, error, reload: load }
 }

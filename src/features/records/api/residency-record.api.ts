@@ -12,6 +12,8 @@ export interface ResidencyRecordSearchQuery {
   recordType?: string
   /** Niên khóa (khóa nhập học của sinh viên) dạng "2023-2024"; bỏ trống = mọi niên khóa. */
   schoolYear?: string
+  /** Id kỳ lưu trú, lọc theo ngày hiệu lực của hồ sơ; bỏ trống = mọi kỳ. */
+  stayTermId?: string
   sortBy?: string
   sortDirection?: 'asc' | 'desc'
 }
@@ -71,7 +73,7 @@ export const residencyRecordApi = {
 
   /** Số hồ sơ theo từng loại cho các tab, một lần gọi thay cho mỗi loại một lần. */
   async summary(
-    query: Pick<ResidencyRecordSearchQuery, 'keyword' | 'schoolYear'> = {},
+    query: Pick<ResidencyRecordSearchQuery, 'keyword' | 'schoolYear' | 'stayTermId'> = {},
   ): Promise<ResidencyRecordSummary> {
     return httpClient<ResidencyRecordSummary>('/management/residency-records/summary', {
       method: 'POST',

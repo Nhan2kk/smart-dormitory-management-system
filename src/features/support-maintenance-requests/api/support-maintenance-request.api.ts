@@ -125,6 +125,8 @@ export interface SupportMaintenanceSearchQuery {
   priority?: string
   issueType?: string
   buildingId?: string
+  /** Id kỳ lưu trú, lọc theo ngày gửi; bỏ trống = mọi kỳ. */
+  stayTermId?: string
   sortBy?: string
   sortDirection?: 'asc' | 'desc'
 }

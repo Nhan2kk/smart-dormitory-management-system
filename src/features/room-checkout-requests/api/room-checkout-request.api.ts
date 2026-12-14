@@ -150,6 +150,8 @@ export interface RoomCheckoutSearchQuery {
   room?: string
   /** normal | term_end (Hết kỳ) */
   requestType?: string
+  /** Id kỳ lưu trú, lọc theo ngày gửi; bỏ trống = mọi kỳ. */
+  stayTermId?: string
   sortBy?: string
   sortDirection?: 'asc' | 'desc'
 }

@@ -691,6 +691,11 @@ export const en = {
     now: 'Now',
     done: 'Done',
   },
+  stayTermFilter: {
+    label: 'Stay term',
+    all: 'All stay terms',
+    current: '{{name}} (current)',
+  },
   common: {
     itemCount_one: '{{count}} item',
     dropdownSearch: 'Search options…',

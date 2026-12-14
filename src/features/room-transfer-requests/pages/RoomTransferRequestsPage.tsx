@@ -32,6 +32,7 @@ import {
   SkeletonPageHeader,
   SkeletonTablePanel,
   RefreshButton,
+  StayTermDropdown,
 } from '../../../common/components'
 import { PERMISSIONS } from '../../../common/constants/permissions'
 import { useDebounce } from '../../../common/hooks/useDebounce'
@@ -57,6 +58,7 @@ import {
 } from '../hooks/useRoomTransferRequestsAdmin'
 import { formatDate, formatDateTime } from '../../../common/utils/date'
 import { useFirstLoad } from '../../../common/hooks/useFirstLoad'
+import { useStayTermFilter } from '../../../common/hooks/useStayTermFilter'
 
 type TransferFilters = {
   status: string
@@ -86,8 +88,10 @@ export function RoomTransferRequestsPage() {
   const [status, setStatus] = useState('pending')
   const [currentBuilding, setCurrentBuilding] = useState('all')
   const [desiredBuilding, setDesiredBuilding] = useState('all')
+  const [stayTerm, setStayTerm] = useState('')
   const [fromDate, setFromDate] = useState('')
   const [toDate, setToDate] = useState('')
+  const stayTerms = useStayTermFilter(setStayTerm)
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(20)
   const [sort, setSort] = useState<DataTableSort>(null)
@@ -108,17 +112,21 @@ export function RoomTransferRequestsPage() {
       .catch(() => {})
   }, [])
 
-  const { items, totalElements, isLoading, error, reload } = useRoomTransferRequestsAdmin({
-    page: page - 1,
-    size: pageSize,
-    keyword: debouncedKeyword || undefined,
-    status: status === 'all' ? undefined : status,
-    currentBuilding: currentBuilding === 'all' ? undefined : currentBuilding,
-    desiredBuilding: desiredBuilding === 'all' ? undefined : desiredBuilding,
-    fromDate: fromDate || undefined,
-    toDate: toDate || undefined,
-    ...sortQuery(sort),
-  })
+  const dateRange = stayTerms.dateRange(stayTerm, fromDate, toDate)
+  const { items, totalElements, isLoading, error, reload } = useRoomTransferRequestsAdmin(
+    {
+      page: page - 1,
+      size: pageSize,
+      keyword: debouncedKeyword || undefined,
+      status: status === 'all' ? undefined : status,
+      currentBuilding: currentBuilding === 'all' ? undefined : currentBuilding,
+      desiredBuilding: desiredBuilding === 'all' ? undefined : desiredBuilding,
+      fromDate: dateRange.from,
+      toDate: dateRange.to,
+      ...sortQuery(sort),
+    },
+    stayTerms.ready,
+  )
 
   useEffect(() => {
     if (error) notify(getErrorMessage(error), 'error')
@@ -301,6 +309,16 @@ export function RoomTransferRequestsPage() {
             placeholder={t('roomTransfer.filters.search')}
             filters={{ status, currentBuilding, desiredBuilding, fromDate, toDate }}
             defaultFilters={DEFAULT_TRANSFER_FILTERS}
+            leading={
+              <StayTermDropdown
+                filter={stayTerms}
+                value={stayTerm}
+                onChange={(value) => {
+                  setStayTerm(value)
+                  setPage(1)
+                }}
+              />
+            }
             onApply={(next) => {
               setStatus(next.status)
               setCurrentBuilding(next.currentBuilding)

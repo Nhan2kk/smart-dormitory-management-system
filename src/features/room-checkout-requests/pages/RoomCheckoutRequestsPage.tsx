@@ -28,6 +28,7 @@ import {
   SkeletonPageHeader,
   SkeletonTablePanel,
   RefreshButton,
+  StayTermDropdown,
 } from '../../../common/components'
 import { PERMISSIONS } from '../../../common/constants/permissions'
 import { useDebounce } from '../../../common/hooks/useDebounce'
@@ -57,6 +58,7 @@ import { CHECKOUT_STATUS_CLASS as STATUS_CLASS, CHECKOUT_STATUS_VALUES } from '.
 import { useRoomCheckoutRequestsAdmin } from '../hooks/useRoomCheckoutRequestsAdmin'
 import { formatDate, formatDateTime } from '../../../common/utils/date'
 import { useFirstLoad } from '../../../common/hooks/useFirstLoad'
+import { useStayTermFilter } from '../../../common/hooks/useStayTermFilter'
 
 const STATUS_VALUES = CHECKOUT_STATUS_VALUES
 
@@ -86,6 +88,8 @@ export function RoomCheckoutRequestsPage() {
   const [forceCompleteOpen, setForceCompleteOpen] = useState(false)
   const locale = i18n.resolvedLanguage === 'en' ? 'en-US' : 'vi-VN'
   const debouncedKeyword = useDebounce(keyword, 350)
+  const [stayTerm, setStayTerm] = useState('')
+  const stayTerms = useStayTermFilter(setStayTerm)
 
   useEffect(() => {
     buildingApi
@@ -105,16 +109,20 @@ export function RoomCheckoutRequestsPage() {
       .catch(() => {})
   }, [building])
 
-  const { items, totalElements, isLoading, error, reload } = useRoomCheckoutRequestsAdmin({
-    page: page - 1,
-    size: pageSize,
-    keyword: debouncedKeyword || undefined,
-    status: status === 'all' ? undefined : status,
-    building: building === 'all' ? undefined : building,
-    room: room === 'all' ? undefined : room,
-    requestType: requestType === 'all' ? undefined : requestType,
-    ...sortQuery(sort),
-  })
+  const { items, totalElements, isLoading, error, reload } = useRoomCheckoutRequestsAdmin(
+    {
+      page: page - 1,
+      size: pageSize,
+      keyword: debouncedKeyword || undefined,
+      status: status === 'all' ? undefined : status,
+      building: building === 'all' ? undefined : building,
+      room: room === 'all' ? undefined : room,
+      requestType: requestType === 'all' ? undefined : requestType,
+      stayTermId: stayTerm || undefined,
+      ...sortQuery(sort),
+    },
+    stayTerms.ready,
+  )
 
   useEffect(() => {
     if (error) notify(getErrorMessage(error), 'error')
@@ -282,6 +290,16 @@ export function RoomCheckoutRequestsPage() {
             }}
             hideActiveChips
             placeholder={t('roomCheckout.filters.search')}
+            leading={
+              <StayTermDropdown
+                filter={stayTerms}
+                value={stayTerm}
+                onChange={(value) => {
+                  setStayTerm(value)
+                  setPage(1)
+                }}
+              />
+            }
             filters={{ status, building, room, requestType }}
             defaultFilters={{ status: 'pending', building: 'all', room: 'all', requestType: 'all' }}
             onApply={(next) => {

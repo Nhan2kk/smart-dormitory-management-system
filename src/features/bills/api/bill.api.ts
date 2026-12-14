@@ -15,6 +15,8 @@ export interface BillSearchQuery {
   status?: string
   billType?: string
   keyword?: string
+  /** Id kỳ lưu trú, lọc theo ngày tạo hóa đơn; bỏ trống = mọi kỳ. */
+  stayTermId?: string
   sortBy?: string
   sortDirection?: 'asc' | 'desc'
 }

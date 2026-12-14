@@ -8,12 +8,26 @@ import {
 } from '../api/support-maintenance-request.api'
 import type { SupportMaintenanceRequest } from '../../../common/types'
 
-export function useSupportMaintenanceRequestsAdmin(query: SupportMaintenanceSearchQuery) {
+/** Danh sách yêu cầu sửa chữa (quản lý); chưa gọi API khi `enabled` là false (đang chờ bộ lọc mặc định). */
+export function useSupportMaintenanceRequestsAdmin(
+  query: SupportMaintenanceSearchQuery,
+  enabled = true,
+) {
   useReportExportSource('support-maintenance.list', (page) =>
     supportMaintenanceRequestApi.search({ ...query, page, size: 100 }),
   )
-  const { page, size, keyword, status, priority, issueType, buildingId, sortBy, sortDirection } =
-    query
+  const {
+    page,
+    size,
+    keyword,
+    status,
+    priority,
+    issueType,
+    buildingId,
+    stayTermId,
+    sortBy,
+    sortDirection,
+  } = query
   const [items, setItems] = useState<SupportMaintenanceRequest[]>([])
   const [totalElements, setTotalElements] = useState(0)
   const [totalPages, setTotalPages] = useState(0)
@@ -34,6 +48,7 @@ export function useSupportMaintenanceRequestsAdmin(query: SupportMaintenanceSear
         priority,
         issueType,
         buildingId,
+        stayTermId,
         sortBy,
         sortDirection,
       })
@@ -46,14 +61,26 @@ export function useSupportMaintenanceRequestsAdmin(query: SupportMaintenanceSear
     } finally {
       if (sequence === requestSequence.current) setIsLoading(false)
     }
-  }, [page, size, keyword, status, priority, issueType, buildingId, sortBy, sortDirection])
+  }, [
+    page,
+    size,
+    keyword,
+    status,
+    priority,
+    issueType,
+    buildingId,
+    stayTermId,
+    sortBy,
+    sortDirection,
+  ])
 
   useEffect(() => {
+    if (!enabled) return
     void load()
     return () => {
       requestSequence.current += 1
     }
-  }, [load])
+  }, [enabled, load])
 
   return { items, totalElements, totalPages, isLoading, error, reload: load }
 }

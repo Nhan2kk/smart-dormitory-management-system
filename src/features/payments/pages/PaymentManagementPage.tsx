@@ -18,6 +18,7 @@ import {
   StatCard,
   StatCardGrid,
   RefreshButton,
+  StayTermDropdown,
 } from '../../../common/components'
 import { PERMISSIONS } from '../../../common/constants/permissions'
 import { useDebounce } from '../../../common/hooks/useDebounce'
@@ -42,6 +43,7 @@ import { usePagedResource, useRemoteResource } from '../../../common/hooks/useRe
 import { formatDateTime } from '../../../common/utils/date'
 import { sortQuery } from '../../../common/utils/search-body'
 import { useFirstLoad } from '../../../common/hooks/useFirstLoad'
+import { useStayTermFilter } from '../../../common/hooks/useStayTermFilter'
 import { useKeywordFromUrl } from '../../../common/hooks/useKeywordFromUrl'
 
 type PaymentFilters = {
@@ -100,6 +102,9 @@ export function PaymentManagementPage() {
   const [tab, setTab] = useState<PaymentTab>('receivables')
   const [keyword, setKeyword] = useState('')
   const [filters, setFilters] = useState<PaymentFilters>(DEFAULT_PAYMENT_FILTERS)
+  // Kỳ lưu trú áp dụng cho khoản phải thu, giao dịch và hóa đơn; giữ nguyên khi đổi tab.
+  const [stayTerm, setStayTerm] = useState('')
+  const stayTerms = useStayTermFilter(setStayTerm)
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(20)
   // Từ ô tìm kiếm nhanh: mở tab khoản thu với từ khóa (mã khoản thu / sinh viên).
@@ -120,6 +125,7 @@ export function PaymentManagementPage() {
   }
   const debouncedKeyword = useDebounce(keyword, 350)
 
+  const dateRange = stayTerms.dateRange(stayTerm, filters.dateFrom, filters.dateTo)
   const ledgerQuery: PaymentLedgerQuery = {
     page: page - 1,
     size: pageSize,
@@ -128,8 +134,8 @@ export function PaymentManagementPage() {
     chargeType: optional(filters.chargeType),
     building: optional(filters.building),
     method: tab === 'transactions' ? optional(filters.method) : undefined,
-    dateFrom: filters.dateFrom || undefined,
-    dateTo: filters.dateTo || undefined,
+    dateFrom: dateRange.from,
+    dateTo: dateRange.to,
     ...sortFor('receivables', 'transactions'),
   }
   useReportExportSource('payments.receivables', (page) =>
@@ -139,10 +145,10 @@ export function PaymentManagementPage() {
     paymentApi.searchTransactions({ ...ledgerQuery, page, size: 100 }),
   )
   const ledgerKey = JSON.stringify(ledgerQuery)
-  const receivables = usePagedResource(ledgerKey, tab === 'receivables', () =>
+  const receivables = usePagedResource(ledgerKey, stayTerms.ready && tab === 'receivables', () =>
     paymentApi.searchReceivables(ledgerQuery),
   )
-  const transactions = usePagedResource(ledgerKey, tab === 'transactions', () =>
+  const transactions = usePagedResource(ledgerKey, stayTerms.ready && tab === 'transactions', () =>
     paymentApi.searchTransactions(ledgerQuery),
   )
   const reconciliationQuery = {
@@ -167,14 +173,18 @@ export function PaymentManagementPage() {
     isLoading: isBillsLoading,
     error: billsError,
     reload: reloadBills,
-  } = useBillsAdmin({
-    page: page - 1,
-    size: pageSize,
-    keyword: tab === 'bills' ? debouncedKeyword || undefined : undefined,
-    status: filters.billStatus === 'all' ? undefined : filters.billStatus,
-    billType: filters.billType === 'all' ? undefined : filters.billType,
-    ...sortFor('bills'),
-  })
+  } = useBillsAdmin(
+    {
+      page: page - 1,
+      size: pageSize,
+      keyword: tab === 'bills' ? debouncedKeyword || undefined : undefined,
+      status: filters.billStatus === 'all' ? undefined : filters.billStatus,
+      billType: filters.billType === 'all' ? undefined : filters.billType,
+      stayTermId: stayTerm || undefined,
+      ...sortFor('bills'),
+    },
+    stayTerms.ready && tab === 'bills',
+  )
 
   // Tòa có khoản thu (lấy từ dữ liệu thanh toán) cho bộ lọc.
   const buildings =
@@ -190,7 +200,7 @@ export function PaymentManagementPage() {
   }
   const summaryResource = useRemoteResource(
     JSON.stringify(summaryQuery),
-    tab === 'receivables',
+    stayTerms.ready && tab === 'receivables',
     () => paymentApi.summarizeReceivables(summaryQuery),
   )
   const summary: ReceivableSummary = summaryResource.data ?? EMPTY_SUMMARY
@@ -364,6 +374,18 @@ export function PaymentManagementPage() {
             setPage(1)
           }}
           placeholder={t(`paymentManagement.search.${tab}`)}
+          leading={
+            tab === 'reconciliation' ? undefined : (
+              <StayTermDropdown
+                filter={stayTerms}
+                value={stayTerm}
+                onChange={(value) => {
+                  setStayTerm(value)
+                  setPage(1)
+                }}
+              />
+            )
+          }
           filters={filters}
           defaultFilters={DEFAULT_PAYMENT_FILTERS}
           onApply={(next) => {

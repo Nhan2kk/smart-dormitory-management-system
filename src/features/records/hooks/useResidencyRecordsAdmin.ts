@@ -8,13 +8,14 @@ const EMPTY_TOTALS = { all: 0, new: 0, room_transfer: 0, checkout: 0 }
 
 /**
  * Danh sách hồ sơ lưu trú cho BQL: một lần gọi lấy trang dữ liệu, một lần gọi lấy số đếm cho các tab.
- * Số đếm chỉ phụ thuộc từ khóa và niên khóa nên đổi trang hoặc đổi tab không gọi lại.
+ * Số đếm chỉ phụ thuộc từ khóa, niên khóa và kỳ lưu trú nên đổi trang hoặc đổi tab không gọi lại. Chưa gọi API
+ * khi `enabled` là false (đang chờ bộ lọc mặc định).
  */
-export function useResidencyRecordsAdmin(query: ResidencyRecordSearchQuery) {
+export function useResidencyRecordsAdmin(query: ResidencyRecordSearchQuery, enabled = true) {
   useReportExportSource('records.list', (page) =>
     residencyRecordApi.search({ ...query, page, size: 100 }),
   )
-  const { page, size, keyword, recordType, schoolYear, sortBy, sortDirection } = query
+  const { page, size, keyword, recordType, schoolYear, stayTermId, sortBy, sortDirection } = query
   const [items, setItems] = useState<ResidencyRecordResponse[]>([])
   const [totalElements, setTotalElements] = useState(0)
   const [totalPages, setTotalPages] = useState(0)
@@ -32,6 +33,7 @@ export function useResidencyRecordsAdmin(query: ResidencyRecordSearchQuery) {
         keyword,
         recordType,
         schoolYear,
+        stayTermId,
         sortBy,
         sortDirection,
       })
@@ -43,11 +45,11 @@ export function useResidencyRecordsAdmin(query: ResidencyRecordSearchQuery) {
     } finally {
       setIsLoading(false)
     }
-  }, [page, size, keyword, recordType, schoolYear, sortBy, sortDirection])
+  }, [page, size, keyword, recordType, schoolYear, stayTermId, sortBy, sortDirection])
 
   const loadTotals = useCallback(async () => {
     try {
-      const summary = await residencyRecordApi.summary({ keyword, schoolYear })
+      const summary = await residencyRecordApi.summary({ keyword, schoolYear, stayTermId })
       setTotals({
         all: summary.all,
         new: summary.created,
@@ -57,18 +59,20 @@ export function useResidencyRecordsAdmin(query: ResidencyRecordSearchQuery) {
     } catch (e) {
       setError(getErrorMessage(e))
     }
-  }, [keyword, schoolYear])
+  }, [keyword, schoolYear, stayTermId])
 
   // Gọi sau một nhịp: không setState đồng bộ trong effect, và bỏ lần gọi thừa khi bộ lọc đổi liên tục.
   useEffect(() => {
+    if (!enabled) return
     const timer = window.setTimeout(() => void loadPage(), 0)
     return () => window.clearTimeout(timer)
-  }, [loadPage])
+  }, [enabled, loadPage])
 
   useEffect(() => {
+    if (!enabled) return
     const timer = window.setTimeout(() => void loadTotals(), 0)
     return () => window.clearTimeout(timer)
-  }, [loadTotals])
+  }, [enabled, loadTotals])
 
   const reload = useCallback(async () => {
     await Promise.all([loadPage(), loadTotals()])

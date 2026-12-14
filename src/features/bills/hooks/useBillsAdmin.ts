@@ -5,9 +5,11 @@ import { getErrorMessage } from '../../../common/services/interceptor'
 import { billApi, type BillSearchQuery } from '../api/bill.api'
 import type { Bill } from '../../../common/types'
 
-export function useBillsAdmin(query: BillSearchQuery) {
+/** Danh sách hóa đơn sinh viên (quản lý); chưa gọi API khi `enabled` là false (tab ẩn hoặc chờ bộ lọc mặc định). */
+export function useBillsAdmin(query: BillSearchQuery, enabled = true) {
   useReportExportSource('payments.bills', (page) => billApi.search({ ...query, page, size: 100 }))
-  const { page, size, keyword, status, billType, studentId, sortBy, sortDirection } = query
+  const { page, size, keyword, status, billType, studentId, stayTermId, sortBy, sortDirection } =
+    query
   const [items, setItems] = useState<Bill[]>([])
   const [totalElements, setTotalElements] = useState(0)
   const [totalPages, setTotalPages] = useState(0)
@@ -25,6 +27,7 @@ export function useBillsAdmin(query: BillSearchQuery) {
         status,
         billType,
         studentId,
+        stayTermId,
         sortBy,
         sortDirection,
       })
@@ -36,11 +39,12 @@ export function useBillsAdmin(query: BillSearchQuery) {
     } finally {
       setIsLoading(false)
     }
-  }, [page, size, keyword, status, billType, studentId, sortBy, sortDirection])
+  }, [page, size, keyword, status, billType, studentId, stayTermId, sortBy, sortDirection])
 
   useEffect(() => {
+    if (!enabled) return
     void load()
-  }, [load])
+  }, [enabled, load])
 
   return { items, totalElements, totalPages, isLoading, error, reload: load }
 }
