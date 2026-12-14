@@ -124,7 +124,9 @@ export function RoomResidentsDialog({ room, onClose }: Props) {
       onClose={onClose}
       layerClassName="z-[80]"
     >
-      <div className="border-app-border bg-surface flex h-[75vh] w-full max-w-5xl min-h-0 flex-col overflow-hidden rounded-xl border text-[13px] shadow-xl">
+      {/* Rộng, cao theo dữ liệu, vượt màn hình mới cuộn bên trong. "!" để thắng width: 100% của dialog.css;
+          w-min vì cột 1% của bảng làm w-fit giãn hết cỡ. */}
+      <div className="border-app-border bg-surface flex max-h-full w-full flex-col md:w-min! md:min-w-md! md:max-w-full overflow-hidden rounded-xl border text-[13px] shadow-xl">
         <div className="border-app-border flex shrink-0 items-start justify-between gap-3 border-b px-5 py-4">
           <div className="min-w-0">
             <h2 className="text-app text-[18px] font-semibold">
@@ -148,8 +150,9 @@ export function RoomResidentsDialog({ room, onClose }: Props) {
             <X size={16} />
           </button>
         </div>
-        <div className="flex min-h-0 flex-1 flex-col">
+        <div className="flex min-h-0 flex-col overflow-y-auto px-6 py-5 md:overflow-hidden">
           <DataTable
+            className="md:border-app-border md:rounded-lg md:border"
             rows={rows}
             columns={columns}
             getRowKey={(row) => row.studentId}
