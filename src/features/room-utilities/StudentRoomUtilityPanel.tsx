@@ -13,11 +13,7 @@ import {
 } from '../../common/components'
 import { getErrorMessage } from '../../common/services/interceptor'
 import { localizeSystemText } from '../../common/utils/system-text'
-import type {
-  RoomUtilityAccount,
-  RoomUtilityBill,
-  RoomUtilityPolicy,
-} from '../../common/types'
+import type { RoomUtilityAccount, RoomUtilityBill, RoomUtilityPolicy } from '../../common/types'
 import { roomUtilityApi } from './api/room-utility.api'
 import { BillDetailDialog } from './components/BillDetailDialog'
 import { ReportMemberModal } from './components/ReportDialogs'
@@ -66,7 +62,7 @@ export function StudentRoomUtilityPanel({
     try {
       const [a, b, p] = await Promise.all([
         roomUtilityApi.mine(),
-        roomUtilityApi.bills(true),
+        roomUtilityApi.studentBills(),
         roomUtilityApi.policy(),
       ])
       setAccount(a)

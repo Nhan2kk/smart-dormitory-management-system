@@ -7,8 +7,9 @@ import {
   Skeleton,
   SkeletonPageHeader,
   SkeletonTablePanel,
+  StayTermDropdown,
 } from '../../../common/components'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
 import { ExportButton } from '../../../common/components/ExportButton/ExportButton'
@@ -16,8 +17,10 @@ import { getErrorMessage } from '../../../common/services/interceptor'
 import { localizeSystemText } from '../../../common/utils/system-text'
 import {
   ROOM_UTILITY_STAGES,
+  type DataTableSort,
   type RoomUtilityAccount,
   type RoomUtilityBill,
+  type RoomUtilityBillPageQuery,
   type RoomUtilityBillStage,
   type RoomUtilityClosingStatus as ClosingStatus,
   type RoomUtilityPreview,
@@ -32,6 +35,9 @@ import { RoomUtilityBills } from './RoomUtilityBills'
 import { RoomUtilityClosingStatus } from './RoomUtilityClosingStatus'
 import { CashPaymentModal, ProofsDialog } from './RoomUtilityDialogs'
 import { useFirstLoad } from '../../../common/hooks/useFirstLoad'
+import { useStayTermFilter } from '../../../common/hooks/useStayTermFilter'
+import { useReportExportSource } from '../../../common/hooks/useReportExportSource'
+import { sortQuery } from '../../../common/utils/search-body'
 
 type Tab = 'closing' | 'bills' | 'reports'
 const TABS: Tab[] = ['closing', 'bills', 'reports']
@@ -41,7 +47,7 @@ const CLOSING_OK = ['ROOM_UTILITY_READY', 'ROOM_UTILITY_NO_MEMBERS', 'ROOM_UTILI
 
 /**
  * Màn hình BQL quản lý hóa đơn điện nước phòng: trạng thái chốt và chốt thủ công, danh sách hóa đơn
- * theo trạng thái, xét báo cáo giữa các thành viên.
+ * theo kỳ lưu trú (mặc định kỳ hiện tại) và trạng thái, xét báo cáo giữa các thành viên.
  */
 export function RoomUtilityManagementPanel() {
   const { t } = useTranslation()
@@ -50,12 +56,21 @@ export function RoomUtilityManagementPanel() {
   const [rows, setRows] = useState<RoomUtilityBill[]>([])
   const [roomId, setRoomId] = useState('')
   const [stage, setStage] = useState<RoomUtilityBillStage | ''>('')
+  const [stayTerm, setStayTerm] = useState('')
+  const stayTerms = useStayTermFilter(setStayTerm)
+  const stayTermsReady = stayTerms.ready
   const [to, setTo] = useState('')
   const [finalSettlement, setFinalSettlement] = useState(false)
   const [preview, setPreview] = useState<RoomUtilityPreview | null>(null)
   const [busy, setBusy] = useState(false)
-  const [loading, setLoading] = useState(false)
-  const loadVersion = useRef(0)
+  const [page, setPage] = useState(1)
+  const [pageSize, setPageSize] = useState(20)
+  const [sort, setSort] = useState<DataTableSort>(null)
+  const [totalItems, setTotalItems] = useState(0)
+  const [billsLoading, setBillsLoading] = useState(false)
+  const [roomsLoading, setRoomsLoading] = useState(false)
+  const billsVersion = useRef(0)
+  const roomsVersion = useRef(0)
   const [tab, setTab] = useState<Tab>('bills')
   const [closing, setClosing] = useState<ClosingStatus[]>([])
   const [pendingReports, setPendingReports] = useState<RoomUtilityReport[]>([])
@@ -67,38 +82,82 @@ export function RoomUtilityManagementPanel() {
     (e: unknown) => notify(localizeSystemText(getErrorMessage(e), t), 'error'),
     [notify, t],
   )
-  const load = useCallback(async () => {
-    const version = ++loadVersion.current
-    setLoading(true)
+  const billQuery = useMemo<RoomUtilityBillPageQuery>(
+    () => ({
+      roomId: roomId || undefined,
+      stages: stage ? [stage] : undefined,
+      stayTermId: stayTerm || undefined,
+      ...sortQuery(sort),
+    }),
+    [roomId, stage, stayTerm, sort],
+  )
+  useReportExportSource('payments.room-utility-bills', (exportPage) =>
+    roomUtilityApi.searchBills({ ...billQuery, page: exportPage, size: 100 }),
+  )
+
+  /** Một trang hóa đơn theo bộ lọc (phân trang ở máy chủ). */
+  const loadBills = useCallback(async () => {
+    if (!stayTermsReady) return
+    const version = ++billsVersion.current
+    setBillsLoading(true)
     try {
-      const [a, b, p, c] = await Promise.all([
+      const result = await roomUtilityApi.searchBills({
+        ...billQuery,
+        page: page - 1,
+        size: pageSize,
+      })
+      if (version !== billsVersion.current) return
+      setRows(result.content)
+      setTotalItems(result.totalElements)
+    } catch (e) {
+      if (version === billsVersion.current) fail(e)
+    } finally {
+      if (version === billsVersion.current) setBillsLoading(false)
+    }
+  }, [stayTermsReady, billQuery, page, pageSize, fail])
+
+  /** Phòng (ô chọn phòng), trạng thái chốt và báo cáo chờ xét: tải riêng để không chặn danh sách hóa đơn. */
+  const loadRooms = useCallback(async () => {
+    const version = ++roomsVersion.current
+    setRoomsLoading(true)
+    try {
+      const [a, p, c] = await Promise.all([
         roomUtilityApi.accounts(),
-        roomUtilityApi.bills(false, {
-          roomId: roomId || undefined,
-          stages: stage ? [stage] : undefined,
-        }),
         roomUtilityApi.pendingReports(),
         roomUtilityApi.closingStatus(),
       ])
-      if (version !== loadVersion.current) return
+      if (version !== roomsVersion.current) return
       setAccounts(a)
-      setRows(b)
       setPendingReports(p)
       setClosing(c)
     } catch (e) {
-      if (version === loadVersion.current) fail(e)
+      if (version === roomsVersion.current) fail(e)
     } finally {
-      if (version === loadVersion.current) setLoading(false)
+      if (version === roomsVersion.current) setRoomsLoading(false)
     }
-  }, [roomId, stage, fail])
+  }, [fail])
+
+  /** Tải lại cả màn sau khi chốt, thu tiền, xét báo cáo... */
+  const load = useCallback(async () => {
+    await Promise.all([loadBills(), loadRooms()])
+  }, [loadBills, loadRooms])
+
   useEffect(() => {
-    const timer = window.setTimeout(() => void load(), 0)
+    const timer = window.setTimeout(() => void loadBills(), 0)
     return () => {
       window.clearTimeout(timer)
       // Bỏ phản hồi cũ khi đổi bộ lọc hoặc rời màn hình.
-      loadVersion.current += 1
+      billsVersion.current += 1
     }
-  }, [load])
+  }, [loadBills])
+  useEffect(() => {
+    const timer = window.setTimeout(() => void loadRooms(), 0)
+    return () => {
+      window.clearTimeout(timer)
+      roomsVersion.current += 1
+    }
+  }, [loadRooms])
+  const loading = billsLoading || roomsLoading
   const calculate = async () => {
     setBusy(true)
     setPreview(null)
@@ -138,7 +197,7 @@ export function RoomUtilityManagementPanel() {
     reports: pendingReports.length,
   }
   // Lần tải đầu đã xong; trước đó cả trang là khung chờ.
-  const ready = useFirstLoad(loading)
+  const ready = useFirstLoad(billsLoading)
   if (!ready)
     return (
       <PageSkeleton className="flex h-full min-h-0 flex-col gap-3 text-[13px]">
@@ -169,12 +228,21 @@ export function RoomUtilityManagementPanel() {
         </div>
       </header>
       <div className="flex shrink-0 flex-wrap items-end gap-3">
+        <StayTermDropdown
+          filter={stayTerms}
+          value={stayTerm}
+          onChange={(value) => {
+            setStayTerm(value)
+            setPage(1)
+          }}
+        />
         <div className="w-full sm:w-56">
           <Dropdown
             ariaLabel={t('roomUtility.room')}
             value={roomId}
             onChange={(value) => {
               setRoomId(value)
+              setPage(1)
               setFinalSettlement(false)
               setPreview(null)
             }}
@@ -190,6 +258,7 @@ export function RoomUtilityManagementPanel() {
             value={stage}
             onChange={(value) => {
               setStage(value as RoomUtilityBillStage | '')
+              setPage(1)
               setPreview(null)
             }}
             options={[
@@ -290,18 +359,35 @@ export function RoomUtilityManagementPanel() {
         {tab === 'closing' && (
           <RoomUtilityClosingStatus
             rows={closing}
-            isLoading={loading}
+            isLoading={roomsLoading}
             onChanged={() => void load()}
           />
         )}
         {tab === 'bills' && (
           <RoomUtilityBills
             rows={rows}
-            isLoading={loading}
+            isLoading={billsLoading}
             onCash={setCashBill}
             onReports={setReportsBill}
             onProofs={setProofsBill}
             onDetail={setDetailBill}
+            sorting={{
+              value: sort,
+              onChange: (next) => {
+                setSort(next)
+                setPage(1)
+              },
+            }}
+            pagination={{
+              currentPage: page,
+              pageSize,
+              totalItems,
+              onPageChange: setPage,
+              onPageSizeChange: (size) => {
+                setPageSize(size)
+                setPage(1)
+              },
+            }}
           />
         )}
         {tab === 'reports' && (

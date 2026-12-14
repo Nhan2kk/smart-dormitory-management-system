@@ -1,7 +1,13 @@
 import { Banknote, Eye, Files, MessageSquare } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { createActionsColumn, DataTable } from '../../../common/components'
-import type { RoomUtilityBill, RoomUtilityCharge, DataTableColumn } from '../../../common/types'
+import type {
+  DataTableColumn,
+  DataTablePagination,
+  DataTableServerSorting,
+  RoomUtilityBill,
+  RoomUtilityCharge,
+} from '../../../common/types'
 import { formatAmount, moneyHeader } from '../../../common/utils/money'
 import { STAGE_STYLE, formatVnDateTime } from '../utils/bill-stage'
 
@@ -12,7 +18,8 @@ function chargeOf(bill: RoomUtilityBill, commodity: RoomUtilityCharge['commodity
 
 /**
  * Bảng hóa đơn điện nước phòng: kỳ, số và tiền của điện, nước, tổng tiền, hạn thanh toán và trạng
- * thái (chưa thanh toán, quá hạn, đã thanh toán, thanh toán quá hạn).
+ * thái (chưa thanh toán, quá hạn, đã thanh toán, thanh toán quá hạn). Màn BQL truyền `pagination` và
+ * `sorting` để phân trang, sắp xếp ở máy chủ; màn sinh viên hiển thị cả danh sách.
  */
 export function RoomUtilityBills({
   rows,
@@ -24,6 +31,8 @@ export function RoomUtilityBills({
   onReports,
   onProofs,
   onDetail,
+  pagination,
+  sorting,
 }: {
   rows: RoomUtilityBill[]
   /** Đang tải: hiện dòng skeleton thay cho bảng trống. */
@@ -40,7 +49,12 @@ export function RoomUtilityBills({
   onProofs?: (bill: RoomUtilityBill) => void
   /** Xem chi tiết: tiền từng bậc giá, dòng thời gian, chia tiền, thanh toán. */
   onDetail?: (bill: RoomUtilityBill) => void
+  /** Phân trang ở máy chủ. */
+  pagination?: DataTablePagination
+  /** Sắp xếp ở máy chủ theo các cột có `sortKey`. */
+  sorting?: DataTableServerSorting
 }) {
+  const offset = pagination ? ((pagination.currentPage ?? 1) - 1) * (pagination.pageSize ?? 0) : 0
   const { t, i18n } = useTranslation()
   const date = (v: string) => formatVnDateTime(v, i18n.language)
   const money = (v: number) => formatAmount(v, i18n.language)
@@ -54,11 +68,17 @@ export function RoomUtilityBills({
       key: 'index',
       dataColumn: 'index',
       header: t('common.sequenceNumber'),
-      render: (_, i) => i + 1,
+      render: (_, i) => offset + i + 1,
     },
-    { key: 'roomCode', header: t('roomUtility.room'), render: (r) => r.roomCode },
+    {
+      key: 'roomCode',
+      sortKey: 'roomCode',
+      header: t('roomUtility.room'),
+      render: (r) => r.roomCode,
+    },
     {
       key: 'period',
+      sortKey: 'period',
       align: 'center',
       header: t('roomUtility.period'),
       render: (r) => (
@@ -107,6 +127,7 @@ export function RoomUtilityBills({
     },
     {
       key: 'amount',
+      sortKey: 'amount',
       align: 'right',
       header: moneyHeader(t('roomUtility.amount')),
       render: (r) => (
@@ -122,7 +143,13 @@ export function RoomUtilityBills({
       exportValue: (r) => r.amount,
       exportType: 'number',
     },
-    { key: 'dueAt', align: 'center', header: t('roomUtility.dueAt'), render: (r) => date(r.dueAt) },
+    {
+      key: 'dueAt',
+      sortKey: 'dueAt',
+      align: 'center',
+      header: t('roomUtility.dueAt'),
+      render: (r) => date(r.dueAt),
+    },
     {
       key: 'representativeName',
       header: t('roomUtility.representative'),
@@ -247,6 +274,8 @@ export function RoomUtilityBills({
       tableId={student ? 'student.room-utility-bills' : 'payments.room-utility-bills'}
       emptyContent={t('roomUtility.empty')}
       reportExport={{ title: t('roomUtility.title') }}
+      features={sorting ? { sorting: { enabled: true, mode: 'server', ...sorting } } : undefined}
+      pagination={pagination}
     />
   )
 }

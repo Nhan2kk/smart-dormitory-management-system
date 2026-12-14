@@ -1,8 +1,9 @@
 import { httpClient } from '../../../common/services/axios'
 import type {
   RoomUtilityAccount,
+  PaginatedResponse,
   RoomUtilityBill,
-  RoomUtilityBillSearch,
+  RoomUtilityBillPageQuery,
   RoomUtilityCashPayment,
   RoomUtilityClosingStatus,
   RoomUtilityHandover,
@@ -52,12 +53,11 @@ export const roomUtilityApi = {
     post<RoomUtilityAccount>(student + (accept ? '/accept' : '/reject'), { roomId }),
   history: (roomId: string, isStudent = false) =>
     post<RoomUtilityHandover[]>((isStudent ? student : admin) + '/history', { roomId }),
-  /** Tìm hóa đơn; BQL lọc thêm theo trạng thái, còn báo cáo chờ xét. */
-  bills: (isStudent = false, search: RoomUtilityBillSearch = {}) =>
-    post<RoomUtilityBill[]>((isStudent ? student : admin) + '/search', {
-      debtOnly: false,
-      ...search,
-    }),
+  /** Hóa đơn của phòng sinh viên đang đăng nhập (mọi kỳ, mới nhất trước). */
+  studentBills: () => post<RoomUtilityBill[]>(student + '/search', { debtOnly: false }),
+  /** BQL tìm hóa đơn theo trang: phòng, trạng thái, kỳ lưu trú, còn báo cáo chờ xét. */
+  searchBills: (query: RoomUtilityBillPageQuery = {}) =>
+    post<PaginatedResponse<RoomUtilityBill>>(admin + '/search', { debtOnly: false, ...query }),
   /** Chi tiết một hóa đơn (BQL). */
   bill: (id: string) => post<RoomUtilityBill>(admin + '/bill', { id }),
   preview: (roomId: string, to: string, finalSettlement = false) =>

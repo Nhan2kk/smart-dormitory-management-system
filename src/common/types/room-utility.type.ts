@@ -205,6 +205,18 @@ export type RoomUtilityBillSearch = {
   pendingReportsOnly?: boolean
 }
 
+/** Tìm hóa đơn ở màn BQL, phân trang ở máy chủ. */
+export type RoomUtilityBillPageQuery = RoomUtilityBillSearch & {
+  /** Id kỳ lưu trú chứa ngày bắt đầu kỳ hóa đơn; bỏ trống = mọi kỳ. */
+  stayTermId?: string
+  /** Trang, tính từ 0. */
+  page?: number
+  size?: number
+  /** roomCode | period | amount | dueAt; bỏ trống = kỳ mới nhất trước. */
+  sortBy?: string
+  sortDirection?: 'asc' | 'desc'
+}
+
 export type RoomUtilityManagementFilters = {
   roomId: string
   stage: RoomUtilityBillStage | ''
