@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, Clock3, Inbox, SearchX, UserRound } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Clock3, SearchX, UserRound } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -67,7 +67,6 @@ export function ConversationList({
     <aside className="bg-surface flex min-h-0 flex-col text-[13px]">
       <div className="border-app-border shrink-0 space-y-3 border-b p-4">
         <div className="flex items-center gap-2">
-          <Inbox size={18} className="text-primary" aria-hidden="true" />
           <h2 className="text-[14px] font-semibold">{t('supportChat.conversations')}</h2>
           <span className="bg-surface-muted text-app-muted ml-auto rounded-full px-2.5 py-0.5 font-medium">
             {page?.totalElements ?? '—'}
@@ -191,21 +190,24 @@ export function ConversationList({
                 <span className="text-app-muted mt-0.5 block truncate">
                   {c.studentCode} · {c.roomCode ?? t('supportChat.noRoom')}
                 </span>
-                <span className="mt-2 flex items-center gap-2">
-                  <span
-                    className={`min-w-0 flex-1 truncate ${c.unreadByStaff ? 'text-app' : 'text-app-muted'}`}
-                  >
-                    {c.lastSenderRole === 'STAFF' && (
-                      <span className="font-medium">{t('supportChat.staffReplyPrefix')} </span>
-                    )}
-                    {c.lastMessagePreview || t('supportChat.emptyMessages')}
-                  </span>
-                  {c.unreadByStaff > 0 && (
-                    <span className="bg-primary text-on-primary grid min-h-5 min-w-5 shrink-0 place-items-center rounded-full px-1.5 font-medium">
-                      {c.unreadByStaff > 99 ? '99+' : c.unreadByStaff}
+                {/* Chưa có tin nhắn thì bỏ hẳn dòng xem trước. */}
+                {(c.lastMessagePreview || c.unreadByStaff > 0) && (
+                  <span className="mt-2 flex items-center gap-2">
+                    <span
+                      className={`min-w-0 flex-1 truncate ${c.unreadByStaff ? 'text-app' : 'text-app-muted'}`}
+                    >
+                      {c.lastMessagePreview && c.lastSenderRole === 'STAFF' && (
+                        <span className="font-medium">{t('supportChat.staffReplyPrefix')} </span>
+                      )}
+                      {c.lastMessagePreview}
                     </span>
-                  )}
-                </span>
+                    {c.unreadByStaff > 0 && (
+                      <span className="bg-primary text-on-primary grid min-h-5 min-w-5 shrink-0 place-items-center rounded-full px-1.5 font-medium">
+                        {c.unreadByStaff > 99 ? '99+' : c.unreadByStaff}
+                      </span>
+                    )}
+                  </span>
+                )}
                 <span
                   className={`mt-2 inline-flex max-w-full items-center gap-1 truncate ${c.status === 'CLOSED' ? 'text-success' : slow ? 'text-danger' : !c.assignedEmployeeId ? 'text-app-muted' : 'text-primary'}`}
                 >
