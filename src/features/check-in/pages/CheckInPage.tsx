@@ -46,6 +46,11 @@ import { CheckInOverviewSkeleton } from '../components/CheckInOverviewSkeleton'
 import { CheckInStatusOverview } from '../components/CheckInStatusOverview'
 import { CheckInSuccessIcon } from '../components/CheckInSuccessIcon'
 import { overviewStateOf, readLastCheckInView, saveLastCheckInView } from '../utils/check-in-view'
+import { DepartureBlockers } from '../../student-requests/components/DepartureBlockers'
+import {
+  isDepartureNotReady,
+  useDepartureCheck,
+} from '../../student-requests/hooks/useDepartureCheck'
 import { registrationApi } from '../../dormitory-registration/api/registration.api'
 import { residencyRecordApi } from '../../records/api/residency-record.api'
 import { formatDate, formatDateTime } from '../../../common/utils/date'
@@ -72,6 +77,7 @@ export function CheckInPage() {
   const [completed, setCompleted] = useState(false)
   const [transferOpen, setTransferOpen] = useState(false)
   const [isTransferring, setIsTransferring] = useState(false)
+  const departure = useDepartureCheck(transferOpen)
   const locale = i18n.resolvedLanguage === 'en' ? 'en-US' : 'vi-VN'
 
   // Không có biên bản chờ: dùng hồ sơ lưu trú và đơn đăng ký để biết đã nhận phòng hay chưa đăng ký.
@@ -227,6 +233,7 @@ export function CheckInPage() {
       setTransferOpen(false)
       notify(t('checkIn.transferCreated', { id: result.request.id }), 'success')
     } catch (e) {
+      if (isDepartureNotReady(e)) void departure.reload()
       notify(getErrorMessage(e), 'error')
     } finally {
       setIsTransferring(false)
@@ -386,7 +393,17 @@ export function CheckInPage() {
             room: record.roomCode,
             bed: record.bedCode,
           }}
-          isSubmitting={isTransferring}
+          isSubmitting={isTransferring || departure.isChecking}
+          blocker={
+            departure.blockers ? (
+              <DepartureBlockers
+                check={departure.blockers}
+                isLoading={departure.isLoading}
+                onReload={() => void departure.reload()}
+                onClose={() => setTransferOpen(false)}
+              />
+            ) : undefined
+          }
           onClose={() => setTransferOpen(false)}
           onSubmit={(draft) => void handleTransferSubmit(draft)}
         />

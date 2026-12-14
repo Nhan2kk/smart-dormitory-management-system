@@ -2,6 +2,7 @@ import { httpClient } from '../../../common/services/axios'
 import { filterBody } from '../../../common/utils/search-body'
 import type {
   BillStatus,
+  DepartureCheck,
   PaginatedResponse,
   StudentRequest,
   StudentRequestKind,
@@ -28,6 +29,10 @@ export interface MyRequestsQuery {
 }
 
 export const myRequestsApi = {
+  /** Việc còn phải xử lý (bàn giao trưởng phòng, công nợ) trước khi gửi yêu cầu chuyển/trả phòng. */
+  departureCheck: () =>
+    httpClient<DepartureCheck>('/student/requests/departure-check', { method: 'POST' }),
+
   async getMine(query: MyRequestsQuery = {}): Promise<PaginatedResponse<StudentRequest>> {
     const res = await httpClient<PaginatedResponse<StudentRequestSummaryDto>>(
       '/student/requests/search',

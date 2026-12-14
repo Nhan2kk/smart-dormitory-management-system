@@ -1,5 +1,5 @@
 import { X } from 'lucide-react'
-import { useState, type FormEvent } from 'react'
+import { useState, type FormEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { EMPTY_ROOM_TRANSFER_DRAFT } from '../../constants'
 import type { RoomTransferFormDraft, RoomTransferPlace } from '../../types'
@@ -9,6 +9,8 @@ import { RoomTransferFields, todayIso } from './RoomTransferFields'
 interface RoomTransferRequestModalProps {
   currentLocation: RoomTransferPlace
   isSubmitting?: boolean
+  /** Hiện thay cho form khi sinh viên chưa đủ điều kiện gửi (còn là trưởng phòng, còn công nợ). */
+  blocker?: ReactNode
   onClose: () => void
   onSubmit: (draft: RoomTransferFormDraft) => void
 }
@@ -20,6 +22,7 @@ interface RoomTransferRequestModalProps {
 export function RoomTransferRequestModal({
   currentLocation,
   isSubmitting = false,
+  blocker,
   onClose,
   onSubmit,
 }: RoomTransferRequestModalProps) {
@@ -60,7 +63,12 @@ export function RoomTransferRequestModal({
             <X size={18} />
           </button>
         </div>
-        <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
+        {blocker}
+        {/* Chỉ ẩn để giữ nội dung đã nhập khi phải xử lý công nợ giữa chừng. */}
+        <form
+          onSubmit={handleSubmit}
+          className={blocker ? 'hidden' : 'flex min-h-0 flex-1 flex-col'}
+        >
           <div className="app-scrollbar min-h-0 flex-1 overflow-y-auto p-5">
             <div className="mb-5 flex items-center justify-center gap-3">
               <span className="bg-primary text-on-primary grid h-6 w-6 place-items-center rounded-full font-semibold">

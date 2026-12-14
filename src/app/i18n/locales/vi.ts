@@ -1839,6 +1839,20 @@ export const vi = {
       room: 'Phòng',
       commonArea: 'Khu vực chung',
     },
+    departure: {
+      intro:
+        'Bạn cần hoàn tất các việc dưới đây trước khi gửi yêu cầu. Xử lý xong, biểu mẫu sẽ tự mở.',
+      handoverTitle: 'Bàn giao vai trò trưởng phòng',
+      handoverHint:
+        'Bạn đang là trưởng phòng. Chọn một bạn cùng phòng để gửi đề nghị; khi bạn ấy chấp nhận, bạn có thể gửi yêu cầu.',
+      utilityTitle: 'Thanh toán điện nước của phòng',
+      utilityHint:
+        'Phòng còn hóa đơn điện nước chưa đóng. Bất kỳ thành viên nào cũng có thể thanh toán cho cả phòng.',
+      debtTitle: 'Thanh toán công nợ cá nhân',
+      debtHint: 'Bạn còn các khoản chưa thanh toán sau.',
+      pay: 'Thanh toán',
+      recheck: 'Kiểm tra lại',
+    },
     messages: {
       required: 'Vui lòng nhập đầy đủ nội dung bắt buộc.',
       fieldRequired: 'Vui lòng nhập thông tin này.',

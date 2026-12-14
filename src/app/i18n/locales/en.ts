@@ -1845,6 +1845,20 @@ export const en = {
       room: 'Room',
       commonArea: 'Common area',
     },
+    departure: {
+      intro:
+        'Please finish the items below before sending the request. The form opens once they are done.',
+      handoverTitle: 'Hand over the room leader role',
+      handoverHint:
+        'You are the room leader. Choose a roommate to propose the handover; once they accept, you can send the request.',
+      utilityTitle: "Pay the room's utility bills",
+      utilityHint:
+        'The room has unpaid electricity and water bills. Any member can pay for the whole room.',
+      debtTitle: 'Pay your personal debts',
+      debtHint: 'You still have the following unpaid items.',
+      pay: 'Pay',
+      recheck: 'Check again',
+    },
     messages: {
       required: 'Please complete all required information.',
       fieldRequired: 'Please fill in this field.',

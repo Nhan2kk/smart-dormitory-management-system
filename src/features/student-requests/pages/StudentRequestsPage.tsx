@@ -98,6 +98,8 @@ import {
   type RoomTransferPricePreview,
 } from '../../room-transfer-requests/api/room-transfer-request.api'
 import { supportMaintenanceRequestApi } from '../../support-maintenance-requests/api/support-maintenance-request.api'
+import { DepartureBlockers } from '../components/DepartureBlockers'
+import { isDepartureNotReady, useDepartureCheck } from '../hooks/useDepartureCheck'
 import { useMyRequests } from '../hooks/useMyRequests'
 import { formatDate, formatDateTime } from '../../../common/utils/date'
 
@@ -232,6 +234,10 @@ export function StudentRequestsPage() {
   const [createOpen, setCreateOpen] = useState(false)
   const [formKind, setFormKind] = useState<StudentRequestKind | null>(null)
   const [draft, setDraft] = useState<StudentRequestDraft>(EMPTY_DRAFT)
+  // Chuyển/trả phòng: còn là trưởng phòng hoặc còn công nợ thì phải xử lý xong mới mở form.
+  const departure = useDepartureCheck(
+    createOpen && (formKind === 'roomTransfer' || formKind === 'roomCheckout'),
+  )
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [formErrors, setFormErrors] = useState<FieldErrors>({})
   const [detailRequest, setDetailRequest] = useState<{
@@ -474,6 +480,8 @@ export function StudentRequestsPage() {
       setCreateOpen(false)
       notify(t('studentRequests.messages.created'), 'success')
     } catch (e) {
+      // Vừa phát sinh nợ hoặc vừa nhận vai trò trưởng phòng trong lúc điền form.
+      if (isDepartureNotReady(e)) void departure.reload()
       const isDateError = (e as ApiError).code === 'INSPECTION_DATE_INVALID'
       notify(getErrorMessage(e), isDateError ? 'warning' : 'error')
     } finally {
@@ -693,7 +701,18 @@ export function StudentRequestsPage() {
                 <X size={18} />
               </button>
             </div>
-            {formKind ? (
+            {departure.blockers ? (
+              <DepartureBlockers
+                check={departure.blockers}
+                isLoading={departure.isLoading}
+                onReload={() => void departure.reload()}
+                onClose={() => setFormKind(null)}
+              />
+            ) : departure.isChecking ? (
+              <div className="p-5">
+                <SkeletonCard lines={4} label={t('common.loading')} />
+              </div>
+            ) : formKind ? (
               <RequestForm
                 draft={draft}
                 errors={formErrors}
