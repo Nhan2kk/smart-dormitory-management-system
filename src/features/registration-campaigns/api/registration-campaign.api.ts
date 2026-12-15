@@ -32,6 +32,11 @@ export type CampaignSaveBody = {
   stayEndDate: string
 }
 
+/** Giường còn trống của từng tòa đang hoạt động — mức tối đa của chỉ tiêu. */
+export type CampaignFreeBeds = {
+  buildings: Array<{ buildingId: string; buildingName: string; freeBeds: number }>
+}
+
 /** Tham số gợi ý cho đợt kỳ sau (POST /{id}/next-suggestion). */
 export type NextCampaignSuggestion = {
   sourceCampaignId: string
@@ -200,6 +205,13 @@ export const registrationCampaignApi = {
   /** Lượt đã dùng/còn lại theo đợt, khóa và tòa (kèm giường trống theo tầng). */
   async stats(id: string) {
     return httpClient<CampaignStats>(`${path}/${id}/stats`, { method: 'POST' })
+  },
+  /** Giường còn trống theo tòa cho đợt bắt đầu ở ngày stayStartDate ('' = hiện tại). */
+  async freeBeds(stayStartDate: string) {
+    return httpClient<CampaignFreeBeds>(`${path}/free-beds`, {
+      method: 'POST',
+      body: JSON.stringify({ stayStartDate: stayStartDate || null }),
+    })
   },
   /** Gợi ý tham số đợt kỳ sau để điền sẵn form "Tạo đợt kỳ sau" (không lưu). */
   async nextSuggestion(id: string) {

@@ -43,7 +43,9 @@ import { RegistrationCampaignTable } from '../components/RegistrationCampaignTab
 // Tạm ẩn nút "Cấu hình thời gian thông báo": muốn hiện lại thì bỏ ghi chú 4 chỗ có CampaignReminderSettings / showReminders.
 // import { CampaignReminderSettings } from '../components/CampaignReminderSettings'
 import { CAMPAIGN_STATUS_CLASS } from '../constants'
+import { useCampaignFreeBeds } from '../hooks/useCampaignFreeBeds'
 import { ALL_AUDIENCE_CODE, cohortLabel, cohortOptions } from '../utils/cohort'
+import { resolveQuota, type BuildingQuotaDraft } from '../utils/quota'
 import { formatDateTime } from '../../../common/utils/date'
 import { useFirstLoad } from '../../../common/hooks/useFirstLoad'
 import {
@@ -875,7 +877,8 @@ function CreateCampaignModal({
   const [name, setName] = useState(initial?.name ?? '')
   const [registrationStart, setRegistrationStart] = useState(toInput(initial?.registrationStart))
   const [registrationEnd, setRegistrationEnd] = useState(toInput(initial?.registrationEnd))
-  const [quota, setQuota] = useState(initial?.quota ?? 0)
+  // null = chưa chỉnh tay: tự lấy số giường còn trống của phạm vi. Đợt đang sửa / đợt gợi ý giữ chỉ tiêu đã có.
+  const [quota, setQuota] = useState<number | null>(initial?.quota ?? null)
   const [description, setDescription] = useState(initial?.description ?? '')
   const [checkInInstructions, setCheckInInstructions] = useState(initial?.checkInInstructions ?? '')
   // Đợt thuộc một kỳ lưu trú: ngày bắt đầu ở nằm trong kỳ (mặc định đầu kỳ), ngày kết thúc = cuối kỳ.
@@ -951,8 +954,8 @@ function CreateCampaignModal({
   const [scopeType, setScopeType] = useState<CampaignSaveBody['scopeType']>(
     initial?.scopeType ?? 'ALL_BUILDINGS',
   )
-  // Chỉ tiêu theo tòa (phạm vi SELECTED_BUILDINGS): buildingId → số chỗ
-  const [buildingQuotas, setBuildingQuotas] = useState<Record<string, number>>(() =>
+  // Chỉ tiêu theo tòa (phạm vi SELECTED_BUILDINGS): buildingId → số giường, null = lấy hết giường còn trống
+  const [buildingQuotas, setBuildingQuotas] = useState<BuildingQuotaDraft>(() =>
     Object.fromEntries(
       (initial?.buildingQuotas?.length
         ? initial.buildingQuotas.map((item) => [item.buildingId, item.quota])
@@ -961,7 +964,28 @@ function CreateCampaignModal({
       >,
     ),
   )
-  const selectedBuildingIds = Object.keys(buildingQuotas)
+  const freeBeds = useCampaignFreeBeds(stayStartDate)
+  // null khi đang tải hoặc tải lỗi: khóa các ô chỉ tiêu và không cho lưu.
+  const limits = resolveQuota({
+    freeBeds: freeBeds.ready
+      ? Object.fromEntries(freeBeds.buildings.map((item) => [item.buildingId, item.freeBeds]))
+      : null,
+    allBuildings: scopeType === 'ALL_BUILDINGS',
+    buildingQuotas,
+    totalQuota: quota,
+  })
+  const needsBuilding =
+    scopeType === 'SELECTED_BUILDINGS' && limits !== null && !limits.buildingQuotas.length
+  const quotaError =
+    !limits || needsBuilding
+      ? ''
+      : limits.scopeFreeBeds === 0
+        ? t('registrationCampaign.messages.noFreeBeds')
+        : limits.totalOverFree
+          ? t('registrationCampaign.messages.quotaOverFree', { count: limits.scopeFreeBeds })
+          : limits.totalOverAllocated
+            ? t('registrationCampaign.messages.buildingQuotaTooSmall')
+            : ''
   const cohortChoices = [
     ...cohortOptions(),
     // Giữ được khóa cũ hơn đang có trong đợt khi sửa
@@ -1028,19 +1052,27 @@ function CreateCampaignModal({
     if (registrationEnd < registrationStart) return m('endBeforeStart')
     if (latestRegistrationEnd && registrationEnd > latestRegistrationEnd)
       return t('registrationCampaign.stayTerm.errors.registrationTooLate')
-    if (quota < 1) return m('invalidForm')
+    if (!limits) return m(freeBeds.failed ? 'freeBedsError' : 'freeBedsPending')
     if (scopeType === 'SELECTED_BUILDINGS') {
-      const quotas = Object.values(buildingQuotas)
-      if (!quotas.length || quotas.some((value) => !value || value < 1))
+      if (needsBuilding || limits.buildingQuotas.some((item) => item.quota < 1))
         return m('invalidBuildingQuota')
-      if (quotas.reduce((sum, value) => sum + value, 0) < quota) return m('buildingQuotaTooSmall')
+      const over = limits.buildingQuotas.find((item) => item.quota > item.freeBeds)
+      if (over)
+        return t('registrationCampaign.messages.buildingQuotaOverFree', {
+          building:
+            freeBeds.buildings.find((item) => item.buildingId === over.buildingId)?.buildingName ??
+            '',
+          count: over.freeBeds,
+        })
     }
+    if (quotaError) return quotaError
+    if (limits.total < 1) return m('invalidForm')
     if (!audiences.length || audiences.some((item) => !item.code || item.quota < 1))
       return m('invalidForm')
     const codes = audiences.map((item) => item.code)
     if (new Set(codes).size !== codes.length) return m('duplicateCohort')
     if (codes.includes(ALL_AUDIENCE_CODE) && codes.length > 1) return m('allCohortAlone')
-    if (audiences.reduce((sum, item) => sum + item.quota, 0) > quota)
+    if (audiences.reduce((sum, item) => sum + item.quota, 0) > limits.total)
       return m('cohortQuotaSumTooLarge')
     for (const item of audiences.filter((audience) => audience.custom)) {
       if (!item.registrationStart || !item.registrationEnd) return m('invalidForm')
@@ -1055,7 +1087,7 @@ function CreateCampaignModal({
 
   const submit = async () => {
     const problem = firstError()
-    if (problem) {
+    if (problem || !limits) {
       notify(problem, 'error')
       return
     }
@@ -1064,16 +1096,13 @@ function CreateCampaignModal({
       registrationStart: toOffset(registrationStart),
       registrationEnd: toOffset(registrationEnd),
       checkInInstructions,
-      totalQuota: quota,
+      totalQuota: limits.total,
       scopeType,
-      selectedBuildingIds: scopeType === 'SELECTED_BUILDINGS' ? selectedBuildingIds : [],
-      buildingQuotas:
-        scopeType === 'SELECTED_BUILDINGS'
-          ? Object.entries(buildingQuotas).map(([buildingId, value]) => ({
-              buildingId,
-              quota: value,
-            }))
-          : [],
+      selectedBuildingIds: limits.buildingQuotas.map((item) => item.buildingId),
+      buildingQuotas: limits.buildingQuotas.map(({ buildingId, quota: buildingQuota }) => ({
+        buildingId,
+        quota: buildingQuota,
+      })),
       audiences: audiences.map((item) => {
         const window = windowOf(item)
         return {
@@ -1247,19 +1276,54 @@ function CreateCampaignModal({
               {t('registrationCampaign.form.quotaSection')}
             </h3>
             <div className="grid gap-3 sm:grid-cols-2">
-              <Field label={t('registrationCampaign.table.quota')} required>
-                <input
-                  min={1}
-                  type="number"
-                  value={quota || ''}
-                  onChange={(event) => setQuota(Number(event.target.value))}
-                  className="form-input"
-                />
-              </Field>
+              <div>
+                <Field label={t('registrationCampaign.table.quota')} required>
+                  <input
+                    min={1}
+                    type="number"
+                    value={limits ? limits.total || '' : ''}
+                    onChange={(event) => setQuota(Number(event.target.value))}
+                    disabled={!limits || needsBuilding}
+                    placeholder={
+                      freeBeds.loading ? t('registrationCampaign.form.freeBedsLoading') : undefined
+                    }
+                    aria-invalid={Boolean(quotaError)}
+                    className="form-input disabled:cursor-not-allowed disabled:opacity-60"
+                  />
+                </Field>
+                <div className="mt-1 text-xs" aria-live="polite">
+                  {freeBeds.failed ? (
+                    <p className="text-danger">
+                      {t('registrationCampaign.messages.freeBedsError')}{' '}
+                      <button
+                        type="button"
+                        onClick={freeBeds.retry}
+                        className="font-semibold underline"
+                      >
+                        {t('registrationCampaign.retry')}
+                      </button>
+                    </p>
+                  ) : quotaError ? (
+                    <p className="text-danger">{quotaError}</p>
+                  ) : needsBuilding ? (
+                    <p className="text-app-muted">{t('registrationCampaign.form.pickBuilding')}</p>
+                  ) : limits ? (
+                    <p className="text-app-muted">
+                      {t('registrationCampaign.form.freeBedsInScope', {
+                        count: limits.scopeFreeBeds,
+                      })}
+                      {!stayStartDate && ` ${t('registrationCampaign.form.freeBedsNow')}`}
+                    </p>
+                  ) : null}
+                </div>
+              </div>
               <Field label={t('registrationCampaign.form.scope')} required>
                 <Dropdown
                   value={scopeType}
-                  onChange={(value) => setScopeType(value as CampaignSaveBody['scopeType'])}
+                  onChange={(value) => {
+                    setScopeType(value as CampaignSaveBody['scopeType'])
+                    setQuota(null)
+                  }}
                   options={(['ALL_BUILDINGS', 'SELECTED_BUILDINGS'] as const).map((value) => ({
                     value,
                     label: t(`registrationCampaign.scopes.${value}`),
@@ -1273,47 +1337,43 @@ function CreateCampaignModal({
                   {t('registrationCampaign.form.buildingQuotaHint')}
                 </p>
                 <div className="grid gap-2 sm:grid-cols-2">
-                  {buildings.map((building) => {
-                    const checked = building.id in buildingQuotas
-                    // Kỳ sau mở đăng ký khi sinh viên kỳ này còn ở nên giường trống chỉ để tham khảo; server
-                    // kiểm tra chỉ tiêu theo số giường dùng được của tòa.
-                    const freeBeds = building.freeBeds ?? null
-                    const value = buildingQuotas[building.id] ?? 0
+                  {freeBeds.buildings.map(({ buildingId, buildingName, freeBeds: free }) => {
+                    const checked = buildingId in buildingQuotas
+                    const value = buildingQuotas[buildingId] ?? free
+                    const gender = buildings.find((item) => item.id === buildingId)?.genderSummary
+                    const over = limits?.overBuildingIds.includes(buildingId)
                     return (
                       <div
-                        key={building.id}
+                        key={buildingId}
                         className={`${checked ? 'border-primary' : 'border-app-border'} space-y-2 rounded-lg border p-2.5`}
                       >
                         <label className="flex min-w-0 items-center gap-2">
                           <input
                             type="checkbox"
                             checked={checked}
-                            onChange={(event) =>
-                              setBuildingQuotas((current) => {
-                                const next = { ...current }
-                                if (event.target.checked) next[building.id] = freeBeds ?? 0
-                                else delete next[building.id]
-                                return next
-                              })
-                            }
+                            disabled={!limits || (free === 0 && !checked)}
+                            onChange={(event) => {
+                              const next = { ...buildingQuotas }
+                              if (event.target.checked) next[buildingId] = null
+                              else delete next[buildingId]
+                              setBuildingQuotas(next)
+                              setQuota(null)
+                            }}
                           />
                           <span className="text-app min-w-0 flex-1 truncate font-medium">
-                            {building.name}
-                            {building.genderSummary && (
+                            {buildingName}
+                            {gender && (
                               <span className="text-app-muted font-normal">
                                 {' '}
-                                ·{' '}
-                                {t(
-                                  `registrationCampaign.form.buildingGender.${building.genderSummary}`,
-                                )}
+                                · {t(`registrationCampaign.form.buildingGender.${gender}`)}
                               </span>
                             )}
                           </span>
-                          {freeBeds !== null && (
-                            <span className="text-app-muted shrink-0 text-xs">
-                              {t('registrationCampaign.form.freeBeds', { count: freeBeds })}
-                            </span>
-                          )}
+                          <span className="text-app-muted shrink-0 text-xs">
+                            {limits
+                              ? t('registrationCampaign.form.freeBeds', { count: free })
+                              : '—'}
+                          </span>
                         </label>
                         {checked && (
                           <div className="flex items-center gap-2">
@@ -1323,17 +1383,24 @@ function CreateCampaignModal({
                             <input
                               type="number"
                               min={1}
-                              value={value || ''}
+                              value={limits ? value || '' : ''}
+                              disabled={!limits}
                               onChange={(event) =>
                                 setBuildingQuotas((current) => ({
                                   ...current,
-                                  [building.id]: Number(event.target.value),
+                                  [buildingId]: Number(event.target.value),
                                 }))
                               }
-                              aria-label={`${t('registrationCampaign.form.buildingQuota')} ${building.name}`}
-                              className="form-input min-w-0 flex-1"
+                              aria-label={`${t('registrationCampaign.form.buildingQuota')} ${buildingName}`}
+                              aria-invalid={Boolean(over)}
+                              className="form-input min-w-0 flex-1 disabled:cursor-not-allowed disabled:opacity-60"
                             />
                           </div>
+                        )}
+                        {checked && over && (
+                          <p className="text-danger text-xs" aria-live="polite">
+                            {t('registrationCampaign.messages.buildingQuotaMax', { count: free })}
+                          </p>
                         )}
                       </div>
                     )
