@@ -65,6 +65,8 @@ export interface BuildingQuery {
   status?: 'active' | 'inactive' | ''
   /** API sinh viên: đợt đang đăng ký — giới tính tòa trả về theo kỳ lưu trú của đợt. */
   campaignId?: string | null
+  /** API sinh viên, chuyển phòng: chỉ lấy tòa có phòng hợp giới tính của sinh viên. */
+  forTransfer?: boolean
   sortBy?: string
   sortDirection?: 'asc' | 'desc'
 }

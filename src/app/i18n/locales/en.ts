@@ -1818,6 +1818,8 @@ export const en = {
       addImages: 'Add images',
       subject: 'Subject',
       submit: 'Send request',
+      noSuitableBuilding: 'There are currently no rooms for your gender to transfer to.',
+      noSuitableRoom: 'This building has no free beds in rooms for your gender.',
       priceEstimate: {
         title: 'Room price difference',
         extraToPay: 'You may need to pay an extra',

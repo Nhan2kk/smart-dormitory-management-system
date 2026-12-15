@@ -41,6 +41,8 @@ export interface RoomQuery {
   buildingId?: string
   floorId?: string
   status?: RoomStatus | ''
+  /** API sinh viên, chuyển phòng: chỉ lấy phòng hợp giới tính của sinh viên. */
+  forTransfer?: boolean
   sortBy?: string
   sortDirection?: 'asc' | 'desc'
 }

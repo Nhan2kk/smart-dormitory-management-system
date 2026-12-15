@@ -1812,6 +1812,8 @@ export const vi = {
       addImages: 'Thêm ảnh',
       subject: 'Tiêu đề',
       submit: 'Gửi yêu cầu',
+      noSuitableBuilding: 'Hiện không có phòng nào phù hợp với giới tính của bạn để chuyển tới.',
+      noSuitableRoom: 'Tòa này hiện không còn giường trống ở phòng phù hợp với giới tính của bạn.',
       priceEstimate: {
         title: 'Chênh lệch giá phòng dự kiến',
         extraToPay: 'Bạn có thể phải nộp thêm khoảng',
