@@ -21,6 +21,7 @@ import {
   SkeletonList,
   SkeletonPageHeader,
   SkeletonTablePanel,
+  StayTermDropdown,
   RefreshButton,
 } from '../../../common/components'
 import type {
@@ -48,6 +49,7 @@ import { ALL_AUDIENCE_CODE, cohortLabel, cohortOptions } from '../utils/cohort'
 import { resolveQuota, type BuildingQuotaDraft } from '../utils/quota'
 import { formatDateTime } from '../../../common/utils/date'
 import { useFirstLoad } from '../../../common/hooks/useFirstLoad'
+import { useStayTermFilter } from '../../../common/hooks/useStayTermFilter'
 import {
   addDaysYmd,
   formatMonths,
@@ -73,6 +75,9 @@ const STAY_STATUS_CLASS: Record<string, string> = {
   ENDED: 'bg-surface-muted text-app-muted',
 }
 
+// Mặc định xem mọi kỳ: đợt đang mở thường thuộc kỳ sắp tới, chọn sẵn kỳ hiện tại sẽ ẩn mất đợt đó.
+const keepAllTerms = () => undefined
+
 export function RegistrationCampaignsPage() {
   const { t, i18n } = useTranslation()
   const { notify } = useAppStore()
@@ -82,7 +87,24 @@ export function RegistrationCampaignsPage() {
   const [refreshKey, setRefreshKey] = useState(0)
   const [tab, setTab] = useState<'list' | 'timeline'>('list')
   const [keyword, setKeyword] = useState('')
-  const [status, setStatus] = useState('open')
+  const [searchParams, setSearchParams] = useSearchParams()
+  // Kỳ đang lọc nằm trên URL (?stayTerm=<id>) để trang Kỳ lưu trú dẫn thẳng tới các đợt của kỳ.
+  const stayTerm = searchParams.get('stayTerm') ?? ''
+  const stayTerms = useStayTermFilter(keepAllTerms)
+  const changeStayTerm = (value: string) => {
+    setSearchParams(
+      (current) => {
+        const next = new URLSearchParams(current)
+        if (value) next.set('stayTerm', value)
+        else next.delete('stayTerm')
+        return next
+      },
+      { replace: true },
+    )
+    setPage(1)
+  }
+  // Mở từ một kỳ thì hiện đủ các đợt của kỳ, không chỉ đợt đang mở.
+  const [status, setStatus] = useState(stayTerm ? 'all' : 'open')
   const [fromDate, setFromDate] = useState('')
   const [toDate, setToDate] = useState('')
   const [page, setPage] = useState(1)
@@ -94,7 +116,6 @@ export function RegistrationCampaignsPage() {
   const [editing, setEditing] = useState<RegistrationCampaign | null>(null)
   // "Tạo đợt kỳ sau": form tạo đợt điền sẵn tham số gợi ý của đợt nguồn.
   const [nextPrefill, setNextPrefill] = useState<NextCampaignSuggestion | null>(null)
-  const [searchParams, setSearchParams] = useSearchParams()
   const locale = i18n.resolvedLanguage === 'en' ? 'en-US' : 'vi-VN'
   const openNextTerm = async (campaignId: string) => {
     try {
@@ -148,6 +169,7 @@ export function RegistrationCampaignsPage() {
       size: 100,
       keyword: keyword.trim() || undefined,
       status: status === 'all' ? undefined : status.toUpperCase(),
+      stayTermId: stayTerm || undefined,
       fromDate: fromDate || undefined,
       toDate: toDate || undefined,
     }),
@@ -164,6 +186,7 @@ export function RegistrationCampaignsPage() {
             size: pageSize,
             keyword: keyword.trim() || undefined,
             status: status === 'all' ? undefined : status.toUpperCase(),
+            stayTermId: stayTerm || undefined,
             fromDate: fromDate || undefined,
             toDate: toDate || undefined,
             ...sortQuery(sort),
@@ -189,7 +212,7 @@ export function RegistrationCampaignsPage() {
       active = false
       window.clearTimeout(timer)
     }
-  }, [fromDate, keyword, notify, page, pageSize, refreshKey, sort, status, toDate, t])
+  }, [fromDate, keyword, notify, page, pageSize, refreshKey, sort, status, stayTerm, toDate, t])
 
   const reload = () => setRefreshKey((value) => value + 1)
   const openDetails = async (campaign: RegistrationCampaign) => {
@@ -297,6 +320,9 @@ export function RegistrationCampaignsPage() {
           //     {t('registrationCampaign.reminderSettings.open')}
           //   </Button>
           // }
+          leading={
+            <StayTermDropdown filter={stayTerms} value={stayTerm} onChange={changeStayTerm} />
+          }
           hideActiveChips
           filters={{ status, fromDate, toDate }}
           defaultFilters={{ status: 'open', fromDate: '', toDate: '' }}

@@ -1,6 +1,8 @@
 import { Pencil, Plus, Trash2, X } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
+import { ROUTE_PATHS } from '../../../app/router/route.constants'
 import { useAppStore } from '../../../app/store'
 import {
   Button,
@@ -195,7 +197,19 @@ export function StayTermsPage() {
       header: t('stayTermPage.table.campaigns'),
       align: 'right',
       width: 110,
-      render: (item) => item.campaignCount.toLocaleString(locale),
+      render: (item) =>
+        item.campaignCount > 0 ? (
+          <Link
+            to={`${ROUTE_PATHS.registrationCampaigns}?stayTerm=${encodeURIComponent(item.id)}`}
+            title={t('stayTermPage.viewCampaigns', { name: item.name })}
+            aria-label={t('stayTermPage.viewCampaigns', { name: item.name })}
+            className="text-primary font-semibold underline underline-offset-4 hover:opacity-70"
+          >
+            {t('stayTermPage.campaignCount', { count: item.campaignCount })}
+          </Link>
+        ) : (
+          item.campaignCount
+        ),
     },
     {
       key: 'status',

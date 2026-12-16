@@ -112,6 +112,8 @@ export type CampaignSearch = {
   size: number
   keyword?: string
   status?: string
+  /** Id kỳ lưu trú; bỏ trống = mọi kỳ. */
+  stayTermId?: string
   fromDate?: string
   toDate?: string
   sortBy?: string

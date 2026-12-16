@@ -2356,6 +2356,8 @@ export const vi = {
     title: 'Kỳ lưu trú',
     create: 'Tạo kỳ lưu trú',
     empty: 'Chưa có kỳ lưu trú nào',
+    viewCampaigns: 'Xem các đợt đăng ký của {{name}}',
+    campaignCount: '{{count}} đợt',
     types: { FULL_YEAR: 'Cả năm học', SEMESTER_1: 'Học kỳ 1', SEMESTER_2: 'Học kỳ 2', SUMMER: 'Học kỳ hè' },
     status: { UPCOMING: 'Sắp tới', IN_TERM: 'Đang trong kỳ', ENDED: 'Đã kết thúc' },
     filters: { search: 'Tìm theo mã hoặc tên kỳ', allStatuses: 'Tất cả trạng thái' },
