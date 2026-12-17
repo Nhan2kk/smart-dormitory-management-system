@@ -4,6 +4,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../../app/store'
 import { Button } from '../../../common/components'
+import { Dropdown } from '../../../common/components/Dropdown'
 import { Modal } from '../../../common/components/Modal'
 import { getErrorMessage } from '../../../common/services/interceptor'
 import { localizeSystemText } from '../../../common/utils/system-text'
@@ -143,6 +144,20 @@ export function CashPaymentModal({
     }
   }
 
+  // Chưa tải xong thành viên phòng thì vẫn có người đại diện để ô chọn không hiện nhầm "Không ghi người nộp".
+  const members =
+    account?.members ??
+    (bill.representativeId ? [{ id: bill.representativeId, name: bill.representativeName }] : [])
+  const payerOptions = [
+    { value: '', label: t('roomUtility.collectedFromNone') },
+    ...members.map((member) => ({
+      value: member.id,
+      label:
+        member.id === bill.representativeId
+          ? `${member.name} (${t('roomUtility.representative')})`
+          : member.name,
+    })),
+  ]
   const canSubmit = receiptNo.trim().length > 0 && proofs.length > 0 && !uploading && !busy
   return (
     <DialogShell
@@ -177,22 +192,16 @@ export function CashPaymentModal({
           className="border-app-border bg-surface-muted text-app focus-token w-full h-[var(--control-height)] rounded-[var(--control-radius)] border px-3"
         />
       </label>
-      <label className="block">
-        <span className="text-app mb-1 block font-semibold">{t('roomUtility.collectedFrom')}</span>
-        <select
+      <div>
+        <p className="text-app mb-1 font-semibold">{t('roomUtility.collectedFrom')}</p>
+        <Dropdown
           value={collectedFrom}
-          onChange={(event) => setCollectedFrom(event.target.value)}
-          className="border-app-border bg-surface-muted text-app w-full h-[var(--control-height)] rounded-[var(--control-radius)] border px-3"
-        >
-          <option value="">{t('roomUtility.collectedFromNone')}</option>
-          {(account?.members ?? []).map((member) => (
-            <option key={member.id} value={member.id}>
-              {member.name}
-              {member.id === bill.representativeId ? ` (${t('roomUtility.representative')})` : ''}
-            </option>
-          ))}
-        </select>
-      </label>
+          onChange={setCollectedFrom}
+          options={payerOptions}
+          ariaLabel={t('roomUtility.collectedFrom')}
+          className="[&>button]:text-app"
+        />
+      </div>
       <div>
         <p className="text-app mb-1.5 font-semibold">{t('roomUtility.proofs')}
           <RequiredMark />
