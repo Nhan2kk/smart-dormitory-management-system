@@ -75,9 +75,6 @@ const STAY_STATUS_CLASS: Record<string, string> = {
   ENDED: 'bg-surface-muted text-app-muted',
 }
 
-// Mặc định xem mọi kỳ: đợt đang mở thường thuộc kỳ sắp tới, chọn sẵn kỳ hiện tại sẽ ẩn mất đợt đó.
-const keepAllTerms = () => undefined
-
 export function RegistrationCampaignsPage() {
   const { t, i18n } = useTranslation()
   const { notify } = useAppStore()
@@ -88,23 +85,29 @@ export function RegistrationCampaignsPage() {
   const [tab, setTab] = useState<'list' | 'timeline'>('list')
   const [keyword, setKeyword] = useState('')
   const [searchParams, setSearchParams] = useSearchParams()
-  // Kỳ đang lọc nằm trên URL (?stayTerm=<id>) để trang Kỳ lưu trú dẫn thẳng tới các đợt của kỳ.
-  const stayTerm = searchParams.get('stayTerm') ?? ''
-  const stayTerms = useStayTermFilter(keepAllTerms)
+  // Trang Kỳ lưu trú dẫn tới đây bằng ?stayTerm=<id>: hiện đủ các đợt của kỳ đó.
+  const linkedStayTerm = searchParams.get('stayTerm') ?? ''
+  const [stayTerm, setStayTerm] = useState(linkedStayTerm)
+  // Vào thẳng màn hình: lọc đợt đang mở của kỳ đang diễn ra; không có kỳ nào đang diễn ra thì xem mọi kỳ.
+  const stayTerms = useStayTermFilter((defaultId, terms) => {
+    if (linkedStayTerm) return
+    const current = terms.find((term) => term.id === defaultId && term.status === 'IN_TERM')
+    setStayTerm(current?.id ?? '')
+  })
   const changeStayTerm = (value: string) => {
+    setStayTerm(value)
+    setPage(1)
+    if (!linkedStayTerm) return
     setSearchParams(
       (current) => {
         const next = new URLSearchParams(current)
-        if (value) next.set('stayTerm', value)
-        else next.delete('stayTerm')
+        next.delete('stayTerm')
         return next
       },
       { replace: true },
     )
-    setPage(1)
   }
-  // Mở từ một kỳ thì hiện đủ các đợt của kỳ, không chỉ đợt đang mở.
-  const [status, setStatus] = useState(stayTerm ? 'all' : 'open')
+  const [status, setStatus] = useState(linkedStayTerm ? 'all' : 'open')
   const [fromDate, setFromDate] = useState('')
   const [toDate, setToDate] = useState('')
   const [page, setPage] = useState(1)
@@ -175,7 +178,10 @@ export function RegistrationCampaignsPage() {
     }),
   )
 
+  const filterReady = stayTerms.ready
   useEffect(() => {
+    // Chờ biết kỳ chọn sẵn rồi mới tải, để không tải mọi kỳ rồi tải lại.
+    if (!filterReady) return
     let active = true
     const timer = window.setTimeout(
       () => {
@@ -212,7 +218,20 @@ export function RegistrationCampaignsPage() {
       active = false
       window.clearTimeout(timer)
     }
-  }, [fromDate, keyword, notify, page, pageSize, refreshKey, sort, status, stayTerm, toDate, t])
+  }, [
+    filterReady,
+    fromDate,
+    keyword,
+    notify,
+    page,
+    pageSize,
+    refreshKey,
+    sort,
+    status,
+    stayTerm,
+    toDate,
+    t,
+  ])
 
   const reload = () => setRefreshKey((value) => value + 1)
   const openDetails = async (campaign: RegistrationCampaign) => {

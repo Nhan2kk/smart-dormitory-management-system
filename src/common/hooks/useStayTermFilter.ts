@@ -15,7 +15,9 @@ export type DateRange = { from?: string; to?: string }
  * `onDefault` với kỳ chọn sẵn (kỳ đang diễn ra, không có thì kỳ đã kết thúc gần nhất; '' = mọi kỳ).
  * Màn hình chờ `ready` mới tải danh sách để không tải toàn bộ dữ liệu rồi tải lại theo kỳ.
  */
-export function useStayTermFilter(onDefault: (stayTermId: string) => void) {
+export function useStayTermFilter(
+  onDefault: (stayTermId: string, terms: StayTermFilterTerm[]) => void,
+) {
   const { t } = useTranslation()
   const { notify } = useAppStore()
   const [terms, setTerms] = useState<StayTermFilterTerm[]>([])
@@ -38,7 +40,7 @@ export function useStayTermFilter(onDefault: (stayTermId: string) => void) {
         // Tải lại (vd. đổi ngôn ngữ) không ghi đè kỳ người dùng đang chọn.
         if (defaultApplied.current) return
         defaultApplied.current = true
-        applyDefault.current(data.defaultStayTerm ?? '')
+        applyDefault.current(data.defaultStayTerm ?? '', data.terms)
       })
       .catch((error: unknown) => {
         // Không tải được kỳ thì vẫn cho xem danh sách, với mọi kỳ.
