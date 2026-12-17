@@ -195,7 +195,7 @@ export function StayTermsPage() {
     {
       key: 'campaignCount',
       header: t('stayTermPage.table.campaigns'),
-      align: 'right',
+      align: 'center',
       width: 110,
       render: (item) =>
         item.campaignCount > 0 ? (
