@@ -8,7 +8,11 @@ import { ROUTE_PATHS } from '../../../app/router/route.constants'
 import { StudentAvatar } from '../../../common/layouts/student-portal/StudentAvatar'
 import { Skeleton } from '../../../common/components/Motion'
 import { formatDate } from '../../../common/utils/date'
-import type { ResidencyRecordResponse, StudentDebtSummary } from '../../../common/types'
+import type {
+  ResidencyRecordResponse,
+  ResidencyStatus,
+  StudentDebtSummary,
+} from '../../../common/types'
 import type { HomeKeyDate } from '../utils/home-dates'
 import type { StudentHomeState } from '../utils/home-state'
 import { HomeNextStep } from './HomeNextStep'
@@ -19,6 +23,8 @@ type Props = {
   name: string
   avatarUrl?: string
   residence: ResidencyRecordResponse | null
+  /** Trạng thái lưu trú do BE suy ra (null khi chưa tải được: không hiện nhãn thay vì đoán). */
+  residencyStatus: ResidencyStatus | null
   yearOfStudy: number | null
   years: number[]
   campaignOpen: boolean
@@ -85,6 +91,7 @@ function GreetingCard({
   name,
   avatarUrl,
   residence,
+  residencyStatus,
   yearOfStudy,
   years,
   campaignOpen,
@@ -96,11 +103,16 @@ function GreetingCard({
   const yearText = years
     .map((year) => t('studentPortal.home.yearList', { years: year }))
     .join(t('studentPortal.home.and'))
+  // Có hồ sơ lưu trú chưa chắc đã nhận phòng: nhãn lấy theo BE để khớp với trang admin.
   const badge =
     state === 'resident' ? (
-      <span className="student-home-badge is-success">
-        {t('studentPortal.home.badge.resident')}
-      </span>
+      residencyStatus && (
+        <span
+          className={`student-home-badge ${residencyStatus === 'resident' ? 'is-success' : 'is-warning'}`}
+        >
+          {t(`students.residencyStatus.${residencyStatus}`)}
+        </span>
+      )
     ) : state === 'notEligible' && yearOfStudy ? (
       <span className="student-home-badge is-neutral">
         {t('studentPortal.home.badge.yearOfStudy', { year: yearOfStudy })}

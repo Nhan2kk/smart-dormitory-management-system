@@ -1,13 +1,15 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useAuthStore } from '../../../app/store/auth.store'
 import { getErrorMessage } from '../../../common/services/interceptor'
-import type { DataTableSort, ResidencyRecordResponse } from '../../../common/types'
+import type { DataTableSort, ResidencyRecordResponse, ResidencyStatus } from '../../../common/types'
 import { sortQuery } from '../../../common/utils/search-body'
+import { getStudentProfile } from '../../profile/api/profile.api'
 import { residencyRecordApi } from '../api/residency-record.api'
 
 export function useStudentResidencyRecord() {
   const { user } = useAuthStore()
   const [activeRecord, setActiveRecord] = useState<ResidencyRecordResponse | null>(null)
+  const [residencyStatus, setResidencyStatus] = useState<ResidencyStatus | null>(null)
   const [historyRecords, setHistoryRecords] = useState<ResidencyRecordResponse[]>([])
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(20)
@@ -29,9 +31,16 @@ export function useStudentResidencyRecord() {
       setIsLoading(true)
       setError(null)
       try {
-        const activeRes = await residencyRecordApi.getMine()
+        // Trạng thái lưu trú chỉ bổ sung: lỗi thì vẫn hiện hồ sơ, chỉ không có nhãn.
+        const [activeRes, status] = await Promise.all([
+          residencyRecordApi.getMine(),
+          getStudentProfile()
+            .then((profile) => profile.residencyStatus ?? null)
+            .catch(() => null),
+        ])
         if (isCancelled) return
         setActiveRecord(activeRes)
+        setResidencyStatus(status)
 
         let historyList: ResidencyRecordResponse[] = []
         let total = 0
@@ -86,6 +95,7 @@ export function useStudentResidencyRecord() {
 
   return {
     activeRecord,
+    residencyStatus,
     historyRecords,
     page,
     pageSize,

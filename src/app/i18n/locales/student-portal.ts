@@ -115,7 +115,6 @@ export const studentPortalVi = {
     },
     hello: 'Xin chào,',
     badge: {
-      resident: 'Đang lưu trú',
       notRegistered: 'Chưa đăng ký',
       pending: 'Đang xử lý hồ sơ',
       yearOfStudy: 'Sinh viên năm {{year}}',
@@ -353,7 +352,6 @@ export const studentPortalEn: typeof studentPortalVi = {
     },
     hello: 'Hello,',
     badge: {
-      resident: 'Residing',
       notRegistered: 'Not registered',
       pending: 'In progress',
       yearOfStudy: 'Year {{year}} student',

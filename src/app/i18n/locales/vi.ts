@@ -892,7 +892,6 @@ export const vi = {
     student: {
       title: 'Hồ sơ lưu trú của tôi',
       activeStatus: 'Trạng thái lưu trú',
-      statusActive: 'Đang ở KTX',
       statusInactive: 'Không ở KTX',
       currentLocationCard: 'Vị trí phòng ở hiện tại',
       building: 'Tòa nhà',

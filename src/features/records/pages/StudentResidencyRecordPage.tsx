@@ -25,6 +25,7 @@ import type {
   ResidencyRecordResponse,
   ResidencyRecordType,
 } from '../../../common/types'
+import { RESIDENCY_CLASSES } from '../../students/constants'
 import { useStudentResidencyRecord } from '../hooks/useStudentResidencyRecord'
 import { ExpectedEnd, RoommatesCard } from '../components'
 import { formatDateTime } from '../../../common/utils/date'
@@ -45,6 +46,7 @@ export function StudentResidencyRecordPage() {
 
   const {
     activeRecord,
+    residencyStatus,
     historyRecords,
     page,
     pageSize,
@@ -257,9 +259,11 @@ export function StudentResidencyRecordPage() {
             {!hasLoaded ? (
               <Skeleton className="h-6 w-28 rounded-full" />
             ) : activeRecord ? (
-              <span className="soft-success status-badge text-[13px]">
-                {t('records.student.statusActive')}
-              </span>
+              residencyStatus && (
+                <span className={`status-badge text-[13px] ${RESIDENCY_CLASSES[residencyStatus]}`}>
+                  {t(`students.residencyStatus.${residencyStatus}`)}
+                </span>
+              )
             ) : (
               <span className="soft-danger status-badge text-[13px]">
                 {t('records.student.statusInactive')}

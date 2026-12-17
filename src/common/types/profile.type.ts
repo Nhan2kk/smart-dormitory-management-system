@@ -1,3 +1,5 @@
+import type { ResidencyStatus } from './student.type'
+
 export type EmergencyContact = {
   id: string
   fullName: string
@@ -14,6 +16,8 @@ export type StudentAccountProfile = {
   role: 'STUDENT'
   createdAt: string
   dormFinancialStatus?: 'cleared' | 'unsettled' | null
+  /** Trạng thái lưu trú do BE suy ra, cùng giá trị với danh sách sinh viên của admin. */
+  residencyStatus?: ResidencyStatus | null
   avatarUrl?: string
   personal: {
     birthDate: string

@@ -893,7 +893,6 @@ export const en = {
     student: {
       title: 'My Residency Record',
       activeStatus: 'Residency Status',
-      statusActive: 'Active In Dorm',
       statusInactive: 'Not In Dorm',
       currentLocationCard: 'Current Room Location',
       building: 'Building',

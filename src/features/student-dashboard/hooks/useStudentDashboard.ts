@@ -88,6 +88,7 @@ export function useStudentDashboard() {
       '/student/utilities',
     ],
     () => {
+      profile.reload()
       residence.reload()
       registration.reload()
       campaign.reload()
