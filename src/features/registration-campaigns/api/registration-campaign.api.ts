@@ -86,7 +86,7 @@ type CampaignDto = Omit<
   code: string
   checkInInstructions: string | null
   description: string | null
-  status: 'UPCOMING' | 'OPEN' | 'CLOSED' | 'CANCELLED'
+  status: 'UPCOMING' | 'OPEN' | 'CLOSED'
   registeredCount: number
   hasRegistrations: boolean
   createdBy: string
@@ -222,7 +222,8 @@ export const registrationCampaignApi = {
   async close(id: string) {
     return toCampaign(await httpClient<CampaignDto>(`${path}/${id}/close`, { method: 'POST' }))
   },
-  async cancel(id: string) {
-    return toCampaign(await httpClient<CampaignDto>(`${path}/${id}/cancel`, { method: 'POST' }))
+  /** Xóa đợt chưa có đơn đăng ký; đợt đã có đơn thì API báo lỗi 409. */
+  async remove(id: string) {
+    return httpClient<void>(`${path}/delete`, { method: 'POST', body: JSON.stringify({ id }) })
   },
 }

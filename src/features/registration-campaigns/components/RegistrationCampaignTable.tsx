@@ -1,4 +1,4 @@
-import { Ban, CalendarX2, Eye, Pencil } from 'lucide-react'
+import { CalendarX2, Eye, Pencil, Trash2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { createActionsColumn, DataTable } from '../../../common/components'
 import type { DataTableColumn, DataTableSort, RegistrationCampaign } from '../../../common/types'
@@ -19,7 +19,7 @@ type RegistrationCampaignTableProps = {
   formatDateTime: (value: string) => string
   onView: (campaign: RegistrationCampaign) => void
   onEdit: (campaign: RegistrationCampaign) => void
-  onChangeState: (campaign: RegistrationCampaign, action: 'close' | 'cancel') => void
+  onChangeState: (campaign: RegistrationCampaign, action: 'close' | 'remove') => void
 }
 
 export function RegistrationCampaignTable({
@@ -149,12 +149,12 @@ export function RegistrationCampaignTable({
           onClick: () => onChangeState(item, 'close'),
         },
         {
-          key: 'cancel',
-          label: t('registrationCampaign.actions.cancel'),
-          icon: Ban,
+          key: 'delete',
+          label: t('registrationCampaign.actions.remove'),
+          icon: Trash2,
           tone: 'danger',
-          hidden: item.hasRegistrations || item.status === 'cancelled',
-          onClick: () => onChangeState(item, 'cancel'),
+          hidden: item.hasRegistrations,
+          onClick: () => onChangeState(item, 'remove'),
         },
       ],
     }),

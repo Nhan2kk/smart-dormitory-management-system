@@ -2449,15 +2449,14 @@ export const vi = {
       open: 'Đang mở',
       upcoming: 'Sắp diễn ra',
       closed: 'Đã kết thúc',
-      cancelled: 'Đã hủy',
     },
     loading: 'Đang tải đợt đăng ký...',
     retry: 'Thử lại',
-    actions: { close: 'Đóng sớm', cancel: 'Hủy đợt' },
-    confirmTitle: { close: 'Đóng sớm đợt đăng ký', cancel: 'Hủy đợt đăng ký' },
+    actions: { close: 'Đóng sớm', remove: 'Xóa đợt' },
+    confirmTitle: { close: 'Đóng sớm đợt đăng ký', remove: 'Xóa đợt đăng ký' },
     confirm: {
       close: 'Đóng sớm đợt này? Sinh viên sẽ không đăng ký mới được.',
-      cancel: 'Hủy đợt này? Thao tác này không thể hoàn tác.',
+      remove: 'Xóa đợt này? Đợt sẽ không còn hiện trong hệ thống và không khôi phục được.',
     },
     paymentModes: {
       IMMEDIATE: 'Thanh toán trong số phút',
@@ -2591,6 +2590,7 @@ export const vi = {
       cohortQuotaSumTooLarge: 'Tổng chỉ tiêu các khóa không được vượt chỉ tiêu của đợt.',
       created: 'Đã tạo đợt đăng ký.',
       updated: 'Đã cập nhật đợt đăng ký.',
+      removed: 'Đã xóa đợt đăng ký.',
       loadError: 'Không tải được đợt đăng ký.',
       buildingsError: 'Không tải được danh sách tòa nhà.',
       invalidForm:

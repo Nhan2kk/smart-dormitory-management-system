@@ -1,4 +1,4 @@
-export type RegistrationCampaignStatus = 'open' | 'upcoming' | 'closed' | 'cancelled'
+export type RegistrationCampaignStatus = 'open' | 'upcoming' | 'closed'
 
 export type RegistrationAudience = {
   id: string

@@ -2455,14 +2455,14 @@ export const en = {
       reset: 'Reset filters',
     },
     semesters: { semester1: 'Semester 1', semester2: 'Semester 2', summer: 'Summer term' },
-    status: { open: 'Open', upcoming: 'Upcoming', closed: 'Closed', cancelled: 'Cancelled' },
+    status: { open: 'Open', upcoming: 'Upcoming', closed: 'Closed' },
     loading: 'Loading registration campaigns...',
     retry: 'Retry',
-    actions: { close: 'Close early', cancel: 'Cancel campaign' },
-    confirmTitle: { close: 'Close the campaign early', cancel: 'Cancel the campaign' },
+    actions: { close: 'Close early', remove: 'Delete campaign' },
+    confirmTitle: { close: 'Close the campaign early', remove: 'Delete the campaign' },
     confirm: {
       close: 'Close this campaign early? Students will no longer be able to register.',
-      cancel: 'Cancel this campaign? This cannot be undone.',
+      remove: 'Delete this campaign? It will disappear from the system and cannot be restored.',
     },
     paymentModes: {
       IMMEDIATE: 'Pay within minutes',
@@ -2580,6 +2580,7 @@ export const en = {
       cohortQuotaSumTooLarge: 'The cohort quotas together cannot exceed the campaign quota.',
       created: 'Registration campaign created.',
       updated: 'Registration campaign updated.',
+      removed: 'Registration campaign deleted.',
       loadError: 'Could not load registration campaigns.',
       buildingsError: 'Could not load buildings.',
       invalidForm:

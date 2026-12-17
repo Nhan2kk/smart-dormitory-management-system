@@ -244,13 +244,13 @@ export function RegistrationCampaignsPage() {
       )
     }
   }
-  // Thao tác đóng sớm / hủy đang chờ người dùng xác nhận trong ConfirmDialog.
+  // Thao tác đóng sớm / xóa đang chờ người dùng xác nhận trong ConfirmDialog.
   const [pendingChange, setPendingChange] = useState<{
     campaign: RegistrationCampaign
-    action: 'close' | 'cancel'
+    action: 'close' | 'remove'
   } | null>(null)
   const [changing, setChanging] = useState(false)
-  const changeState = (campaign: RegistrationCampaign, action: 'close' | 'cancel') =>
+  const changeState = (campaign: RegistrationCampaign, action: 'close' | 'remove') =>
     setPendingChange({ campaign, action })
   const confirmChangeState = async () => {
     if (!pendingChange) return
@@ -258,15 +258,21 @@ export function RegistrationCampaignsPage() {
     setChanging(true)
     try {
       await registrationCampaignApi[action](campaign.id)
-      setSelected(null)
-      reload()
-      notify(t('registrationCampaign.messages.updated'), 'success')
+      // Xóa dòng cuối cùng của trang thì lùi một trang để không hiện trang trống.
+      if (action === 'remove' && campaigns.length === 1 && page > 1) setPage(page - 1)
+      notify(
+        t(`registrationCampaign.messages.${action === 'remove' ? 'removed' : 'updated'}`),
+        'success',
+      )
     } catch (cause) {
       notify(
         cause instanceof Error ? cause.message : t('registrationCampaign.messages.loadError'),
         'error',
       )
     } finally {
+      // Lỗi cũng tải lại: thường do vừa có sinh viên đăng ký hoặc người khác đã xóa đợt.
+      setSelected(null)
+      reload()
       setChanging(false)
       setPendingChange(null)
     }
@@ -290,7 +296,7 @@ export function RegistrationCampaignsPage() {
     <div className="app-scrollbar flex h-full min-h-0 flex-col gap-3 overflow-y-auto text-[13px] xl:overflow-hidden">
       <ConfirmDialog
         open={pendingChange !== null}
-        tone={pendingChange?.action === 'cancel' ? 'danger' : 'warning'}
+        tone={pendingChange?.action === 'remove' ? 'danger' : 'warning'}
         title={t(`registrationCampaign.confirmTitle.${pendingChange?.action ?? 'close'}`)}
         message={t(`registrationCampaign.confirm.${pendingChange?.action ?? 'close'}`)}
         confirmLabel={t('common.confirm')}
@@ -378,7 +384,7 @@ export function RegistrationCampaignsPage() {
                 onChange={(value) => setField('status', value)}
                 options={[
                   { value: 'all', label: t('registrationCampaign.filters.allStatuses') },
-                  ...(['open', 'upcoming', 'closed', 'cancelled'] as const).map((value) => ({
+                  ...(['open', 'upcoming', 'closed'] as const).map((value) => ({
                     value,
                     label: t(`registrationCampaign.status.${value}`),
                   })),
@@ -450,7 +456,7 @@ export function RegistrationCampaignsPage() {
             setSelected(null)
           }}
           onCloseEarly={() => void changeState(selected, 'close')}
-          onCancel={() => void changeState(selected, 'cancel')}
+          onRemove={() => void changeState(selected, 'remove')}
           onCreateNext={() => void openNextTerm(selected.id)}
         />
       )}
@@ -595,7 +601,7 @@ function DetailsModal({
   onClose,
   onEdit,
   onCloseEarly,
-  onCancel,
+  onRemove,
   onCreateNext,
 }: {
   campaign: RegistrationCampaign
@@ -603,7 +609,7 @@ function DetailsModal({
   onClose: () => void
   onEdit: () => void
   onCloseEarly: () => void
-  onCancel: () => void
+  onRemove: () => void
   onCreateNext: () => void
 }) {
   const { t } = useTranslation()
@@ -659,7 +665,7 @@ function DetailsModal({
               </div>
               <p className="text-app mt-1 font-semibold">{campaign.name}</p>
             </div>
-            {campaign.stayStartDate && campaign.status !== 'cancelled' && (
+            {campaign.stayStartDate && (
               <Button variant="secondary" onClick={onCreateNext}>
                 <span className="flex items-center gap-2">
                   <Plus size={15} /> {t('registrationCampaign.stayTerm.createNext')}
@@ -835,9 +841,9 @@ function DetailsModal({
               {t('registrationCampaign.actions.close')}
             </Button>
           )}
-          {!campaign.hasRegistrations && campaign.status !== 'cancelled' && (
-            <Button variant="secondary" onClick={onCancel}>
-              {t('registrationCampaign.actions.cancel')}
+          {!campaign.hasRegistrations && (
+            <Button variant="secondary" onClick={onRemove}>
+              {t('registrationCampaign.actions.remove')}
             </Button>
           )}
           <Button variant="secondary" onClick={onClose}>
